@@ -10,9 +10,13 @@ import genetics from "./genetics.json";
 import shell from "./shell.json";
 import ui from "./ui.json";
 
-/** The files of the texts, `shell.json` and those added after it. */
-const FILES = readdirSync(import.meta.dirname).filter((file) =>
-  file.endsWith(".json"),
+/**
+ * The files of the texts, `shell.json` and those added after it; not the
+ * glossary, whose entries are terms with their own format, checked by
+ * `glossary.test.ts`.
+ */
+const FILES = readdirSync(import.meta.dirname).filter(
+  (file) => file.endsWith(".json") && file !== "glossary.json",
 );
 
 /** The entries of one file of texts, as read from the disk. */
@@ -70,7 +74,8 @@ function marksOf(message: string): {
   const open: string[] = [];
   for (const mark of marks) {
     if (mark.startsWith("{") || mark.startsWith("}")) {
-      if (!/^\{\w+\}$/.test(mark)) {
+      // A placeholder, or a term of the glossary (glossary.md, section 1).
+      if (!/^\{(\w+|term:\w+(:plural)?)\}$/.test(mark)) {
         problems.push({ kind: "placeholder", mark });
       }
       continue;
@@ -138,6 +143,9 @@ describe("the texts of src/data/i18n", () => {
     });
     expect(marksOf("<em><gene>O</gene></em>").problems).toEqual([]);
     expect(marksOf("3/16, sin marcas").marks).toEqual([]);
+    expect(
+      marksOf("un {term:stopCodon} y dos {term:base:plural}").problems,
+    ).toEqual([]);
   });
 
   test.each<[string, MarkProblem]>([
@@ -153,6 +161,11 @@ describe("the texts of src/data/i18n", () => {
     ["{alelo-1}", { kind: "placeholder", mark: "{alelo-1}" }],
     ["{ allele }", { kind: "placeholder", mark: "{ allele }" }],
     ["{}", { kind: "placeholder", mark: "{}" }],
+    ["{term:}", { kind: "placeholder", mark: "{term:}" }],
+    [
+      "{term:base:plurals}",
+      { kind: "placeholder", mark: "{term:base:plurals}" },
+    ],
     ["{allele", { kind: "placeholder", mark: "{" }],
     ["allele}", { kind: "placeholder", mark: "}" }],
     ["<gene>KIT", { kind: "unbalanced", mark: "<gene>" }],

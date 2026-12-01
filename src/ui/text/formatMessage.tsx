@@ -11,6 +11,11 @@
  * English. Any other tag, an attribute, a placeholder with no value or a
  * tag not closed is a defect, which the test of the texts finds first.
  * Nothing is ever written into the page as HTML.
+ *
+ * A technical word is named by a term placeholder, `{term:stopCodon}` or
+ * `{term:stopCodon:plural}` (`docs/specs/data/glossary.md`), which the
+ * formatter fills from the terms of a text unit: the word, with its gloss
+ * and its link to Wikipedia the first time the unit uses it.
  */
 import { Fragment, type ReactNode } from "react";
 import type { Language } from "../language.ts";
@@ -34,6 +39,16 @@ export interface Message {
 /** The values of the placeholders of a message: a message, or a plain text. */
 export type MessageValues = Readonly<Record<string, Message | string>>;
 
+/**
+ * The terms of one text unit, a summary of the gene panel or a page
+ * (`glossary.md`, section 1): the words of the term `id`, its plural when
+ * `plural`, with its gloss and its link the first time the unit asks for
+ * it, and alone after.
+ */
+export interface Terms {
+  readonly term: (id: string, plural: boolean) => Message;
+}
+
 /** The tags a message may hold (i18n.md). */
 const TAGS = ["gene", "sup", "em", "en"] as const;
 
@@ -48,6 +63,7 @@ function isTag(name: string): name is Tag {
 type Part =
   | { readonly kind: "text"; readonly text: string }
   | { readonly kind: "placeholder"; readonly name: string }
+  | { readonly kind: "term"; readonly id: string; readonly plural: boolean }
   | { readonly kind: "tag"; readonly tag: Tag; readonly parts: Part[] };
 
 /** A mark of a message: a tag that opens or closes, or a placeholder. */
@@ -72,6 +88,15 @@ function parse(message: string): Part[] {
     const placeholder = /^\{(\w+)\}$/.exec(mark);
     if (placeholder?.[1] !== undefined) {
       current.push({ kind: "placeholder", name: placeholder[1] });
+      continue;
+    }
+    const term = /^\{term:(\w+)(:plural)?\}$/.exec(mark);
+    if (term?.[1] !== undefined) {
+      current.push({
+        kind: "term",
+        id: term[1],
+        plural: term[2] !== undefined,
+      });
       continue;
     }
     const tag = /^<(\/?)(\w+)>$/.exec(mark);
@@ -135,7 +160,11 @@ function tagNode(tag: Tag, key: number, children: ReactNode): ReactNode {
 }
 
 /** The nodes and the text of a list of parts. */
-function build(parts: readonly Part[], values: MessageValues): Message {
+function build(
+  parts: readonly Part[],
+  values: MessageValues,
+  terms: Terms | null,
+): Message {
   const nodes: ReactNode[] = [];
   let text = "";
   parts.forEach((part, index) => {
@@ -150,8 +179,19 @@ function build(parts: readonly Part[], values: MessageValues): Message {
         text += value.text;
         return;
       }
+      case "term": {
+        if (terms === null) {
+          throw new Error(
+            `cat_coat defect: the term {term:${part.id}} is formatted with no text unit.`,
+          );
+        }
+        const words = terms.term(part.id, part.plural);
+        nodes.push(<Fragment key={index}>{words.node}</Fragment>);
+        text += words.text;
+        return;
+      }
       case "tag": {
-        const inner = build(part.parts, values);
+        const inner = build(part.parts, values, terms);
         nodes.push(tagNode(part.tag, index, inner.node));
         text += inner.text;
         return;
@@ -164,15 +204,17 @@ function build(parts: readonly Part[], values: MessageValues): Message {
 /**
  * The message of `entry` in `language`, its placeholders filled from
  * `values`: a value that is a message, an allele drawn by `AlleleSymbol`
- * among them, keeps its nodes. Throws a defect on a mark the formatter
- * does not read and on a placeholder with no value.
+ * among them, keeps its nodes. Its terms are filled from `terms`, the
+ * text unit it belongs to. Throws a defect on a mark the formatter does
+ * not read, on a placeholder with no value, and on a term with no unit.
  */
 export function formatMessage(
   entry: Entry,
   language: Language,
   values: MessageValues = {},
+  terms: Terms | null = null,
 ): Message {
-  return build(parse(entry[language]), values);
+  return build(parse(entry[language]), values, terms);
 }
 
 /** A message of plain text alone, a number written for the page among them. */
