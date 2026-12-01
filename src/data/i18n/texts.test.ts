@@ -27,9 +27,57 @@ function textOf(entry: unknown, language: "es" | "en"): string | null {
   return typeof text === "string" ? text : null;
 }
 
-/** The placeholders `{name}` and the tags `<gene>` of a message, sorted. */
-function marksOf(message: string): string[] {
-  return (message.match(/\{\w+\}|<\/?\w+>/g) ?? []).toSorted();
+/**
+ * What is wrong with a mark of a message, with the mark: a tag other than
+ * the three of i18n.md, one of them with an attribute, a placeholder that
+ * is not `{name}` or a brace alone, a tag not closed or closed out of turn.
+ */
+interface MarkProblem {
+  readonly kind: "tag" | "attribute" | "placeholder" | "unbalanced";
+  readonly mark: string;
+}
+
+/** The tags a message may hold, `<gene>`, `<sup>` and `<em>` (i18n.md). */
+const TAG_NAMES = ["gene", "sup", "em"];
+
+/**
+ * The marks of a message, sorted, and what is wrong with them. A mark is
+ * anything between `<` and `>`, anything between braces, or a brace alone,
+ * so that a mark the formatter would not read is found and not passed over.
+ */
+function marksOf(message: string): {
+  marks: string[];
+  problems: MarkProblem[];
+} {
+  const marks = message.match(/<[^>]*>|\{[^{}]*\}|[{}]/g) ?? [];
+  const problems: MarkProblem[] = [];
+  const open: string[] = [];
+  for (const mark of marks) {
+    if (mark.startsWith("{") || mark.startsWith("}")) {
+      if (!/^\{\w+\}$/.test(mark)) {
+        problems.push({ kind: "placeholder", mark });
+      }
+      continue;
+    }
+    const tag = /^<(\/?)(\w+)>$/.exec(mark);
+    const name = tag?.[2];
+    if (tag === null || name === undefined || !TAG_NAMES.includes(name)) {
+      const withAttribute = TAG_NAMES.some((known) =>
+        new RegExp(`^</?${known}\\s`).test(mark),
+      );
+      problems.push({ kind: withAttribute ? "attribute" : "tag", mark });
+    } else if (tag[1] === "") {
+      open.push(name);
+    } else if (open.at(-1) === name) {
+      open.pop();
+    } else {
+      problems.push({ kind: "unbalanced", mark });
+    }
+  }
+  for (const name of open) {
+    problems.push({ kind: "unbalanced", mark: `<${name}>` });
+  }
+  return { marks: marks.toSorted(), problems };
 }
 
 describe("the texts of src/data/i18n", () => {
@@ -45,10 +93,67 @@ describe("the texts of src/data/i18n", () => {
         const en = textOf(entry, "en");
         expect(es, `${key}, es`).toMatch(/\S/);
         expect(en, `${key}, en`).toMatch(/\S/);
-        expect(marksOf(es ?? ""), key).toEqual(marksOf(en ?? ""));
+        const esMarks = marksOf(es ?? "");
+        const enMarks = marksOf(en ?? "");
+        expect(esMarks.problems, `${key}, es`).toEqual([]);
+        expect(enMarks.problems, `${key}, en`).toEqual([]);
+        expect(esMarks.marks, key).toEqual(enMarks.marks);
       }
     },
   );
+
+  test("the marks of a message are its placeholders and its three tags", () => {
+    expect(
+      marksOf(
+        "El locus <gene>KIT</gene> lleva <em>{allele}</em>, c<sup>s</sup>",
+      ),
+    ).toEqual({
+      marks: [
+        "</em>",
+        "</gene>",
+        "</sup>",
+        "<em>",
+        "<gene>",
+        "<sup>",
+        "{allele}",
+      ],
+      problems: [],
+    });
+    expect(marksOf("<em><gene>O</gene></em>").problems).toEqual([]);
+    expect(marksOf("3/16, sin marcas").marks).toEqual([]);
+  });
+
+  test.each<[string, MarkProblem]>([
+    ["un <b>gato</b>", { kind: "tag", mark: "<b>" }],
+    ["un <br/> gato", { kind: "tag", mark: "<br/>" }],
+    ["un <!-- nota --> gato", { kind: "tag", mark: "<!-- nota -->" }],
+    ["un < gato >", { kind: "tag", mark: "< gato >" }],
+    [
+      'un <gene class="x">KIT</gene>',
+      { kind: "attribute", mark: '<gene class="x">' },
+    ],
+    ["un <em >gato</em>", { kind: "attribute", mark: "<em >" }],
+    ["{alelo-1}", { kind: "placeholder", mark: "{alelo-1}" }],
+    ["{ allele }", { kind: "placeholder", mark: "{ allele }" }],
+    ["{}", { kind: "placeholder", mark: "{}" }],
+    ["{allele", { kind: "placeholder", mark: "{" }],
+    ["allele}", { kind: "placeholder", mark: "}" }],
+    ["<gene>KIT", { kind: "unbalanced", mark: "<gene>" }],
+    ["KIT</gene>", { kind: "unbalanced", mark: "</gene>" }],
+    ["<em><gene>KIT</em></gene>", { kind: "unbalanced", mark: "</em>" }],
+  ])("%s is refused", (message, problem) => {
+    expect(marksOf(message).problems).toContainEqual(problem);
+  });
+
+  test("the same marks in another order are the same, other marks are not", () => {
+    expect(marksOf("{a} y {b}").marks).toEqual(marksOf("{b} and {a}").marks);
+    expect(marksOf("{count} gatos").marks).not.toEqual(
+      marksOf("{num} cats").marks,
+    );
+    expect(marksOf("<gene>O</gene>").marks).not.toEqual(
+      marksOf("<em>O</em>").marks,
+    );
+  });
 
   test("the static title of index.html is the English name of the site", () => {
     const html = readFileSync(new URL("../../../index.html", import.meta.url), {
