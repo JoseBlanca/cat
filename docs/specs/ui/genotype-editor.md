@@ -7,7 +7,9 @@ now (`docs/specs/apps/builder/screen.md`), and the cross simulator will
 use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
-Written on 1 December 2026. State: **revised and approved by the owner**, 1 December 2026, for amendment C below; before it,
+Written on 1 December 2026. State: amendment D below written on 1
+December 2026 from the owner's decision of that day, and not yet sent to
+a spec-reviewer; **revised and approved by the owner**, 1 December 2026, for amendment C below; before it,
 approved by the owner on 1 December 2026 for the additions of phase 6 of the
 builder, decided by the owner the same day and revised after a
 spec-reviewer and a first-reader: the rows grouped in blocks (section 1)
@@ -38,6 +40,19 @@ written into the sections below:
   popover instead of a gloss in the text, and a link that opens a new
   tab says so by an icon and a text for screen readers only.
 
+**Amended by the owner on 1 December 2026**, after the builder was
+published, and written into the sections below; decided by the owner on
+1 December 2026:
+- **D. The menus become toggles.** Each allele is a button that shows
+  its symbol, and a press moves it to the next allele of the locus in
+  order of dominance, the last going back to the first: A → a → A;
+  C → c<sup>b</sup> → c<sup>s</sup> → c → C. The arrow keys move it
+  forward and back. The sex chromosomes stay one control, a toggle too,
+  XX → XY → XXY → XX. No list opens any more, so the alleles a locus
+  offers are read in the gene panel's list of alleles, which stays. The
+  interface of section 2 does not change. React Aria's `Select` leaves
+  the editor.
+
 Two places that disagreed with the rule of section 7 are made to agree
 with it, in the same amendment: the interface's comment and the jsdom
 test list said that the focus of a menu moves the panel, which section
@@ -60,9 +75,11 @@ added by this piece in its section 7) and `src/data/loci.json` through
 Module; texts in `src/data/i18n/genetics.json` (loci, alleles)
 and `src/data/i18n/ui.json` (the editor's own words).
 
-Words of the web used here: a **menu** here is a drop-down list, React
-Aria's `Select`, a button that shows the value chosen and opens a list
-of the options; a **screen reader** reads the page aloud, and announces
+Words of the web used here: a **toggle** here is a button that shows
+one value, an allele or the sex chromosomes, and moves to the next value
+of its list at each press, the last going back to the first (amendment
+D; until then each was a **menu**, a drop-down list that opened the
+options); a **screen reader** reads the page aloud, and announces
 each control by its **accessible name**; **WCAG 2.2** is the W3C's
 accessibility standard, met at level AA (`docs/architecture.md`).
 
@@ -72,10 +89,11 @@ One row per locus, under a first row for the sex chromosomes, so that
 the whole genotype fits on a screen and each row reads as the genotype
 of its locus, "A/a".
 
-**The first row, the sex chromosomes**, "Sex chromosomes", is a menu of
-the complements the page offers, in the order XX, XY, XXY, each named
-with its sex ("XX, female"). When the page offers one complement, there
-is no menu: the complement is shown as text ("XY, male").
+**The first row, the sex chromosomes**, "Sex chromosomes", is a toggle
+over the complements the page offers, in the order XX, XY, XXY, then
+XX again, showing the one chosen with its sex ("XX, female"). When the
+page offers one complement, there is no toggle: the complement is shown
+as text ("XY, male").
 
 **The rows are grouped in blocks** (phase 6), each with a
 background of its own and a small heading, so that the grouping is
@@ -99,28 +117,34 @@ holds:
   unnecessary (amendment B). What is not known of I and Sp is said in
   the gene panel, not in the label (amendment A). In a later piece the
   name links to the gene page of the locus; for now it is text;
-- two menus, one per allele, with a slash between them, so the row reads
-  "A/a". Each menu shows its allele as its symbol in its notation
-  (c<sup>s</sup>), drawn by `AlleleSymbol`, the one component that draws
-  an allele (`i18n.md`). Its opened list holds every allele of the locus
-  in order of dominance (`ALLELES`), each with its symbol and its name,
-  "c<sup>s</sup> colourpoint (Siamese)", and the chosen one marked with a
-  check mark, not by colour alone (WCAG 1.4.1);
-- after the menus, the row's info button (section 7), a small icon
+- two toggles, one per allele, with a slash between them, so the row
+  reads "A/a". Each toggle shows its allele as its symbol in its
+  notation (c<sup>s</sup>), drawn by `AlleleSymbol`, the one component
+  that draws an allele (`i18n.md`). A press moves it to the next allele
+  of the locus in order of dominance (`ALLELES`), the last going back to
+  the first: A → a → A; B → b → b<sup>l</sup> → B; C → c<sup>b</sup> →
+  c<sup>s</sup> → c → C; KIT: W → S → w<sup>+</sup> → w<sup>g</sup> → W
+  (amendment D). The alleles a locus offers, with their names, are read
+  in the gene panel's list (section 7);
+- after the toggles, the row's info button (section 7), a small icon
   button, 24 × 24 CSS pixels, named "About locus A (agouti)".
 
-The rows are as compact as the target size allows: a menu's button is
-24 CSS pixels high, with little space between the rows (amendment B).
+The rows are as compact as the target size allows: a toggle is 24 CSS
+pixels high on a wide screen, with little space between the rows
+(amendment B). On a narrow screen, below the 52em of section 7, where
+the user is most likely on a phone, it is 44 CSS pixels high and at
+least as wide, the size Apple and WCAG's level AAA give for a finger
+(amendment D).
 No note shows under a row: the notes of an assumed dominance, for Sp
 always and for KIT's S over w<sup>g</sup> (research, section 1.2, Sp;
 executive summary, item 12), wait for the gene pages (amendments A and
 C).
 
-**O follows the complement**: one menu and "/Y" for XY; two menus for
-XX; two menus and "/Y" for XXY. Changing the complement changes the row.
-For XY the Y stands where a second menu stands in the other rows, as
-wide as a menu, so that the one menu lines up with the first-allele
-menus of the rows below (decided by the session after the reviews of
+**O follows the complement**: one toggle and "/Y" for XY; two toggles
+for XX; two toggles and "/Y" for XXY. Changing the complement changes
+the row. For XY the Y stands where a second toggle stands in the other
+rows, as wide as a toggle, so that the one toggle lines up with the
+first-allele toggles of the rows below (decided by the session after the reviews of
 the live builder, 1 December 2026).
 The Y has accessible text, "Y: carries no allele of O"
 (`genotypeEditor.y`).
@@ -135,9 +159,9 @@ of a locus, "gene and location unknown" and an assumed dominance
 other loci, which a student needs in sight to see epistasis, and twelve
 tabs overflow at 320 px.
 
-**The order of a pair is the user's.** The first menu is the first
-allele of the pair, and nothing is re-sorted under the user: choosing b
-then B keeps b/B. A pair is ordered by parent of origin in the genotype
+**The order of a pair is the user's.** The first toggle is the first
+allele of the pair, and nothing is re-sorted under the user: b in the
+first toggle and B in the second stay b/B. A pair is ordered by parent of origin in the genotype
 (`docs/architecture.md`, section 2); the builder has no phase, and keeps
 the order chosen.
 
@@ -157,13 +181,13 @@ export interface GenotypeEditorProps {
   readonly spare: XChromosome | null;
   /** Called once per action of the user, with the whole new genotype and spare X. */
   readonly onChange: (next: Genotype, spare: XChromosome | null) => void;
-  /** The complements offered, in order; one means fixed, and no menu is shown. */
+  /** The complements offered, in order; one means fixed, and no toggle is shown. */
   readonly complements: readonly [Complement, ...Complement[]];
   /** The instance, when there are several on a page; none when it is alone. */
   readonly instance?: {
     /** The editor's whole accessible name: "Genotipo de la madre" / "Mother's genotype". */
     readonly name: Message;
-    /** The short prefix of its menus' names: "Madre" / "Mother". */
+    /** The short prefix of its toggles' names: "Madre" / "Mother". */
     readonly prefix: Message;
   };
   /** The language of the page. */
@@ -178,7 +202,7 @@ export interface GenotypeEditorProps {
 export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
 ```
 
-- **One source of truth.** Every menu is controlled: its value comes
+- **One source of truth.** Every toggle is controlled: its value comes
   from `value` and its change goes to `onChange`. The editor keeps no
   state (`docs/architecture.md`, invariant 3: what the user chose is
   held once, by the page).
@@ -188,7 +212,7 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   cases; research, section 4.2). A `value` whose complement is not
   offered is a defect, and the editor throws.
 - **The instance** gives the editor its name and prefixes the name of
-  each of its menus, so that two editors on a page share no name and no
+  each of its toggles, so that two editors on a page share no name and no
   id. They are two texts, and not one label filling two templates.
 - **The locus the user is on** (phase 6) is not the editor's state. The
   editor reports it through `onLocusActive`, and the page keeps it for
@@ -199,42 +223,36 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
 - **Names.** The editor is a group named "Genotype", or "Mother's
   genotype" with an instance; each block is a group named by its
   heading, "Pigment colour" (phase 6); each row is a group named by its
-  locus's name. Each menu's accessible name starts with the visible label of its
-  row, so that a user of speech control can say what they see (WCAG
-  2.5.3, label in name): "A (agouti), first allele", "O (orange), second
-  X", "Sex chromosomes", unique in the editor. With an instance it adds
-  the prefix, "Mother: A (agouti), first allele",
-  so that a screen reader that lists the controls of a page lists no two
-  alike.
-- **The value of a menu** is read with its name: the menu shows the
-  symbol, and holds the allele's name as text hidden from the eye but
-  read by a screen reader, so the value reads "a, non-agouti" / "a, no
-  agutí" and not "a" alone.
-- **An allele's name in the list** is its visible text, the symbol's
-  letters run together and the name, "cs colourpoint (Siamese)", "w+ no
-  white", so that a user of speech control can say what they see (WCAG
-  2.5.3, label in name). The slash between the menus is not read.
+  locus's name. Each toggle's accessible name starts with the visible
+  label of its row, so that a user of speech control can say what they
+  see (WCAG 2.5.3, label in name), then says which allele it is and the
+  allele it shows, with the allele's name: "A (agouti), first allele: a,
+  non-agouti"; "O (orange), first X: o, non-orange"; "Sex chromosomes:
+  XY, male" (`genotypeEditor.toggle`, amendment D). The part before the
+  colon is unique in the editor. With an instance the name starts with
+  the prefix, "Mother: A (agouti), first allele: a, non-agouti", so that
+  a screen reader that lists the controls of a page lists no two alike.
+  The symbol the toggle shows is in its name, as the letters a screen
+  reader reads, "cs", "w+". The slash between the toggles is not read.
 - **The keyboard.** The order is the rows' order, and in a row the first
-  menu, the second, then the info button (section 7). Each menu is one stop of the Tab key. On a closed
-  menu, Enter, Space and the up and down arrows open its list; the left
-  and right arrows choose the previous or next allele without opening
-  it, and a typed letter chooses the allele that starts with it, also
-  without opening it (React Aria's `useSelect`, read in `react-aria`
-  3.52.1 on 1 December 2026). In an open list the arrows move, a letter
-  jumps, Enter chooses, and Escape closes it without a change (ARIA
-  Authoring Practices, Select-Only Combobox). Every change of an allele,
-  from a closed menu or from a list, is one action of the user: one new
-  cat and one announcement.
-- **Announcements**: the editor announces nothing of its own: the menu
-  says the allele chosen and the page says whether the cat changed
-  (`react.md`, Announcements). It announced the KIT note of an assumed
-  dominance until amendment A moved the note to the gene panel.
-- **Target size** (WCAG 2.5.8): each menu's button and each option of
-  its list at least 24 × 24 CSS pixels.
-- **At 320 CSS pixels** a row's name may wrap above its menus, nothing
-  has a fixed width, and nothing scrolls sideways (WCAG 1.4.10). The
-  Spanish names of C and KIT in the opened lists, the longest, are
-  checked there.
+  toggle, the second, then the info button (section 7). Each toggle is
+  one stop of the Tab key. Enter and Space press it, as a click or a tap
+  does, and move it to the next allele; the right and down arrows move
+  it to the next allele too, and the left and up arrows to the one
+  before, the first going back to the last, while the toggle has the
+  focus; the arrows then do not scroll the page. Every press or arrow is
+  one action of the user: one new cat and one announcement (amendment
+  D).
+- **Announcements**: the editor announces nothing of its own. The page
+  says whether the cat changed through its status region, as before
+  (`react.md`, Announcements), and the toggle adds nothing: its new
+  name is what a screen reader reads when it reads the focused control
+  again. It announced the KIT note of an assumed dominance until
+  amendment A moved the note to the gene panel.
+- **Target size** (WCAG 2.5.8): each toggle at least 24 × 24 CSS pixels;
+  on a narrow screen 44 × 44 (section 1).
+- **At 320 CSS pixels** a row's name may wrap above its toggles, nothing
+  has a fixed width, and nothing scrolls sideways (WCAG 1.4.10).
 
 ## 4. Its words
 
@@ -272,10 +290,14 @@ Spanish text, a breeders' word with no Spanish one in use, drawn with
 | `genotypeEditor.x2` | {locus}, segundo X | {locus}, second X |
 | `genotypeEditor.y` | Y: no lleva ningún alelo de O | Y: carries no allele of O |
 | `genotypeEditor.value` | {symbol}, {name} | {symbol}, {name} |
+| `genotypeEditor.toggle` | {control}: {value} | {control}: {value} |
 | `genotypeEditor.dominanceAssumed` | El orden de dominancia de este locus se supone; no está demostrado. | The order of dominance of this locus is assumed; it has not been demonstrated. |
 | `genotypeEditor.pairAssumed` | Se supone que {dominant} domina sobre {recessive}; no está demostrado. | {dominant} is assumed to be dominant over {recessive}; it has not been demonstrated. |
 
-`{locus}` is the row's label below. The two notes of an assumed
+`{locus}` is the row's label below. `genotypeEditor.toggle` is a
+toggle's whole name: `{control}` is one of the five keys before the Y,
+or the sex chromosomes', and `{value}` is `genotypeEditor.value`, or the
+complement's words (amendment D). The two notes of an assumed
 dominance are no longer shown under their rows, nor in the gene panel;
 they wait for the gene pages (amendments A and C).
 
@@ -300,7 +322,7 @@ I and Sp (amendments A and B, 1 December 2026):
 The gene panel's heading and the info button put "Locus" / "locus"
 back, "Locus A (agouti)", "About locus A (agouti)" (`genes.md`).
 
-**The alleles** (`allele.<locus>.<id>.name`), after the symbol in the opened list:
+**The alleles** (`allele.<locus>.<id>.name`), after the symbol in a toggle's name and in the gene panel's list:
 
 | locus | es | en |
 |---|---|---|
@@ -330,24 +352,28 @@ classic among them.
 ## 5. How it is verified
 
 - **In Vitest, under jsdom**: two editors on one page, for the mother
-  and the father, have no id in common and no two menus with the same
-  accessible name. The options of the lists repeat by design and are not
-  compared. A menu's value reads with the allele's name, "a, non-agouti";
-  no row has a note, and no menu a description (amendment A).
-  Each block is a group named by its heading, and holds the rows of the
-  table of section 1, in that order (phase 6).
+  and the father, have no id in common and no two toggles with the same
+  accessible name. A toggle's name reads with the allele's name, "A
+  (agouti), first allele: a, non-agouti"; no row has a note, and no
+  toggle a description (amendment A). A press, Enter, Space and the
+  right and down arrows move a toggle forward through the alleles in
+  order of dominance, the last going back to the first, C → c<sup>b</sup>
+  → c<sup>s</sup> → c → C; the left and up arrows move it back, C → c;
+  the toggle of the sex chromosomes goes XX → XY → XXY → XX (amendment
+  D). Each block is a group named by its heading, and holds the rows of
+  the table of section 1, in that order (phase 6).
   This is the second test of a component in jsdom, beside the cat's, and
   `testing.md` lists it.
 - **In Playwright, in the builder**, in both languages, with axe, the
-  automatic accessibility checker, on each state: every menu reached by
-  the Tab key in the order of section 3, and an allele chosen with the
-  keyboard alone; choosing b in the first menu and B in the second keeps
-  b/B; a typed letter on a closed menu changes the allele and gives one
-  announcement; O/o XX to XY to XX gives O/o again; the O row changes
-  from two menus to one with the complement; no note of an assumed
-  dominance shows in the editor, and choosing S/w<sup>g</sup> announces
-  the cat alone (amendment A); at 320 px nothing scrolls
-  sideways, with a list open too.
+  automatic accessibility checker, on each state: every toggle reached
+  by the Tab key in the order of section 3, and an allele chosen with
+  the keyboard alone; b in the first toggle and B in the second keeps
+  b/B; a press, Enter, Space and an arrow each change the allele and
+  give one announcement; O/o XX to XY to XX gives O/o again; the O row
+  changes from two toggles to one with the complement; no note of an
+  assumed dominance shows in the editor, and choosing S/w<sup>g</sup>
+  announces the cat alone (amendment A); at 320 px nothing scrolls
+  sideways, and the toggles are 44 px high.
 - **The texts**: every locus and allele has its entry in both languages
   (`i18n.md`).
 
@@ -409,6 +435,8 @@ enough to choose an allele, and no more. For one locus, in this order:
   and Sp, the line says so in a few words;
 - for each allele the app offers, in order of dominance, its symbol
   drawn by `AlleleSymbol` and one short line on what the cat looks like.
+  Since amendment D this list is where a student sees every allele a
+  locus offers, which the toggles show one at a time.
   An allele this cat carries is marked in words: "in this cat" when it
   shows, "in this cat, hidden" / "en este gato, oculto" when it does not
   (`genes.panel.carried`, `genes.panel.carriedHidden`).
@@ -494,10 +522,10 @@ own, and covers no control of the editor.
   screen-reader user lands on what they asked for.
 
 Keyboard focus alone does not change it: a keyboard user moving past
-the rows with the Tab key does not make the panel jump at every menu,
+the rows with the Tab key does not make the panel jump at every toggle,
 which would also change what a screen-reader user finds when they reach
 it. Nothing else changes it either: leaving a row, the block headings,
-the gaps between rows, the menu of the sex chromosomes, and the pointer
+the gaps between rows, the row of the sex chromosomes, and the pointer
 moving into the panel to read it. Before any of these events, the panel
 shows the two meanings of "gene" and how to fill it
 (`genes.panel.intro`, `genes.panel.howTo`).
@@ -566,12 +594,12 @@ gives the editor.
   so that a screen reader and speech control still have them (decided by
   the session after the reviews of the live builder, 1 December 2026).
 - **Its changes are not announced.** A message on every move of the
-  focus would talk over the menu's own name and value, and an action of
+  focus would talk over the toggle's own name and value, and an action of
   the user already gives one announcement, the cat's (`react.md`,
   Announcements; WCAG 4.1.3 asks that status messages be announced, and
   a change of the panel is not one).
 - **The info buttons** are 24 × 24 CSS pixels at least (WCAG 2.5.8),
-  reached by the Tab key after the row's menus, and pressed with Enter
+  reached by the Tab key after the row's toggles, and pressed with Enter
   or Space.
 - **A glossary term** is a button, named by the term, that opens a
   popover dialog labelled by the term; when the summary that holds it
@@ -619,7 +647,7 @@ gives the editor.
   their headings; `onLocusActive` is called on a change of an allele, on
   a change of the complement (with O), on a mouse pointer resting
   250 ms in a row and on an info button, and not on a mouse crossing
-  rows without resting, and not on the focus of a menu, for a touch
+  rows without resting, and not on the focus of a toggle, for a touch
   pointer, the block headings, or the row of the sex chromosomes; each
   info button has its locus's name, unique across two editors, and the
   narrow one `aria-expanded`; `GeneSummary` shows "This cat: O/Y" for an

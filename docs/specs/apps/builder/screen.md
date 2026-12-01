@@ -25,7 +25,11 @@ icon of a link to a new tab, and no seed on the screen. **Amended by the owner o
 December 2026**, after seeing phase 5 (`genotype-editor.md`, its
 amendments A and B): the uncertainty marks leave the editor for the
 gene panel, and the editor is smaller, its row labels without the word
-"Locus", "O (orange)", its rows compact and its info buttons small. It serves the
+"Locus", "O (orange)", its rows compact and its info buttons small.
+**Amended by the owner on 1 December 2026**, after the builder was
+published (`genotype-editor.md`, amendment D): the editor's menus become
+toggles, and the button's line is one sentence with a "Why?" that opens
+the rest. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
@@ -57,7 +61,8 @@ the drawing).
   `seeded`, the list of what the seed changed in this cat, empty when nothing ([`plan-cat.md`](../../render/plan-cat.md));
   the component **`Cat`** draws the plan.
 - **The genotype editor**, the controls of the alleles: a row for the sex
-  chromosomes, then one row per locus, its name and two menus, which
+  chromosomes, then one row per locus, its name and two toggles, buttons
+  that each show an allele and move to the next at each press, which
   reads as the genotype, "A/a", the rows grouped in blocks, pigment
   colour, pattern, white and hair (phase 6)
   ([`genotype-editor.md`](../../ui/genotype-editor.md)).
@@ -80,10 +85,16 @@ this screen writes an allele by hand.
   (`crypto.getRandomValues`, in one function of `src/ui`, so that a test
   can fix it) and gives another cat of the same genotype; nothing else
   on the screen changes, and no seed is printed. A line beside it says
-  what it stands for (`builder.reroll.about`): the patches of a
+  what it stands for, in one sentence (`builder.reroll.about`), and a
+  disclosure after it, "Why?" / "¿Por qué?" (`builder.reroll.why`),
+  opens the rest (`builder.reroll.whyText`): the patches of a
   tortoiseshell come from chance, the random inactivation of an X; the
   grade of white and the eyes of a cat white by W come from chance and
   also from genes we don't model (research, sections 4.5 and 4.1). The
+  disclosure is closed at first, and is the browser's own, `<details>`,
+  which a screen reader reads as a button that says whether it is open
+  (decided by the owner on 1 December 2026, after the builder was
+  published: the line had been the three sentences in full). The
   gold eyes where no locus decides depend on genes the builder does not
   model, so it draws one colour for them and the button does not change
   them (`builder.eyes.fixed`).
@@ -154,7 +165,7 @@ reload loses it, which changes only what the next change from XY keeps.
 
 | state | what the user sees | what they can do |
 |---|---|---|
-| first open | the wild-type brown mackerel tabby male, gold eyes with the fixed-eyes note, the button, inactive, with its line, the editor at the wild type in its blocks, every row reading as its genotype; the gene panel with its introduction (phase 6) | change any allele and the sex chromosomes; move to a locus to read about its gene |
+| first open | the wild-type brown mackerel tabby male, gold eyes with the fixed-eyes note, the button, inactive, with its line and its "Why?" closed, the editor at the wild type in its blocks, every row reading as its genotype; the gene panel with its introduction (phase 6) | change any allele and the sex chromosomes; move to a locus to read about its gene |
 | on a locus (phase 6) | the gene panel shows that locus's summary: its heading, this cat's genotype there, one line on what the gene does, one short line per allele with "in this cat" on the alleles it carries; technical words as buttons; it keeps it when the focus leaves the editor or the pointer leaves the rows | read the panel; open a word's popover and its Wikipedia link; move to another locus |
 | masked, W | a white cat, eyes drawn (both blue, odd, or neither blue); the white-coat note and the eyes note; the other loci still editable | change alleles that do not show; re-roll to see other eyes |
 | masked, W with c<sup>s</sup>/c<sup>s</sup> | white, eyes blue, forced, with the forced-eyes note; the button inactive | |
@@ -170,7 +181,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
 | uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; what is not known of a locus ("gene unknown", an assumed dominance) is in neither the editor nor the gene panel, and waits for the gene pages (amendments A and C of `genotype-editor.md`) | |
-| narrow, 320 px | one column: a small picture of the cat kept in view at the top, the button, then the editor, the whole width, then the button's line and the notes; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two menus; an opened list or summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
+| narrow, 320 px | one column: a small picture of the cat kept in view at the top, the button and its line with "Why?", then the editor, the whole width, then the notes; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two toggles, which are 44 px high; an opened summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
 
@@ -216,7 +227,9 @@ filled by the screen, and an allele or a genotype in it is drawn by
 | `builder.home` | Genética del pelaje del gato: inicio | Cat coat genetics: home |
 | `home.builder.link` | Constructor de pelajes | Coat builder |
 | `home.builder.about` | Elige los alelos de cada locus y mira el gato que dan. | Choose the alleles at each locus and see the cat they give. |
-| `builder.reroll.about` | Este botón representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | This button stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |
+| `builder.reroll.about` | Este botón representa el azar y genes que no modelamos. | This button stands for chance and genes we don't model. |
+| `builder.reroll.why` | ¿Por qué? | Why? |
+| `builder.reroll.whyText` | Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |
 | `builder.reroll` | Otro gato con este genotipo | Another cat with this genotype |
 | `builder.reroll.nothing` | Este genotipo no deja nada al azar. | This genotype leaves nothing to chance. |
 | `builder.eyes.fixed` | Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color, y el botón no lo cambia. | The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them, and the button does not change it. |
@@ -329,8 +342,9 @@ standard is WCAG 2.2 at level AA.
   between them; the blocks of the editor and the panel's locus are a
   level below.
 - **Keyboard order**: the link to the home page, the re-roll button,
-  then the genotype editor's menus in its own order, with each row's
-  info button after its menus; on a narrow screen, the term buttons of
+  then the "Why?" of the button's line, then the genotype editor's
+  toggles in its own order, with each row's
+  info button after its toggles; on a narrow screen, the term buttons of
   a summary opened under a row come after that row's info button. In
   the gene panel its scrolling area, when it overflows, and its term
   buttons take the focus; a row's info button brings the focus to it,
@@ -361,9 +375,10 @@ standard is WCAG 2.2 at level AA.
   column at 765 px in a window of 600. On one column a small picture is
   kept in view too, as section 6 says, and every control under it keeps
   a scroll margin the height of the picture.
-- **The button's line**, `builder.reroll.about`, describes the re-roll
-  button (`aria-describedby`), so a screen reader reads what it stands
-  for with the button; when the button is inactive, its reason,
+- **The button's line**, `builder.reroll.about`, its one sentence,
+  describes the re-roll button (`aria-describedby`), so a screen reader
+  reads what it stands for with the button; the rest, behind "Why?", is
+  read when the user opens it; when the button is inactive, its reason,
   `builder.reroll.nothing`, is read too. An inactive button stays in
   the order of the Tab key, so a keyboard user can reach it and hear
   why.
@@ -371,7 +386,8 @@ standard is WCAG 2.2 at level AA.
   popover; a link that opens a new tab says so by an icon and a text
   for screen readers only (`glossary.md`).
 - **Target size** (WCAG 2.5.8): the re-roll button at least 24 × 24 CSS
-  pixels; the editor's menus as its spec says.
+  pixels; the editor's toggles as its spec says; the "Why?" at least 24
+  CSS pixels high.
 - **Colour** never carries information alone: the coat, the white and
   the eyes are all in the description (WCAG 1.4.1).
 
@@ -388,19 +404,23 @@ With the gene panel (phase 6), the layout keeps these constraints:
   its column, no taller than the window, with a scroll of its own;
   neither covers a control;
 - on a narrow screen, one column: the cat's heading, a small picture of
-  the cat, the re-roll button, the editor, then the button's line and
+  the cat, the re-roll button and its line with "Why?", the editor, then
   the notes; the panel's summaries open under their rows. The picture,
   about 30% of the window's height (`30vh`), stays in view at the top of
   the window while the editor scrolls under it (`position: sticky`), so
   that a student who changes an allele far down the editor, W at KIT on
   a phone, sees the cat change; it never covers a control that takes the
   focus, since each control under it keeps a scroll margin the height of
-  the picture. The button's line and the notes, which hold no control,
-  are drawn after the editor so that the editor starts right under the
-  button; in the order of the page they stay after the button, where a
-  screen reader reads them with the cat. Decided by the session after
-  the reviews of the live builder, 1 December 2026, in place of "on one
-  column nothing is kept in view"; checked at 375 × 667 and 768 × 1024;
+  the picture. The notes, which hold no control, are drawn after the
+  editor so that the editor starts close under the button; in the order
+  of the page they stay after the button, where a screen reader reads
+  them with the cat. Decided by the session after the reviews of the
+  live builder, 1 December 2026, in place of "on one column nothing is
+  kept in view"; checked at 375 × 667 and 768 × 1024. The button's line
+  was drawn after the editor too until its "Why?", a control, came on 1
+  December 2026: drawn there, the Tab key would go from the button down
+  past the editor to "Why?" and back up to the editor, so the line, now
+  one sentence, stays under the button (decided by the session);
 - the order of the page, and of the Tab key, is the same on every width:
   the cat, the button, the editor, the panel;
 - each block of the editor keeps its background and its heading at
