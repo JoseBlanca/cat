@@ -1,0 +1,61 @@
+# Use cases
+
+What the people who come to cat_coat come to do. Written on 1 December
+2026 with the first piece of the coat builder, as the `building` skill
+asks; it grows with the pieces. Each piece of work names the case it
+serves. The architecture is in [`docs/architecture.md`](architecture.md),
+the genetics in the domain spec and the research it points to.
+
+## Who comes
+
+- **A student**, from secondary school to the first years of a degree in
+  biology, in Spanish or in English. They come in a class, sent by a
+  teacher, or alone to revise. They know some Mendelian genetics, or
+  none.
+- **A teacher** preparing a class or giving it. They look for a cat that
+  shows one idea, dominance, an allelic series, X-linkage, epistasis, and
+  show it projected or send it to the class. They decide from the text of
+  the screen whether it can be shown to students.
+- **A visitor** at an outreach event, often on a tablet at a stand, with
+  no genetics and a minute or two. They come to make a cat and to be
+  surprised by it.
+
+## The coat builder
+
+**B1. Make a cat from a genotype.** The user chooses two alleles at each
+locus and the sex chromosomes, and sees the cat drawn at once. A student
+checks what a genotype gives; a visitor makes the cat they have at home.
+Built by piece 1.
+
+**B2. See what the genotype leaves to chance.** The user asks for another
+cat of the same genotype and sees the white of a spotted cat, the patches
+of a tortoiseshell or the eyes of a white cat change while the genotype
+stays. A teacher uses it to separate the genotype from the individual:
+variable expressivity, X-inactivation. The seed on the screen names the
+cat. Built by piece 1.
+
+**B3. See one locus hide another.** The user changes an allele and the
+cat does not change, or turns white whatever else is chosen: a/a hides
+the stripes, W hides everything. The cat shows it in piece 1; why it
+happens, the steps of the explanation, come in piece 2.
+
+**B4. Choose what no locus decides.** The colour of the eyes of most cats
+is polygenic, so the user chooses it, copper, gold, green or hazel,
+where no locus forces it. Built by piece 1.
+
+**B5. Read why the cat looks as it does**, the steps from the genotype to
+the cat, and its name in a registry. Piece 2.
+
+**B6. Send a cat to someone**, a teacher to a class, by a link that keeps
+the genotype, the seed and the language; and switch the language on the
+page. Piece 3.
+
+## Later
+
+- **The cross simulator**: two parents give the offspring, with their
+  fractions, and a litter of kittens drawn as individuals. A teacher shows
+  9:3:3:1 or the tortoiseshell daughters of a red father.
+- **The problems**: genetics exercises for class, which a student solves
+  and checks.
+
+Each gets its own cases when it is planned.
