@@ -71,6 +71,10 @@
     "es": "{symbol}, {name}",
     "en": "{symbol}, {name}"
   },
+  "genotypeEditor.toggle": {
+    "es": "{control}: {value}",
+    "en": "{control}: {value}"
+  },
   "glossary.wikipedia": {
     "es": "Wikipedia",
     "en": "Wikipedia"

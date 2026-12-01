@@ -133,8 +133,35 @@
 }
 
 .aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* "Why?": the browser's own disclosure, its summary a target of 24 CSS
+   px at least (WCAG 2.5.8), underlined in the accent so that it is told
+   from the text by more than its colour (WCAG 1.4.1). */
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.whySummary {
+  display: list-item;
+  inline-size: fit-content;
+  min-block-size: var(--target-min);
+  line-height: var(--target-min);
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.whySummary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .notes {
@@ -152,8 +179,10 @@
    decided after the reviews of the live builder, 1 December 2026). The
    picture is 30% of the window's height, centred on the stage. The cat's
    column gives its parts to the page's column, so that the picture can
-   stay in view along the whole of it; the re-roll's line and the notes
-   go after the editor, so that the editor starts right under the button.
+   stay in view along the whole of it; the notes go after the editor, so
+   that the editor starts close under the button. The re-roll's line stays
+   under the button, since its "Why?" takes the focus, and drawn after the
+   editor it would send the Tab key down and back up (screen.md, section 6).
    This block comes last, so that it wins over the rules of every width
    above. Every control under the picture keeps a scroll margin the height of
    the picture, so that the browser, when it moves the focus there,
@@ -186,7 +215,6 @@
     );
   }
 
-  .aside,
   .notes {
     order: 1;
   }

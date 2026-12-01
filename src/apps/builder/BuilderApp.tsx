@@ -186,13 +186,26 @@ export function BuilderApp({
                 {say(builder["builder.reroll.nothing"]).node}
               </ScreenReaderOnly>
             </div>
-            <p id={rerollAbout} className={classOf(styles, "aside")}>
-              {
-                say(builder["builder.reroll.about"], {
-                  W: alleleMessage("KIT", "W"),
-                }).node
-              }
-            </p>
+            {/* What the button stands for, in one sentence that describes
+                it, and the rest behind "Why?", the browser's own
+                disclosure (screen.md, section 1). */}
+            <div className={classOf(styles, "aside")}>
+              <p id={rerollAbout}>
+                {say(builder["builder.reroll.about"]).node}
+              </p>
+              <details className={classOf(styles, "why")}>
+                <summary className={classOf(styles, "whySummary")}>
+                  {say(builder["builder.reroll.why"]).node}
+                </summary>
+                <p>
+                  {
+                    say(builder["builder.reroll.whyText"], {
+                      W: alleleMessage("KIT", "W"),
+                    }).node
+                  }
+                </p>
+              </details>
+            </div>
             {notes.length > 0 && (
               <div className={classOf(styles, "notes")}>
                 {notes.map((note) => (

@@ -69,7 +69,8 @@
   --target-min: 1.5rem;
   --indicator-size: 1rem;
   --icon-size: 0.75rem;
-  --menu-min: 3.5rem;
+  --toggle-min: 2.5rem;
+  --target-touch: 2.75rem;
   --row-label-min: 6rem;
   --measure: 40rem;
   --page-max: 75rem;

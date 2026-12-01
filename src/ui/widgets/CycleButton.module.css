@@ -1,0 +1,43 @@
+/* The toggle: the value it shows, at least 24 × 24 CSS px (WCAG 2.5.8),
+   its border 3:1 against the surface (WCAG 1.4.11). */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target-min);
+  min-inline-size: var(--toggle-min);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--duration-fast);
+}
+
+.toggle[data-hovered],
+.toggle[data-pressed] {
+  border-color: var(--color-accent);
+}
+
+.toggle[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.value {
+  white-space: nowrap;
+}
+
+/* On one column, where the user is most likely on a phone, a finger's
+   size, 44 CSS px, Apple's and WCAG 2.5.5's (amendment D). The breakpoint
+   is the builder's page's, where it goes to columns
+   (BuilderApp.module.css); a media query cannot read a custom property. */
+@media (width < 52em) {
+  .toggle {
+    min-block-size: var(--target-touch);
+    min-inline-size: var(--target-touch);
+  }
+}

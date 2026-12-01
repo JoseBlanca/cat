@@ -11,7 +11,7 @@ import { test } from "./axe.ts";
 import {
   GLOSSARY,
   locusLabel,
-  menu,
+  toggle,
   openBuilder,
   setPair,
   text,
@@ -91,22 +91,26 @@ const STATES: readonly State[] = [
     name: "uncertain",
     reach: (page, language) => setPair(page, language, "KIT", "S", "wg"),
   },
+  // The re-roll's line with its "Why?" open (screen.md, section 1).
   {
-    name: "narrow-320-list-open",
+    name: "reroll-why-open",
+    reach: async (page, language) => {
+      await page.getByText(text("builder.reroll.why", language)).click();
+    },
+  },
+  // The toggles (genotype-editor.md, amendment D): C, a locus of four
+  // alleles, mid-cycle at cs/C, its first toggle with the focus of the
+  // keyboard, wide and on one column.
+  {
+    name: "toggle-focus",
+    asLeft: true,
+    reach: (page, language) => focusMidCycle(page, language),
+  },
+  {
+    name: "narrow-320-toggle-focus",
     width: 320,
     asLeft: true,
-    reach: async (page, language) => {
-      // The longest names of an open list, C's in Spanish (genotype-editor.md, section 3).
-      const first = menu(
-        page,
-        text("genotypeEditor.allele1", language, {
-          locus: locusLabel("C", language),
-        }),
-      );
-      await first.scrollIntoViewIfNeeded();
-      await first.click();
-      await page.getByRole("listbox").waitFor();
-    },
+    reach: (page, language) => focusMidCycle(page, language),
   },
   // The gene panel (genotype-editor.md, section 7): on a locus after a
   // change, the marks of the alleles shown and hidden, its focus after an
@@ -240,6 +244,24 @@ const STATES: readonly State[] = [
   },
 ];
 
+/**
+ * C at cb/C, then its first toggle moved on to cs by the right arrow, so
+ * that it has the focus of the keyboard and shows its ring; the mouse
+ * out of the way.
+ */
+async function focusMidCycle(page: Page, language: Language): Promise<void> {
+  await setPair(page, language, "C", "cb", "C");
+  const first = toggle(
+    page,
+    text("genotypeEditor.allele1", language, {
+      locus: locusLabel("C", language),
+    }),
+  );
+  await first.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.mouse.move(0, 0);
+}
+
 test.use({ locale: "en-US" });
 
 for (const state of STATES) {
@@ -256,7 +278,7 @@ for (const state of STATES) {
         if (state.asLeft !== true) {
           await page.mouse.move(0, 0);
           await page.evaluate(() => {
-            // No focus ring left on the last menu the script chose.
+            // No focus ring left on the last toggle the script pressed.
             if (document.activeElement instanceof HTMLElement) {
               document.activeElement.blur();
             }

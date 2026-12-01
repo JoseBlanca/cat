@@ -2,16 +2,18 @@
  * The genotype editor (`docs/specs/ui/genotype-editor.md`): the controls
  * with which a user chooses the sex chromosomes and the two alleles at
  * each locus of one cat. A row for the sex chromosomes, then one row per
- * locus, its name and two menus with a slash between them, so that the
- * row reads as the genotype, "A/a". The rows are grouped in blocks, the
+ * locus, its name and two toggles with a slash between them, so that the
+ * row reads as the genotype, "A/a". A toggle shows one allele, and a
+ * press moves it to the next allele of the locus in order of dominance,
+ * the last going back to the first (amendment D). The rows are grouped in blocks, the
  * sex chromosomes, the colour of the pigment, the pattern, the white and
  * the hair, each a group named by its heading. Each locus's row has an
  * info button, which on a wide screen shows the locus in the gene panel
  * beside the editor and on a narrow one opens the same summary under the
  * row (section 7).
  *
- * It holds no state of the genotype: every menu shows the genotype the
- * page gives, and every choice goes to `onChange` as the whole new
+ * It holds no state of the genotype: every toggle shows the genotype the
+ * page gives, and every press goes to `onChange` as the whole new
  * genotype, once per action. A change of the sex chromosomes is made by
  * the core's `withComplement`, which keeps the second X of a male as the
  * spare X the page holds. What is uncertain of a locus is the gene
@@ -19,7 +21,7 @@
  * 2026).
  *
  * Two editors can share a page, the cross's mother and father: the
- * instance names each one and prefixes the names of its menus, and every
+ * instance names each one and prefixes the names of its toggles, and every
  * id is made by React, so that the two share no name and no id.
  */
 import {
@@ -55,7 +57,6 @@ import { alleleMessage } from "../text/AlleleSymbol.tsx";
 import {
   type Entry,
   formatMessage,
-  joinMessages,
   type Message,
   type MessageValues,
 } from "../text/formatMessage.tsx";
@@ -63,7 +64,7 @@ import { alleleNameEntry, locusLabelEntry } from "../text/texts.ts";
 import { InfoButton } from "../widgets/InfoButton.tsx";
 import { PopoverHostContext, usePopoverHost } from "../widgets/popoverHost.ts";
 import { ScreenReaderOnly } from "../widgets/ScreenReaderOnly.tsx";
-import { Select, type SelectOption } from "../widgets/Select.tsx";
+import { CycleButton } from "../widgets/CycleButton.tsx";
 import { autosomalLoci, type BlockId, LOCUS_BLOCKS } from "./blocks.ts";
 import { GeneSummary } from "./GeneSummary.tsx";
 import styles from "./GenotypeEditor.module.css";
@@ -76,13 +77,13 @@ export interface GenotypeEditorProps {
   readonly spare: XChromosome | null;
   /** Called once per action of the user, with the whole new genotype and spare X. */
   readonly onChange: (next: Genotype, spare: XChromosome | null) => void;
-  /** The complements offered, in order; one means fixed, and no menu is shown. */
+  /** The complements offered, in order; one means fixed, and no toggle is shown. */
   readonly complements: readonly [Complement, ...Complement[]];
   /** The instance, when there are several on a page; none when it is alone. */
   readonly instance?: {
     /** The editor's whole accessible name: "Genotipo de la madre" / "Mother's genotype". */
     readonly name: Message;
-    /** The short prefix of its menus' names: "Madre" / "Mother". */
+    /** The short prefix of its toggles' names: "Madre" / "Mother". */
     readonly prefix: Message;
   };
   /** The language of the page. */
@@ -214,6 +215,7 @@ export function GenotypeEditor({
 
   const editorName = instance?.name ?? say(ui["genotypeEditor.name"]);
   const complementWords = say(ui["genotypeEditor.complement"]);
+  const complementShown = say(ui[`complement.${complement}`]);
 
   return (
     <div
@@ -229,24 +231,20 @@ export function GenotypeEditor({
         {complements.length > 1 ? (
           <div className={classOf(styles, "row")}>
             <span className={classOf(styles, "controls")}>
-              <Select
-                label={prefixed(complementWords)}
-                options={complements.map(
-                  (offered): SelectOption<Complement> => {
-                    const words = say(ui[`complement.${offered}`]);
-                    return { value: offered, label: words, shown: words };
-                  },
-                )}
+              <CycleButton
+                name={say(ui["genotypeEditor.toggle"], {
+                  control: prefixed(complementWords),
+                  value: complementShown,
+                })}
+                shown={complementShown}
+                values={complements}
                 value={complement}
                 onChange={changeComplement}
-                describedBy={null}
               />
             </span>
           </div>
         ) : (
-          <p className={classOf(styles, "row")}>
-            {say(ui[`complement.${complement}`]).node}
-          </p>
+          <p className={classOf(styles, "row")}>{complementShown.node}</p>
         )}
       </Block>
       {LOCUS_BLOCKS.map(({ block, loci }) => (
@@ -310,54 +308,53 @@ interface ORowProps {
   readonly onChange: (index: 0 | 1, allele: OAllele) => void;
 }
 
-/** The row of O: one menu per X, and the Y of a male, which carries no allele of O. */
+/** The row of O: one toggle per X, and the Y of a male, which carries no allele of O. */
 function ORow({ sex, shared, onChange }: ORowProps): ReactElement {
   const { language, prefixed } = shared;
   const say = (entry: Entry, values?: MessageValues): Message =>
     formatMessage(entry, language, values);
-  const options = alleleOptions("O", language);
   const label = say(locusLabelEntry("O"));
   const xs = sex.x;
   return (
     <Row locus="O" label={label} shared={shared}>
       {xs.length === 1 ? (
-        <Select
-          label={prefixed(say(ui["genotypeEditor.xOnly"], { locus: label }))}
-          options={options}
+        <AlleleToggle
+          locus="O"
+          control={prefixed(say(ui["genotypeEditor.xOnly"], { locus: label }))}
           value={xs[0].O}
+          language={language}
           onChange={(allele) => {
             onChange(0, allele);
           }}
-          describedBy={null}
         />
       ) : (
         <>
-          <Select
-            label={prefixed(say(ui["genotypeEditor.x1"], { locus: label }))}
-            options={options}
+          <AlleleToggle
+            locus="O"
+            control={prefixed(say(ui["genotypeEditor.x1"], { locus: label }))}
             value={xs[0].O}
+            language={language}
             onChange={(allele) => {
               onChange(0, allele);
             }}
-            describedBy={null}
           />
           <Slash />
-          <Select
-            label={prefixed(say(ui["genotypeEditor.x2"], { locus: label }))}
-            options={options}
+          <AlleleToggle
+            locus="O"
+            control={prefixed(say(ui["genotypeEditor.x2"], { locus: label }))}
             value={xs[1].O}
+            language={language}
             onChange={(allele) => {
               onChange(1, allele);
             }}
-            describedBy={null}
           />
         </>
       )}
       {sex.complement !== "XX" && (
         <>
           <Slash />
-          {/* A male's one X: the Y takes the place of a second menu, so
-              that the menu lines up with the first allele of every row. */}
+          {/* A male's one X: the Y takes the place of a second toggle, so
+              that the toggle lines up with the first allele of every row. */}
           <span
             className={
               xs.length === 1
@@ -384,7 +381,7 @@ interface AutosomalRowProps<L extends AutosomalLocus> {
   readonly onChange: (locus: L, pair: Pair<AlleleOf[L]>) => void;
 }
 
-/** One autosomal locus: its name and its two menus. */
+/** One autosomal locus: its name and its two toggles. */
 function AutosomalRow<L extends AutosomalLocus>({
   locus,
   pair,
@@ -393,36 +390,35 @@ function AutosomalRow<L extends AutosomalLocus>({
 }: AutosomalRowProps<L>): ReactElement {
   const { language, prefixed } = shared;
   const [first, second] = pair;
-  const options = alleleOptions(locus, language);
   const label = formatMessage(locusLabelEntry(locus), language);
   return (
     <Row locus={locus} label={label} shared={shared}>
-      <Select
-        label={prefixed(
+      <AlleleToggle
+        locus={locus}
+        control={prefixed(
           formatMessage(ui["genotypeEditor.allele1"], language, {
             locus: label,
           }),
         )}
-        options={options}
         value={first}
+        language={language}
         onChange={(allele) => {
           onChange(locus, [allele, second]);
         }}
-        describedBy={null}
       />
       <Slash />
-      <Select
-        label={prefixed(
+      <AlleleToggle
+        locus={locus}
+        control={prefixed(
           formatMessage(ui["genotypeEditor.allele2"], language, {
             locus: label,
           }),
         )}
-        options={options}
         value={second}
+        language={language}
         onChange={(allele) => {
           onChange(locus, [first, allele]);
         }}
-        describedBy={null}
       />
     </Row>
   );
@@ -435,22 +431,22 @@ interface RowProps {
   /** The row's visible label, which names its group. */
   readonly label: Message;
   readonly shared: RowShared;
-  /** The row's menus. */
+  /** The row's toggles. */
   readonly children: ReactNode;
 }
 
 /**
- * One row: a group named by its label, its menus, and its info button,
+ * One row: a group named by its label, its toggles, and its info button,
  * then, on a narrow screen, the summary of its gene when it is open. A
  * mouse that rests in the row for `HOVER_REST_MS` moves the user to its
  * locus, so that a pointer crossing the rows toward the panel does not;
  * a touch or a pen never does (section 7). The rest starts with the
  * mouse moving in the row, not with `pointerenter`, which a browser also
- * sends when a list that covered the row closes under a still pointer:
- * choosing an allele of Sp from a list over the row of KIT would then
- * show KIT. Leaving the row cancels it, and so does a change of an
- * allele, which shows its own locus; a move over a menu's open list,
- * which React passes up to the row, does not start it.
+ * sends when something that covered the row goes away under a still
+ * pointer, as the open list of a menu did before the toggles. Leaving the
+ * row cancels it, and so does a change of an allele, which shows its own
+ * locus; a move over a popover drawn elsewhere in the page, which React
+ * passes up to the row, does not start it.
  */
 function Row({ locus, label, shared, children }: RowProps): ReactElement {
   const labelId = useId();
@@ -482,8 +478,8 @@ function Row({ locus, label, shared, children }: RowProps): ReactElement {
   }, []);
   function move(event: PointerEvent): void {
     const current = rest.current;
-    // A move over a menu's open list, drawn elsewhere in the page, reaches
-    // the row through React and is not a move in the row.
+    // A move over a popover, drawn elsewhere in the page, reaches the row
+    // through React and is not a move in the row.
     const inRow =
       event.target instanceof Node &&
       event.currentTarget.contains(event.target);
@@ -571,39 +567,46 @@ function Slash(): ReactElement {
   );
 }
 
+/** What the toggle of one allele is drawn with. */
+interface AlleleToggleProps<L extends LocusId> {
+  readonly locus: L;
+  /** Its words, which allele of which row: "A (agouti), first allele". */
+  readonly control: Message;
+  readonly value: AlleleOf[L];
+  readonly language: Language;
+  readonly onChange: (allele: AlleleOf[L]) => void;
+}
+
 /**
- * The options of a menu of a locus: every allele in order of dominance,
- * listed as its symbol and its name, "cs colourpoint (Siamese)", and shown
- * when chosen as its symbol, read as the symbol with its name,
- * "cs, colourpoint (Siamese)" (`genotypeEditor.value`). The words read are
- * one hidden element and the symbol seen is hidden from a screen reader,
- * since a browser puts a space between a visible and a hidden element.
+ * The toggle of one allele: it shows the allele's symbol, goes through
+ * the alleles of the locus in order of dominance, and is named by its
+ * words and the allele with its name, "A (agouti), first allele: a,
+ * non-agouti" (`genotypeEditor.toggle`, `genotypeEditor.value`).
  */
-function alleleOptions<L extends LocusId>(
-  locus: L,
-  language: Language,
-): SelectOption<AlleleOf[L]>[] {
-  return ALLELES[locus].map((allele) => {
-    const symbol = alleleMessage(locus, allele);
-    const name = formatMessage(alleleNameEntry(locus, allele), language);
-    const read = formatMessage(ui["genotypeEditor.value"], language, {
-      symbol,
-      name,
-    });
-    return {
-      value: allele,
-      label: joinMessages([symbol, name], " "),
-      shown: {
-        node: (
-          <>
-            <span aria-hidden="true">{symbol.node}</span>
-            <ScreenReaderOnly>{read.node}</ScreenReaderOnly>
-          </>
-        ),
-        text: read.text,
-      },
-    };
+function AlleleToggle<L extends LocusId>({
+  locus,
+  control,
+  value,
+  language,
+  onChange,
+}: AlleleToggleProps<L>): ReactElement {
+  const symbol = alleleMessage(locus, value);
+  const read = formatMessage(ui["genotypeEditor.value"], language, {
+    symbol,
+    name: formatMessage(alleleNameEntry(locus, value), language),
   });
+  return (
+    <CycleButton
+      name={formatMessage(ui["genotypeEditor.toggle"], language, {
+        control,
+        value: read,
+      })}
+      shown={symbol}
+      values={ALLELES[locus]}
+      value={value}
+      onChange={onChange}
+    />
+  );
 }
 
 /** The sex chromosomes with the X at `index` carrying `allele` at O. */
