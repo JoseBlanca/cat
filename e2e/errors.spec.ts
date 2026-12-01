@@ -137,7 +137,8 @@ test("Copy the details with no clipboard shows them in a box", async ({
     .getByRole("button", { name: shell["errorBar.copy.label"].en })
     .click();
 
-  await expect(page.getByRole("status")).toHaveText(
+  // The bar's own status region, beside the page's, which stays empty.
+  await expect(page.locator("#errors p[role=status]")).toHaveText(
     shell["errorBar.notCopied"].en,
   );
   await expect(

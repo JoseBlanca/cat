@@ -1,0 +1,82 @@
+.header {
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.nav {
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+/* One column on a phone, the cat above the controls; the cat beside the
+   editor once both fit. The cat is not kept in view while the editor
+   scrolls, so nothing ever covers the control with the focus (WCAG
+   2.4.11). */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (width >= 52em) {
+  .layout {
+    grid-template-columns: minmax(0, var(--cat-column)) minmax(0, 1fr);
+  }
+}
+
+.catColumn,
+.genotypeColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.sectionHeading {
+  font-size: var(--text-lg);
+}
+
+/* The ground the cat stands on: the one place where the theme meets the
+   cat, whose outline keeps 3:1 against it (css.md). */
+.stage {
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-stage);
+}
+
+.seedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.aside {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-inline-start: 3px solid var(--color-border);
+  font-size: var(--text-sm);
+}

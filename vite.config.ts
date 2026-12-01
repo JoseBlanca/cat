@@ -32,6 +32,7 @@ export default defineConfig({
   // that does not exist.
   input: {
     index: page("index"),
+    builder: page("builder"),
   },
   // The floor of the browsers (typescript.md). Vite does not read the
   // "browserslist" of package.json, which the lint reads, so the two are

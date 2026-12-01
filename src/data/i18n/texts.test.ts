@@ -1,6 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import type { Complement } from "../../core/genotype.ts";
+import { ALLELES, LOCI } from "../../core/loci.ts";
+import { STATUSES } from "../../core/lociData.ts";
+import { FREE_EYE_COLOURS } from "../../core/phenotype.ts";
+import sources from "../sources.json";
+import builder from "./builder.json";
+import genetics from "./genetics.json";
 import shell from "./shell.json";
+import ui from "./ui.json";
 
 /** The files of the texts, `shell.json` and those added after it. */
 const FILES = readdirSync(import.meta.dirname).filter((file) =>
@@ -37,8 +45,16 @@ interface MarkProblem {
   readonly mark: string;
 }
 
-/** The tags a message may hold, `<gene>`, `<sup>` and `<em>` (i18n.md). */
-const TAG_NAMES = ["gene", "sup", "em"];
+/**
+ * The tags a message may hold, `<gene>`, `<sup>`, `<em>`, and `<en>`, a
+ * term kept in English in a Spanish text (i18n.md).
+ */
+const TAG_NAMES = ["gene", "sup", "em", "en"];
+
+/** The marks of a message without its `<en>` tags, which only Spanish holds. */
+function withoutEnglishTags(marks: readonly string[]): string[] {
+  return marks.filter((mark) => mark !== "<en>" && mark !== "</en>");
+}
 
 /**
  * The marks of a message, sorted, and what is wrong with them. A mark is
@@ -97,7 +113,8 @@ describe("the texts of src/data/i18n", () => {
         const enMarks = marksOf(en ?? "");
         expect(esMarks.problems, `${key}, es`).toEqual([]);
         expect(enMarks.problems, `${key}, en`).toEqual([]);
-        expect(esMarks.marks, key).toEqual(enMarks.marks);
+        expect(enMarks.marks, `${key}, en`).not.toContain("<en>");
+        expect(withoutEnglishTags(esMarks.marks), key).toEqual(enMarks.marks);
       }
     },
   );
@@ -153,6 +170,48 @@ describe("the texts of src/data/i18n", () => {
     expect(marksOf("<gene>O</gene>").marks).not.toEqual(
       marksOf("<em>O</em>").marks,
     );
+  });
+
+  test("every entry of genetics.json names its sources, and each exists in sources.json", () => {
+    for (const [key, entry] of Object.entries(genetics)) {
+      expect(entry.sources.length, key).toBeGreaterThan(0);
+      for (const source of entry.sources) {
+        expect(Object.hasOwn(sources, source), `${key}: ${source}`).toBe(true);
+      }
+    }
+  });
+
+  test("every key built from an id of the model exists", () => {
+    const keys = new Set([
+      ...Object.keys(genetics),
+      ...Object.keys(ui),
+      ...Object.keys(builder),
+    ]);
+    const expected = [
+      ...LOCI.map((locus) => `locus.${locus}.label`),
+      ...LOCI.flatMap((locus) =>
+        ALLELES[locus].map((allele) => `allele.${locus}.${allele}.name`),
+      ),
+      ...STATUSES.map((status) => `badge.${status}`),
+      ...(["XX", "XY", "XXY"] satisfies Complement[]).map(
+        (complement) => `complement.${complement}`,
+      ),
+      ...[...FREE_EYE_COLOURS, "blue", "aqua", "paleBlue"].map(
+        (colour) => `eyes.${colour}`,
+      ),
+    ];
+    for (const key of expected) {
+      expect(keys.has(key), key).toBe(true);
+    }
+  });
+
+  test("the static title of builder/index.html is the English title of the builder", () => {
+    const html = readFileSync(
+      new URL("../../../builder/index.html", import.meta.url),
+      { encoding: "utf8" },
+    );
+    expect(html).toContain(`<title>${builder["builder.title"].en}</title>`);
+    expect(html).toContain('<html lang="en">');
   });
 
   test("the static title of index.html is the English name of the site", () => {

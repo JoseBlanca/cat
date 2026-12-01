@@ -1,0 +1,10 @@
+{
+  "home.builder.link": {
+    "es": "Constructor de pelajes",
+    "en": "Coat builder"
+  },
+  "home.builder.about": {
+    "es": "Elige los alelos de cada locus y mira el gato que dan.",
+    "en": "Choose the alleles at each locus and see the cat they give."
+  }
+}

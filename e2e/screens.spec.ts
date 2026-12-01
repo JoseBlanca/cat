@@ -1,0 +1,117 @@
+/**
+ * The screens, as pictures (testing.md, "Seeing the screens"): not a test
+ * of anything, but a script that takes the builder through the states of
+ * its screen spec (section 3) and writes a PNG of each into screens/, in
+ * Spanish and English, light and dark, for the session and the owner to
+ * look at. Run by `npm run screens`.
+ */
+import type { Page } from "@playwright/test";
+import type { Language } from "../src/ui/language.ts";
+import { test } from "./axe.ts";
+import { openBuilder, setPair } from "./builder.ts";
+import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
+
+/** The cats of the states, by name. */
+const CATS = new Map(
+  [...NAMED_CATS, ...STATE_CATS].map((cat) => [cat.name, cat]),
+);
+
+function cat(name: string): NamedCat {
+  const found = CATS.get(name);
+  if (found === undefined) throw new Error(`no cat ${name}`);
+  return found;
+}
+
+/** A state of the screen: its name, and what brings the page to it. */
+interface State {
+  readonly name: string;
+  /** The width of the window, 1280 unless narrow. */
+  readonly width?: number;
+  /** The whole page rather than the window. */
+  readonly fullPage?: boolean;
+  readonly reach: (page: Page, language: Language) => Promise<void>;
+}
+
+const viaCat =
+  (name: string) =>
+  (page: Page, language: Language): Promise<void> =>
+    setCat(page, language, cat(name));
+
+const STATES: readonly State[] = [
+  { name: "first-open", reach: () => Promise.resolve(), fullPage: true },
+  { name: "masked-W", reach: viaCat("white-W") },
+  { name: "masked-W-cscs", reach: viaCat("white-W-cscs") },
+  { name: "masked-W-cbcs", reach: viaCat("white-W-cbcs") },
+  { name: "masked-W-cbcb", reach: viaCat("white-W-cbcb") },
+  { name: "masked-albino", reach: viaCat("albino") },
+  { name: "masked-white-xxy", reach: viaCat("white-xxy") },
+  { name: "masked-aa", reach: viaCat("black-aa") },
+  { name: "masked-ticked", reach: viaCat("ticked") },
+  { name: "tortoiseshell", reach: viaCat("tortoiseshell") },
+  { name: "tortoiseshell-xxy", reach: viaCat("xxy-tortie") },
+  { name: "calico", reach: viaCat("calico") },
+  { name: "calico-long-tabby", reach: viaCat("calico-long-tabby") },
+  { name: "spotted-with-white-van", reach: viaCat("van") },
+  {
+    name: "spotted-with-white-low",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "wwt"),
+  },
+  { name: "gloves", reach: viaCat("gloves") },
+  { name: "pointed-seal", reach: viaCat("seal-point") },
+  { name: "pointed-blue-mink", reach: viaCat("blue-mink") },
+  { name: "pointed-sepia", reach: viaCat("sepia") },
+  { name: "silver-tabby", reach: viaCat("silver-tabby") },
+  { name: "smoke-black", reach: viaCat("black-smoke") },
+  { name: "smoke-tortie", reach: viaCat("smoke-tortie") },
+  { name: "long-hair", reach: viaCat("long-blotched") },
+  { name: "spotted", reach: viaCat("spotted") },
+  { name: "ticked-residual", reach: viaCat("ticked-residual") },
+  { name: "red", reach: viaCat("red") },
+  { name: "lilac", reach: viaCat("lilac") },
+  {
+    name: "narrow-320",
+    width: 320,
+    fullPage: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "S", "wg");
+      await setPair(page, language, "C", "cb", "cs");
+    },
+  },
+  {
+    name: "error",
+    reach: async (page) => {
+      await page.evaluate(() => {
+        setTimeout(() => {
+          throw new Error("cat_coat defect: thrown by the screens script.");
+        });
+      });
+      await page.getByRole("alert").getByRole("link").waitFor();
+    },
+  },
+];
+
+test.use({ locale: "en-US" });
+
+for (const state of STATES) {
+  for (const language of ["es", "en"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`builder-${state.name}-${language}-${theme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.setViewportSize({ width: state.width ?? 1280, height: 900 });
+        // Seed 1: an S/w+ cat of grade 3, an S/S cat of grade 7.
+        await openBuilder(page, language, [1]);
+        await state.reach(page, language);
+        // The picture starts at the top of the page, with no hover left
+        // by the last control the script chose.
+        await page.mouse.move(0, 0);
+        await page.evaluate(() => {
+          window.scrollTo(0, 0);
+        });
+        await page.screenshot({
+          path: `screens/builder-${state.name}-${language}-${theme}.png`,
+          fullPage: state.fullPage ?? false,
+        });
+      });
+    }
+  }
+}
