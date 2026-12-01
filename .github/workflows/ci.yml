@@ -98,6 +98,9 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      # deploy-pages reads the uploaded site through the Actions API; without
+      # this its "Fetching artifact metadata" step fails (1 December 2026).
+      actions: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
