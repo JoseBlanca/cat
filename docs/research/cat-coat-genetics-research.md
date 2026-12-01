@@ -1,0 +1,592 @@
+# Cat Coat Genetics: Research Notes Verifying the Spec
+
+Dec 1, 2026 · research pass on `docs/specs/cat-coat-genetics-spec.md` (spec not edited)
+
+Conventions in this document:
+
+- **Confirmed** means the spec statement matches the primary literature or OMIA. **Corrected** means the spec is wrong or incomplete and a fix is given. **Uncertain** means the evidence is weak or conflicting.
+- **UNVERIFIED** marks a claim I could not check against a primary source. Treat it as provisional.
+- Coordinates are on the current NCBI/Ensembl cat reference **F.catus_Fca126_mat1.0** (GCF_018350175.1) unless they are labelled felCat9 (Felis_catus_9.0). OMIA has lifted all cat variants to Fca126. Variant names follow OMIA's current HGVS form, with the originally published form given where it differs.
+- Reference numbers in square brackets, e.g. [R12], point to the reference list at the end.
+
+---
+
+## Executive summary: changes needed to the spec
+
+Each bullet gives what the spec says → what it should say, with the source.
+
+**Locus table**
+
+1. **O (ARHGAP36).** "5.1 kb deletion in intron 1, raises expression in melanocytes" → **Confirmed, with detail to add.** The deletion is 5,076 bp (felCat9 chrX:110,432,079–110,437,154). It removes an ultra-conserved non-coding element in the first intron, between alternative transcription start sites of *ARHGAP36*. It switches on *Arhgap36* in melanocytes, where the gene is normally silent; whole-skin RNA was about 13× higher in orange cats. ARHGAP36 lowers the level of the PKA catalytic subunit, so the defect sits downstream of MC1R and cAMP. It was perfectly concordant in 188 cats, and the data point to a single origin. The 2009 claim of "multiple origins" is superseded. [R1, R2, OMIA 001201-9685]
+2. **A (ASIP).** "c.122_123delCA" → keep it as the published name, but add the current HGVS name **c.123_124del, p.(M42Efs\*59)** (OMIA variant 493). [R3, OMIA 000201-9685]
+3. **C (TYR), alleles.** "C+ > c^b = c^s > c" with four alleles → **Corrected. Add two alleles:**
+   - **c^m (mocha)**: a tandem duplication of TYR exon 2 that gives the in-frame transcript c.820_936delinsAATCTC, p.(I274_L312delinsNL). It is recessive to C, appears codominant with c^b, and appears temperature-sensitive. [R4]
+   - **c^2**: a second albino allele, c.1204C>T, p.(R402\*). [R5]
+   - Published series: **C > c^b ≥ c^s > c, c^2**, with c^m recessive to C (Imes 2006; Yu 2019). Imes et al. wrote c^b "≥" c^s, not "=".
+   - Fix the variant names. c^s is **p.G302R** (c.940G>A as published by Lyons 2005; OMIA now gives c.904G>A); Schmidt-Küntzel 2005 called it G301R. The albino allele c was published as **c.975delC** and is now listed in OMIA as c.939del, p.(S314Pfs\*9). c^b c.679G>T p.(G227W) is confirmed. [R6, R7, R8, OMIA 000202-9685]
+   - The classical symbol **c^a ("blue-eyed albino")** has no confirmed molecular counterpart. Both molecular albino alleles are reported from blue-eyed cats, or the eye colour is unreported. Do not invent a c^a ↔ c^2 equivalence (UNVERIFIED).
+4. **B (TYRP1).** **Confirmed.** b is c.1261+5G>A (splice), in cis with c.8C>G p.(A3G). b^l is c.298C>T p.(R100\*). The order B > b > b^l matches the palette table (b/b^l = chocolate). [R9, R7, OMIA 001249-9685]
+5. **D (MLPH).** **Confirmed:** c.83del, p.(L28Rfs\*12). [R10, OMIA 000031-9685]
+6. **I (Inhibitor).** "Unknown (mapped to chr D2, 3.3 Mb)" → **Confirmed as still unpublished** as of the February 2026 review. Add: the mapped interval was 95.87–99.21 Mb on D2 in the old 1.9× assembly, peak LOD 10.5. A Chinese laboratory (Petgeno) announced silver-associated non-coding variants and a commercial test in May 2023, but there is **no peer-reviewed publication**. The University of Missouri reports that some phenotypically silver cats carry neither variant. Keep the badge "mapped only". [R11, R12]
+7. **T (Tabby, LVRN).** "Several loss-of-function alleles" → **Confirmed; list them.** The blotched (t^b) alleles are p.(S59\*), p.(D228N) and p.(W841\*). A fourth variant, p.(T139N), is linked to an incompletely penetrant "atypical swirl". OMIA's locus symbol is **Ta** (Ta^b1, Ta^b2, Ta^b3). [R13, OMIA 001429-9685]
+8. **Ti (Ticked, DKK4).** "Ti^A > Ti+, semidominant; Burmese fixed for Ti^A" → **Corrected.**
+   - There are **two** derived alleles: **p.(C63Y)** c.188G>A, which OMIA calls Ti^A, and **p.(A18V)** c.53C>T, which OMIA calls Ti^CK. Compound heterozygotes are ticked.
+   - **The Burmese breed is not fixed.** Of 13 Burmese, 11 were A18V homozygotes, 1 was heterozygous and 1 was homozygous wild type.
+   - Ti^A/+ "obscures tabby markings except on the legs and the tail".
+   - Mechanistically, Ticked does not mask the pattern. It makes the fetal *Dkk4* pre-pattern domains smaller and more numerous (servaline spotting in Savannahs). [R14, R15, OMIA 001484-9685]
+9. **Sp (spotted).** **Confirmed as unknown.** Eizirik 2010 says "one or more additional loci act as modifiers and create a spotted coat by altering mackerel stripes". No gene had been published by 2026. [R16]
+10. **W (KIT).** "617 bp FERV1 LTR insertion" → the paper says a **623 bp** insertion; OMIA lists it as insN[617] at NC_058371.1:g.161388687_161388688. Quote "≈620 bp solo LTR (623 bp in David et al. 2014)". The reason for the 6 bp difference (target-site duplication?) is UNVERIFIED. [R17, OMIA 000209-9685]
+11. **S (KIT).** 7,125 bp full-length FERV1 in intron 1 → **Confirmed.** The order **W > S > w+** is stated by David et al. 2014. **Corrected:** the grade ranges ("S/s 0–50%, S/S 50–100%") are breeder hypothesis, not data. Pedigree data from about 45,000 Siberians show wide overlap between the presumed genotypes (section 4). Show the ranges as overlapping distributions. [R17, R18]
+12. **KIT allelic series.** Add **w^sal ("salmiak")**, a recessive allele: a ≈95 kb deletion about 65 kb downstream of KIT (Finland, 2024). Gloving **w^g** is recessive, c.1035_1036delinsCA, p.(E345_H346delinsDN). For the UI: W > S > w+ > w^g; w^sal recessive to w+. The relation of S to w^g and w^sal has not been formally tested (UNVERIFIED; S is presumably dominant to both). [R19, R20, OMIA 001580-9685, OMIA 001737-9685]
+13. **L (FGF5).** "Four loss-of-function alleles" → **Corrected: five.**
+    - M1 c.356_357insT (Ragdoll)
+    - M2 c.406C>T p.(R136\*) (Norwegian Forest)
+    - M3 c.474del
+    - M4 c.475A>C p.(T159P); M3 and M4 often occur together on one haplotype
+    - **M5 c.577G>A p.(A193T)** (Maine Coon, 2021)
+
+    All are recessive and interchangeable in compound heterozygotes. [R21, R22, R23, OMIA 000439-9685]
+
+**Linkage (cross mode)**
+
+14. "KIT and DKK4 both on B1 … treat as independent" → **Corrected.**
+    - DKK4 (B1: 40.4 Mb) and KIT (B1: 161.3 Mb) are about 121 Mb apart, roughly 180 cM. They are effectively unlinked.
+    - The real v1 linkage is **KIT–FGF5** (FGF5 at B1: 139.6 Mb; about 22 Mb, about 33 cM, recombination fraction r ≈ 0.25–0.3). W/S and long hair can show coupling or repulsion effects in crosses.
+    - For the extended panel, **KIT–CORIN** is about 3.5 Mb apart (about 5 cM), and **HR–DKK4** about 4.5 Mb (about 7 cM). See section 6. [NCBI Gene; R24]
+
+**Resolution chain**
+
+15. **Step 1 (W) "eye colour from a random draw".** → Eye colour is not independent of genotype.
+    - W/W cats had 77× the odds of blue irises of other genotypes; W/w+ cats had an odds ratio of 4.7 [R17].
+    - **W plus c^s/c^s always gives blue eyes.** This is the basis of the "Foreign White" variety (registry detail UNVERIFIED in current GCCF and FIFe standards).
+    - W plus c/c gives albino eyes.
+    - Resolve TYR-driven eye colour before the KIT stop.
+16. **Step 7 (Inhibitor on orange = "cameo").** → Depends on ASIP. O + I + A/- is a red silver tabby (cameo tabby). O + I + a/a is a red smoke. They look alike, but registries name them differently. Torties with I are "smoke tortie" or "silver torbie".
+17. **Step 8 (colourpoint).** → Needs a full TYR genotype table, including c^b/c, c^s/c and c^m (section 2). The "seal" shift is real, but under c^b black is named **sable** (CFA) or **brown** (FIFe, GCCF), and under c^b/c^s it is **natural** mink.
+18. **Edge-case cards.**
+    - "Solid red show cats are usually ticked" is UNVERIFIED; replace it with "solid reds are a/a cats selected for low-contrast markings".
+    - "a/a reds have lower contrast" is breeder lore; no primary data found.
+    - "Calico patches are bigger because of fewer clones" is a plausible, widely repeated explanation; no primary quantitative study found (UNVERIFIED).
+    - Tortoiseshell males are **not always sterile**: XX/XY chimeras can be fertile. Only XXY males are expected to be sterile. [R25, R26, R27]
+    - The deafness card can cite quantitative data (section 4).
+
+**Naming**
+
+19. **Phenotype names.**
+    - "brown tabby" is CFA, TICA and GCCF usage; FIFe EMS writes black tabby (`n 2x`).
+    - "lynx point" is CFA's term in the **Colorpoint Shorthair** breed; FIFe, GCCF and most others say "tabby point". CFA does not register red, cream, tortie or lynx points as Siamese.
+    - "flame point" is Himalayan/Persian and Birman usage, "red point" elsewhere.
+    - Burmese colours in CFA are sable, champagne, blue and platinum, versus brown, chocolate, blue and lilac in FIFe and GCCF.
+    - The Abyssinian "sorrel" (FIFe `o`), formerly "red" in CFA and now listed as cinnamon in CFA, is genetically **cinnamon (b^l/b^l)**, not orange.
+    - Add FIFe EMS codes as a second, systematic naming output (section 3).
+
+**Extended loci and newer discoveries (since 2020)**
+
+20. Add to the "more genes" list (section 5):
+    - copal (MC1R, Kurilian Bobtail, 2019)
+    - glitter (FGFR2 LTR insertion, Bengal, 2024)
+    - salmiak (KIT region, 2024)
+    - dominant blue eyes (PAX3, several alleles 2024–2026, pleiotropic with deafness and white spotting)
+    - Lykoi roan/hypotrichia (HR, 2020)
+    - Ural Rex (LIPH, 2020)
+    - Japanese Bobtail (HES7)
+    - The 2025 FIFe recognition of the corin ("u") code.
+
+---
+
+## 1. Locus-by-locus verification
+
+### 1.1 Summary table (corrected)
+
+| Locus | Alleles (dominance) | Gene (chr: Mb, Fca126) | Causal variant(s), current HGVS (published name) | Status | Verdict | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| O | O, o+ (X-linked; O/o mosaic) | ARHGAP36 (X: 107.7) | 5,076 bp intronic deletion (felCat9 chrX:110,432,079–110,437,154); Toh: "5.1 kb"; Kaelin: "5 kb" | Gene + variant (2025) | Confirmed + detail | 001201-9685 |
+| A | A+ > a | ASIP (A3: 24.8–25.0) | a: c.123_124del, p.(M42Efs\*59) (pub. c.122_123delCA) | Gene + variant | Confirmed, renumbered | 000201-9685 |
+| B | B+ > b > b^l | TYRP1 (D4: 38.1) | b: c.1261+5G>A (+ cis c.8C>G p.A3G); b^l: c.298C>T p.(R100\*) | Gene + variant | Confirmed | 001249-9685 |
+| C | C+ > c^b ≥ c^s > c, c^2; c^m recessive to C, ≈ codominant with c^b | TYR (D1: 43.9–44.0) | c^b c.679G>T p.(G227W); c^s c.940G>A p.(G302R) (OMIA c.904G>A; also called G301R); c^m exon-2 dup → c.820_936delinsAATCTC; c c.975delC (OMIA c.939del); c^2 c.1204C>T p.(R402\*) | Gene + variants | **Corrected (2 alleles added)** | 000202-9685 |
+| D | D+ > d | MLPH (C1: 218.2) | c.83del, p.(L28Rfs\*12) | Gene + variant | Confirmed | 000031-9685 |
+| I | I > i+ | unknown; D2 interval (95.87–99.21 Mb, old assembly) | Unpublished; commercial test (Petgeno 2023) incomplete | Mapped only | Confirmed (no change) | none |
+| T (Ta) | T^M+ > t^b | LVRN/Taqpep (A1: 94.5) | t^b: p.(S59\*), p.(D228N), p.(W841\*); T139N "atypical swirl" | Gene + variants | Confirmed, alleles named | 001429-9685 |
+| Ti | Ti^A ≈ Ti^CK > Ti+ (semidominant) | DKK4 (B1: 40.4) | p.(C63Y) c.188G>A (OMIA Ti^A); p.(A18V) c.53C>T (OMIA Ti^CK) | Gene + variants | **Corrected (two alleles; Burmese not fixed)** | 001484-9685 |
+| Sp | unknown | unknown | none | Mapped/unknown | Confirmed | none |
+| KIT | W > S > w+ > w^g; w^sal recessive | KIT (B1: 161.3) | W: ≈620 bp FERV1 LTR, intron 1 (623 bp in paper; OMIA insN[617]); S: 7,125 bp FERV1, same site; w^g: c.1035_1036delinsCA; w^sal: ≈95 kb deletion ≈65 kb downstream | Gene + variants | **Corrected (size, w^sal)** | 000209, 001737, 001580 |
+| L | L+ > l (5 alleles) | FGF5 (B1: 139.6) | M1 c.356_357insT; M2 c.406C>T p.(R136\*); M3 c.474del; M4 c.475A>C p.(T159P); M5 c.577G>A p.(A193T) | Gene + variants | **Corrected (5, not 4)** | 000439-9685 |
+
+### 1.2 Notes per locus
+
+**O (Orange), ARHGAP36.** Two independent papers appeared in the same issue of *Current Biology* (23 June 2025).
+
+- Toh et al. [R1] report "a 5.1-kilobase (kb) deletion within an intron of the X-linked ARHGAP36 gene". It is "closely and exclusively associated with orange coloration" and removes "a highly conserved putative regulatory element". They found the gene subject to X-inactivation, with CpG-island methylation consistent with random XCI in female cats. The deletion "seems widespread … suggesting a single origin". OMIA places it "within the first intron" and gives Toh's coordinates on the AnAms1.0 assembly.
+- Kaelin et al. [R2] report a 5,076 bp deletion between alternative transcription start sites, spanning an ultra-conserved mammalian element. It was perfectly concordant in 188 additional cats (145 orange: del/Y or del/del; 6 tortie/calico: +/del; 37 non-orange: +/Y or +/+). It causes ectopic, melanocyte-specific *Arhgap36* expression (skin RNA about 13× higher). ARHGAP36 lowers PKA catalytic subunit levels; MC1R and cAMP are intact. Orange is therefore downstream of Mc1r and epistatic to ASIP and MC1R. Other findings:
+  - Single origin estimated at more than 900 years ago.
+  - The deletion sits in a 7.9 Mb recombination desert on the X.
+  - Orange cats show lentigo (black freckles on lips and nose).
+  - Tabby markings survive in orange cats. The authors propose that Edn3 signalling raises melanogenic activity through PKC, independently of PKA.
+- Nothing newer than these two papers was found up to December 2026, apart from OMIA curation. The bioRxiv preprint of Kaelin et al. (November 2024) is superseded.
+- Teaching note: the 2009 linkage paper [R28] suggested "multiple origins" of orange. The 2025 haplotype data point to a single origin. This is a good example of science revising itself.
+
+**A (Agouti), ASIP.** The a allele is a 2 bp deletion causing a frameshift [R3]. Charcoal (Bengal) is a leopard-cat ASIP haplotype (section 5).
+
+**B (Brown), TYRP1.** Lyons et al. 2005 [R9] and Schmidt-Küntzel et al. 2005 [R7] identified the variants independently. b is a splice-donor variant (c.1261+5G>A); Schmidt-Küntzel showed that it causes a 51–54 nt insertion in the transcript. It travels with c.8C>G. b^l (cinnamon) is a nonsense variant, R100\*. The dominance B > b > b^l is classical and consistent with the molecular data: b is hypomorphic, b^l a null. So b/b^l looks chocolate. **Confirmed.**
+
+**C (Colour), TYR.**
+
+- Imes et al. 2006 [R8] give the series "C > c^b ≥ c^s > c". The albino cats in their pedigree had blue eyes and a reddish tapetal reflex; they suggest the classical "red-eyed albino" report may be a misreading.
+- Yu, Grahn & Lyons 2019 [R4] describe **mocha** in Thai-line Burmese. It is a 163 bp duplication in exon 2 / intron 2 that yields an in-frame 111 bp (37 amino acid) deletion. Their updated series is "C > c^b = c^s > c, c^2", with c^m recessive to C. c^b/c^m kittens were lighter, "suggesting that the allele is temperature-sensitive and co-dominant with the Burmese (c^b) allele". Mocha cats have aqua eyes and pink nose leather (from the abstract and OMIA). The exact genotype → phenotype table for c^m/c^s and c^m/c^m is not fully described in the abstract (partly UNVERIFIED).
+- Abitbol et al. 2017 [R5] report the second albino allele, c^2, p.(R402\*), in a domestic shorthair. The eye colour of that cat is not stated in the sources I could read (UNVERIFIED).
+- Recommendation: the app's C locus should offer C, c^b, c^s, c^m (optional) and c. Treat c^2 as an alias of c (both null).
+
+**D (Dilute), MLPH.** Ishida et al. 2006 [R10]. **Confirmed.**
+
+**I (Inhibitor/silver).**
+
+- Menotti-Raymond et al. 2009 [R11] mapped it to a 3.3 Mb region on D2 (95.87–99.21 Mb in the 2009 assembly; peak LOD 10.5 at θ = 0). The region is syntenic to human chr10:118.58–121.85 Mb. *SILV/PMEL* was excluded.
+- They note a greater effect on phaeomelanin than on eumelanin. This fits silver ground (the yellow band is removed) and the very pale cameo.
+- The 2026 Siberian review [R12] states: "In May 2023, the Chinese laboratory Petgeno reported the identification of mutations associated with silver and developed a test … However, a subset of phenotypically silver cats did not carry the identified mutations." No peer-reviewed paper was found in PubMed (searched December 2026).
+- The review also says that an I/I versus I/i dosage effect "has not been substantiated".
+- Status: **mapped only**, unchanged.
+
+**T (Tabby), LVRN (Taqpep).** Kaelin et al. 2012 [R13] (*Science*) report:
+
+- Three blotched alleles: S59\*, D228N and W841\*.
+- T139N, linked to an atypical swirled pattern with incomplete penetrance.
+- Edn3 expression in dark-marking regions (the pigment-type "readout" of the pre-pattern).
+- The king cheetah pattern is a *Taqpep* frameshift in cheetahs, a nice cross-species teaching example.
+
+Classical work (Robinson) treated Abyssinian (T^a), Spotted (T^s), Mackerel (T^M) and Blotched (t^b) as one allelic series. Eizirik 2010 [R16] split them into Tabby (A1), Ticked (B1) and at least one spotting modifier. **Confirmed.**
+
+**Ti (Ticked), DKK4.**
+
+- Lyons et al. 2021 [R15] found the two DKK4 variants independently in 99 Lives data: C63Y (common) and A18V (less common).
+- Kaelin et al. 2021 [R14] showed that both are loss-of-function. C63Y reduces secretion by about 60%; A18V affects signal-peptide cleavage. Key findings:
+  - Burmese: "Among 13 Burmese cats, 11 were homozygous for the Dkk4 p.Ala18Val variant, one was heterozygous, and one was homozygous for the ancestral allele."
+  - Abyssinian and Singapura: all carried at least one derived allele, mostly as homozygotes or compound heterozygotes.
+  - Ticked is "a semidominant derivative allele, Ti^A, which obscures tabby markings except on the legs and the tail when heterozygous, and eliminates tabby markings when homozygous."
+  - "The effect of Ticked is not to mask dark tabby markings … but to affect pattern establishment such that the regions that express Dkk4 … become smaller and more numerous" (servaline Savannahs).
+- The spec's Ti^A/+ description ("faint residual bars on legs, tail and face") is acceptable. The source says legs and tail; necklace and face markings are breeder description (UNVERIFIED in primary literature).
+- Rename the alleles in the app as "Ti^A (either DKK4 allele)" for simplicity, with C63Y and A18V in the help text.
+
+**Sp (spotted).** Eizirik 2010 [R16] is the only mapping paper. Spotting acts by "altering mackerel stripes", via one or more modifier loci; no gene is known. Breeders also describe spots derived from blotched patterns (larger, irregular spots). No primary data was found (UNVERIFIED). Keep Sp as a simplified toggle labelled "unknown gene, possibly several".
+
+**KIT (W, S, w^g, w^sal).**
+
+- David et al. 2014 [R17], 270 cats from 30 breeds:
+  - W: all 33 dominant-white cats carried W (6 W/W, 27 W/w+).
+  - S: 93 of 94 white-spotted cats carried the full FERV1 (40 S/S, 53 S/w+, 1 w+/w+).
+  - Order: "W > ws > w+".
+- The amount of white is influenced by S dosage, but no graded white-extent scores by genotype are given. Variation among siblings is attributed to modifiers.
+- Frischknecht et al. 2015 [R29] confirmed the W insertion by whole-genome sequencing.
+- **Gloving:** recessive; Birman is fixed for it. Variant first listed by Lyons 2010 [R20]; Montague et al. 2014 [R30] describe it as "two adjacent missense mutations". David et al. found no Birman carrying S.
+- **Salmiak (w^sal):** Anderson et al. 2024 [R19]. A ≈95 kb deletion about 65 kb downstream of KIT, recessive, found in Finnish random-bred cats. The phenotype is a distinctive white-hair pattern (white-tipped/roan-like trunk with white extremities). The visual description comes from secondary summaries (partly UNVERIFIED).
+- Zhang et al. 2024 [R31] edited *KIT* exon 17 in cloned cats and got altered coat colour. This is not a natural allele and is not relevant to the app.
+
+**L (Long hair), FGF5.**
+
+- Kehler et al. 2007 [R21] reported four alleles (M1–M4). Drögemüller et al. 2007 [R22] independently reported c.474del and c.475A>C.
+- Shaffer et al. 2021 [R23] added M5 (A193T) in Maine Coons.
+- OMIA notes that c.474del and c.475A>C can occur on the same haplotype.
+- All are recessive. Any two l alleles in combination give long hair.
+
+---
+
+## 2. The genotype → phenotype resolution chain
+
+### 2.1 Issues found
+
+| # | Spec rule | Problem | Proposed rule |
+| --- | --- | --- | --- |
+| 1 | Step 1: any W → white; eye colour random | Eye colour depends on genotype. W/W gives far more blue eyes than W/w+ [R17]. TYR still sets eye pigment under W: W + c^s/c^s gives blue eyes; W + c^b/c^s gives aqua; W + c/c gives pale albino eyes. Deafness risk tracks blue eyes. | Resolve **eye colour** from TYR first. If TYR forces an eye colour, use it. Otherwise draw from a genotype-weighted distribution (W/W: mostly blue or odd; W/w+: mostly gold/green, sometimes blue). Then stop the coat chain. |
+| 2 | Step 2: c/c → white, pale blue eyes | Correct. But c/c and W/- both give white, so order matters only for the explanation text, not the coat. | Keep. Explanation for W + c/c: "white for two reasons: no pigment cells (KIT) *and* no enzyme (TYR)". Show both reasons in the UI chain. |
+| 3 | Step 3: Orange | Correct. Missing: XXY or chimera "males" (spec covers this as an option). | Keep; tie the XXY sex option here. |
+| 4 | Step 5: "Orange areas always show the pattern, at lower contrast when a/a" | "Always visible" is supported: O is epistatic to ASIP [R2, R28]. "Lower contrast when a/a" is breeder lore; no primary data found. | Keep orange always patterned. Make the a/a contrast reduction a cosmetic choice and label it "breeder observation". |
+| 5 | Step 6: Ti^A/Ti^A → ticked; Ti^A/+ → residual bars; else T, then Sp | Broadly right. Ti is epistatic to T (Kaelin 2021; OMIA). Ti on orange gives a ticked red (FIFe ABY `d`). Ti on a/a is hidden, like any pattern. | Keep, but compute pattern independently of a/a. Visibility depends on agouti and orange (see rule 6). |
+| 6 | a/a hides pattern | Correct for eumelanin areas. Ghost markings in kittens are fine as a note. Under silver, a/a gives smoke, where the pattern can show faintly ("ghost tabby" in smokes, breeder observation, UNVERIFIED). | Keep. |
+| 7 | Step 7: I/- on orange → cameo | Oversimplified. O + I + A/- is cameo (red silver) tabby. O + I + a/a is red smoke (often also called cameo smoke). Tortie + I + a/a is smoke tortie; tortie + I + A/- is silver torbie. Silver also acts more strongly on phaeomelanin [R11], so the red parts become very pale. | Make I's effect conditional on ASIP in all areas, including orange ones. Name accordingly (section 3). |
+| 8 | Step 8: c^s/c^s point; c^b/c^b sepia; c^b/c^s mink | Incomplete genotype table. | Use the table in 2.2. Include c^b/c, c^s/c and c^m. The seal shift applies under every restricted genotype. |
+| 9 | Step 8: colourpoint "applied over everything above" | Order is fine for drawing. Biologically, TYR restriction reduces both eumelanin and phaeomelanin, so red points (flame) are pale on the body with red points. Tabby markings stay visible on the points (lynx/tabby point). Silver + point gives "silver tabby point" or "smoke point" (the latter hard to see). | Keep as a final gradient, applied to both pigment channels. |
+| 10 | Step 9: S applied last | Correct as a mask. Note that colourpoint + S is the Ragdoll bicolour/mitted, the Snowshoe and the Birman (w^g). | Keep. Add w^g as a paw-only mask if the gloving allele is added. |
+| 11 | Seal colour note ("apply to all eumelanin under C restriction") | Reasonable as a rendering heuristic. Under c^b the dense black is "sable" or "brown", not "seal". Points are always darker than the body. Restriction strength: c^s > c^b/c^s > c^b. Mocha is between c^b and c^s (UNVERIFIED exact placement). | Keep the shift. Make the per-genotype name map registry-dependent. |
+| 12 | Temperature slider | Supported conceptually (section 4.4). | Keep, with honest text. |
+| 13 | Edge case: "A 'solid red' show cat is usually a low-contrast ticked tabby" | No primary source found. Solid-red Persians and British are generally a/a with polygenic selection against marking contrast. | Rephrase: "There is no such thing as a markings-free red. 'Solid' reds are selected to minimise the visible markings." |
+| 14 | Edge case: tortie males are sterile | XXY males are usually sterile, but XX/XY chimeras can be fertile [R26, R27]. | "XXY: sterile in cross mode. Chimera: may be fertile; offspring depend on which cell line forms the germline." |
+
+### 2.2 TYR genotype → restriction class (proposed)
+
+| Genotype | Class | Body/point contrast | Eye colour | Dense black is called |
+| --- | --- | --- | --- | --- |
+| C/- | full colour | none | polygenic (gold, green, copper) | black |
+| c^b/c^b, c^b/c | sepia (Burmese) | slight | gold/yellow (FIFe 65) | sable (CFA), brown (FIFe, GCCF) |
+| c^b/c^s | mink (Tonkinese) | medium | aqua (FIFe 66) | natural (mink) |
+| c^s/c^s, c^s/c | point (Siamese) | strong | blue (FIFe 61/67) | seal |
+| c^m/c^m | mocha | lighter than sepia (UNVERIFIED degree) | aqua [R4] | (no standard name) |
+| c^b/c^m | lighter sepia, temperature-sensitive [R4] | UNVERIFIED | UNVERIFIED | none |
+| c^s/c^m | UNVERIFIED (no data found) | | | |
+| c/c, c/c^2 | albino | white | pale blue, reddish reflex | n/a |
+
+Notes on the table:
+
+- c^b/c and c^s/c behave like c^b/c^b and c^s/c^s. The classical expectation is that they are slightly lighter, but no published data were found (UNVERIFIED).
+- In v1 the app can keep c^m out, or mark it "rare (Thai Burmese)".
+
+### 2.3 Suggested order of evaluation
+
+1. Sex and orange state, including XXY and chimera. Only the patch layout is stochastic.
+2. TYR class (table 2.2) → restriction strength and *forced* eye colour.
+3. KIT: W → white coat. Eye colour comes from step 2 if forced, else from a genotype-weighted draw. Attach the deafness note. Stop the coat chain.
+4. TYR c/c → white coat; stop.
+5. Pigment colours from B and D (eumelanin) and D (phaeomelanin).
+6. Pattern genotype (Ti over T over Sp). Always computed.
+7. Visibility. Eumelanin areas: pattern shown if A/-, hidden if a/a. Orange areas: always shown.
+8. Silver: per area, silver if A/- (or orange A/-), smoke if a/a (including red smoke).
+9. Colourpoint gradient with the seal/sable shift, on both pigments.
+10. White spotting (S grade; w^g paws if added).
+11. Hair length.
+
+The UI chain then reads: "Coat white because KIT … but eyes blue because TYR c^s/c^s".
+
+---
+
+## 3. Naming conventions
+
+### 3.1 Registry differences relevant to the generator
+
+| Concept | CFA | TICA | FIFe (EMS) | GCCF | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Black agouti tabby | brown tabby | brown tabby | black tabby (`n 22/23/24/25`) | brown tabby | The spec's "brown" is correct for CFA, TICA and GCCF |
+| Dilute black tortie | blue-cream | blue-cream | blue tortie (`g`) | blue-cream | |
+| Tortie + white | calico; dilute calico | calico | black tortie with white (`f 03` / `f 09`) | tortoiseshell and white | |
+| Red Siamese-type point | not a Siamese; **Colorpoint Shorthair** "red point" | red point | red point (`d 33`) | red point (Siamese) | "Flame point" is Himalayan/Persian (CFA) and Birman (some registries) usage |
+| Tabby point | **lynx point** (Colorpoint Shorthair) | lynx point | tabby point (`n 21 33`) | tabby point | |
+| c^b, black | sable (Burmese) | sable | brown (`n` in BUR) | brown | |
+| c^b, chocolate / blue / lilac | champagne / blue / platinum | champagne / blue / platinum | chocolate / blue / lilac | chocolate / blue / lilac | |
+| c^b/c^s | natural mink, champagne mink, blue mink, platinum mink (Tonkinese) | mink | Tonkinese pointed (`32`) | brown/chocolate/blue/lilac Tonkinese | |
+| b^l/b^l in Abyssinian | cinnamon (historically "red") | cinnamon/sorrel | sorrel (`o` in ABY/SOM) | sorrel | Genetically cinnamon, **not orange**. A good misconception card. |
+| A/- black in Abyssinian | ruddy | ruddy | `n` (ruddy) | usual (ruddy) | |
+| Red silver | cameo, shaded cameo, red smoke | cameo | red silver (`ds`) | cameo | |
+| Oriental colour names | ebony, chestnut (chocolate), lavender (lilac), cinnamon, fawn | similar | standard EMS letters | havana (chocolate), lilac | |
+
+Caveat: registry-specific colour names were taken from the FIFe EMS page, the CFA standards and the 2026 Siberian registry review [R12, R32, R33]. Individual rows (especially GCCF and TICA wording) were not each checked against the current standard (**UNVERIFIED per row**). Keep the names in the swappable JSON as the spec proposes.
+
+### 3.2 FIFe EMS (Easy Mind System), short summary
+
+EMS is a compact code: **breed code + colour letter(s) + numeric codes in ascending order**, separated by spaces, e.g. `SIB ns 22 03 64`. Codes are the same across breeds. A breed restricted to a single value of a trait omits that code (e.g. Siamese need not write 33). The system is a **descriptive phenotype code, not a genetic one**, but it maps almost one-to-one onto the app's loci. That makes it useful for teaching. [R32]
+
+- **Colour letters:**
+  - n black (also seal/brown/ruddy), a blue, b chocolate, c lilac, o cinnamon, p fawn
+  - d red, e cream
+  - f black tortie, g blue tortie, h chocolate tortie, j lilac tortie, q cinnamon tortie, r fawn tortie
+  - w white
+  - t amber (NFO only)
+  - Modifiers: **s** silver/smoke, **y** golden, **u** corin (fully recognised in BLH/BSH and SIB/NEM from 1 July 2026)
+  - m dilute modifier (caramel/apricot: am, cm, em, pm)
+- **White:** 01 van, 02 harlequin, 03 bicolour, 04 mitted (Ragdoll), 05 snowshoe, 09 other white.
+- **Agouti pattern:** 11 shaded, 12 shell (chinchilla), 14 charcoal (Bengal), 21 unspecified tabby, 22 blotched, 23 mackerel, 24 spotted, 25 ticked.
+- **Points:** 31 Burmese (sepia), 32 Tonkinese (mink), 33 Siamese (point).
+- **Tail:** 51 rumpy, 52 rumpy riser, 53 stumpy, 54 longie (Manx/Cymric).
+- **Eyes:** 61 blue, 62 copper/orange, 63 odd-eyed, 64 green, 65 Burmese gold, 66 Tonkinese aqua, 67 Siamese blue.
+- **Ears and coat:** 71/72 straight/curled ears (American Curl); 81–84 coat structure (selected breeds).
+- **Examples matching the spec's table:**
+  - brown mackerel tabby = `n 23`
+  - blue-cream = `g`
+  - calico = `f 03` (or `f 09`)
+  - chocolate silver classic tabby = `bs 22`
+  - black smoke = `ns`
+  - blue lynx point = `a 21 33`
+  - mink = `n 32`
+  - red tabby = `d 2x`
+  - white = `w` + eye code
+
+Recommendation: generate the EMS code alongside the plain name. It is unambiguous, compact and registry-neutral. Silver versus smoke is disambiguated by the presence or absence of a pattern code (`ns` = smoke, `ns 22` = silver blotched).
+
+---
+
+## 4. Quantitative facts for UI text
+
+### 4.1 Deafness in white cats
+
+| Source | Population | Result |
+| --- | --- | --- |
+| Bergsma & Brown 1971 [R34]; Mair 1973 (via Strain, LSU [R35]) | Mixed-breed white cats (pooled n = 256 in Strain's summary) | Deaf: 64.9% / 85% with two blue eyes; 39.1% / 40% with one blue eye; 22% / 16.7% with no blue eyes. Overall about 50% (37.9% bilateral, 12.1% unilateral). |
+| Cvejic et al. 2009 [R36] | 84 client-owned purebred white cats, 10 breeds, BAER-tested | 20.2% deaf (10.7% bilateral, 9.5% unilateral); associated with iris colour (P = 0.04) |
+| Mari et al. 2019 [R37] | 132 solid-white purebred kittens + 61 coloured littermates, UK, BAER-tested | 30.3% of white kittens deaf (15.9% bilateral, 14.4% unilateral); 0% of coloured littermates. 22.2% with no blue iris, 44.4% with one, 50% with two. Breed range: Turkish Van 46.7%, Maine Coon 44%, Norwegian Forest 43.9% … Persian 8.3%, Russian 4.8% |
+| David et al. 2014 [R17] | Research pedigree with W segregating | W/W: 73% deaf, 27% partial hearing (none normal). W/w+: 20.8% deaf, 16.7% partial, 58% normal. W/S: 2 deaf, 2 partial, 2 normal (n = 6). |
+| Geigy et al. 2007 [R38] | Experimental colony | 67% deaf, 29% partial; supports a pleiotropic major gene for deafness and blue iris, plus polygenic effects (h² 0.55 / 0.75) |
+
+Suggested UI text: *"White cats carrying W are often deaf: roughly 20–30% of tested purebred white cats, and up to 65–85% of white cats with two blue eyes in older studies. Many blue-eyed white cats hear normally. W/W cats are at higher risk than W/w+."*
+
+The mechanism is the absence of melanocytes (intermediate cells) in the stria vascularis, followed by cochleo-saccular degeneration in the first weeks of life (from the Strain review; detail UNVERIFIED against a primary histology paper here).
+
+Also relevant: PAX3 "dominant blue eye" alleles (section 5) cause blue eyes and white spotting, sometimes with deafness, **without** W.
+
+### 4.2 Tortoiseshell males
+
+- **Frequency.** Leaman et al. 1999 [R25] surveyed UK veterinary practices: 20 of 4,598 males (0.43%) were recorded as tortoiseshell. Recording errors are likely in a questionnaire. The often-quoted "1 in 3,000" has no primary source I could find (**UNVERIFIED**).
+- **Causes** (karyotypes of 11 tortie males in Leaman et al.): six 38,XX/38,XY chimeras or mosaics, two 39,XXY, two 38,XX, one 38,XY. Classic reviews by Centerwall & Benirschke 1973 and 1975 [R39] list XXY, mosaics, chimeras and polyploid forms. Chu et al. 1964 described the first triploid-diploid chimera.
+- **Fertility.** XXY males are usually sterile. XX/XY chimeras can be **fertile**: a fertile 38,XY/38,XY chimera [R27], and a 2026 fertile Maine Coon XX/XY chimera with a literature review [R26]. XX/XY chimerism is now considered the most common cause.
+- Suggested UI text: *"Tortoiseshell needs two different X chromosomes. A tortie tom usually has an extra X (XXY, typically sterile) or is a chimera made of two fused embryos (sometimes fertile)."*
+
+### 4.3 Fraction of orange cats that are male
+
+No large published census was found. The expected value can be **derived** from the allele frequency, which is a good classroom exercise:
+
+- Let q be the frequency of O. Under Hardy-Weinberg, males are orange with frequency q and females with frequency q².
+- With an equal sex ratio, the fraction of orange cats that are male = q / (q + q²) = 1 / (1 + q).
+- With q = 0.197 (UK estimate from Leaman et al. 1999 [R25]) → **about 84% of orange cats are male**. With q = 0.1 → 91%; with q = 0.3 → 77%.
+- The popular "about 80%" figure is consistent with this. A primary census source for it is UNVERIFIED.
+
+O frequencies vary widely between populations: high in parts of Asia and Turkey, lower in northern Europe. A classic population-genetics literature exists, e.g. Todd's work; it was not checked in detail here (UNVERIFIED).
+
+### 4.4 Temperature sensitivity of c^s
+
+- No published activity-versus-temperature curve was found for **purified feline** c^s tyrosinase. Recent cell work (bioRxiv 2020; later journal version, not peer-review-verified here) reports that feline G302R tyrosinase aggregates in the ER and is degraded faster at non-permissive temperature [R40]. This points to protein instability rather than a catalytic switch (partly UNVERIFIED).
+- The best quantitative analogue is human temperature-sensitive OCA1 (TYR R422Q). Hair-bulb tyrosinase activity was lost "above 35–37 °C", with white hair on the scalp and axilla and darker hair on the cooler extremities [R41, R42]. Both papers explicitly compare it to the Siamese cat and the Himalayan mouse.
+- Suggested UI text: *"The Siamese tyrosinase works in skin cooler than about 35 °C and fails at core body temperature (figure from the human equivalent mutation). Kittens are born pale (warm womb) and darken on the cooler ears, face, paws and tail. Shaved or bandaged skin can regrow darker."* The shaved-patch regrowth is classic but its primary source was not checked here (UNVERIFIED).
+
+### 4.5 Amount of white versus S genotype
+
+Górska et al. 2022 [R18] used about 45,000 pedigreed Siberians (PawPeds, Felis Polonia). They grouped cats as 01/02 = assumed S/S (van/harlequin, ≥50% white), 03 = bicolour (25–50%), 09 = <25% (03 and 09 assumed S/s) and ww = no white. Offspring distributions departed strongly from expectation:
+
+- 03 × 03 (PawPeds): 9.6% van/harlequin, 49.4% bicolour, 23.7% "09", 17.3% no white (25% expected).
+- 02 × no white: 13.2% van/harlequin offspring, where 0% is expected if harlequins are S/S.
+- 09 × 09: 36.8% no white (25% expected).
+
+Conclusion: grade is a **noisy, overlapping** function of genotype, and other loci or alleles (e.g. undetected KIT alleles, PAX3, modifiers) contribute. These are pedigree data without DNA genotypes, so some "SS" or "Ss" labels are wrong by construction.
+
+Recommendation: draw the grade from overlapping distributions, e.g. S/w+ mode at grade 2–4 with a long tail to 7; S/S mode at 6–9 with a tail down to 3. Say "illustrative" in the UI.
+
+---
+
+## 5. Extended loci for a future "more genes" panel
+
+| Trait | Gene / chr | Variant (OMIA allele) | Inheritance | Effect | Source |
+| --- | --- | --- | --- | --- | --- |
+| Amber | MC1R / E2 | c.250G>A p.(D84N) (e) | Recessive (E > e) | Norwegian Forest. Eumelanin replaced by phaeomelanin in the coat as the cat matures; points and nose may stay dark. Kittens born dark, then lighten. | Peterschmitt 2009 [R43]; OMIA 001199 |
+| Russet | MC1R / E2 | c.440_442del p.(F147del) (published c.439_441del, F146del) (e^r) | Recessive | NZ-line Burmese; reddish colour that changes with age. E > e, e^r; interaction of e with e^r unknown. | Gustafson 2017 [R44] |
+| Copal | MC1R / E2 | c.640_669del p.(A214_R223del) (e^c) | Recessive (presumed) | Kurilian Bobtail; amber-like | Abitbol & Gache 2019 [R45] |
+| Charcoal | ASIP / A3 | Leopard-cat ASIP haplotype A^Pbe (incl. c.142T>C p.S48P, c.41G>C p.C14S) | Charcoal = A^Pbe/a compound heterozygote (56/64 charcoal cats) | Bengal; darker "mask and cape", near-melanistic but still patterned. Leopard-cat ASIP expressed weakly in a domestic background. | Gershony 2014 [R46]; Kaelin 2024 [R47]; OMIA 002549 |
+| Golden / sunshine / copper | CORIN / B1 | Siberian sunshine c.2383C>T p.(R795C) (wb^SIB); extreme sunshine c.839G>A p.(C280Y) (wb^eSIB); British copper c.2425C>T p.(R809\*) (wb^BSH) | Recessive. Review gives Wb+ > wb^eSIB > wb^SIB (direction as stated, not independently verified). | Wide yellow band on agouti hairs; only visible on A/-; can combine with silver ("silver sunshine", "bimetallic"). Persian golden/chinchilla still unexplained. FIFe code u (2025–2026). | Beauvois 2021 [R48]; Abitbol 2022a,b [R49, R50]; Górska 2026 [R12] |
+| Gloving | KIT / B1 | c.1035_1036delinsCA p.(E345_H346delinsDN) (w^g) | Recessive | Birman white feet ("gloves", "laces"). Expressivity varies; polygenic modifiers likely. | Lyons 2010 [R20]; Montague 2014 [R30]; OMIA 001580 |
+| Salmiak | KIT region / B1 | ≈95 kb deletion ≈65 kb downstream of KIT (w^sal) | Recessive | Finnish random-bred; distinctive white-hair pattern | Anderson 2024 [R19] |
+| Dominant blue eyes (DBE) | PAX3 / C1 | DBE^RE c.937C>T p.(Q313\*); DBE^AGO c.160del; DBE^CEL 395 bp insertion; DBE^ALT 433 bp insertion; DBE^MARU p.(R262\*); DBE^NAD complex rearrangement | Dominant; DBE^RE homozygotes probably lethal | Blue eyes on coloured coats, variable white spotting; DBE^RE linked to hearing loss (Waardenburg-like). Strong pleiotropy example. | Rudd Garces 2024 [R51]; Abitbol 2024–2026 [R52–R54]; review [R55] |
+| Glitter | FGFR2 / D2 | 585 bp ERV LTR insertion (reduced FGFR2 expression) | Recessive (presumed; UNVERIFIED) | Bengal, Egyptian Mau, Toyger hair sheen | Kaelin 2024 [R47]; OMIA 001313 |
+| Cornish Rex (also German Rex) | LPAR6 / A1 | c.250_253delTTTG p.(F84Efs\*9) (r) | Recessive | Curly coat without guard hairs | Gandolfi 2013 [R56] |
+| Devon Rex | KRT71 / B4 | Complex splice-altering indel haplotype (re) | Recessive | Curly, sparse coat; curly whiskers | Gandolfi 2010 [R57] |
+| Sphynx hairless | KRT71 / B4 | c.816+1G>A (hr; OMIA Re^HR) | Recessive; series KRT71+ > hr > re (hr/re compound = Sphynx-like) | Near-hairless | Gandolfi 2010 [R57] |
+| Selkirk Rex | KRT71 / B4 | c.445-1G>C splice (Re^S) | Autosomal dominant (incomplete; homozygotes curlier) | Curly coat | Gandolfi 2013 [R58] |
+| Lykoi | HR / B1 | Several alleles (hr^TN dup, hr^TX splice, hr^NC p.R747\*, hr^Ca p.Q865\*, hr^VA ins) | Recessive | Patchy hypotrichia with roaning ("werewolf") | Buckley 2020 [R59] |
+| Ural Rex | LIPH / C2 | c.477_483delinsC p.(S160_G161del) | Recessive | Curly coat | Manakhov 2020 [R60] |
+| Scottish Fold | TRPV4 / D3 | c.1024G>T p.(V342F) (Fd) | Dominant for folding; **disease in all carriers** (osteochondrodysplasia), severe in homozygotes | Folded ears + skeletal disease (welfare caveat) | Gandolfi 2016 [R61]; OMIA 000319 |
+| Manx / taillessness | TBXT / B2 | Four frameshift alleles (MX1–MX4), e.g. c.995del (pub. c.998delT) | Dominant, **homozygous embryonic lethal**; variable expressivity (rumpy → longie) | Tail reduction; spina bifida/"Manx syndrome" risk | Buckingham 2013 [R62]; OMIA 000975 |
+| Japanese Bobtail | HES7 / E1 | c.5A>G p.(V2A) (JBT) | Recessive (OMIA; UNVERIFIED in primary) | Short kinked tail | OMIA 001987 (PMID 27030474) |
+| Polydactyly | LMBR1 intron (SHH ZRS enhancer) / A2 | Hw (Maine Coon/Hemingway) and UK1, UK2 ZRS point variants | Dominant, variable expressivity | Extra preaxial toes; a regulatory long-range enhancer mutation | Lettice 2008 [R63]; OMIA 000810 |
+
+Other loci found in OMIA that are not in the spec: HPS5-related albinism (OMIA 002116), FOXN1 hypotrichosis with thymic aplasia, and DSG4 hair-shaft dysplasia. These are mostly disease loci and not suited to a coat simulator.
+
+---
+
+## 6. Linkage and chromosome positions
+
+Positions are from NCBI Gene and Ensembl, both on **F.catus_Fca126_mat1.0**. OMIA gives felCat9 positions where needed. The cM estimates use the sex-averaged per-chromosome recombination rates of Li et al. 2016 [R24]: B1 = 305 cM over 198 Mb ≈ 1.5 cM/Mb; genome average ≈ 1.9 cM/Mb. Local rates vary, so treat every cM value as **±50%, illustrative only**.
+
+| Locus | Gene | Chr | Position (Mb, Fca126) |
+| --- | --- | --- | --- |
+| O | ARHGAP36 | X | 107.73–107.77 (in a recombination desert) |
+| A | ASIP | A3 | 24.83–24.99 |
+| T | LVRN | A1 | 94.48–94.55 |
+| C | TYR | D1 | 43.92–44.02 |
+| B | TYRP1 | D4 | 38.13–38.15 |
+| D | MLPH | C1 | 218.19–218.24 |
+| I | unknown | D2 | ≈96–99 on the 2009 assembly; not lifted over (UNVERIFIED on Fca126) |
+| Ti | DKK4 | B1 | 40.42–40.43 |
+| L | FGF5 | B1 | 139.63–139.66 |
+| W/S/w^g | KIT | B1 | 161.30–161.39 |
+| (ext.) CORIN | CORIN | B1 | 164.90–165.15 |
+| (ext.) HR | HR | B1 | 35.87–35.89 |
+| (ext.) MC1R | MC1R | E2 | 61.57 |
+| (ext.) PAX3 | PAX3 | C1 | 205.77–205.86 |
+| (ext.) LPAR6 | LPAR6 | A1 | 22.86 |
+| (ext.) KRT71 | KRT71 | B4 | 78.94 |
+| (ext.) TRPV4 | TRPV4 | D3 | 18.71–18.75 |
+| (ext.) TBXT | TBXT | B2 | 148.71 |
+| (ext.) LMBR1/ZRS | LMBR1 | A2 | 167.44–167.59 |
+| (ext.) FGFR2 | FGFR2 | D2 | 77.4–77.5 |
+
+Pairs on the same chromosome:
+
+| Pair | Distance | Approx. cM | Approx. r | Matters? |
+| --- | --- | --- | --- | --- |
+| **KIT–FGF5** (v1) | 21.7 Mb | ≈33 | ≈0.25–0.29 (Haldane/Kosambi) | **Yes, mildly.** A W/S × longhair cross deviates from independent assortment. Model as linked with r ≈ 0.27 or note it in help. |
+| KIT–DKK4 (v1) | 121 Mb | ≈180 | ≈0.5 | No; effectively independent. The spec's note should move to KIT–FGF5. |
+| FGF5–DKK4 (v1) | 99 Mb | ≈150 | ≈0.5 | No |
+| KIT–CORIN (ext.) | 3.5 Mb | ≈5 | ≈0.05 | **Yes**, for white × golden crosses (British, Siberian) |
+| HR–DKK4 (ext.) | 4.5 Mb | ≈7 | ≈0.07 | Yes, for Lykoi × ticked (niche) |
+| MLPH–PAX3 (ext.) | 12.4 Mb | ≈23 (C1 ≈1.9 cM/Mb) | ≈0.2 | Yes, mildly (dilute × DBE) |
+| LVRN–LPAR6 (ext.) | 71.6 Mb | ≈120 | ≈0.5 | No |
+| Silver–FGFR2 (ext.) | unknown | unknown | unknown | Possibly. The silver interval is syntenic to human chr10:118.6–121.9 Mb, close to human *FGFR2* (≈121–123 Mb, build-dependent). UNVERIFIED. |
+
+Implementation suggestion: support an optional linkage map `{chr, cM}` per locus. For linked pairs, generate gametes by a two-locus recombination model. Exact ratios remain fractions only when r is rational, so show "approx." for linked crosses. Default the teaching mode to "independent assortment" with a toggle ("include linkage (KIT–FGF5)").
+
+---
+
+## 7. Teaching value: classroom problems and demonstrations
+
+| # | Problem / demonstration | Concept | Common misconceptions to address |
+| --- | --- | --- | --- |
+| 1 | Two black cats produce a blue kitten. What are the parents' genotypes, and what fraction of further kittens are blue? (D/d × D/d → 1/4 d/d) | Simple recessive, carriers, 3:1 | "Dilute is a different pigment" (it is pigment clumping); "recessive = rare" |
+| 2 | B/b D/d × B/b D/d → black : chocolate : blue : lilac = 9:3:3:1 | Dihybrid cross, independent assortment | Students assume all genes on different chromosomes assort independently (contrast with KIT–FGF5) |
+| 3 | Chocolate × cinnamon cats; Burmese × Siamese → all mink | Allelic series; codominance or incomplete dominance (c^b/c^s) | "Only two alleles exist per gene"; "dominance is a property of the gene, not of the allele pair" |
+| 4 | Red tom × black queen → tortie daughters, black sons; reciprocal cross → red daughters? (no: O/o tortie daughters, red sons) | X-linkage, reciprocal crosses | "Orange cats are always male"; "calico is a breed" |
+| 5 | Tortie patchwork; calico versus tortie patch size; tortie males (XXY, chimera) | X-inactivation, somatic mosaicism, aneuploidy, chimerism | "Torties are a mix of two pigments in each hair"; "male torties are always sterile" |
+| 6 | White cat × black cat → 1/2 white, 1/2 coloured, revealing hidden colours | Dominant epistasis; hidden genotypes | "A white cat is albino"; "white is the absence of genes" |
+| 7 | a/a hides tabby but orange shows it; Ti over T | Recessive epistasis; gene order in a pathway | "Black cats have no tabby genes"; "solid red cats exist" |
+| 8 | Siamese points darken in the cold; shaved patch regrows dark; kittens born pale | Temperature-sensitive allele; genotype × environment | "Genotype fixes the phenotype"; "Siamese is one gene for 'Siamese breed'" |
+| 9 | Blue-eyed white cats and deafness; W/W versus W/w+; PAX3 blue eyes | Pleiotropy; incomplete penetrance; variable expressivity | "All blue-eyed white cats are deaf"; "blue eyes cause deafness" (shared cause: no melanocytes) |
+| 10 | Orange (non-coding deletion switching a gene on) versus dilute (frameshift) versus polydactyly (distant enhancer) | Regulatory versus coding mutations; gain versus loss of function | "Mutations are always in protein-coding sequence"; "mutation = broken gene" |
+| 11 | Manx × Manx → 2 Manx : 1 tailed (plus a quarter lost in utero) | Dominant allele with recessive lethality; 2:1 ratio | Students expect 3:1; "lethal alleles cannot persist" |
+| 12 | S/w+ cats show 0–50% white, but with overlap; grading in pedigree data | Variable expressivity, modifiers, polygenic and threshold traits; eye colour and rufism are polygenic | "One genotype gives one phenotype"; "breeder grades equal genotypes" |
+| 13 | Orange frequency: from the fraction of males that are orange, predict the fraction of females that are orange (q versus q²) | Hardy-Weinberg for X-linked loci | "80% of orange cats male" seen as a biological rule, not a frequency consequence |
+| 14 | Inhibitor tested and bred for decades without a known gene | Mendelian analysis is independent of molecular knowledge; mapping versus identification | "A trait is not genetic until the gene is found" |
+
+---
+
+## 8. Visual references and existing tools
+
+### 8.1 Openly licensed image sources
+
+Check the licence of **each file** before use. Licences below are what the host states.
+
+| Source | What | Licence |
+| --- | --- | --- |
+| PhyloPic (phylopic.org), e.g. *Felis silvestris catus* by Margot Michaud | Cat silhouettes (SVG) | Mostly CC0; some images CC-BY (per image) |
+| FreeSVG.org | Cat silhouettes and illustrations (SVG) | CC0 (per page; some items mirrored from other sources) |
+| Openverse (openverse.org) | Search engine across CC-licensed images (Flickr, Wikimedia) with licence filter | Per image (CC0/CC-BY/CC-BY-SA) |
+| Wikimedia Commons | Photos of cats by coat colour and breed (useful for colour reference) | Per file; many CC-BY-SA (share-alike matters if you ship derived assets) |
+| Twemoji (cat emoji) | Flat cat glyphs | CC-BY 4.0 (graphics) |
+| OpenMoji | Flat cat glyphs | CC BY-SA 4.0 |
+| Google Noto Emoji | Cat glyphs | Apache 2.0 |
+| Microsoft Fluent Emoji | Flat/3D cat glyphs | MIT |
+| Wikipedia "Cat coat genetics" article | Text and diagrams | Text CC BY-SA 4.0; images per file |
+| UC Davis VGL coat colour pages | Charts of phenotypes | **Not openly licensed.** Link only, do not copy. |
+| Messybeast.com (Sarah Hartwell) | Extensive phenotype descriptions | Copyright; link only |
+
+Recommendation: draw the flat cat in-house (the spec's approach) and use CC0 silhouettes only as proportion references. This avoids share-alike obligations.
+
+### 8.2 Existing calculators and tools
+
+| Tool | Type | Notes |
+| --- | --- | --- |
+| CAGE (Cat Appearance Genetics Emulator), github.com/ls-1N/cage | Open source, **GPL-3.0** | "Put existing simple exercises in genetics into interactive format." Closest analogue; check overlap. GPL code cannot be copied into a permissive project. |
+| Cat Genetic Checker, ambrosia04.github.io/Cat-Genetic-Checker | Web tool, no licence on repo | Plausibility checker plus offspring calculator |
+| rust-cat-lab (GitHub, Kirina) | Rust program, no licence | Educational inheritance model |
+| ClanGen genemod (Chinch-Bug/clangen-genemod) | Game mod with inheritable cat genetics | Fan game; extensive sprites |
+| Paw Print Genetics coat colour calculator | Commercial lab tool | Tied to their tests |
+| CalculateQuick Maine Coon colour calculator | Web | Outputs EMS codes plus probabilities |
+| Everycalculators, Punnett-square-calculators (netlify) and similar | Web | Simplified (O/B/D, agouti, spotting); several look auto-generated; accuracy unknown |
+| UC Davis VGL, CFA "Basic Feline Genetics" | Reference pages | Not calculators |
+
+How this app can differ:
+
+- An explicit, visible epistasis chain with a "why" for every pixel.
+- Status badges for gene, variant or mapped-only.
+- Exact fractional ratios, split by sex.
+- A live illustration for every genotype.
+- Honest stochastic white and tortie patches.
+- XXY and chimera options.
+- Optional linkage (KIT–FGF5).
+- EMS code output.
+- A modern TYR series (c^m) and the 2025 orange gene.
+
+I found no tool that combines rendering, epistasis explanation and molecular status.
+
+---
+
+## Open questions for the spec owner
+
+1. **Ti naming.** Use one "Ti^A" allele, or the two molecular alleles (C63Y / A18V) with OMIA's Ti^A / Ti^CK names? This also affects the Burmese preset.
+2. **Linkage.** Model KIT–FGF5 linkage (r ≈ 0.27) in v1 cross mode, or show a note only? Exact fractions become "approx."
+3. **TYR.** Include mocha (c^m) in v1? Its compound-heterozygote phenotypes are poorly documented.
+4. **KIT.** Add w^g (gloving) and w^sal in v1, as the spec already contemplates for gloving?
+5. **Eye colour under W.** Accept genotype-weighted eye colour and TYR-forced eyes (blue under W + c^s/c^s) in place of a free random draw?
+6. **Naming default.** Which registry for the primary name (CFA-style English, or FIFe-style plus EMS)? A European classroom may prefer FIFe/EMS.
+7. **White grade distributions.** The numbers in 4.5 are illustrative. Is an "illustrative" label acceptable to you?
+8. **Welfare framing.** Fold, Manx, DBE^RE and Sphynx carry welfare issues. Include them in the extended panel with welfare notes, or exclude them?
+
+---
+
+## References
+
+Primary literature (PubMed IDs and DOIs verified via NCBI E-utilities on 2026-12-01):
+
+- [R1] Toh H, Au Yeung WK, Unoki M, et al. 2025. A deletion at the X-linked ARHGAP36 gene locus is associated with the orange coloration of tortoiseshell and calico cats. *Curr Biol* 35:2816–2825.e3. doi:10.1016/j.cub.2025.03.075. PMID 40378840. https://pubmed.ncbi.nlm.nih.gov/40378840/ (OMIA 001201-9685)
+- [R2] Kaelin CB, McGowan KA, Trotman JC, Koroma DC, David VA, Menotti-Raymond M, Graff EC, Schmidt-Küntzel A, Oancea E, Barsh GS. 2025. Molecular and genetic characterization of sex-linked orange coat color in the domestic cat. *Curr Biol* 35:2826–2836.e5. doi:10.1016/j.cub.2025.04.055. PMID 40378841, PMC12187551. https://pmc.ncbi.nlm.nih.gov/articles/PMC12187551/
+- [R3] Eizirik E, Yuhki N, Johnson WE, et al. 2003. Molecular genetics and evolution of melanism in the cat family. *Curr Biol* 13:448–453. doi:10.1016/s0960-9822(03)00128-3. PMID 12620197. (OMIA 000201-9685)
+- [R4] Yu Y, Grahn RA, Lyons LA. 2019. Mocha tyrosinase variant: a new flavour of cat coat coloration. *Anim Genet* 50:182–186. doi:10.1111/age.12765. PMID 30716167, PMC6590430.
+- [R5] Abitbol M, Bossé P, Grimard B, Martignat L, Tiret L. 2017. Allelic heterogeneity of albinism in the domestic cat. *Anim Genet* 48:127–128. doi:10.1111/age.12503. PMID 27634063.
+- [R6] Lyons LA, Imes DL, Rah HC, Grahn RA. 2005. Tyrosinase mutations associated with Siamese and Burmese patterns in the domestic cat (*Felis catus*). *Anim Genet* 36:119–126. doi:10.1111/j.1365-2052.2005.01253.x. PMID 15771720.
+- [R7] Schmidt-Küntzel A, Eizirik E, O'Brien SJ, Menotti-Raymond M. 2005. Tyrosinase and tyrosinase related protein 1 alleles specify domestic cat coat color phenotypes of the albino and brown loci. *J Hered* 96:289–301. doi:10.1093/jhered/esi066. PMID 15858157.
+- [R8] Imes DL, Geary LA, Grahn RA, Lyons LA. 2006. Albinism in the domestic cat (*Felis catus*) is associated with a tyrosinase (TYR) mutation. *Anim Genet* 37:175–178. doi:10.1111/j.1365-2052.2005.01409.x. PMID 16573534, PMC1464423. (OMIA 000202-9685)
+- [R9] Lyons LA, Foe IT, Rah HC, Grahn RA. 2005. Chocolate coated cats: TYRP1 mutations for brown color in domestic cats. *Mamm Genome* 16:356–366. doi:10.1007/s00335-004-2455-4. PMID 16104383. (OMIA 001249-9685)
+- [R10] Ishida Y, David VA, Eizirik E, et al. 2006. A homozygous single-base deletion in MLPH causes the dilute coat color phenotype in the domestic cat. *Genomics* 88:698–705. doi:10.1016/j.ygeno.2006.06.006. PMID 16860533. (OMIA 000031-9685)
+- [R11] Menotti-Raymond M, David VA, Eizirik E, Roelke ME, et al. 2009. Mapping of the domestic cat "SILVER" coat color locus identifies a unique genomic location for silver in mammals. *J Hered* 100(Suppl 1):S8–S13. doi:10.1093/jhered/esp018. PMID 19398491, PMC3307065.
+- [R12] Górska A, Zieniuk B, Wojciechowska M, et al. 2026. Colour variants in Siberian cats: a comprehensive review of phenotype, genetics, and breed registry standards. *Genes (Basel)* 17:208. doi:10.3390/genes17020208. PMID 41751592, PMC12941195.
+- [R13] Kaelin CB, Xu X, Hong LZ, et al. 2012. Specifying and sustaining pigmentation patterns in domestic and wild cats. *Science* 337:1536–1541. doi:10.1126/science.1220893. PMID 22997338, PMC3709578. (OMIA 001429-9685)
+- [R14] Kaelin CB, McGowan KA, Barsh GS. 2021. Developmental genetics of color pattern establishment in cats. *Nat Commun* 12:5127. doi:10.1038/s41467-021-25348-2. PMID 34493721, PMC8423757.
+- [R15] Lyons LA, Buckley RM, Harvey RJ; 99 Lives Cat Genome Consortium. 2021. Mining the 99 Lives Cat Genome Sequencing Consortium database implicates genes and variants for the Ticked locus in domestic cats (*Felis catus*). *Anim Genet* 52:321–332. doi:10.1111/age.13059. PMID 33780570, PMC8252059. (OMIA 001484-9685)
+- [R16] Eizirik E, David VA, Buckley-Beason V, et al. 2010. Defining and mapping mammalian coat pattern genes: multiple genomic regions implicated in domestic cat stripes and spots. *Genetics* 184:267–275. doi:10.1534/genetics.109.109629. PMID 19858284, PMC2815922.
+- [R17] David VA, Menotti-Raymond M, Wallace AC, et al. 2014. Endogenous retrovirus insertion in the KIT oncogene determines white and white spotting in domestic cats. *G3* 4:1881–1891. doi:10.1534/g3.114.013425. PMID 25085922, PMC4199695. (OMIA 000209-9685, 001737-9685)
+- [R18] Górska A, Drobik-Czwarno W, Górska A, Bryś J. 2022. Genetic determination of the amount of white spotting: a case study in Siberian cats. *Genes (Basel)* 13:1006. doi:10.3390/genes13061006. PMID 35741768, PMC9223243.
+- [R19] Anderson H, Salonen M, Toivola S, Blades M, Lyons LA, Forman OP, Hytönen MK, Lohi H. 2024. A new Finnish flavor of feline coat coloration, "salmiak," is associated with a 95-kb deletion downstream of the KIT gene. *Anim Genet* 55:676–680. doi:10.1111/age.13438. PMID 38721753.
+- [R20] Lyons LA. 2010. Feline genetics: clinical applications and genetic testing. *Top Companion Anim Med* 25:203–212. doi:10.1053/j.tcam.2010.09.002. PMID 21147473, PMC3073564. (OMIA 001580-9685)
+- [R21] Kehler JS, David VA, Schäffer AA, et al. 2007. Four independent mutations in the feline fibroblast growth factor 5 gene determine the long-haired phenotype in domestic cats. *J Hered* 98:555–566. doi:10.1093/jhered/esm072. PMID 17767004, PMC3756544.
+- [R22] Drögemüller C, Rüfenacht S, Wichert B, Leeb T. 2007. Mutations within the FGF5 gene are associated with hair length in cats. *Anim Genet* 38:218–221. doi:10.1111/j.1365-2052.2007.01590.x. PMID 17433015.
+- [R23] Shaffer GD, Ballif BC, Meurs K, et al. 2021. Identification of a novel missense mutation in the fibroblast growth factor 5 gene associated with longhair in the Maine Coon Cat. *Hum Genet* 140:1517–1523. doi:10.1007/s00439-021-02373-1. PMID 34599367. (OMIA 000439-9685)
+- [R24] Li G, Hillier LW, Grahn RA, Zimin AV, et al. 2016. A high-resolution SNP array-based linkage map anchors a new domestic cat draft genome assembly and provides detailed patterns of recombination. *G3* 6:1607–1616. doi:10.1534/g3.116.028746. PMID 27172201, PMC4889657.
+- [R25] Leaman T, Rowland R, Long SE. 1999. Male tortoiseshell cats in the United Kingdom. *Vet Rec* 144:9–12. doi:10.1136/vr.144.1.9. PMID 10028567.
+- [R26] Szczerbal I, Nowacka-Woszuk J, Switonski M. 2026. XX/XY chimerism in tortoiseshell tomcats: a new case and review of the literature. *Sex Dev* 20:68–74. doi:10.1159/000551472. PMID 41818390, PMC13160499.
+- [R27] Bugno-Poniewierska M, Kij B, Witarski W, Wojtaszek M, et al. 2020. Fertile male tortoiseshell cat with true chimerism 38,XY/38,XY. *Reprod Domest Anim* 55:1139–1144. doi:10.1111/rda.13752. PMID 32574385.
+- [R28] Schmidt-Küntzel A, Nelson G, David VA, Schäffer AA, et al. 2009. A domestic cat X chromosome linkage map and the sex-linked orange locus: mapping of orange, multiple origins and epistasis over nonagouti. *Genetics* 181:1415–1425. doi:10.1534/genetics.108.095240. PMID 19189955, PMC2666509.
+- [R29] Frischknecht M, Jagannathan V, Leeb T. 2015. Whole genome sequencing confirms KIT insertions in a white cat. *Anim Genet* 46:98. doi:10.1111/age.12246. PMID 25515300.
+- [R30] Montague MJ, Li G, Gandolfi B, Khan R, et al. 2014. Comparative analysis of the domestic cat genome reveals genetic signatures underlying feline biology and domestication. *PNAS* 111:17230–17235. doi:10.1073/pnas.1410083111. PMID 25385592, PMC4260561.
+- [R31] Zhang C, Xu M, Yang M, Liao A, et al. 2024. Efficient generation of cloned cats with altered coat colour by editing of the KIT gene. *Theriogenology* 222:54–65. doi:10.1016/j.theriogenology.2024.04.001. PMID 38621344.
+- [R34] Bergsma DR, Brown KS. 1971. White fur, blue eyes, and deafness in the domestic cat. *J Hered* 62:171–185. doi:10.1093/jhered/62.3.171. PMID 5137350.
+- [R36] Cvejic D, Steinberg TA, Kent MS, Fischer A. 2009. Unilateral and bilateral congenital sensorineural deafness in client-owned pure-breed white cats. *J Vet Intern Med* 23:392–395. doi:10.1111/j.1939-1676.2008.0262.x. PMID 19192155.
+- [R37] Mari L, Freeman J, Van Dijk J, De Risio L. 2019. Prevalence of congenital sensorineural deafness in a population of client-owned purebred kittens in the United Kingdom. *J Vet Intern Med* 33:1707–1713. doi:10.1111/jvim.15515. PMID 31144374, PMC6639530.
+- [R38] Geigy CA, Heid S, Steffen F, Danielson K, Jaggy A, Gaillard C. 2007. Does a pleiotropic gene explain deafness and blue irises in white cats? *Vet J* 173:548–553. doi:10.1016/j.tvjl.2006.07.021. PMID 16956778.
+- [R39] Centerwall WR, Benirschke K. 1973. Male tortoiseshell and calico (T-C) cats: animal models of sex chromosome mosaics, aneuploids, polyploids, and chimerics. *J Hered* 64:272–278. PMID 4798734. Also: Centerwall & Benirschke 1975, *Am J Vet Res* 36:1275–1280, PMID 1163864; Pyle et al. 1971, *J Hered* 62:220–222 (XXY Himalayan), PMID 5137354.
+- [R40] "Siamese cat tyrosinase has enhanced proteasome degradation and increased cellular aggregation." bioRxiv 2020, doi:10.1101/2020.06.03.132613. A later version is listed on graphyonline.com (IJPBA-184, 2022), and a related 2025 paper in *BIOCELL* 49(12) reports ER aggregation and rapid degradation at non-permissive temperature. Authors, peer-review status and exact citations were not checked (UNVERIFIED).
+- [R41] King RA, Townsend D, Oetting W, et al. 1991. Temperature-sensitive tyrosinase associated with peripheral pigmentation in oculocutaneous albinism. *J Clin Invest* 87:1046–1053. doi:10.1172/JCI115064. PMID 1900307, PMC329899.
+- [R42] Giebel LB, Tripathi RK, King RA, Spritz RA. 1991. A tyrosinase gene missense mutation in temperature-sensitive type I oculocutaneous albinism: a human homologue to the Siamese cat and the Himalayan mouse. *J Clin Invest* 87:1119–1122. doi:10.1172/JCI115075. PMID 1900309.
+- [R43] Peterschmitt M, Grain F, Arnaud B, Deléage G, Lambert V. 2009. Mutation in the melanocortin 1 receptor is associated with amber colour in the Norwegian Forest Cat. *Anim Genet* 40:547–552. doi:10.1111/j.1365-2052.2009.01864.x. PMID 19422360. (OMIA 001199-9685)
+- [R44] Gustafson NA, Gandolfi B, Lyons LA. 2017. Not another type of potato: MC1R and the russet coloration of Burmese cats. *Anim Genet* 48:116–120. doi:10.1111/age.12505. PMID 27671997.
+- [R45] Abitbol M, Gache V. 2019. Copal, a new MC1R allele in the domestic cat. *Anim Genet* 50:553–554. doi:10.1111/age.12829. PMID 31361350.
+- [R46] Gershony LC, Penedo MC, Davis BW, Murphy WJ, Helps CR, Lyons LA. 2014. Who's behind that mask and cape? The Asian leopard cat's Agouti (ASIP) allele likely affects coat colour phenotype in the Bengal cat breed. *Anim Genet* 45:893–897. doi:10.1111/age.12206. PMID 25143047, PMC4211939. (OMIA 002549-9685)
+- [R47] Kaelin CB, McGowan KA, Hutcherson AD, et al. 2024. Ancestry dynamics and trait selection in a designer cat breed. *Curr Biol* 34:1506–1518.e7. doi:10.1016/j.cub.2024.02.075. PMID 38531359, PMC11162505. (OMIA 001313-9685)
+- [R48] Beauvois H, Dufaure de Citres C, Gache V, et al. 2021. Siberian cats help in solving part of the mystery surrounding golden cats. *Anim Genet* 52:482–491. doi:10.1111/age.13076. PMID 33970502. (OMIA 002159-9685)
+- [R49] Abitbol M, Dargar T, Gache V. 2022. Golden cats: the story goes on. *Anim Genet* 53:543–545. doi:10.1111/age.13215. PMID 35574714.
+- [R50] Abitbol M, Dargar T, Gache V. 2022. Golden cats: a never-ending story! *Anim Genet* 53:715–718. doi:10.1111/age.13228. PMID 35703390, PMC9544971.
+- [R51] Rudd Garces G, Farke D, Schmidt MJ, et al. 2024. PAX3 haploinsufficiency in Maine Coon cats with dominant blue eyes and hearing loss resembling the human Waardenburg syndrome. *G3* 14:jkae131. doi:10.1093/g3journal/jkae131. PMID 38869246, PMC11373664.
+- [R52] Abitbol M, Couronné A, Dufaure de Citres C, Gache V. 2024. A PAX3 insertion in the Celestial breed and certain feline breeding lines with dominant blue eyes. *Anim Genet* 55:670–675. doi:10.1111/age.13433. PMID 38644700.
+- [R53] Abitbol M, Dufaure de Citres C, Rudd Garces G, Lühken G. 2024. Different founding effects underlie dominant blue eyes (DBE) in the domestic cat. *Animals* 14:1845. doi:10.3390/ani14131845. PMID 38997957, PMC11240321. Also: Abitbol M, Cloquell A, Kaczmarska A, Holmes K. 2025. *Anim Genet* 56:e70020, PMID 40459211.
+- [R54] Abitbol M, Eiselé T, Lipovenko E, et al. 2026. Additional PAX3 variants for dominant blue eyes in cats. *Anim Genet* 57:e70199. doi:10.1002/age.70199. PMID 42728793, PMC13569942. (OMIA 001688-9685)
+- [R55] Shatokhina O, Curtis E, Foster VS. 2026. Blue eyes in *Felis catus*: genetics and health impacts. *Companion Anim Health Genet* 13. doi:10.1186/s40575-026-00159-0. PMID 42919426, PMC13688735.
+- [R56] Gandolfi B, Alhaddad H, Affolter VK, et al. 2013. To the root of the curl: a signature of a recent selective sweep identifies a mutation that defines the Cornish Rex cat breed. *PLoS One* 8:e67105. doi:10.1371/journal.pone.0067105. PMID 23826204. (OMIA 001684-9685)
+- [R57] Gandolfi B, Outerbridge CA, Beresford LG, et al. 2010. The naked truth: Sphynx and Devon Rex cat breed mutations in KRT71. *Mamm Genome* 21:509–515. doi:10.1007/s00335-010-9290-6. PMID 20953787, PMC2974189. (OMIA 001581, 001583)
+- [R58] Gandolfi B, Alhaddad H, Joslin SE, et al. 2013. A splice variant in KRT71 is associated with curly coat phenotype of Selkirk Rex cats. *Sci Rep* 3:2000. doi:10.1038/srep02000. PMID 23770706. (OMIA 001712-9685)
+- [R59] Buckley RM, Gandolfi B, Creighton EK, Pyne CA, et al. 2020. Werewolf, there wolf: variants in Hairless associated with hypotrichia and roaning in the Lykoi cat breed. *Genes (Basel)* 11:682. doi:10.3390/genes11060682. PMID 32580512, PMC7348984. (OMIA 002229-9685)
+- [R60] Manakhov AD, Andreeva TV, Rogaev EI. 2020. The curly coat phenotype of the Ural Rex feline breed is associated with a mutation in the lipase H gene. *Anim Genet* 51:584–589. doi:10.1111/age.12958. PMID 32463158. (OMIA 002273-9685)
+- [R61] Gandolfi B, Alamri S, Darby WG, et al. 2016. A dominant TRPV4 variant underlies osteochondrodysplasia in Scottish fold cats. *Osteoarthritis Cartilage* 24:1441–1450. doi:10.1016/j.joca.2016.03.019. PMID 27063440. (OMIA 000319-9685)
+- [R62] Buckingham KJ, McMillin MJ, Brassil MM, et al. 2013. Multiple mutant T alleles cause haploinsufficiency of Brachyury and short tails in Manx cats. *Mamm Genome* 24:400–408. doi:10.1007/s00335-013-9471-1. PMID 23949773, PMC3848309. (OMIA 000975-9685)
+- [R63] Lettice LA, Hill AE, Devenney PS, Hill RE. 2008. Point mutations in a distant sonic hedgehog cis-regulator generate a variable regulatory output responsible for preaxial polydactyly. *Hum Mol Genet* 17:978–985. doi:10.1093/hmg/ddm370. PMID 18156157. (OMIA 000810-9685)
+- Additional: Menotti-Raymond M, et al. 2009. An autosomal genetic linkage map of the domestic cat. *Genomics* 93:305–313. PMID 19059333. Cooper MP, et al. 2006. White spotting in the domestic cat maps near KIT on feline chromosome B1. *Anim Genet* 37:163–165. PMID 16573531. Lyons LA. 2015. DNA mutations of the cat: the good, the bad and the ugly. *J Feline Med Surg* 17:203–219. PMID 25701860, PMC11148888. Chu EH, Thuline HC, Norby DE. 1964. Triploid-diploid chimerism in a male tortoiseshell cat. *Cytogenetics* 3:1–18. PMID 14154339.
+
+Databases, registries and secondary sources:
+
+- [R32] FIFe EMS system and code list: https://fifeweb.org/cats/ems-system/ and https://fifeweb.org/?p=1125 (accessed 2026-12-01); full EMS document via https://fifeweb.org/library/rules-and-forms/
+- [R33] CFA breed standards (Colorpoint Shorthair, Abyssinian): https://cfa.org/breed/colorpoint-shorthair/, https://cfa.org/wp-content/uploads/2024/03/24-25standards.pdf
+- [R35] Strain GM, LSU deafness pages (summary of Bergsma & Brown 1971 and Mair 1973): https://lsu.edu/vetmed/deafness/catbreeds.php
+- OMIA (Online Mendelian Inheritance in Animals): https://omia.org/. Cat phene pages used: 000031, 000201, 000202, 000209, 000319, 000439, 000810, 000975, 001199, 001201, 001249, 001313, 001429, 001484, 001580, 001581, 001583, 001684, 001688, 001712, 001737, 001987, 002159, 002229, 002273, 002549 (all suffix -9685).
+- NCBI Gene and Ensembl gene coordinates (F.catus_Fca126_mat1.0, GCF_018350175.1), queried 2026-12-01.
+- University of Missouri silver test FAQ: https://cvm.missouri.edu/research/feline-genetics-and-comparative-medicine-laboratory/silver-inhibitor-genetic-testing-in-domestic-cat-breeds
+- Stanford Medicine news on Kaelin et al. 2025: https://med.stanford.edu/news/all-news/2025/05/orange-cats.html
+- Tools: https://github.com/ls-1N/cage (GPL-3.0); https://ambrosia04.github.io/Cat-Genetic-Checker/; https://github.com/Chinch-Bug/clangen-genemod; https://www.pawprintgenetics.com/products/traits/calculator; https://calculatequick.com/animal/maine-coon-color-calculator/
+- Images: https://www.phylopic.org/ ; https://freesvg.org/ ; https://openverse.org/ ; https://commons.wikimedia.org/
