@@ -28,8 +28,8 @@ screen, the owner removed the genetic background, the eye colour the
 user chose: where no locus decides the eyes, the cat has one fixed
 colour (section 1, Phenotype), and the environment is described as what
 the model leaves to the seed, chance and the genes it does not model.
-That change to sections 1, 8 and 11 is **revised, awaiting the owner's
-approval**, 1 December 2026.
+That change to sections 1, 8 and 11 is **revised and approved by the owner**
+on 1 December 2026, after the third to fifth revisions.
 
 cat_coat is a set of static web applications that teach genetics with
 the coat of the domestic cat, in Spanish and in English. The first is
@@ -538,9 +538,10 @@ new one (`.claude/skills/coding/render.md`, "On the screen").
 `cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
 side-on, so that the flank shows the classic bullseye, the mackerel
 stripes and the spots, and the head is turned to face the viewer. Its
-`viewBox` is `0 0 520 420`. It is 127,741 bytes, 32,415 bytes when
-gzipped at level 9, measured on 1 December 2026 on the file of commit
-`3dad63e`, which added the gloves mask. It replaced a cat sitting face
+`viewBox` is `0 0 520 420`. It is 128,189 bytes, 34,908 bytes when
+gzipped at level 9, measured on 1 December 2026 on the file whose map
+of the white became smooth and grew over the long coat; it was 127,741
+and 32,415 bytes with the gloves mask of commit `3dad63e`. It replaced a cat sitting face
 on, 440 × 460, of 90,942 and 26,424 bytes. Its contract, the ids, the custom properties
 and the order of the layers, is `assets/cat/README.md`. The white of a spotted cat is drawn with SVG
 filters, a blurred map cut at a threshold, and so may differ by a pixel
@@ -681,7 +682,7 @@ three are added by this design.
 
 - **Download.** The builder's first load is React and react-dom, the
   React Aria components it uses, the core, the texts of both languages
-  and the artwork, which is 32 KB gzipped (section 9). The nearest measured figure:
+  and the artwork, which is 35 KB gzipped (section 9). The nearest measured figure:
   popnei_web's first script, with the same React and React Aria, was
   113.30 KB gzipped in English alone (`.claude/skills/coding/configs.md`).
   The budget for the builder's first load is 160 KB gzipped, scripts

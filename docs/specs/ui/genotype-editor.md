@@ -7,8 +7,8 @@ now (`docs/specs/apps/builder/screen.md`), and the cross simulator will
 use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026. History: approved on 1 December 2026 with
+Written on 1 December 2026. State: **revised and approved by the owner**
+on 1 December 2026, after the third to fifth revisions. History: approved on 1 December 2026 with
 radio groups; rewritten the same day as a compact editor, one row per
 locus with two menus, after the owner tried the first screen ("the
 widget is huge"), and revised after a spec-reviewer and a first-reader.

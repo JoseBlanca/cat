@@ -11,8 +11,7 @@ differently in Safari than in Chrome.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
 the spec-reviewer and first-reader passes, and **approved** by the owner on 1
-December 2026; **revised, awaiting the owner's approval**, on 1 December
-2026, for the eye colours, once the genetic background was removed
+December 2026; **revised and approved by the owner** on 1 December 2026, after the third to fifth revisions, for the eye colours, once the genetic background was removed
 (`docs/specs/core/phenotype.md`). On 1 December 2026 the owner renamed the concepts
 (`docs/architecture.md`, section 1): what this spec called the
 individual is the phenotype, and what it called the phenotype is the
