@@ -1,0 +1,14 @@
+/* Off the screen and still in the accessibility tree: the usual clip of
+   one pixel, since display: none or visibility: hidden would remove the
+   words from the accessible name too. */
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

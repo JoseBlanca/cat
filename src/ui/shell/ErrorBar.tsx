@@ -23,10 +23,13 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Button } from "react-aria-components";
 import shell from "../../data/i18n/shell.json";
+import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
+import { plainMessage } from "../text/formatMessage.tsx";
+import { Button } from "../widgets/Button.tsx";
 import type { Defects } from "./defects.ts";
+import styles from "./ErrorBar.module.css";
 
 /** Where an error of the site is reported: the issues of its repository. */
 export const ISSUES_URL = "https://github.com/JoseBlanca/cat_coat/issues";
@@ -102,20 +105,20 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
   const copied = outcome?.copied === true && outcome.count === count;
   const notCopied = outcome?.copied === false;
   return (
-    <div>
+    <div className={shown ? classOf(styles, "bar") : undefined}>
       <div role="alert">{shown && message(language)}</div>
       {shown && (
-        <div>
+        <div className={classOf(styles, "buttons")}>
           <Button
+            label={plainMessage(shell["errorBar.copy.label"][language])}
             onPress={() => {
               void copyDetails();
             }}
-          >
-            {shell["errorBar.copy.label"][language]}
-          </Button>{" "}
-          <Button onPress={close}>
-            {shell["errorBar.close.label"][language]}
-          </Button>
+          />
+          <Button
+            label={plainMessage(shell["errorBar.close.label"][language])}
+            onPress={close}
+          />
         </div>
       )}
       <p role="status">
@@ -123,7 +126,7 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
         {notCopied && shell["errorBar.notCopied"][language]}
       </p>
       {shown && notCopied && (
-        <label>
+        <label className={classOf(styles, "details")}>
           {shell["errorBar.details.label"][language]}
           {/* The details are in English, the language of the code, on a
               Spanish page too; lang tells a screen reader to read them so. */}

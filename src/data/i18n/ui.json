@@ -1,0 +1,58 @@
+{
+  "genotypeEditor.name": {
+    "es": "Genotipo",
+    "en": "Genotype"
+  },
+  "genotypeEditor.prefixed": {
+    "es": "{prefix}: {name}",
+    "en": "{prefix}: {name}"
+  },
+  "genotypeEditor.complement": {
+    "es": "Cromosomas sexuales",
+    "en": "Sex chromosomes"
+  },
+  "complement.XX": {
+    "es": "XX, hembra",
+    "en": "XX, female"
+  },
+  "complement.XY": {
+    "es": "XY, macho",
+    "en": "XY, male"
+  },
+  "complement.XXY": {
+    "es": "XXY, macho con un cromosoma X de más",
+    "en": "XXY, male with an extra X chromosome"
+  },
+  "genotypeEditor.allele1": {
+    "es": "{locus}, primer alelo",
+    "en": "{locus}, first allele"
+  },
+  "genotypeEditor.allele2": {
+    "es": "{locus}, segundo alelo",
+    "en": "{locus}, second allele"
+  },
+  "genotypeEditor.xOnly": {
+    "es": "O, alelo en el X",
+    "en": "O, allele on the X"
+  },
+  "genotypeEditor.x1": {
+    "es": "O, primer X",
+    "en": "O, first X"
+  },
+  "genotypeEditor.x2": {
+    "es": "O, segundo X",
+    "en": "O, second X"
+  },
+  "genotypeEditor.y": {
+    "es": "Y: no lleva ningún alelo de O",
+    "en": "Y: carries no allele of O"
+  },
+  "genotypeEditor.dominanceAssumed": {
+    "es": "El orden de dominancia de este locus se supone; no está demostrado.",
+    "en": "The order of dominance of this locus is assumed, not shown."
+  },
+  "genotypeEditor.pairAssumed": {
+    "es": "Se supone que {dominant} domina sobre {recessive}; no está demostrado.",
+    "en": "{dominant} is assumed to be dominant over {recessive}; it has not been shown."
+  }
+}

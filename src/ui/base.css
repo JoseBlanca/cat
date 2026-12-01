@@ -1,0 +1,59 @@
+/*
+ * The global styles of every page (css.md, "CSS Modules"): a small reset,
+ * the body, and the focus ring of the native elements, the links and the
+ * headings that take the focus. Everything else is a CSS Module.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--leading-heading);
+}
+
+a {
+  color: var(--color-accent);
+}
+
+a:focus-visible,
+[tabindex="-1"]:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* A heading given the focus by the page, after the error bar closes,
+   shows no ring for a mouse; the keyboard's ring is the rule above. */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+sup {
+  line-height: 0;
+}

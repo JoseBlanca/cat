@@ -4,11 +4,14 @@
  * the page, each in a root of React that reads the language from one
  * store, so that both follow a change of it.
  */
+import "../../ui/tokens.css";
+import "../../ui/base.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import shell from "../../data/i18n/shell.json";
 import { pageLanguage } from "../../ui/language.ts";
 import { createLanguageStore } from "../../ui/languageStore.ts";
+import { createAnnouncer } from "../../ui/shell/announcer.ts";
 import {
   createDefects,
   defectsRootOptions,
@@ -17,6 +20,7 @@ import {
 import { ErrorBar } from "../../ui/shell/ErrorBar.tsx";
 import { ErrorBoundary } from "../../ui/shell/ErrorBoundary.tsx";
 import { PageLanguage } from "../../ui/shell/PageLanguage.tsx";
+import { StatusRegion } from "../../ui/shell/StatusRegion.tsx";
 import { HomeApp } from "./HomeApp.tsx";
 
 /** The element of index.html with the id `id`; a defect when it lacks it. */
@@ -38,11 +42,19 @@ function pageElement(id: string): HTMLElement {
 const defects = createDefects();
 listenForDefects(defects, window);
 const errorsElement = pageElement("errors");
+// The status region of the shell, empty: the home page announces nothing
+// yet, and has the region as every page does.
+const announcer = createAnnouncer();
 const languages = createLanguageStore(pageLanguage(), shell["site.name"]);
 createRoot(errorsElement).render(
   <StrictMode>
     <PageLanguage store={languages}>
-      {(language) => <ErrorBar defects={defects} language={language} />}
+      {(language) => (
+        <>
+          <ErrorBar defects={defects} language={language} />
+          <StatusRegion announcer={announcer} />
+        </>
+      )}
     </PageLanguage>
   </StrictMode>,
 );
