@@ -290,6 +290,25 @@ describe("the builder's editor", () => {
   );
 });
 
+describe("a value the editor does not offer", () => {
+  test("an XXY cat given to an editor that offers XX alone throws a defect", () => {
+    // act passes on what the render threw.
+    expect(() => {
+      draw(
+        createElement(GenotypeEditor, {
+          value: wildType("XXY"),
+          spare: null,
+          onChange: () => undefined,
+          complements: ["XX"],
+          language: "en",
+        }),
+      );
+    }).toThrow(
+      /^cat_coat defect: the editor was given an XXY cat, and offers XX\.$/,
+    );
+  });
+});
+
 /** What the editor reported: each locus the user moved to, and by what. */
 type Moves = [LocusId, LocusEvent][];
 

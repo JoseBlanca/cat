@@ -231,54 +231,58 @@ test("no note of an assumed dominance shows in the editor, for any pair of KIT",
   }
 });
 
-test("the Tab key reaches the home link, the re-roll, then every menu of the editor in its order, each row's info button after its menus", async ({
-  page,
-  browserName,
-}) => {
-  // WebKit on macOS leaves links out of the Tab order unless the system
-  // setting says otherwise; Playwright's WebKit follows that setting.
-  test.skip(
-    browserName === "webkit",
-    "links are not tabbable in WebKit by default",
-  );
-  await openBuilder(page, "en");
-  await page.locator("body").focus();
-  const order: string[] = [];
-  for (let step = 0; step < 35; step += 1) {
-    await page.keyboard.press("Tab");
-    order.push(
-      await page.evaluate(() => {
-        const active = document.activeElement;
-        if (active === null) return "";
-        // A menu: the first part of its name, its label.
-        const labelledBy = active.getAttribute("aria-labelledby");
-        if (labelledBy !== null) {
-          return (
-            document.getElementById(labelledBy.split(" ")[0] ?? "")
-              ?.textContent ?? ""
-          );
-        }
-        // An info button: its name, read and not shown.
-        return active.getAttribute("aria-label") ?? active.textContent;
-      }),
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, the Tab key reaches the home link, the re-roll, then every menu of the editor in its order, each row's info button after its menus`, async ({
+    page,
+    browserName,
+  }) => {
+    // WebKit on macOS leaves links out of the Tab order unless the system
+    // setting says otherwise; Playwright's WebKit follows that setting.
+    test.skip(
+      browserName === "webkit",
+      "links are not tabbable in WebKit by default",
     );
-  }
-  const locus = (id: string): Record<string, string> => ({
-    locus: locusLabel(id, "en"),
+    await openBuilder(page, language);
+    await page.locator("body").focus();
+    const order: string[] = [];
+    for (let step = 0; step < 35; step += 1) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(() => {
+          const active = document.activeElement;
+          if (active === null) return "";
+          // A menu: the first part of its name, its label.
+          const labelledBy = active.getAttribute("aria-labelledby");
+          if (labelledBy !== null) {
+            return (
+              document.getElementById(labelledBy.split(" ")[0] ?? "")
+                ?.textContent ?? ""
+            );
+          }
+          // An info button: its name, read and not shown.
+          return active.getAttribute("aria-label") ?? active.textContent;
+        }),
+      );
+    }
+    const locus = (id: string): Record<string, string> => ({
+      locus: locusLabel(id, language),
+    });
+    expect(order).toEqual([
+      text("builder.home", language),
+      text("builder.reroll", language),
+      text("genotypeEditor.complement", language),
+      text("genotypeEditor.xOnly", language, locus("O")),
+      text("genes.info", language, locus("O")),
+      ...["B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"].flatMap(
+        (id) => [
+          text("genotypeEditor.allele1", language, locus(id)),
+          text("genotypeEditor.allele2", language, locus(id)),
+          text("genes.info", language, locus(id)),
+        ],
+      ),
+    ]);
   });
-  expect(order).toEqual([
-    text("builder.home", "en"),
-    text("builder.reroll", "en"),
-    text("genotypeEditor.complement", "en"),
-    text("genotypeEditor.xOnly", "en", locus("O")),
-    text("genes.info", "en", locus("O")),
-    ...["B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"].flatMap((id) => [
-      text("genotypeEditor.allele1", "en", locus(id)),
-      text("genotypeEditor.allele2", "en", locus(id)),
-      text("genes.info", "en", locus(id)),
-    ]),
-  ]);
-});
+}
 
 /** The menu of an allele of a locus: the first or the second. */
 function alleleMenu(
