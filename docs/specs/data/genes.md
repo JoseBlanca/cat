@@ -173,7 +173,7 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.C.molecular` | La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el rojo. | The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and red. |
 | `genes.C.allele.C.looks` | Color completo. | Full colour. |
 | `genes.C.allele.C.dominance` | Es {term:dominant} sobre los otros tres. | It is {term:dominant} over the other three. |
-| `genes.C.allele.cb.looks` | Con dos copias, o con {c}, sepia (birmano): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
+| `genes.C.allele.cb.looks` | Con dos copias, o con {c}, sepia (burmés): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
 | `genes.C.allele.cb.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
 | `genes.C.allele.cb.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} rinde menos. | One {term:aminoAcid} changes, and the {term:enzyme} works less. |
 | `genes.C.allele.cs.looks` | Con dos copias, o con {c}, siamés: cuerpo pálido, {term:points} oscuras, ojos azules. | With two copies, or with {c}, Siamese: pale body, dark {term:points}, blue eyes. |
@@ -182,6 +182,12 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.C.allele.c.looks` | Con dos copias: albino, blanco, con ojos azul pálido. | With two copies: albino, white, with pale blue eyes. |
 | `genes.C.allele.c.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.C.allele.c.dna` | Falta una {term:base} y la {term:enzyme} se pierde. | One {term:base} is missing, and the {term:enzyme} is lost. |
+
+In Spanish the Burmese is "burmés"; until 1 December 2026 these lines
+said "sepia (birmano)", which reads as the Birman. Corrected by the
+session within the owner's delegation, with the gene pages
+(`gene-pages.md`, Open 6); `genes.json` and `genetics.json` change with
+the code.
 
 **D**, *MLPH* (sources: R10, R77, research 10.6, 9.7):
 

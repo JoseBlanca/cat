@@ -7,14 +7,16 @@ to draw, with every text in Spanish and in English, its sources, and a
 mark of how sure it is. The screen that shows it is
 [`docs/specs/apps/genes/page.md`](../apps/genes/page.md).
 
-Written on 1 December 2026. State: **draft**, not yet revised by the
-spec-reviewer and the first-reader. No code yet. The facts come from
+Written on 1 December 2026. State: **revised, awaiting the owner's
+approval**, 1 December 2026, after a spec-reviewer, a first-reader and
+an architecture-reviewer. No code yet. The facts come from
 the research, [`docs/research/cat-coat-genetics-research.md`](../../research/cat-coat-genetics-research.md):
 section 10, the molecular data, read from NCBI, Ensembl, UniProt and OMIA
 on 1 December 2026; section 11, the mechanisms of dominance and the
 interactions; and sections 1, 2, 4, 6, 9 and 12 where a statement names
 them. Where the research gives no mark of certainty for a statement this
-spec shows, it says so (Open 1). The page also reads, as they are, the
+spec shows, it says so (Open 5; the open points are numbered on from
+those of `page.md`). The page also reads, as they are, the
 texts of [`genes.md`](genes.md), `genes.json` (`.molecular`, `.looks`)
 and `genePages.json` (`.dominance`, `.dna`, the status and gene lines),
 and the glossary, [`glossary.md`](glossary.md), which gains the terms of
@@ -32,29 +34,35 @@ deletion; and I and Sp have no molecular gene.
 
 ## 1. The files
 
-Three files, each read by the gene pages alone, so that the builder
-downloads none of them:
+The files are read by the gene pages alone, so that the builder
+downloads none of them. Each locus's page has an entry of its own
+(`page.md`, the design) that imports its locus's two files and the
+common ones, so that a page downloads the data of one locus:
 
-- **`src/data/genePages/loci.json`**, new: for each locus, its molecular
-  gene and place, the alleles with their DNA changes, the notes under
-  the table, the statements of what the gene does and of its dominance,
-  each statement a text key with its marks.
-- **`src/data/genePages/drawings.json`**, new: the cats of each locus's
-  typical variation, and the interactions with their cats.
-- **`src/data/i18n/genePages.json`**, which exists: it gains every text
-  of this spec and of the screen spec. Its keys of today stay as they
-  are (`genes.md`, section 4).
+- **`src/data/genePages/<LOCUS>.json`**, new, one per locus: its
+  molecular gene and place, the alleles with their DNA changes, the
+  notes under the table, the statements of what the gene does and of its
+  dominance, each statement a text key with its marks, and the cats of
+  its typical variation (`LocusPage`, below).
+- **`src/data/i18n/genePages/<LOCUS>.json`**, new, one per locus: the
+  texts of that locus, the keys `genePages.<LOCUS>.*` of section 5.
+- **`src/data/genePages/interactions.json`**, new, common: the
+  interactions with their cats, which a page filters by its locus.
+- **`src/data/i18n/genePages.json`**, which exists, common: the texts
+  of the screen spec, of sections 3 and 4, and of the interactions. Its
+  keys of today stay as they are (`genes.md`, section 4); a locus's
+  `.dominance` and `.dna` entries there are few and stay in it.
 
 The format of a text entry is `i18n.md`'s: `es`, `en` and `sources`,
 the ids of `sources.json` and the sections of the research. The marks
-are in the two structure files, beside the key of the text they qualify,
+are in the structure files, beside the key of the text they qualify,
 since a mark belongs to a statement as the page shows it, not to the
-words. An allele id in braces, `{cs}`, is drawn by `AlleleSymbol`, as in
+words. An allele id in braces, `{cs}`, is drawn in its notation, c<sup>s</sup>, as in
 `genes.json`; the ids of the eleven loci are distinct, so a text may
 name an allele of any locus. A genotype is two such placeholders with a
 slash, `{cs}/{c}`, or one and a Y, `{O}/Y`.
 
-### `loci.json`
+### `genePages/<LOCUS>.json`
 
 ```ts
 /** How sure a statement is: the research's own labels, section 3. */
@@ -102,6 +110,7 @@ type Location =
 interface MolecularGene {
   readonly symbol: string;              // "TYR"
   readonly officialName: string;        // NCBI's, in English: "tyrosinase"
+  // The Spanish page shows genePages.<LOCUS>.geneName, then officialName in brackets (Open 12).
   readonly ncbiGeneId: number;
   readonly mrna: string;                // RefSeq accession, "XM_045038634.1"
   readonly protein: string;             // "XP_044894569.1"
@@ -119,10 +128,11 @@ interface LocusPage {
   readonly dominance: readonly Statement[];
   /** Whether a white cat hides this locus: the line of genePages.interactions.hiddenBy. */
   readonly hiddenByWhite: boolean;
+  /** The cats of the typical variation, one per class, in order of dominance. */
+  readonly variation: readonly DrawnCat[];
 }
 
-/** The file: one entry per locus of LOCI. */
-type GenePagesLoci = { readonly [L in LocusId]: LocusPage };
+/** The file genePages/<LOCUS>.json is one LocusPage; there is one file per locus of LOCI. */
 ```
 
 The links are made from the ids, by the patterns of research 10.13:
@@ -132,7 +142,7 @@ chromosome, `https://www.ncbi.nlm.nih.gov/protein/<accession>` for a
 protein; OMIA `https://omia.org/OMIA<phene number>/9685/`, the number
 without its `-9685`.
 
-### `drawings.json`
+### `genePages/interactions.json`
 
 ```ts
 /** A genotype: the loci named, the rest wild type; XY when no complement is given. */
@@ -164,19 +174,22 @@ interface Interaction {
   readonly rows: readonly { readonly cats: readonly DrawnCat[]; readonly alike: boolean }[];
 }
 
-interface GenePagesDrawings {
-  readonly variation: { readonly [L in LocusId]: readonly DrawnCat[] };
-  readonly interactions: readonly Interaction[];
-}
+/** The file: every interaction, each shown on the pages of its loci. */
+type GenePagesInteractions = readonly Interaction[];
 ```
 
-**The seeds.** A seed is chosen when the file is built: for each cat
-whose plan has seeded parts, the first seed from 1 upward that draws
-what its caption says, the class of white it names, and, for the
-patches of a tortoiseshell or the eyes of a white cat, a drawing the
-session looks at and keeps. A change of `phenotype.json` or
+A cat's **seed** is the number that decides, through the builder's
+chain, what chance decides in that cat (`page.md`, the terms). Its
+**seeded parts** are those the seed changed: the white of S, the eyes of
+a white cat, the patches of a tortoiseshell. A seed is chosen when the
+file is built: for each cat with seeded parts, the first seed from 1
+upward that draws what its caption says, the class of white it names,
+the eyes it names (the white W/w<sup>+</sup> cat of `eyesUnderWhite`
+must draw eyes that are not blue, so that the pair shows what TYR adds),
+and, for the patches of a tortoiseshell, a drawing the session looks at
+and keeps. A change of `phenotype.json` or
 `palette.json` that changes a cat drawn here is found by the test of
-section 5, which fails until the seed is chosen again.
+section 7, which fails until the seed is chosen again.
 
 ## 2. The new glossary terms
 
@@ -190,7 +203,7 @@ haploinsufficiency, so its link goes to the article on dominance, as
 | id | word es / en | gloss es | gloss en | Wikipedia es | Wikipedia en |
 |---|---|---|---|---|---|
 | `segregation` | segregación / segregation | la separación de los dos alelos de un locus al formarse los óvulos y los espermatozoides: cada uno lleva uno solo | the separation of the two alleles of a locus when eggs and sperm are made: each carries one | Segregación de genes | Mendelian inheritance |
-| `wildType` | alelo silvestre / wild type | el alelo más común en los gatos sin seleccionar, del que se describen los demás como cambios | the allele most common in unselected cats, from which the others are described as changes | Wild type | Wild type |
+| `wildType` | alelo silvestre / wild type | la forma típica de un alelo tal como se encuentra en la naturaleza, la que se toma como referencia para describir las demás | the typical form of an allele as it occurs in nature, taken as the reference from which the others are described | Wild type | Wild type |
 | `referenceGenome` | genoma de referencia / reference genome | la secuencia del genoma de un gato, leída entera, sobre la que se numeran las posiciones | the genome sequence of one cat, read in full, on which positions are numbered | Genoma de referencia | Reference genome |
 | `frameshift` | cambio del marco de lectura / frameshift | la pérdida o la ganancia de un número de bases que no es múltiplo de tres: desde ahí la célula lee el gen en grupos de tres desplazados y la proteína sale mal | the loss or gain of a number of bases that is not a multiple of three: from there on the cell reads the gene in shifted groups of three, and the protein comes out wrong | Mutación por desplazamiento del marco de lectura | Frameshift mutation |
 | `epistasis` | epistasia / epistasis | cuando el genotipo de un locus oculta o cambia lo que se ve de otro | when the genotype at one locus hides or changes what another locus shows | Epistasia | Epistasis |
@@ -253,17 +266,18 @@ dominance; the frames state no other fact.
 | key | es | en | marks |
 |---|---|---|---|
 | `genePages.mendelian.intro` | El gen mendeliano es la {term:mendelianVariation} de este locus: las diferencias de ADN entre gatos que se separan al formarse los óvulos y los espermatozoides, un alelo de cada padre en cada gatito. De esa {term:segregation} salen las proporciones entre los gatitos. Cada fila de la tabla es un alelo. | The Mendelian gene is the {term:mendelianVariation} at this locus: the differences in DNA between cats that separate when eggs and sperm are made, one allele from each parent into each kitten. The proportions among the kittens come from that {term:segregation}. Each row of the table is one allele. | |
-| `genePages.alleles.notation` | Los nombres de los cambios siguen la notación HGVS: «c.» cuenta las bases del ARN mensajero desde el inicio de la proteína, «g.» las del cromosoma, y «p.» da el efecto en la proteína, entre paréntesis cuando es una predicción. «fs» es un {term:frameshift}, «*» un {term:stopCodon}, «del» una pérdida y «ins» una ganancia de bases. | The names of the changes follow the HGVS notation: "c." counts the bases of the mRNA from the start of the protein, "g." those of the chromosome, and "p." gives the effect on the protein, in parentheses when it is predicted. "fs" is a {term:frameshift}, "*" a {term:stopCodon}, "del" a loss and "ins" a gain of bases. | |
+| `genePages.alleles.notation` | Los nombres de los cambios siguen la notación HGVS. «c.» cuenta las bases del ARN mensajero desde la primera de la proteína; «c.1261+5» es la quinta base después de la 1261, ya dentro del {term:intron} que sigue; «g.» cuenta las bases del cromosoma; «p.» da el efecto en la proteína, entre paréntesis cuando es una predicción. «G>A» es una base cambiada por otra; «del», bases que faltan; «ins», bases añadidas, e «insN[617]», 617 bases añadidas cuya secuencia el nombre no escribe; «delins», bases sustituidas por otras; «dup», bases repetidas; «=», que el {term:referenceGenome} ya tiene esa base. «c.[8C>G;1261+5G>A]» son dos cambios en el mismo cromosoma, que se heredan juntos. En la proteína, «*» es un {term:stopCodon}; «fs*12», un {term:frameshift} cuyo nuevo codón de parada es el duodécimo contando el primero cambiado; «insX[17^18]», 17 o 18 aminoácidos añadidos. | The names of the changes follow the HGVS notation. "c." counts the bases of the mRNA from the first one of the protein; "c.1261+5" is the fifth base after base 1261, inside the {term:intron} that follows; "g." counts the bases of the chromosome; "p." gives the effect on the protein, in parentheses when it is predicted. "G>A" is one base replaced by another; "del", bases missing; "ins", bases added, and "insN[617]", 617 added bases whose sequence the name does not spell out; "delins", bases replaced by others; "dup", bases repeated; "=", that the {term:referenceGenome} already has that base. "c.[8C>G;1261+5G>A]" is two changes on the same chromosome, inherited together. In the protein, "*" is a {term:stopCodon}; "fs*12", a {term:frameshift} whose new stop codon is the twelfth counting the first one changed; "insX[17^18]", 17 or 18 amino acids added. | |
 | `genePages.molecular.none` | No se conoce el gen molecular de este locus. Por eso esta página no tiene secuencia, ni proteína, ni enlaces a NCBI: el locus se conoce solo como variación mendeliana, por cómo se hereda. | The molecular gene of this locus is not known. So this page has no sequence, no protein and no links to NCBI: the locus is known only as Mendelian variation, by how it is inherited. | |
-| `genePages.refseq.NM` | Esta secuencia de referencia se basa en ARN de gato: es un registro NM_ de RefSeq, aún provisional. | This reference sequence is based on cat mRNA: a RefSeq NM_ record, still provisional. | |
-| `genePages.refseq.XM` | RefSeq no tiene para el gato una secuencia de ARN de este gen: esta es un modelo predicho a partir del genoma, un registro XM_. | RefSeq has no cat mRNA record of this gene: this one is a model predicted from the genome, an XM_ record. | |
+| `genePages.refseq.NM` | RefSeq es la colección de secuencias de referencia de NCBI. La de este gen se leyó de ARN mensajero de gato, por eso su nombre empieza por NM_; NCBI aún no la ha revisado, y la marca como provisional. | RefSeq is NCBI's collection of reference sequences. This gene's was read from cat mRNA, which is why its name begins with NM_; NCBI has not reviewed it yet, and marks it provisional. | |
+| `genePages.refseq.XM` | RefSeq es la colección de secuencias de referencia de NCBI. Para este gen del gato no tiene ninguna leída de ARN mensajero: la que da es una predicción hecha por un programa a partir del genoma, y por eso su nombre empieza por XM_. | RefSeq is NCBI's collection of reference sequences. For this cat gene it has none read from mRNA: the one it gives was predicted by a program from the genome, which is why its name begins with XM_. | |
 | `genePages.location.known` | En el cromosoma {chromosome}, de la posición {start} a la {end} del {term:referenceGenome} del gato, F.catus_Fca126_mat1.0. Se lee en la cadena {strand}. | On chromosome {chromosome}, from position {start} to {end} of the cat's {term:referenceGenome}, F.catus_Fca126_mat1.0. It is read from the {strand} strand. | |
 | `genePages.dominance.intro` | Un alelo que pierde la función suele ser {term:recessive}: con una sola copia buena, la célula tiene bastante proteína y el gato se ve igual. En una cadena de reacciones, la mitad de una enzima apenas cambia el resultado (Kacser y Burns, 1981), y más del 90 % de las mutaciones estudiadas en muchos organismos son recesivas. Un alelo {term:dominant} necesita otra razón: que media proteína no baste, que el gen se encienda donde estaba apagado, o que la proteína alterada estorbe a la normal (Wilkie, 1994). | An allele that loses function is usually {term:recessive}: with one good copy the cell has enough protein, and the cat looks the same. In a chain of reactions, half of one enzyme barely changes the outcome (Kacser and Burns, 1981), and over 90% of the mutations studied in many organisms are recessive. A {term:dominant} allele needs another reason: half the protein is not enough, the gene is switched on where it was silent, or the altered protein gets in the way of the normal one (Wilkie, 1994). | analogy, abstractOnly |
-| `genePages.interactions.intro` | Cuando el genotipo de un locus oculta o cambia lo que se ve de otro, es {term:epistasis}. El orden en que actúan los genes lo explica: primero KIT, que decide si las células de pigmento llegan a la piel; luego los genes del dibujo; luego la señal que elige el pigmento; luego las enzimas del pigmento, y al final el transporte del pigmento al pelo. Un gen que actúa después suele ocultar a los de antes. | When the genotype at one locus hides or changes what another locus shows, it is {term:epistasis}. The order in which the genes act explains it: first KIT, which decides whether pigment cells reach the skin; then the pattern genes; then the signal that chooses the pigment; then the enzymes of the pigment, and last the transport of pigment into the hair. A gene that acts later usually hides the ones before. | inferred |
+| `genePages.interactions.intro` | Cuando el genotipo de un locus oculta o cambia lo que se ve de otro, es {term:epistasis}. Un bloqueo en un paso temprano oculta los pasos que vienen después: sin células de pigmento en la piel, por {W}, no se ve ningún gen del pigmento; sin una enzima que funcione, por {c}/{c}, no se ven ni B ni D. En el gato, primero actúa KIT, que decide si las células de pigmento llegan a la piel; luego los genes del dibujo; luego la señal que elige el pigmento; luego las enzimas del pigmento, y al final el transporte del pigmento al pelo. | When the genotype at one locus hides or changes what another locus shows, it is {term:epistasis}. A block at an early step hides the steps after it: with no pigment cells in the skin, because of {W}, no pigment gene shows; with no working enzyme, because of {c}/{c}, neither B nor D shows. In the cat, KIT acts first, deciding whether pigment cells reach the skin; then the pattern genes; then the signal that chooses the pigment; then the enzymes of the pigment, and last the transport of pigment into the hair. | inferred |
 
 `genePages.interactions.intro` follows research 11.3 ("The order of
 action in the cat fits these interactions") and 11 ("Terms used
-below", Epistasis); its sources are R2 and R14.
+below", Epistasis); its sources are R2, R8, R14 and R17. Its second
+sentence is the session's proposal to the owner (`page.md`, Open 4).
 
 The words of the kinds of change, `genePages.kind.<kind>` (sources:
 research 10, "Terms used below"; 10.13):
@@ -293,7 +307,7 @@ Under a cat that chance drew (sources: research 4.5, 4.1, 1.2 O):
 | `genePages.drawings.chance.patches` | Dónde caen las manchas lo decide el azar: qué cromosoma X se silenció en cada línea de células. | Where the patches fall is decided by chance: which X chromosome was silenced in each line of cells. |
 
 The words for the cats, `genePages.look.<id>`, used by the captions of
-section 6 and 7 (sources: the sections named in each locus):
+sections 5 and 6 (sources: the sections named in each locus):
 
 | id | es | en |
 |---|---|---|
@@ -326,6 +340,7 @@ section 6 and 7 (sources: the sections named in each locus):
 | `redPoint` | colorpoint rojo: cuerpo crema pálido, puntas rojas, ojos azules | red point: pale cream body, red points, blue eyes |
 | `albino` | albino: blanco, ojos azul pálido | albino: white, pale blue eyes |
 | `white` | todo blanco | all white |
+| `whiteTwoW` | todo blanco; con dos copias de {W}, los ojos azules son más frecuentes | all white; with two copies of {W}, blue eyes are more frequent |
 | `whiteBlueEyes` | todo blanco, ojos azules | all white, blue eyes |
 | `highWhite` | mucho blanco: van o arlequín | much white: van or harlequin |
 | `bicolour` | bicolor: blanco en el vientre, el pecho, las patas y a menudo la cara | bicolour: white belly, chest, legs and often face |
@@ -338,6 +353,23 @@ section 6 and 7 (sources: the sections named in each locus):
 | `long` | pelo largo | long hair |
 
 ## 5. Locus by locus
+
+The Spanish names of the genes, `genePages.<LOCUS>.geneName`, shown
+before the official name on the Spanish page (Open 12); the `en` entry
+is the official name. Source: R75, NCBI's official names; the Spanish
+forms follow the usual Spanish names of the proteins (R77).
+
+| locus | es | en (official, NCBI) |
+|---|---|---|
+| O | proteína activadora de GTPasas Rho 36 | Rho GTPase activating protein 36 |
+| A | proteína señalizadora agutí | agouti signaling protein |
+| B | proteína relacionada con la tirosinasa 1 | tyrosinase related protein 1 |
+| C | tirosinasa | tyrosinase |
+| D | melanofilina | melanophilin |
+| T | laeverina | laeverin |
+| Ti | inhibidor 4 de la vía de señalización WNT dickkopf | dickkopf WNT signaling pathway inhibitor 4 |
+| KIT | protooncogén KIT, receptor tirosina cinasa | KIT proto-oncogene, receptor tyrosine kinase |
+| L | factor de crecimiento de fibroblastos 5 | fibroblast growth factor 5 |
 
 Each locus gives the values of `loci.json`, the variants, and the texts
 with their marks and sources. Where the research says which background
@@ -361,15 +393,16 @@ Alleles: O, then o (the wild type, no variant).
 
 | allele | name | c. | g. | p. | kind | published | OMIA | in reference | marks |
 |---|---|---|---|---|---|---|---|---|---|
-| O | deletion | — | `NC_018741.3:g.110432079_110437152del` (felCat9) | — | regulatoryDeletion | — | 1752 | yes | stated |
+| O | deletion | — | `NC_018741.3:g.110432079_110437152del` (felCat9) | — | regulatoryDeletion | — | 1752 | yes | stated, unverified |
 
-The "in reference" of O is OMIA's statement (`stated`); its g. name is
+The "in reference" of O is OMIA's statement, not checked on the
+sequence (`stated`, `unverified`; research 10.2, 10.14); its g. name is
 on the previous assembly, as `genePages.O.note.reference` says.
 
 | key | es | en | marks | sources |
 |---|---|---|---|---|
-| `genePages.O.note.deletion` | La {term:deletion} mide 5076 {term:base:plural} y está en el primer {term:intron} del gen, entre dos puntos donde puede empezar su lectura; quita un tramo que casi no ha cambiado en la evolución de los mamíferos. | The {term:deletion} is 5,076 {term:base:plural} long and lies in the first {term:intron} of the gene, between two points where its reading can start; it removes a stretch that has barely changed in the evolution of mammals. | shown | R2, research 1.1, 10.2 |
-| `genePages.O.note.reference` | OMIA da su posición solo sobre el ensamblaje anterior del genoma, felCat9: según OMIA, el gato del {term:referenceGenome} actual es naranja, y ese tramo ya le falta. | OMIA gives its position only on the previous assembly of the genome, felCat9: according to OMIA, the cat of the current {term:referenceGenome} is orange, and already lacks the stretch. | stated | R78, research 10.2 |
+| `genePages.O.note.deletion` | La {term:deletion} mide 5076 {term:base:plural}, según Kaelin y colaboradores; Toh y colaboradores dan unas 5100 (5,1 kilobases). Está en el primer {term:intron} del gen, entre dos puntos donde puede empezar su lectura, y quita un tramo que casi no ha cambiado en la evolución de los mamíferos. | The {term:deletion} is 5,076 {term:base:plural} long according to Kaelin and colleagues; Toh and colleagues give about 5,100 (5.1 kilobases). It lies in the first {term:intron} of the gene, between two points where its reading can start, and removes a stretch that has barely changed in the evolution of mammals. | shown | R1, R2, research 1.1, 1.2, 10.2 |
+| `genePages.O.note.reference` | OMIA da su posición solo sobre el ensamblaje anterior del genoma, felCat9: según OMIA, el gato del {term:referenceGenome} actual es naranja, y ese tramo ya le falta. | OMIA gives its position only on the previous assembly of the genome, felCat9: according to OMIA, the cat of the current {term:referenceGenome} is orange, and already lacks the stretch. | stated, unverified | R78, research 10.2, 10.14 |
 | `genePages.O.note.oneVariant` | Un solo cambio del ADN, un solo alelo: los dos estudios de 2025 encontraron la misma deleción en todos los gatos naranjas que analizaron, y en 188 gatos de uno de ellos coincidió siempre con el color. Apunta a un único origen, hace más de 900 años. | One change in the DNA, one allele: both 2025 studies found the same deletion in every orange cat they typed, and in 188 cats of one of them it matched the colour every time. It points to a single origin, more than 900 years ago. | shown | R1, R2, research 1.2, 10.2 |
 | `genePages.O.dominance.1` | {O} enciende el gen donde {o} lo deja apagado: es una ganancia de expresión, no una pérdida. La piel de gatos naranjas tenía 13 veces más ARN del gen que la de gatos no naranjas (4 gatos por grupo), y en las células de pigmento jóvenes con {o} no apareció ese ARN. | {O} switches the gene on where {o} leaves it off: a gain of expression, not a loss. The skin of orange cats had 13 times as much RNA of the gene as that of non-orange cats (4 cats per group), and young pigment cells with {o} showed none of it. | shown | R2, research 11.2 |
 | `genePages.O.dominance.2` | Cómo lo enciende la deleción no se sabe: los autores proponen que crea un {term:enhancer} nuevo, o que quita un tramo que frenaba el gen. | How the deletion switches it on is not known: the authors propose that it creates a new {term:enhancer}, or that it removes a stretch that held the gene back. | proposal | R2, research 11.2 |
@@ -393,7 +426,8 @@ sentence.
 
 Gene: `ASIP`, "agouti signaling protein", NCBI Gene 492297;
 `NM_001009190.1` / `NP_001009190.1`, 135 amino acids, NM. Location: A3,
-`NC_058370.1`, 24,826,711–24,990,144, −. OMIA: 000201-9685. Hidden by
+`NC_058370.1`, 24,826,711–24,990,144, −. OMIA: 000201-9685, and
+002549-9685 for A<sup>Pbe</sup>. Hidden by
 white: yes.
 
 | key | es | en | marks | sources |
@@ -466,8 +500,9 @@ coat only; the eyes, `eyesUnderWhite`).
 
 | key | es | en | marks | sources |
 |---|---|---|---|---|
-| `genePages.C.about.1` | La enzima {term:tyrosinase}, que lleva cobre, da el primer paso de la fabricación de melanina a partir del aminoácido tirosina, el paso que marca el ritmo de los demás. | The enzyme {term:tyrosinase}, which contains copper, takes the first step in making melanin from the amino acid tyrosine, the step that sets the pace of the rest. | analogy | R77, research 10.5 |
+| `genePages.C.about.1` | La enzima {term:tyrosinase}, que lleva cobre, da el primer paso de la fabricación de melanina a partir del aminoácido tirosina. Es el paso más lento de la cadena, así que de él depende cuánta melanina se fabrica. | The enzyme {term:tyrosinase}, which contains copper, takes the first step in making melanin from the amino acid tyrosine. It is the slowest step of the chain, so it sets how much melanin is made. | analogy | R77, research 10.5 |
 | `genePages.C.about.2` | La necesitan los dos pigmentos, la {term:eumelanin} y la {term:phaeomelanin}: con menos actividad palidecen los dos, y sin ninguna el gato es albino. | Both pigments need it, {term:eumelanin} and {term:phaeomelanin}: with less activity both pale, and with none the cat is albino. | inferred | R8, research 10.5, 11.3 |
+| `genePages.C.about.3` | Algunos alelos dejan una enzima que rinde menos y que solo funciona bien en frío. Entonces el pigmento se fabrica sobre todo en las {term:points}, las partes más frías del cuerpo: orejas, cara, patas y cola. Según cuánto rinda la enzima, el cuerpo queda algo más claro que las puntas (sepia, el color del burmés), claramente más claro ({term:mink}, el del tonkinés) o muy pálido (colorpoint, el del siamés). | Some alleles leave an enzyme that works less, and works well only in the cold. Then pigment is made mostly on the {term:points}, the coolest parts of the body: ears, face, legs and tail. Depending on how much the enzyme works, the body is slightly paler than the points (sepia, the Burmese colour), clearly paler ({term:mink}, the Tonkinese one) or very pale (colourpoint, the Siamese one). | registry, analogy | research 2.2, 3, 4.4, 9.9 |
 
 Alleles: C (wild type), c<sup>b</sup>, c<sup>s</sup>, c; then
 c<sup>2</sup> and c<sup>m</sup>, not in the builder.
@@ -478,13 +513,14 @@ c<sup>2</sup> and c<sup>m</sup>, not in the builder.
 | c<sup>s</sup> | c<sup>s</sup> | `XM_045038634.1:c.904G>A` | `NC_058377.1:g.44013031C>T` | `p.(G302R)` | missense | `c.940G>A`; `p.G301R` | 122 | no | |
 | c | c | `XM_045038634.1:c.939del` | `NC_058377.1:g.44012999del` | `p.(S314Pfs*9)` | frameshift | `c.975delC` | 494 | no | |
 | c<sup>2</sup> (`c2`) | c<sup>2</sup> | `XM_045038634.1:c.1204C>T` | `NC_058377.1:g.43927287G>A` | `p.(R402*)` | nonsense | — | 349 | no | shown |
-| c<sup>m</sup> (`cm`) | c<sup>m</sup> | `XM_045038634.1:c.820_936delinsAATCTC` | `NC_058377.1:g.44012836_44012998dup` | `p.(I274_L312delinsNL)` | inFrame | — | 1024 | null | shown |
+| c<sup>m</sup> (`cm`) | c<sup>m</sup> | `XM_045038634.1:c.820_936delinsAATCTC` | `NC_058377.1:g.44012836_44012998dup` | `p.(I274_L312delinsNL)` | inFrame | — | 1024 | null | shown, unverified |
 
-The published c. names of c<sup>s</sup> and c are 36 bases higher than
-OMIA's, and research 10.5 found that c.940 cannot be the c<sup>s</sup>
-change on either RefSeq transcript; the page shows OMIA's names with the
-published ones beside them, and the offset is in the research for the
-owner (10.14).
+The c<sup>m</sup> row is `shown` for the mocha phenotype of
+c<sup>m</sup>/c<sup>m</sup> cats [R4] and `unverified` for the rest of
+its genotypes (research 2.2, 10.14). The published c. names of
+c<sup>s</sup> and c are 36 bases higher than OMIA's; research 10.5
+found that c.940 cannot be the c<sup>s</sup> change on either RefSeq
+transcript. What the student is told is `genePages.C.note.published`.
 
 | key | es | en | marks | sources |
 |---|---|---|---|---|
@@ -493,14 +529,15 @@ owner (10.14).
 | `genePages.C.extra.c2.looks` | Con dos copias, o con {c}: albino. El constructor lo trata como {c}. | With two copies, or with {c}: albino. The builder treats it as {c}. | | R5, research 1.2 |
 | `genePages.C.extra.cm.name` | moca (<en>mocha</en>) | mocha | | R4, research 1.2 |
 | `genePages.C.extra.cm.dna` | Una duplicación de 163 {term:base:plural} hace que el ARN mensajero pierda 111: 39 aminoácidos de la proteína quedan sustituidos por 2, sin mover el marco de lectura. | A duplication of 163 {term:base:plural} makes the mRNA lose 111: 39 amino acids of the protein are replaced by 2, and the reading frame is kept. | | R4, research 1.2, 10.5 |
-| `genePages.C.extra.cm.looks` | Con dos copias: moca, más claro que el sepia, con ojos aguamarina; se encontró en birmanos de línea tailandesa. | With two copies: mocha, lighter than sepia, with aqua eyes; found in Thai-line Burmese cats. | | R4, research 1.2, 2.2 |
-| `genePages.C.note.oneAllele` | Dos cambios distintos, {c} y {c2}, rompen la enzima del todo y dan el mismo gato albino: para la herencia son un solo alelo, y el constructor ofrece solo {c}. | Two different changes, {c} and {c2}, break the enzyme entirely and give the same albino cat: for inheritance they are one allele, and the builder offers {c} alone. | shown | R5, R8, research 1.2, 10.5 |
-| `genePages.C.dominance.1` | {C} domina sobre los otros tres alelos: con una copia de tirosinasa que funcione, el color es completo. {c} no da enzima. Es el caso de Kacser y Burns, el de una enzima en una cadena de reacciones; en gatos {C}/{c} nadie ha medido la actividad de la tirosinasa. | {C} is dominant over the other three alleles: with one working copy of tyrosinase the colour is full. {c} makes no enzyme. This is Kacser and Burns' case, an enzyme in a chain of reactions; nobody has measured tyrosinase activity in {C}/{c} cats. | analogy | R8, R81, R82, research 11.2 |
-| `genePages.C.dominance.2` | {cb} y {cs} cambian cada uno un aminoácido, y su enzima rinde menos según la temperatura: la de {cb}, la del burmés, depende menos de la temperatura que la de {cs}, la del siamés. | {cb} and {cs} each change one amino acid, and their enzyme works less depending on the temperature: that of {cb}, the Burmese allele, depends less on temperature than that of {cs}, the Siamese one. | stated | R6, research 11.2 |
-| `genePages.C.dominance.3` | Cómo cambia la enzima del gato no se ha medido. En una forma de albinismo humano, la tirosinasa de un alelo sensible a la temperatura deja de funcionar por encima de 35 a 37 °C, y el pelo sale blanco en la cabeza y más oscuro en las partes frías del cuerpo; el alelo himalayo del ratón es un caso parecido. Por eso, por analogía, se oscurecen las {term:points}, las partes más frías del gato. | How the cat's enzyme changes has not been measured. In a form of human albinism, the tyrosinase of a temperature-sensitive allele stops working above 35 to 37 °C, and the hair grows white on the scalp and darker on the cooler parts of the body; the mouse Himalayan allele is a similar case. So, by analogy, the {term:points}, the coolest parts of the cat, darken. | analogy, unverified | R41, R42, R84, research 4.4, 9.9, 11.2 |
+| `genePages.C.extra.cm.looks` | Con dos copias: moca, más claro que el sepia, con ojos aguamarina; se encontró en burmeses de línea tailandesa. Cómo es con los otros alelos no está claro. | With two copies: mocha, lighter than sepia, with aqua eyes; found in Thai-line Burmese cats. What it gives with the other alleles is not clear. | | R4, research 1.2, 2.2 |
+| `genePages.C.note.oneAllele` | Dos cambios distintos, {c} y {c2}, dan el mismo gato albino. Leídos sobre la secuencia, ninguno deja una enzima entera: uno desplaza la lectura del gen y el otro la corta. Para la herencia son un solo alelo, y el constructor ofrece solo {c}. | Two different changes, {c} and {c2}, give the same albino cat. Read on the sequence, neither leaves a whole enzyme: one shifts the reading of the gene and the other cuts it short. For inheritance they are one allele, and the builder offers {c} alone. | shown, inferred | R5, R8, research 1.2, 10.5, 11.2 |
+| `genePages.C.note.published` | Los artículos que describieron {cs} y {c} dieron sus posiciones contando 36 bases más que la secuencia de RefSeq que se usa aquí, y en esa secuencia la posición publicada de {cs} no tiene la base que el nombre dice. Aquí se dan las posiciones de RefSeq y de OMIA, que se comprobaron sobre la secuencia, y los nombres publicados al lado. Por qué difieren no se sabe. | The papers that described {cs} and {c} gave their positions counting 36 bases more than the RefSeq sequence used here, and in that sequence the published position of {cs} does not hold the base its name says. The positions given here are RefSeq's and OMIA's, checked on the sequence, with the published names beside them. Why they differ is not known. | computed, unverified | R6, R8, R78, research 10.5, 10.14 |
+| `genePages.C.dominance.1` | {C} domina sobre los otros tres alelos: con una copia de tirosinasa que funcione, el color es completo. {c} no deja enzima. Que la mitad de la enzima baste es la explicación general para una enzima en una cadena de reacciones, la de Kacser y Burns: cambiar una enzima de la cadena apenas cambia el resultado. Se aplica aquí por analogía; en gatos {C}/{c} nadie ha medido la actividad de la tirosinasa. | {C} is dominant over the other three alleles: with one working copy of tyrosinase the colour is full. {c} leaves no enzyme. That half the enzyme is enough is the general explanation for an enzyme in a chain of reactions, Kacser and Burns': changing one enzyme of the chain barely changes the outcome. It is applied here by analogy; nobody has measured tyrosinase activity in {C}/{c} cats. | analogy, unverified | R8, R81, R82, research 11.2 |
+| `genePages.C.dominance.2` | {cb} y {cs} cambian cada uno un aminoácido, y su enzima rinde menos que la de {C}. Cuánto rinde depende de la temperatura, y la de {cb}, la del burmés, depende menos de ella que la de {cs}, la del siamés; por eso el burmés tiene menos contraste entre cuerpo y puntas. | {cb} and {cs} each change one amino acid, and their enzyme works less than {C}'s. How much it works depends on temperature, and {cb}'s, the Burmese allele, depends on it less than {cs}'s, the Siamese one; so a Burmese has less contrast between body and points. | analogy, unverified | R6, research 11.2 |
+| `genePages.C.dominance.3` | Cómo cambia la enzima del gato no se ha medido. En una forma de albinismo humano, la tirosinasa de un alelo sensible a la temperatura deja de funcionar por encima de 35 a 37 °C, y el pelo sale blanco en la cabeza y más oscuro en las partes frías del cuerpo; el alelo himalayo del ratón es un caso parecido. Si la enzima del gato se comporta igual, explicaría que se oscurezcan las {term:points}, las partes más frías. | How the cat's enzyme changes has not been measured. In a form of human albinism, the tyrosinase of a temperature-sensitive allele stops working above 35 to 37 °C, and the hair grows white on the scalp and darker on the cooler parts of the body; the mouse Himalayan allele is a similar case. If the cat's enzyme behaves alike, that would explain why the {term:points}, the coolest parts, darken. | analogy, unverified | R41, R42, R84, research 4.4, 9.9, 11.2 |
 | `genePages.C.dominance.4` | {cb}/{cs}, el {term:mink}, queda entre los dos: cada alelo hace su propia enzima, que rinde algo, y las dos actividades se suman. Es la explicación general; en gatos nadie ha medido la actividad de ninguna de las dos enzimas. | {cb}/{cs}, the {term:mink}, falls between the two: each allele makes its own enzyme, which works somewhat, and the two activities add up. This is the general explanation; nobody has measured the activity of either enzyme in cats. | analogy, unverified | R4, R8, research 2.2, 11.2 |
 | `genePages.C.dominance.5` | Por el mismo razonamiento, {cs}/{c} y {cb}/{c} deberían ser algo más claros que {cs}/{cs} y {cb}/{cb}. Es lo que se espera, no una medida, y aquí se dibujan iguales. | By the same reasoning, {cs}/{c} and {cb}/{c} should be a little lighter than {cs}/{cs} and {cb}/{cb}. This is the expectation, not a measurement, and they are drawn alike here. | unverified | research 2.2, 11.2 |
-| `genePages.C.dominance.6` | {cm}, que no está en el constructor, es {term:recessive} frente a {C}. Los gatitos {cb}/{cm} salieron más claros que los {cb}/{cb}, y sus autores lo leen como un alelo sensible a la temperatura que queda a medias con {cb}. | {cm}, which is not in the builder, is {term:recessive} to {C}. {cb}/{cm} kittens were lighter than {cb}/{cb} ones, and the authors read it as a temperature-sensitive allele that falls halfway with {cb}. | shown | R4, research 11.2 |
+| `genePages.C.dominance.6` | {cm}, que no está en el constructor, es {term:recessive} frente a {C}, según sus autores. Los gatitos {cb}/{cm} salieron más claros que los {cb}/{cb}, y los autores lo leen como un alelo sensible a la temperatura que, junto a {cb}, da un color intermedio entre los dos. Cómo se combina con {cb} y con {cs} no está claro. | {cm}, which is not in the builder, is {term:recessive} to {C}, according to its authors. {cb}/{cm} kittens were lighter than {cb}/{cb} ones, and the authors read it as a temperature-sensitive allele that, with {cb}, gives a colour between the two. How it combines with {cb} and {cs} is not clear. | stated, shown, unverified | R4, research 2.2, 10.14, 11.2 |
 
 | class | drawn | also | look | notes |
 |---|---|---|---|---|
@@ -554,7 +591,7 @@ Alleles: I, then i (the wild type), no variants; the DNA column shows
 
 | key | es | en | marks | sources |
 |---|---|---|---|---|
-| `genePages.I.dominance.1` | {I}/{i} se ve como {I}/{I}, hasta donde se sabe. Los datos clásicos de cría lo dan por {term:dominant}, y una revisión de 2026 dice que no se ha demostrado ninguna diferencia entre una copia y dos. | {I}/{i} looks like {I}/{I}, as far as is known. The classical breeding data call it {term:dominant}, and a 2026 review says that no difference between one copy and two has been shown. | classical, review | R80, R12, research 10.7, 11.2 |
+| `genePages.I.dominance.1` | {I}/{i} se ve como {I}/{I}, hasta donde se sabe. Los datos clásicos de cría lo dan por {term:dominant}, y una revisión de 2026 dice que no se ha demostrado ninguna diferencia entre una copia y dos. | {I}/{i} looks like {I}/{I}, as far as is known. The classical breeding data call it {term:dominant}, and a 2026 review says that no difference between one copy and two has been shown. | classical, review, unverified | R80, R12, research 10.7, 10.14, 11.2 |
 | `genePages.I.dominance.2` | Sin gen ni variante, no se puede decir por qué domina. | With no gene and no variant, why it is dominant cannot be said. | unverified | research 11.2 |
 
 R80 was not read; it is cited through OMIA (research 10.7), which is
@@ -589,12 +626,15 @@ Ta<sup>as</sup>, not in the builder.
 | t<sup>b</sup> | S59* | `XM_045057763.1:c.176C>A` | `NC_058368.1:g.94477275C>A` | `p.(S59*)` | nonsense | — | 307 | no | |
 | t<sup>b</sup> | D228N | `XM_045057763.1:c.682G>A` | `NC_058368.1:g.94477781G>A` | `p.(D228N)` | missense | — | 124 | no | |
 | t<sup>b</sup> | W841* | `XM_045057763.1:c.2522G>A` | `NC_058368.1:g.94536796G>A` | `p.(W841*)` | nonsense | — | 308 | no | |
-| Ta<sup>as</sup> (`Taas`) | T139N | — | `NC_058368.1:g.94477515` | `p.(T139N)` | missense | — | 1429 | yes | unverified |
+| Ta<sup>as</sup> (`Taas`) | T139N | `XM_045057763.1:c.416A>C` | `NC_058368.1:g.94477515A>C` | `p.(N139T)` | missense | `p.(T139N)` | 1429 | yes | computed, unverified |
 
-The Ta<sup>as</sup> row has no c. name, since OMIA's is inconsistent
-with the reference (research 10.8); its "in reference" is the research's
-reading of the sequence, and which form is the new one is not known
-(`unverified`).
+The Ta<sup>as</sup> row is written on the reference, which already
+carries the asparagine of the published name T139N: from the reference,
+the change is c.416A>C, p.(N139T), and the published name is beside it
+(research 10.8). OMIA's row pairs c.416A>C with p.(T139N), which cannot
+both hold. The g. name is the research's reading of the reference, the
+gene being on the + strand (`computed`); which form is the new one is
+not known (`unverified`).
 
 | key | es | en | marks | sources |
 |---|---|---|---|---|
@@ -708,9 +748,15 @@ The w<sup>sal</sup> row is `unverified` for its look, which research 1.2
 takes from secondary summaries; its deletion and its recessiveness are
 R19's.
 
+W/W is a class of its own: its eyes are drawn with other weights
+(`phenotype.json`, eyes under W: 70 both blue, 18 odd, 12 neither for
+W/W; 18, 12 and 70 for W with any other allele), so the same seed can
+give W/W and W/w<sup>+</sup> different eyes.
+
 | class | drawn | also | look | seed, white | notes |
 |---|---|---|---|---|---|
-| white | KIT: [W, wwt] | [W, W], [W, S], [W, wg] | `white` | chosen (eyes) | |
+| white, two copies of W | KIT: [W, W] | | `whiteTwoW` | chosen (eyes, blue) | |
+| white | KIT: [W, wwt] | [W, S], [W, wg] | `white` | chosen (eyes, not blue) | |
 | much white | KIT: [S, S] | | `highWhite` | chosen, high | |
 | bicolour | KIT: [S, wwt] | [S, wg] | `bicolour` | chosen, bicolour | `genePages.KIT.dominance.8` (assumed) |
 | no white | KIT: [wwt, wwt] | [wwt, wg] | `tabby` | | |
@@ -826,8 +872,8 @@ patches larger".
   ground and leaves the black stripes."
 - Rows: O/Y `redTabby` | O/Y I/i `cameo` | I/i `silverTabby`.
 
-**`pointOnOrange`**, loci C, O. Heading: "La restricción de TYR también
-aclara el rojo" / "TYR's restriction pales red too".
+**`pointOnOrange`**, loci C, O. Heading: "Los alelos del colorpoint
+también aclaran el rojo" / "The colourpoint alleles pale red too".
 - Statement (inferred; research 3, 11.3): "La {term:tyrosinase} hace
   falta para los dos pigmentos, así que {cs}/{cs} también deja pálido el
   cuerpo de un gato rojo, con las puntas rojas." / "The enzyme
@@ -906,26 +952,34 @@ pigmento negro" / "Brown changes the black pigment only".
 
 **`patternOnPoints`**, loci C, A. Heading: "El dibujo se ve en las
 puntas" / "The pattern shows on the points".
-- Statement (registry; research 3, 11.3): "La restricción de TYR deja
-  ver el dibujo del atigrado en las puntas: un gato {A}/{A}
+- Statement (registry; research 3, 11.3): "Un colorpoint deja ver el
+  dibujo del atigrado en las puntas: un gato {A}/{A}
   {cs}/{cs} es un colorpoint atigrado, el <en>lynx point</en> o
-  <en>tabby point</en> de los estándares." / "TYR's restriction leaves
-  the tabby pattern visible on the points: an {A}/{A} {cs}/{cs} cat is a
+  <en>tabby point</en> de los estándares." / "A colourpoint shows the
+  tabby pattern on its points: an {A}/{A} {cs}/{cs} cat is a
   tabby colourpoint, the lynx point or tabby point of the standards."
 - Rows: c<sup>s</sup>/c<sup>s</sup> `tabbyPoint` | a/a
   c<sup>s</sup>/c<sup>s</sup> `sealPoint`.
 
 **`eyesUnderWhite`**, loci C, KIT. Heading: "Bajo el blanco, TYR decide
 los ojos" / "Under white, TYR sets the eyes".
-- Statement (review; R12, research 2.1, 11.3): "El pelo es blanco por
-  KIT, pero los ojos son azules por TYR: según una revisión, la mayoría
-  de los gatos blancos de ojos azules son colorpoint, {cs}/{cs}, con el
-  color oculto por {W}." / "The coat is white because of KIT, but the
-  eyes are blue because of TYR: according to a review, most white cats
-  with blue eyes are colourpoints, {cs}/{cs}, with their colour hidden
-  by {W}."
-- Rows: W/w<sup>+</sup> `white` (seed chosen; the chance line of the
-  eyes) | W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup> `whiteBlueEyes`.
+- Statement (shown; R17, research 2.1, 4.1): "{W} hace más frecuentes
+  los ojos azules, y más con dos copias que con una, pero no los fija:
+  un gato {W}/{wwt} puede tener ojos de otro color." / "{W} makes blue
+  eyes more frequent, more with two copies than with one, but does not
+  fix them: a {W}/{wwt} cat can have eyes of another colour."
+- Statement (inferred; R6, research 2.1, 2.2): "{cs}/{cs} da ojos azules
+  a cualquier gato, blanco o no; por eso un gato blanco {cs}/{cs} tiene
+  siempre los ojos azules: el pelo es blanco por KIT, y los ojos, azules
+  por TYR." / "{cs}/{cs} gives any cat blue eyes, white or not; so a
+  white {cs}/{cs} cat always has blue eyes: the coat is white because of
+  KIT, the eyes blue because of TYR."
+- Rows: W/w<sup>+</sup> `white` (seed chosen so that the eyes are not
+  blue; the chance line of the eyes) | W/w<sup>+</sup>
+  c<sup>s</sup>/c<sup>s</sup> `whiteBlueEyes`.
+
+The draft quoted a review, that most blue-eyed white cats are
+colourpoints [R12]; the session proposes to drop it (Open 11).
 
 **`tickedHidesTabby`**, loci Ti, T. Heading: "<en>Ticked</en> oculta el
 locus T" / "Ticked hides the T locus".
@@ -947,24 +1001,34 @@ locus T" / "Ticked hides the T locus".
 liso" / "Ticked on a solid cat".
 - Statement (stated; R14, research 11.3): "En el burmés, que es
   {a}/{a}, se seleccionó <en>ticked</en> porque borra las marcas
-  fantasma de un gato liso, según los autores. Este sitio no dibuja
-  marcas fantasma, así que aquí los dos gatos lisos se ven iguales:
-  {a}/{a} oculta el <en>ticked</en> como oculta las rayas. Con {A}, en
-  cambio, se distinguen." / "In the Burmese, which is {a}/{a}, ticked
-  was selected because it removes the ghost markings of a solid cat,
-  according to the authors. This site draws no ghost markings, so the
-  two solid cats look the same here: {a}/{a} hides ticking as it hides
-  stripes. With {A}, they differ."
+  fantasma de un gato liso, las rayas tenues que a veces se ven en un
+  negro, según los autores. En un gato real, esa sería la única
+  diferencia visible entre los dos gatos lisos. Este sitio no dibuja
+  marcas fantasma, así que aquí se ven iguales: {a}/{a} oculta el
+  <en>ticked</en> como oculta las rayas. Con {A}, en cambio, se
+  distinguen." / "In the Burmese, which is {a}/{a}, ticked was selected
+  because it removes the ghost markings of a solid cat, the faint
+  stripes sometimes seen on a black one, according to the authors. In a
+  real cat that would be the only visible difference between the two
+  solid cats. This site draws no ghost markings, so they look the same
+  here: {a}/{a} hides ticking as it hides stripes. With {A}, they
+  differ."
 - Rows: Ti<sup>A</sup>/Ti<sup>A</sup> a/a `solidBlack` | a/a
-  `solidBlack`, alike; Ti<sup>A</sup>/Ti<sup>A</sup> `ticked` | `tabby`.
+  `solidBlack`, alike, without the line `genePages.interactions.alike`,
+  since the statement says what a real cat would show;
+  Ti<sup>A</sup>/Ti<sup>A</sup> `ticked` | `tabby`.
 
 **`tickedOnOrange`**, loci Ti, O. Heading: "<en>Ticked</en> en un gato
 rojo" / "Ticked on a red cat".
-- Statement (registry; research 2.1, 11.3): "{TiA}/{TiA} en un gato rojo
-  da un rojo <en>ticked</en>, sin rayas en el cuerpo, como el abisinio
-  rojo de los estándares." / "{TiA}/{TiA} on a red cat gives a ticked
-  red, with no stripes on the body, like the red Abyssinian of the
-  standards."
+- Statement (registry; research 2.1, 3.2, 11.3): "{TiA}/{TiA} en un
+  gato rojo da un rojo <en>ticked</en>, sin rayas en el cuerpo: el
+  abisinio que FIFe registra con el código ABY d." / "{TiA}/{TiA} on a
+  red cat gives a ticked red, with no stripes on the body: the
+  Abyssinian that FIFe registers with the code ABY d."
+
+The draft compared it with the "red Abyssinian" of the standards, which
+is genetically cinnamon, b<sup>l</sup>/b<sup>l</sup>, not orange
+(research, executive summary item 19).
 - Rows: O/Y Ti<sup>A</sup>/Ti<sup>A</sup> `tickedRed` | O/Y `redTabby`.
 
 **`tickedHidesSpotted`**, loci Ti, Sp. Heading: "<en>Ticked</en> oculta
@@ -989,8 +1053,10 @@ rayas del rayado" / "Spotting breaks a mackerel tabby's stripes".
   un gato clásico." / "Breeders also describe spots that come from the
   blotched pattern, larger and irregular; there are no data, and this
   site assumes that {Sp} does not change a blotched cat."
-- Rows: Sp/sp t<sup>b</sup>/t<sup>b</sup> `blotched` |
-  t<sup>b</sup>/t<sup>b</sup> `blotched`, alike.
+- Rows: Sp/sp `spotted` | `mackerel` (the cats of the typical variation
+  of Sp, drawn again here beside the pair they explain); Sp/sp
+  t<sup>b</sup>/t<sup>b</sup> `blotched` | t<sup>b</sup>/t<sup>b</sup>
+  `blotched`, alike.
 
 **`whiteHidesAll`**, locus KIT. Heading: "{W} oculta todo el color" /
 "{W} hides every colour".
@@ -1036,11 +1102,11 @@ and FGF5 are linked". No cats.
   cross."
 - Statement (computed; R24, research 6): "Con la tasa media de
   recombinación de ese cromosoma, se separarían en algo más de una
-  cuarta parte de los gametos; la cifra es solo orientativa, y puede
-  ser la mitad o el doble." / "At the average recombination rate of that
-  chromosome, they would be separated in a little over a quarter of the
-  gametes; the figure is a rough guide only, and may be half or twice
-  that."
+  cuarta parte de los gametos. La distancia genética de la que sale esa
+  cifra es solo orientativa, ±50 %." / "At the average recombination
+  rate of that chromosome, they would be separated in a little over a
+  quarter of the gametes. The genetic distance that figure comes from is
+  a rough guide only, ±50%."
 
 **`hairLength`**, locus L. Heading: "La longitud del pelo no cambia el
 color" / "Hair length changes no colour". No cats: the cats of the
@@ -1064,104 +1130,147 @@ only; every other page whose locus a white cat hides has the line
 
 ## 7. How it is verified
 
-The data test, in Vitest under node, over the three files:
-- **Every locus is covered.** `loci.json` and `drawings.json`'s
-  `variation` have one entry for every id of `LOCI`, and no other; every
-  allele of `ALLELES` has a row in its locus's table, in the order of
-  `ALLELES`, before the rows of alleles the builder does not offer;
-  the genotypes of a locus's drawings, `also` included, cover every
-  canonical genotype of the locus exactly once, at O every genotype of
-  XY and XX and the XXY male O/o/Y; every interaction names at least one locus, and
-  every locus but L has at least one interaction with cats.
+The data test, in Vitest under node, over the files of section 1:
+- **Every locus is covered.** There is one `genePages/<LOCUS>.json` and
+  one `i18n/genePages/<LOCUS>.json` for every id of `LOCI`, and no
+  other; each locus's entry imports its own two files and no other
+  locus's; every allele of `ALLELES` has a row in its locus's table, in
+  the order of `ALLELES`, before the rows of alleles the builder does
+  not offer; the genotypes of a locus's typical variation, `also`
+  included, cover every canonical genotype of the locus exactly once,
+  at O every genotype of XY and XX and the XXY male O/o/Y; every
+  interaction names at least one locus, and every locus but L has at
+  least one interaction with cats.
 - **Every genotype is valid**: each allele id belongs to its locus, two
   per autosomal locus, and at O as many as the complement has X.
-- **Both languages**: every key named in the two structure files exists
-  in `genePages.json`, with `es` and `en`, the same placeholders and
-  tags, as `i18n.md` asks; every allele placeholder names an allele of
-  `ALLELES` or a `key` of a row not in the builder, but the named
-  values of the screen's texts (`{cc}`, `{kitPage}`, `{cPage}`, `page.md`,
-  section 6); every `{term:…}` is
-  in the glossary.
+- **Both languages**: every key named in the structure files exists in
+  the locus's text file or the common one, with `es` and `en`, the same
+  placeholders and tags, as `i18n.md` asks; every allele placeholder
+  names an allele of `ALLELES` or a `key` of a row not in the builder,
+  but the named values of the screen's texts (`{cc}`, `{kitPage}`,
+  `{cPage}`, `page.md`, section 6); every `{term:…}` is in the glossary.
 - **Sources exist**: every text entry has sources, and each is an id of
   `sources.json`, R1 to R93 or a research section; every variant has
   sources.
 - **Marks**: every mark is one of section 3, and `genePages.mark.<mark>`
-  and `.about` exist for each; a statement of a section about the
-  genetics, `about`, `notes`, `dominance` and an interaction's, either
-  has a mark or is listed in this spec as a fact of a database.
-- **No "factor"**: no text of `genePages.json` and no `look` contains
-  the word "factor" or "factores" as a word of its own (the
-  placeholder `{term:growthFactor}` is not one), in either language;
-  the official gene names of `loci.json` are exempt (Open 6).
-- **The HGVS names** are well formed: each c. name starts with the
-  locus's `mrna` accession (but the published forms), each g. name with
-  `NC_` or, for O, `NC_018741.3`, each p. name with `p.`; each OMIA
-  variant number is a whole number.
+  and `.about` exist for each; a statement of `about`, `notes`,
+  `dominance` or an interaction has a mark, but those this spec gives
+  without one, which the test lists by key.
+- **No "factor"**: no text that a gene page shows contains "factor" or
+  "factores" as a word of its own, in either language. The texts are
+  those the page's entry imports and shows: the locus's and the common
+  gene-page texts, the `genes.json` and `genePages.json` lines it
+  shows, the words and glosses of the glossary terms they name, and the
+  `look` words. A placeholder such as `{term:growthFactor}` is not a
+  word. The official gene names of `genePages/<LOCUS>.json` and their
+  Spanish names, `genePages.<LOCUS>.geneName`, are exempt (Open 9).
+- **The HGVS names** are well formed, beyond their prefix. A c. name is
+  the locus's `mrna` accession, a colon and `c.`, then positions
+  (`\d+`, with an optional `[+-]\d+`) and one change: `X>Y` with X and Y
+  bases, `del`, `dup`, `ins` followed by bases or `N[\d+]`, `delins`
+  followed by bases, or `=`; a bracketed list `c.[…;…]` holds several. A
+  g. name is an `NC_` accession (for O, `NC_018741.3`) and `g.` in the
+  same form, and must contain a change: a bare position fails. A p. name
+  is `p.(`…`)` or a list of them, with three-letter or one-letter amino
+  acids as the research writes them. The published names are not
+  checked. Each OMIA variant number is a whole number.
 - **The links** are made from the ids alone, and each id has its
   pattern: an NCBI Gene id is a whole number, an accession matches
   `^(NM|XM|NP|XP|NC)_\d+\.\d+$`, an OMIA phene `^\d{6}-9685$`.
-- **The cats** are checked as `page.md`, section 8, says, through
-  `planCat`.
+- **The cats**: every cat of every locus file and of the interactions
+  is checked against its caption, as `page.md`, section 8, says.
 
 The glossary's terms of section 2 are checked by `glossary.md`'s test
 and script, as every term.
 
 ## 8. Open points
 
-**Open 1. The marks the research does not give.** For these statements
-the research names a source and no label; the spec gives one:
-- `spottingLocal`, "S hides the colour only where there is white":
-  `shown`, from the 94 spotted cats of R17, whose look is the claim;
-- `lilac`, `brownOnPoints`, `patternOnPoints`, `tickedOnOrange`:
-  `registry`, since the research points to its section 3, the
-  registries' names, or to the FIFe code of a ruddy red Abyssinian;
-- `pointOnOrange`: `inferred`, research 11.3's label for "restriction
-  acts on both pigments";
-- the protein descriptions (`about`): `analogy` where UniProt annotates
-  the cat's protein by similarity to other species, `shown` where a cat
-  study measured the effect (O, B, T, Ti, D's clumps).
+These continue the numbering of `page.md`, whose Open 1 to 4 are the
+address, the builder's link, the place of the cats and the sentence on
+epistasis. Each is the owner's to answer; the spec follows its
+"meanwhile" until then.
 
-Recommended: take them as they are. Meanwhile: as written.
+**Open 5. Statements the research gives without a mark.** For a few
+statements the research names a source but gives no label of
+certainty.
+- (a) Leave out every such statement.
+- (b) Keep those whose mark follows from the research's own words, and
+  leave out the rest.
 
-**Open 2. The breeds named.** The texts name the Ragdoll, the Norwegian
-Forest Cat and the Maine Coon (L), the Burmese and the Singapura (Ti,
-C), the Birman (KIT), the Abyssinian (T, Ti) and the Bengal (A, Sp).
-Each is a fact of a cited paper; research 12 adds counts per breed that
-the pages could show for every locus (for example, Siamese
-c<sup>s</sup>/c<sup>s</sup> in 145 of 146). Recommended: keep the
-breeds as the texts have them, and leave research 12's counts for the
-presets of the builder, where they belong. Meanwhile: as written.
+Recommended, and meanwhile: (b). Kept, with why: `spottingLocal`,
+`shown`, since its claim is the look of the 94 spotted cats of R17;
+`lilac`, `brownOnPoints` and `patternOnPoints`, `registry`, since the
+research points to its section 3, the registries' names; `tickedOnOrange`,
+`registry`, from the FIFe code of section 2.1; `pointOnOrange`,
+`inferred`, research 11.3's label for "restriction acts on both
+pigments"; the protein descriptions (`about`), `analogy` where UniProt
+annotates the cat's protein by similarity to other species, `shown`
+where a cat study measured the effect. Nothing else is left without a
+label.
 
-**Open 3. "Burmese" in Spanish.** These texts call the Burmese
-"burmés", the name of the breed in Spanish registries, and the Birman
-"sagrado de Birmania". The builder's `genetics.json` names
-c<sup>b</sup> "sepia (birmano)", and "birmano" is read in Spanish as
-the Birman, the breed of the gloves. Recommended: "sepia (burmés)" in
-the builder too, a change of one text. Meanwhile: the gene pages say
-"burmés", and the builder is unchanged.
+**Open 6. "Burmese" in Spanish.** The Burmese is "burmés" in Spanish
+registries, and the Birman "sagrado de Birmania", which many call
+"birmano". The builder's `genetics.json` and `genes.json` called
+c<sup>b</sup> "sepia (birmano)", which reads as the Birman, the breed
+of the gloves.
+- (a) "burmés" for the Burmese everywhere, the builder's two texts
+  included, and "birmano" or "sagrado de Birmania" for the Birman only.
+- (b) Leave the builder as it is.
 
-**Open 4. The alleles the builder does not offer.** The tables show
+Recommended, and meanwhile: (a), decided by the session within the
+owner's delegation; `genes.md` and `genotype-editor.md` are corrected
+on this branch, and the two data files change with the code.
+
+**Open 7. The alleles the builder does not offer.** Research 10 lists
 c<sup>2</sup>, c<sup>m</sup>, A<sup>Pbe</sup>, Ta<sup>as</sup> and
-w<sup>sal</sup>, marked "not in the builder", since research 10 lists
-them for the gene pages. Recommended: show them, so that the page shows
-all the Mendelian variation known at the locus. Meanwhile: shown.
+w<sup>sal</sup> for the gene pages.
+- (a) Show them in the allele table, marked "not in the builder".
+- (b) Leave them out, so that the table matches the builder.
 
-**Open 5. The O deletion.** Kaelin et al. give 5,076 bases, OMIA's g.
-name spans 5,074 (research 10.2, a difference the research leaves
-UNVERIFIED). The page shows Kaelin's length in the note and OMIA's name
-in the table, without the difference. Recommended: as written; the
-difference is for the research, not for a student. Meanwhile: as
-written.
+Recommended, and meanwhile: (a), so that the page shows all the
+Mendelian variation known at the locus.
 
-**Open 6. The word "factor" in protein names.** The owner asked that no
-text use the word "factor". Two names on the pages contain it: FGF5's
-official name, "fibroblast growth factor 5", which NCBI gives and the
-page shows as it is, and the glossary's "growth factor" /
-"factor de crecimiento", which `genes.json`'s L line already uses in the
-builder. Neither means Mendel's factor. The gene pages' own texts avoid
-it: FGF5 is "a signal". Recommended: show the official name as it is,
-and leave the glossary term to the builder's line. Meanwhile: so, and
-the test exempts the official names.
+**Open 8. The length of the O deletion.** Kaelin et al. give 5,076
+bases, Toh et al. "5.1 kb"; OMIA's g. name spans 5,074 (research 10.2,
+a difference the research leaves UNVERIFIED). Recommended, and
+meanwhile: the note gives 5,076 bases with Toh's 5.1 kb beside it, the
+table OMIA's name, and the 2-base difference is left to the research.
+
+**Open 9. The word "factor" in gene names.** The owner asked that no
+text use the word "factor". It appears in FGF5's official name,
+"fibroblast growth factor 5", its Spanish name "factor de crecimiento
+de fibroblastos 5", and the glossary's "growth factor", which the
+builder's L line uses. None means Mendel's factor. Recommended, and
+meanwhile: these stay, exempt from the test; the gene pages' own texts
+call FGF5 "a signal".
+
+**Open 10. The breeds named.** The texts name a breed where a cited
+paper does: the Ragdoll, the Norwegian Forest Cat and the Maine Coon
+(L), the Burmese, the Singapura and the Tonkinese (C, Ti), the Birman
+(KIT), the Abyssinian (T, Ti) and the Bengal (A, Sp). Research 12 adds
+counts per breed for every locus. Recommended, and meanwhile: keep the
+breeds where a paper supports them, and leave research 12's counts for
+the builder's presets.
+
+**Open 11. Blue eyes in white cats.** The draft quoted a review, that
+most white cats with blue eyes are colourpoints, {cs}/{cs} [R12].
+- (a) Drop the review's claim, and say what the data show: W raises
+  the frequency of blue eyes, more with two copies (R17), and
+  c<sup>s</sup>/c<sup>s</sup> gives blue eyes in any cat.
+- (b) Keep it, marked "from a review".
+
+Recommended, and meanwhile: (a), as `eyesUnderWhite` is written.
+
+**Open 12. The names of the genes in Spanish.** NCBI gives each gene's
+official name in English.
+- (a) On the Spanish page, the Spanish name, with the official English
+  name in brackets, marked as English; on the English page, the
+  official name.
+- (b) The official English name on both pages.
+
+Recommended, and meanwhile: (a), with the names of section 5. Either
+way the English name is shown untranslated, which `docs/architecture.md`
+records as the one exception to its invariant 5.
 
 ## 9. Not in this spec
 

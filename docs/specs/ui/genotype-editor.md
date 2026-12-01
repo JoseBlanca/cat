@@ -279,7 +279,7 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   row's alleles with their names, in the row's order, and marks the
   hidden ones, as `allelesInView` of the core decides: "C full colour ·
   c<sup>b</sup> sepia (Burmese) (hidden)" / "C color completo ·
-  c<sup>b</sup> sepia (birmano) (oculto)" (`genotypeEditor.pressed.pair`,
+  c<sup>b</sup> sepia (burmés) (oculto)" (`genotypeEditor.pressed.pair`,
   `.hidden`). It stays until a toggle of another row is pressed, or the
   row's summary opens, which says the same and more; a press of the sex
   chromosomes leaves none. It is not announced: the announcement already
@@ -372,7 +372,7 @@ back, "Locus A (agouti)", "About locus A (agouti)" (`genes.md`).
 | O: O, o | naranja; no naranja | orange; non-orange |
 | A: A, a | agutí; no agutí | agouti; non-agouti |
 | B: B, b, b<sup>l</sup> | negro; chocolate; canela | black; chocolate; cinnamon |
-| C: C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (birmano); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
+| C: C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (burmés); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
 | D: D, d | denso; diluido | dense; dilute |
 | I: I, i | plateado; no plateado | silver; non-silver |
 | T: T<sup>M</sup>, t<sup>b</sup> | rayado (<en>mackerel</en>); clásico (<en>blotched</en>) | mackerel; classic (blotched) |
