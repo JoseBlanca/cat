@@ -106,7 +106,7 @@ Genotype ──resolve──▶ Phenotype ──realize(seed)──▶ Individua
   of chocolate and red; the pattern is mackerel and visible; the cat has
   one copy of S, so it has some white. With the phenotype, `resolve`
   also gives the steps of the explanation. Each step is a kind of rule
-  with its facts, `{ kind: "kitWhite", allele: "W", stops: true }`,
+  with its facts, `{ kind: "kit", alleles: ["W", "wwt"], stops: true }`,
   never a sentence. `resolve` takes no seed: the same genotype always
   gives the same phenotype. That is the domain spec's first principle,
   "deterministic genetics" (Purpose and scope).
@@ -312,34 +312,43 @@ question named there.
 
 ## 4. The chain, and why it is one module
 
-`resolve` evaluates the loci in the order of the research, section 2.3:
-1. sex and the orange state;
-2. the TYR class, and the eye colour it forces;
-3. KIT;
-4. albino;
-5. the pigments from B and D;
-6. the pattern from Ti, T and Sp;
-7. whether the pattern shows, from A, in each area;
-8. silver or smoke from I;
-9. the colourpoint;
-10. the white spotting;
-11. the length of the hair.
+`resolve` evaluates the loci in the order of the research, section
+2.3. It computes the class of TYR before KIT, because TYR can force the
+eyes of a white cat. The steps of the explanation are listed in a
+slightly different order:
+1. KIT;
+2. albino;
+3. orange;
+4. the pigments from B and D;
+5. the pattern from Ti, T and Sp;
+6. whether the pattern shows, from A, in each area;
+7. silver or smoke from I;
+8. the colourpoint;
+9. the white spotting;
+10. the length of the hair;
+11. the eyes.
+
+The explanation starts with whether there are pigment cells at all, and
+which pigment they make comes after. The result is the same in either
+order, since no rule reads a later one. Every cat gets all eleven steps,
+in this order (`docs/specs/core/genotype-and-resolve.md`, section 3).
 
 The interactions between genes are many and run one way, from earlier
 steps to later ones, so the chain is one module, with each step a
 function of its own called in order. A step reads the classes of a few
-loci and what the steps before it gave. A step that stops the coat,
-white by KIT or albino, does not hide what comes after: the later steps
-are still computed and given, marked hidden, because what a white cat
-carries is what it passes on (`.claude/skills/coding/core.md`, "The
-chain").
+loci and what the steps before it gave. A step that makes the coat
+white, KIT or albino, does not hide what comes after. Steps 3 to 9 are
+still computed and given, marked hidden, because what a white cat
+carries is what it passes on.
 
-**One run per X chromosome.** The pigment steps run once for each
-distinct X chromosome of the cat: once for a male or a homozygous
-female, twice for an O/o female. The two runs are the two **clones**,
-the lines of pigment cells with one or the other X active. A
-tortoiseshell is a phenotype with two clones, and no step needs a rule
-for it. Calico and the XXY male follow from the same rule.
+**The clones.** A clone is a line of pigment cells with one X active.
+A cat has one clone per distinct X at O: two for an O/o female or XXY
+male, one otherwise. Every locus but O is the same in both clones, so
+the two differ only in orange. The phenotype therefore records the
+orange state, `none`, `full` or `tortie`, and a function `areas` makes
+from it the one or two areas of the coat, each with whether it is
+orange and whether its pattern shows. A tortoiseshell needs no rule of
+its own in any step. Calico and the XXY male follow from the same rule.
 
 ## 5. Layers and folders
 

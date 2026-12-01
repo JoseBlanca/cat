@@ -48,7 +48,7 @@ not see.
 - **The core gives no colour and no word.** A phenotype says
   `eumelanin: "chocolate"`, never `#4B2E22`, which is the drawing's, read
   from `src/data/palette.json`; and a step of the explanation is a kind
-  with its facts, `{ kind: "kitWhite", allele: "W", stops: true }`,
+  with its facts, `{ kind: "kit", alleles: ["W", "wwt"], stops: true }`,
   never a sentence, which is the screen's, in the language of the page
   (`i18n.md`). The domain spec's sketch of `resolve` puts the colours in
   the phenotype; this rule moves them out, so that a colour tuned by eye
@@ -135,9 +135,12 @@ and its steps are those of the research, and are the spec's to change.
 - **Each step is a kind with its facts**, a member of one discriminated
   union, so that a new kind of step fails the type check in every screen
   that does not yet explain it.
-- **The pigment steps run once per distinct X chromosome**, the clones
-  of `docs/architecture.md`, section 4, so a tortoiseshell is a
-  phenotype with two clones and no step has a rule for it.
+- **The clones** of `docs/architecture.md`, section 4, differ only at
+  O, so the phenotype holds the orange state and `areas` derives the
+  areas from it; no step has a rule for a tortoiseshell.
+- **The order of evaluation and the order of the steps differ**: TYR is
+  evaluated before KIT, for the eyes, and the steps are listed as
+  `docs/specs/core/genotype-and-resolve.md`, section 3, gives them.
 - **What is drawn at random** is drawn by `realize`, not by the chain,
   each from a stream of its own: the colour of the eyes of a white cat, weighted by its genotype as
   the research asks (section 2.1, row 1), and the grade of white of an

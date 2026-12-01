@@ -10,7 +10,8 @@ the explanation and the drawing are made from:
   phenotype and the steps of its explanation.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026,
-after the spec-reviewer and first-reader subagents; not yet approved.
+after the spec-reviewer (two rounds) and first-reader subagents; not
+yet approved.
 It is on the branch `design/architecture`, and there is no code yet. It
 develops sections 1 to 4 of
 [`docs/architecture.md`](../../architecture.md), itself awaiting
@@ -171,18 +172,20 @@ The shape decided by the owner on 1 December 2026
 
 ```ts
 export type Pair<X> = readonly [maternal: X, paternal: X];
+/** Two alleles of a locus with no claim of origin: a canonical pair. */
+export type Alleles<X> = readonly [X, X];
 export type Karyotype = "XX" | "XY" | "XXY";
 
 export type Autosomes = { readonly [L in AutosomalLocus]: Pair<AlleleOf[L]> };
 
-export type XChromosome = { readonly O: OAllele };
+export interface XChromosome { readonly O: OAllele }
 
 export type SexChromosomes =
   | { readonly karyotype: "XX";  readonly x: readonly [maternal: XChromosome, paternal: XChromosome] }
   | { readonly karyotype: "XY";  readonly x: readonly [maternal: XChromosome] }
   | { readonly karyotype: "XXY"; readonly x: readonly [XChromosome, XChromosome] };
 
-export type Genotype = { readonly autosomes: Autosomes; readonly sexChromosomes: SexChromosomes };
+export interface Genotype { readonly autosomes: Autosomes; readonly sexChromosomes: SexChromosomes }
 ```
 
 An XXY cat's extra X can come from either parent, so its two X
@@ -348,18 +351,22 @@ export type Orange =
       readonly patchSizeCertainty: "unverified" };
 
 /** What sets the colour of the coat, before white. */
-export type CoatColour = {
+export interface CoatColour {
   readonly orange: Orange;
   readonly eumelanin: Eumelanin;
   readonly dilute: boolean;
   readonly agouti: boolean;
   readonly pattern: Pattern;
   readonly silver: Silver;
-};
+}
 ```
 
 The patch size is `calico` when the coat has white spotting, `spottingLow`
-or `spottingHigh`, and `tortie` otherwise. That calico patches are larger
+or `spottingHigh`, and `tortie` otherwise, gloves included: white on the
+paws alone is too little white for the domain spec's reasoning about
+fewer clones. In the hidden coat of a white cat it follows the same
+rule, and is `tortie` under W, where the spotting is `maskedByW`; it is
+never drawn there. That calico patches are larger
 is the domain spec's claim (Stochastic traits); the research marks it
 UNVERIFIED (executive summary, item 18), and the field carries that
 mark. `planCat` reads it and decides nothing itself
@@ -399,17 +406,17 @@ disagree with the orange state.
 ```ts
 export type Eyes =
   | { readonly kind: "forced"; readonly colour: "blue" | "aqua" | "gold" | "paleBlue"; readonly by: "TYR" }
-  | { readonly kind: "kitWhite"; readonly kit: Pair<KitAllele> }   // canonical; realize draws
+  | { readonly kind: "kitWhite"; readonly kit: Alleles<KitAllele> }   // canonical; realize draws
   | { readonly kind: "free" };
 
-export type Phenotype = {
+export interface Phenotype {
   readonly karyotype: Karyotype;
   readonly coat: ColouredCoat | WhiteCoat;
   readonly eyes: Eyes;
   readonly steps: Steps;
-};
+}
 
-export type Area = { readonly orange: boolean; readonly patternVisible: boolean };
+export interface Area { readonly orange: boolean; readonly patternVisible: boolean }
 
 /** The areas of a coat: one, or two for a tortoiseshell, the orange one first. */
 export function areas(c: CoatColour): readonly [Area] | readonly [Area, Area];
@@ -417,17 +424,22 @@ export function areas(c: CoatColour): readonly [Area] | readonly [Area, Area];
 
 Each step is one kind with its facts, never a sentence; the words are
 the screen's (`.claude/skills/coding/i18n.md`). Every step has `loci`,
-the loci it read, and `hidden`. Steps 1 and 2 also have `stops`. The
-steps are a tuple, a fixed list of eleven, so a missing or extra step
-does not compile.
+the loci it read, and `hidden`, which is the literal `false` for the
+four steps that are never hidden. Steps 1 and 2 also have `stops`,
+true when the step makes the coat white. The steps are a tuple, a fixed
+list of eleven, so a missing or extra step does not compile. The
+objects with a `kind` stay `type`, since they are unions or
+intersections; plain shapes are `interface`, as
+`.claude/skills/coding/typescript.md` asks.
 
 ```ts
-type Base<K extends string> = { readonly kind: K; readonly loci: readonly LocusId[]; readonly hidden: boolean };
+type Base<K extends string, H extends boolean = boolean> =
+  { readonly kind: K; readonly loci: readonly LocusId[]; readonly hidden: H };
 
 export type Steps = readonly [
-  Base<"kit"> & { readonly alleles: Pair<KitAllele>; readonly white: boolean; readonly stops: boolean },
-  Base<"albino"> & { readonly albino: boolean; readonly stops: boolean },
-  Base<"orange"> & { readonly karyotype: Karyotype; readonly orange: Orange["kind"]; readonly twoClones: boolean },
+  Base<"kit", false> & { readonly alleles: Alleles<KitAllele>; readonly stops: boolean },
+  Base<"albino", false> & { readonly albino: boolean; readonly stops: boolean },
+  Base<"orange"> & { readonly karyotype: Karyotype; readonly orange: Orange["kind"] },
   Base<"pigments"> & { readonly eumelanin: Eumelanin; readonly dilute: boolean },
   Base<"pattern"> & { readonly pattern: Pattern; readonly ti: "ticked" | "tickedResidual" | "none";
                       readonly t: "mackerel" | "blotched"; readonly sp: "spotted" | "none" },
@@ -435,8 +447,8 @@ export type Steps = readonly [
   Base<"silver"> & { readonly silver: Silver },
   Base<"colourpoint"> & { readonly tyr: TyrClass },
   Base<"whiteSpotting"> & { readonly whiteSpotting: WhiteSpotting | "maskedByW" },
-  Base<"hairLength"> & { readonly longHair: boolean },
-  Base<"eyes"> & { readonly eyes: Eyes },
+  Base<"hairLength", false> & { readonly longHair: boolean },
+  Base<"eyes", false> & { readonly eyes: Eyes },
 ];
 
 /** The phenotype of a genotype, and the steps that explain it. Never throws. */
@@ -488,6 +500,7 @@ locus not named wild type, unless the row says otherwise:
 | 1 | W/w<sup>+</sup>, c<sup>s</sup>/c<sup>s</sup> | white, causes `["kit"]`; eyes forced blue; step 1 `stops`, steps 3–9 hidden, 2, 10 and 11 not |
 | 1 | W/w<sup>+</sup> | white; eyes `kitWhite` with the pair W/w<sup>+</sup> |
 | 1 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>s</sup> | white; eyes forced aqua |
+| 1 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>b</sup> | white; eyes `kitWhite` with the pair W/w<sup>+</sup>, not forced gold (**Open 4**) |
 | 2 | W/w<sup>+</sup>, c/c | white, causes `["kit", "albino"]`; eyes forced pale blue; step 2 `albino: true`, not hidden |
 | 2 | c/c | white, causes `["albino"]`; hidden TYR class `albino` |
 | 4 | O/Y, a/a | orange `full`; one area, orange, pattern visible |
@@ -506,8 +519,10 @@ spec.
 
 **The X chromosomes.** The eight combinations of karyotype and O alleles
 in canonical form: XY with O or o; XX with O/O, O/o or o/o; XXY with
-O/O, O/o or o/o. These give one area each, except O/o in XX and in XXY,
-which give two, the orange area first.
+O/O, O/o or o/o. At `areas(resolve(g).coat)`, these give one area each,
+except O/o in XX and in XXY, which give two, the orange area first. The
+same eight under W/w<sup>+</sup>, at `areas(resolve(g).coat.hidden)`,
+give the same areas.
 
 **`canonical`**: applying it twice equals applying it once; b/B becomes
 B/b; an XX cat with o/O becomes O/o; nothing but the order changes.
@@ -529,8 +544,8 @@ On each genotype:
 - `resolve(g)` equals `resolve(canonical(g))`.
 
 The full run of all genotypes is timed when the code exists. If it
-takes under a minute, it becomes a script of its own, run before a
-release, not on every test run.
+takes under a minute, it joins every test run; if longer, it becomes a
+script of its own, run before a release.
 
 ## 5. Open points
 
@@ -565,9 +580,9 @@ release, not on every test run.
    - gold, forced by TYR as in a coloured sepia cat;
    - not forced, drawn by the KIT pair like a full-colour white cat.
 
-   Recommended, and done meanwhile: not forced. It claims nothing the
-   research does not give, and W, by removing pigment cells, makes blue
-   the likelier colour.
+   Recommended, and done meanwhile: not forced, because the research
+   gives no data for sepia under W, and a forced gold would claim
+   something it does not.
 5. **Fainter markings on red a/a cats**, a breeders' observation the
    research found no data for (section 2.1, row 4). The options:
    - leave it out of v1;
