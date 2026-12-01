@@ -519,10 +519,10 @@ new one (`.claude/skills/coding/render.md`, "On the screen").
 `cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
 side-on, so that the flank shows the classic bullseye, the mackerel
 stripes and the spots, and the head is turned to face the viewer. Its
-`viewBox` is `0 0 520 420`. It is 126,994 bytes, 32,114 bytes when
-gzipped at level 9. Both were measured on 1 December 2026 on the file of
-commit `c663388`, which replaced a cat sitting face on, 440 × 460, of
-90,942 and 26,424 bytes. Its contract, the ids, the custom properties
+`viewBox` is `0 0 520 420`. It is 127,741 bytes, 32,415 bytes when
+gzipped at level 9, measured on 1 December 2026 on the file of commit
+`3dad63e`, which added the gloves mask. It replaced a cat sitting face
+on, 440 × 460, of 90,942 and 26,424 bytes. Its contract, the ids, the custom properties
 and the order of the layers, is `assets/cat/README.md`. The white of a spotted cat is drawn with SVG
 filters, a blurred map cut at a threshold, and so may differ by a pixel
 between browser engines (`.claude/skills/coding/render.md`). The owner

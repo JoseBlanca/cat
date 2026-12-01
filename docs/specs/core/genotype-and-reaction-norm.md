@@ -680,14 +680,23 @@ export function withComplement(
 ): { readonly genotype: Genotype; readonly spare: XChromosome | null };
 ```
 
-- to the same complement: `g` and `spare` unchanged;
+- to the same complement: `g` unchanged, and the spare kept only when
+  the complement is XY, null otherwise;
 - from XX or XXY to XY: the first X is kept, and the second becomes the
   spare;
 - from XY to XX or XXY: the second X is the spare, or a copy of the first
   when there is none, so a red male becomes a red female and not a
   tortoiseshell; the spare becomes null;
-- between XX and XXY: both X are kept; the spare is unchanged;
-- the autosomes are never touched.
+- between XX and XXY: both X are kept; the spare becomes null;
+- the autosomes are never touched;
+- the spare of the result is null whenever the result is not XY, so a
+  female or XXY cat never carries one (revised on 1 December 2026 after
+  the api review of the code, to agree with the genotype editor's spec).
+
+An XXY cat's two X chromosomes carry no claim of origin, so the X it
+keeps on becoming XY sits in the `maternal` slot without being
+maternal. A cross that reads phase must not trust that slot after such a
+change; the cross spec says how.
 
 Verified in Vitest with literal genotypes: XX O/o to XY gives O/Y with
 the spare o; that, back to XX, gives O/o and the spare null; XY O/Y with

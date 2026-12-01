@@ -74,9 +74,9 @@ export interface GenotypeEditorProps {
   /** The genotype shown. The page holds it; the editor holds no copy. */
   readonly value: Genotype;
   /** The second X kept while the complement is XY; null otherwise or when none. */
-  readonly spareX: XChromosome | null;
+  readonly spare: XChromosome | null;
   /** Called once per action of the user, with the whole new genotype and spare X. */
-  readonly onChange: (next: Genotype, spareX: XChromosome | null) => void;
+  readonly onChange: (next: Genotype, spare: XChromosome | null) => void;
   /** The complements offered, in order; one means fixed, and no control is shown. */
   readonly complements: readonly [Complement, ...Complement[]];
   /** The instance, when there are several on a page; none when it is alone. */
