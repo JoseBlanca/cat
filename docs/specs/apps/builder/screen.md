@@ -15,7 +15,7 @@ and the sex-chromosome complement (once "karyotype"); the section "The
 words for the concepts" below is new with it. **Revised, and approved by the owner**, on 1 December 2026, after the owner tried the first
 screen: a compact genotype editor, no choice of eye colour, and the seed
 described as chance and genes we don't model. **Phase 6, revised,
-awaiting the owner's approval**, 1 December 2026, decided by the owner
+and approved by the owner**, 1 December 2026, decided by the owner
 the same day and revised after a spec-reviewer and a first-reader: the
 editor's rows grouped in blocks, and a gene panel beside the editor;
 the parts marked "phase 6" await approval. It serves the

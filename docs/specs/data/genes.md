@@ -7,8 +7,8 @@ sources. The builder's gene panel reads it now
 7), and the gene pages of a later piece will read the same entries, so
 that a sentence about a gene is written once.
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026, after a spec-reviewer and a first-reader
+Written on 1 December 2026. State: **revised, and approved by the
+owner**, 1 December 2026, after a spec-reviewer and a first-reader
 who read the texts as a secondary-school student. No code yet. It
 follows `.claude/skills/coding/i18n.md` (both languages in each entry,
 the sources beside them, the tags `<gene>`, `<sup>`, `<em>` and `<en>`)

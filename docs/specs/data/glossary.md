@@ -11,8 +11,8 @@ Wikipedia. The link opens in a new tab, so the cat on the page is kept,
 and its text says so (decided on 1 December 2026, in place of the same
 tab).
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026. No code yet. It is read by the gene panel
+Written on 1 December 2026. State: **revised, and approved by the
+owner**, 1 December 2026. No code yet. It is read by the gene panel
 ([`docs/specs/ui/genotype-editor.md`](../ui/genotype-editor.md), section
 7) through [`genes.json`](genes.md), and will be read by the gene pages
 and the help. It extends `.claude/skills/coding/i18n.md`, which gains
