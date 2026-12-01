@@ -279,7 +279,9 @@ reads `"B"` in a JSON file as `string`. Everything else about a locus is
 data, in `src/data/loci.json`, keyed by the same ids:
 - its gene, chromosome and position;
 - how it is inherited;
-- its status: gene and variant known, gene known, or mapped only;
+- its status: gene and variant known, gene known, mapped only, or
+  unknown, for a locus the research gives no gene and no chromosome for
+  (Sp, which the code treats as autosomal by assumption);
 - its sources.
 
 A Vitest test checks that the ids of the JSON and of the TypeScript are

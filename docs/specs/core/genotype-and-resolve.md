@@ -560,7 +560,7 @@ December 2026, so "done meanwhile" below is the decision.
    marked UNVERIFIED).
 2. **S/w<sup>g</sup>.** The research says only that S is "presumably
    dominant to both" w<sup>+</sup> and w<sup>g</sup>, and marks it
-   UNVERIFIED (section 1.2, KIT). The options:
+   UNVERIFIED (executive summary, item 12). The options:
    - `spottingLow`, as for S/w<sup>+</sup>;
    - spotting low with gloved paws as well.
 
@@ -599,7 +599,11 @@ December 2026, so "done meanwhile" below is the decision.
   distributions of the research, section 4.5.
 - **Names and EMS codes**: the naming spec.
 - **The cross**: the cross spec, which uses `Genotype` and the order by
-  parent of origin.
+  parent of origin. `canonical` returns a `Genotype` whose pairs are in
+  dominance order, and the compiler cannot tell it from one whose pairs
+  are in parental order. So a cross with linkage must take a type that
+  marks a genotype whose phase is known, which that spec defines
+  (found by the api review of 1 December 2026).
 - **`readGenotype` and the format of the link**:
   `docs/specs/core/genotype-link.md`.
 - **Colours, seal and sable, where the patches of a tortoiseshell fall**:
