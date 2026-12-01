@@ -7,6 +7,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 // Node, which runs the flows, imports JSON only with its type named.
 import builder from "../src/data/i18n/builder.json" with { type: "json" };
+import genePages from "../src/data/i18n/genePages.json" with { type: "json" };
 import genes from "../src/data/i18n/genes.json" with { type: "json" };
 import genetics from "../src/data/i18n/genetics.json" with { type: "json" };
 import glossary from "../src/data/i18n/glossary.json" with { type: "json" };
@@ -32,7 +33,7 @@ export const GLOSSARY: Readonly<Record<string, Term>> = glossary;
 
 /**
  * A message as plain text: its tags dropped, its placeholders filled, and
- * its terms as their words alone, without the gloss of a first use.
+ * its terms as their words, as their buttons show them.
  */
 export function plain(
   entry: Entry,
@@ -62,6 +63,7 @@ export const TEXTS: Readonly<Record<string, Entry>> = {
   ...ui,
   ...genetics,
   ...genes,
+  ...genePages,
 };
 
 /** The text of a key, plain, in `language`. */

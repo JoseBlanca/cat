@@ -707,7 +707,13 @@ three are added by this design.
   86.89, the builder's script 108.17 (96.71 before phase 6, which added
   11.5), and Vite's runtime 0.36; its two style sheets add 3.33, 199.10
   KB in all, 0.9 KB under the budget. At the highest level of gzip the
-  same files are 195.61 KB. A class of thirty on one school network loads it thirty
+  same files are 195.61 KB. Measured again on 1 December 2026, phase 7,
+  with the summary panel, the glossary's popovers and `genePages.json`
+  out of the builder's download: the builder loads its HTML 0.35, the
+  shared script 86.87, the builder's script 107.83 and Vite's runtime
+  0.36; its two style sheets add 1.45 and 2.12, 198.98 KB in all, 1.0 KB
+  under the budget. Before the gene pages' entries left `genes.json`,
+  the same phase loaded 201.13 KB. A class of thirty on one school network loads it thirty
   times. The shared chunks are cached once for the whole site.
 - **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with

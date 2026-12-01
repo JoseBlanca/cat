@@ -62,21 +62,23 @@ for (const language of ["en", "es"] as const) {
         page.getByRole("heading", { level: 2, name: text(key, language) }),
       ).toBeVisible();
     }
-    await expect(
-      page.getByText(text("builder.seed", language, { seed: "2840193" })),
-    ).toBeVisible();
-    await expect(
-      page.getByText(text("builder.nothingDrawn", language)),
-    ).toBeVisible();
+    // No seed is printed.
+    await expect(page.getByText("2840193")).toHaveCount(0);
     await expect(
       page.getByText(text("builder.eyes.fixed", language)),
     ).toBeVisible();
-    // The seed's line describes the re-roll, so it is read with it.
-    const about = text("builder.seed.about", language, { W: "W" });
+    // The button's line describes it, so it is read with it; the wild type
+    // leaves nothing to chance, so the button is inactive and its reason
+    // is read first.
+    const about = text("builder.reroll.about", language, { W: "W" });
     await expect(page.getByText(about)).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: text("builder.reroll", language) }),
-    ).toHaveAccessibleDescription(about);
+    const reroll = page.getByRole("button", {
+      name: text("builder.reroll", language),
+    });
+    await expect(reroll).toHaveAttribute("aria-disabled", "true");
+    await expect(reroll).toHaveAccessibleDescription(
+      `${text("builder.reroll.nothing", language)} ${about}`,
+    );
     await expect(page.getByRole("radiogroup")).toHaveCount(0);
     const complement = text("genotypeEditor.complement", language);
     await expect(menu(page, complement)).toHaveAccessibleName(
@@ -397,14 +399,13 @@ test("choosing S/wg with the keyboard announces the cat alone, and no menu has a
   }
 });
 
-test("each action is announced once: changed, the same, and the seed after a re-roll", async ({
+test("each change of an allele is announced once: changed, or the same", async ({
   page,
 }) => {
-  await openBuilder(page, "en", [1, 5]);
+  await openBuilder(page, "en", [1]);
   const said = await recordAnnouncements(page);
   const same = text("builder.announce.same", "en");
   const changed = text("builder.announce.changed", "en");
-  const reseeded = `${text("builder.announce.seed", "en", { seed: "5" })} ${same}`;
 
   await setPair(page, "en", "A", "a", "A");
   await expect(status(page)).toHaveText(same);
@@ -430,16 +431,76 @@ test("each action is announced once: changed, the same, and the seed after a re-
   );
   await expect(status(page)).toHaveText(same);
   expect(await said()).toEqual([same, changed, same]);
-
-  await page
-    .getByRole("button", { name: text("builder.reroll", "en") })
-    .click();
-  await expect(status(page)).toHaveText(reseeded);
-  expect(await said()).toEqual([same, changed, same, reseeded]);
-  await expect(
-    page.getByText(text("builder.seed", "en", { seed: "5" })),
-  ).toBeVisible();
 });
+
+test("a press of the re-roll announces that the cat changed, or that it looks the same when it drew the same cat again, and prints no seed", async ({
+  page,
+}) => {
+  // Seed 1 opens the page; then an S/S cat of grade 4, of grade 8, and
+  // of grade 8 again.
+  await openBuilder(page, "en", [1, GRADE_4_SEED, GRADE_8_SEED, GRADE_8_SEED]);
+  await setPair(page, "en", "KIT", "S", "S");
+  const said = await recordAnnouncements(page);
+  const same = text("builder.announce.same", "en");
+  const changed = text("builder.announce.changed", "en");
+  const reroll = page.getByRole("button", {
+    name: text("builder.reroll", "en"),
+  });
+  await expect(reroll).not.toHaveAttribute("aria-disabled", "true");
+  await expect(reroll).toHaveAccessibleDescription(
+    text("builder.reroll.about", "en", { W: "W" }),
+  );
+  await reroll.click();
+  await expect.poll(said).toEqual([changed]);
+  await reroll.click();
+  await expect.poll(said).toEqual([changed, changed]);
+  await reroll.click();
+  await expect.poll(said).toEqual([changed, changed, same]);
+  for (const seed of [GRADE_4_SEED, GRADE_8_SEED]) {
+    await expect(page.getByText(String(seed), { exact: true })).toHaveCount(0);
+  }
+});
+
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, the re-roll of a cat that leaves nothing to chance is inactive by its colour, focusable, says why to a screen reader, and does nothing`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await openBuilder(page, language, [1, 2, 3]);
+    const reroll = page.getByRole("button", {
+      name: text("builder.reroll", language),
+    });
+    const colours = (): Promise<string[]> =>
+      reroll.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [style.backgroundColor, style.color];
+      });
+    await expect(reroll).toHaveAttribute("aria-disabled", "true");
+    const inactive = await colours();
+    const reason = text("builder.reroll.nothing", language);
+    const about = text("builder.reroll.about", language, { W: "W" });
+    await expect(reroll).toHaveAccessibleDescription(`${reason} ${about}`);
+    const said = await recordAnnouncements(page);
+    const before = await description(page, language);
+    await reroll.focus();
+    await expect(reroll).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press(" ");
+    // Playwright waits for an aria-disabled button to be enabled; a real
+    // pointer does not.
+    await reroll.click({ force: true });
+    expect(await said()).toEqual([]);
+    expect(await description(page, language)).toBe(before);
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+
+    // With white spotting, chance draws the grade: the button is active,
+    // in other colours, and its reason is gone.
+    await setPair(page, language, "KIT", "S", "wwt");
+    await expect(reroll).not.toHaveAttribute("aria-disabled", "true");
+    expect(await colours()).not.toEqual(inactive);
+    await expect(reroll).toHaveAccessibleDescription(about);
+  });
+}
 
 test("in Spanish, the eyes and the points put 'de color' before a colour and not before a noun", async ({
   page,

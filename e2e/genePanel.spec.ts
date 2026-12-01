@@ -2,8 +2,9 @@
  * The flows of the gene panel (`docs/specs/ui/genotype-editor.md`,
  * section 7; `docs/specs/apps/builder/screen.md`, the state "on a
  * locus"), on the built site: what the panel follows and what it does
- * not, the info buttons, the Wikipedia links, its scroll of its own, and
- * the summaries under the rows on a narrow screen. The names come from
+ * not, the info buttons, the marks of the alleles this cat carries, the
+ * glossary's popovers and their Wikipedia links, its scroll of its own,
+ * and the summaries under the rows on a narrow screen. The names come from
  * the texts, as a user sees them.
  */
 import type { Locator, Page } from "@playwright/test";
@@ -58,11 +59,42 @@ function row(page: Page, language: Language, locus: string): Locator {
 
 /** The intro of the panel, before the user is on any locus. */
 function intro(page: Page, language: Language): Locator {
-  // Its words up to its first term, which is glossed where it appears.
+  // Its words up to its first term, which is a button of its own.
   const before =
     (TEXTS["genes.panel.howTo"]?.[language] ?? "").split("{term:")[0] ?? "";
   expect(before.length).toBeGreaterThan(10);
   return panel(page, language).getByText(before);
+}
+
+/** A term's button, named by its word. */
+function termButton(page: Page, language: Language, word: string): Locator {
+  return panel(page, language)
+    .getByRole("button", { name: word, exact: true })
+    .first();
+}
+
+/**
+ * The alleles the summary marks as this cat's, by their symbol, as
+ * "a:shows" or "a:hidden".
+ */
+async function marks(page: Page, language: Language): Promise<string[]> {
+  const carried = text("genes.panel.carried", language);
+  const hidden = text("genes.panel.carriedHidden", language);
+  return panel(page, language)
+    .getByRole("listitem")
+    .evaluateAll(
+      (items, [shows, hides]) =>
+        items.flatMap((item) => {
+          const head = item.querySelector("p");
+          const spans = [...(head?.querySelectorAll(":scope > span") ?? [])];
+          const symbol = spans[0]?.textContent ?? "";
+          const mark = spans[1]?.textContent ?? "";
+          if (mark === shows) return [`${symbol}:shows`];
+          if (mark === hides) return [`${symbol}:hidden`];
+          return [];
+        }),
+      [carried, hidden] as const,
+    );
 }
 
 /** How far the page scrolls sideways; 0 or less when it does not. */
@@ -103,16 +135,18 @@ for (const language of ["en", "es"] as const) {
     await setComplement(page, language, "XX");
     await expect(locusHeading(page, language, "O")).toBeVisible();
 
-    // Sp: the status line and the mark of an assumed dominance.
+    // Sp: a summary, with no status line and no mark of an assumed
+    // dominance, which wait for the gene pages.
     await setPair(page, language, "Sp", "Sp", "sp");
+    await expect(locusHeading(page, language, "Sp")).toBeVisible();
     await expect(
       panel(page, language).getByText(text("genes.status.unknown", language)),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       panel(page, language).getByText(
         text("genotypeEditor.dominanceAssumed", language),
       ),
-    ).toBeVisible();
+    ).toHaveCount(0);
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
   });
 
@@ -131,46 +165,157 @@ for (const language of ["en", "es"] as const) {
           recessive: "wg",
         }),
       ),
-    ).toBeVisible();
+    ).toHaveCount(0);
+    await expect(
+      panel(page, language).getByText(text("genes.panel.carried", language), {
+        exact: true,
+      }),
+    ).toHaveCount(1);
     // Another, with Space.
     await infoButton(page, language, "A").focus();
     await page.keyboard.press(" ");
     await expect(locusHeading(page, language, "A")).toBeFocused();
   });
 
-  test(`in ${language}, the Wikipedia links are reached by the Tab key, open a new tab and say so`, async ({
+  test(`in ${language}, the alleles this cat carries are marked, and those that do not show are marked hidden`, async ({
     page,
-    browserName,
   }) => {
-    test.skip(
-      browserName === "webkit",
-      "links are not tabbable in WebKit by default",
-    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openBuilder(page, language);
+    await setPair(page, language, "A", "A", "a");
+    expect(await marks(page, language)).toEqual(["A:shows", "a:hidden"]);
+    await setPair(page, language, "C", "cs", "c");
+    expect(await marks(page, language)).toEqual(["cs:shows", "c:hidden"]);
+    await setPair(page, language, "C", "C", "C");
+    await setPair(page, language, "B", "B", "b");
+    await setPair(page, language, "KIT", "W", "wwt");
+    expect(await marks(page, language)).toEqual(["W:shows", "w+:hidden"]);
+    await row(page, language, "B").hover();
+    await expect(locusHeading(page, language, "B")).toBeVisible();
+    expect(await marks(page, language)).toEqual(["B:hidden", "b:hidden"]);
+  });
+
+  test(`in ${language}, a term is a button that opens its popover by a click, Enter or Space; Escape, a click outside or a second press close it and the focus returns to the term`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openBuilder(page, language);
     await infoButton(page, language, "B").click();
-    await expect(locusHeading(page, language, "B")).toBeFocused();
-    const ending =
-      language === "en" ? "opens in a new tab" : "se abre en una pestaña nueva";
-    const links = panel(page, language).getByRole("link");
-    expect(await links.count()).toBeGreaterThan(3);
-    for (const link of await links.all()) {
-      await expect(link).toHaveAttribute("target", "_blank");
-      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-      expect(await link.textContent()).toMatch(new RegExp(`, ${ending}$`));
-    }
-    // The first link after the heading is the first term of the text, the
-    // enzyme of B's molecular line, reached by Tab.
-    await page.keyboard.press("Tab");
-    const enzyme = GLOSSARY["enzyme"];
-    await expect(page.locator(":focus")).toHaveAttribute(
+    const word = GLOSSARY["enzyme"]?.word[language] ?? "";
+    const term = termButton(page, language, word);
+    await expect(term).toHaveAttribute("aria-expanded", "false");
+
+    // A click opens it: a dialog named by the term, with the focus in it.
+    await term.click();
+    const dialog = page.getByRole("dialog", { name: word });
+    await expect(dialog).toBeVisible();
+    await expect(term).toHaveAttribute("aria-expanded", "true");
+    await expect
+      .poll(() =>
+        dialog.evaluate((element) => element.contains(document.activeElement)),
+      )
+      .toBe(true);
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+
+    // Its link opens a new tab and says so to screen readers alone.
+    const link = dialog.getByRole("link");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(link).toHaveAttribute(
       "href",
       `https://${language}.wikipedia.org/wiki/${encodeURIComponent(
-        (enzyme?.wikipedia[language] ?? "").replaceAll(" ", "_"),
+        (GLOSSARY["enzyme"]?.wikipedia[language] ?? "").replaceAll(" ", "_"),
       )}`,
     );
+    const newTab = text("glossary.newTab", language);
+    await expect(link).toHaveAccessibleName(
+      `${text("glossary.link", language, { word })} ${newTab}`,
+    );
+    // Its visible words are "Wikipedia"; the words of the new tab are
+    // clipped to one pixel, for screen readers alone.
+    expect(
+      await link.evaluate((element) =>
+        [...element.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent)
+          .join(""),
+      ),
+    ).toBe(text("glossary.wikipedia", language));
+    const hiddenWords = link.getByText(newTab);
+    expect((await hiddenWords.boundingBox())?.width ?? 0).toBeLessThanOrEqual(
+      1,
+    );
+    await expect(link.locator("svg")).toHaveAttribute("aria-hidden", "true");
+
+    // Escape closes it, and the focus is on the term again.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(term).toBeFocused();
+
+    // Enter and Space open it from the keyboard.
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(term).toBeFocused();
+    await page.keyboard.press(" ");
+    await expect(dialog).toBeVisible();
+
+    // A click outside closes it.
+    await page.mouse.click(5, 5);
+    await expect(dialog).toHaveCount(0);
+    await expect(term).toBeFocused();
+
+    // A second press of the term closes it.
+    await term.click();
+    await expect(dialog).toBeVisible();
+    await term.click({ force: true });
+    await expect(dialog).toHaveCount(0);
+    await expect(term).toBeFocused();
+  });
+
+  test(`in ${language}, with a popover open, a change of the panel's locus closes it and puts the focus on the new heading`, async ({
+    page,
+  }) => {
+    // React Aria's layer over the page closes the popover before a real
+    // pointer reaches a row, so the row is sent the event directly
+    // (genotype-editor.md, section 7).
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openBuilder(page, language);
+    await infoButton(page, language, "B").click();
+    const word = GLOSSARY["enzyme"]?.word[language] ?? "";
+    await termButton(page, language, word).click();
+    await expect(page.getByRole("dialog", { name: word })).toBeVisible();
+    await row(page, language, "T").dispatchEvent("pointermove", {
+      pointerType: "mouse",
+    });
+    await expect(locusHeading(page, language, "T")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(locusHeading(page, language, "T")).toBeFocused();
   });
 }
+
+test("the term of a popover reaches its link by the Tab key", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName === "webkit",
+    "links are not tabbable in WebKit by default",
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openBuilder(page, "en");
+  await infoButton(page, "en", "B").click();
+  // After the heading, Tab reaches the first term, the enzyme of B's line.
+  await page.keyboard.press("Tab");
+  const term = termButton(page, "en", GLOSSARY["enzyme"]?.word.en ?? "");
+  await expect(term).toBeFocused();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("link")).toBeFocused();
+});
 
 test("the Tab key moving past the rows does not change the panel, and the status region says nothing", async ({
   page,
@@ -219,9 +364,9 @@ test("a panel taller than the window scrolls on its own, takes the focus, passes
   makeAxeBuilder,
   browserName,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.setViewportSize({ width: 832, height: 544 });
   await openBuilder(page, "es");
-  await infoButton(page, "es", "C").click();
+  await infoButton(page, "es", "KIT").click();
   const region = panel(page, "es");
   await expect(region).toHaveAttribute("tabindex", "0");
   const sizes = await region.evaluate((element) => ({
@@ -260,7 +405,7 @@ test("a panel taller than the window scrolls on its own, takes the focus, passes
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   const box = await region.boundingBox();
   expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
-  expect((box?.y ?? 0) + (box?.height ?? 1000)).toBeLessThanOrEqual(600);
+  expect((box?.y ?? 0) + (box?.height ?? 1000)).toBeLessThanOrEqual(544);
 });
 
 for (const language of ["en", "es"] as const) {
@@ -303,5 +448,42 @@ for (const language of ["en", "es"] as const) {
     await expect(summary).toBeVisible();
     await infoButton(page, language, "KIT").click();
     await expect(summary).toHaveCount(0);
+  });
+
+  test(`in ${language}, at 320 px an open popover fits the window, and closing its summary closes it and puts the focus on the row's info button`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openBuilder(page, language);
+    const button = infoButton(page, language, "C");
+    await button.click();
+    const under = row(page, language, "C");
+    // The summary's terms come after the row's info button in the order
+    // of the Tab key, the enzyme of C's line first.
+    await button.focus();
+    await page.keyboard.press("Tab");
+    await expect(
+      under.getByRole("button", {
+        name: GLOSSARY["enzyme"]?.word[language] ?? "",
+        exact: true,
+      }),
+    ).toBeFocused();
+    const word = GLOSSARY["tyrosinase"]?.word[language] ?? "";
+    await under.getByRole("button", { name: word, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: word });
+    await expect(dialog).toBeVisible();
+    const box = await dialog.boundingBox();
+    expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 1000)).toBeLessThanOrEqual(320);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+
+    // React Aria's layer stops a real pointer, so the info button is sent
+    // the click directly (genotype-editor.md, section 7).
+    await button.dispatchEvent("click");
+    await expect(under.getByRole("heading", { level: 4 })).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(button).toBeFocused();
   });
 }

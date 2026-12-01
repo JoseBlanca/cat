@@ -8,7 +8,14 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
 import { test } from "./axe.ts";
-import { locusLabel, menu, openBuilder, setPair, text } from "./builder.ts";
+import {
+  GLOSSARY,
+  locusLabel,
+  menu,
+  openBuilder,
+  setPair,
+  text,
+} from "./builder.ts";
 import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
 
 /** The cats of the states, by name. */
@@ -102,8 +109,23 @@ const STATES: readonly State[] = [
     },
   },
   // The gene panel (genotype-editor.md, section 7): on a locus after a
-  // change, its marks of uncertainty, its focus after an info button, a
-  // Wikipedia link with the focus, and the summaries under the rows.
+  // change, the marks of the alleles shown and hidden, its focus after an
+  // info button, a term's popover, and the summaries under the rows.
+  {
+    name: "on-locus-A-Aa",
+    reach: (page, language) => setPair(page, language, "A", "A", "a"),
+  },
+  {
+    name: "on-locus-B-under-W",
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "W", "wwt");
+      await setPair(page, language, "B", "B", "b");
+    },
+  },
+  {
+    name: "on-locus-KIT-Swg",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "wg"),
+  },
   {
     name: "on-locus-C",
     reach: (page, language) => setPair(page, language, "C", "cs", "c"),
@@ -123,14 +145,50 @@ const STATES: readonly State[] = [
     },
   },
   {
-    name: "glossary-link-focus",
+    name: "popover-open",
     asLeft: true,
     reach: async (page, language) => {
       await page.mouse.move(0, 0);
       await infoButton(page, language, "B").focus();
       await page.keyboard.press("Enter");
       await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await page.getByRole("dialog").waitFor();
     },
+  },
+  {
+    name: "popover-link-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "C").click();
+      await page
+        .getByRole("button", {
+          name: GLOSSARY["tyrosinase"]?.word[language] ?? "",
+          exact: true,
+        })
+        .first()
+        .click();
+      await page.getByRole("dialog").getByRole("link").focus();
+    },
+  },
+  // The re-roll: inactive on the wild type, with the keyboard's focus;
+  // active once chance draws the grade of white.
+  {
+    name: "reroll-inactive-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await page.mouse.move(0, 0);
+      await page
+        .getByRole("button", { name: text("builder.reroll", language) })
+        .focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+    },
+  },
+  {
+    name: "reroll-active",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "S"),
   },
   {
     name: "narrow-320-summary-open",
@@ -145,6 +203,28 @@ const STATES: readonly State[] = [
         element.blur();
         element.scrollIntoView({ block: "start" });
       });
+    },
+  },
+  {
+    name: "narrow-320-popover-open",
+    width: 320,
+    asLeft: true,
+    reach: async (page, language) => {
+      const button = infoButton(page, language, "C");
+      await button.click();
+      await page.mouse.move(0, 0);
+      await button.evaluate((element) => {
+        element.scrollIntoView({ block: "start" });
+      });
+      await page
+        .getByRole("group", { name: locusLabel("C", language), exact: true })
+        .getByRole("button", {
+          name: GLOSSARY["points"]?.word[language] ?? "",
+          exact: true,
+        })
+        .first()
+        .click();
+      await page.getByRole("dialog").waitFor();
     },
   },
   {
