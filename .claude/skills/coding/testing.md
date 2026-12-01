@@ -420,7 +420,7 @@ The workflow has one `concurrency` group for each branch, with
 `cancel-in-progress: false`, as GitHub's starter workflow for Pages: the
 runs of a branch go one at a time in the order of the pushes, so an older
 run whose e2e finishes later cannot publish over a newer one. Each job
-has a `timeout-minutes`, 20 for e2e, 15 for full and 10 for the others, so that a
+has a `timeout-minutes`, 30 for e2e (20 until 1 December 2026), 15 for full and 10 for the others, so that a
 browser that hangs stops the run instead of holding a runner for six
 hours.
 
