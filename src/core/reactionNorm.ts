@@ -1,18 +1,20 @@
 /**
- * The chain: a genotype to its phenotype and the eleven steps that
- * explain it (`docs/specs/core/genotype-and-resolve.md`, section 3;
+ * The chain: a genotype to its reaction norm, what its genes give when
+ * they interact, and the eleven steps that explain it
+ * (`docs/specs/core/genotype-and-reaction-norm.md`, section 3;
  * `docs/architecture.md`, sections 1 and 4).
  *
- * The phenotype holds everything the genotype decides and nothing that
- * chance does: no grade of white, no eye colour drawn, no colour value.
- * `resolve` takes no seed, so the same genotype always gives the same
- * phenotype.
+ * The reaction norm holds everything the genotype decides and, where
+ * chance still decides, the range it decides within; nothing chance
+ * draws: no grade of white, no eye colour drawn, no colour value.
+ * `reactionNorm` takes no seed, so the same genotype always gives the
+ * same reaction norm.
  */
 
 import {
   canonical,
   type Genotype,
-  type Karyotype,
+  type Complement,
   type SexChromosomes,
 } from "./genotype.ts";
 import type {
@@ -29,7 +31,7 @@ import type {
   TClass,
   TiClass,
 } from "./loci.ts";
-import { classOf } from "./loci.ts";
+import { ALLELES, classOf, WILD_TYPE } from "./loci.ts";
 
 /** The type of eumelanin, the B class: black, chocolate or cinnamon. */
 export type Eumelanin = BClass;
@@ -113,7 +115,7 @@ export type ColouredCoat = CoatColour & {
   readonly kind: "coloured";
   /** The TYR class, which a coloured coat never has as albino. */
   readonly tyr: Restriction;
-  /** The KIT class of white spotting; the grade is drawn by `realize`. */
+  /** The KIT class of white spotting; the grade is drawn by `phenotype`. */
   readonly whiteSpotting: WhiteSpotting;
   /** Whether L is long, l/l. */
   readonly longHair: boolean;
@@ -154,8 +156,9 @@ interface WhiteOf<C, T extends TyrClass, S extends HiddenWhiteSpotting> {
 
 /**
  * The eyes: forced by TYR (research, section 2.1, row 1, and table 2.2);
- * under W, from the KIT pair, which `realize` draws from; or free, the
- * user's choice (domain spec, Colour palette, Eyes).
+ * under W, from the KIT pair, which `phenotype` draws from; or free, from the
+ * genetic background the user chooses, which stands for the polygenic
+ * genes the model leaves out (domain spec, Colour palette, Eyes).
  */
 export type Eyes =
   | {
@@ -177,16 +180,43 @@ export type Eyes =
       readonly kind: "free";
     };
 
-/** The phenotype of a genotype: what the genotype decides, and its steps. */
-export interface Phenotype {
-  /** The karyotype; the sex is `sexOf(karyotype)`. */
-  readonly karyotype: Karyotype;
+/** The reaction norm of a genotype: what the genotype decides, and its steps. */
+export interface ReactionNorm {
+  /** The complement; the sex is `sexOf(complement)`. */
+  readonly complement: Complement;
   /** The coat, coloured or white. */
   readonly coat: ColouredCoat | WhiteCoat;
   /** The eyes. */
   readonly eyes: Eyes;
   /** The eleven steps of the explanation, in order. */
   readonly steps: Steps;
+}
+
+/** The kind of a step, `"kit"` to `"eyes"`. */
+export type StepKind = Steps[number]["kind"];
+
+/** The step of a kind, with the facts of that kind. */
+export type StepOf<K extends StepKind> = Extract<
+  Steps[number],
+  { readonly kind: K }
+>;
+
+/**
+ * The step of `kind` in a reaction norm, found by its kind and not by its
+ * place, so that a reader does not count to eleven. Every kind is in
+ * every norm; a missing one is a defect.
+ */
+export function stepOf<K extends StepKind>(
+  norm: ReactionNorm,
+  kind: K,
+): StepOf<K> {
+  const found = norm.steps.find(
+    (step): step is StepOf<K> => step.kind === kind,
+  );
+  if (found === undefined) {
+    throw new Error(`cat_coat defect: no step of the kind ${kind}.`);
+  }
+  return found;
 }
 
 /** A part of the coat made by one clone. */
@@ -238,10 +268,10 @@ export type Steps = readonly [
     /** Whether TYR is c/c, which makes the coat white. */
     readonly stops: boolean;
   },
-  /** 3. Orange: the karyotype and the orange state from the X chromosomes. */
+  /** 3. Orange: the complement and the orange state from the X chromosomes. */
   Base<"orange"> & {
-    /** The karyotype, which fixes how many X chromosomes there are. */
-    readonly karyotype: Karyotype;
+    /** The complement, which fixes how many X chromosomes there are. */
+    readonly complement: Complement;
     /** The orange state, without the patch size. */
     readonly orange: Orange["kind"];
   },
@@ -295,7 +325,7 @@ export type Steps = readonly [
   },
   /** 11. Eyes: forced by TYR, from the KIT pair under W, or free. */
   Base<"eyes", false> & {
-    /** The eyes, as the phenotype has them. */
+    /** The eyes, as the reaction norm has them. */
     readonly eyes: Eyes;
   },
 ];
@@ -322,7 +352,7 @@ export function areas(
 }
 
 /**
- * The phenotype of a genotype, and the steps that explain it. Never
+ * The reaction norm of a genotype, and the steps that explain it. Never
  * throws.
  *
  * The loci are read in the order of the research, section 2.3: the
@@ -331,9 +361,9 @@ export function areas(
  * and the eyes, which need TYR and KIT. The steps are then listed in the
  * order of the explanation, KIT and albino first.
  */
-export function resolve(genotype: Genotype): Phenotype {
+export function reactionNorm(genotype: Genotype): ReactionNorm {
   const { autosomes, sexChromosomes } = canonical(genotype);
-  const { karyotype } = sexChromosomes;
+  const { complement } = sexChromosomes;
   const xAlleles = sexChromosomes.x.map((x) => x.O);
 
   const orangeKind = orangeOf(sexChromosomes);
@@ -367,7 +397,7 @@ export function resolve(genotype: Genotype): Phenotype {
   const hidden = coat.kind === "white";
 
   return {
-    karyotype,
+    complement,
     coat,
     eyes,
     steps: [
@@ -390,7 +420,7 @@ export function resolve(genotype: Genotype): Phenotype {
         loci: ["O"],
         alleles: { O: xAlleles },
         hidden,
-        karyotype,
+        complement,
         orange: orangeKind,
       },
       {
@@ -570,7 +600,7 @@ function coatOf(
  * mink, pale blue for albino, gold for sepia on a coloured cat (research,
  * section 2.1, row 1, and table 2.2). A white sepia cat is not forced,
  * since the research has no data for it (spec, section 5, point 4).
- * Otherwise, under W, the KIT pair, from which `realize` draws; otherwise
+ * Otherwise, under W, the KIT pair, from which `phenotype` draws; otherwise
  * free.
  *
  * @param kit the KIT pair in order of dominance, so W first when the cat
@@ -594,4 +624,185 @@ function eyesOf(tyr: TyrClass, kit: Alleles<KitAllele>): Eyes {
     case "full":
       return unforced;
   }
+}
+
+/**
+ * An allele the cat carries at a locus, and whether it shows in the cat
+ * (`docs/specs/ui/genotype-editor.md`, section 7, "Shows or hidden").
+ */
+export interface AlleleInView<L extends LocusId> {
+  /** The allele, once even when the cat carries two copies. */
+  readonly allele: AlleleOf[L];
+  /** Whether the allele shows in the cat; false when it is hidden. */
+  readonly shows: boolean;
+}
+
+/**
+ * The alleles the cat carries at `locus`, in order of dominance, each
+ * with whether it shows, read from the reaction norm and its steps and
+ * never from the genotype (`docs/architecture.md`, invariant 10). An
+ * allele is hidden for one of three causes:
+ * - dominance: in a pair x/y, x is hidden when the class of x/y equals
+ *   the class of y/y, or, when x is not the wild type, the class of y
+ *   with the wild type: a in A/a, c in c^s/c, w^g in S/w^g (research,
+ *   sections 1.2 and 2.2);
+ * - W: when the KIT step makes the coat white, every allele of a locus
+ *   whose steps are all hidden is hidden, O, B, D, Ti, T, Sp, A and I,
+ *   and C's too unless TYR forces the eyes (research, section 2.1, rows 1
+ *   and 2);
+ * - c/c: the same when the albino step makes the coat white; c itself
+ *   shows.
+ *
+ * Other epistasis, a/a hiding the pattern, is left to the steps of the
+ * explanation. Never throws for a norm made by `reactionNorm`.
+ */
+export function allelesInView<L extends LocusId>(
+  norm: ReactionNorm,
+  locus: L,
+): readonly AlleleInView<L>[] {
+  const { carried, hiddenByDominance } = pairAt(norm, locus);
+  const masked = maskedByWhite(norm, locus);
+  return ALLELES[locus]
+    .filter((allele) => carried.includes(allele))
+    .map((allele) => ({
+      allele,
+      shows: !masked && !hiddenByDominance.has(allele),
+    }));
+}
+
+/** The alleles of a locus read from the steps, and those its dominance hides. */
+interface PairInView {
+  /** The alleles the cat carries at the locus. */
+  readonly carried: readonly string[];
+  /** The alleles whose pair has the class of the other allele's homozygote. */
+  readonly hiddenByDominance: ReadonlySet<string>;
+}
+
+/**
+ * The alleles of `locus` as a step read them, and those its dominance
+ * hides. Each autosomal locus is read from a step that is in every norm;
+ * a step without the pair of its locus is a defect.
+ */
+function pairAt(norm: ReactionNorm, locus: LocusId): PairInView {
+  switch (locus) {
+    case "O":
+      return {
+        carried: stepOf(norm, "orange").alleles.O ?? missing(locus),
+        hiddenByDominance: new Set(),
+      };
+    case "A":
+      return dominanceOf(
+        stepOf(norm, "patternVisibility").alleles.A ?? missing(locus),
+        WILD_TYPE.A,
+        (pair) => classOf("A", pair),
+      );
+    case "B":
+      return dominanceOf(
+        stepOf(norm, "pigments").alleles.B ?? missing(locus),
+        WILD_TYPE.B,
+        (pair) => classOf("B", pair),
+      );
+    case "C":
+      return dominanceOf(
+        stepOf(norm, "colourpoint").alleles.C ?? missing(locus),
+        WILD_TYPE.C,
+        (pair) => classOf("C", pair),
+      );
+    case "D":
+      return dominanceOf(
+        stepOf(norm, "pigments").alleles.D ?? missing(locus),
+        WILD_TYPE.D,
+        (pair) => classOf("D", pair),
+      );
+    case "I":
+      return dominanceOf(
+        stepOf(norm, "silver").alleles.I ?? missing(locus),
+        WILD_TYPE.I,
+        (pair) => classOf("I", pair),
+      );
+    case "T":
+      return dominanceOf(
+        stepOf(norm, "pattern").alleles.T ?? missing(locus),
+        WILD_TYPE.T,
+        (pair) => classOf("T", pair),
+      );
+    case "Ti":
+      return dominanceOf(
+        stepOf(norm, "pattern").alleles.Ti ?? missing(locus),
+        WILD_TYPE.Ti,
+        (pair) => classOf("Ti", pair),
+      );
+    case "Sp":
+      return dominanceOf(
+        stepOf(norm, "pattern").alleles.Sp ?? missing(locus),
+        WILD_TYPE.Sp,
+        (pair) => classOf("Sp", pair),
+      );
+    case "KIT":
+      return dominanceOf(
+        stepOf(norm, "whiteSpotting").alleles.KIT ?? missing(locus),
+        WILD_TYPE.KIT,
+        (pair) => classOf("KIT", pair),
+      );
+    case "L":
+      return dominanceOf(
+        stepOf(norm, "hairLength").alleles.L ?? missing(locus),
+        WILD_TYPE.L,
+        (pair) => classOf("L", pair),
+      );
+  }
+}
+
+/** A defect: a step that read a locus without its pair. */
+function missing(locus: LocusId): never {
+  throw new Error(`cat_coat defect: no step holds the pair of ${locus}.`);
+}
+
+/**
+ * The pair x/y with the alleles its dominance hides. x is hidden when the
+ * class of x/y equals the class of y/y; or when x is not the wild type
+ * and x/y has the class of y with the wild type, so that w^g is hidden in
+ * S/w^g, which has the class of S/w+ (decided on 1 December 2026,
+ * `genotype-editor.md`, section 7). A homozygote hides nothing.
+ */
+function dominanceOf<X extends string>(
+  pair: Alleles<X>,
+  wildType: X,
+  classOfPair: (pair: Alleles<X>) => string,
+): PairInView {
+  const [first, second] = pair;
+  const ofPair = classOfPair(pair);
+  const hides = (x: X, y: X): boolean =>
+    classOfPair([y, y]) === ofPair ||
+    (x !== wildType && classOfPair([y, wildType]) === ofPair);
+  const hidden = new Set<string>();
+  if (first !== second) {
+    if (hides(first, second)) {
+      hidden.add(first);
+    }
+    if (hides(second, first)) {
+      hidden.add(second);
+    }
+  }
+  return { carried: pair, hiddenByDominance: hidden };
+}
+
+/**
+ * Whether a white coat hides every allele of `locus`: when W or c/c makes
+ * the coat white, a locus whose steps are all hidden; and, under W alone,
+ * C, unless TYR forces the eyes.
+ */
+function maskedByWhite(norm: ReactionNorm, locus: LocusId): boolean {
+  const byKit = stepOf(norm, "kit").stops;
+  const byAlbino = stepOf(norm, "albino").stops;
+  if (!byKit && !byAlbino) {
+    return false;
+  }
+  const stepsOfLocus = norm.steps.filter((step) => step.loci.includes(locus));
+  if (stepsOfLocus.every((step) => step.hidden)) {
+    return true;
+  }
+  return (
+    locus === "C" && !byAlbino && stepOf(norm, "eyes").eyes.kind !== "forced"
+  );
 }

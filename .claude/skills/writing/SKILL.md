@@ -70,7 +70,7 @@ not part of the text:
    it.
 3. The terms the text will need, each with its definition, in the order
    they will be used: "the chain: the ordered steps that turn a genotype
-   into a phenotype, each of which can stop the ones after it".
+   into its reaction norm, each of which can stop the ones after it".
 4. The points, one line each, in the order the reader needs them. A point
    that leans on another comes after it.
 5. What is left out, and where it goes.
@@ -87,7 +87,7 @@ what came before does not count as a definition.
 
 "The core holds the genetics logic" gives the reader nothing to use. "The
 core holds the loci and their alleles, the function that turns a
-genotype into a phenotype, the names of the registries and the
+genotype into its reaction norm, the names of the registries and the
 offspring of a cross" does. State, logic, machinery, infrastructure,
 plumbing and layer are names of bags. Write what is in the bag. When the
 list cannot be written, the thing is not yet understood.
@@ -130,9 +130,10 @@ inside it. The reader lacks five kinds of names:
 
 - Labels made up during the session: step numbers, codes of findings, the
   nickname of a component. The reader needs what the thing is.
-- Names from the code. That a function is called `resolve` does not make
-  it a word the reader has. Say what it is, the function that turns a
-  genotype and a sex into a phenotype, and then the name can be used.
+- Names from the code. That a function is called `reactionNorm` does not
+  make it a word the reader has. Say what it is, the function that turns
+  a genotype into what its genes give when they interact, the reaction
+  norm, and then the name can be used.
 - Words of the web, as said under the first reader.
 - Ordinary words that mean something narrower here. A step, a layer, a
   mask, a preset and a registry mean particular things in

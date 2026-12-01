@@ -1,0 +1,281 @@
+/**
+ * The screens, as pictures (testing.md, "Seeing the screens"): not a test
+ * of anything, but a script that takes the builder through the states of
+ * its screen spec (section 3) and writes a PNG of each into screens/, in
+ * Spanish and English, light and dark, for the session and the owner to
+ * look at. Run by `npm run screens`.
+ */
+import type { Locator, Page } from "@playwright/test";
+import type { Language } from "../src/ui/language.ts";
+import { test } from "./axe.ts";
+import {
+  GLOSSARY,
+  locusLabel,
+  menu,
+  openBuilder,
+  setPair,
+  text,
+} from "./builder.ts";
+import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
+
+/** The cats of the states, by name. */
+const CATS = new Map(
+  [...NAMED_CATS, ...STATE_CATS].map((cat) => [cat.name, cat]),
+);
+
+function cat(name: string): NamedCat {
+  const found = CATS.get(name);
+  if (found === undefined) throw new Error(`no cat ${name}`);
+  return found;
+}
+
+/** A state of the screen: its name, and what brings the page to it. */
+interface State {
+  readonly name: string;
+  /** The width of the window, 1280 unless narrow. */
+  readonly width?: number;
+  /** The whole page rather than the window. */
+  readonly fullPage?: boolean;
+  /** The page as the state left it: not scrolled back, the pointer where it is. */
+  readonly asLeft?: boolean;
+  readonly reach: (page: Page, language: Language) => Promise<void>;
+}
+
+const viaCat =
+  (name: string) =>
+  (page: Page, language: Language): Promise<void> =>
+    setCat(page, language, cat(name));
+
+const STATES: readonly State[] = [
+  { name: "first-open", reach: () => Promise.resolve(), fullPage: true },
+  { name: "masked-W", reach: viaCat("white-W") },
+  { name: "masked-W-cscs", reach: viaCat("white-W-cscs") },
+  { name: "masked-W-cbcs", reach: viaCat("white-W-cbcs") },
+  { name: "masked-W-cbcb", reach: viaCat("white-W-cbcb") },
+  { name: "masked-albino", reach: viaCat("albino") },
+  { name: "masked-white-xxy", reach: viaCat("white-xxy") },
+  { name: "masked-aa", reach: viaCat("black-aa") },
+  { name: "masked-ticked", reach: viaCat("ticked") },
+  { name: "tortoiseshell", reach: viaCat("tortoiseshell") },
+  { name: "tortoiseshell-xxy", reach: viaCat("xxy-tortie") },
+  { name: "calico", reach: viaCat("calico") },
+  { name: "calico-long-tabby", reach: viaCat("calico-long-tabby") },
+  { name: "spotted-with-white-van", reach: viaCat("van") },
+  {
+    name: "spotted-with-white-low",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "wwt"),
+  },
+  { name: "gloves", reach: viaCat("gloves") },
+  { name: "pointed-seal", reach: viaCat("seal-point") },
+  { name: "pointed-blue-mink", reach: viaCat("blue-mink") },
+  { name: "pointed-sepia", reach: viaCat("sepia") },
+  { name: "silver-tabby", reach: viaCat("silver-tabby") },
+  { name: "smoke-black", reach: viaCat("black-smoke") },
+  { name: "smoke-tortie", reach: viaCat("smoke-tortie") },
+  { name: "long-hair", reach: viaCat("long-blotched") },
+  { name: "long-hair-van", reach: viaCat("long-van") },
+  { name: "spotted", reach: viaCat("spotted") },
+  { name: "ticked-residual", reach: viaCat("ticked-residual") },
+  { name: "red", reach: viaCat("red") },
+  { name: "lilac", reach: viaCat("lilac") },
+  {
+    name: "narrow-320",
+    width: 320,
+    fullPage: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "S", "wg");
+      await setPair(page, language, "C", "cb", "cs");
+    },
+  },
+  {
+    name: "uncertain",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "wg"),
+  },
+  {
+    name: "narrow-320-list-open",
+    width: 320,
+    asLeft: true,
+    reach: async (page, language) => {
+      // The longest names of an open list, C's in Spanish (genotype-editor.md, section 3).
+      const first = menu(
+        page,
+        text("genotypeEditor.allele1", language, {
+          locus: locusLabel("C", language),
+        }),
+      );
+      await first.scrollIntoViewIfNeeded();
+      await first.click();
+      await page.getByRole("listbox").waitFor();
+    },
+  },
+  // The gene panel (genotype-editor.md, section 7): on a locus after a
+  // change, the marks of the alleles shown and hidden, its focus after an
+  // info button, a term's popover, and the summaries under the rows.
+  {
+    name: "on-locus-A-Aa",
+    reach: (page, language) => setPair(page, language, "A", "A", "a"),
+  },
+  {
+    name: "on-locus-B-under-W",
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "W", "wwt");
+      await setPair(page, language, "B", "B", "b");
+    },
+  },
+  {
+    name: "on-locus-KIT-Swg",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "wg"),
+  },
+  {
+    name: "on-locus-C",
+    reach: (page, language) => setPair(page, language, "C", "cs", "c"),
+  },
+  {
+    name: "on-locus-Sp",
+    reach: (page, language) => setPair(page, language, "Sp", "Sp", "sp"),
+  },
+  {
+    name: "on-locus-KIT-by-info",
+    asLeft: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "W", "S");
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "KIT").focus();
+      await page.keyboard.press("Enter");
+    },
+  },
+  {
+    name: "popover-open",
+    asLeft: true,
+    reach: async (page, language) => {
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "B").focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await page.getByRole("dialog").waitFor();
+    },
+  },
+  {
+    name: "popover-link-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "C").click();
+      await page
+        .getByRole("button", {
+          name: GLOSSARY["tyrosinase"]?.word[language] ?? "",
+          exact: true,
+        })
+        .first()
+        .click();
+      await page.getByRole("dialog").getByRole("link").focus();
+    },
+  },
+  // The re-roll: inactive on the wild type, with the keyboard's focus;
+  // active once chance draws the grade of white.
+  {
+    name: "reroll-inactive-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await page.mouse.move(0, 0);
+      await page
+        .getByRole("button", { name: text("builder.reroll", language) })
+        .focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+    },
+  },
+  {
+    name: "reroll-active",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "S"),
+  },
+  {
+    name: "narrow-320-summary-open",
+    width: 320,
+    asLeft: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "S", "wg");
+      const button = infoButton(page, language, "KIT");
+      await button.click();
+      await page.mouse.move(0, 0);
+      await button.evaluate((element) => {
+        element.blur();
+        element.scrollIntoView({ block: "start" });
+      });
+    },
+  },
+  {
+    name: "narrow-320-popover-open",
+    width: 320,
+    asLeft: true,
+    reach: async (page, language) => {
+      const button = infoButton(page, language, "C");
+      await button.click();
+      await page.mouse.move(0, 0);
+      await button.evaluate((element) => {
+        element.scrollIntoView({ block: "start" });
+      });
+      await page
+        .getByRole("group", { name: locusLabel("C", language), exact: true })
+        .getByRole("button", {
+          name: GLOSSARY["points"]?.word[language] ?? "",
+          exact: true,
+        })
+        .first()
+        .click();
+      await page.getByRole("dialog").waitFor();
+    },
+  },
+  {
+    name: "error",
+    reach: async (page) => {
+      await page.evaluate(() => {
+        setTimeout(() => {
+          throw new Error("cat_coat defect: thrown by the screens script.");
+        });
+      });
+      await page.getByRole("alert").getByRole("link").waitFor();
+    },
+  },
+];
+
+test.use({ locale: "en-US" });
+
+for (const state of STATES) {
+  for (const language of ["es", "en"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`builder-${state.name}-${language}-${theme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.setViewportSize({ width: state.width ?? 1280, height: 900 });
+        // Seed 1: an S/w+ cat of grade 3, an S/S cat of grade 7.
+        await openBuilder(page, language, [1]);
+        await state.reach(page, language);
+        // The picture starts at the top of the page, with no hover left
+        // by the last control the script chose.
+        if (state.asLeft !== true) {
+          await page.mouse.move(0, 0);
+          await page.evaluate(() => {
+            // No focus ring left on the last menu the script chose.
+            if (document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+            }
+            window.scrollTo(0, 0);
+          });
+        }
+        await page.screenshot({
+          path: `screens/builder-${state.name}-${language}-${theme}.png`,
+          fullPage: state.fullPage ?? false,
+        });
+      });
+    }
+  }
+}
+
+/** The info button of a locus's row, by its name. */
+function infoButton(page: Page, language: Language, locus: string): Locator {
+  return page.getByRole("button", {
+    name: text("genes.info", language, { locus: locusLabel(locus, language) }),
+    exact: true,
+  });
+}

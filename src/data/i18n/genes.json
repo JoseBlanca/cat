@@ -1,0 +1,277 @@
+{
+  "genes.panel.heading": {
+    "es": "Sobre el gen",
+    "en": "About the gene",
+    "sources": ["research 10.1"]
+  },
+  "genes.panel.intro": {
+    "es": "\"Gen\" quiere decir dos cosas. El gen molecular es un trozo de ADN en un sitio de un cromosoma, que se puede leer en un solo gato. El gen mendeliano es la {term:mendelianVariation}: lo vemos porque unos gatos difieren de otros y la diferencia se hereda en proporciones previsibles.",
+    "en": "\"Gene\" means two things. The molecular gene is a stretch of DNA at one place on one chromosome, which can be read in a single cat. The Mendelian gene is {term:mendelianVariation}: we see it because some cats differ from others, and the difference is inherited in predictable proportions.",
+    "sources": ["research 10.1"]
+  },
+  "genes.panel.howTo": {
+    "es": "Elige un alelo, o ve a un {term:locus} del editor, para leer aquí sobre su gen.",
+    "en": "Choose an allele, or move to a {term:locus} in the editor, to read about its gene here.",
+    "sources": ["research 10.1"]
+  },
+  "genes.panel.thisCat": {
+    "es": "Este gato: {genotype}",
+    "en": "This cat: {genotype}",
+    "sources": ["research 10.1"]
+  },
+  "genes.panel.carried": {
+    "es": "en este gato",
+    "en": "in this cat",
+    "sources": ["research 10.1"]
+  },
+  "genes.panel.carriedHidden": {
+    "es": "en este gato, oculto",
+    "en": "in this cat, hidden",
+    "sources": ["research 10.1"]
+  },
+  "genes.editorHint.wide": {
+    "es": "El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor.",
+    "en": "Each row's \"About locus…\" button explains its gene in the panel beside the editor.",
+    "sources": ["research 10.1"]
+  },
+  "genes.editorHint.narrow": {
+    "es": "El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila.",
+    "en": "Each row's \"About locus…\" button explains its gene under the row.",
+    "sources": ["research 10.1"]
+  },
+  "genes.panel.locus": {
+    "es": "Locus {locus}",
+    "en": "Locus {locus}",
+    "sources": ["research 10.1"]
+  },
+  "genes.info": {
+    "es": "Sobre el locus {locus}",
+    "en": "About locus {locus}",
+    "sources": ["research 10.1"]
+  },
+  "genes.O.molecular": {
+    "es": "Su proteína frena la señal que hace que una {term:pigmentCell} fabrique {term:eumelanin}. En esas células está normalmente apagado.",
+    "en": "Its protein dampens the signal that makes a {term:pigmentCell} produce {term:eumelanin}. In those cells the gene is normally silent.",
+    "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
+  },
+  "genes.O.allele.O.looks": {
+    "es": "Naranja; con o en el otro X, carey.",
+    "en": "Orange; with o on the other X, tortoiseshell.",
+    "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
+  },
+  "genes.O.allele.o.looks": {
+    "es": "Sin naranja.",
+    "en": "Not orange.",
+    "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
+  },
+  "genes.A.molecular": {
+    "es": "Una pequeña proteína del {term:follicle} que, mientras crece el pelo, bloquea un momento la señal de la {term:eumelanin}, y así cada pelo tiene una banda amarilla.",
+    "en": "A small protein of the {term:follicle} that, while the hair grows, briefly blocks the signal for {term:eumelanin}, so each hair gets a yellow band.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.A.allele.A.looks": {
+    "es": "Pelos con bandas: el dibujo atigrado se ve.",
+    "en": "Banded hairs: the tabby pattern shows.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.A.allele.a.looks": {
+    "es": "Con dos copias: color liso, sin dibujo, salvo en lo naranja.",
+    "en": "With two copies: solid colour, no pattern, except on orange.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.B.molecular": {
+    "es": "Una {term:enzyme} del gránulo de pigmento que solo actúa sobre la {term:eumelanin}; la {term:phaeomelanin} no cambia.",
+    "en": "An {term:enzyme} of the pigment granule that works on {term:eumelanin} only; {term:phaeomelanin} is unchanged.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.B.looks": {
+    "es": "Negro.",
+    "en": "Black.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.b.looks": {
+    "es": "Con dos copias, o con {bl}: marrón chocolate.",
+    "en": "With two copies, or with {bl}: chocolate brown.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.bl.looks": {
+    "es": "Con dos copias: canela, un marrón claro.",
+    "en": "With two copies: cinnamon, a light brown.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.C.molecular": {
+    "es": "La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el rojo.",
+    "en": "The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and red.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.C.looks": {
+    "es": "Color completo.",
+    "en": "Full colour.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cb.looks": {
+    "es": "Con dos copias, o con {c}, sepia (birmano): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}.",
+    "en": "With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cs.looks": {
+    "es": "Con dos copias, o con {c}, siamés: cuerpo pálido, {term:points} oscuras, ojos azules.",
+    "en": "With two copies, or with {c}, Siamese: pale body, dark {term:points}, blue eyes.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.c.looks": {
+    "es": "Con dos copias: albino, blanco, con ojos azul pálido.",
+    "en": "With two copies: albino, white, with pale blue eyes.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.D.molecular": {
+    "es": "La melanofilina une los gránulos de pigmento al motor que los lleva a los extremos de la {term:pigmentCell}, desde donde pasan al pelo.",
+    "en": "Melanophilin links the pigment granules to the motor that carries them to the tips of the {term:pigmentCell}, from where they pass into the hair.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.D.allele.D.looks": {
+    "es": "Color denso.",
+    "en": "Dense colour.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.D.allele.d.looks": {
+    "es": "Con dos copias: diluido; el negro pasa a azul (un gris), el rojo a crema.",
+    "en": "With two copies: dilute; black becomes blue (a grey), red becomes cream.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.I.molecular": {
+    "es": "No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda.",
+    "en": "Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited.",
+    "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
+  },
+  "genes.I.allele.I.looks": {
+    "es": "Plateado (dominante, supuesto): fondo casi blanco; en un gato liso, humo.",
+    "en": "Silver (dominant, assumed): a near-white ground; on a solid cat, smoke.",
+    "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
+  },
+  "genes.I.allele.i.looks": {
+    "es": "Con dos copias: fondo de color normal.",
+    "en": "With two copies: normal ground colour.",
+    "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
+  },
+  "genes.T.molecular": {
+    "es": "La laeverina, una {term:membraneProtein} que, en la piel del feto, ayuda a fijar dónde irán las rayas oscuras.",
+    "en": "Laeverin, a {term:membraneProtein} that, in the skin of the fetus, helps set where the dark stripes will be.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.T.allele.TM.looks": {
+    "es": "Rayado (<en>mackerel</en>): rayas estrechas y paralelas.",
+    "en": "Mackerel: narrow, parallel stripes.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.T.allele.tb.looks": {
+    "es": "Con dos copias: clásico (<en>blotched</en>), remolinos anchos y una diana en el costado.",
+    "en": "With two copies: classic (blotched), broad swirls and a bullseye on the flank.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.Ti.molecular": {
+    "es": "Una proteína que, en la piel del feto, da forma a las zonas que harán pelo oscuro.",
+    "en": "A protein that, in the skin of the fetus, shapes the areas that will make dark hair.",
+    "sources": ["R14", "R15", "R77", "research 10.9"]
+  },
+  "genes.Ti.allele.TiA.looks": {
+    "es": "Abisinio ({term:ticked}): pelos con bandas, sin rayas en el cuerpo.",
+    "en": "Abyssinian ({term:ticked}): banded hairs, no stripes on the body.",
+    "sources": ["R14", "R15", "R77", "research 10.9"]
+  },
+  "genes.Ti.allele.Tiwt.looks": {
+    "es": "Sin <en>ticked</en>: el dibujo lo fija el {term:locus} T.",
+    "en": "Not ticked: the T {term:locus} sets the pattern.",
+    "sources": ["R14", "R15", "R77", "research 10.9"]
+  },
+  "genes.Sp.molecular": {
+    "es": "No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda; quizá sean varios genes, y aquí se trata como uno solo, una suposición.",
+    "en": "Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited; it may be several genes, and here it is treated as one, an assumption.",
+    "sources": ["R16", "research 10.10", "research 1.2"]
+  },
+  "genes.Sp.allele.Sp.looks": {
+    "es": "Moteado (dominante, supuesto): las rayas del atigrado rayado se rompen en manchas.",
+    "en": "Spotted (dominant, assumed): the mackerel stripes break into spots.",
+    "sources": ["R16", "research 10.10", "research 1.2"]
+  },
+  "genes.Sp.allele.sp.looks": {
+    "es": "Con dos copias: sin moteado; las rayas siguen siendo rayas.",
+    "en": "With two copies: not spotted; the stripes stay stripes.",
+    "sources": ["R16", "research 10.10", "research 1.2"]
+  },
+  "genes.KIT.molecular": {
+    "es": "Un receptor que las {term:pigmentCell:plural} jóvenes necesitan para sobrevivir mientras viajan hasta la piel; donde no llegan, el pelo es blanco.",
+    "en": "A receptor that young {term:pigmentCell:plural} need to survive while they travel to the skin; where they do not arrive, the hair is white.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.W.looks": {
+    "es": "Todo blanco; ojos azules y sordera más frecuentes.",
+    "en": "All white; blue eyes and deafness more frequent.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.S.looks": {
+    "es": "Manchas blancas: algo de blanco con una copia, mucho con dos; con {wg}, como con {wwt} (supuesto).",
+    "en": "White spotting: some white with one copy, much with two; with {wg}, as with {wwt} (assumed).",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.wwt.looks": {
+    "es": "Sin blanco.",
+    "en": "No white.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.wg.looks": {
+    "es": "Con dos copias: solo las patas blancas (guantes).",
+    "en": "With two copies: white paws only (gloves).",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.L.molecular": {
+    "es": "Un {term:growthFactor} que pone fin a la {term:anagen}, la fase en que crece el pelo; sin él, el pelo crece más.",
+    "en": "A {term:growthFactor} that ends {term:anagen}, the phase in which the hair grows; without it, the hair grows longer.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  },
+  "genes.L.allele.L.looks": {
+    "es": "Pelo corto.",
+    "en": "Short hair.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  },
+  "genes.L.allele.l.looks": {
+    "es": "Con dos copias: pelo largo.",
+    "en": "With two copies: long hair.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  }
+}

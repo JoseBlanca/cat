@@ -217,7 +217,13 @@ export function readLociData(json: unknown): Result<LociData, LociDataError> {
   });
 }
 
-const STATUSES = ["geneAndVariant", "gene", "mappedOnly", "unknown"] as const;
+/** The statuses of a locus, which the screens name by a badge each. */
+export const STATUSES = [
+  "geneAndVariant",
+  "gene",
+  "mappedOnly",
+  "unknown",
+] as const;
 
 /** A JSON object, read field by field. */
 type JsonObject = Readonly<Partial<Record<string, unknown>>>;

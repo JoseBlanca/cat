@@ -1,0 +1,212 @@
+{
+  "locus.O.label": {
+    "es": "O (naranja)",
+    "en": "O (orange)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.A.label": {
+    "es": "A (agutí)",
+    "en": "A (agouti)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.B.label": {
+    "es": "B (marrón)",
+    "en": "B (brown)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.C.label": {
+    "es": "C (color)",
+    "en": "C (colour)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.D.label": {
+    "es": "D (diluido)",
+    "en": "D (dilute)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.I.label": {
+    "es": "I (plateado)",
+    "en": "I (silver)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.T.label": {
+    "es": "T (atigrado)",
+    "en": "T (tabby)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.Ti.label": {
+    "es": "Ti (<en>ticked</en>)",
+    "en": "Ti (ticked)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.Sp.label": {
+    "es": "Sp (moteado)",
+    "en": "Sp (spotted)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.KIT.label": {
+    "es": "KIT (blanco)",
+    "en": "KIT (white)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "locus.L.label": {
+    "es": "L (pelo largo)",
+    "en": "L (long hair)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.O.O.name": {
+    "es": "naranja",
+    "en": "orange",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.O.o.name": {
+    "es": "no naranja",
+    "en": "non-orange",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.A.A.name": {
+    "es": "agutí",
+    "en": "agouti",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.A.a.name": {
+    "es": "no agutí",
+    "en": "non-agouti",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.B.B.name": {
+    "es": "negro",
+    "en": "black",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.B.b.name": {
+    "es": "chocolate",
+    "en": "chocolate",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.B.bl.name": {
+    "es": "canela",
+    "en": "cinnamon",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.C.C.name": {
+    "es": "color completo",
+    "en": "full colour",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.C.cb.name": {
+    "es": "sepia (birmano)",
+    "en": "sepia (Burmese)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.C.cs.name": {
+    "es": "colorpoint (siamés)",
+    "en": "colourpoint (Siamese)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.C.c.name": {
+    "es": "albino",
+    "en": "albino",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.D.D.name": {
+    "es": "denso",
+    "en": "dense",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.D.d.name": {
+    "es": "diluido",
+    "en": "dilute",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.I.I.name": {
+    "es": "plateado",
+    "en": "silver",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.I.i.name": {
+    "es": "no plateado",
+    "en": "non-silver",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.T.TM.name": {
+    "es": "rayado (<en>mackerel</en>)",
+    "en": "mackerel",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.T.tb.name": {
+    "es": "clásico (<en>blotched</en>)",
+    "en": "classic (blotched)",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.Ti.TiA.name": {
+    "es": "abisinio (<en>ticked</en>)",
+    "en": "ticked",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.Ti.Tiwt.name": {
+    "es": "sin <en>ticked</en>",
+    "en": "not ticked",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.Sp.Sp.name": {
+    "es": "moteado",
+    "en": "spotted",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.Sp.sp.name": {
+    "es": "sin moteado",
+    "en": "not spotted",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.KIT.W.name": {
+    "es": "blanco dominante",
+    "en": "dominant white",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.KIT.S.name": {
+    "es": "manchas blancas",
+    "en": "white spotting",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.KIT.wwt.name": {
+    "es": "sin blanco",
+    "en": "no white",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.KIT.wg.name": {
+    "es": "guantes",
+    "en": "gloves",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.L.L.name": {
+    "es": "pelo corto",
+    "en": "short hair",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "allele.L.l.name": {
+    "es": "pelo largo",
+    "en": "long hair",
+    "sources": ["research 1.1", "research 1.2"]
+  },
+  "badge.geneAndVariant": {
+    "es": "gen y variante conocidos",
+    "en": "gene and variant known",
+    "sources": ["research 1.1"]
+  },
+  "badge.gene": {
+    "es": "gen conocido",
+    "en": "gene known",
+    "sources": ["research 1.1"]
+  },
+  "badge.mappedOnly": {
+    "es": "situado en un cromosoma, gen desconocido",
+    "en": "mapped to a chromosome, gene unknown",
+    "sources": ["research 1.1"]
+  },
+  "badge.unknown": {
+    "es": "gen y posición desconocidos",
+    "en": "gene and location unknown",
+    "sources": ["research 1.1"]
+  }
+}

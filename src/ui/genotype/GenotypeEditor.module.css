@@ -1,0 +1,110 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* A block of rows: a background of its own and a heading, so that the
+   grouping is said in words as well as by colour (WCAG 1.4.1). */
+.block {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+
+.complement {
+  background: var(--color-block-complement);
+}
+
+.pigment {
+  background: var(--color-block-pigment);
+}
+
+.pattern {
+  background: var(--color-block-pattern);
+}
+
+.white {
+  background: var(--color-block-white);
+}
+
+.hair {
+  background: var(--color-block-hair);
+}
+
+.blockHeading {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* One row: the name of the locus, and its menus beside it; on a narrow
+   screen the name wraps above the menus, and nothing has a fixed width
+   (WCAG 1.4.10). As compact as the target size of the menus allows (the
+   owner's amendment B of 1 December 2026). */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  padding-block: var(--space-half);
+  min-inline-size: 0;
+}
+
+.label {
+  flex: 1 1 var(--row-label-min);
+  min-inline-size: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.slash {
+  color: var(--color-text-muted);
+}
+
+.y {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-1);
+}
+
+.wideOnly,
+.narrowOnly {
+  display: inline-flex;
+}
+
+/* The summary of the gene under its row, the whole width of the row. */
+.under {
+  flex-basis: 100%;
+  margin-block: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* What one width uses and the other does not is not drawn, so that it
+   leaves the accessibility tree too (section 7). The breakpoint is the
+   builder's page's, where it goes to columns (BuilderApp.module.css); a
+   media query cannot read a custom property, so it is written in both. */
+@media (width < 52em) {
+  .wideOnly {
+    display: none;
+  }
+}
+
+@media (width >= 52em) {
+  .narrowOnly,
+  .under {
+    display: none;
+  }
+}

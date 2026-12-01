@@ -19,15 +19,15 @@ const xChromosome: fc.Arbitrary<XChromosome> = fc
   .constantFrom(...ALLELES.O)
   .map((O) => ({ O }));
 
-/** Any sex chromosomes of the three karyotypes. */
+/** Any sex chromosomes of the three complements. */
 export const sexChromosomesArbitrary: fc.Arbitrary<SexChromosomes> = fc.oneof(
   fc
     .tuple(xChromosome, xChromosome)
-    .map((x) => ({ karyotype: "XX" as const, x })),
-  xChromosome.map((x) => ({ karyotype: "XY" as const, x: [x] as const })),
+    .map((x) => ({ complement: "XX" as const, x })),
+  xChromosome.map((x) => ({ complement: "XY" as const, x: [x] as const })),
   fc
     .tuple(xChromosome, xChromosome)
-    .map((x) => ({ karyotype: "XXY" as const, x })),
+    .map((x) => ({ complement: "XXY" as const, x })),
 );
 
 /** Any genotype of the v1 loci, its pairs in any order. */

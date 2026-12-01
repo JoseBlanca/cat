@@ -1,0 +1,172 @@
+{
+  "version": 3,
+  "eumelanin": {
+    "black": { "value": "#1F1B1A", "source": "domain spec, Colour palette" },
+    "blue": { "value": "#6F7A86", "source": "domain spec, Colour palette" },
+    "chocolate": {
+      "value": "#4B2E22",
+      "source": "domain spec, Colour palette"
+    },
+    "lilac": { "value": "#A8999C", "source": "domain spec, Colour palette" },
+    "cinnamon": { "value": "#8A5630", "source": "domain spec, Colour palette" },
+    "fawn": { "value": "#C7AA92", "source": "domain spec, Colour palette" }
+  },
+  "phaeomelanin": {
+    "red": { "value": "#D9822B", "source": "domain spec, Colour palette" },
+    "cream": { "value": "#EFCF9E", "source": "domain spec, Colour palette" }
+  },
+  "sealShift": {
+    "value": [27, 14, 6],
+    "source": "domain spec, Colour palette, Seal: black to seal #3A2920; extended to every eumelanin by the plan-cat spec, section 2, tuned by eye"
+  },
+  "mixing": {
+    "tan": {
+      "value": "#C9A06A",
+      "source": "domain spec, Colour palette, Tabby ground"
+    },
+    "nearWhite": {
+      "value": "#E4E4E1",
+      "source": "domain spec, Colour palette, Silver ground"
+    },
+    "tabbyGround": {
+      "value": 35,
+      "source": "domain spec, Colour palette, Tabby ground"
+    },
+    "silverGround": {
+      "value": 35,
+      "source": "domain spec, Colour palette, Silver ground"
+    },
+    "orangeGroundLightened": {
+      "value": 15,
+      "source": "domain spec, Colour palette, Orange tabby"
+    },
+    "orangePatternDarkened": {
+      "value": 25,
+      "source": "domain spec, Colour palette, Orange tabby"
+    },
+    "cameoGround": {
+      "value": 20,
+      "source": "plan-cat spec, tuned by eye; domain spec, Colour palette, Cameo"
+    }
+  },
+  "pointK": {
+    "point": {
+      "value": 85,
+      "source": "domain spec, Colour palette, Colourpoint body"
+    },
+    "mink": {
+      "value": 55,
+      "source": "domain spec, Colour palette, Colourpoint body"
+    },
+    "sepia": {
+      "value": 25,
+      "source": "domain spec, Colour palette, Colourpoint body"
+    }
+  },
+  "eyes": {
+    "gold": {
+      "value": "#C9962E",
+      "source": "domain spec, Colour palette, Eyes"
+    },
+    "blue": {
+      "value": "#6FA8DC",
+      "source": "domain spec, Colour palette, Eyes"
+    },
+    "aqua": {
+      "value": "#6FB7A8",
+      "source": "domain spec, Colour palette, Eyes"
+    },
+    "paleBlue": { "value": "#B9D3E6", "source": "plan-cat spec, tuned by eye" }
+  },
+  "details": {
+    "black": {
+      "nose": "#3D3331",
+      "faceLine": "#8C7B75",
+      "whisker": "#D9D2CC",
+      "source": "plan-cat spec, tuned by eye"
+    },
+    "blue": {
+      "nose": "#5E6670",
+      "faceLine": "#3A4048",
+      "whisker": "#E4E6E8",
+      "source": "plan-cat spec, tuned by eye"
+    },
+    "chocolate": {
+      "nose": "#6B4A40",
+      "faceLine": "#A08070",
+      "whisker": "#E6DCD2",
+      "source": "plan-cat spec, tuned by eye"
+    },
+    "lilac": {
+      "nose": "#B8A0A4",
+      "faceLine": "#6E6064",
+      "whisker": "#F0EAEA",
+      "source": "plan-cat spec, tuned by eye"
+    },
+    "cinnamon": {
+      "nose": "#B0705A",
+      "faceLine": "#5A3A2A",
+      "whisker": "#F0E4D8",
+      "source": "plan-cat spec, tuned by eye"
+    },
+    "fawn": {
+      "nose": "#D8A8A0",
+      "faceLine": "#7A6458",
+      "whisker": "#F4ECE4",
+      "source": "plan-cat spec, tuned by eye"
+    },
+    "orange": {
+      "nose": "#E58F8F",
+      "faceLine": "#3A2A26",
+      "whisker": "#F8F0E8",
+      "source": "plan-cat spec, tuned by eye"
+    },
+    "white": {
+      "nose": "#F2AFA8",
+      "faceLine": "#3A2A26",
+      "whisker": "#B8ADA8",
+      "source": "plan-cat spec, tuned by eye"
+    }
+  },
+  "artwork": {
+    "white": { "value": "#FBF8F2", "source": "assets/cat/README.md, default" },
+    "outline": {
+      "value": "#3A2A26",
+      "source": "assets/cat/README.md, default"
+    },
+    "shade": { "value": "#2A1A12", "source": "assets/cat/README.md, default" },
+    "pupil": { "value": "#1C1515", "source": "assets/cat/README.md, default" },
+    "innerEar": {
+      "value": "#F2AFA8",
+      "source": "assets/cat/README.md, default"
+    },
+    "blush": { "value": "#F48C8C", "source": "assets/cat/README.md, default" },
+    "shadow": { "value": "#000000", "source": "assets/cat/README.md, default" },
+    "pointBody": {
+      "value": "#F1E6D3",
+      "source": "domain spec, Colour palette, Colourpoint body"
+    },
+    "smokeUndercoat": {
+      "value": "#FFFFFF",
+      "source": "domain spec, Colour palette, Smoke"
+    }
+  },
+  "whiteThreshold": {
+    "source": "plan-cat spec, section 3: calibrated on the artwork of 1 December 2026 with the smooth map of the white, the short-haired cat at the width of the builder's cat column in a 1280 px window, in Chromium and WebKit of Playwright 1.63, noise seeds 1 and 7, so that each grade draws its target share of near-white pixels within 2 points",
+    "tPercent": [13, 23, 32, 43, 56, 63, 68, 72, 80, 92]
+  },
+  "tortiePatches": {
+    "source": "plan-cat spec, section 3: the radii are the starting values; the counts are set so that the mean coverage of the field over seeds 0 to 199 is 0.50 (small) and 0.51 (large); to be tuned by eye",
+    "field": [
+      { "cx": 150, "cy": 134, "rx": 114, "ry": 102 },
+      { "cx": 176, "cy": 282, "rx": 80, "ry": 100 },
+      { "cx": 292, "cy": 258, "rx": 160, "ry": 84 },
+      { "cx": 284, "cy": 370, "rx": 156, "ry": 50 },
+      { "cx": 416, "cy": 300, "rx": 60, "ry": 52 },
+      { "cx": 452, "cy": 196, "rx": 62, "ry": 82 },
+      { "cx": 476, "cy": 106, "rx": 54, "ry": 58 }
+    ],
+    "small": { "count": 52, "minRadius": 18, "maxRadius": 34 },
+    "large": { "count": 13, "minRadius": 40, "maxRadius": 70 }
+  }
+}

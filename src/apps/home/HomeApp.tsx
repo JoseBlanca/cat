@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
+import home from "../../data/i18n/home.json";
 import shell from "../../data/i18n/shell.json";
+import { classOf } from "../../ui/classOf.ts";
 import type { Language } from "../../ui/language.ts";
+import styles from "./HomeApp.module.css";
 
 /** The props of the home page. */
 interface HomeAppProps {
@@ -9,14 +12,22 @@ interface HomeAppProps {
 }
 
 /**
- * The home page of the site, at /cat_coat/: for now, the site's name in the
- * page's language. The links to the applications come with them.
+ * The home page of the site, at /cat_coat/: the site's name in the page's
+ * language, and a link to each application with what it does.
  */
 export function HomeApp({ language }: HomeAppProps): ReactElement {
   return (
-    <main>
+    <main className={classOf(styles, "main")}>
       {/* Focusable, so that Close of the error bar can give it the focus. */}
       <h1 tabIndex={-1}>{shell["site.name"][language]}</h1>
+      <ul className={classOf(styles, "apps")}>
+        <li>
+          <a href={`builder/?lang=${language}`}>
+            {home["home.builder.link"][language]}
+          </a>
+          <p>{home["home.builder.about"][language]}</p>
+        </li>
+      </ul>
     </main>
   );
 }

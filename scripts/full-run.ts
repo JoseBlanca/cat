@@ -1,11 +1,11 @@
 /**
- * The full run of the chain: `resolve` on every canonical genotype of the
+ * The full run of the chain: `reactionNorm` on every canonical genotype of the
  * v1 loci, 1,312,200 autosomal genotypes times the eight canonical
- * combinations of karyotype and O alleles, 10,497,600 in all, with the
+ * combinations of complement and O alleles, 10,497,600 in all, with the
  * properties of the spec's section 4, "Over many genotypes"
- * (`docs/specs/core/genotype-and-resolve.md`), and with each step's
+ * (`docs/specs/core/genotype-and-reaction-norm.md`), and with each step's
  * facts checked against the coat. Since every genotype it enumerates is
- * canonical, `resolve(canonical(g))` equals `resolve(g)` is checked on
+ * canonical, `reactionNorm(canonical(g))` equals `reactionNorm(g)` is checked on
  * each one's reversal, every pair and the two X in the other order,
  * which `canonical` turns back into it. It takes over a minute,
  * so it is a script of its own, run before a release, and not part of
@@ -29,7 +29,7 @@ import {
   type Alleles,
   type AutosomalLocus,
 } from "../src/core/loci.ts";
-import { type Phenotype, resolve } from "../src/core/resolve.ts";
+import { type ReactionNorm, reactionNorm } from "../src/core/reactionNorm.ts";
 
 /** 3⁷ × 6 × 10 × 10 canonical autosomal genotypes, times 8 X combinations. */
 const EXPECTED_GENOTYPES = 10_497_600;
@@ -92,12 +92,12 @@ const PAIRS = {
 } as const;
 
 const SEX_CHROMOSOMES: readonly SexChromosomes[] = [
-  { karyotype: "XY", x: [{ O: "O" }] },
-  { karyotype: "XY", x: [{ O: "o" }] },
-  ...(["XX", "XXY"] as const).flatMap((karyotype) => [
-    { karyotype, x: [{ O: "O" }, { O: "O" }] } as const,
-    { karyotype, x: [{ O: "O" }, { O: "o" }] } as const,
-    { karyotype, x: [{ O: "o" }, { O: "o" }] } as const,
+  { complement: "XY", x: [{ O: "O" }] },
+  { complement: "XY", x: [{ O: "o" }] },
+  ...(["XX", "XXY"] as const).flatMap((complement) => [
+    { complement, x: [{ O: "O" }, { O: "O" }] } as const,
+    { complement, x: [{ O: "O" }, { O: "o" }] } as const,
+    { complement, x: [{ O: "o" }, { O: "o" }] } as const,
   ]),
 ];
 
@@ -119,7 +119,7 @@ function* everyAutosomes(): Generator<Autosomes> {
 /**
  * The genotype with every pair, and the two X of a female or an XXY
  * cat, in the other order: not canonical wherever a pair is
- * heterozygous, so that `resolve(canonical(g))` equals `resolve(g)` is
+ * heterozygous, so that `reactionNorm(canonical(g))` equals `reactionNorm(g)` is
  * checked on a genotype that `canonical` changes.
  */
 function reversedOf({ autosomes, sexChromosomes }: Genotype): Genotype {
@@ -138,9 +138,9 @@ function reversedOf({ autosomes, sexChromosomes }: Genotype): Genotype {
       L: swap(autosomes.L),
     },
     sexChromosomes:
-      sexChromosomes.karyotype === "XY"
+      sexChromosomes.complement === "XY"
         ? sexChromosomes
-        : { karyotype: sexChromosomes.karyotype, x: swap(sexChromosomes.x) },
+        : { complement: sexChromosomes.complement, x: swap(sexChromosomes.x) },
   };
 }
 
@@ -150,8 +150,8 @@ function reversedOf({ autosomes, sexChromosomes }: Genotype): Genotype {
  * give its pattern by the rule of the spec's section 3, step 5; or when
  * the TYR class is albino other than on c/c.
  */
-function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
-  const { coat, eyes, karyotype, steps } = phenotype;
+function stepsAgreeWithTheCoat(genotype: Genotype, norm: ReactionNorm): void {
+  const { coat, eyes, complement, steps } = norm;
   const colour = coat.kind === "white" ? coat.hidden : coat;
   const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.tyr;
   const isCC =
@@ -164,7 +164,7 @@ function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
     deepStrictEqual(coat.causes, causes);
   }
   deepStrictEqual(steps[1].stops, isCC);
-  deepStrictEqual(steps[2].karyotype, karyotype);
+  deepStrictEqual(steps[2].complement, complement);
   deepStrictEqual(steps[2].orange, colour.orange.kind);
   deepStrictEqual(steps[3].eumelanin, colour.eumelanin);
   deepStrictEqual(steps[3].dilute, colour.dilute);
@@ -190,9 +190,9 @@ function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
  */
 function stepsCarryTheirAlleles(
   { autosomes, sexChromosomes }: Genotype,
-  phenotype: Phenotype,
+  norm: ReactionNorm,
 ): void {
-  for (const step of phenotype.steps) {
+  for (const step of norm.steps) {
     deepStrictEqual(
       step.alleles,
       Object.fromEntries(
@@ -211,8 +211,8 @@ function stepsCarryTheirAlleles(
  */
 function check(genotype: Genotype): boolean {
   try {
-    const phenotype = resolve(genotype);
-    const { steps } = phenotype;
+    const norm = reactionNorm(genotype);
+    const { steps } = norm;
     const stops = steps[0].stops || steps[1].stops;
     const hidden = steps.map((_, index) => index >= 2 && index <= 8 && stops);
     deepStrictEqual(
@@ -223,18 +223,18 @@ function check(genotype: Genotype): boolean {
       steps.map((step) => step.loci),
       STEP_LOCI,
     );
-    deepStrictEqual(phenotype.coat.kind === "white", stops);
+    deepStrictEqual(norm.coat.kind === "white", stops);
     deepStrictEqual(
       steps.map((step) => step.hidden),
       hidden,
     );
-    deepStrictEqual(resolve(genotype), phenotype);
+    deepStrictEqual(reactionNorm(genotype), norm);
     const reversed = reversedOf(genotype);
     deepStrictEqual(canonical(reversed), genotype);
-    deepStrictEqual(resolve(reversed), phenotype);
-    stepsAgreeWithTheCoat(genotype, phenotype);
-    stepsCarryTheirAlleles(genotype, phenotype);
-    return phenotype.coat.kind === "white";
+    deepStrictEqual(reactionNorm(reversed), norm);
+    stepsAgreeWithTheCoat(genotype, norm);
+    stepsCarryTheirAlleles(genotype, norm);
+    return norm.coat.kind === "white";
   } catch (error) {
     throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {
       cause: error,

@@ -114,6 +114,12 @@ function applyCat(root, sfx, cfg) {
     $('white-noise').setAttribute('seed', cfg.seed || 1);
   }
 
+  // gloves (w^g/w^g): the fixed paws of #mask-gloves, no threshold and no seed
+  if (cfg.gloves) {
+    $('layer-white').removeAttribute('display');
+    $('layer-white').setAttribute('mask', `url(#mask-gloves${sfx})`);
+  }
+
   if (cfg.long) {
     $('coat').setAttribute('clip-path', `url(#silhouette-long${sfx})`);
     $('outline-short').setAttribute('display', 'none');
@@ -181,6 +187,10 @@ const CATS = [
   { name: 'Blue smoke, ghost markings', note: 'I/- a/a d/d: pale undercoat, faint pattern', pattern: 'ghost', smoke: true,
     vars: { '--ground': '#5E6873', '--pattern': '#2C333B', '--smoke-undercoat': '#EEF0F2', '--eye-left': EYE.copper, '--eye-right': EYE.copper,
             '--nose': '#7E6E78', '--pads': '#5E5A66', '--face-line': '#2B2F35' } },
+  { name: 'Black, gloves', note: 'a/a w^g/w^g: white paws, the same for every seed', pattern: null, gloves: true,
+    vars: { '--ground': BLACK, '--outline': '#120D0C', '--face-line': '#8C7B75', '--whisker': '#D9D2CC',
+            '--eye-left': EYE.gold, '--eye-right': EYE.gold, '--nose': '#3D3331', '--pads': '#3D3331',
+            '--inner-ear': '#7A5A58', '--blush': '#C46F6F', '--shade': '#000' } },
   { name: 'Map: whiteness priority', note: '#map-white (dark = white first)', debugMap: 'map-white', vars: {} },
   { name: 'Map: colourpoint', note: '#map-point (white = point colour)', debugMap: 'map-point', vars: {} },
 ];

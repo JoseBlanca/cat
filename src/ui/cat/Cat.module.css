@@ -1,0 +1,13 @@
+/* The size of the cat comes from its container: the whole width, and the
+   aspect ratio of the artwork's viewBox, 520 × 420 (assets/cat/README.md). */
+.cat {
+  inline-size: 100%;
+  aspect-ratio: 520 / 420;
+}
+
+.drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 520 / 420;
+}

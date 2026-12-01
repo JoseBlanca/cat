@@ -6,6 +6,7 @@ import {
   sameGenotype,
   sexOf,
   wildType,
+  withComplement,
 } from "./genotype.ts";
 import { AUTOSOMAL_LOCI } from "./loci.ts";
 import { genotypeArbitrary } from "./testSupport.ts";
@@ -30,7 +31,7 @@ const WILD_AUTOSOMES = {
 function withPairs(
   changes: Partial<Genotype["autosomes"]>,
   sexChromosomes: Genotype["sexChromosomes"] = {
-    karyotype: "XY",
+    complement: "XY",
     x: [{ O: "o" }],
   },
 ): Genotype {
@@ -49,21 +50,21 @@ describe("wildType", () => {
   test("an XY wild type has the wild-type pair at every autosomal locus and o on its X", () => {
     expect(wildType("XY")).toEqual({
       autosomes: WILD_AUTOSOMES,
-      sexChromosomes: { karyotype: "XY", x: [{ O: "o" }] },
+      sexChromosomes: { complement: "XY", x: [{ O: "o" }] },
     });
   });
 
   test("an XX wild type has o on both X", () => {
     expect(wildType("XX")).toEqual({
       autosomes: WILD_AUTOSOMES,
-      sexChromosomes: { karyotype: "XX", x: [{ O: "o" }, { O: "o" }] },
+      sexChromosomes: { complement: "XX", x: [{ O: "o" }, { O: "o" }] },
     });
   });
 
   test("an XXY wild type has o on both X", () => {
     expect(wildType("XXY")).toEqual({
       autosomes: WILD_AUTOSOMES,
-      sexChromosomes: { karyotype: "XXY", x: [{ O: "o" }, { O: "o" }] },
+      sexChromosomes: { complement: "XXY", x: [{ O: "o" }, { O: "o" }] },
     });
   });
 });
@@ -104,25 +105,25 @@ describe("canonical", () => {
   });
 
   test("an XX cat with o/O becomes O/o", () => {
-    const g = withPairs({}, { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] });
+    const g = withPairs({}, { complement: "XX", x: [{ O: "o" }, { O: "O" }] });
     expect(canonical(g).sexChromosomes).toEqual({
-      karyotype: "XX",
+      complement: "XX",
       x: [{ O: "O" }, { O: "o" }],
     });
   });
 
   test("an XXY cat with o/O becomes O/o", () => {
-    const g = withPairs({}, { karyotype: "XXY", x: [{ O: "o" }, { O: "O" }] });
+    const g = withPairs({}, { complement: "XXY", x: [{ O: "o" }, { O: "O" }] });
     expect(canonical(g).sexChromosomes).toEqual({
-      karyotype: "XXY",
+      complement: "XXY",
       x: [{ O: "O" }, { O: "o" }],
     });
   });
 
   test("an XY cat keeps its one X", () => {
-    const g = withPairs({}, { karyotype: "XY", x: [{ O: "O" }] });
+    const g = withPairs({}, { complement: "XY", x: [{ O: "O" }] });
     expect(canonical(g).sexChromosomes).toEqual({
-      karyotype: "XY",
+      complement: "XY",
       x: [{ O: "O" }],
     });
   });
@@ -147,7 +148,7 @@ describe("canonical", () => {
             sorted(g.autosomes[locus]),
           );
         }
-        expect(c.sexChromosomes.karyotype).toBe(g.sexChromosomes.karyotype);
+        expect(c.sexChromosomes.complement).toBe(g.sexChromosomes.complement);
         expect(sorted(c.sexChromosomes.x.map((x) => x.O))).toEqual(
           sorted(g.sexChromosomes.x.map((x) => x.O)),
         );
@@ -159,7 +160,7 @@ describe("canonical", () => {
   test("it does not change the genotype it is given", () => {
     const g = withPairs(
       { B: ["b", "B"] },
-      { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] },
+      { complement: "XX", x: [{ O: "o" }, { O: "O" }] },
     );
     const copy = structuredClone(g);
     canonical(g);
@@ -191,12 +192,215 @@ describe("sameGenotype", () => {
   });
 
   test("the order of the X chromosomes of a female counts", () => {
-    const a = withPairs({}, { karyotype: "XX", x: [{ O: "O" }, { O: "o" }] });
-    const b = withPairs({}, { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] });
+    const a = withPairs({}, { complement: "XX", x: [{ O: "O" }, { O: "o" }] });
+    const b = withPairs({}, { complement: "XX", x: [{ O: "o" }, { O: "O" }] });
     expect(sameGenotype(a, b)).toBe(false);
   });
 
   test("an XX and an XXY cat with the same alleles differ", () => {
     expect(sameGenotype(wildType("XX"), wildType("XXY"))).toBe(false);
+  });
+});
+
+describe("withComplement", () => {
+  /** Autosomes that are not wild type, so that a change to them shows. */
+  const MIXED: Partial<Genotype["autosomes"]> = {
+    B: ["b", "B"],
+    D: ["d", "d"],
+    KIT: ["S", "wwt"],
+  };
+  const TORTIE_FEMALE = withPairs(MIXED, {
+    complement: "XX",
+    x: [{ O: "O" }, { O: "o" }],
+  });
+  const anySpare = fc.option(
+    fc.constantFrom({ O: "O" as const }, { O: "o" as const }),
+  );
+
+  test("XX O/o to XY gives O/Y with the spare o", () => {
+    expect(withComplement(TORTIE_FEMALE, "XY", null)).toEqual({
+      genotype: withPairs(MIXED, { complement: "XY", x: [{ O: "O" }] }),
+      spare: { O: "o" },
+    });
+  });
+
+  test("that male back to XX gives O/o and the spare null", () => {
+    const male = withComplement(TORTIE_FEMALE, "XY", null);
+    expect(withComplement(male.genotype, "XX", male.spare)).toEqual({
+      genotype: TORTIE_FEMALE,
+      spare: null,
+    });
+  });
+
+  test("XY O/Y with no spare to XX gives O/O, a red female and not a tortoiseshell", () => {
+    const redMale = withPairs(MIXED, { complement: "XY", x: [{ O: "O" }] });
+    expect(withComplement(redMale, "XX", null)).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XX",
+        x: [{ O: "O" }, { O: "O" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XY to XXY takes the spare as the second X", () => {
+    const male = withPairs(MIXED, { complement: "XY", x: [{ O: "o" }] });
+    expect(withComplement(male, "XXY", { O: "O" })).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XXY",
+        x: [{ O: "o" }, { O: "O" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XX O/o to XXY gives O/o/Y, and the spare null whatever was given", () => {
+    expect(withComplement(TORTIE_FEMALE, "XXY", { O: "o" })).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XXY",
+        x: [{ O: "O" }, { O: "o" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XXY to XX keeps both X, and the spare null whatever was given", () => {
+    const xxy = withPairs(MIXED, {
+      complement: "XXY",
+      x: [{ O: "o" }, { O: "O" }],
+    });
+    expect(withComplement(xxy, "XX", { O: "O" })).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XX",
+        x: [{ O: "o" }, { O: "O" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XXY O/o to XY and back to XXY gives O/o", () => {
+    const xxy = withPairs(MIXED, {
+      complement: "XXY",
+      x: [{ O: "O" }, { O: "o" }],
+    });
+    const male = withComplement(xxy, "XY", null);
+    expect(male).toEqual({
+      genotype: withPairs(MIXED, { complement: "XY", x: [{ O: "O" }] }),
+      spare: { O: "o" },
+    });
+    expect(withComplement(male.genotype, "XXY", male.spare)).toEqual({
+      genotype: xxy,
+      spare: null,
+    });
+  });
+
+  test("to the same complement, the genotype is unchanged, and the spare kept only when XY", () => {
+    fc.assert(
+      fc.property(genotypeArbitrary, anySpare, (g, spare) => {
+        const { complement } = g.sexChromosomes;
+        expect(withComplement(g, complement, spare)).toEqual({
+          genotype: g,
+          spare: complement === "XY" ? spare : null,
+        });
+      }),
+      PROPERTY_RUNS,
+    );
+  });
+
+  test("XY o/Y with no spare to XX gives o/o, and to XXY gives o/o/Y", () => {
+    const male = withPairs(MIXED, { complement: "XY", x: [{ O: "o" }] });
+    expect(withComplement(male, "XX", null)).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XX",
+        x: [{ O: "o" }, { O: "o" }],
+      }),
+      spare: null,
+    });
+    expect(withComplement(male, "XXY", null)).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XXY",
+        x: [{ O: "o" }, { O: "o" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XY O/Y with no spare to XXY gives O/O/Y and the spare null", () => {
+    const redMale = withPairs(MIXED, { complement: "XY", x: [{ O: "O" }] });
+    expect(withComplement(redMale, "XXY", null)).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XXY",
+        x: [{ O: "O" }, { O: "O" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XX o/O to XY gives o/Y with the spare O", () => {
+    const female = withPairs(MIXED, {
+      complement: "XX",
+      x: [{ O: "o" }, { O: "O" }],
+    });
+    expect(withComplement(female, "XY", null)).toEqual({
+      genotype: withPairs(MIXED, { complement: "XY", x: [{ O: "o" }] }),
+      spare: { O: "O" },
+    });
+  });
+
+  test("an XX or XXY cat made XY and back, with the spare it gave, is the same cat", () => {
+    const femaleOrXxy = genotypeArbitrary.filter(
+      (g) => g.sexChromosomes.complement !== "XY",
+    );
+    fc.assert(
+      fc.property(femaleOrXxy, anySpare, (g, spare) => {
+        const male = withComplement(g, "XY", spare);
+        const back = withComplement(
+          male.genotype,
+          g.sexChromosomes.complement,
+          male.spare,
+        );
+        expect(back.genotype).toEqual(g);
+      }),
+      PROPERTY_RUNS,
+    );
+  });
+
+  test("the result is never a female or an XXY cat with a spare", () => {
+    fc.assert(
+      fc.property(
+        genotypeArbitrary,
+        fc.constantFrom("XX" as const, "XY" as const, "XXY" as const),
+        anySpare,
+        (g, complement, spare) => {
+          const result = withComplement(g, complement, spare);
+          if (result.genotype.sexChromosomes.complement !== "XY") {
+            expect(result.spare).toBeNull();
+          }
+        },
+      ),
+      PROPERTY_RUNS,
+    );
+  });
+
+  test("the autosomes of each result equal those of the input", () => {
+    fc.assert(
+      fc.property(
+        genotypeArbitrary,
+        fc.constantFrom("XX" as const, "XY" as const, "XXY" as const),
+        anySpare,
+        (g, complement, spare) => {
+          const result = withComplement(g, complement, spare);
+          expect(result.genotype.autosomes).toEqual(g.autosomes);
+          expect(result.genotype.sexChromosomes.complement).toBe(complement);
+        },
+      ),
+      PROPERTY_RUNS,
+    );
+  });
+
+  test("it does not change the genotype it is given", () => {
+    const copy = structuredClone(TORTIE_FEMALE);
+    withComplement(TORTIE_FEMALE, "XY", null);
+    expect(TORTIE_FEMALE).toEqual(copy);
   });
 });

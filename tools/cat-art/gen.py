@@ -192,30 +192,123 @@ SPOTTED += [K.ell_d(x, back_y(x) + 7, 5, 5) for x in range(236, 410, 18)]
 SPOTTED += [K.ell_d(x, y, 6, 6) for x, y in ((366, 246), (392, 262), (360, 282), (386, 290), (352, 306))]
 
 TAIL_LONG_D = D(tail_shape(TAIL_W + 34))
-HEAD_TOP_D = D(AND(U(dilate(HEAD, 8), dilate(EARS, 8)), E(HX, HY - 66, 110, 44)))
 
 
 def hg(el):
     return f'<g transform="{HEAD_TF}">{el}</g>'
 
 
-MAP_WHITE = f'''      <rect x="-20" y="-20" width="560" height="460" fill="#cccccc"/>
-      <path d="{D(LONG)}" fill="#c4c4c4"/>
-      <path d="{D(dilate(U(TORSO, HAUNCH), 14))}" fill="url(#g-white-body)"/>
-      <ellipse cx="290" cy="326" rx="120" ry="16" fill="#111"/>
-      <ellipse cx="190" cy="270" rx="44" ry="52" fill="#1e1e1e"/>
-      <path d="{TAIL_LONG_D}" fill="#ffffff"/>
-      <path d="{D(R_HEAD)}" fill="#d8d8d8"/>
-      <path d="{HEAD_TOP_D}" fill="#f6f6f6"/>
-      {hg('<ellipse cx="128" cy="206" rx="44" ry="32" fill="#8a8a8a"/><ellipse cx="272" cy="206" rx="44" ry="32" fill="#8a8a8a"/>'
-          '<path d="M200,112 L230,206 L170,206 Z" fill="#767676"/><ellipse cx="200" cy="214" rx="46" ry="30" fill="#3a3a3a"/>')}
-      <path d="{D(LEGS)}" fill="url(#g-white-legs)"/>
-      <path d="{D(dilate(PAWS, 4))}" fill="#000"/>'''
-WHITE_DEFS = '''<linearGradient id="g-white-body" gradientUnits="userSpaceOnUse" x1="0" y1="206" x2="0" y2="330">
-      <stop offset="0" stop-color="#d6d6d6"/><stop offset="0.45" stop-color="#a6a6a6"/><stop offset="0.8" stop-color="#5a5a5a"/>
-      <stop offset="1" stop-color="#141414"/></linearGradient>'''
+def grey(v):
+    """A grey of lightness v (0 to 1) as #rrggbb."""
+    n = max(0, min(255, round(v * 255)))
+    return f'#{n:02x}{n:02x}{n:02x}'
+
+
+def stops(pairs):
+    return ''.join(f'<stop offset="{fmt(o)}" stop-color="{grey(v)}"/>' for o, v in pairs)
+
+
+def lin_grad(gid, y0, y1, pairs):
+    """A vertical linear gradient in user space, from stops given as (y, lightness)."""
+    offs = [((y - y0) / (y1 - y0), v) for y, v in pairs]
+    return (f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="{fmt(y0)}" '
+            f'x2="0" y2="{fmt(y1)}">{stops(offs)}</linearGradient>')
+
+
+def ell_grad(gid, cx, cy, rx, ry, pairs):
+    """A radial gradient in user space over the ellipse (cx, cy, rx, ry), from stops given
+    as (radius, lightness), radius 1 being the ellipse's edge; it runs on to the last."""
+    r = pairs[-1][0]
+    return (f'<radialGradient id="{gid}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" '
+            f'gradientTransform="matrix({fmt(rx * r)} 0 0 {fmt(ry * r)} {fmt(cx)} {fmt(cy)})">'
+            f'{stops([(o / r, v) for o, v in pairs])}</radialGradient>')
+
+
+# The whiteness priority map, dark = white first. Every part a grade's threshold can fall
+# on is a gradient, never a flat grey, so that no threshold falls on a plateau, where the
+# mask would be a translucent veil instead of an edge; only the paws (0), the head top and
+# the tail (1.0) are flat, beyond every grade. The order: paws, belly and chest first, then the muzzle and the
+# legs, the flank from below, the blaze and the cheeks, the head, and last the head top and
+# the tail. Each gradient runs on past its part, and under the short body each part is
+# drawn again, grown, so that the locks of the long coat (ruff, fringe, britches, plume)
+# take the values of the part they grow from.
+W_BODY = (130, 350, [(130, 0.92), (185, 0.8), (206, 0.74), (262, 0.6), (305, 0.36), (330, 0.09), (350, 0.0)])
+W_LEGS = (270, 410, [(270, 0.42), (300, 0.33), (390, 0.07), (410, 0.01)])
+W_HEAD = (40, 260, [(40, 1.0), (112, 1.0), (132, 0.9), (160, 0.8), (200, 0.66), (260, 0.56)])
+W_BELLY = (290, 326, 120, 16, [(0, 0.02), (1, 0.14), (1.6, 0.21)])
+W_CHEST = (190, 270, 44, 52, [(0, 0.03), (1, 0.25), (1.8, 0.42)])
+# In the coordinates of the frontal head (see hg).
+W_MUZZLE = (200, 214, 46, 30, [(0, 0.12), (1, 0.29), (1.6, 0.4)])
+W_CHEEKS = [(128, 206, 44, 32, [(0, 0.46), (1, 0.62), (1.4, 0.7)]),
+            (272, 206, 44, 32, [(0, 0.46), (1, 0.62), (1.4, 0.7)])]
+W_BLAZE = (100, 216, [(100, 0.6), (216, 0.36)])
+BLAZE = P('M200,112 L230,206 L170,206 Z')
+
+PLUME = P('M418,-20 L540,-20 L540,248 L418,248 Z')
+CHEST_LOCKS = AND(E(190, 276, 80, 92), P(f'M0,{HY + 30} L236,{HY + 30} L236,420 L0,420 Z'))
+BELOW_BODY = P('M0,318 L520,318 L520,440 L0,440 Z')
+
+WHITE_DEFS = '\n    '.join([
+    lin_grad('g-white-body', *W_BODY),
+    lin_grad('g-white-legs', *W_LEGS),
+    ell_grad('g-white-belly', *W_BELLY),
+    ell_grad('g-white-chest', *W_CHEST),
+    lin_grad('g-white-head', *W_HEAD),
+    ell_grad('g-white-muzzle', *W_MUZZLE),
+    *(ell_grad(f'g-white-cheek{i}', *c) for i, c in enumerate(W_CHEEKS)),
+    lin_grad('g-white-blaze', *W_BLAZE),
+])
+
+
+def ell(e, fill, grow=0):
+    cx, cy, rx, ry = e[:4]
+    return f'<ellipse cx="{fmt(cx)}" cy="{fmt(cy)}" rx="{fmt(rx + grow)}" ry="{fmt(ry + grow)}" fill="{fill}"/>'
+
+
+def path(p, fill):
+    return f'<path d="{D(p)}" fill="{fill}"/>'
+
+
+# The threshold's ramp, alpha = 25 (t - L), is steepened about alpha 0.5 by this factor,
+# so that the edge of the white is about a pixel wide: the white is then opaque wherever
+# it is drawn, and the share of half-white pixels stays small. WebKit keeps the ramp's
+# alpha in 8 bits, so it is a multiple of 1/255, and 128/255 lies 0.002 above 0.5: with
+# a factor of 12 the pixels at that step were half white, a grey ring a few pixels wide
+# wherever the map is nearly flat at the threshold, around the small chest spot of grade 1
+# (seen on 1 December 2026). A factor of 255 sends 127/255 to 0 and 128/255 to 1, so no
+# step of the ramp is drawn half white.
+EDGE_SLOPE = 255
+BODY = U(TORSO, HAUNCH)
+MAP_WHITE = '\n'.join('      ' + e for e in [
+    '<rect x="-20" y="-20" width="560" height="460" fill="#e0e0e0"/>',
+    # grown, for the locks of the long coat
+    path(dilate(BODY, 34), 'url(#g-white-body)'),
+    ell(W_BELLY, 'url(#g-white-belly)', 18),
+    path(AND(tail_shape(TAIL_W + 70), PLUME), '#fff'),
+    path(dilate(R_HEAD, 26), 'url(#g-white-head)'),
+    path(CHEST_LOCKS, 'url(#g-white-chest)'),
+    path(AND(dilate(LEGS, 12), BELOW_BODY), 'url(#g-white-legs)'),
+    path(dilate(PAWS, 14), '#000'),
+    # the short body
+    path(AND(dilate(BODY, 14), SHORT), 'url(#g-white-body)'),
+    ell(W_BELLY, 'url(#g-white-belly)'),
+    ell(W_CHEST, 'url(#g-white-chest)'),
+    path(TAIL, '#fff'),
+    path(R_HEAD, 'url(#g-white-head)'),
+    hg(''.join(ell(c, f'url(#g-white-cheek{i})') for i, c in enumerate(W_CHEEKS))
+       + path(BLAZE, 'url(#g-white-blaze)') + ell(W_MUZZLE, 'url(#g-white-muzzle)')),
+    path(LEGS, 'url(#g-white-legs)'),
+    path(dilate(PAWS, 4), '#000'),
+])
+
+# The colourpoint map, white = point. The ears, the legs and the paws are grown under the
+# short body as the white's parts are, so that their locks keep the colour of the point.
 MAP_POINT = f'''      <rect x="-20" y="-20" width="560" height="460" fill="#000"/>
       <path d="{D(LONG)}" fill="#0c0c0c"/>
+      {path(AND(dilate(LEGS, 12), P('M0,300 L520,300 L520,440 L0,440 Z')), 'url(#g-point-legs)')}
+      {path(dilate(PAWS, 14), '#fff')}
+      {hg(path(dilate(P(K.EAR_L_D), 24), '#fff') + path(dilate(P(K.EAR_R_D), 24), '#fff'))}
+      <path d="{D(SHORT)}" fill="#0c0c0c"/>
       <path d="{D(HAUNCH)}" fill="#383838"/>
       <path d="{TAIL_LONG_D}" fill="#ffffff"/>
       <path d="{D(HEAD)}" fill="#3a3a3a"/>
@@ -223,6 +316,11 @@ MAP_POINT = f'''      <rect x="-20" y="-20" width="560" height="460" fill="#000"
           '<ellipse cx="200" cy="188" rx="72" ry="54" fill="#fff"/><ellipse cx="200" cy="146" rx="30" ry="38" fill="#d0d0d0"/>')}
       <path d="{D(LEGS)}" fill="url(#g-point-legs)"/>
       <path d="{D(dilate(PAWS, 4))}" fill="#fff"/>'''
+
+# Gloves, w^g/w^g: white on the four paws up to the top of the paw, the same for every
+# cat. Dilated past the legs so that it also covers the long silhouette's edge there.
+GLOVES_TOP = 370
+GLOVES = AND(dilate(U(LEGS, PAWS), 10), P(f'M0,{GLOVES_TOP} L{W},{GLOVES_TOP} L{W},{H} L0,{H} Z'))
 
 SH_CHIN = AND(SUB(T(HEAD, 0, 10), HEAD), U(TORSO, LEGS))
 SH_LEGS = AND(SUB(T(NEAR_LEGS, 6, 2), NEAR_LEGS), U(FAR_LEGS, TORSO))
@@ -246,8 +344,8 @@ def main(out):
         TAIL_D=TAIL_D, TAIL_SW=TAIL_W + 60, TAIL_RINGS=TAIL_RINGS, TAIL_RINGS_THIN=TAIL_RINGS_THIN,
         TIP_X=fmt(TIP_X), TIP_Y=fmt(TIP_Y), TIP_R=15,
         MACKEREL=g(*MACKEREL), BLOTCHED=g(*BLOTCHED), SPOTTED=g(*SPOTTED),
-        MAP_WHITE=MAP_WHITE, MAP_POINT=MAP_POINT, EXTRA_DEFS=WHITE_DEFS,
-        WHITE_LEGS_Y0=300, WHITE_LEGS_Y1=390, POINT_LEGS_Y0=300, POINT_LEGS_Y1=372,
+        MAP_WHITE=MAP_WHITE, GLOVES=D(GLOVES), MAP_POINT=MAP_POINT, EXTRA_DEFS=WHITE_DEFS,
+        POINT_LEGS_Y0=300, POINT_LEGS_Y1=372, EDGE_SLOPE=EDGE_SLOPE, EDGE_INTERCEPT=fmt(0.5 - EDGE_SLOPE / 2),
         SHADOW=f'<ellipse id="shadow" cx="290" cy="{FLOOR}" rx="190" ry="11" fill="var(--shadow, #000)" opacity="0.1"/>',
         SHADE=D(U(SH_CHIN, SH_LEGS, SH_HAUNCH)), SHADE_FEET=D(SH_FAR),
         INNER_EAR_L=D(SUB(P(K.INNER_EAR_L_D), dilate(K.HEAD, 1))), INNER_EAR_R=D(SUB(P(K.INNER_EAR_R_D), dilate(K.HEAD, 1))),

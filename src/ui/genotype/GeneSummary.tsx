@@ -1,0 +1,146 @@
+/**
+ * The summary of the gene of one locus (`docs/specs/ui/genotype-editor.md`,
+ * section 7, amendment C): its heading, this cat's genotype there, one
+ * line on what the gene does, and one short line per allele on what the
+ * cat looks like, the alleles this cat carries marked in words, "in this
+ * cat" when they show and "in this cat, hidden" when they do not, as
+ * `allelesInView` of the core decides. The texts are `genes.json`'s; each
+ * technical word is a button that opens its definition. The chromosome,
+ * what is known of the gene, the dominance and the DNA wait for the gene
+ * pages (`genes.md`, section 4).
+ *
+ * It is drawn in the gene panel beside the editor on a wide screen, and
+ * under its row on a narrow one.
+ */
+import type { ReactElement, Ref } from "react";
+import genes from "../../data/i18n/genes.json";
+import type { Genotype } from "../../core/genotype.ts";
+import { ALLELES, type AlleleOf, type LocusId } from "../../core/loci.ts";
+import { allelesInView, reactionNorm } from "../../core/reactionNorm.ts";
+import { classOf } from "../classOf.ts";
+import type { Language } from "../language.ts";
+import {
+  AlleleSymbol,
+  alleleMessage,
+  genotypeMessage,
+} from "../text/AlleleSymbol.tsx";
+import {
+  type Entry,
+  formatMessage,
+  type Message,
+  type MessageValues,
+} from "../text/formatMessage.tsx";
+import { glossaryTerms } from "../text/glossary.tsx";
+import { entryOf, locusLabelEntry } from "../text/texts.ts";
+import styles from "./GeneSummary.module.css";
+
+/** The entries of `genes.json`, by key. */
+const GENES: Readonly<Record<string, Entry>> = genes;
+
+/** What a summary is drawn with (`genotype-editor.md`, section 7). */
+export interface GeneSummaryProps {
+  readonly locus: LocusId;
+  /** The cat's genotype, for "This cat" and the marks of the alleles it carries. */
+  readonly genotype: Genotype;
+  readonly language: Language;
+  /** The level of its heading: 3 in the panel, 4 under a row of the editor. */
+  readonly headingLevel: 3 | 4;
+  /** Its heading, which the panel gives the focus to. */
+  readonly headingRef?: Ref<HTMLHeadingElement>;
+}
+
+/** The summary of the gene of one locus. */
+export function GeneSummary({
+  locus,
+  genotype,
+  language,
+  headingLevel,
+  headingRef,
+}: GeneSummaryProps): ReactElement {
+  const terms = glossaryTerms(language);
+  const say = (key: string, values?: MessageValues): Message =>
+    formatMessage(entryOf(GENES, key), language, values, terms);
+  const alleles: readonly AlleleOf[typeof locus][] = ALLELES[locus];
+  const symbols: MessageValues = Object.fromEntries(
+    alleles.map((allele) => [allele, alleleMessage(locus, allele)]),
+  );
+  const carried = new Map<string, boolean>(
+    allelesInView(reactionNorm(genotype), locus).map(({ allele, shows }) => [
+      allele,
+      shows,
+    ]),
+  );
+  const Heading = headingLevel === 3 ? "h3" : "h4";
+
+  return (
+    <div className={classOf(styles, "summary")}>
+      <Heading
+        ref={headingRef}
+        tabIndex={-1}
+        className={classOf(styles, "heading")}
+      >
+        {
+          say("genes.panel.locus", {
+            locus: formatMessage(locusLabelEntry(locus), language),
+          }).node
+        }
+      </Heading>
+      <p className={classOf(styles, "thisCat")}>
+        {
+          say("genes.panel.thisCat", { genotype: catGenotype(locus, genotype) })
+            .node
+        }
+      </p>
+      <p>{say(`genes.${locus}.molecular`).node}</p>
+      <ul className={classOf(styles, "alleles")}>
+        {alleles.map((allele) => {
+          const shows = carried.get(allele);
+          return (
+            <li key={allele} className={classOf(styles, "allele")}>
+              <p className={classOf(styles, "alleleHead")}>
+                <span className={classOf(styles, "symbol")}>
+                  <AlleleSymbol locus={locus} allele={allele} />
+                </span>
+                {shows !== undefined && (
+                  <span
+                    className={classOf(
+                      styles,
+                      shows ? "carried" : "carriedHidden",
+                    )}
+                  >
+                    {
+                      say(
+                        shows
+                          ? "genes.panel.carried"
+                          : "genes.panel.carriedHidden",
+                      ).node
+                    }
+                  </span>
+                )}
+              </p>
+              <p>
+                {say(`genes.${locus}.allele.${allele}.looks`, symbols).node}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The cat's genotype at a locus, as the notation writes it: a pair at an
+ * autosomal locus; at O, an allele per X, and the Y of a male.
+ */
+export function catGenotype(locus: LocusId, genotype: Genotype): Message {
+  if (locus === "O") {
+    const { complement, x } = genotype.sexChromosomes;
+    return genotypeMessage(
+      "O",
+      x.map((chromosome) => chromosome.O),
+      complement !== "XX",
+    );
+  }
+  return genotypeMessage(locus, genotype.autosomes[locus]);
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "whiteGrade": {
+    "certainty": "illustrative",
+    "sources": ["R18", "research 4.5"],
+    "spottingLow": [8, 18, 24, 20, 14, 10, 6, 0, 0, 0],
+    "spottingHigh": [0, 0, 3, 5, 9, 17, 20, 20, 17, 9],
+    "share": [8, 18, 28, 37, 46, 54, 61, 67, 74, 80],
+    "nameClass": [
+      "low",
+      "low",
+      "bicolour",
+      "bicolour",
+      "bicolour",
+      "high",
+      "high",
+      "high",
+      "high",
+      "high"
+    ]
+  },
+  "eyesUnderW": {
+    "certainty": "illustrative",
+    "sources": ["R17", "research 2.1", "research 4.1"],
+    "outcomes": ["bothBlue", "odd", "neitherBlue"],
+    "byPartner": {
+      "W": [70, 18, 12],
+      "S": [18, 12, 70],
+      "wwt": [18, 12, 70],
+      "wg": [18, 12, 70]
+    }
+  }
+}

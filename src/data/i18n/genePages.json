@@ -1,0 +1,284 @@
+{
+  "genes.status.geneAndVariant": {
+    "es": "gen y variante conocidos",
+    "en": "gene and variant known",
+    "sources": ["research 1.1", "research 6"]
+  },
+  "genes.status.gene": {
+    "es": "gen conocido",
+    "en": "gene known",
+    "sources": ["research 1.1", "research 6"]
+  },
+  "genes.status.mappedOnly": {
+    "es": "situado en un cromosoma, gen desconocido",
+    "en": "mapped to a chromosome, gene unknown",
+    "sources": ["research 1.1", "research 6"]
+  },
+  "genes.status.unknown": {
+    "es": "gen y posición desconocidos",
+    "en": "gene and location unknown",
+    "sources": ["research 1.1", "research 6"]
+  },
+  "genes.line.known": {
+    "es": "Gen <gene>{gene}</gene>, cromosoma {chromosome}",
+    "en": "Gene <gene>{gene}</gene>, chromosome {chromosome}",
+    "sources": ["research 1.1", "research 6"]
+  },
+  "genes.line.mappedOnly": {
+    "es": "Gen desconocido; situado en el cromosoma {chromosome}",
+    "en": "Gene unknown; mapped to chromosome {chromosome}",
+    "sources": ["research 1.1", "research 6"]
+  },
+  "genes.line.unknown": {
+    "es": "Gen desconocido, y sin situar en ningún cromosoma",
+    "en": "Gene unknown, and not mapped to any chromosome",
+    "sources": ["research 1.1", "research 6"]
+  },
+  "genes.O.allele.O.dominance": {
+    "es": "Un gato que lleva O en todos sus cromosomas X es naranja; uno con O en un X y o en el otro es carey, también un macho XXY.",
+    "en": "A cat with O on every X chromosome it has is orange; one with O on one X and o on the other is tortoiseshell, an XXY male included.",
+    "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
+  },
+  "genes.O.allele.O.dna": {
+    "es": "Una {term:deletion} de unas 5000 {term:base:plural} enciende el gen en las {term:pigmentCell:plural}, que entonces solo fabrican {term:phaeomelanin}.",
+    "en": "A {term:deletion} of about 5,000 {term:base:plural} switches the gene on in {term:pigmentCell:plural}, which then make only {term:phaeomelanin}.",
+    "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
+  },
+  "genes.A.allele.A.dominance": {
+    "es": "Es {term:dominant} sobre {a}.",
+    "en": "It is {term:dominant} over {a}.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.A.allele.a.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.A.allele.a.dna": {
+    "es": "Faltan dos {term:base:plural} y la proteína queda rota.",
+    "en": "Two {term:base:plural} are missing, and the protein is broken.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.B.allele.B.dominance": {
+    "es": "Es {term:dominant} sobre {b} y {bl}.",
+    "en": "It is {term:dominant} over {b} and {bl}.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.b.dominance": {
+    "es": "Es {term:dominant} sobre {bl}.",
+    "en": "It is {term:dominant} over {bl}.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.b.dna": {
+    "es": "Un cambio en el {term:splicing} deja menos {term:enzyme} útil.",
+    "en": "A change in {term:splicing} leaves less working {term:enzyme}.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.bl.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.bl.dna": {
+    "es": "Un {term:stopCodon} corta la proteína antes de tiempo: no queda {term:enzyme}.",
+    "en": "A {term:stopCodon} ends the protein early: no {term:enzyme} is left.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.C.allele.C.dominance": {
+    "es": "Es {term:dominant} sobre los otros tres.",
+    "en": "It is {term:dominant} over the other three.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cb.dominance": {
+    "es": "Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
+    "en": "It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cb.dna": {
+    "es": "Cambia un {term:aminoAcid} y la {term:enzyme} rinde menos.",
+    "en": "One {term:aminoAcid} changes, and the {term:enzyme} works less.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cs.dominance": {
+    "es": "Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
+    "en": "It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cs.dna": {
+    "es": "Cambia un {term:aminoAcid} y la {term:enzyme} falla a la temperatura del cuerpo; solo se oscurecen las partes más frías.",
+    "en": "One {term:aminoAcid} changes, and the {term:enzyme} fails at body temperature; only the cooler parts darken.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.c.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.c.dna": {
+    "es": "Falta una {term:base} y la {term:enzyme} se pierde.",
+    "en": "One {term:base} is missing, and the {term:enzyme} is lost.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.D.allele.D.dominance": {
+    "es": "Es {term:dominant} sobre {d}.",
+    "en": "It is {term:dominant} over {d}.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.D.allele.d.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.D.allele.d.dna": {
+    "es": "Falta una {term:base}, la proteína queda rota y el pigmento llega al pelo en grumos.",
+    "en": "One {term:base} is missing, the protein is broken, and the pigment reaches the hair in clumps.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.I.allele.I.dominance": {
+    "es": "La literatura clásica y un laboratorio comercial lo describen como {term:dominant} sobre {i}; ningún artículo actual lo ha confirmado.",
+    "en": "The classical literature and a commercial laboratory describe it as {term:dominant} over {i}; no current paper has confirmed it.",
+    "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
+  },
+  "genes.I.allele.I.dna": {
+    "es": "El cambio que usa un test comercial no se ha publicado. Frena el pigmento del pelo, más la {term:phaeomelanin} que la {term:eumelanin}.",
+    "en": "The change used by a commercial test has not been published. It suppresses pigment in the hair, the {term:phaeomelanin} more than the {term:eumelanin}.",
+    "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
+  },
+  "genes.T.allele.TM.dominance": {
+    "es": "Es {term:dominant} sobre {tb}.",
+    "en": "It is {term:dominant} over {tb}.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.T.allele.tb.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.T.allele.tb.dna": {
+    "es": "Tres cambios distintos del ADN rompen la proteína; aquí son un solo {term:allele}.",
+    "en": "Three different changes in the DNA break the protein; here they are one {term:allele}.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.Ti.allele.TiA.dominance": {
+    "es": "Con una sola copia quedan barras finas en patas y cola; con dos, el cuerpo queda del todo sin rayas.",
+    "en": "With one copy, thin bars stay on the legs and tail; with two, the body has no stripes at all.",
+    "sources": ["R14", "R15", "R77", "research 10.9"]
+  },
+  "genes.Ti.allele.TiA.dna": {
+    "es": "Cambia un {term:aminoAcid}; se conocen dos cambios distintos, que aquí son un solo {term:allele}.",
+    "en": "One {term:aminoAcid} changes; two different changes are known, which here are one {term:allele}.",
+    "sources": ["R14", "R15", "R77", "research 10.9"]
+  },
+  "genes.Sp.allele.Sp.dominance": {
+    "es": "Se supone {term:dominant} sobre {sp}.",
+    "en": "It is assumed to be {term:dominant} over {sp}.",
+    "sources": ["R16", "research 10.10", "research 1.2"]
+  },
+  "genes.KIT.allele.W.dominance": {
+    "es": "Es {term:dominant} sobre los otros tres.",
+    "en": "It is {term:dominant} over the other three.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.W.dna": {
+    "es": "Un trozo corto de un {term:retrovirus} antiguo está insertado en un {term:intron} del gen.",
+    "en": "A short piece of an old {term:retrovirus} sits in an {term:intron} of the gene.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.S.dominance": {
+    "es": "Con {term:incompleteDominance} sobre {wwt}, y mucho solapamiento entre una copia y dos. Se supone que domina sobre {wg}.",
+    "en": "Incompletely dominant over {wwt} ({term:incompleteDominance}), with wide overlap between one copy and two. It is assumed to be dominant over {wg}.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.S.dna": {
+    "es": "El {term:retrovirus} entero, en el mismo sitio.",
+    "en": "The whole {term:retrovirus}, at the same place.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.wwt.dominance": {
+    "es": "Es {term:dominant} sobre {wg}.",
+    "en": "It is {term:dominant} over {wg}.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.wg.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.wg.dna": {
+    "es": "Cambian dos {term:aminoAcid:plural}.",
+    "en": "Two {term:aminoAcid:plural} change.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.L.allele.L.dominance": {
+    "es": "Es {term:dominant} sobre {l}.",
+    "en": "It is {term:dominant} over {l}.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  },
+  "genes.L.allele.l.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  },
+  "genes.L.allele.l.dna": {
+    "es": "Se han encontrado cinco cambios distintos del ADN en gatos de pelo largo; aquí son un solo {term:allele}: el gen mendeliano es la variación, no la secuencia.",
+    "en": "Five different changes in the DNA have been found in long-haired cats; here they are one {term:allele}: the Mendelian gene is the variation, not the sequence.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  },
+  "genotypeEditor.dominanceAssumed": {
+    "es": "El orden de dominancia de este locus se supone; no está demostrado.",
+    "en": "The order of dominance of this locus is assumed; it has not been demonstrated."
+  },
+  "genotypeEditor.pairAssumed": {
+    "es": "Se supone que {dominant} domina sobre {recessive}; no está demostrado.",
+    "en": "{dominant} is assumed to be dominant over {recessive}; it has not been demonstrated."
+  }
+}

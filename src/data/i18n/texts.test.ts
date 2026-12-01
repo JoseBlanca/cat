@@ -1,10 +1,22 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import type { Complement } from "../../core/genotype.ts";
+import { ALLELES, LOCI } from "../../core/loci.ts";
+import { STATUSES } from "../../core/lociData.ts";
+import type { EyeColour } from "../../core/phenotype.ts";
+import sources from "../sources.json";
+import builder from "./builder.json";
+import genetics from "./genetics.json";
 import shell from "./shell.json";
+import ui from "./ui.json";
 
-/** The files of the texts, `shell.json` and those added after it. */
-const FILES = readdirSync(import.meta.dirname).filter((file) =>
-  file.endsWith(".json"),
+/**
+ * The files of the texts, `shell.json` and those added after it; not the
+ * glossary, whose entries are terms with their own format, checked by
+ * `glossary.test.ts`.
+ */
+const FILES = readdirSync(import.meta.dirname).filter(
+  (file) => file.endsWith(".json") && file !== "glossary.json",
 );
 
 /** The entries of one file of texts, as read from the disk. */
@@ -37,8 +49,16 @@ interface MarkProblem {
   readonly mark: string;
 }
 
-/** The tags a message may hold, `<gene>`, `<sup>` and `<em>` (i18n.md). */
-const TAG_NAMES = ["gene", "sup", "em"];
+/**
+ * The tags a message may hold, `<gene>`, `<sup>`, `<em>`, and `<en>`, a
+ * term kept in English in a Spanish text (i18n.md).
+ */
+const TAG_NAMES = ["gene", "sup", "em", "en"];
+
+/** The marks of a message without its `<en>` tags, which only Spanish holds. */
+function withoutEnglishTags(marks: readonly string[]): string[] {
+  return marks.filter((mark) => mark !== "<en>" && mark !== "</en>");
+}
 
 /**
  * The marks of a message, sorted, and what is wrong with them. A mark is
@@ -54,7 +74,8 @@ function marksOf(message: string): {
   const open: string[] = [];
   for (const mark of marks) {
     if (mark.startsWith("{") || mark.startsWith("}")) {
-      if (!/^\{\w+\}$/.test(mark)) {
+      // A placeholder, or a term of the glossary (glossary.md, section 1).
+      if (!/^\{(\w+|term:\w+(:plural)?)\}$/.test(mark)) {
         problems.push({ kind: "placeholder", mark });
       }
       continue;
@@ -97,7 +118,8 @@ describe("the texts of src/data/i18n", () => {
         const enMarks = marksOf(en ?? "");
         expect(esMarks.problems, `${key}, es`).toEqual([]);
         expect(enMarks.problems, `${key}, en`).toEqual([]);
-        expect(esMarks.marks, key).toEqual(enMarks.marks);
+        expect(enMarks.marks, `${key}, en`).not.toContain("<en>");
+        expect(withoutEnglishTags(esMarks.marks), key).toEqual(enMarks.marks);
       }
     },
   );
@@ -121,6 +143,9 @@ describe("the texts of src/data/i18n", () => {
     });
     expect(marksOf("<em><gene>O</gene></em>").problems).toEqual([]);
     expect(marksOf("3/16, sin marcas").marks).toEqual([]);
+    expect(
+      marksOf("un {term:stopCodon} y dos {term:base:plural}").problems,
+    ).toEqual([]);
   });
 
   test.each<[string, MarkProblem]>([
@@ -136,6 +161,11 @@ describe("the texts of src/data/i18n", () => {
     ["{alelo-1}", { kind: "placeholder", mark: "{alelo-1}" }],
     ["{ allele }", { kind: "placeholder", mark: "{ allele }" }],
     ["{}", { kind: "placeholder", mark: "{}" }],
+    ["{term:}", { kind: "placeholder", mark: "{term:}" }],
+    [
+      "{term:base:plurals}",
+      { kind: "placeholder", mark: "{term:base:plurals}" },
+    ],
     ["{allele", { kind: "placeholder", mark: "{" }],
     ["allele}", { kind: "placeholder", mark: "}" }],
     ["<gene>KIT", { kind: "unbalanced", mark: "<gene>" }],
@@ -153,6 +183,48 @@ describe("the texts of src/data/i18n", () => {
     expect(marksOf("<gene>O</gene>").marks).not.toEqual(
       marksOf("<em>O</em>").marks,
     );
+  });
+
+  test("every entry of genetics.json names its sources, and each exists in sources.json", () => {
+    for (const [key, entry] of Object.entries(genetics)) {
+      expect(entry.sources.length, key).toBeGreaterThan(0);
+      for (const source of entry.sources) {
+        expect(Object.hasOwn(sources, source), `${key}: ${source}`).toBe(true);
+      }
+    }
+  });
+
+  test("every key built from an id of the model exists", () => {
+    const keys = new Set([
+      ...Object.keys(genetics),
+      ...Object.keys(ui),
+      ...Object.keys(builder),
+    ]);
+    const expected = [
+      ...LOCI.map((locus) => `locus.${locus}.label`),
+      ...LOCI.flatMap((locus) =>
+        ALLELES[locus].map((allele) => `allele.${locus}.${allele}.name`),
+      ),
+      ...STATUSES.map((status) => `badge.${status}`),
+      ...(["XX", "XY", "XXY"] satisfies Complement[]).map(
+        (complement) => `complement.${complement}`,
+      ),
+      ...(["gold", "blue", "aqua", "paleBlue"] satisfies EyeColour[]).map(
+        (colour) => `eyes.${colour}`,
+      ),
+    ];
+    for (const key of expected) {
+      expect(keys.has(key), key).toBe(true);
+    }
+  });
+
+  test("the static title of builder/index.html is the English title of the builder", () => {
+    const html = readFileSync(
+      new URL("../../../builder/index.html", import.meta.url),
+      { encoding: "utf8" },
+    );
+    expect(html).toContain(`<title>${builder["builder.title"].en}</title>`);
+    expect(html).toContain('<html lang="en">');
   });
 
   test("the static title of index.html is the English name of the site", () => {

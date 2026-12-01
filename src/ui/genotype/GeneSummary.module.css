@@ -1,0 +1,62 @@
+/* The summary of one gene: short paragraphs, the alleles in a list, each
+   with its symbol first, then its lines. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--text-sm);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.thisCat {
+  font-weight: 600;
+}
+
+.alleles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.allele {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--color-border);
+}
+
+.alleleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.symbol {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* The mark of an allele the cat carries: words in a frame, not a colour
+   alone (WCAG 1.4.1); when the allele is hidden, its words say so and
+   its frame is dashed. */
+.carried,
+.carriedHidden {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.carriedHidden {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}

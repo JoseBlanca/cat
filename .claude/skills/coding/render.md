@@ -1,9 +1,11 @@
 # The drawing of the cat: `src/render` and `assets/cat/`
 
 How the cat is drawn: the artwork, the plan of the drawing that
-`src/render` makes from a phenotype and a seed, the component of `src/ui`
+`src/render` makes from a phenotype, one cat with its environment, the
+component of `src/ui`
 that puts it on the screen, and the export. Read it before changing any
-of these. `core.md`, beside this file, says what the phenotype holds;
+of these. `core.md`, beside this file, says what the phenotype and the
+reaction norm it carries hold;
 `react.md` how a component mounts; `css.md` the styles of the page
 around the cat.
 
@@ -95,9 +97,10 @@ of the chain that decides each:
 
 ## The plan of the drawing
 
-`planCat(individual, seed, palette): CatPlan`, in `src/render`, is a pure
-function with no DOM, as the core's are, and is tested in node. It
-gives, as data:
+`planCat(phenotype, palette): CatPlan`, in `src/render`, is a pure
+function with no DOM, as the core's are, and is tested in node. It reads
+the phenotype alone, and takes the seed of its streams from the
+phenotype's environment, `phenotype.environment`. It gives, as data:
 
 - which layers show, which pattern `#use-pattern` and
   `#use-tortie-pattern` name, which silhouette clips the coat and which
@@ -107,14 +110,19 @@ gives, as data:
 - the seeded parts: the path data of the patches of a tortoiseshell for
   `#tortie-blobs`, and the threshold and the seed of the turbulence of
   the white, for `#white-threshold-func` and `#white-noise`;
-- the keys of the texts that name the cat as an image, which the
-  component turns into the page's language (`i18n.md`).
+- the list of what the seed changed in this cat, so that a screen can
+  say when another seed would change nothing.
+
+The texts that name and describe the cat as an image are made by the
+screen from the phenotype and the plan, in the page's language, and
+given to the component with the plan (`docs/specs/render/plan-cat.md`,
+section 6; revised on 1 December 2026 by the builder's first piece).
 
 The component of `src/ui` that draws the cat takes the plan and nothing
 else, and holds no rule of its own about what a phenotype shows; it sets
 the attributes and the properties the plan gives on its own copy of the
 artwork. So the builder, the litter of the cross and a problem for class
-draw the same cat from the same phenotype and seed. The README's
+draw the same cat from the same phenotype. The README's
 `preview.html` does the same by hand, and is a demonstration, not code
 of the site.
 
@@ -149,11 +157,17 @@ of the site.
 
 ### What is drawn at random
 
+What the drawing draws is the environment's, as the core's draws are:
+what the model leaves to the seed, from the seed of the phenotype's
+environment. For the patches of a tortoiseshell that is chance alone,
+the random inactivation of an X.
+
 - **The patches of a tortoiseshell** are seeded blobs over the body,
+  where the random inactivation of an X put each line of pigment cells,
   covering about half of it (domain spec, Stochastic traits), from the
   stream `"tortiePatches"` of the core's generator (`core.md`, "The
   seeded generator"). Their size is not the drawing's to decide: the
-  phenotype gives it, larger for a calico than for a tortoiseshell as
+  reaction norm gives it, larger for a calico than for a tortoiseshell as
   the domain spec asks, marked UNVERIFIED as the research does
   (executive summary, item 18), and the plan only reads it
   (`docs/architecture.md`, section 1).
@@ -186,7 +200,7 @@ of the site.
   two cats, the second would be cut by the first one's patches. React's
   `useId` is not used for it, since the ids it makes hold characters that
   a `url(#…)` must escape.
-- **A new phenotype changes attributes**, the custom properties, the
+- **A new plan changes attributes**, the custom properties, the
   `display` of the layers, the `href` of the pattern, the blobs, and is
   not a new copy of the artwork, which would cost a parse and lose the
   focus inside it.
@@ -195,7 +209,8 @@ of the site.
   it.
 - **The cat is an image to a screen reader**: `role="img"` on the root
   SVG, with `aria-labelledby` naming a `<title>`, the name of the cat,
-  and a `<desc>`, its gloss in plain words, both in the page's language;
+  and `aria-describedby` naming a `<desc>`, what is drawn in plain words,
+  both in the page's language;
   the groups inside are not announced. The steps of the explanation,
   beside it, are what a user who cannot see the cat reads to learn the
   same.

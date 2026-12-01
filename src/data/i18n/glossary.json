@@ -1,0 +1,407 @@
+{
+  "mendelianVariation": {
+    "word": {
+      "es": "variación mendeliana",
+      "en": "Mendelian variation"
+    },
+    "gloss": {
+      "es": "las diferencias entre individuos que se heredan en proporciones previsibles, las que estudió Mendel; lo que se llama el gen en el sentido mendeliano",
+      "en": "the differences between individuals that are inherited in predictable proportions, the ones Mendel studied; what is called the gene in the Mendelian sense"
+    },
+    "wikipedia": {
+      "es": "Leyes de Mendel",
+      "en": "Mendelian inheritance"
+    },
+    "checked": "2026-12-01"
+  },
+  "locus": {
+    "word": {
+      "es": "locus",
+      "en": "locus"
+    },
+    "plural": {
+      "es": "loci",
+      "en": "loci"
+    },
+    "gloss": {
+      "es": "el sitio de un gen en un cromosoma",
+      "en": "the place of a gene on a chromosome"
+    },
+    "wikipedia": {
+      "es": "Locus",
+      "en": "Locus (genetics)"
+    },
+    "checked": "2026-12-01"
+  },
+  "allele": {
+    "word": {
+      "es": "alelo",
+      "en": "allele"
+    },
+    "plural": {
+      "es": "alelos",
+      "en": "alleles"
+    },
+    "gloss": {
+      "es": "una de las formas de un gen",
+      "en": "one of the forms of a gene"
+    },
+    "wikipedia": {
+      "es": "Alelo",
+      "en": "Allele"
+    },
+    "checked": "2026-12-01"
+  },
+  "dominant": {
+    "word": {
+      "es": "dominante",
+      "en": "dominant"
+    },
+    "gloss": {
+      "es": "un alelo que se nota con una sola copia",
+      "en": "an allele that shows with one copy"
+    },
+    "wikipedia": {
+      "es": "Dominancia (genética)",
+      "en": "Dominance (genetics)"
+    },
+    "checked": "2026-12-01"
+  },
+  "incompleteDominance": {
+    "word": {
+      "es": "dominancia incompleta",
+      "en": "incomplete dominance"
+    },
+    "gloss": {
+      "es": "cuando el heterocigoto queda entre los dos homocigotos: una copia da algo, dos dan más",
+      "en": "when the heterozygote falls between the two homozygotes: one copy gives some, two give more"
+    },
+    "wikipedia": {
+      "es": "Dominancia incompleta",
+      "en": "Dominance (genetics)"
+    },
+    "checked": "2026-12-01"
+  },
+  "recessive": {
+    "word": {
+      "es": "recesivo",
+      "en": "recessive"
+    },
+    "gloss": {
+      "es": "un alelo que solo se nota con dos copias",
+      "en": "an allele that shows only with two copies"
+    },
+    "wikipedia": {
+      "es": "Dominancia (genética)",
+      "en": "Dominance (genetics)"
+    },
+    "checked": "2026-12-01"
+  },
+  "pigmentCell": {
+    "word": {
+      "es": "célula de pigmento",
+      "en": "pigment cell"
+    },
+    "plural": {
+      "es": "células de pigmento",
+      "en": "pigment cells"
+    },
+    "gloss": {
+      "es": "una célula de la piel, de los folículos del pelo y del ojo que fabrica pigmento (un melanocito)",
+      "en": "a cell of the skin, the hair follicles and the eye that makes pigment (a melanocyte)"
+    },
+    "wikipedia": {
+      "es": "Melanocito",
+      "en": "Melanocyte"
+    },
+    "checked": "2026-12-01"
+  },
+  "eumelanin": {
+    "word": {
+      "es": "eumelanina",
+      "en": "eumelanin"
+    },
+    "gloss": {
+      "es": "el pigmento negro o marrón",
+      "en": "the black or brown pigment"
+    },
+    "wikipedia": {
+      "es": "Melanina",
+      "en": "Melanin"
+    },
+    "checked": "2026-12-01"
+  },
+  "phaeomelanin": {
+    "word": {
+      "es": "feomelanina",
+      "en": "phaeomelanin"
+    },
+    "gloss": {
+      "es": "el pigmento rojo-amarillo",
+      "en": "the red-yellow pigment"
+    },
+    "wikipedia": {
+      "es": "Melanina",
+      "en": "Melanin"
+    },
+    "checked": "2026-12-01"
+  },
+  "enzyme": {
+    "word": {
+      "es": "enzima",
+      "en": "enzyme"
+    },
+    "gloss": {
+      "es": "una proteína que hace que una reacción ocurra en la célula",
+      "en": "a protein that makes a reaction happen in the cell"
+    },
+    "wikipedia": {
+      "es": "Enzima",
+      "en": "Enzyme"
+    },
+    "checked": "2026-12-01"
+  },
+  "tyrosinase": {
+    "word": {
+      "es": "tirosinasa",
+      "en": "tyrosinase"
+    },
+    "gloss": {
+      "es": "la enzima que empieza la fabricación de todo pigmento",
+      "en": "the enzyme that starts the making of every pigment"
+    },
+    "wikipedia": {
+      "es": "Tirosinasa",
+      "en": "Tyrosinase"
+    },
+    "checked": "2026-12-01"
+  },
+  "aminoAcid": {
+    "word": {
+      "es": "aminoácido",
+      "en": "amino acid"
+    },
+    "plural": {
+      "es": "aminoácidos",
+      "en": "amino acids"
+    },
+    "gloss": {
+      "es": "una de las veinte piezas con que se construye una proteína",
+      "en": "one of the twenty building blocks of a protein"
+    },
+    "wikipedia": {
+      "es": "Aminoácido",
+      "en": "Amino acid"
+    },
+    "checked": "2026-12-01"
+  },
+  "base": {
+    "word": {
+      "es": "base",
+      "en": "base"
+    },
+    "plural": {
+      "es": "bases",
+      "en": "bases"
+    },
+    "gloss": {
+      "es": "una letra del ADN: A, C, G o T",
+      "en": "one letter of DNA: A, C, G or T"
+    },
+    "wikipedia": {
+      "es": "Base nitrogenada",
+      "en": "Nucleotide base"
+    },
+    "checked": "2026-12-01"
+  },
+  "stopCodon": {
+    "word": {
+      "es": "codón de parada",
+      "en": "stop codon"
+    },
+    "plural": {
+      "es": "codones de parada",
+      "en": "stop codons"
+    },
+    "gloss": {
+      "es": "tres bases que indican a la célula que la proteína termina ahí",
+      "en": "three bases that tell the cell to end the protein there"
+    },
+    "wikipedia": {
+      "es": "Codón de terminación",
+      "en": "Stop codon"
+    },
+    "checked": "2026-12-01"
+  },
+  "splicing": {
+    "word": {
+      "es": "corte y empalme",
+      "en": "splicing"
+    },
+    "gloss": {
+      "es": "el recorte del mensaje de un gen, que quita las partes que no forman la proteína",
+      "en": "the cutting of a gene's message, which removes the parts that do not make the protein"
+    },
+    "wikipedia": {
+      "es": "Empalme de ARN",
+      "en": "RNA splicing"
+    },
+    "checked": "2026-12-01"
+  },
+  "intron": {
+    "word": {
+      "es": "intrón",
+      "en": "intron"
+    },
+    "gloss": {
+      "es": "un tramo dentro de un gen que se recorta de su mensaje",
+      "en": "a stretch inside a gene that is cut out of its message"
+    },
+    "wikipedia": {
+      "es": "Intrón",
+      "en": "Intron"
+    },
+    "checked": "2026-12-01"
+  },
+  "deletion": {
+    "word": {
+      "es": "deleción",
+      "en": "deletion"
+    },
+    "gloss": {
+      "es": "un trozo de ADN que falta",
+      "en": "a piece of DNA that is missing"
+    },
+    "wikipedia": {
+      "es": "Deleción (genética)",
+      "en": "Deletion (genetics)"
+    },
+    "checked": "2026-12-01"
+  },
+  "retrovirus": {
+    "word": {
+      "es": "retrovirus",
+      "en": "retrovirus"
+    },
+    "gloss": {
+      "es": "un virus que escribe sus genes en el ADN de la célula; algunas copias antiguas se heredan",
+      "en": "a virus that writes its genes into the DNA of the cell; some old copies are inherited"
+    },
+    "wikipedia": {
+      "es": "Retroviridae",
+      "en": "Retrovirus"
+    },
+    "checked": "2026-12-01"
+  },
+  "membraneProtein": {
+    "word": {
+      "es": "proteína de membrana",
+      "en": "membrane protein"
+    },
+    "gloss": {
+      "es": "una proteína anclada en la envoltura de la célula",
+      "en": "a protein set in the outer envelope of the cell"
+    },
+    "wikipedia": {
+      "es": "Proteína de membrana",
+      "en": "Membrane protein"
+    },
+    "checked": "2026-12-01"
+  },
+  "growthFactor": {
+    "word": {
+      "es": "factor de crecimiento",
+      "en": "growth factor"
+    },
+    "gloss": {
+      "es": "una proteína que indica a las células que crezcan o que paren",
+      "en": "a protein that tells cells to grow or to stop"
+    },
+    "wikipedia": {
+      "es": "Factor de crecimiento",
+      "en": "Growth factor"
+    },
+    "checked": "2026-12-01"
+  },
+  "follicle": {
+    "word": {
+      "es": "folículo piloso",
+      "en": "hair follicle"
+    },
+    "gloss": {
+      "es": "la pequeña bolsa de la piel donde crece un pelo",
+      "en": "the small pocket in the skin where a hair grows"
+    },
+    "wikipedia": {
+      "es": "Folículo piloso",
+      "en": "Hair follicle"
+    },
+    "checked": "2026-12-01"
+  },
+  "anagen": {
+    "word": {
+      "es": "fase anágena",
+      "en": "anagen"
+    },
+    "gloss": {
+      "es": "la fase en que el pelo crece",
+      "en": "the phase in which a hair grows"
+    },
+    "wikipedia": {
+      "es": "Folículo piloso",
+      "en": "Hair follicle"
+    },
+    "checked": "2026-12-01"
+  },
+  "points": {
+    "word": {
+      "es": "puntas",
+      "en": "points"
+    },
+    "gloss": {
+      "es": "las orejas, la cara, las patas y la cola, las partes más frías del cuerpo",
+      "en": "the ears, face, legs and tail, the coolest parts of the body"
+    },
+    "wikipedia": {
+      "es": "Gato siamés",
+      "en": "Points (coat color)"
+    },
+    "checked": "2026-12-01"
+  },
+  "mink": {
+    "word": {
+      "es": "mink",
+      "en": "mink"
+    },
+    "lang": {
+      "es": "en"
+    },
+    "gloss": {
+      "es": "entre el sepia y el siamés: puntas claramente más oscuras que el cuerpo y ojos aguamarina",
+      "en": "between sepia and Siamese: points clearly darker than the body, and aqua eyes"
+    },
+    "wikipedia": {
+      "es": "Gato tonkinés",
+      "en": "Tonkinese cat"
+    },
+    "checked": "2026-12-01"
+  },
+  "ticked": {
+    "word": {
+      "es": "ticked",
+      "en": "ticked"
+    },
+    "lang": {
+      "es": "en"
+    },
+    "gloss": {
+      "es": "cada pelo con bandas y sin rayas en el cuerpo, como en el abisinio",
+      "en": "every hair banded and no stripes on the body, as in the Abyssinian"
+    },
+    "wikipedia": {
+      "es": "Abisinio (gato)",
+      "en": "Abyssinian cat"
+    },
+    "checked": "2026-12-01"
+  }
+}

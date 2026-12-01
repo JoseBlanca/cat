@@ -4,9 +4,21 @@ cat_coat is a set of static web applications that teach genetics with the
 coat of the domestic cat, for classes and for science outreach, in Spanish
 and in English. The first is the coat builder: the user chooses the
 alleles of each locus and sees the cat drawn, with a text that explains,
-step by step, how the genotype gives the phenotype. A cross simulator and
-a set of genetics problems for class come later. All of them share one
-genetics core written in plain TypeScript.
+step by step, how its genes interact, and what is left to chance. A
+cross simulator and a set of genetics problems for class come later.
+All of them share one genetics core written in plain TypeScript.
+
+The site teaches phenotype = genotype + environment, and the code uses
+the owner's names for it, set on 1 December 2026
+(`docs/architecture.md`, section 1): the **genotype**, the alleles at
+each locus; the **reaction norm**, what the genes give when they
+interact, with the ranges chance picks from, and the steps that explain
+it; the **environment**, developmental noise, a seed; the **genetic
+background**, the eye colour the user chooses where no locus forces it,
+which stands for the genes the model leaves out and is not environment;
+and the **phenotype**, one cat, made from the other three. The sex
+chromosomes are a **sex-chromosome complement**, XX, XY or XXY, never a
+karyotype.
 
 The documents:
 

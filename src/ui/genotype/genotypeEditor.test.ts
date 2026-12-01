@@ -1,0 +1,546 @@
+// @vitest-environment jsdom
+/**
+ * The genotype editor's markup (`docs/specs/ui/genotype-editor.md`,
+ * section 5): two editors on one page, as the cross will have them for the
+ * mother and the father, have no id in common and no two menus with the
+ * same accessible name; a menu's value reads with the allele's name; the
+ * blocks are groups named by their headings, holding their rows in order;
+ * no row has a note of an assumed dominance, which waits for the gene
+ * pages. The options of the lists repeat by design and are not compared. What the
+ * keyboard and the pointer do is tested in the browsers, in the flows of
+ * e2e/.
+ */
+import { act, createElement, type ReactElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import ui from "../../data/i18n/ui.json";
+import { type Genotype, wildType } from "../../core/genotype.ts";
+import type { LocusId } from "../../core/loci.ts";
+import { createAnnouncer } from "../shell/announcer.ts";
+import { AnnouncerContext } from "../shell/announcerContext.ts";
+import { plainMessage } from "../text/formatMessage.tsx";
+import { GeneSummary } from "./GeneSummary.tsx";
+import { GenotypeEditor, type LocusEvent } from "./GenotypeEditor.tsx";
+
+declare global {
+  // React's flag for a test that draws with act.
+  var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
+}
+
+let container: HTMLElement;
+let root: Root;
+
+beforeEach(() => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => {
+    root.unmount();
+  });
+  container.remove();
+});
+
+/** Draws `elements` inside a page's announcer. */
+function draw(...elements: ReactElement[]): void {
+  act(() => {
+    root.render(
+      createElement(
+        AnnouncerContext,
+        { value: createAnnouncer() },
+        createElement("div", null, ...elements),
+      ),
+    );
+  });
+}
+
+/** Draws the mother's and the father's editors, in `language`. */
+function drawParents(language: "es" | "en"): void {
+  draw(
+    createElement(GenotypeEditor, {
+      value: wildType("XX"),
+      spare: null,
+      onChange: () => undefined,
+      complements: ["XX"],
+      instance: {
+        name: plainMessage("Mother's genotype"),
+        prefix: plainMessage("Mother"),
+      },
+      language,
+    }),
+    createElement(GenotypeEditor, {
+      value: wildType("XY"),
+      spare: null,
+      onChange: () => undefined,
+      complements: ["XY"],
+      instance: {
+        name: plainMessage("Father's genotype"),
+        prefix: plainMessage("Father"),
+      },
+      language,
+    }),
+  );
+}
+
+/** Draws the builder's editor alone, for a genotype, in English. */
+function drawOne(value: Genotype): void {
+  draw(
+    createElement(GenotypeEditor, {
+      value,
+      spare: null,
+      onChange: () => undefined,
+      complements: ["XX", "XY", "XXY"],
+      language: "en",
+    }),
+  );
+}
+
+/** The text of a node as a screen reader reads it: without what is aria-hidden. */
+function readText(node: Node): string {
+  if (node instanceof Element && node.getAttribute("aria-hidden") === "true") {
+    return "";
+  }
+  if (node.nodeType === Node.TEXT_NODE) {
+    return node.textContent ?? "";
+  }
+  return [...node.childNodes].map(readText).join("");
+}
+
+/** The text of the elements an attribute names by id, joined as a screen reader joins them. */
+function named(element: Element, attribute: string): string {
+  return (element.getAttribute(attribute) ?? "")
+    .split(/\s+/)
+    .filter((id) => id !== "")
+    .map((id) => {
+      const target = document.getElementById(id);
+      return target === null ? "" : readText(target);
+    })
+    .join(" ")
+    .trim();
+}
+
+/** The accessible name of an element, from aria-labelledby or aria-label. */
+function accessibleName(element: Element): string {
+  return element.hasAttribute("aria-labelledby")
+    ? named(element, "aria-labelledby")
+    : (element.getAttribute("aria-label") ?? "");
+}
+
+/** The menus drawn: the buttons that open a list. */
+function menus(): Element[] {
+  return [...container.querySelectorAll('button[aria-haspopup="listbox"]')];
+}
+
+/** The menus whose accessible name starts with `label`. */
+function menusOf(label: string): Element[] {
+  return menus().filter((menu) => accessibleName(menu).startsWith(label));
+}
+
+describe("two genotype editors on one page", () => {
+  test.each(["en", "es"] as const)("in %s, they share no id", (language) => {
+    drawParents(language);
+    const ids = [...container.querySelectorAll("[id]")].map(
+      (element) => element.id,
+    );
+    expect(ids.length).toBeGreaterThan(40);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  test.each(["en", "es"] as const)(
+    "in %s, no two menus have the same accessible name, and each names its parent",
+    (language) => {
+      drawParents(language);
+      // The mother: two X at O and two alleles at each of ten loci; the
+      // father: one X; no menu of the complement in either.
+      expect(menus()).toHaveLength(22 + 21);
+      const names = menus().map(accessibleName);
+      expect(new Set(names).size).toBe(names.length);
+      const prefix = (parent: string): string =>
+        ui["genotypeEditor.prefixed"][language]
+          .replace("{prefix}", parent)
+          .replace("{name}", "");
+      expect(
+        names.filter((name) => name.startsWith(prefix("Mother"))),
+      ).toHaveLength(22);
+      expect(
+        names.filter((name) => name.startsWith(prefix("Father"))),
+      ).toHaveLength(21);
+    },
+  );
+
+  test("each editor is a group named by its instance", () => {
+    drawParents("en");
+    const editors = [...container.querySelectorAll('[role="group"]')].filter(
+      (group) => group.getAttribute("aria-label") !== null,
+    );
+    expect(editors.map(accessibleName)).toEqual([
+      "Mother's genotype",
+      "Father's genotype",
+    ]);
+  });
+
+  test("a fixed complement is shown as text, with no menu", () => {
+    drawParents("en");
+    expect(container.textContent).toContain("XX, female");
+    expect(container.textContent).toContain("XY, male");
+    expect(menusOf("Mother: Sex chromosomes")).toHaveLength(0);
+  });
+});
+
+describe("the builder's editor", () => {
+  test("each block is a group named by its heading, holding its rows in order", () => {
+    drawOne(wildType("XY"));
+    const blocks = [...container.querySelectorAll('[role="group"]')].filter(
+      (group) => group.querySelector(":scope > h3") !== null,
+    );
+    const rowsOf = (block: Element): string[] =>
+      [...block.querySelectorAll('[role="group"]')].map(accessibleName);
+    expect(
+      blocks.map((block) => [accessibleName(block), rowsOf(block)]),
+    ).toEqual([
+      ["Sex chromosomes", []],
+      [
+        "Pigment colour",
+        ["O (orange)", "B (brown)", "C (colour)", "D (dilute)", "I (silver)"],
+      ],
+      ["Pattern", ["A (agouti)", "T (tabby)", "Ti (ticked)", "Sp (spotted)"]],
+      ["White", ["KIT (white)"]],
+      ["Hair", ["L (long hair)"]],
+    ]);
+    const [complement] = blocks;
+    expect(complement && menusOf("Sex chromosomes")[0]).toBeDefined();
+    expect(complement?.contains(menusOf("Sex chromosomes")[0] ?? null)).toBe(
+      true,
+    );
+  });
+
+  test("each menu's name starts with its row's label, and the menus follow the blocks", () => {
+    drawOne(wildType("XY"));
+    expect(menusOf("Sex chromosomes")).toHaveLength(1);
+    expect(menusOf("O (orange), allele on the X")).toHaveLength(1);
+    expect(menusOf("A (agouti), first allele")).toHaveLength(1);
+    expect(menusOf("A (agouti), second allele")).toHaveLength(1);
+    expect(menus()).toHaveLength(1 + 1 + 20);
+    expect(
+      menus()
+        .map((menu) => accessibleName(menu).split(" (")[0])
+        .filter((_, index) => index % 2 === 0),
+    ).toEqual([
+      "Sex chromosomes XY, male",
+      "B",
+      "C",
+      "D",
+      "I",
+      "A",
+      "T",
+      "Ti",
+      "Sp",
+      "KIT",
+      "L",
+    ]);
+  });
+
+  test("a menu's value reads with the allele's name: a, non-agouti", () => {
+    const genotype = wildType("XY");
+    drawOne({
+      ...genotype,
+      autosomes: { ...genotype.autosomes, A: ["A", "a"], C: ["cs", "C"] },
+    });
+    const [second] = menusOf("A (agouti), second allele");
+    expect(second && accessibleName(second)).toBe(
+      "A (agouti), second allele a, non-agouti",
+    );
+    const [first] = menusOf("C (colour), first allele");
+    expect(first && accessibleName(first)).toBe(
+      "C (colour), first allele cs, colourpoint (Siamese)",
+    );
+    const [complement] = menusOf("Sex chromosomes");
+    expect(complement && accessibleName(complement)).toBe(
+      "Sex chromosomes XY, male",
+    );
+  });
+
+  test("the Y of a male reads as a Y that carries no allele of O", () => {
+    drawOne(wildType("XY"));
+    expect(readText(container)).toContain("Y: carries no allele of O");
+    expect(readText(container)).not.toContain("/");
+  });
+
+  test.each([
+    ["S", "wg"],
+    ["wg", "S"],
+    ["S", "S"],
+  ] as const)(
+    "no row has a note of an assumed dominance, and no menu a description, for KIT %s/%s",
+    (first, second) => {
+      const genotype = wildType("XY");
+      drawOne({
+        ...genotype,
+        autosomes: { ...genotype.autosomes, KIT: [first, second] },
+      });
+      for (const menu of menus()) {
+        expect(menu.hasAttribute("aria-describedby")).toBe(false);
+      }
+      expect(container.textContent).not.toContain("assumed");
+      expect(container.textContent).not.toContain("gene unknown");
+    },
+  );
+});
+
+/** What the editor reported: each locus the user moved to, and by what. */
+type Moves = [LocusId, LocusEvent][];
+
+/** Draws the builder's editor for a genotype, recording its moves to a locus. */
+function drawRecording(value: Genotype): Moves {
+  const moves: Moves = [];
+  draw(
+    createElement(GenotypeEditor, {
+      value,
+      spare: null,
+      onChange: () => undefined,
+      complements: ["XX", "XY", "XXY"],
+      language: "en",
+      onLocusActive: (locus, by) => {
+        moves.push([locus, by]);
+      },
+    }),
+  );
+  return moves;
+}
+
+/** The group of a row or a block by its name. */
+function group(name: string): Element {
+  const found = [...container.querySelectorAll('[role="group"]')].find(
+    (element) => accessibleName(element) === name,
+  );
+  if (found === undefined) throw new Error(`no group ${name}`);
+  return found;
+}
+
+/** A pointer moving into an element, as the browser sends it. */
+function pointerEnter(element: Element, pointerType: string): void {
+  act(() => {
+    element.dispatchEvent(
+      new PointerEvent("pointermove", { bubbles: true, pointerType }),
+    );
+  });
+}
+
+/** A key pressed on a closed menu. */
+function press(element: Element, key: string): void {
+  act(() => {
+    element.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key }));
+    element.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key }));
+  });
+}
+
+/** The info buttons: the wide ones, plain, and the narrow ones, disclosures. */
+function infoButtons(): { wide: HTMLElement[]; narrow: HTMLElement[] } {
+  const all = [
+    ...container.querySelectorAll<HTMLElement>("button[aria-label]"),
+  ].filter(
+    (button) => button.getAttribute("aria-label")?.includes("About") === true,
+  );
+  return {
+    wide: all.filter((button) => !button.hasAttribute("aria-expanded")),
+    narrow: all.filter((button) => button.hasAttribute("aria-expanded")),
+  };
+}
+
+describe("the locus the user moved to (section 7)", () => {
+  test("a change of an allele reports its locus; the focus of a menu alone does not", () => {
+    const moves = drawRecording(wildType("XY"));
+    const [first] = menusOf("C (colour), first allele");
+    if (!(first instanceof HTMLElement)) throw new Error("no menu");
+    act(() => {
+      first.focus();
+    });
+    expect(moves).toEqual([]);
+    press(first, "ArrowRight");
+    expect(moves).toEqual([["C", "change"]]);
+  });
+
+  test("a change of the complement reports O", () => {
+    const moves = drawRecording(wildType("XY"));
+    const [complement] = menusOf("Sex chromosomes");
+    if (complement === undefined) throw new Error("no menu");
+    press(complement, "ArrowRight");
+    expect(moves).toEqual([["O", "change"]]);
+  });
+
+  test("a mouse entering a row reports its locus; a touch, a pen, a block's heading and the sex chromosomes do not", () => {
+    const moves = drawRecording(wildType("XY"));
+    pointerEnter(group("KIT (white)"), "touch");
+    pointerEnter(group("KIT (white)"), "pen");
+    pointerEnter(group("Sex chromosomes"), "mouse");
+    const heading = group("Pattern").querySelector("h3");
+    if (heading === null) throw new Error("no heading");
+    pointerEnter(heading, "mouse");
+    expect(moves).toEqual([]);
+    pointerEnter(group("KIT (white)"), "mouse");
+    expect(moves).toEqual([["KIT", "pointer"]]);
+  });
+
+  test("the wide info button reports its locus by the button; the narrow one opens the summary under its row", () => {
+    const moves = drawRecording(wildType("XY"));
+    const { wide, narrow } = infoButtons();
+    const aWide = wide.find(
+      (button) =>
+        button.getAttribute("aria-label") === "About locus A (agouti)",
+    );
+    act(() => {
+      aWide?.click();
+    });
+    expect(moves).toEqual([["A", "info"]]);
+    const aNarrow = narrow.find(
+      (button) =>
+        button.getAttribute("aria-label") === "About locus A (agouti)",
+    );
+    expect(aNarrow?.getAttribute("aria-expanded")).toBe("false");
+    act(() => {
+      aNarrow?.click();
+    });
+    expect(aNarrow?.getAttribute("aria-expanded")).toBe("true");
+    const summary = document.getElementById(
+      aNarrow?.getAttribute("aria-controls") ?? "",
+    );
+    expect(summary?.querySelector("h4")?.textContent).toBe("Locus A (agouti)");
+    expect(group("A (agouti)").contains(summary)).toBe(true);
+    act(() => {
+      aNarrow?.click();
+    });
+    expect(aNarrow?.getAttribute("aria-expanded")).toBe("false");
+    expect(summary?.isConnected).toBe(false);
+  });
+
+  test("every locus has an info button per width, named after it, unique across two editors", () => {
+    drawParents("en");
+    const { wide, narrow } = infoButtons();
+    expect(wide).toHaveLength(22);
+    expect(narrow).toHaveLength(22);
+    for (const buttons of [wide, narrow]) {
+      const names = buttons.map((button) => button.getAttribute("aria-label"));
+      expect(new Set(names).size).toBe(22);
+      expect(names).toContain("Mother: About locus O (orange)");
+      expect(names).toContain("Father: About locus L (long hair)");
+    }
+  });
+});
+
+describe("the summary of a gene", () => {
+  /** Draws the summary of a locus for a genotype, in English. */
+  function drawSummary(locus: LocusId, value: Genotype): void {
+    draw(
+      createElement(GeneSummary, {
+        locus,
+        genotype: value,
+        language: "en",
+        headingLevel: 3,
+      }),
+    );
+  }
+
+  /** A genotype wild type, XY, but at the pairs given. */
+  function catWith(changes: Partial<Genotype["autosomes"]>): Genotype {
+    const genotype = wildType("XY");
+    return { ...genotype, autosomes: { ...genotype.autosomes, ...changes } };
+  }
+
+  /**
+   * The alleles of the summary marked as this cat's, by their symbol,
+   * as "a:shows" or "a:hidden".
+   */
+  function carried(): string[] {
+    return [...container.querySelectorAll("li")]
+      .filter((item) => item.textContent.includes("in this cat"))
+      .map(
+        (item) =>
+          `${item.querySelector("p span")?.textContent ?? ""}:${
+            item.textContent.includes("in this cat, hidden")
+              ? "hidden"
+              : "shows"
+          }`,
+      );
+  }
+
+  test("an XY cat with O reads This cat: O/Y, and O is marked", () => {
+    const genotype = wildType("XY");
+    drawSummary("O", {
+      ...genotype,
+      sexChromosomes: { complement: "XY", x: [{ O: "O" }] },
+    });
+    expect(container.textContent).toContain("This cat: O/Y");
+    expect(carried()).toEqual(["O:shows"]);
+  });
+
+  test("an XXY cat reads its two X and its Y, both shown", () => {
+    const genotype = wildType("XY");
+    drawSummary("O", {
+      ...genotype,
+      sexChromosomes: { complement: "XXY", x: [{ O: "O" }, { O: "o" }] },
+    });
+    expect(container.textContent).toContain("This cat: O/o/Y");
+    expect(carried()).toEqual(["O:shows", "o:shows"]);
+  });
+
+  test("A/a marks A in this cat, and a in this cat, hidden", () => {
+    drawSummary("A", catWith({ A: ["a", "A"] }));
+    expect(carried()).toEqual(["A:shows", "a:hidden"]);
+  });
+
+  test("W/w+ hides both alleles of B, and w+ at KIT", () => {
+    const genotype = catWith({ KIT: ["W", "wwt"], B: ["B", "b"] });
+    drawSummary("B", genotype);
+    expect(carried()).toEqual(["B:hidden", "b:hidden"]);
+    drawSummary("KIT", genotype);
+    expect(carried()).toEqual(["W:shows", "w+:hidden"]);
+  });
+
+  test("c^s/c marks c hidden", () => {
+    drawSummary("C", catWith({ C: ["cs", "c"] }));
+    expect(carried()).toEqual(["cs:shows", "c:hidden"]);
+  });
+
+  test("a summary shows no chromosome, no status, no mark of uncertainty, no dominance and no line on the DNA", () => {
+    drawSummary("Sp", catWith({ Sp: ["Sp", "sp"] }));
+    const sp = container.textContent;
+    expect(sp).not.toContain("Gene unknown");
+    expect(sp).not.toContain("gene and location unknown");
+    expect(sp).not.toContain("The order of dominance of this locus is assumed");
+    expect(sp).not.toContain("It is assumed to be dominant");
+    expect(sp).toContain("Spotted (dominant, assumed)");
+    drawSummary("B", catWith({ B: ["b", "bl"] }));
+    const b = container.textContent;
+    expect(b).not.toContain("chromosome");
+    expect(b).not.toContain("gene and variant known");
+    expect(b).not.toContain("It is dominant over");
+    expect(b).not.toContain("it is recessive");
+    expect(b).not.toContain("stop codon");
+    expect(b).toContain("With two copies: cinnamon, a light brown.");
+    drawSummary("KIT", catWith({ KIT: ["S", "wg"] }));
+    expect(container.textContent).not.toContain(
+      "S is assumed to be dominant over wg",
+    );
+  });
+
+  test("its heading is plain text, and it holds no link", () => {
+    drawSummary("C", wildType("XY"));
+    const heading = container.querySelector("h3");
+    expect(heading?.textContent).toBe("Locus C (colour)");
+    expect(container.querySelectorAll("a")).toHaveLength(0);
+  });
+
+  test("every appearance of a term is a button named by its word, closed", () => {
+    drawSummary("C", wildType("XY"));
+    const points = [...container.querySelectorAll("button")].filter(
+      (button) => button.textContent === "points",
+    );
+    expect(points).toHaveLength(2);
+    for (const button of points) {
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+    }
+  });
+});

@@ -137,9 +137,13 @@ test("Copy the details with no clipboard shows them in a box", async ({
     .getByRole("button", { name: shell["errorBar.copy.label"].en })
     .click();
 
+  // Said through the page's one status region, and shown on the bar.
   await expect(page.getByRole("status")).toHaveText(
     shell["errorBar.notCopied"].en,
   );
+  await expect(
+    page.locator("#errors p", { hasText: shell["errorBar.notCopied"].en }),
+  ).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: shell["errorBar.details.label"].en }),
   ).toHaveValue(/cat_coat defect: thrown by the test\./);

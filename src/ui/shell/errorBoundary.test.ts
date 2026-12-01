@@ -12,6 +12,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import shell from "../../data/i18n/shell.json";
 import type { Language } from "../language.ts";
+import { createAnnouncer } from "./announcer.ts";
 import { createDefects, defectsRootOptions, type Defects } from "./defects.ts";
 import { ErrorBar } from "./ErrorBar.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
@@ -92,7 +93,13 @@ function Screen({ fails }: { readonly fails: boolean }): ReactElement {
  */
 async function draw(language: Language, fails: boolean): Promise<void> {
   act(() => {
-    barRoot.render(createElement(ErrorBar, { defects, language }));
+    barRoot.render(
+      createElement(ErrorBar, {
+        defects,
+        announcer: createAnnouncer(),
+        language,
+      }),
+    );
     screenRoot.render(
       createElement(ErrorBoundary, {
         heading: "Heading of the screen",
@@ -150,7 +157,13 @@ describe("an error outside every boundary", () => {
     // Not in act, which throws the error again into the test: React's own
     // scheduler draws, and the test waits for what it commits.
     globalThis.IS_REACT_ACT_ENVIRONMENT = false;
-    barRoot.render(createElement(ErrorBar, { defects, language: "en" }));
+    barRoot.render(
+      createElement(ErrorBar, {
+        defects,
+        announcer: createAnnouncer(),
+        language: "en",
+      }),
+    );
     screenRoot.render(createElement(Screen, { fails: true }));
 
     await vi.waitFor(() => {

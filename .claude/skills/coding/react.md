@@ -8,8 +8,9 @@ file; the styles are in `css.md`; the texts in `i18n.md`; the cat in
 carried over on 1 December 2026 without what belonged to its store, its
 workers and its plots.
 
-React here only draws the screens. What a genotype gives, its phenotype,
-its name, the steps of its explanation, the offspring of a cross, is in
+React here only draws the screens. What a genotype gives, its reaction
+norm, the phenotype that a seed makes of it, its name,
+the steps of its explanation, the offspring of a cross, is in
 `src/core`, plain TypeScript; what the cat looks like is in
 `src/render`. A screen holds what the user chose, asks the core and the
 drawing for the rest, and holds nothing else but what belongs to the
@@ -53,14 +54,14 @@ it is made again on each render, never kept.
 
 | state | where it lives | why |
 |---|---|---|
-| the genotype, the sex, the seed, the registry of the names | the state of the application, once, at the root of its page, and in the link if the architecture puts it there | every part of the screen reads it, and a teacher's link must give the same cat |
-| the phenotype, the name, the steps, the plan of the drawing, the offspring | made in the render, by the core and `src/render` | made from the choice, so it cannot disagree with it |
+| the genotype with its sex-chromosome complement, the spare X, the seed (the environment), the registry of the names | the state of the application, once, at the root of its page, and in the link if the architecture puts it there | every part of the screen reads it, and a teacher's link must give the same cat |
+| the reaction norm, the phenotype, the name, the steps, the plan of the drawing, the offspring | made in the render, by the core and `src/render` | made from the choice, so it cannot disagree with it |
 | the language | the page, as `i18n.md` says | it belongs to the reader, not to the cat |
 | the theme the user chose | `localStorage` and an attribute of `<html>` (`css.md`) | it belongs to this browser |
 | a step of the explanation that is open, a dialog that is open, the tab of a panel | `useState` in the screen | nothing else needs it, and losing it on a reload loses nothing |
 
 A value that can be calculated from other state is not state at all: it
-is calculated in the render. A phenotype kept in `useState` beside the
+is calculated in the render. A reaction norm kept in `useState` beside the
 genotype it came from shows, after the next change, a cat of one
 genotype and a name of the other.
 
@@ -202,7 +203,11 @@ region.
 - **One status region in the shell**, `<div role="status">`, present from
   the first render and empty; what is announced is written into it. A
   region added at the moment of the change is not announced by every
-  screen reader, which is why it exists before.
+  screen reader, which is why it exists before. Everything a page
+  announces goes through it, the error bar's "Copied" too; no component
+  draws a `role="status"` of its own: the error bar had one beside the
+  page's, and the builder's flows had to step around it (the review of
+  the builder, 1 December 2026).
 - **A change of the cat announces its new name**, "Chocolate silver
   classic tabby", in the page's language, and not the steps of the
   explanation, which would talk over the control the user is on; the
@@ -240,8 +245,8 @@ browser also wants.
 
 ## Performance
 
-- **Nothing costly runs in a component** without a measure. `resolve`
-  and the plan of a cat are expected to take well under a millisecond;
+- **Nothing costly runs in a component** without a measure.
+  `reactionNorm`, `phenotype` and the plan of a cat are expected to take well under a millisecond;
   the offspring of a large cross, drawn 10⁵ times, are not, and are
   measured on the built site in each engine before a screen calls them
   in a render (`designing` skill, "The page frozen").

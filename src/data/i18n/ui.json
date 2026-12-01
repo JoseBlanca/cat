@@ -1,0 +1,86 @@
+{
+  "genotypeEditor.name": {
+    "es": "Genotipo",
+    "en": "Genotype"
+  },
+  "genotypeEditor.block.complement": {
+    "es": "Cromosomas sexuales",
+    "en": "Sex chromosomes"
+  },
+  "genotypeEditor.block.pigment": {
+    "es": "Color del pigmento",
+    "en": "Pigment colour"
+  },
+  "genotypeEditor.block.pattern": {
+    "es": "Dibujo",
+    "en": "Pattern"
+  },
+  "genotypeEditor.block.white": {
+    "es": "Blanco",
+    "en": "White"
+  },
+  "genotypeEditor.block.hair": {
+    "es": "Pelo",
+    "en": "Hair"
+  },
+  "genotypeEditor.prefixed": {
+    "es": "{prefix}: {name}",
+    "en": "{prefix}: {name}"
+  },
+  "genotypeEditor.complement": {
+    "es": "Cromosomas sexuales",
+    "en": "Sex chromosomes"
+  },
+  "complement.XX": {
+    "es": "XX, hembra",
+    "en": "XX, female"
+  },
+  "complement.XY": {
+    "es": "XY, macho",
+    "en": "XY, male"
+  },
+  "complement.XXY": {
+    "es": "XXY, macho con un cromosoma X de más",
+    "en": "XXY, male with an extra X chromosome"
+  },
+  "genotypeEditor.allele1": {
+    "es": "{locus}, primer alelo",
+    "en": "{locus}, first allele"
+  },
+  "genotypeEditor.allele2": {
+    "es": "{locus}, segundo alelo",
+    "en": "{locus}, second allele"
+  },
+  "genotypeEditor.xOnly": {
+    "es": "{locus}, alelo en el X",
+    "en": "{locus}, allele on the X"
+  },
+  "genotypeEditor.x1": {
+    "es": "{locus}, primer X",
+    "en": "{locus}, first X"
+  },
+  "genotypeEditor.x2": {
+    "es": "{locus}, segundo X",
+    "en": "{locus}, second X"
+  },
+  "genotypeEditor.y": {
+    "es": "Y: no lleva ningún alelo de O",
+    "en": "Y: carries no allele of O"
+  },
+  "genotypeEditor.value": {
+    "es": "{symbol}, {name}",
+    "en": "{symbol}, {name}"
+  },
+  "glossary.wikipedia": {
+    "es": "Wikipedia",
+    "en": "Wikipedia"
+  },
+  "glossary.link": {
+    "es": "Wikipedia: {word}",
+    "en": "Wikipedia: {word}"
+  },
+  "glossary.newTab": {
+    "es": "(se abre en una pestaña nueva)",
+    "en": "(opens in a new tab)"
+  }
+}

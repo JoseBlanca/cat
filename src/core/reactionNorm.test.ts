@@ -12,16 +12,20 @@ import {
   type AlleleOf,
   AUTOSOMAL_LOCI,
   type AutosomalLocus,
+  LOCI,
+  type LocusId,
 } from "./loci.ts";
 import {
+  allelesInView,
   areas,
   type CoatColour,
   type ColouredCoat,
   type Eyes,
-  type Phenotype,
-  resolve,
+  type ReactionNorm,
+  reactionNorm,
+  stepOf,
   type WhiteCoat,
-} from "./resolve.ts";
+} from "./reactionNorm.ts";
 import { genotypeArbitrary } from "./testSupport.ts";
 
 const WILD_AUTOSOMES: Autosomes = {
@@ -37,10 +41,10 @@ const WILD_AUTOSOMES: Autosomes = {
   L: ["L", "L"],
 };
 
-const MALE_O: SexChromosomes = { karyotype: "XY", x: [{ O: "o" }] };
-const MALE_ORANGE: SexChromosomes = { karyotype: "XY", x: [{ O: "O" }] };
+const MALE_O: SexChromosomes = { complement: "XY", x: [{ O: "o" }] };
+const MALE_ORANGE: SexChromosomes = { complement: "XY", x: [{ O: "O" }] };
 const FEMALE_TORTIE: SexChromosomes = {
-  karyotype: "XX",
+  complement: "XX",
   x: [{ O: "O" }, { O: "o" }],
 };
 
@@ -52,20 +56,20 @@ function cat(
   return { autosomes: { ...WILD_AUTOSOMES, ...changes }, sexChromosomes };
 }
 
-/** The coat of a phenotype, which the test expects to be coloured. */
-function colouredCoat(phenotype: Phenotype): ColouredCoat {
-  if (phenotype.coat.kind !== "coloured") {
+/** The coat of a reaction norm, which the test expects to be coloured. */
+function colouredCoat(norm: ReactionNorm): ColouredCoat {
+  if (norm.coat.kind !== "coloured") {
     throw new Error("expected a coloured coat, found a white one");
   }
-  return phenotype.coat;
+  return norm.coat;
 }
 
-/** The coat of a phenotype, which the test expects to be white. */
-function whiteCoat(phenotype: Phenotype): WhiteCoat {
-  if (phenotype.coat.kind !== "white") {
+/** The coat of a reaction norm, which the test expects to be white. */
+function whiteCoat(norm: ReactionNorm): WhiteCoat {
+  if (norm.coat.kind !== "white") {
     throw new Error("expected a white coat, found a coloured one");
   }
-  return phenotype.coat;
+  return norm.coat;
 }
 
 /** The kinds of the eleven steps, in the order of the spec's section 3. */
@@ -100,8 +104,8 @@ const STEP_LOCI = [
 
 describe("the first test", () => {
   test("the wild-type male is a short-haired brown mackerel tabby with free eyes and eleven plain steps", () => {
-    expect(resolve(wildType("XY"))).toEqual({
-      karyotype: "XY",
+    expect(reactionNorm(wildType("XY"))).toEqual({
+      complement: "XY",
       coat: {
         kind: "coloured",
         orange: { kind: "none" },
@@ -135,7 +139,7 @@ describe("the first test", () => {
           loci: ["O"],
           alleles: { O: ["o"] },
           hidden: false,
-          karyotype: "XY",
+          complement: "XY",
           orange: "none",
         },
         {
@@ -372,17 +376,29 @@ const CLASS_ROWS: readonly ClassRow[] = [
   },
 ];
 
-describe("the classes of each locus, through resolve", () => {
+describe("the classes of each locus, through reactionNorm", () => {
   test.each(CLASS_ROWS)("$row", ({ genotypes, coat }) => {
     for (const changes of genotypes) {
-      expect(resolve(cat(changes)).coat).toMatchObject(coat);
+      expect(reactionNorm(cat(changes)).coat).toMatchObject(coat);
     }
+  });
+});
+
+describe("a step found by its kind", () => {
+  test("stepOf gives the step of each kind, and the eyes step reads C and KIT", () => {
+    const p = reactionNorm(cat({ C: ["cs", "cb"] }));
+    for (const step of p.steps) {
+      expect(stepOf(p, step.kind)).toBe(step);
+    }
+    const eyes = stepOf(p, "eyes");
+    expect(eyes.kind).toBe("eyes");
+    expect(eyes.alleles.C).toEqual(["cb", "cs"]);
   });
 });
 
 describe("the research's rows, section 2.1", () => {
   test("row 1: W with cs/cs is white because of KIT, with eyes forced blue by TYR", () => {
-    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }));
+    const p = reactionNorm(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }));
     expect(whiteCoat(p).causes).toEqual(["kit"]);
     expect(p.eyes).toEqual({ kind: "forced", colour: "blue", by: "TYR" });
     expect(p.steps[0].stops).toBe(true);
@@ -403,25 +419,25 @@ describe("the research's rows, section 2.1", () => {
   });
 
   test("row 1: W alone gives eyes drawn from the KIT pair W/wwt", () => {
-    const p = resolve(cat({ KIT: ["W", "wwt"] }));
+    const p = reactionNorm(cat({ KIT: ["W", "wwt"] }));
     expect(p.coat.kind).toBe("white");
     expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wwt"] });
   });
 
   test("row 1: W with cb/cs gives eyes forced aqua", () => {
-    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["cb", "cs"] }));
+    const p = reactionNorm(cat({ KIT: ["W", "wwt"], C: ["cb", "cs"] }));
     expect(p.coat.kind).toBe("white");
     expect(p.eyes).toEqual({ kind: "forced", colour: "aqua", by: "TYR" });
   });
 
   test("row 1: W with cb/cb gives eyes from the KIT pair, not forced gold", () => {
-    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["cb", "cb"] }));
+    const p = reactionNorm(cat({ KIT: ["W", "wwt"], C: ["cb", "cb"] }));
     expect(p.coat.kind).toBe("white");
     expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wwt"] });
   });
 
   test("row 2: W with c/c is white for both reasons, with pale blue eyes and the albino step shown", () => {
-    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["c", "c"] }));
+    const p = reactionNorm(cat({ KIT: ["W", "wwt"], C: ["c", "c"] }));
     expect(whiteCoat(p).causes).toEqual(["kit", "albino"]);
     expect(p.eyes).toEqual({ kind: "forced", colour: "paleBlue", by: "TYR" });
     expect(p.steps[0].stops).toBe(true);
@@ -430,7 +446,7 @@ describe("the research's rows, section 2.1", () => {
   });
 
   test("row 2: c/c alone is white because of albino, hides the TYR class albino, and has eyes forced pale blue", () => {
-    const p = resolve(cat({ C: ["c", "c"] }));
+    const p = reactionNorm(cat({ C: ["c", "c"] }));
     const coat = whiteCoat(p);
     expect(coat.causes).toEqual(["albino"]);
     expect(coat.hidden.tyr).toBe("albino");
@@ -438,14 +454,16 @@ describe("the research's rows, section 2.1", () => {
   });
 
   test("row 4: a red a/a male shows his pattern in his one orange area", () => {
-    const coat = colouredCoat(resolve(cat({ A: ["a", "a"] }, MALE_ORANGE)));
+    const coat = colouredCoat(
+      reactionNorm(cat({ A: ["a", "a"] }, MALE_ORANGE)),
+    );
     expect(coat.orange).toEqual({ kind: "full" });
     expect(areas(coat)).toEqual([{ orange: true, patternVisible: true }]);
   });
 
   test("row 7: a red a/a male with I is a red smoke, not a cameo tabby", () => {
     const coat = colouredCoat(
-      resolve(cat({ A: ["a", "a"], I: ["I", "i"] }, MALE_ORANGE)),
+      reactionNorm(cat({ A: ["a", "a"], I: ["I", "i"] }, MALE_ORANGE)),
     );
     expect(coat.orange).toEqual({ kind: "full" });
     expect(coat.silver).toBe("smoke");
@@ -453,21 +471,21 @@ describe("the research's rows, section 2.1", () => {
 
   test("row 5: ticked on a/a is ticked, and hidden in the one non-orange area", () => {
     const coat = colouredCoat(
-      resolve(cat({ Ti: ["TiA", "TiA"], A: ["a", "a"] })),
+      reactionNorm(cat({ Ti: ["TiA", "TiA"], A: ["a", "a"] })),
     );
     expect(coat.pattern).toBe("ticked");
     expect(areas(coat)).toEqual([{ orange: false, patternVisible: false }]);
   });
 
   test("row 5: ticked over tb/tb is ticked, and the pattern step keeps T blotched", () => {
-    const p = resolve(cat({ Ti: ["TiA", "TiA"], T: ["tb", "tb"] }));
+    const p = reactionNorm(cat({ Ti: ["TiA", "TiA"], T: ["tb", "tb"] }));
     expect(colouredCoat(p).pattern).toBe("ticked");
     expect(p.steps[4].t).toBe("blotched");
   });
 
   test("row 7: a silver a/a tortoiseshell is a smoke tortie, its orange area patterned", () => {
     const coat = colouredCoat(
-      resolve(cat({ I: ["I", "i"], A: ["a", "a"] }, FEMALE_TORTIE)),
+      reactionNorm(cat({ I: ["I", "i"], A: ["a", "a"] }, FEMALE_TORTIE)),
     );
     expect(coat.orange.kind).toBe("tortie");
     expect(coat.silver).toBe("smoke");
@@ -478,12 +496,14 @@ describe("the research's rows, section 2.1", () => {
   });
 
   test("row 7: a silver agouti tortoiseshell is a silver torbie", () => {
-    const coat = colouredCoat(resolve(cat({ I: ["I", "i"] }, FEMALE_TORTIE)));
+    const coat = colouredCoat(
+      reactionNorm(cat({ I: ["I", "i"] }, FEMALE_TORTIE)),
+    );
     expect(coat.silver).toBe("silver");
   });
 
   test("row 9: a red cs/cs male is a red point with eyes forced blue", () => {
-    const p = resolve(cat({ C: ["cs", "cs"] }, MALE_ORANGE));
+    const p = reactionNorm(cat({ C: ["cs", "cs"] }, MALE_ORANGE));
     const coat = colouredCoat(p);
     expect(coat.orange).toEqual({ kind: "full" });
     expect(coat.tyr).toBe("point");
@@ -491,10 +511,10 @@ describe("the research's rows, section 2.1", () => {
   });
 });
 
-describe("the domain spec's naming table, at the phenotype", () => {
+describe("the domain spec's naming table, at the reaction norm", () => {
   test("A/a B/B D/d TM/tb o male: brown mackerel tabby", () => {
     const coat = colouredCoat(
-      resolve(cat({ A: ["A", "a"], D: ["D", "d"], T: ["TM", "tb"] })),
+      reactionNorm(cat({ A: ["A", "a"], D: ["D", "d"], T: ["TM", "tb"] })),
     );
     expect(coat).toMatchObject({
       orange: { kind: "none" },
@@ -510,7 +530,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
 
   test("a/a B/b d/d O/o female: blue-cream", () => {
     const coat = colouredCoat(
-      resolve(
+      reactionNorm(
         cat({ A: ["a", "a"], B: ["B", "b"], D: ["d", "d"] }, FEMALE_TORTIE),
       ),
     );
@@ -529,7 +549,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
 
   test("a/a B/B D/D O/o S/wwt female: calico", () => {
     const coat = colouredCoat(
-      resolve(cat({ A: ["a", "a"], KIT: ["S", "wwt"] }, FEMALE_TORTIE)),
+      reactionNorm(cat({ A: ["a", "a"], KIT: ["S", "wwt"] }, FEMALE_TORTIE)),
     );
     expect(coat).toMatchObject({
       orange: {
@@ -546,7 +566,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
 
   test("a/a B/B D/D O/o S/S female: calico too, with high white spotting", () => {
     const coat = colouredCoat(
-      resolve(cat({ A: ["a", "a"], KIT: ["S", "S"] }, FEMALE_TORTIE)),
+      reactionNorm(cat({ A: ["a", "a"], KIT: ["S", "S"] }, FEMALE_TORTIE)),
     );
     expect(coat).toMatchObject({
       orange: {
@@ -560,7 +580,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
 
   test("A/A b/b D/d I/i tb/tb o male: chocolate silver classic tabby", () => {
     const coat = colouredCoat(
-      resolve(
+      reactionNorm(
         cat({ B: ["b", "b"], D: ["D", "d"], I: ["I", "i"], T: ["tb", "tb"] }),
       ),
     );
@@ -575,7 +595,9 @@ describe("the domain spec's naming table, at the phenotype", () => {
   });
 
   test("a/a B/B I/i o male: black smoke", () => {
-    const coat = colouredCoat(resolve(cat({ A: ["a", "a"], I: ["I", "i"] })));
+    const coat = colouredCoat(
+      reactionNorm(cat({ A: ["a", "a"], I: ["I", "i"] })),
+    );
     expect(coat).toMatchObject({
       orange: { kind: "none" },
       eumelanin: "black",
@@ -587,7 +609,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
 
   test("A/a B/B d/d cs/cs o male: blue lynx point", () => {
     const coat = colouredCoat(
-      resolve(cat({ A: ["A", "a"], D: ["d", "d"], C: ["cs", "cs"] })),
+      reactionNorm(cat({ A: ["A", "a"], D: ["d", "d"], C: ["cs", "cs"] })),
     );
     expect(coat).toMatchObject({
       eumelanin: "black",
@@ -600,7 +622,9 @@ describe("the domain spec's naming table, at the phenotype", () => {
   });
 
   test("a/a B/B cb/cs o male: mink", () => {
-    const coat = colouredCoat(resolve(cat({ A: ["a", "a"], C: ["cb", "cs"] })));
+    const coat = colouredCoat(
+      reactionNorm(cat({ A: ["a", "a"], C: ["cb", "cs"] })),
+    );
     expect(coat).toMatchObject({
       eumelanin: "black",
       agouti: false,
@@ -614,7 +638,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
       ["A", "a"],
       ["a", "a"],
     ] as const) {
-      const coat = colouredCoat(resolve(cat({ A: a }, MALE_ORANGE)));
+      const coat = colouredCoat(reactionNorm(cat({ A: a }, MALE_ORANGE)));
       expect(coat.orange).toEqual({ kind: "full" });
       expect(coat.dilute).toBe(false);
       expect(areas(coat)).toEqual([{ orange: true, patternVisible: true }]);
@@ -628,7 +652,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
       ["W", "wwt"],
       ["W", "wg"],
     ] as const) {
-      const p = resolve(
+      const p = reactionNorm(
         cat(
           {
             KIT: kit,
@@ -646,7 +670,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
   });
 });
 
-/** The eight canonical combinations of karyotype and O alleles, and their areas on an agouti coat. */
+/** The eight canonical combinations of complement and O alleles, and their areas on an agouti coat. */
 const X_COMBINATIONS: readonly {
   readonly name: string;
   readonly sexChromosomes: SexChromosomes;
@@ -654,22 +678,22 @@ const X_COMBINATIONS: readonly {
 }[] = [
   {
     name: "XY O",
-    sexChromosomes: { karyotype: "XY", x: [{ O: "O" }] },
+    sexChromosomes: { complement: "XY", x: [{ O: "O" }] },
     areas: [{ orange: true, patternVisible: true }],
   },
   {
     name: "XY o",
-    sexChromosomes: { karyotype: "XY", x: [{ O: "o" }] },
+    sexChromosomes: { complement: "XY", x: [{ O: "o" }] },
     areas: [{ orange: false, patternVisible: true }],
   },
   {
     name: "XX O/O",
-    sexChromosomes: { karyotype: "XX", x: [{ O: "O" }, { O: "O" }] },
+    sexChromosomes: { complement: "XX", x: [{ O: "O" }, { O: "O" }] },
     areas: [{ orange: true, patternVisible: true }],
   },
   {
     name: "XX O/o",
-    sexChromosomes: { karyotype: "XX", x: [{ O: "O" }, { O: "o" }] },
+    sexChromosomes: { complement: "XX", x: [{ O: "O" }, { O: "o" }] },
     areas: [
       { orange: true, patternVisible: true },
       { orange: false, patternVisible: true },
@@ -677,17 +701,17 @@ const X_COMBINATIONS: readonly {
   },
   {
     name: "XX o/o",
-    sexChromosomes: { karyotype: "XX", x: [{ O: "o" }, { O: "o" }] },
+    sexChromosomes: { complement: "XX", x: [{ O: "o" }, { O: "o" }] },
     areas: [{ orange: false, patternVisible: true }],
   },
   {
     name: "XXY O/O",
-    sexChromosomes: { karyotype: "XXY", x: [{ O: "O" }, { O: "O" }] },
+    sexChromosomes: { complement: "XXY", x: [{ O: "O" }, { O: "O" }] },
     areas: [{ orange: true, patternVisible: true }],
   },
   {
     name: "XXY O/o",
-    sexChromosomes: { karyotype: "XXY", x: [{ O: "O" }, { O: "o" }] },
+    sexChromosomes: { complement: "XXY", x: [{ O: "O" }, { O: "o" }] },
     areas: [
       { orange: true, patternVisible: true },
       { orange: false, patternVisible: true },
@@ -695,7 +719,7 @@ const X_COMBINATIONS: readonly {
   },
   {
     name: "XXY o/o",
-    sexChromosomes: { karyotype: "XXY", x: [{ O: "o" }, { O: "o" }] },
+    sexChromosomes: { complement: "XXY", x: [{ O: "o" }, { O: "o" }] },
     areas: [{ orange: false, patternVisible: true }],
   },
 ];
@@ -704,9 +728,9 @@ describe("the X chromosomes", () => {
   test.each(X_COMBINATIONS)(
     "$name gives its areas",
     ({ sexChromosomes, areas: expected }) => {
-      expect(areas(colouredCoat(resolve(cat({}, sexChromosomes))))).toEqual(
-        expected,
-      );
+      expect(
+        areas(colouredCoat(reactionNorm(cat({}, sexChromosomes)))),
+      ).toEqual(expected);
     },
   );
 
@@ -714,30 +738,32 @@ describe("the X chromosomes", () => {
     "$name under W/wwt hides the same areas",
     ({ sexChromosomes, areas: expected }) => {
       const coat = whiteCoat(
-        resolve(cat({ KIT: ["W", "wwt"] }, sexChromosomes)),
+        reactionNorm(cat({ KIT: ["W", "wwt"] }, sexChromosomes)),
       );
       expect(areas(coat.hidden)).toEqual(expected);
     },
   );
 
-  test("an O/o XXY cat is a tortoiseshell male, and resolves at O as a female", () => {
-    const p = resolve(
-      cat({}, { karyotype: "XXY", x: [{ O: "o" }, { O: "O" }] }),
+  test("an O/o XXY cat is a tortoiseshell male, and is evaluated at O as a female", () => {
+    const p = reactionNorm(
+      cat({}, { complement: "XXY", x: [{ O: "o" }, { O: "O" }] }),
     );
-    expect(p.karyotype).toBe("XXY");
+    expect(p.complement).toBe("XXY");
     expect(colouredCoat(p).orange.kind).toBe("tortie");
-    expect(p.steps[2]).toMatchObject({ karyotype: "XXY", orange: "tortie" });
+    expect(p.steps[2]).toMatchObject({ complement: "XXY", orange: "tortie" });
   });
 });
 
 describe("cases a reader might not expect", () => {
   test("an a/a tortoiseshell says it has an orange area", () => {
-    const p = resolve(cat({ A: ["a", "a"] }, FEMALE_TORTIE));
+    const p = reactionNorm(cat({ A: ["a", "a"] }, FEMALE_TORTIE));
     expect(p.steps[5]).toMatchObject({ agouti: false, hasOrangeArea: true });
   });
 
   test("a tortoiseshell under W has small patches and its spotting masked by W", () => {
-    const coat = whiteCoat(resolve(cat({ KIT: ["W", "S"] }, FEMALE_TORTIE)));
+    const coat = whiteCoat(
+      reactionNorm(cat({ KIT: ["W", "S"] }, FEMALE_TORTIE)),
+    );
     expect(coat.hidden.whiteSpotting).toBe("maskedByW");
     expect(coat.hidden.orange).toEqual({
       kind: "tortie",
@@ -748,7 +774,7 @@ describe("cases a reader might not expect", () => {
 
   test("a gloved tortoiseshell has small patches", () => {
     const coat = colouredCoat(
-      resolve(cat({ KIT: ["wg", "wg"] }, FEMALE_TORTIE)),
+      reactionNorm(cat({ KIT: ["wg", "wg"] }, FEMALE_TORTIE)),
     );
     expect(coat.orange).toEqual({
       kind: "tortie",
@@ -758,13 +784,13 @@ describe("cases a reader might not expect", () => {
   });
 
   test("an albino S/S cat keeps its white spotting in what its coat hides", () => {
-    const p = resolve(cat({ C: ["c", "c"], KIT: ["S", "S"] }));
+    const p = reactionNorm(cat({ C: ["c", "c"], KIT: ["S", "S"] }));
     expect(whiteCoat(p).hidden.whiteSpotting).toBe("spottingHigh");
     expect(p.steps[8].whiteSpotting).toBe("spottingHigh");
   });
 
   test("a coloured sepia cat has eyes forced gold", () => {
-    expect(resolve(cat({ C: ["cb", "cb"] })).eyes).toEqual({
+    expect(reactionNorm(cat({ C: ["cb", "cb"] })).eyes).toEqual({
       kind: "forced",
       colour: "gold",
       by: "TYR",
@@ -772,19 +798,19 @@ describe("cases a reader might not expect", () => {
   });
 
   test("Sp leaves blotched as it is", () => {
-    const p = resolve(cat({ T: ["tb", "tb"], Sp: ["Sp", "sp"] }));
+    const p = reactionNorm(cat({ T: ["tb", "tb"], Sp: ["Sp", "sp"] }));
     expect(colouredCoat(p).pattern).toBe("blotched");
     expect(p.steps[4]).toMatchObject({ t: "blotched", sp: "spotted" });
   });
 
   test("Ti hides Sp: TiA/TiA with Sp/sp is ticked, and the pattern step keeps Sp spotted", () => {
-    const p = resolve(cat({ Ti: ["TiA", "TiA"], Sp: ["Sp", "sp"] }));
+    const p = reactionNorm(cat({ Ti: ["TiA", "TiA"], Sp: ["Sp", "sp"] }));
     expect(colouredCoat(p).pattern).toBe("ticked");
     expect(p.steps[4].sp).toBe("spotted");
   });
 
   test("each step gives the canonical pairs of the loci it read, the X of a female at O", () => {
-    const p = resolve(
+    const p = reactionNorm(
       cat(
         {
           B: ["bl", "b"],
@@ -794,7 +820,7 @@ describe("cases a reader might not expect", () => {
           C: ["c", "cs"],
           KIT: ["wg", "S"],
         },
-        { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] },
+        { complement: "XX", x: [{ O: "o" }, { O: "O" }] },
       ),
     );
     expect(p.steps[2].alleles).toEqual({ O: ["O", "o"] });
@@ -807,7 +833,7 @@ describe("cases a reader might not expect", () => {
   });
 
   test("the KIT step and the eyes under W give the pair in order of dominance", () => {
-    const p = resolve(cat({ KIT: ["wg", "W"] }));
+    const p = reactionNorm(cat({ KIT: ["wg", "W"] }));
     expect(p.steps[0].alleles).toEqual({ KIT: ["W", "wg"] });
     expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wg"] });
   });
@@ -816,7 +842,7 @@ describe("cases a reader might not expect", () => {
 describe("what a white coat hides", () => {
   test("a W/wwt cat hides its whole colour, its TYR class and its spotting masked by W", () => {
     const coat = whiteCoat(
-      resolve(
+      reactionNorm(
         cat(
           {
             KIT: ["W", "wwt"],
@@ -849,7 +875,7 @@ describe("what a white coat hides", () => {
 
   test("a c/c cat without W hides its whole colour, the TYR class albino and its white spotting", () => {
     const coat = whiteCoat(
-      resolve(
+      reactionNorm(
         cat(
           {
             KIT: ["S", "S"],
@@ -890,6 +916,121 @@ const WILD_COLOUR: CoatColour = {
   pattern: "mackerel",
   silver: "none",
 };
+
+describe("which carried alleles show, allelesInView", () => {
+  /** The alleles at `locus` of the cat, as "allele:shows" or "allele:hidden". */
+  function inView(genotype: Genotype, locus: LocusId): string[] {
+    return allelesInView(reactionNorm(genotype), locus).map(
+      ({ allele, shows }) => `${allele}:${shows ? "shows" : "hidden"}`,
+    );
+  }
+
+  test("A/a: A shows, a is hidden by dominance", () => {
+    expect(inView(cat({ A: ["a", "A"] }), "A")).toEqual([
+      "A:shows",
+      "a:hidden",
+    ]);
+  });
+
+  test("a homozygote shows its one allele, once", () => {
+    expect(inView(cat({ A: ["a", "a"] }), "A")).toEqual(["a:shows"]);
+  });
+
+  test("W/w+ with B/b: at B both hidden, at KIT W shows and w+ is hidden", () => {
+    const genotype = cat({ KIT: ["wwt", "W"], B: ["B", "b"] });
+    expect(inView(genotype, "B")).toEqual(["B:hidden", "b:hidden"]);
+    expect(inView(genotype, "KIT")).toEqual(["W:shows", "wwt:hidden"]);
+  });
+
+  test("c^s/c: c is hidden; c^b/c^s: both show, mink", () => {
+    expect(inView(cat({ C: ["c", "cs"] }), "C")).toEqual([
+      "cs:shows",
+      "c:hidden",
+    ]);
+    expect(inView(cat({ C: ["cb", "cs"] }), "C")).toEqual([
+      "cb:shows",
+      "cs:shows",
+    ]);
+  });
+
+  test("b/b^l: b^l is hidden; Ti^A/Ti+ and S/w+: both show", () => {
+    expect(inView(cat({ B: ["b", "bl"] }), "B")).toEqual([
+      "b:shows",
+      "bl:hidden",
+    ]);
+    expect(inView(cat({ Ti: ["Tiwt", "TiA"] }), "Ti")).toEqual([
+      "TiA:shows",
+      "Tiwt:shows",
+    ]);
+    expect(inView(cat({ KIT: ["S", "wwt"] }), "KIT")).toEqual([
+      "S:shows",
+      "wwt:shows",
+    ]);
+  });
+
+  test("S/wg: wg is hidden, since S/wg has the class of S/w+", () => {
+    expect(inView(cat({ KIT: ["wg", "S"] }), "KIT")).toEqual([
+      "S:shows",
+      "wg:hidden",
+    ]);
+  });
+
+  test("w+/wg: wg is hidden by dominance; W/S: S is hidden", () => {
+    expect(inView(cat({ KIT: ["wg", "wwt"] }), "KIT")).toEqual([
+      "wwt:shows",
+      "wg:hidden",
+    ]);
+    expect(inView(cat({ KIT: ["S", "W"] }), "KIT")).toEqual([
+      "W:shows",
+      "S:hidden",
+    ]);
+  });
+
+  test("c/c with A/a: at A both hidden, and c itself shows", () => {
+    const genotype = cat({ C: ["c", "c"], A: ["A", "a"] });
+    expect(inView(genotype, "A")).toEqual(["A:hidden", "a:hidden"]);
+    expect(inView(genotype, "C")).toEqual(["c:shows"]);
+  });
+
+  test("under W, C is hidden unless TYR forces the eyes", () => {
+    expect(inView(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), "C")).toEqual([
+      "cs:shows",
+    ]);
+    expect(inView(cat({ KIT: ["W", "wwt"], C: ["C", "cs"] }), "C")).toEqual([
+      "C:hidden",
+      "cs:hidden",
+    ]);
+  });
+
+  test("under W the hair and O's of a white cat: L shows, O is hidden", () => {
+    const genotype = cat({ KIT: ["W", "W"], L: ["l", "l"] }, FEMALE_TORTIE);
+    expect(inView(genotype, "L")).toEqual(["l:shows"]);
+    expect(inView(genotype, "O")).toEqual(["O:hidden", "o:hidden"]);
+  });
+
+  test("XX O/o: both show; an XY male shows his one allele", () => {
+    expect(inView(cat({}, FEMALE_TORTIE), "O")).toEqual(["O:shows", "o:shows"]);
+    expect(inView(cat({}, MALE_ORANGE), "O")).toEqual(["O:shows"]);
+  });
+
+  test("every allele carried, and no other, over every locus", () => {
+    fc.assert(
+      fc.property(genotypeArbitrary, (genotype) => {
+        const norm = reactionNorm(genotype);
+        for (const locus of LOCI) {
+          const carried =
+            locus === "O"
+              ? genotype.sexChromosomes.x.map((x) => x.O)
+              : genotype.autosomes[locus];
+          const listed = allelesInView(norm, locus).map(({ allele }) => allele);
+          expect(new Set(listed)).toEqual(new Set<string>(carried));
+          expect(listed.length).toBe(new Set(listed).size);
+        }
+      }),
+      { seed: 1, numRuns: 2000 },
+    );
+  });
+});
 
 describe("the types forbid what cannot happen", () => {
   // Each @ts-expect-error below fails the type check, `npm run typecheck`,
@@ -987,12 +1128,12 @@ describe("the types forbid what cannot happen", () => {
 
 /** The properties every genotype holds (spec, section 4, "Over many genotypes"). */
 function holdsTheProperties(g: Genotype): void {
-  const phenotype = resolve(g);
-  const { steps } = phenotype;
+  const norm = reactionNorm(g);
+  const { steps } = norm;
   expect(steps.map((step) => step.kind)).toEqual(STEP_KINDS);
   expect(steps.map((step) => step.loci)).toEqual(STEP_LOCI);
   const stops = steps[0].stops || steps[1].stops;
-  expect(phenotype.coat.kind === "white").toBe(stops);
+  expect(norm.coat.kind === "white").toBe(stops);
   expect(steps.map((step) => step.hidden)).toEqual([
     false,
     false,
@@ -1006,19 +1147,19 @@ function holdsTheProperties(g: Genotype): void {
     false,
     false,
   ]);
-  expect(resolve(g)).toEqual(phenotype);
-  expect(resolve(canonical(g))).toEqual(phenotype);
-  stepsAgreeWithTheCoat(g, phenotype);
-  stepsCarryTheirAlleles(g, phenotype);
+  expect(reactionNorm(g)).toEqual(norm);
+  expect(reactionNorm(canonical(g))).toEqual(norm);
+  stepsAgreeWithTheCoat(g, norm);
+  stepsCarryTheirAlleles(g, norm);
 }
 
 /**
  * Each step's alleles are the canonical pair of each locus it read, and,
  * for O, the alleles of the X chromosomes in canonical order.
  */
-function stepsCarryTheirAlleles(g: Genotype, phenotype: Phenotype): void {
+function stepsCarryTheirAlleles(g: Genotype, norm: ReactionNorm): void {
   const { autosomes, sexChromosomes } = canonical(g);
-  for (const step of phenotype.steps) {
+  for (const step of norm.steps) {
     expect(step.alleles).toEqual(
       Object.fromEntries(
         step.loci.map((locus) => [
@@ -1036,8 +1177,8 @@ function stepsCarryTheirAlleles(g: Genotype, phenotype: Phenotype): void {
  * rule of the spec's section 3, step 5; and the TYR class is albino
  * exactly on c/c.
  */
-function stepsAgreeWithTheCoat(g: Genotype, phenotype: Phenotype): void {
-  const { coat, eyes, karyotype, steps } = phenotype;
+function stepsAgreeWithTheCoat(g: Genotype, norm: ReactionNorm): void {
+  const { coat, eyes, complement, steps } = norm;
   const colour = coat.kind === "white" ? coat.hidden : coat;
   const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.tyr;
   const isCC = g.autosomes.C[0] === "c" && g.autosomes.C[1] === "c";
@@ -1049,7 +1190,7 @@ function stepsAgreeWithTheCoat(g: Genotype, phenotype: Phenotype): void {
     expect(coat.causes).toEqual(causes);
   }
   expect(steps[1].stops).toBe(isCC);
-  expect(steps[2].karyotype).toBe(karyotype);
+  expect(steps[2].complement).toBe(complement);
   expect(steps[2].orange).toBe(colour.orange.kind);
   expect(steps[3].eumelanin).toBe(colour.eumelanin);
   expect(steps[3].dilute).toBe(colour.dilute);
@@ -1082,12 +1223,12 @@ function withEveryPairOf<L extends AutosomalLocus>(
 
 /** Every sex chromosomes, the X of a female or an XXY cat in both orders. */
 const EVERY_SEX_CHROMOSOMES: readonly SexChromosomes[] = [
-  { karyotype: "XY", x: [{ O: "O" }] },
-  { karyotype: "XY", x: [{ O: "o" }] },
-  ...(["XX", "XXY"] as const).flatMap((karyotype) =>
+  { complement: "XY", x: [{ O: "O" }] },
+  { complement: "XY", x: [{ O: "o" }] },
+  ...(["XX", "XXY"] as const).flatMap((complement) =>
     ALLELES.O.flatMap((first) =>
       ALLELES.O.map((second) => ({
-        karyotype,
+        complement,
         x: [{ O: first }, { O: second }] as const,
       })),
     ),
