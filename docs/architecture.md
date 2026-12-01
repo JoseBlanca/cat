@@ -675,9 +675,10 @@ three are added by this design.
   gzipped by Vite's count, its HTML 0.36, the shared script with React,
   React Aria and the shell 85.99, the builder's script with the core,
   the texts and the artwork 63.75, and Vite's runtime 0.36; its two
-  style sheets add 2.28, 152.74 KB in all. Compressed at the highest
+  style sheets add 2.41, 152.87 KB in all, with the sticky picture of
+  the cat. Compressed at the highest
   level of gzip, as a server may send them, the same files are
-  150.68 KB. A class of thirty on one school network loads it thirty
+  150.82 KB. A class of thirty on one school network loads it thirty
   times. The shared chunks are cached once for the whole site.
 - **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
