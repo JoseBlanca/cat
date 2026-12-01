@@ -546,7 +546,8 @@ On each genotype:
 The full run of all genotypes is timed when the code exists. If it
 takes under a minute, it joins every test run; if longer, it becomes a
 script of its own, run before a release. Measured on 1 December 2026:
-100.7 s for 10,497,600 genotypes on an Apple M5 Pro, Node 26.13.1, so
+100.7 s for 10,497,600 genotypes on an Apple M5 Pro, Node 26.13.1 (119.5 s
+once the step facts and the reversed pairs were checked too), so
 it is `scripts/full-run.ts`, run by `npm run test:full`.
 
 ## 5. Decided points
