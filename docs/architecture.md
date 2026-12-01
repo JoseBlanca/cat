@@ -504,7 +504,14 @@ Decided by the owner on 1 December 2026 (section 15, point 5):
 - `jsdom`: tests of the component that draws the cat;
 - `@axe-core/playwright`: accessibility checks of the screens;
 - `@react-aria/optimize-locales-plugin`: keeps only React Aria's Spanish
-  and English words in the build.
+  and English words in the build;
+- the React Compiler, on: it memoizes the components when the site is
+  built, the work `useMemo`, `useCallback` and `memo` would do by hand.
+  It takes three development packages, `babel-plugin-react-compiler`,
+  `@babel/core` and `@rolldown/plugin-babel`, the Babel step that Vite 8
+  needs to run it, as `@vitejs/plugin-react` 6 documents. Its rules in
+  the lint come with the `recommended` config of
+  `eslint-plugin-react-hooks`, already taken.
 
 No library for the texts, none for charts yet, no web worker. A chart
 for the cross and a worker are each a design of their own

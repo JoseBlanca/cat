@@ -29,24 +29,33 @@ worth taking, and writes here the versions it set.
 
 | package | popnei_web's | cat_coat's |
 |---|---|---|
-| `typescript` | 6.0.3 | to be set when scaffolding |
-| `typescript-eslint` | 8.70.1 | to be set when scaffolding |
-| `eslint` | 10.11.0 | to be set when scaffolding |
-| `@eslint/js` | 10.0.1 | to be set when scaffolding |
-| `eslint-plugin-react-hooks` | 7.1.1 | to be set when scaffolding |
-| `prettier` | 3.9.9 | to be set when scaffolding |
-| `vite` | 8.3.0 | to be set when scaffolding |
-| `@vitejs/plugin-react` | 6.1.1 | to be set when scaffolding |
-| `vitest` | 5.0.1 | to be set when scaffolding |
-| `@playwright/test` | 1.63.0 | to be set when scaffolding |
-| `react`, `react-dom` | 19.3.0 | to be set when scaffolding |
-| `@types/react`, `@types/react-dom` | 19.3.0 | to be set when scaffolding |
-| `@types/node` | 24.13.6 | to be set when scaffolding |
-| `react-aria-components` | 1.21.1 | to be set when scaffolding |
-| `@react-aria/optimize-locales-plugin` | 2.0.2 | decided by the owner, 1 December 2026 |
-| `fast-check` | 4.10.2 | decided by the owner, 1 December 2026 |
-| `jsdom` | 30.1.1 | decided by the owner, 1 December 2026 |
-| `@axe-core/playwright` | 4.13.0 | decided by the owner, 1 December 2026 |
+| `typescript` | 6.0.3 | 6.0.3 |
+| `typescript-eslint` | 8.70.1 | 8.70.1 |
+| `eslint` | 10.11.0 | 10.11.0 |
+| `@eslint/js` | 10.0.1 | 10.0.1 |
+| `eslint-plugin-react-hooks` | 7.1.1 | 7.1.1 |
+| `prettier` | 3.9.9 | 3.9.9 |
+| `vite` | 8.3.0 | 8.3.0 |
+| `@vitejs/plugin-react` | 6.1.1 | 6.1.1 |
+| `vitest` | 5.0.1 | 5.0.1 |
+| `@playwright/test` | 1.63.0 | 1.63.0 |
+| `react`, `react-dom` | 19.3.0 | 19.3.0 |
+| `@types/react`, `@types/react-dom` | 19.3.0 | 19.3.0 |
+| `@types/node` | 24.13.6 | 24.13.6 |
+| `react-aria-components` | 1.21.1 | 1.21.1 |
+| `@react-aria/optimize-locales-plugin` | 2.0.2 | 2.0.2, decided by the owner, 1 December 2026 |
+| `fast-check` | 4.10.2 | 4.10.2, decided by the owner, 1 December 2026 |
+| `jsdom` | 30.1.1 | 30.1.1, decided by the owner, 1 December 2026 |
+| `@axe-core/playwright` | 4.13.0 | 4.13.0, decided by the owner, 1 December 2026 |
+| `babel-plugin-react-compiler` | not taken | 1.0.0, the React Compiler, decided by the owner, 1 December 2026 |
+| `@babel/core` | not taken | 8.1.4, for the compiler, same decision |
+| `@rolldown/plugin-babel` | not taken | 0.2.4, for the compiler, same decision |
+
+`@rolldown/plugin-babel` is 0.2.4 and not the newest, 0.3.2, because
+`@vitejs/plugin-react` 6.1.1 accepts `^0.1.7 || ^0.2.0` of it.
+`@babel/core` is Babel 8, which carries its own types, so
+`@types/babel__core` is not needed; `eslint-plugin-react-hooks` keeps
+the Babel 7 it depends on in a folder of its own.
 
 ## `.npmrc`
 
@@ -674,7 +683,8 @@ reason.
 ```ts
 import { resolve } from "node:path";
 import optimizeLocales from "@react-aria/optimize-locales-plugin";
-import react from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 // Each page is <name>/index.html at the root of the repository, so the
@@ -690,8 +700,14 @@ export default defineConfig({
   // Several pages and no single-page fallback: a missing file is a 404,
   // as on GitHub Pages, and not index.html with status 200.
   appType: "mpa",
-  // React Aria's words in the two languages of the site alone (i18n.md).
-  plugins: [react(), optimizeLocales.vite({ locales: ["es-ES", "en-US"] })],
+  // The React Compiler memoizes the components at build time, through
+  // Babel, the route @vitejs/plugin-react 6 documents (react.md). React
+  // Aria's words in the two languages of the site alone (i18n.md).
+  plugins: [
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+    optimizeLocales.vite({ locales: ["es-ES", "en-US"] }),
+  ],
   // A page is added here with its application: the build fails on a page
   // that does not exist.
   input: {
@@ -731,7 +747,17 @@ export default defineConfig({
   popnei_web, with English alone, it took the first script of a page from
   148.39 KB gzipped to 113.30 KB. Its list holds the languages the
   entries give React Aria's `I18nProvider`, and the two change together.
-- No React Compiler in `plugins` unless the owner takes it (`react.md`).
+- The React Compiler, taken by the owner on 1 December 2026 (`react.md`),
+  runs as a Babel step: `@vitejs/plugin-react` 6 no longer runs Babel
+  itself, so `@rolldown/plugin-babel` does, with the plugin's
+  `reactCompilerPreset`, which limits it to the files that can hold
+  components. This is the route of the plugin's README and of react.dev's
+  installation guide; the plugin's other route, `react({ compiler: true
+  })` through `oxc-transform-react`, is marked experimental. The
+  compiler's rules in the lint are in the `recommended` config of
+  `eslint-plugin-react-hooks` 7, already on for `src/ui` and `src/apps`.
+  On the home page it added 0.65 KB gzipped (84.12 to 84.77 KB) for
+  `react/compiler-runtime` and the caches of three components.
 
 ## Sources
 
