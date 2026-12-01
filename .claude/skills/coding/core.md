@@ -17,9 +17,10 @@ settles them, and this file follows it where the two differ.
 
 | module | what it gives |
 |---|---|
-| `model.ts` | the loci and their alleles, read from `src/data/loci.json` and checked |
+| `loci.ts` | the loci and their alleles as types, and the tables of dominance within a locus |
 | `genotype.ts` | the genotype of a cat, its canonical form, the reader of a genotype from a link |
-| `resolve.ts` | the chain: a genotype and a sex to a phenotype, with the steps of its explanation |
+| `resolve.ts` | the chain: a genotype to a phenotype, with the steps of its explanation |
+| `realize.ts` | an individual: a phenotype with the grade of white and the eye colour drawn from a seed |
 | `naming.ts` | the name of a phenotype in a registry, from its naming table, and the code of FIFe's EMS |
 | `cross.ts` | the offspring of two parents, exactly as fractions, or drawn when they are too many |
 | `fraction.ts` | exact fractions of safe integers |
@@ -54,22 +55,29 @@ not see.
   against a photograph changes no test of the genetics, and a sentence
   reworded changes no test of the chain.
 
-## The model of the loci is data
+## The loci: types in the code, descriptions in the data
 
-What the research gives as a table is data in `src/data/loci.json`;
-what it gives as a rule is code, with a doc comment that names its
-section.
+Revised on 1 December 2026 by `docs/architecture.md`, section 3, which
+holds the reasons.
 
-- **In the data**: each locus with its symbol, its gene, its chromosome,
-  its inheritance, autosomal or on the X; its alleles in their order of
-  dominance, each with its id, its symbol and whether it is the wild
-  type; the status of what is known of it, gene and variant, gene, or
-  mapped only (research, section 1.1); and its sources. The tables of a
-  locus whose genotypes map onto classes, the restriction of TYR
-  (research, section 2.2), the grades of white of KIT (section 4.5), are
-  data too.
-- **In the code**: the chain, below, whose steps are rules that read the
-  data.
+- **In the code, `src/core/loci.ts`**: the alleles of each locus, in
+  their order of dominance, as a constant array from which the type of
+  the locus is made, `const B_ALLELES = ["B", "b", "bl"] as const; type
+  BAllele = (typeof B_ALLELES)[number]`. No TypeScript `enum`. The
+  tables of dominance within a locus, B to the type of eumelanin, the
+  genotype of TYR to its class of restriction (research, section 2.2),
+  KIT to its class of white, are tables written with `satisfies
+  Record<…>`, so that an allele added fails every table that does not
+  cover it.
+- **In the data, `src/data/loci.json`**, keyed by the same ids: each
+  locus with its gene, its chromosome and position, its inheritance, the
+  status of what is known of it (research, section 1.1) and its sources;
+  each allele with its symbol as drawn. A Vitest test checks that the ids
+  of the JSON and of `loci.ts` are the same sets. The distributions of
+  the grade of white (research, section 4.5) are data too, since they
+  are illustrative numbers that will be tuned.
+- **In the code**: the chain, below, whose steps combine the classes of
+  several loci.
 - **The ids**: a locus by its symbol, `"KIT"` for W, S and w+ as one
   locus (domain spec, Modelling notes); an allele by its symbol in ASCII,
   base and superscript run together, `"cb"`, `"cs"`, `"tb"`, `"TiA"`, and
@@ -82,39 +90,33 @@ section.
   the domain spec lists, with the research's corrections of the names,
   and the question is named in the spec of the piece.
 
-The data is read once by `parseModel(json: unknown): Result<Model,
-ModelError>`, which checks every field and every reference between them:
-an allele of a table that its locus does not have, a dominance order
-with an allele twice, a status not among the three. A data file is ours,
-so a failure at the start of the page is a defect; but a Vitest test
-parses every data file, the presets and the naming tables included, so
-that the defect is found before it ships.
+The JSON files, the presets and the naming tables included, are checked
+by a Vitest test that parses each one, so that a defect in a data file
+is found before it ships.
 
 ## The genotype
 
-- **Autosomal loci have two alleles, in a canonical order**: the more
-  dominant first, so that A/a and a/A are one genotype, made in one
-  function, `canonical`, and compared as values.
-- **The X is written by the sex.** A female has two alleles at O, a male
-  one and a Y, an XXY cat two and a Y (domain spec, Edge cases). The
-  types say which, so that a male with two alleles at O cannot be
-  written:
+Decided by the owner on 1 December 2026; `docs/architecture.md`, section
+2, has the types and the reasons.
 
-  ```ts
-  type XGenotype =
-    | { readonly sex: "female"; readonly o: readonly [AlleleId, AlleleId] }
-    | { readonly sex: "male"; readonly o: AlleleId }
-    | { readonly sex: "xxy"; readonly o: readonly [AlleleId, AlleleId] };
-  ```
-
+- **Autosomes and sex chromosomes apart.** `Genotype` holds the pairs of
+  the autosomal loci and a `SexChromosomes`, a union on the karyotype,
+  `"XX"`, `"XY"` or `"XXY"`, whose number of X chromosomes is fixed by
+  the type, so that a male with two alleles at O cannot be written. The
+  sex is read from the karyotype, never stored.
+- **A pair is ordered by parent of origin**, the mother's allele first,
+  which keeps the phase for linkage. `canonical` puts each pair in its
+  order of dominance, for showing, comparing and grouping.
 - **A genotype from outside**, a link or a preset, comes through
-  `readGenotype(unknown, model): Result<Genotype, GenotypeError>`, which
-  names the locus and the allele it refused.
+  `readGenotype(unknown): Result<Genotype, GenotypeError>`, which names
+  the locus and the allele it refused.
 
 ## The chain
 
-`resolve(genotype, model, streams)` gives the phenotype and the steps of
-its explanation. It is the main thing the builder teaches, so its order
+`resolve(genotype)` gives the phenotype and the steps of its
+explanation, and takes no seed (`docs/architecture.md`, section 1);
+`realize(phenotype, seed, choices)` gives the individual, with what the
+genotype leaves to chance drawn. It is the main thing the builder teaches, so its order
 and its steps are those of the research, and are the spec's to change.
 
 - **The order is that of the research, section 2.3**, which corrected the
@@ -133,8 +135,11 @@ and its steps are those of the research, and are the spec's to change.
 - **Each step is a kind with its facts**, a member of one discriminated
   union, so that a new kind of step fails the type check in every screen
   that does not yet explain it.
-- **What is drawn at random in the chain** comes from a stream of its
-  own: the colour of the eyes of a white cat, weighted by its genotype as
+- **The pigment steps run once per distinct X chromosome**, the clones
+  of `docs/architecture.md`, section 4, so a tortoiseshell is a
+  phenotype with two clones and no step has a rule for it.
+- **What is drawn at random** is drawn by `realize`, not by the chain,
+  each from a stream of its own: the colour of the eyes of a white cat, weighted by its genotype as
   the research asks (section 2.1, row 1), and the grade of white of an
   S cat, from the overlapping distributions of section 4.5. Where the
   patches of a tortoiseshell or the white fall on the body is not the
