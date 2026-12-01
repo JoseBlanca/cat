@@ -80,8 +80,8 @@ holds the reasons.
   several loci.
 - **The ids**: a locus by its symbol, `"KIT"` for W, S and w+ as one
   locus (domain spec, Modelling notes); an allele by its symbol in ASCII,
-  base and superscript run together, `"cb"`, `"cs"`, `"tb"`, `"TiA"`, and
-  `"wt"` where the symbol is `+`. The symbol itself, with its
+  base and superscript run together, `"cb"`, `"cs"`, `"tb"`, `"TiA"`, with a
+  superscript `+` written `wt`, `"Tiwt"`, `"wwt"`. The symbol itself, with its
   superscript, is a separate field, `{ "base": "c", "sup": "s" }`, which
   the screen draws (`i18n.md`, "The notation").
 - **Which alleles a locus offers** follows the owner's answers to the
@@ -143,7 +143,7 @@ and its steps are those of the research, and are the spec's to change.
   the research asks (section 2.1, row 1), and the grade of white of an
   S cat, from the overlapping distributions of section 4.5. Where the
   patches of a tortoiseshell or the white fall on the body is not the
-  core's: it gives `orange: "tortie"` and the grade, and the drawing
+  core's: it gives the orange state with the size of the patches, and the grade, and the drawing
   places them from its own streams (`render.md`).
 - **What the research holds uncertain stays marked in the phenotype**, a
   grade of white as `illustrative`, the lower contrast of a red a/a cat as

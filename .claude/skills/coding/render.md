@@ -95,7 +95,7 @@ of the chain that decides each:
 
 ## The plan of the drawing
 
-`planCat(phenotype, seed, palette): CatPlan`, in `src/render`, is a pure
+`planCat(individual, seed, palette): CatPlan`, in `src/render`, is a pure
 function with no DOM, as the core's are, and is tested in node. It
 gives, as data:
 
@@ -152,10 +152,11 @@ of the site.
 - **The patches of a tortoiseshell** are seeded blobs over the body,
   covering about half of it (domain spec, Stochastic traits), from the
   stream `"tortiePatches"` of the core's generator (`core.md`, "The
-  seeded generator"). With white spotting they are fewer and larger, as
-  the domain spec asks; the reason it gives, fewer clones, is UNVERIFIED
-  in the research (executive summary, item 18), so a text that gives it
-  says so.
+  seeded generator"). Their size is not the drawing's to decide: the
+  phenotype gives it, larger for a calico than for a tortoiseshell as
+  the domain spec asks, marked UNVERIFIED as the research does
+  (executive summary, item 18), and the plan only reads it
+  (`docs/architecture.md`, section 1).
 - **The seed of the turbulence of the white** is an integer from the
   stream `"whiteEdge"`.
 - **The rule of the core holds here**: integer draws, and the geometry of

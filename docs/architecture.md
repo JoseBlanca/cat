@@ -14,8 +14,9 @@ written on 1 December 2026 before any code, from three sources:
 - the research that corrected it, [`docs/research/cat-coat-genetics-research.md`](research/cat-coat-genetics-research.md);
 - the decisions the owner took in conversation on 1 December 2026, each marked "decided by the owner" below.
 
-State: **draft**, on the branch `design/architecture`, not yet reviewed
-or approved.
+State: **revised** on 1 December 2026, after the architecture-reviewer
+and first-reader subagents; on the branch `design/architecture`; not yet
+approved by the owner.
 
 cat_coat is a set of static web applications that teach genetics with
 the coat of the domestic cat, in Spanish and in English. The first is
@@ -26,6 +27,61 @@ genotype gives that cat. Two more are planned:
 - the **problems**: genetics exercises for class.
 
 They share one genetics core and one drawing of the cat.
+
+Approving this document fixes the layers, the four values of section 1,
+the genotype of section 2 and the invariants of section 11. Every
+module spec is then written to fit them, and changing one later means
+revising this document first. None of the open points of section 15
+blocks the first module spec: each has a "meanwhile" that the spec
+follows.
+
+### Words of the web used here
+
+- **SVG**: the format of the cat's drawing, a text file of shapes that
+  the browser draws at any size. The artwork is in **layers**, one group
+  of shapes per part of the coat. A **mask** hides part of a layer, for
+  example everything outside a tortoiseshell's orange patches. A
+  **filter** is an effect the browser computes pixel by pixel, such as a
+  blur.
+- **Custom property**: a named colour value in the style of the page,
+  such as `--ground`, that every layer of the cat reads, so the cat is
+  recoloured by changing a few values.
+- **DOM**: the page as the browser holds it in memory, which code can
+  change.
+- **React**: the library that builds the screens from components, pieces
+  of interface such as the allele picker or the cat. **React Aria**:
+  components from Adobe that already work with the keyboard and screen
+  readers. **React Compiler**: an optional build step that makes React
+  skip redrawing parts of the screen that did not change.
+- **Vite**: the build tool that turns the TypeScript and the data into
+  the files the browser downloads. It cuts the code into **chunks**,
+  files the browser downloads once and reuses on every page of the site.
+- **Vitest**, **Playwright**, **ESLint**: the unit tests, the tests in
+  real browsers (Chrome, Firefox and Safari's engines), and the checker
+  of the code's rules.
+- **Query string**: the part of an address after `?`, such as
+  `?lang=es`. The page can read it and rewrite it without reloading,
+  through the browser's **history API**.
+- **Browser storage**: a small store per site in the user's browser,
+  which survives closing the tab.
+- **Gzipped**: compressed as the server sends it. Download sizes are
+  quoted this way.
+- **Web worker**: a second thread of the page, for a computation that
+  would otherwise freeze the screen.
+- **WCAG 2.2 AA**: the W3C's accessibility standard, at the level that
+  public bodies in the EU are required to meet.
+
+In the genetics:
+- a **registry** is a cat fancy organisation that names coat colours:
+  CFA (USA), FIFe (Europe), TICA, GCCF (UK);
+- **EMS** is FIFe's code system, a short code per colour such as
+  `n 22`;
+- the **grade of white** is the breeders' 1 to 10 scale of how much of
+  the coat is white, from a few white hairs (1) to almost all white
+  (10) (domain spec, Stochastic traits).
+
+popnei_web, mentioned in a few places, is the owner's previous web
+application, whose rules and tool choices this project starts from.
 
 ## 1. The path from a genotype to the cat on the screen
 
@@ -56,7 +112,8 @@ Genotype ──resolve──▶ Phenotype ──realize(seed)──▶ Individua
   "deterministic genetics" (Purpose and scope).
 - **Individual**: one cat with that phenotype, with what the genotype
   leaves to chance drawn from a seed. The seed is a 32-bit integer the
-  page shows, and the re-roll button changes it. Two traits are drawn:
+  page shows. A "re-roll" button replaces it with a new one, showing
+  another cat with the same genotype. Two traits are drawn:
   - the grade of white of a cat with S. The research says it is a
     "noisy, overlapping" function of the genotype (research, section
     4.5).
@@ -67,20 +124,42 @@ Genotype ──resolve──▶ Phenotype ──realize(seed)──▶ Individua
 
   `realize` lives in the core, because the name depends on the grade: a
   cat with S and grade 2 is a bicolour, and with grade 8 a van.
+
+  `realize` reads the phenotype alone, never the genotype. So the
+  phenotype carries what the draws need: the KIT genotype of a white
+  cat, for the weights of its eyes, and the class of white spotting,
+  one copy of S or two.
 - **CatPlan**: which layers of the artwork show, the value of every
   colour, and the shapes of the tortoiseshell patches. `planCat` in
   `src/render` makes it from the individual, the seed and the palette
   (`.claude/skills/coding/render.md`). Where the patches fall is the
   drawing's business, not the genetics', so their geometry is drawn
-  here, from the same seed.
+  here, from the same seed. How large they are is genetics: the domain
+  spec makes a calico's patches larger than a tortoiseshell's, a claim
+  the research marks UNVERIFIED (executive summary, item 18). So the
+  phenotype gives the patch size, with its certainty, and `planCat`
+  only reads it. The orange patches are drawn on the artwork's tortie
+  layer and the rest on its base layer, whatever the order of the
+  alleles, so O/o and o/O with the same seed draw the same cat.
+
+The shapes of the phenotype and of the steps are in the module spec of
+the chain, [`docs/specs/core/genotype-and-resolve.md`](specs/core/genotype-and-resolve.md).
 
 The cross simulator uses the same path. It works on genotypes alone: it
 makes the offspring genotypes and their probabilities (section 2, "The
 cross"). It groups them by the **class name** of their phenotype, a name
-made without the seed: "black and white", not "black van". The domain
-spec asks that what is random in the drawing does not split a class of
-offspring (Cross mode, Computing ratios, step 4). The kittens of its
-litter are individuals, each with its own seed.
+made without the seed. The domain spec asks that what is random does
+not split a class of offspring (Cross mode, Computing ratios, step 4).
+The class name keeps everything the genotype decides:
+- one copy of S and two copies are different classes, "black with some
+  white" and "black with much white", so S/w+ × S/w+ shows 1:2:1, the
+  incomplete dominance of the domain spec, and not a 3:1 that would
+  teach S as dominant;
+- a white cat's class is "white", without the colour of its eyes, which
+  is drawn. The registries that name a white cat by its eyes ("blue-eyed
+  white", CFA) do so in the individual's name.
+
+The kittens of its litter are individuals, each with its own seed.
 
 Why four values and not one function from genotype to drawing:
 - **The genetics is tested alone.** The phenotype is checked against the
@@ -122,8 +201,10 @@ And the data files hold plain strings, which a union of literals checks
 directly.
 
 **Allele ids are ASCII; the symbol is drawn apart.** An allele's id is
-its symbol with the superscript run together, `"cs"`, `"tb"`, `"TiA"`,
-and `"wt"` where the symbol is `+`. The id is what a data file, a link
+its symbol with the superscript run together, `"cs"`, `"tb"`, `"TiA"`.
+A superscript `+` is written `wt`, so Ti<sup>+</sup> is `"Tiwt"` and
+w<sup>+</sup> is `"wwt"`. That keeps every id a valid part of an address
+and never equal to the id of a locus. The id is what a data file, a link
 and a test use, and it never changes. The symbol as a reader sees it,
 c<sup>s</sup>, is made from the id by the texts
 (`.claude/skills/coding/i18n.md`, "The notation").
@@ -180,6 +261,15 @@ alone, and a red father with a black mother gives tortoiseshell
 daughters and black sons. An XXY cat is sterile in a cross (domain spec,
 Edge cases).
 
+Without linkage, the cross puts each locus's offspring in canonical form
+before combining loci, since order by parent of origin is then
+irrelevant. Kept ordered, a pair has four kinds of offspring at a locus
+where both parents are heterozygous, against three canonical. For a
+cross heterozygous at nine loci that is 4⁹ = 262,144 classes against
+3⁹ = 19,683, which would push a cross the domain spec means to be exact
+past its limit of 10⁵ and into drawing. The order is used only by
+linkage, when that option is on.
+
 ## 3. The loci: types in the code, descriptions in the data
 
 The alleles of each locus and their order of dominance are written in
@@ -196,9 +286,10 @@ A Vitest test checks that the ids of the JSON and of the TypeScript are
 the same sets.
 
 **The rules of dominance within a locus are tables checked by the
-compiler.** Each table maps a genotype of one locus to its class, written
-with `satisfies Record<…>`, so adding an allele makes every table that
-does not cover it fail the type check. Examples: B to the type of
+compiler.** Each table maps a genotype of one locus to its class. It
+is declared as having one entry for every pair of that locus's
+alleles. If an allele is added to the locus, the compiler finds the
+pairs with no entry and refuses to build until each table has them. Examples: B to the type of
 eumelanin, the TYR genotype to its restriction class (research, section
 2.2), KIT to none, some white, or white. This is the step where the
 alleles of one gene interact: dominance, the allelic series of B and C,
@@ -282,15 +373,17 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | `i18n/*.json` | every text a user reads, both languages in each entry, with its sources | `src/ui`, `src/apps` |
 
 The JSON files are imported by the code, so Vite bundles them into the
-JavaScript of the page. Nothing is fetched at run time. A test parses
-every file at build time, so a broken file fails the build, not a
-class.
+JavaScript of the page. Nothing is fetched at run time. A test reads
+and checks every file before each build, so a broken data file stops
+the build, instead of reaching a classroom.
 
 ## 7. Pages, the build, and publishing
 
 - **One page per application**, made by Vite's multi-page build
-  (`appType: "mpa"`). Each page is an `index.html` with its own entry
-  module, and the files are built from what each entry imports. The
+  (`appType: "mpa"`). Each page is an `index.html` in a folder of its
+  own at the root of the repository, `builder/index.html`, with its own
+  entry module, `src/apps/builder/main.tsx`. Vite writes a page where it
+  finds it, so the folder becomes the address. The
   addresses are `jblanca.net/cat_coat/`, a short home page that links
   the applications, and `jblanca.net/cat_coat/builder/`. Later come
   `…/cross/` and `…/problems/`. Code shared by two pages, React and the
@@ -316,16 +409,28 @@ class.
 3. the first of the browser's languages that starts with `es` or `en`;
 4. English.
 
-The switch on every page changes the address with the history API, so
+The switch on every page rewrites the address with the history API, so
 that a teacher who copies the address shares the language too, and
-writes the choice to storage. A read of the storage that throws, as in
+writes the choice to storage. The static `<title>` and `lang` of each
+`index.html` are English, so a link pasted into a class's tools shows
+an English preview; the page sets both to the chosen language on load.
+
+**Every rewrite of the address replaces the current entry**
+(`replaceState`) instead of adding one, so that the back button leaves
+the page instead of stepping through every allele a student tried. The
+rewrites are throttled to at most one every 300 ms, and a failure is
+caught. Safari refuses more than 100 rewrites in 30 seconds with an
+error, which a student re-rolling quickly would reach. A read of the storage that throws, as in
 some private windows, falls back to step 3. Changing the language
 changes nothing else on the page (`.claude/skills/coding/i18n.md`, "The
 language of the page").
 
 **The builder's cat goes in the address**: the genotype, the karyotype,
-the seed and the chosen eye colour, as parameters of the query, for
-example `?v=1&g=…&s=…`. A teacher sends a cat to a class by sending a
+the seed and the user's choices, as parameters of the query, for
+example `?v=1&g=…&s=…`. Today the only choice is the colour of the
+eyes. A temperature for the colourpoint is a candidate (Open 8); it
+would be a choice passed to `realize` and one more parameter of the
+link. A teacher sends a cat to a class by sending a
 link, and a reload keeps the cat. The query string is used, not the
 part after `#`, because GitHub Pages serves the same `index.html`
 whatever the query, and the query is the part a teacher's tools keep
@@ -349,8 +454,9 @@ will decide theirs in their own designs.
 Vite's `?raw`, so it is part of the JavaScript of the page and is never
 fetched alone. The component of `src/ui` that draws a cat parses it once
 into a template. For each cat, it makes a copy whose ids get a suffix of
-their own; two cats on one page with the same ids would cut each other's
-masks. Then it sets the attributes and colours that the `CatPlan` gives.
+their own. A mask is found by its id in the whole page, so with two
+cats sharing ids, the second cat would be cut by the first one's
+tortoiseshell patches. Then it sets the attributes and colours that the `CatPlan` gives.
 A new phenotype changes attributes on the same copy. It does not make a
 new one (`.claude/skills/coding/render.md`, "On the screen").
 
@@ -405,8 +511,13 @@ three are added by this design.
    name of another.
 4. **The same seed gives the same cat in every browser.** Chance comes
    from the core's seeded generator, with one stream per purpose, and
-   from nothing else. The one known exception is the edge of the white,
-   drawn by the browser's filters (section 9).
+   from nothing else. **Changed** from the designing skill's version:
+   the edge of the white is drawn by the browser's filters (section 9),
+   so it can differ by a pixel between engines. What relies on it, and
+   how: the Playwright screenshots of a cat with white compare each
+   engine with its own reference, never one engine with another; and
+   the exported SVG may be drawn slightly otherwise by a program that
+   is not a browser, which the export's help says.
 5. **Every text a user reads is in the data, in Spanish and English.**
 6. **Every claim of genetics a user reads has its source** in the
    research, and what the research holds uncertain is shown as
@@ -431,8 +542,15 @@ three are added by this design.
   leaked into the phenotype.
 - The teaching crosses of the domain spec, with their fractions worked
   by hand, at the cross.
-- A property test over every genotype: one class name each; `resolve`
-  never throws; two runs give equal results.
+- Property tests over genotypes: one class name each; `resolve` never
+  throws; two runs give equal results. There are over ten million
+  canonical genotypes, so the test runs a sample from a fixed seed and
+  every pair of each locus against a few fixed backgrounds. A full run
+  is measured once the code exists.
+- The cost of drawing. Each cat with white runs a turbulence, a
+  displacement and two blurs in the browser. A litter of six such cats
+  is timed on the built site in Safari and Firefox when the cross is
+  built; over 50 ms comes back here.
 - Performance. The cross makes every combination of the segregating loci
   and runs `resolve` on each. If a cross that the screen allows (up to
   10⁵ classes, domain spec, Cross mode) takes more than 50 ms on the
@@ -444,23 +562,40 @@ three are added by this design.
 - **The format of the link** (section 8): teachers' links must keep
   working.
 - **The allele ids** (section 2): they are in the links and the data.
-- **The seeded generator and its streams**: a change gives a different
-  cat for every seed a teacher has shown a class.
+- **What turns a seed into a cat**: the seeded generator and its
+  streams, and also the numbers that are tuned by eye. Those numbers
+  are the distributions of the grade of white, the weights of the eyes
+  under W, the table from grade to the threshold of the white map, and
+  the way the patches of a tortoiseshell are drawn. A change to any of
+  them gives another cat for a seed already in a link: a "black and
+  white" shared with a class can come back as a "black van", with
+  another name. So each such change raises the version `v` of the link,
+  and the page draws an old link with the numbers of its version, or
+  says that the cat may look different.
 - **The addresses** `jblanca.net/cat_coat/` and `…/builder/`.
 
 ## 14. The costs of the web
 
 - **Download.** The builder's first load is React and react-dom, the
   React Aria components it uses, the core, the texts of both languages
-  and the artwork, which is 26 KB gzipped. React 19 with react-dom is
-  near 60 KB gzipped by its published figures, not measured here. The
-  total is measured on the first build and written here. A class of
+  and the artwork, which is 26 KB gzipped. The nearest measured figure:
+  popnei_web's first script, with the same React and React Aria, was
+  113.30 KB gzipped in English alone (`.claude/skills/coding/configs.md`).
+  The budget for the builder's first load is 150 KB gzipped, scripts
+  and artwork together. It is measured on the first build and written
+  here, and a page over it comes back to this design. A class of
   thirty on one school network loads it thirty times. The shared chunks
   are cached once for the whole site.
 - **A frozen page.** `resolve` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
   its input (section 12).
-- **The browsers**: section 10.
+- **The browsers**: section 10. The artwork sets its colours with
+  `fill="var(--ground, …)"`, a custom property inside an SVG attribute,
+  which engines have not always handled alike. Playwright runs only the
+  current engines, so the floor is checked once by hand in Safari 16.4
+  and Firefox 115 when the first cat is drawn. If either fails, the
+  generator in `tools/cat-art/` writes `style="fill: var(…)"` instead,
+  which every engine of the floor reads.
 - **What GitHub Pages does not allow**: code on the server, custom HTTP
   headers, and fetching from another origin. The design needs none of
   them.
@@ -494,15 +629,31 @@ Each has a recommendation, and what is done meanwhile.
 4. **The white of a spotted cat**: keep the artwork's filtered map,
    smooth and following any grade but able to differ by a pixel between
    engines, or move to vector shapes, one per grade, identical
-   everywhere but with fewer steps. Recommended: keep the map.
+   everywhere but with fewer steps. Recommended, and done meanwhile:
+   keep the map.
 5. **The proposed development tools** of section 10, and the React
-   Compiler, a build step that removes the need to write some
-   optimisations by hand. Recommended: take all of them, and the
-   compiler on, as popnei_web does.
-6. **The oldest browsers to support.** Recommended: popnei_web's floor.
-   An older Safari would be needed only if the schools that will use the
-   site have iPads that cannot update past iPadOS 16.
+   Compiler. None changes what a user sees. They decide how much the
+   tests catch: fast-check tries thousands of random genotypes where a
+   hand-written test tries a few; axe-core finds accessibility faults
+   automatically. The React Compiler saves writing some speed-ups by
+   hand. Each is one more thing to upgrade. Recommended: take all of
+   them, compiler on, as popnei_web does. Meanwhile nothing is installed
+   until the scaffold, so no code waits on this answer.
+6. **The oldest browsers to support.** Safari 16.4 is from March 2023.
+   An iPad that cannot run iPadOS 16 cannot update its Safari that
+   far: the iPad Air 2, the iPad mini 4 and older models (from Apple's
+   compatibility list as I recall it, not checked today). Is any school you expect to use the
+   site on such iPads? Recommended, and done meanwhile: popnei_web's
+   floor; lowering it later costs checking the APIs the code uses, not a
+   rewrite.
 7. **The default registry for names, and names in Spanish** (research,
    open question 6). Recommended: CFA-style English names, with FIFe's
    EMS code shown beside them; on a Spanish page, a Spanish name with the
    registry's English name beside it.
+8. **A temperature slider for the colourpoint** (domain spec, Edge
+   cases; research, section 4.4). The c<sup>s</sup> enzyme works less
+   at body temperature, so a colder cat has darker points. The slider
+   would be an environmental input, the only one, passed to `realize`
+   beside the eye colour and kept in the link. Recommended: not in v1,
+   since there is no enzyme data for the cat, only the human
+   equivalent; the link's version leaves room to add it.

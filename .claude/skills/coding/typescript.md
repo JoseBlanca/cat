@@ -161,7 +161,7 @@ Two of the options go beyond `strict` and change how code is written:
   the drawing and the keys of the texts. The ids of the loci are their
   symbols, `"O"`, `"A"`, `"B"`, `"C"`, `"D"`, `"I"`, `"T"`, `"Ti"`,
   `"Sp"`, `"KIT"`, `"L"`, and the ids of the alleles their symbols in
-  ASCII, `"cs"` for c<sup>s</sup> and `"wt"` where the symbol is `+`, as
+  ASCII, `"cs"` for c<sup>s</sup> and `"wwt"` for w<sup>+</sup>, a superscript `+` written `wt`, as
   `core.md` sets them.
 - `camelCase` for values, functions and fields, `PascalCase` for types
   and React components, `UPPER_SNAKE_CASE` for a constant of a module
