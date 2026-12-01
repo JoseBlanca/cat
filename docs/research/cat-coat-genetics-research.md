@@ -500,6 +500,109 @@ I found no tool that combines rendering, epistasis explanation and molecular sta
 
 ---
 
+## 9. The hair shaft: banding and pigment by genotype
+
+Added 1 December 2026. This section answers how the pigment along one hair follows from the genotype and from the place of the hair in the coat pattern, so that the app can draw "a hair" beside the cat. Each answer says whether it rests on cat data or on another species (mouse, dog, human), and what could not be sourced is marked UNVERIFIED. Hobbyist sites were not used as sources.
+
+Two facts of hair growth make everything below follow. A hair is built from its base: the melanocytes of the follicle bulb put pigment into the shaft while it grows (the growth phase, **anagen**), so the tip is the part made first and the base the part made last. The colour at a point of the shaft therefore records what the melanocytes were making at that moment of anagen. The signals that set the pigment type and amount come from the **dermal papilla**, the small group of mesenchymal cells at the base of the follicle: ASIP (agouti protein) in mouse, from a hair-cycle promoter separate from the ventral one [R64, R65, R66], Edn3 in cat [R13].
+
+### 9.1 Agouti (banded) hair, A/-
+
+- **Mechanism (mouse).** The hair-cycle *Agouti* promoter is "active at the midpoint of the hair cycle", and its transcripts are confined to the dermal papilla [R64]. Measured in mouse back skin after birth (first hair cycle), agouti mRNA is "extremely low at p0", rises "rapidly from p1 to p3" and is back to baseline by p7 [R66]. ASIP blocks MC1R, so melanocytes switch to phaeomelanin while it is present and back to eumelanin when it stops. In mouse this gives one **subapical yellow band**: black tip, yellow band, black lower shaft. Measured on mouse zigzag hairs (the undercoat type), the yellow band covers less than half of the terminal segment in wild type, and virtually all wild-type hairs have a black tip [R66].
+- **Hair types (mouse).** In mouse, guard hairs are "completely black" and their follicles show no agouti expression; awl and auchene hairs are banded or black [R66]. This is a mouse fact and does not carry over to cats (next point).
+- **Cat: banding and the dark tip.** The Siberian golden study describes "the short subapical [yellow band] usually observed in agouti hair" of cats [R48], so the cat agouti hair also has a dark tip. Kaelin et al. [R13] draw one band per hair in their diagram but add that "in reality cat hairs frequently exhibit multiple pheomelanic bands". The guard hairs of tabby domestic cats are banded: Lehmann & Stefen [R73] compared the banding patterns of guard hairs of wildcats and tabby domestic cats and found "several banding patterns ... some shared between both cat forms, but with different frequencies" (the counts per pattern are in the paper, which I could not read beyond the abstract; UNVERIFIED here). So, unlike in mouse, cat guard hairs carry bands.
+- **How many bands.** No primary count of bands per hair in cats was found. The CFA Abyssinian standard asks for a coat "long enough to accommodate two or three dark bands of ticking", with "the extreme outer tip to be the darkest" [R74]. That is a show ideal, not a measurement, but it gives a plausible range for drawing: one to three phaeomelanic bands, dark tip. The Górska review [R12] attributes multiple bands to "cyclical on–off expression of ASIP during the hair growth cycle"; I found no cat expression data showing several ASIP pulses in one anagen (mechanism UNVERIFIED in cats).
+- **Base of the hair.** In mouse the base is black (ASIP is off again late in anagen) [R66]. In cats the base colour varies: the CFA standard asks for "undercoat color clear and bright to the skin" and disqualifies a "grey undercoat close to the skin" [R74], which shows that a grey (eumelanic) base occurs and is selected against in the breed. No primary data on the base of cat agouti hairs was found (UNVERIFIED).
+- **Undercoat versus guard hairs in cats.** No primary description of banding in cat down hairs was found (UNVERIFIED). The CFA wording ("orange-brown undercoat" in ruddy Abyssinians) suggests that the down hairs are mostly phaeomelanic, but that is a standard, not a measurement.
+
+### 9.2 Tabby pattern at the hair level
+
+- **Cat.** Kaelin et al. 2012 [R13]: tabby markings are "a light background component in which individual hairs have extensive light bands, and ... a superimposed darker component in which hairs have little or no banding". At 7 weeks of gestation "melanocytes are present in both dark and light areas but produce more" melanin in the dark ones: the difference is in pigment activity, not in cell type.
+- **Mechanism (cat, with a mouse test).** In neonatal domestic cat skin, *Edn3* mRNA was about twofold higher in dark than in light areas (qRT-PCR, 4 paired samples) and in situ hybridisation placed it in the dermal papilla [R13]. In *A^y* mice, which make phaeomelanin everywhere, an *Edn3* transgene turned yellow hair dark [R13]. The model: the dermal papilla of a follicle in a dark marking keeps producing Edn3 through successive hair cycles, which overrides the ASIP pulse and makes the hair eumelanic along its length. Kaelin 2021 [R14] adds that fetal *Dkk4*-expressing skin gives rise to follicles "that later produce dark pigment throughout successive hair cycles".
+- **For drawing:** a hair from a stripe is dark from tip to base, or has only a narrow, dull band; a hair from the background is banded as in 9.1. A ticked cat (Ti^A/Ti^A) has background-type banded hairs over the body [R14].
+
+### 9.3 Non-agouti, a/a
+
+- **Cat.** With ASIP lost, melanocytes stay "in a state of eumelanin production throughout the hair cycle" and hairs lack banding [R12]; the Burmese hair is "not banded due to a loss-of-function Agouti allele" [R14]. Prieur & Collier [R67] found that black cat hair "contains numerous small dark brown to black melanin granules uniformly distributed throughout all portions" (light microscopy of hair).
+- **Ghost markings.** Kaelin 2012 [R13]: a/a gives a "ghost pattern" in which stripes are "difficult or impossible to visualize, because eumelanogenic genes ... are already up-regulated". At the hair level, a stripe hair and a background hair are both solid eumelanin; any visible difference would be in pigment amount or sheen. No measurement of that difference in cat hairs was found (UNVERIFIED). Ghost markings that fade with age in kittens are described in the review [R12] from breeder sources (UNVERIFIED).
+
+### 9.4 Orange, O
+
+- **Cat.** *Arhgap36* is expressed in the hair-follicle melanocytes of orange cats, at the boundary between the hair matrix and the dermal papilla, and orange melanoblasts make less *Tyrp1* and *Dct*, the enzymes of eumelanin [R2]. So an orange hair is phaeomelanin along its whole length, whatever the ASIP genotype.
+- **Darker and lighter red.** In an orange cat the "tabby markings are a dark orange" [R2]. Kaelin et al. propose that Edn3, through its Gq-coupled receptor and protein kinase C, "increases melanogenic enzyme activity independently of PKA", whereas pigment-type switching needs PKA, which ARHGAP36 removes. Hairs in the markings thus carry more phaeomelanin, not a different pigment. This is a proposal backed by the phenotype, not a measurement on hairs. The Górska review [R12] states that phaeomelanin "has a lower contrast in hair shaft banding than eumelanin", which implies faint bands in red agouti hairs. Whether an orange A/- hair shows a lighter band where the ASIP pulse falls, and why, was not found in primary data (UNVERIFIED; one possibility is that ASIP also lowers melanogenic activity, which would act even without PKA).
+
+### 9.5 Silver, I
+
+- **Cat.** Menotti-Raymond et al. [R11]: silver mutations "suppress the development of pigment in the hair", with "an apparently greater influence on the production of pheomelanin than eumelanin". Prieur & Collier [R67] measured the smoke hair (a/a with I): "a paucity of melanin granules in the basal portions of the hair", with granules otherwise of normal size and distribution [R12 summarising R67]. So a smoke hair is dark at the tip and pale at the base.
+- **Silver agouti hair.** The phaeomelanic band becomes white or near-white and the base is pale; pigment stays at the tip and in the dark bands. The Górska review [R12] gives the share of the hair that is pigmented: about one-half in silver tabby, about one-third in shaded silver, the distal one-eighth to one-tenth in shell (chinchilla). These figures come from breeder literature cited by the review, not from measurements (UNVERIFIED as numbers).
+- **Conflict to keep in view.** The same review says that the suppression of eumelanin is "typically more visually pronounced", which contradicts Menotti-Raymond's "greater influence on the production of pheomelanin" [R11]. The primary source is Menotti-Raymond; the app should follow it (the yellow band goes white, the dark tip stays dark).
+
+### 9.6 Wide band, CORIN
+
+- **Mouse.** *Corin* is expressed only in the dermal papilla and acts downstream of agouti expression as a suppressor of the agouti pathway [R66]. Agouti mRNA timing is unchanged in *Corin* mutants, yet the yellow band widens toward both ends: zigzag hairs with a long basal extension of the band rose from 33% to 85%, 70% of mutant zigzags lost the black tip, and in extreme hairs the band ran the whole terminal segment. Guard hairs stayed black [R66].
+- **Cat.** Siberian sunshine hairs "showed a large yellow band instead of the short subapical one" [R48]; British copper hairs "showed a wideband modification", with eumelanin restricted to the tail tip [R50]. Both are recessive *CORIN* alleles. No band widths were measured in cat hairs (UNVERIFIED as numbers).
+- **Tipping.** Wide band plus silver is the classical explanation of shaded and chinchilla (white base and band, short dark tip); this remains a hypothesis for Persians, whose golden and chinchilla are still unexplained molecularly [R12]. Silver plus a *CORIN* allele in Siberians gives "silver sunshine" (bimetallic) [R12].
+
+### 9.7 Dilute, D (MLPH)
+
+- **Cat.** Prieur & Collier [R67]: blue cat hair has "a larger basic melanin granule, some very large but relatively regularly shaped granules, and a non-uniform distribution of granules", resembling the hair of dilute mice. Chédiak–Higashi cats (a different, lysosomal defect, in a line of blue smoke Persians) have still larger, irregular granules [R67, R68].
+- **Mechanism (mouse).** *Mlph* (the mouse *leaden* gene) is part of the complex that carries melanosomes to the tips of the melanocyte's dendrites, from where they pass into the growing hair [R69]. Without it, pigment reaches the shaft in fewer, larger clumps.
+- **Why paler.** The same pigment in fewer, larger clumps with gaps between them absorbs less of the light crossing the hair, so the hair looks grey-blue rather than black, and cream rather than red. This optical explanation is the usual one but I found no measurement of it in cat hair (UNVERIFIED as a measured effect). For drawing: the bands stay where they are, and both pigments are lighter.
+
+### 9.8 Brown and cinnamon, B (TYRP1)
+
+- Brown and cinnamon change eumelanin only [R7, R9]; the phaeomelanic band of an agouti hair is unchanged. No study of melanosome shape or colour in the hair of chocolate or cinnamon cats was found (UNVERIFIED). For drawing: same banding, dark parts brown or light reddish-brown.
+
+### 9.9 Colourpoint, C (TYR)
+
+- **Analogy from human.** In temperature-sensitive human OCA1, hair-bulb tyrosinase activity was lost above 35–37 °C, giving white scalp hair and darker hair on the cooler extremities [R41, R42] (section 4.4).
+- **For the hair:** pigment is laid down in the bulb during anagen, so a hair records the skin temperature of its follicle while it grew. A body hair of a c^s/c^s cat is pale cream along its whole length, a point hair dark. Banding in an agouti colourpoint hair ("lynx point") is kept but faint on the body. No cat measurement of pigment along body versus point hairs was found (UNVERIFIED); that a hair which grows during a cold spell can be dark along part of its length follows from this logic but was not found in a primary source (UNVERIFIED).
+
+### 9.10 White, KIT (W, S)
+
+- **Cat.** The KIT white spotting allele "negatively affects the ability of developing melanocytes to survive as they migrate away from the neural crest" [R2]. Where no melanocytes reach the skin, the follicles have no pigment cells and the hair has no melanin from tip to base. No histology of the follicles of white cats was found for this section (UNVERIFIED as direct observation). The white hair is the same structure, unpigmented.
+
+### 9.11 Numbers for drawing a plausible hair
+
+- **Length (cat).** Ryder [R70], four cats in Australia, 20 months: outer coat about 25 mm and undercoat about 12 mm in summer, 30 mm and 15 mm in winter. Lehmann & Stefen [R73]: guard hairs longer than 50 mm can be attributed to wildcats, and tabby domestic cat hairs are shorter. A ratio of about 2:1 between guard and down hair length is therefore a fair default for a shorthair. Long-haired (FGF5) coat lengths were not found in primary data (UNVERIFIED).
+- **Growth and moult (cat).** Hair growth on the mid-side follows the seasons, from 289 µg/cm²/day in summer to 62 in winter (39 short-haired cats, New Zealand, 416 days) [R71]. Cats replace hair "in a mosaic pattern" rather than in waves [R71, citing R72], and in summer no more than 70% of outer-coat and 50% of undercoat follicles were active [R70]. So neighbouring hairs are of different ages, and a coat is never made of identical hairs.
+- **Band proportions.** No measured band widths in cat hairs were found. The figures available are the silver shares of [R12] (breeder-derived) and the mouse zigzag measurements of [R66]. Any proportions the app draws are illustrative.
+
+### 9.12 Implications for drawing a hair in the app
+
+The drawing is a vertical strip from base (bottom) to tip (top), or the reverse, with a short dark tip, bands, and the rest of the shaft. The colours are named as phenotype terms; the app maps them to its palette. "Dark" means the eumelanin colour of the genotype (black, chocolate, cinnamon, blue, lilac, fawn); "light" means the phaeomelanin colour (red, cream). Proportions are illustrative.
+
+| Genotype or phenotype | Tip | Middle of the shaft | Base | Source and strength |
+| --- | --- | --- | --- | --- |
+| A/-, background of a tabby (or ticked) | dark, short | one or two light bands separated by dark | dark or greyish, varies | Cat [R13, R48]; band count from a registry standard [R74]; base UNVERIFIED |
+| A/-, hair from a dark marking | dark | dark, at most a narrow dull light band | dark | Cat [R13] |
+| a/a (any pattern) | dark | dark | dark | Cat [R12, R67] |
+| O (orange), background | red | red with faint lighter band(s) | red | Cat [R2, R12]; faint band UNVERIFIED |
+| O, hair from a marking | deeper red | deeper red | deeper red | Cat [R2], proposed mechanism |
+| A/- I/- (silver tabby), background | dark | white band(s) | white | Cat [R11]; proportions from [R12], breeder-derived |
+| A/- I/-, marking | dark | dark, may thin toward the base | pale | Cat [R11, R12]; UNVERIFIED in detail |
+| a/a I/- (smoke) | dark, about the upper half | dark fading | white | Cat [R67]; proportion UNVERIFIED |
+| O I/- (cameo) | pale red | near-white | white | Cat [R11, R12] |
+| Shaded / chinchilla | dark, about one-third / one-eighth to one-tenth | white | white | Review, breeder-derived [R12] |
+| CORIN wide band (sunshine, copper) | dark, short or absent | wide warm light band | light, extends toward the base | Cat [R48, R50]; mouse proportions [R66] |
+| d/d (dilute) | same layout | same layout | same layout | Cat [R67]; both colours paler; optional speckled texture |
+| b, b^l | same layout | light band unchanged | same layout | Cat [R7, R9]; dark parts brown or cinnamon |
+| c^s/c^s body hair | pale | pale, bands faint | pale | Human analogy [R41]; UNVERIFIED in cat hairs |
+| c^s/c^s point hair | dark (seal) | as for C/- | as for C/- | Human analogy [R41] |
+| W, or a white area of S | white | white | white | Cat [R2] (no melanocytes); histology UNVERIFIED |
+
+What is uncertain and should be said in the app's text:
+
+- The number of bands (one to three) and their widths are illustrative; no cat measurement was found.
+- The base colour of agouti hairs varies in cats (grey to light); the app can draw it dark and say so.
+- The faint banding of orange agouti hairs, and its cause, are not established.
+- Silver, shaded and chinchilla proportions come from breeder literature through a review.
+- The down hairs (undercoat) of cats are not described in primary data; drawing one guard hair is safer than drawing a guard and a down hair with different bands.
+
+Ideas only, not sources: hobbyist pages (for example messybeast.com and sparrows-garden.com) describe and photograph banded, smoke and shaded hairs in detail. They can suggest what to look for but are not cited here.
+
+---
+
 ## Open questions for the spec owner
 
 1. **Ti naming.** Use one "Ti^A" allele, or the two molecular alleles (C63Y / A18V) with OMIA's Ti^A / Ti^CK names? This also affects the Burmese preset.
@@ -577,12 +680,23 @@ Primary literature (PubMed IDs and DOIs verified via NCBI E-utilities on 2026-12
 - [R61] Gandolfi B, Alamri S, Darby WG, et al. 2016. A dominant TRPV4 variant underlies osteochondrodysplasia in Scottish fold cats. *Osteoarthritis Cartilage* 24:1441–1450. doi:10.1016/j.joca.2016.03.019. PMID 27063440. (OMIA 000319-9685)
 - [R62] Buckingham KJ, McMillin MJ, Brassil MM, et al. 2013. Multiple mutant T alleles cause haploinsufficiency of Brachyury and short tails in Manx cats. *Mamm Genome* 24:400–408. doi:10.1007/s00335-013-9471-1. PMID 23949773, PMC3848309. (OMIA 000975-9685)
 - [R63] Lettice LA, Hill AE, Devenney PS, Hill RE. 2008. Point mutations in a distant sonic hedgehog cis-regulator generate a variable regulatory output responsible for preaxial polydactyly. *Hum Mol Genet* 17:978–985. doi:10.1093/hmg/ddm370. PMID 18156157. (OMIA 000810-9685)
+- [R64] Millar SE, Miller MW, Stevens ME, Barsh GS. 1995. Expression and transgenic studies of the mouse agouti gene provide insight into the mechanisms by which mammalian coat color patterns are generated. *Development* 121:3223–3232. doi:10.1242/dev.121.10.3223. PMID 7588057. (mouse)
+- [R65] Vrieling H, Duhl DM, Millar SE, Miller KA, Barsh GS. 1994. Differences in dorsal and ventral pigmentation result from regional expression of the mouse agouti gene. *PNAS* 91:5667–5671. doi:10.1073/pnas.91.12.5667. PMID 8202545, PMC44057. (mouse; hair-cycle and ventral promoters)
+- [R66] Enshell-Seijffers D, Lindon C, Morgan BA. 2008. The serine protease Corin is a novel modifier of the Agouti pathway. *Development* 135:217–225. doi:10.1242/dev.011031. PMID 18057101, PMC2186067. (mouse; hair-type band measurements and agouti timing)
+- [R67] Prieur DJ, Collier LL. 1981. Morphologic basis of inherited coat-color dilutions of cats. *J Hered* 72:178–182. doi:10.1093/oxfordjournals.jhered.a109468. PMID 7276525. (cat; abstract read, full text not)
+- [R68] Kramer JW, Davis WC, Prieur DJ. 1977. The Chediak-Higashi syndrome of cats. *Lab Invest* 36:554–562. PMID 865082. (cat)
+- [R69] Matesic LE, Yip R, Reuss AE, et al. 2001. Mutations in Mlph, encoding a member of the Rab effector family, cause the melanosome transport defects observed in leaden mice. *PNAS* 98:10238–10243. doi:10.1073/pnas.181336698. PMID 11504925, PMC56945. (mouse)
+- [R70] Ryder ML. 1976. Seasonal changes in the coat of the cat. *Res Vet Sci* 21:280–283. PMID 1025634. (cat, 4 animals)
+- [R71] Hendriks WH, Tarttelin MF, Moughan PJ. 1997. Seasonal hair growth in the adult domestic cat (*Felis catus*). *Comp Biochem Physiol A* 116:29–35. doi:10.1016/s0300-9629(96)00113-2. Not indexed in PubMed. (cat)
+- [R72] Baker KP. 1974. Hair growth and replacement in the cat. *Br Vet J* 130:327–335. doi:10.1016/s0007-1935(17)35835-9. PMID 4425940. Cited through R71; not read.
+- [R73] Lehmann L, Stefen C. 2020 (issued 2021). Hairs of wild *Felis silvestris silvestris* and domestic *Felis catus* – are they distinctive after all? (Carnivora: Felidae). *Lynx, n.s.* (Praha) 51:65–79. doi:10.37520/lynx.2020.006. Abstract read; the PDF body could not be extracted.
 - Additional: Menotti-Raymond M, et al. 2009. An autosomal genetic linkage map of the domestic cat. *Genomics* 93:305–313. PMID 19059333. Cooper MP, et al. 2006. White spotting in the domestic cat maps near KIT on feline chromosome B1. *Anim Genet* 37:163–165. PMID 16573531. Lyons LA. 2015. DNA mutations of the cat: the good, the bad and the ugly. *J Feline Med Surg* 17:203–219. PMID 25701860, PMC11148888. Chu EH, Thuline HC, Norby DE. 1964. Triploid-diploid chimerism in a male tortoiseshell cat. *Cytogenetics* 3:1–18. PMID 14154339.
 
 Databases, registries and secondary sources:
 
 - [R32] FIFe EMS system and code list: https://fifeweb.org/cats/ems-system/ and https://fifeweb.org/?p=1125 (accessed 2026-12-01); full EMS document via https://fifeweb.org/library/rules-and-forms/
 - [R33] CFA breed standards (Colorpoint Shorthair, Abyssinian): https://cfa.org/breed/colorpoint-shorthair/, https://cfa.org/wp-content/uploads/2024/03/24-25standards.pdf
+- [R74] CFA Abyssinian breed standard: https://cfa.org/breed/abyssinian/ and https://cfa.org/wp-content/uploads/2024/02/abyssinian-standard.pdf (accessed 2026-12-01). A show standard, cited for the ideal it describes, not as a measurement.
 - [R35] Strain GM, LSU deafness pages (summary of Bergsma & Brown 1971 and Mair 1973): https://lsu.edu/vetmed/deafness/catbreeds.php
 - OMIA (Online Mendelian Inheritance in Animals): https://omia.org/. Cat phene pages used: 000031, 000201, 000202, 000209, 000319, 000439, 000810, 000975, 001199, 001201, 001249, 001313, 001429, 001484, 001580, 001581, 001583, 001684, 001688, 001712, 001737, 001987, 002159, 002229, 002273, 002549 (all suffix -9685).
 - NCBI Gene and Ensembl gene coordinates (F.catus_Fca126_mat1.0, GCF_018350175.1), queried 2026-12-01.
