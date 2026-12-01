@@ -523,10 +523,11 @@ import optimizeLocales from "@react-aria/optimize-locales-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// The pages are at the root, so the build writes them to the root of
-// dist/, and they are served at /cat_coat/<name>.html.
+// Each page is <name>/index.html at the root of the repository, so the
+// build writes it to dist/<name>/ and it is served at /cat_coat/<name>/
+// (docs/architecture.md, section 7). The home page is index.html.
 const page = (name: string): string =>
-  resolve(import.meta.dirname, `${name}.html`);
+  resolve(import.meta.dirname, name === "index" ? "index.html" : `${name}/index.html`);
 
 export default defineConfig({
   // GitHub Pages serves the repository cat_coat at /cat_coat/, under the
@@ -560,9 +561,10 @@ export default defineConfig({
   asset gives a wrong error instead of "not found"; GitHub Pages answers
   404, and the local servers then behave as it does.
 - `input` lists the pages, one per application and the index that leads
-  to them. The pages are HTML files at the root of the repository,
-  because the build writes a page where it finds it: in `pages/`, it
-  would be served at `/cat_coat/pages/builder.html`. Each page's script
+  to them. Each page is an `index.html` in a folder of its own at the
+  root of the repository, `builder/index.html`, because the build writes
+  a page where it finds it, and the folder becomes the address,
+  `/cat_coat/builder/`. Each page's script
   is the `main.tsx` of its application, `src/apps/builder/main.tsx`.
   Vite 8 takes `input` at the top of the configuration;
   `build.rollupOptions.input` is its name before Rolldown, and
