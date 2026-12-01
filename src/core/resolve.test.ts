@@ -1,0 +1,814 @@
+import fc from "fast-check";
+import { describe, expect, test } from "vitest";
+import {
+  type Autosomes,
+  canonical,
+  type Genotype,
+  type SexChromosomes,
+  wildType,
+} from "./genotype.ts";
+import {
+  ALLELES,
+  type AlleleOf,
+  AUTOSOMAL_LOCI,
+  type AutosomalLocus,
+} from "./loci.ts";
+import {
+  areas,
+  type ColouredCoat,
+  type Phenotype,
+  resolve,
+  type WhiteCoat,
+} from "./resolve.ts";
+import { genotypeArbitrary } from "./testSupport.ts";
+
+const WILD_AUTOSOMES: Autosomes = {
+  A: ["A", "A"],
+  B: ["B", "B"],
+  C: ["C", "C"],
+  D: ["D", "D"],
+  I: ["i", "i"],
+  T: ["TM", "TM"],
+  Ti: ["Tiwt", "Tiwt"],
+  Sp: ["sp", "sp"],
+  KIT: ["wwt", "wwt"],
+  L: ["L", "L"],
+};
+
+const MALE_O: SexChromosomes = { karyotype: "XY", x: [{ O: "o" }] };
+const MALE_ORANGE: SexChromosomes = { karyotype: "XY", x: [{ O: "O" }] };
+const FEMALE_TORTIE: SexChromosomes = {
+  karyotype: "XX",
+  x: [{ O: "O" }, { O: "o" }],
+};
+
+/** A genotype wild type but at the pairs given, an XY o male unless said. */
+function cat(
+  changes: Partial<Autosomes>,
+  sexChromosomes: SexChromosomes = MALE_O,
+): Genotype {
+  return { autosomes: { ...WILD_AUTOSOMES, ...changes }, sexChromosomes };
+}
+
+/** The coat of a phenotype, which the test expects to be coloured. */
+function colouredCoat(phenotype: Phenotype): ColouredCoat {
+  if (phenotype.coat.kind !== "coloured") {
+    throw new Error("expected a coloured coat, found a white one");
+  }
+  return phenotype.coat;
+}
+
+/** The coat of a phenotype, which the test expects to be white. */
+function whiteCoat(phenotype: Phenotype): WhiteCoat {
+  if (phenotype.coat.kind !== "white") {
+    throw new Error("expected a white coat, found a coloured one");
+  }
+  return phenotype.coat;
+}
+
+/** The kinds of the eleven steps, in the order of the spec's section 3. */
+const STEP_KINDS = [
+  "kit",
+  "albino",
+  "orange",
+  "pigments",
+  "pattern",
+  "patternVisibility",
+  "silver",
+  "colourpoint",
+  "whiteSpotting",
+  "hairLength",
+  "eyes",
+];
+
+/** The loci of each step, in order (spec, section 3). */
+const STEP_LOCI = [
+  ["KIT"],
+  ["C"],
+  ["O"],
+  ["B", "D"],
+  ["Ti", "T", "Sp"],
+  ["A"],
+  ["I", "A"],
+  ["C"],
+  ["KIT"],
+  ["L"],
+  ["C", "KIT"],
+];
+
+describe("the first test", () => {
+  test("the wild-type male is a short-haired brown mackerel tabby with free eyes and eleven plain steps", () => {
+    expect(resolve(wildType("XY"))).toEqual({
+      karyotype: "XY",
+      coat: {
+        kind: "coloured",
+        orange: { kind: "none" },
+        eumelanin: "black",
+        dilute: false,
+        agouti: true,
+        pattern: "mackerel",
+        silver: "none",
+        restriction: "full",
+        whiteSpotting: "none",
+        longHair: false,
+      },
+      eyes: { kind: "free" },
+      steps: [
+        {
+          kind: "kit",
+          loci: ["KIT"],
+          hidden: false,
+          alleles: ["wwt", "wwt"],
+          stops: false,
+        },
+        {
+          kind: "albino",
+          loci: ["C"],
+          hidden: false,
+          albino: false,
+          stops: false,
+        },
+        {
+          kind: "orange",
+          loci: ["O"],
+          hidden: false,
+          karyotype: "XY",
+          orange: "none",
+        },
+        {
+          kind: "pigments",
+          loci: ["B", "D"],
+          hidden: false,
+          eumelanin: "black",
+          dilute: false,
+        },
+        {
+          kind: "pattern",
+          loci: ["Ti", "T", "Sp"],
+          hidden: false,
+          pattern: "mackerel",
+          ti: "none",
+          t: "mackerel",
+          sp: "none",
+        },
+        {
+          kind: "patternVisibility",
+          loci: ["A"],
+          hidden: false,
+          agouti: true,
+          hasOrangeArea: false,
+        },
+        { kind: "silver", loci: ["I", "A"], hidden: false, silver: "none" },
+        { kind: "colourpoint", loci: ["C"], hidden: false, tyr: "full" },
+        {
+          kind: "whiteSpotting",
+          loci: ["KIT"],
+          hidden: false,
+          whiteSpotting: "none",
+        },
+        { kind: "hairLength", loci: ["L"], hidden: false, longHair: false },
+        {
+          kind: "eyes",
+          loci: ["C", "KIT"],
+          hidden: false,
+          eyes: { kind: "free" },
+        },
+      ],
+    });
+  });
+});
+
+/**
+ * One row of the class table of the spec's section 1: the genotypes of
+ * the row, every other locus wild type, and the fields of the coat the
+ * class sets.
+ */
+interface ClassRow {
+  readonly row: string;
+  readonly genotypes: readonly Partial<Autosomes>[];
+  readonly coat: Partial<ColouredCoat> | Partial<WhiteCoat>;
+}
+
+const CLASS_ROWS: readonly ClassRow[] = [
+  {
+    row: "A A/- agouti",
+    genotypes: [{ A: ["A", "A"] }, { A: ["A", "a"] }],
+    coat: { agouti: true },
+  },
+  {
+    row: "A a/a nonAgouti",
+    genotypes: [{ A: ["a", "a"] }],
+    coat: { agouti: false },
+  },
+  {
+    row: "B B/- black",
+    genotypes: [{ B: ["B", "B"] }, { B: ["B", "b"] }, { B: ["B", "bl"] }],
+    coat: { eumelanin: "black" },
+  },
+  {
+    row: "B b/b, b/bl chocolate",
+    genotypes: [{ B: ["b", "b"] }, { B: ["b", "bl"] }],
+    coat: { eumelanin: "chocolate" },
+  },
+  {
+    row: "B bl/bl cinnamon",
+    genotypes: [{ B: ["bl", "bl"] }],
+    coat: { eumelanin: "cinnamon" },
+  },
+  {
+    row: "C C/- full",
+    genotypes: [
+      { C: ["C", "C"] },
+      { C: ["C", "cb"] },
+      { C: ["C", "cs"] },
+      { C: ["C", "c"] },
+    ],
+    coat: { kind: "coloured", restriction: "full" },
+  },
+  {
+    row: "C cb/cb, cb/c sepia",
+    genotypes: [{ C: ["cb", "cb"] }, { C: ["cb", "c"] }],
+    coat: { kind: "coloured", restriction: "sepia" },
+  },
+  {
+    row: "C cb/cs mink",
+    genotypes: [{ C: ["cb", "cs"] }],
+    coat: { kind: "coloured", restriction: "mink" },
+  },
+  {
+    row: "C cs/cs, cs/c point",
+    genotypes: [{ C: ["cs", "cs"] }, { C: ["cs", "c"] }],
+    coat: { kind: "coloured", restriction: "point" },
+  },
+  {
+    row: "C c/c albino",
+    genotypes: [{ C: ["c", "c"] }],
+    coat: { kind: "white", causes: ["albino"] },
+  },
+  {
+    row: "D D/- dense",
+    genotypes: [{ D: ["D", "D"] }, { D: ["D", "d"] }],
+    coat: { dilute: false },
+  },
+  {
+    row: "D d/d dilute",
+    genotypes: [{ D: ["d", "d"] }],
+    coat: { dilute: true },
+  },
+  {
+    row: "I I/- silver",
+    genotypes: [{ I: ["I", "I"] }, { I: ["I", "i"] }],
+    coat: { silver: "silver" },
+  },
+  {
+    row: "I i/i none",
+    genotypes: [{ I: ["i", "i"] }],
+    coat: { silver: "none" },
+  },
+  {
+    row: "T TM/- mackerel",
+    genotypes: [{ T: ["TM", "TM"] }, { T: ["TM", "tb"] }],
+    coat: { pattern: "mackerel" },
+  },
+  {
+    row: "T tb/tb blotched",
+    genotypes: [{ T: ["tb", "tb"] }],
+    coat: { pattern: "blotched" },
+  },
+  {
+    row: "Ti TiA/TiA ticked",
+    genotypes: [{ Ti: ["TiA", "TiA"] }],
+    coat: { pattern: "ticked" },
+  },
+  {
+    row: "Ti TiA/Tiwt tickedResidual",
+    genotypes: [{ Ti: ["TiA", "Tiwt"] }],
+    coat: { pattern: "tickedResidual" },
+  },
+  {
+    row: "Ti Tiwt/Tiwt none",
+    genotypes: [{ Ti: ["Tiwt", "Tiwt"] }],
+    coat: { pattern: "mackerel" },
+  },
+  {
+    row: "Sp Sp/- spotted",
+    genotypes: [{ Sp: ["Sp", "Sp"] }, { Sp: ["Sp", "sp"] }],
+    coat: { pattern: "spotted" },
+  },
+  {
+    row: "Sp sp/sp none",
+    genotypes: [{ Sp: ["sp", "sp"] }],
+    coat: { pattern: "mackerel" },
+  },
+  {
+    row: "KIT W/- white",
+    genotypes: [
+      { KIT: ["W", "W"] },
+      { KIT: ["W", "S"] },
+      { KIT: ["W", "wwt"] },
+      { KIT: ["W", "wg"] },
+    ],
+    coat: { kind: "white", causes: ["kit"] },
+  },
+  {
+    row: "KIT S/S spottingHigh",
+    genotypes: [{ KIT: ["S", "S"] }],
+    coat: { whiteSpotting: "spottingHigh" },
+  },
+  {
+    row: "KIT S/wwt, S/wg spottingLow",
+    genotypes: [{ KIT: ["S", "wwt"] }, { KIT: ["S", "wg"] }],
+    coat: { whiteSpotting: "spottingLow" },
+  },
+  {
+    row: "KIT wg/wg gloves",
+    genotypes: [{ KIT: ["wg", "wg"] }],
+    coat: { whiteSpotting: "gloves" },
+  },
+  {
+    row: "KIT wwt/wwt, wwt/wg none",
+    genotypes: [{ KIT: ["wwt", "wwt"] }, { KIT: ["wwt", "wg"] }],
+    coat: { kind: "coloured", whiteSpotting: "none" },
+  },
+  {
+    row: "L L/- short",
+    genotypes: [{ L: ["L", "L"] }, { L: ["L", "l"] }],
+    coat: { longHair: false },
+  },
+  {
+    row: "L l/l long",
+    genotypes: [{ L: ["l", "l"] }],
+    coat: { longHair: true },
+  },
+];
+
+describe("the classes of each locus, through resolve", () => {
+  test.each(CLASS_ROWS)("$row", ({ genotypes, coat }) => {
+    for (const changes of genotypes) {
+      expect(resolve(cat(changes)).coat).toMatchObject(coat);
+    }
+  });
+});
+
+describe("the research's rows, section 2.1", () => {
+  test("row 1: W with cs/cs is white because of KIT, with eyes forced blue by TYR", () => {
+    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }));
+    expect(whiteCoat(p).causes).toEqual(["kit"]);
+    expect(p.eyes).toEqual({ kind: "forced", colour: "blue", by: "TYR" });
+    expect(p.steps[0].stops).toBe(true);
+    expect(p.steps[1].stops).toBe(false);
+    expect(p.steps.map((step) => step.hidden)).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  test("row 1: W alone gives eyes drawn from the KIT pair W/wwt", () => {
+    const p = resolve(cat({ KIT: ["W", "wwt"] }));
+    expect(p.coat.kind).toBe("white");
+    expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wwt"] });
+  });
+
+  test("row 1: W with cb/cs gives eyes forced aqua", () => {
+    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["cb", "cs"] }));
+    expect(p.coat.kind).toBe("white");
+    expect(p.eyes).toEqual({ kind: "forced", colour: "aqua", by: "TYR" });
+  });
+
+  test("row 1: W with cb/cb gives eyes from the KIT pair, not forced gold", () => {
+    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["cb", "cb"] }));
+    expect(p.coat.kind).toBe("white");
+    expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wwt"] });
+  });
+
+  test("row 2: W with c/c is white for both reasons, with pale blue eyes and the albino step shown", () => {
+    const p = resolve(cat({ KIT: ["W", "wwt"], C: ["c", "c"] }));
+    expect(whiteCoat(p).causes).toEqual(["kit", "albino"]);
+    expect(p.eyes).toEqual({ kind: "forced", colour: "paleBlue", by: "TYR" });
+    expect(p.steps[1].albino).toBe(true);
+    expect(p.steps[1].hidden).toBe(false);
+  });
+
+  test("row 2: c/c alone is white because of albino, and hides the TYR class albino", () => {
+    const coat = whiteCoat(resolve(cat({ C: ["c", "c"] })));
+    expect(coat.causes).toEqual(["albino"]);
+    expect(coat.hidden.tyr).toBe("albino");
+  });
+
+  test("row 4: a red a/a male shows his pattern in his one orange area", () => {
+    const coat = colouredCoat(resolve(cat({ A: ["a", "a"] }, MALE_ORANGE)));
+    expect(coat.orange).toEqual({ kind: "full" });
+    expect(areas(coat)).toEqual([{ orange: true, patternVisible: true }]);
+  });
+
+  test("row 5: ticked on a/a is ticked, and hidden in the one non-orange area", () => {
+    const coat = colouredCoat(
+      resolve(cat({ Ti: ["TiA", "TiA"], A: ["a", "a"] })),
+    );
+    expect(coat.pattern).toBe("ticked");
+    expect(areas(coat)).toEqual([{ orange: false, patternVisible: false }]);
+  });
+
+  test("row 5: ticked over tb/tb is ticked, and the pattern step keeps T blotched", () => {
+    const p = resolve(cat({ Ti: ["TiA", "TiA"], T: ["tb", "tb"] }));
+    expect(colouredCoat(p).pattern).toBe("ticked");
+    expect(p.steps[4].t).toBe("blotched");
+  });
+
+  test("row 7: a silver a/a tortoiseshell is a smoke tortie, its orange area patterned", () => {
+    const coat = colouredCoat(
+      resolve(cat({ I: ["I", "i"], A: ["a", "a"] }, FEMALE_TORTIE)),
+    );
+    expect(coat.orange.kind).toBe("tortie");
+    expect(coat.silver).toBe("smoke");
+    expect(areas(coat)).toEqual([
+      { orange: true, patternVisible: true },
+      { orange: false, patternVisible: false },
+    ]);
+  });
+
+  test("row 7: a silver agouti tortoiseshell is a silver torbie", () => {
+    const coat = colouredCoat(resolve(cat({ I: ["I", "i"] }, FEMALE_TORTIE)));
+    expect(coat.silver).toBe("silver");
+  });
+
+  test("row 9: a red cs/cs male is a red point with eyes forced blue", () => {
+    const p = resolve(cat({ C: ["cs", "cs"] }, MALE_ORANGE));
+    const coat = colouredCoat(p);
+    expect(coat.orange).toEqual({ kind: "full" });
+    expect(coat.restriction).toBe("point");
+    expect(p.eyes).toEqual({ kind: "forced", colour: "blue", by: "TYR" });
+  });
+});
+
+describe("the domain spec's naming table, at the phenotype", () => {
+  test("A/a B/B D/d TM/tb o male: brown mackerel tabby", () => {
+    const coat = colouredCoat(
+      resolve(cat({ A: ["A", "a"], D: ["D", "d"], T: ["TM", "tb"] })),
+    );
+    expect(coat).toMatchObject({
+      orange: { kind: "none" },
+      eumelanin: "black",
+      dilute: false,
+      agouti: true,
+      pattern: "mackerel",
+      silver: "none",
+      restriction: "full",
+      whiteSpotting: "none",
+    });
+  });
+
+  test("a/a B/b d/d O/o female: blue-cream", () => {
+    const coat = colouredCoat(
+      resolve(
+        cat({ A: ["a", "a"], B: ["B", "b"], D: ["d", "d"] }, FEMALE_TORTIE),
+      ),
+    );
+    expect(coat).toMatchObject({
+      orange: {
+        kind: "tortie",
+        patchSize: "tortie",
+        patchSizeCertainty: "unverified",
+      },
+      eumelanin: "black",
+      dilute: true,
+      agouti: false,
+      whiteSpotting: "none",
+    });
+  });
+
+  test("a/a B/B D/D O/o S/wwt female: calico", () => {
+    const coat = colouredCoat(
+      resolve(cat({ A: ["a", "a"], KIT: ["S", "wwt"] }, FEMALE_TORTIE)),
+    );
+    expect(coat).toMatchObject({
+      orange: {
+        kind: "tortie",
+        patchSize: "calico",
+        patchSizeCertainty: "unverified",
+      },
+      eumelanin: "black",
+      dilute: false,
+      agouti: false,
+      whiteSpotting: "spottingLow",
+    });
+  });
+
+  test("A/A b/b D/d I/i tb/tb o male: chocolate silver classic tabby", () => {
+    const coat = colouredCoat(
+      resolve(
+        cat({ B: ["b", "b"], D: ["D", "d"], I: ["I", "i"], T: ["tb", "tb"] }),
+      ),
+    );
+    expect(coat).toMatchObject({
+      orange: { kind: "none" },
+      eumelanin: "chocolate",
+      dilute: false,
+      agouti: true,
+      pattern: "blotched",
+      silver: "silver",
+    });
+  });
+
+  test("a/a B/B I/i o male: black smoke", () => {
+    const coat = colouredCoat(resolve(cat({ A: ["a", "a"], I: ["I", "i"] })));
+    expect(coat).toMatchObject({
+      orange: { kind: "none" },
+      eumelanin: "black",
+      dilute: false,
+      agouti: false,
+      silver: "smoke",
+    });
+  });
+
+  test("A/a B/B d/d cs/cs o male: blue lynx point", () => {
+    const coat = colouredCoat(
+      resolve(cat({ A: ["A", "a"], D: ["d", "d"], C: ["cs", "cs"] })),
+    );
+    expect(coat).toMatchObject({
+      eumelanin: "black",
+      dilute: true,
+      agouti: true,
+      pattern: "mackerel",
+      restriction: "point",
+    });
+    expect(areas(coat)).toEqual([{ orange: false, patternVisible: true }]);
+  });
+
+  test("a/a B/B cb/cs o male: mink", () => {
+    const coat = colouredCoat(resolve(cat({ A: ["a", "a"], C: ["cb", "cs"] })));
+    expect(coat).toMatchObject({
+      eumelanin: "black",
+      agouti: false,
+      restriction: "mink",
+    });
+  });
+
+  test("an O male, D/D, A/- or a/a: red tabby, the pattern always visible", () => {
+    for (const a of [
+      ["A", "A"],
+      ["A", "a"],
+      ["a", "a"],
+    ] as const) {
+      const coat = colouredCoat(resolve(cat({ A: a }, MALE_ORANGE)));
+      expect(coat.orange).toEqual({ kind: "full" });
+      expect(coat.dilute).toBe(false);
+      expect(areas(coat)).toEqual([{ orange: true, patternVisible: true }]);
+    }
+  });
+
+  test("W/- with anything: white", () => {
+    for (const kit of [
+      ["W", "W"],
+      ["W", "S"],
+      ["W", "wwt"],
+      ["W", "wg"],
+    ] as const) {
+      const p = resolve(
+        cat(
+          {
+            KIT: kit,
+            A: ["a", "a"],
+            B: ["bl", "bl"],
+            C: ["cs", "c"],
+            D: ["d", "d"],
+          },
+          FEMALE_TORTIE,
+        ),
+      );
+      expect(whiteCoat(p).causes).toEqual(["kit"]);
+    }
+  });
+});
+
+/** The eight canonical combinations of karyotype and O alleles, and their areas on an agouti coat. */
+const X_COMBINATIONS: readonly {
+  readonly name: string;
+  readonly sexChromosomes: SexChromosomes;
+  readonly areas: readonly { orange: boolean; patternVisible: boolean }[];
+}[] = [
+  {
+    name: "XY O",
+    sexChromosomes: { karyotype: "XY", x: [{ O: "O" }] },
+    areas: [{ orange: true, patternVisible: true }],
+  },
+  {
+    name: "XY o",
+    sexChromosomes: { karyotype: "XY", x: [{ O: "o" }] },
+    areas: [{ orange: false, patternVisible: true }],
+  },
+  {
+    name: "XX O/O",
+    sexChromosomes: { karyotype: "XX", x: [{ O: "O" }, { O: "O" }] },
+    areas: [{ orange: true, patternVisible: true }],
+  },
+  {
+    name: "XX O/o",
+    sexChromosomes: { karyotype: "XX", x: [{ O: "O" }, { O: "o" }] },
+    areas: [
+      { orange: true, patternVisible: true },
+      { orange: false, patternVisible: true },
+    ],
+  },
+  {
+    name: "XX o/o",
+    sexChromosomes: { karyotype: "XX", x: [{ O: "o" }, { O: "o" }] },
+    areas: [{ orange: false, patternVisible: true }],
+  },
+  {
+    name: "XXY O/O",
+    sexChromosomes: { karyotype: "XXY", x: [{ O: "O" }, { O: "O" }] },
+    areas: [{ orange: true, patternVisible: true }],
+  },
+  {
+    name: "XXY O/o",
+    sexChromosomes: { karyotype: "XXY", x: [{ O: "O" }, { O: "o" }] },
+    areas: [
+      { orange: true, patternVisible: true },
+      { orange: false, patternVisible: true },
+    ],
+  },
+  {
+    name: "XXY o/o",
+    sexChromosomes: { karyotype: "XXY", x: [{ O: "o" }, { O: "o" }] },
+    areas: [{ orange: false, patternVisible: true }],
+  },
+];
+
+describe("the X chromosomes", () => {
+  test.each(X_COMBINATIONS)(
+    "$name gives its areas",
+    ({ sexChromosomes, areas: expected }) => {
+      expect(areas(colouredCoat(resolve(cat({}, sexChromosomes))))).toEqual(
+        expected,
+      );
+    },
+  );
+
+  test.each(X_COMBINATIONS)(
+    "$name under W/wwt hides the same areas",
+    ({ sexChromosomes, areas: expected }) => {
+      const coat = whiteCoat(
+        resolve(cat({ KIT: ["W", "wwt"] }, sexChromosomes)),
+      );
+      expect(areas(coat.hidden)).toEqual(expected);
+    },
+  );
+
+  test("an O/o XXY cat is a tortoiseshell male, and resolves at O as a female", () => {
+    const p = resolve(
+      cat({}, { karyotype: "XXY", x: [{ O: "o" }, { O: "O" }] }),
+    );
+    expect(p.karyotype).toBe("XXY");
+    expect(colouredCoat(p).orange.kind).toBe("tortie");
+    expect(p.steps[2]).toMatchObject({ karyotype: "XXY", orange: "tortie" });
+  });
+});
+
+describe("cases a reader might not expect", () => {
+  test("an a/a tortoiseshell says it has an orange area", () => {
+    const p = resolve(cat({ A: ["a", "a"] }, FEMALE_TORTIE));
+    expect(p.steps[5]).toMatchObject({ agouti: false, hasOrangeArea: true });
+  });
+
+  test("a tortoiseshell under W has tortie patches and its spotting masked by W", () => {
+    const coat = whiteCoat(resolve(cat({ KIT: ["W", "S"] }, FEMALE_TORTIE)));
+    expect(coat.hidden.whiteSpotting).toBe("maskedByW");
+    expect(coat.hidden.orange).toEqual({
+      kind: "tortie",
+      patchSize: "tortie",
+      patchSizeCertainty: "unverified",
+    });
+  });
+
+  test("a gloved tortoiseshell has tortie patches", () => {
+    const coat = colouredCoat(
+      resolve(cat({ KIT: ["wg", "wg"] }, FEMALE_TORTIE)),
+    );
+    expect(coat.orange).toEqual({
+      kind: "tortie",
+      patchSize: "tortie",
+      patchSizeCertainty: "unverified",
+    });
+  });
+
+  test("an albino S/S cat keeps its white spotting in what its coat hides", () => {
+    const p = resolve(cat({ C: ["c", "c"], KIT: ["S", "S"] }));
+    expect(whiteCoat(p).hidden.whiteSpotting).toBe("spottingHigh");
+    expect(p.steps[8].whiteSpotting).toBe("spottingHigh");
+  });
+
+  test("a coloured sepia cat has eyes forced gold", () => {
+    expect(resolve(cat({ C: ["cb", "cb"] })).eyes).toEqual({
+      kind: "forced",
+      colour: "gold",
+      by: "TYR",
+    });
+  });
+
+  test("Sp leaves blotched as it is", () => {
+    const p = resolve(cat({ T: ["tb", "tb"], Sp: ["Sp", "sp"] }));
+    expect(colouredCoat(p).pattern).toBe("blotched");
+    expect(p.steps[4]).toMatchObject({ t: "blotched", sp: "spotted" });
+  });
+
+  test("the KIT step and the eyes under W give the pair in order of dominance", () => {
+    const p = resolve(cat({ KIT: ["wg", "W"] }));
+    expect(p.steps[0].alleles).toEqual(["W", "wg"]);
+    expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wg"] });
+  });
+});
+
+/** The properties every genotype holds (spec, section 4, "Over many genotypes"). */
+function holdsTheProperties(g: Genotype): void {
+  const phenotype = resolve(g);
+  const { steps } = phenotype;
+  expect(steps.map((step) => step.kind)).toEqual(STEP_KINDS);
+  expect(steps.map((step) => step.loci)).toEqual(STEP_LOCI);
+  const stops = steps[0].stops || steps[1].stops;
+  expect(phenotype.coat.kind === "white").toBe(stops);
+  expect(steps.map((step) => step.hidden)).toEqual([
+    false,
+    false,
+    stops,
+    stops,
+    stops,
+    stops,
+    stops,
+    stops,
+    stops,
+    false,
+    false,
+  ]);
+  expect(resolve(g)).toEqual(phenotype);
+  expect(resolve(canonical(g))).toEqual(phenotype);
+}
+
+/** Every pair of the alleles of one locus, in both orders, on a background. */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- L ties the alleles read to the locus whose pair they replace
+function withEveryPairOf<L extends AutosomalLocus>(
+  background: Autosomes,
+  locus: L,
+): Autosomes[] {
+  const alleles: readonly AlleleOf[L][] = ALLELES[locus];
+  return alleles.flatMap((first) =>
+    alleles.map((second) => ({ ...background, [locus]: [first, second] })),
+  );
+}
+
+/** Every sex chromosomes, the X of a female or an XXY cat in both orders. */
+const EVERY_SEX_CHROMOSOMES: readonly SexChromosomes[] = [
+  { karyotype: "XY", x: [{ O: "O" }] },
+  { karyotype: "XY", x: [{ O: "o" }] },
+  ...(["XX", "XXY"] as const).flatMap((karyotype) =>
+    ALLELES.O.flatMap((first) =>
+      ALLELES.O.map((second) => ({
+        karyotype,
+        x: [{ O: first }, { O: second }] as const,
+      })),
+    ),
+  ),
+];
+
+describe("over many genotypes", () => {
+  test("every pair of every locus, on the wild type, a/a and W/wwt, with every X", () => {
+    const backgrounds: readonly Autosomes[] = [
+      WILD_AUTOSOMES,
+      { ...WILD_AUTOSOMES, A: ["a", "a"] },
+      { ...WILD_AUTOSOMES, KIT: ["W", "wwt"] },
+    ];
+    let count = 0;
+    for (const background of backgrounds) {
+      for (const locus of AUTOSOMAL_LOCI) {
+        for (const autosomes of withEveryPairOf(background, locus)) {
+          for (const sexChromosomes of EVERY_SEX_CHROMOSOMES) {
+            holdsTheProperties({ autosomes, sexChromosomes });
+            count += 1;
+          }
+        }
+      }
+    }
+    // 69 ordered pairs over the ten loci, 3 backgrounds, 10 sex chromosomes.
+    expect(count).toBe(2070);
+  });
+
+  test(
+    "100,000 genotypes drawn from a fixed seed",
+    { timeout: 120_000 },
+    () => {
+      fc.assert(fc.property(genotypeArbitrary, holdsTheProperties), {
+        seed: 1,
+        numRuns: 100_000,
+      });
+    },
+  );
+});
