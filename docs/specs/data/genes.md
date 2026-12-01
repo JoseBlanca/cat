@@ -56,7 +56,13 @@ sections of the research. Keys:
 
 `<id>` is the allele's id in `loci.ts`, `bl`, `wwt`. A key built from an
 id is typed from the union of the ids, so a locus or an allele added
-without its text fails the type check and the data test. An allele line
+without its text fails the type check and the data test: the records
+of `genes.json` and `genetics.json` that the summary and the editor
+read are typed with every key built from the ids, in `GeneSummary.tsx`
+and `src/ui/text/texts.ts`, and deleting one text, `genes.Sp.allele.sp.looks`
+or `allele.C.cs.name`, was seen to fail `tsc` (checked by the session
+after the reviews of the live builder, 1 December 2026, when the claim
+had held for the data test alone). An allele line
 does not begin with its own symbol: the summary draws it by
 `AlleleSymbol` first. Another allele named in a line is a placeholder,
 `{cs}`, drawn the same way, never written by hand.
