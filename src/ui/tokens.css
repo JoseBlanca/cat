@@ -70,10 +70,11 @@
   --indicator-size: 1rem;
   --icon-size: 0.75rem;
   --menu-min: 3.5rem;
-  --row-label-min: 8rem;
+  --row-label-min: 6rem;
   --measure: 40rem;
   --page-max: 75rem;
   --cat-column: 26rem;
+  --editor-min: 19.5rem;
   --duration-fast: 120ms;
   --duration-base: 200ms;
 }

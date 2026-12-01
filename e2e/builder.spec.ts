@@ -229,7 +229,7 @@ test("no note of an assumed dominance shows in the editor, for any pair of KIT",
   }
 });
 
-test("the Tab key reaches the home link, the re-roll, then every menu of the editor in its order", async ({
+test("the Tab key reaches the home link, the re-roll, then every menu of the editor in its order, each row's info button after its menus", async ({
   page,
   browserName,
 }) => {
@@ -242,7 +242,7 @@ test("the Tab key reaches the home link, the re-roll, then every menu of the edi
   await openBuilder(page, "en");
   await page.locator("body").focus();
   const order: string[] = [];
-  for (let step = 0; step < 24; step += 1) {
+  for (let step = 0; step < 35; step += 1) {
     await page.keyboard.press("Tab");
     order.push(
       await page.evaluate(() => {
@@ -256,7 +256,8 @@ test("the Tab key reaches the home link, the re-roll, then every menu of the edi
               ?.textContent ?? ""
           );
         }
-        return active.textContent;
+        // An info button: its name, read and not shown.
+        return active.getAttribute("aria-label") ?? active.textContent;
       }),
     );
   }
@@ -268,9 +269,11 @@ test("the Tab key reaches the home link, the re-roll, then every menu of the edi
     text("builder.reroll", "en"),
     text("genotypeEditor.complement", "en"),
     text("genotypeEditor.xOnly", "en", locus("O")),
+    text("genes.info", "en", locus("O")),
     ...["B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"].flatMap((id) => [
       text("genotypeEditor.allele1", "en", locus(id)),
       text("genotypeEditor.allele2", "en", locus(id)),
+      text("genes.info", "en", locus(id)),
     ]),
   ]);
 });

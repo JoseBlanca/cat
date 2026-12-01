@@ -1,7 +1,7 @@
 /**
  * The coat builder's screen (`docs/specs/apps/builder/screen.md`): the
  * genotype editor, the cat drawn from it at once, the seed with its
- * re-roll, and the notes.
+ * re-roll, the notes, and the gene panel beside the editor.
  *
  * The page holds, once, what the user chose: the genotype with its
  * complement, the spare X and the seed (the environment). The builder
@@ -13,18 +13,21 @@
  */
 import { type ReactElement, useId, useState } from "react";
 import builder from "../../data/i18n/builder.json";
+import genes from "../../data/i18n/genes.json";
 import {
   type Genotype,
   wildType,
   type XChromosome,
 } from "../../core/genotype.ts";
 import { type Phenotype, phenotype } from "../../core/phenotype.ts";
+import type { LocusId } from "../../core/loci.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
 import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
 import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
 import { classOf } from "../../ui/classOf.ts";
+import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
 import { type Language, LOCALES } from "../../ui/language.ts";
 import { randomSeed } from "../../ui/randomSeed.ts";
@@ -55,6 +58,14 @@ interface Choice {
   readonly seed: Seed;
 }
 
+/** What the gene panel shows. */
+interface PanelState {
+  /** The locus the user moved to last; null before any. */
+  readonly locus: LocusId | null;
+  /** The presses of an info button so far, each a request to focus the panel. */
+  readonly focusRequests: number;
+}
+
 /** The complements the builder offers. */
 const COMPLEMENTS = ["XX", "XY", "XXY"] as const;
 
@@ -75,6 +86,12 @@ export function BuilderApp({
   announcer,
 }: BuilderAppProps): ReactElement {
   const [choice, setChoice] = useState(firstChoice);
+  // The locus the gene panel shows is state of the screen: nothing else
+  // needs it, and a reload may lose it (genotype-editor.md, section 7).
+  const [panel, setPanel] = useState<PanelState>({
+    locus: null,
+    focusRequests: 0,
+  });
   const catHeading = useId();
   const genotypeHeading = useId();
   const seedAbout = useId();
@@ -176,6 +193,14 @@ export function BuilderApp({
             >
               {say(builder["builder.genotype.heading"]).node}
             </h2>
+            {/* Where the explanation is, in the words of the buttons' names;
+                one line per width, the other not drawn. */}
+            <p className={classOf(styles, "hintWide")}>
+              {say(genes["genes.editorHint.wide"]).node}
+            </p>
+            <p className={classOf(styles, "hintNarrow")}>
+              {say(genes["genes.editorHint.narrow"]).node}
+            </p>
             <GenotypeEditor
               value={choice.genotype}
               spare={choice.spare}
@@ -184,8 +209,29 @@ export function BuilderApp({
               onChange={(genotype, spare) => {
                 change({ ...choice, genotype, spare }, false);
               }}
+              onLocusActive={(locus, by) => {
+                // The mouse moving in a row repeats its locus: the same
+                // state, and no new drawing.
+                setPanel((shown) =>
+                  shown.locus === locus && by !== "info"
+                    ? shown
+                    : {
+                        locus,
+                        focusRequests:
+                          shown.focusRequests + (by === "info" ? 1 : 0),
+                      },
+                );
+              }}
             />
           </section>
+          <div className={classOf(styles, "panelColumn")}>
+            <GenePanel
+              locus={panel.locus}
+              genotype={choice.genotype}
+              language={language}
+              focusRequests={panel.focusRequests}
+            />
+          </div>
         </div>
       </main>
     </AnnouncerContext>

@@ -23,8 +23,11 @@
   font-size: var(--text-xl);
 }
 
-/* One column on a phone, the cat above the controls; the cat beside the
-   editor once both fit. */
+/* One column on a phone, the cat above the controls, with no gene panel;
+   once they fit, three columns: the cat, the editor, and the gene panel
+   beside it, so that it can be read while choosing. The editor keeps
+   the width its rows need on one line; the cat and the panel share the
+   rest. The order of the page is the same at every width. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -32,10 +35,43 @@
   align-items: start;
 }
 
+.panelColumn {
+  display: none;
+}
+
+/* The breakpoint is also in GenotypeEditor.module.css, which draws the
+   info buttons and the summaries of each width. */
 @media (width >= 52em) {
   .layout {
-    grid-template-columns: minmax(0, var(--cat-column)) minmax(0, 1fr);
+    grid-template-columns:
+      minmax(0, 0.9fr) minmax(var(--editor-min), 1fr)
+      minmax(0, 1fr);
+    gap: var(--space-4);
   }
+
+  /* The panel's column stretches to the height of the editor, so that
+     the panel has room to stay in view (GenePanel.module.css). */
+  .panelColumn {
+    display: block;
+    align-self: stretch;
+    min-inline-size: 0;
+  }
+
+  .hintNarrow {
+    display: none;
+  }
+}
+
+@media (width < 52em) {
+  .hintWide {
+    display: none;
+  }
+}
+
+.hintWide,
+.hintNarrow {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 /* Beside the editor, and when the window is tall enough to show the cat

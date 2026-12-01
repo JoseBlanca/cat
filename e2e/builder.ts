@@ -7,7 +7,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 // Node, which runs the flows, imports JSON only with its type named.
 import builder from "../src/data/i18n/builder.json" with { type: "json" };
+import genes from "../src/data/i18n/genes.json" with { type: "json" };
 import genetics from "../src/data/i18n/genetics.json" with { type: "json" };
+import glossary from "../src/data/i18n/glossary.json" with { type: "json" };
 import ui from "../src/data/i18n/ui.json" with { type: "json" };
 import loci from "../src/data/loci.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
@@ -18,7 +20,20 @@ interface Entry {
   readonly en: string;
 }
 
-/** A message as plain text: its tags dropped, its placeholders filled. */
+/** A term of the glossary, the part the flows read. */
+interface Term {
+  readonly word: Entry;
+  readonly plural?: Entry;
+  readonly wikipedia: Entry;
+}
+
+/** The terms of the glossary, by id. */
+export const GLOSSARY: Readonly<Record<string, Term>> = glossary;
+
+/**
+ * A message as plain text: its tags dropped, its placeholders filled, and
+ * its terms as their words alone, without the gloss of a first use.
+ */
 export function plain(
   entry: Entry,
   language: Language,
@@ -26,6 +41,11 @@ export function plain(
 ): string {
   return entry[language]
     .replace(/<\/?\w+>/g, "")
+    .replace(/\{term:(\w+)(:plural)?\}/g, (_, id: string, plural?: string) => {
+      const term = GLOSSARY[id];
+      const words = plural === undefined ? term?.word : term?.plural;
+      return words?.[language] ?? `{term:${id}}`;
+    })
     .replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? `{${name}}`);
 }
 
@@ -36,11 +56,12 @@ function entryOf(file: Readonly<Record<string, Entry>>, key: string): Entry {
   return found;
 }
 
-/** The texts of the builder, the editor and the genetics, by key. */
+/** The texts of the builder, the editor, the genetics and the genes, by key. */
 export const TEXTS: Readonly<Record<string, Entry>> = {
   ...builder,
   ...ui,
   ...genetics,
+  ...genes,
 };
 
 /** The text of a key, plain, in `language`. */

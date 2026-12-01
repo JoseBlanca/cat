@@ -5,7 +5,7 @@
  * Spanish and English, light and dark, for the session and the owner to
  * look at. Run by `npm run screens`.
  */
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
 import { test } from "./axe.ts";
 import { locusLabel, menu, openBuilder, setPair, text } from "./builder.ts";
@@ -101,6 +101,52 @@ const STATES: readonly State[] = [
       await page.getByRole("listbox").waitFor();
     },
   },
+  // The gene panel (genotype-editor.md, section 7): on a locus after a
+  // change, its marks of uncertainty, its focus after an info button, a
+  // Wikipedia link with the focus, and the summaries under the rows.
+  {
+    name: "on-locus-C",
+    reach: (page, language) => setPair(page, language, "C", "cs", "c"),
+  },
+  {
+    name: "on-locus-Sp",
+    reach: (page, language) => setPair(page, language, "Sp", "Sp", "sp"),
+  },
+  {
+    name: "on-locus-KIT-by-info",
+    asLeft: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "W", "S");
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "KIT").focus();
+      await page.keyboard.press("Enter");
+    },
+  },
+  {
+    name: "glossary-link-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "B").focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+    },
+  },
+  {
+    name: "narrow-320-summary-open",
+    width: 320,
+    asLeft: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "S", "wg");
+      const button = infoButton(page, language, "KIT");
+      await button.click();
+      await page.mouse.move(0, 0);
+      await button.evaluate((element) => {
+        element.blur();
+        element.scrollIntoView({ block: "start" });
+      });
+    },
+  },
   {
     name: "error",
     reach: async (page) => {
@@ -144,4 +190,12 @@ for (const state of STATES) {
       });
     }
   }
+}
+
+/** The info button of a locus's row, by its name. */
+function infoButton(page: Page, language: Language, locus: string): Locator {
+  return page.getByRole("button", {
+    name: text("genes.info", language, { locus: locusLabel(locus, language) }),
+    exact: true,
+  });
 }
