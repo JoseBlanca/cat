@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-POSES = {'front': 'geom', 'side': 'side'}
+POSES = {'front': 'geom', 'side': 'side', 'side2': 'side2'}
 
 
 def point_in(polys, x, y):
@@ -40,7 +40,18 @@ def face_form(G):
     dark = ''.join(e for k, e in G.FACE_FORM if k == 'dark')
     return (f'<g transform="{G.HEAD_TF_STR}" filter="url(#f-soft)">'
             f'<g fill="#fff" opacity="0.2">{light}</g>'
-            f'<g fill="var(--shade, #2A1A12)" opacity="0.22">{dark}</g></g>')
+            f'<g fill="var(--shade, #2A1A12)" opacity="0.22">{dark}</g></g>' + body_form(G))
+
+
+def body_form(G):
+    """Blurred light and dark accents of the anatomy (page coordinates), if the pose has them."""
+    form = getattr(G, 'BODY_FORM', None)
+    if not form:
+        return ''
+    light = ''.join(e for k, e in form if k == 'light')
+    dark = ''.join(e for k, e in form if k == 'dark')
+    return (f'<g filter="url(#f-soft-body)"><g fill="#fff" opacity="0.16">{light}</g>'
+            f'<g fill="var(--shade, #2A1A12)" opacity="0.26">{dark}</g></g>')
 
 
 def form_shading(G):
@@ -134,7 +145,7 @@ def build(pose, style, out):
         s['FUR_DEFS'] = ''
         s['FUR'] = (f'      <image id="fur-map" href="{uri}" x="0" y="0" width="{G.W}" height="{G.H}" '
                     f'preserveAspectRatio="none" style="mix-blend-mode: hard-light"/>\n      ' + face_form(G))
-    tmpl = open(os.path.join(HERE, 'cat.tmpl.svg')).read()
+    tmpl = open(os.path.join(HERE, getattr(G, 'TEMPLATE', 'cat.tmpl.svg'))).read()
     for k, v in s.items():
         tmpl = tmpl.replace('{{' + k + '}}', str(v))
     assert '{{' not in tmpl, tmpl[tmpl.index('{{'):tmpl.index('{{') + 40]

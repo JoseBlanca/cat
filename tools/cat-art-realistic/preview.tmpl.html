@@ -25,10 +25,10 @@
 </head>
 <body>
 <header>
-  <h1>Realistic cat: two approaches against the kawaii cat</h1>
+  <h1>Cat artwork: kawaii and realistic, frontal and three-quarter</h1>
   <p>Each row is one artwork file, recoloured as the same eight phenotypes with CSS custom properties and the
      layer switches of the contract. Tortie and calico patches are hand-placed blobs for this preview only;
-     the app generates them from a seed. Add <code>?only=a-side&amp;cat=0</code> to see one cat large, <code>?only=kawaii,b-side</code> to pick rows, or <code>?extras</code> for long hair, van and the two maps.</p>
+     the app generates them from a seed. Add <code>?only=a-side&amp;cat=0</code> to see one cat large, <code>?only=kawaii,b-side</code> to pick rows, or <code>?maps</code> for the two grayscale maps. The dropped files (b-side, a-front, b-front) show only when named in <code>only</code>.</p>
 </header>
 <div id="rows"></div>
 
@@ -141,10 +141,10 @@ const CATS = [
     vars: { '--ground': BLACK, '--tortie-ground': '#D9822B', '--tortie-pattern': '#C06F24', '--outline': '#2A1F1B',
             '--face-line': '#3A2A26', '--eye-left': EYE.gold, '--eye-right': EYE.gold,
             '--nose': '#E58F8F', '--pads': '#E58F8F' } },
-  { name: 'Silver classic tabby, long hair', pattern: 'blotched', long: true, extra: true,
+  { name: 'Silver classic tabby, long hair', pattern: 'blotched', long: true,
     vars: { '--ground': '#E4E4E1', '--pattern': '#2A2626', '--eye-left': EYE.green, '--eye-right': EYE.green,
             '--nose': '#B65A4C', '--pads': '#2E2828', '--outline': '#3A3333' } },
-  { name: 'Brown tabby van', pattern: 'mackerel', white: 0.93, seed: 3, extra: true,
+  { name: 'Brown tabby van', pattern: 'mackerel', white: 0.93, seed: 3,
     vars: { '--ground': '#9A7A55', '--pattern': '#2E2420', '--eye-left': EYE.blue, '--eye-right': EYE.copper,
             '--nose': '#E58F8F', '--pads': '#E58F8F' } },
   { name: 'Map: whiteness priority', debugMap: 'map-white', extra: true, vars: {} },
@@ -159,21 +159,25 @@ const BLOBS = {
              [180, 360, 18, 4], [380, 420, 22, 8], [110, 420, 18, 12], [222, 128, 12, 21]],
            calico: [[150, 70, 34, 2], [264, 270, 44, 6], [390, 420, 34, 1], [110, 360, 34, 8]] },
   side: { tortie: [[__SIDE_TORTIE__]], calico: [[__SIDE_CALICO__]] },
+  side2: { tortie: [[__SIDE2_TORTIE__]], calico: [[__SIDE2_CALICO__]] },
+  kside: { tortie: [[__KSIDE_TORTIE__]], calico: [[__KSIDE_CALICO__]] },
 };
 const ART = [
-  { key: 'kawaii', label: 'Current kawaii cat (assets/cat/cat.svg)', pose: 'kawaii' },
-  { key: 'a-side', label: 'A, vector, three-quarter pose (cat-a.svg)', pose: 'side' },
-  { key: 'b-side', label: 'B, hybrid, three-quarter pose (cat-b.svg)', pose: 'side' },
-  { key: 'a-front', label: 'A, vector, frontal pose (cat-a-front.svg, fallback)', pose: 'front' },
-  { key: 'b-front', label: 'B, hybrid, frontal pose (cat-b-front.svg, fallback)', pose: 'front' },
+  { key: 'kawaii', label: 'Current kawaii cat, frontal (assets/cat/cat.svg)', pose: 'kawaii' },
+  { key: 'kawaii-side', label: 'Kawaii cat, three-quarter pose (assets/cat-kawaii-side/cat.svg)', pose: 'kside' },
+  { key: 'a-v1', label: 'Realistic A v1 (assets/cat-realistic/cat-a-v1.svg)', pose: 'side' },
+  { key: 'a-v2', label: 'Realistic A v2 (assets/cat-realistic/cat-a.svg)', pose: 'side2' },
+  { key: 'b-side', label: 'Dropped: realistic B, hybrid (cat-b.svg)', pose: 'side', hidden: true },
+  { key: 'a-front', label: 'Dropped: realistic A, frontal (cat-a-front.svg)', pose: 'front', hidden: true },
+  { key: 'b-front', label: 'Dropped: realistic B, frontal (cat-b-front.svg)', pose: 'front', hidden: true },
 ];
 
 const q = new URLSearchParams(location.search);
-const only = q.get('only'), catIdx = q.get('cat'), extras = q.has('extras');
+const only = q.get('only'), catIdx = q.get('cat'), maps = q.has('maps');
 if (only && catIdx !== null) document.body.classList.add('single');
 let n = 0;
 for (const art of ART) {
-  if (only && !only.split(',').includes(art.key)) continue;
+  if (only ? !only.split(',').includes(art.key) : art.hidden) continue;
   const src = document.getElementById('svg-' + art.key);
   if (!src) continue;
   const text = src.textContent.trim();
@@ -182,7 +186,7 @@ for (const art of ART) {
   document.getElementById('rows').appendChild(sec);
   CATS.forEach((cfg, i) => {
     if (catIdx !== null && +catIdx !== i) return;
-    if (cfg.extra && !extras && catIdx === null) return;
+    if (cfg.debugMap && !maps && catIdx === null) return;
     const sfx = '-c' + (n++);
     const fig = document.createElement('figure');
     fig.innerHTML = instantiate(text, sfx) + `<figcaption>${cfg.name}</figcaption>`;

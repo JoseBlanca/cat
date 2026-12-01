@@ -6,25 +6,110 @@ same CSS custom properties, the same layer order, masks and maps. The app could 
 these files in for `cat.svg` without changing its code. The exceptions are listed under
 "Changes to the contract".
 
+The owner chose the three-quarter pose (the body side-on, the face to the viewer) and
+approach A (vector). Approach B and the frontal pose were dropped. Their files stay here for
+the record and appear in the preview only when named in `?only=`.
+
 | File | What it is |
 | --- | --- |
-| `cat-a.svg` | Approach A, vector. Three-quarter pose: the body stands in side view and the head is turned to the viewer. |
-| `cat-b.svg` | Approach B, hybrid. Same pose and geometry as A. |
-| `cat-a-front.svg`, `cat-b-front.svg` | Kept as a fallback: the same two approaches in the first pose, sitting and facing the viewer, viewBox `0 0 440 460`. |
-| `preview.html` | The kawaii cat and the four files, each as the same eight phenotypes as `assets/cat/preview.html`. It works from `file://`. Options: `?only=kawaii,a-side,b-side` picks rows, `?only=b-side&cat=2` shows one cat large, and `?extras` adds long hair, a van and the two grayscale maps. |
+| `cat-a.svg` | **A v2**, the current version: approach A in the three-quarter pose, with the anatomy and the head redone (see "A v2"). |
+| `cat-a-v1.svg` | A v1, the first three-quarter version, kept for comparison. |
+| `cat-b.svg` | Dropped: approach B, hybrid, three-quarter pose of v1. |
+| `cat-a-front.svg`, `cat-b-front.svg` | Dropped: A and B in the first pose, sitting and facing the viewer, viewBox `0 0 440 460`. |
+| `../cat-kawaii-side/cat.svg` | The kawaii cat redrawn in the three-quarter pose (see its README). |
+| `preview.html` | Four rows: the kawaii cat (frontal), the kawaii cat (three-quarter), A v1 and A v2. Each row shows the same eight phenotypes as `assets/cat/preview.html`, plus a long-haired silver classic tabby and a van. It works from `file://`. Options: `?only=kawaii,a-v2` picks rows, `?only=a-v2&cat=2` shows one cat large, and `?maps` adds the two grayscale maps. |
 
-The generator is in `tools/cat-art-realistic/`. Rebuild everything with:
+The generator is in `tools/cat-art-realistic/`. Rebuild A v2 and the preview with:
 
     cd tools/cat-art-realistic
     uv run -q --with skia-pathops --with fonttools --with numpy --with scipy --with pillow --with skia-python \
-        python build_all.py
+        python build_all.py            # add: side front, to rebuild the v1 and dropped files
 
-`geom.py` holds the frontal geometry and the head, and `side.py` holds the three-quarter pose,
-which reuses the head through a transform. `gen.py` builds A or B for either pose from
-`cat.tmpl.svg`. `furmap.py` paints the grayscale map of B. `build_preview.py` embeds the files
-in `preview.html`, and `bench.cjs` measures the draw times.
+`geom.py` holds the frontal geometry and the frontal head. `side.py` is the v1 three-quarter
+pose, which scales the frontal head onto the body. `side2.py` is the v2 pose, with its own
+template `cat2.tmpl.svg`. `gen.py` builds A or B for any pose. `furmap.py` paints B's
+grayscale map. `build_preview.py` embeds the files in `preview.html`, and `bench.cjs`
+measures the draw times.
 
-## The two approaches
+## A v2
+
+v1 had two weak points: its anatomy, and a frontal head pasted onto a side body. v2 fixes
+both, in `side2.py`:
+
+- **Body.** The body is shorter, about 1.3 times the height at the withers. The chest is
+  deep, about half that height, and the waist tucks up behind the ribs. The back line marks
+  the withers (the top of the shoulder blade), dips a little at mid-back and rises to the
+  croup. The tail grows out of the croup through a fillet, not from a joint.
+- **Legs.** The forelegs have an upper arm and an elbow at the bottom of the chest, then a
+  straight forearm, a wrist, an angled pastern and a paw that points forward. The hind legs
+  have a muscular thigh, a stifle at the level of the belly, a lower thigh slanting back to
+  a pointed hock, a near-vertical foot and a paw. The far legs sit behind and are shaded
+  darker.
+- **Head.** The head is made for this pose. The frontal head of `geom.py` is laid on a 3-D
+  head: an ellipsoid with a muzzle bump and shallow eye sockets. It is turned 30° toward
+  the cat's facing side, tilted 4° on the vertical axis, and projected. Everything on the face is projected
+  the same way: the eyes, iris and pupils, the nose and mouth, the ears and inner ears, the
+  whisker follicles, the face markings and the whiskers. So the far eye is foreshortened and
+  the muzzle sits toward the near side. The outline of the head is computed from the
+  projected surface, and the neck runs up behind it.
+- **Patterns follow the form.** Mackerel stripes run from the spine down the ribs. They lean
+  forward toward the belly and bow back over the widest part of the ribcage. Over the
+  shoulder they follow the shoulder blade, and on the croup they bend back round the thigh.
+  The thigh has bands that wrap round it. The classic bullseye sits on the ribcage,
+  squashed by its curve, with a swirl round the thigh and the butterfly band over the
+  shoulder. The spots follow the mackerel lines and are smaller where the body turns away.
+- **Form.** A v1 had a gradient per body part and the contact shadows. v2 keeps them and
+  adds blurred light and dark accents of the anatomy: the shoulder blade, the ribcage, the
+  hip, the waist, the back of the elbow, the front of the thigh and under the jaw. It also
+  models the face: the far side of the head turned away, the temple, the forehead and the
+  near cheek. The fur strokes are kept.
+
+The contract is the same as v1's, with the changes listed below. v2 adds one filter,
+`#f-soft-body`. Its eyes, iris and pupils are paths, not circles: `#iris-left` and
+`#iris-right` keep their ids and their `fill` of `--eye-left` and `--eye-right`, and the
+pupils keep the class `pupil`.
+
+## Numbers, round 2
+
+Measured the same way as below (`bench.cjs`, headless Playwright, Mac with Apple silicon,
+1 December 2026, cats 300 px wide, median of 7 fresh pages).
+
+| File | Raw | Gzipped |
+| --- | ---: | ---: |
+| `assets/cat/cat.svg` (kawaii, frontal) | 90,942 | 26,424 |
+| `assets/cat-kawaii-side/cat.svg` (kawaii, three-quarter) | 103,282 | 28,008 |
+| `cat-a-v1.svg` | 299,862 | 100,592 |
+| `cat-a.svg` (A v2) | 322,896 | 102,890 |
+
+| Engine | File | One cat | Six cats with white |
+| --- | --- | ---: | ---: |
+| Chromium | kawaii, frontal | 9 ms | 30 ms |
+| Chromium | kawaii, three-quarter | 8 ms | 27 ms |
+| Chromium | A v1 | 28 ms | 91 ms |
+| Chromium | A v2 | 26 ms | 86 ms |
+| WebKit | kawaii, frontal | 9 ms | 76 ms |
+| WebKit | kawaii, three-quarter | 8 ms | 68 ms |
+| WebKit | A v1 | 27 ms | 171 ms |
+| WebKit | A v2 | 28 ms | 172 ms |
+
+Run to run, the figures vary by about ±20 %.
+
+Limits of v2:
+
+- The 3-D head is a simple ellipsoid with a muzzle bump. The cheeks, the brow and the jaw
+  are approximate, and the muzzle does not break the outline at this angle.
+- The face markings and the whiskers are projected flat designs, not drawn for the turn.
+- The neck and chest read a little like a column, and the legs are thin and rather straight
+  at the wrist.
+- The long-hair tufts are regular, so long hair looks spiky rather than soft.
+- The size is about 4 times the kawaii cat gzipped, and drawing six cats with white spotting
+  takes about 3 times as long in Chromium and 2.5 times in WebKit.
+
+## First round: the two approaches
+
+The rest of this README describes the first round, which compared A and B, and the contract
+changes. They still apply to A v2.
+
 
 The two approaches share everything except what lies on top of the colour layers in `#shading`.
 They share the silhouettes, the patterns, the maps and the face. The face has an almond eye with
@@ -88,7 +173,7 @@ displacement inside `#f-white-threshold`.
   thresholds of the README (`intercept = 25 × t`) work as before. Long hair, smoke, van,
   colourpoint, tortie and calico were checked in the renders.
 
-## Numbers
+## Numbers, first round
 
 Sizes are raw and gzipped at level 9, measured with `wc -c` and `gzip -9c`.
 
