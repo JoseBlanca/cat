@@ -4,7 +4,10 @@
  * combinations of karyotype and O alleles, 10,497,600 in all, with the
  * properties of the spec's section 4, "Over many genotypes"
  * (`docs/specs/core/genotype-and-resolve.md`), and with each step's
- * facts checked against the coat. It takes over a minute,
+ * facts checked against the coat. Since every genotype it enumerates is
+ * canonical, `resolve(canonical(g))` equals `resolve(g)` is checked on
+ * each one's reversal, every pair and the two X in the other order,
+ * which `canonical` turns back into it. It takes over a minute,
  * so it is a script of its own, run before a release, and not part of
  * `npm test`, which samples 100,000 genotypes instead.
  *
@@ -114,6 +117,34 @@ function* everyAutosomes(): Generator<Autosomes> {
 }
 
 /**
+ * The genotype with every pair, and the two X of a female or an XXY
+ * cat, in the other order: not canonical wherever a pair is
+ * heterozygous, so that `resolve(canonical(g))` equals `resolve(g)` is
+ * checked on a genotype that `canonical` changes.
+ */
+function reversedOf({ autosomes, sexChromosomes }: Genotype): Genotype {
+  const swap = <T>([first, second]: readonly [T, T]): [T, T] => [second, first];
+  return {
+    autosomes: {
+      A: swap(autosomes.A),
+      B: swap(autosomes.B),
+      C: swap(autosomes.C),
+      D: swap(autosomes.D),
+      I: swap(autosomes.I),
+      T: swap(autosomes.T),
+      Ti: swap(autosomes.Ti),
+      Sp: swap(autosomes.Sp),
+      KIT: swap(autosomes.KIT),
+      L: swap(autosomes.L),
+    },
+    sexChromosomes:
+      sexChromosomes.karyotype === "XY"
+        ? sexChromosomes
+        : { karyotype: sexChromosomes.karyotype, x: swap(sexChromosomes.x) },
+  };
+}
+
+/**
  * Throws when a step's facts are not the coat's, or, for a white coat,
  * those of the colour it hides; when the pattern step's classes do not
  * give its pattern by the rule of the spec's section 3, step 5; or when
@@ -173,7 +204,9 @@ function check(genotype: Genotype): boolean {
       hidden,
     );
     deepStrictEqual(resolve(genotype), phenotype);
-    deepStrictEqual(resolve(canonical(genotype)), phenotype);
+    const reversed = reversedOf(genotype);
+    deepStrictEqual(canonical(reversed), genotype);
+    deepStrictEqual(resolve(reversed), phenotype);
     stepsAgreeWithTheCoat(genotype, phenotype);
   } catch (error) {
     throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {
