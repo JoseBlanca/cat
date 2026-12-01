@@ -129,6 +129,14 @@ describe("the same seed gives the same phenotype", () => {
     right: colour,
     certainty: "illustrative",
   });
+  // Odd eyes: the viewer's left eye has the background's colour, the right is blue.
+  const oddEyes: PhenotypeEyes = {
+    kind: "drawnUnderW",
+    outcome: "odd",
+    left: "gold",
+    right: "blue",
+    certainty: "illustrative",
+  };
 
   // Written as literals once the code ran, on 1 December 2026, and pinned
   // (phenotype.md, section 5): a change is another cat for a shared seed.
@@ -141,6 +149,7 @@ describe("the same seed gives the same phenotype", () => {
     ["S/w+", 0xffffffff, graded(7, 61, "high"), goldEyes],
     ["W/W", 0, { kind: "none" }, underW("bothBlue", "blue")],
     ["W/W", 1, { kind: "none" }, underW("bothBlue", "blue")],
+    ["W/W", 4, { kind: "none" }, oddEyes],
     ["W/W", 0xffffffff, { kind: "none" }, underW("bothBlue", "blue")],
     ["W/w+", 0, { kind: "none" }, underW("neitherBlue", "gold")],
     ["W/w+", 1, { kind: "none" }, underW("neitherBlue", "gold")],

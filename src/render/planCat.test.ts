@@ -130,6 +130,33 @@ describe("planCat, the layers and the colours", () => {
     expect(shownLayers(sepia)).toEqual(["layer-pattern", "layer-point"]);
   });
 
+  test("black under mink and under sepia is shifted to seal as under point: --pattern #3A2920", () => {
+    expect(plan({ C: ["cb", "cs"] }).properties["--pattern"]).toBe("#3A2920");
+    expect(plan({ C: ["cb", "cb"] }).properties["--pattern"]).toBe("#3A2920");
+  });
+
+  test("a red point keeps its phaeomelanin unshifted: --ground #DF954B, --pattern #A36220", () => {
+    const redPoint = plan({ C: ["cs", "cs"] }, MALE_RED);
+    expect(redPoint.properties["--ground"]).toBe("#DF954B");
+    expect(redPoint.properties["--pattern"]).toBe("#A36220");
+    expect(redPoint.properties["--point-k"]).toBe("0.85");
+  });
+
+  test("a blue a/a cat has the details of blue: nose #5E6670, mouth #3A4048, whiskers #E4E6E8", () => {
+    const blue = plan({ A: ["a", "a"], D: ["d", "d"] });
+    expect(blue.properties["--ground"]).toBe("#6F7A86");
+    expect(blue.properties["--nose"]).toBe("#5E6670");
+    expect(blue.properties["--face-line"]).toBe("#3A4048");
+    expect(blue.properties["--whisker"]).toBe("#E4E6E8");
+  });
+
+  test("W/W with seed 4 has odd eyes on a gold background: the left gold, the right blue", () => {
+    const odd = plan({ KIT: ["W", "W"] }, MALE_O, 4);
+    expect(odd.properties["--eye-left"]).toBe("#C9962E");
+    expect(odd.properties["--eye-right"]).toBe("#6FA8DC");
+    expect(odd.seeded).toEqual(["eyes"]);
+  });
+
   test("a full-colour cat does not pale its body: k 0", () => {
     expect(plan({}).properties["--point-k"]).toBe("0");
   });
@@ -271,7 +298,7 @@ describe("planCat, a white coat", () => {
       FEMALE_TORTIE,
     ],
   ])(
-    "%s shows no toggled layer, no blobs, no white layer, and a white ground",
+    "%s shows no toggled layer, no blobs, no white layer, every coat colour the white, and the details of white",
     (_, changes, sex) => {
       for (const seed of [0, 1, 2]) {
         const white = plan(changes, sex, seed);
@@ -281,7 +308,13 @@ describe("planCat, a white coat", () => {
         expect(white.tortieBlobs).toEqual([]);
         expect(white.white).toBeNull();
         expect(white.properties["--ground"]).toBe("#FBF8F2");
-        expect(white.properties["--nose"]).toBe(PALETTE.details.white.nose);
+        expect(white.properties["--pattern"]).toBe("#FBF8F2");
+        expect(white.properties["--tortie-ground"]).toBe("#FBF8F2");
+        expect(white.properties["--tortie-pattern"]).toBe("#FBF8F2");
+        expect(white.properties["--point-k"]).toBe("0");
+        expect(white.properties["--nose"]).toBe("#F2AFA8");
+        expect(white.properties["--face-line"]).toBe("#3A2A26");
+        expect(white.properties["--whisker"]).toBe("#B8ADA8");
       }
     },
   );
@@ -406,7 +439,7 @@ const BLOB_PATH = new RegExp(`^M${POINT}(?: Q${POINT} ${POINT}){8} Z$`, "u");
 
 /** The calico of seed 1: grade 3, t 0.32 as calibrated, its noise seed drawn from the stream whiteEdge; pinned when the code first ran. */
 const CALICO_1_WHITE = {
-  kind: "graded",
+  kind: "graded" as const,
   intercept: "8.00",
   noiseSeed: 9390,
 };
@@ -570,7 +603,77 @@ function area(shape: readonly Point[]): number {
   return Math.abs(twice) / 2;
 }
 
+describe("planCat, with a scratch palette", () => {
+  test("the silver share and the tabby share are read each for its own ground", () => {
+    const scratch: Palette = {
+      ...PALETTE,
+      mixing: { ...PALETTE.mixing, silverGround: 60 },
+    };
+    // mix(#1F1B1A, #E4E4E1, 60): (60·31 + 40·228 + 50) / 100 = 110 = 0x6E,
+    // (60·27 + 40·228 + 50) / 100 = 107 = 0x6B, (60·26 + 40·225 + 50) / 100 = 106 = 0x6A.
+    expect(
+      planCat(cat({ I: ["I", "i"] }), scratch).properties["--ground"],
+    ).toBe("#6E6B6A");
+    expect(planCat(cat({}), scratch).properties["--ground"]).toBe("#8E714E");
+  });
+
+  test("the seal shift is clamped at 255 in each channel", () => {
+    const scratch: Palette = {
+      ...PALETTE,
+      eumelanin: { ...PALETTE.eumelanin, black: "#F0E0D0" },
+    };
+    // (240 + 27, 224 + 14, 208 + 6) = (267, 238, 214), clamped to (255, 238, 214).
+    expect(
+      planCat(cat({ A: ["a", "a"], C: ["cs", "cs"] }), scratch).properties[
+        "--ground"
+      ],
+    ).toBe("#FFEED6");
+  });
+});
+
 describe("samePlan", () => {
+  const base = calico(1);
+
+  test("a copy of a plan is the same plan", () => {
+    expect(samePlan(base, structuredClone(base))).toBe(true);
+  });
+
+  test.each<[string, CatPlan]>([
+    ["the hair", { ...base, hair: "long" }],
+    [
+      "a shown layer",
+      { ...base, shown: { ...base.shown, "layer-smoke": true } },
+    ],
+    ["the pattern", { ...base, pattern: "pattern-mackerel" }],
+    ["the tortie pattern", { ...base, tortiePattern: "pattern-blotched" }],
+    [
+      "a custom property",
+      { ...base, properties: { ...base.properties, "--nose": "#000000" } },
+    ],
+    [
+      "the blobs, in another order",
+      { ...base, tortieBlobs: base.tortieBlobs.toReversed() },
+    ],
+    ["one blob fewer", { ...base, tortieBlobs: base.tortieBlobs.slice(1) }],
+    [
+      "the seeded parts, one fewer",
+      { ...base, seeded: ["whiteGrade", "whiteEdge"] },
+    ],
+    [
+      "the intercept",
+      { ...base, white: { ...CALICO_1_WHITE, intercept: "6.00" } },
+    ],
+    ["the noise seed", { ...base, white: { ...CALICO_1_WHITE, noiseSeed: 1 } }],
+    ["gloves for a graded white", { ...base, white: { kind: "gloves" } }],
+    ["no white for a graded white", { ...base, white: null }],
+  ])(
+    "a plan that differs in %s is another plan, compared either way",
+    (_, other) => {
+      expect(samePlan(base, other)).toBe(false);
+      expect(samePlan(other, base)).toBe(false);
+    },
+  );
+
   test("two genotypes that differ at a masked locus give the same plan", () => {
     const mackerel = plan({ A: ["a", "a"] });
     const blotched = plan({ A: ["a", "a"], T: ["tb", "tb"] });

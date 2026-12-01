@@ -179,6 +179,16 @@ describe("readPhenotypeData refuses", () => {
       { kind: "unknownSource", path: "whiteGrade.sources.1", found: "R999" },
     ],
     [
+      "an empty list of sources",
+      withSection("eyesUnderW", { sources: [] }),
+      { kind: "invalidField", path: "eyesUnderW.sources", found: "[]" },
+    ],
+    [
+      "a source that is not a text",
+      withSection("whiteGrade", { sources: ["R18", 18] }),
+      { kind: "invalidField", path: "whiteGrade.sources.1", found: "18" },
+    ],
+    [
       "outcomes other than both blue, odd and neither blue, in order",
       withSection("eyesUnderW", {
         outcomes: ["odd", "bothBlue", "neitherBlue"],

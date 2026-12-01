@@ -258,6 +258,72 @@ describe("readPalette refuses", () => {
       withValue(["tortiePatches", "field"], []),
       { kind: "invalidField", path: "tortiePatches.field", found: "[]" },
     ],
+    [
+      "a colour with characters after its six digits",
+      withValue(["eumelanin", "black", "value"], "#1F1B1Azz"),
+      {
+        kind: "invalidColour",
+        path: "eumelanin.black.value",
+        found: '"#1F1B1Azz"',
+      },
+    ],
+    [
+      "a share below 0",
+      withValue(["mixing", "silverGround", "value"], -1),
+      { kind: "invalidShare", path: "mixing.silverGround.value", found: "-1" },
+    ],
+    [
+      "a threshold above 100",
+      withValue(
+        ["whiteThreshold", "tPercent"],
+        [12, 24, 32, 42, 57, 69, 76, 82, 86, 101],
+      ),
+      {
+        kind: "invalidField",
+        path: "whiteThreshold.tPercent",
+        found: "[12,24,32,42,57,69,76,82,86,101]",
+      },
+    ],
+    [
+      "a threshold of 0",
+      withValue(
+        ["whiteThreshold", "tPercent"],
+        [0, 24, 32, 42, 57, 69, 76, 82, 86, 93],
+      ),
+      {
+        kind: "invalidField",
+        path: "whiteThreshold.tPercent",
+        found: "[0,24,32,42,57,69,76,82,86,93]",
+      },
+    ],
+    [
+      "a seal shift with a channel above 255",
+      withValue(["sealShift", "value"], [27, 14, 256]),
+      { kind: "invalidField", path: "sealShift.value", found: "[27,14,256]" },
+    ],
+    [
+      "a seal shift with a negative channel",
+      withValue(["sealShift", "value"], [-1, 14, 6]),
+      { kind: "invalidField", path: "sealShift.value", found: "[-1,14,6]" },
+    ],
+    [
+      "an ellipse of the patch field with a radius of 0",
+      withValue(
+        ["tortiePatches", "field"],
+        [{ cx: 150, cy: 134, rx: 0, ry: 102 }],
+      ),
+      { kind: "invalidField", path: "tortiePatches.field[0].rx", found: "0" },
+    ],
+    [
+      "an empty source",
+      withValue(["eyes", "gold", "source"], ""),
+      { kind: "invalidField", path: "eyes.gold.source", found: '""' },
+    ],
+    [
+      "a row of details whose source is not a text",
+      withValue(["details", "blue", "source"], null),
+      { kind: "invalidField", path: "details.blue.source", found: "null" },
+    ],
   ])("%s", (_, json, error) => {
     expect(readPalette(json)).toEqual({ ok: false, error });
   });
