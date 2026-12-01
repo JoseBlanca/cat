@@ -205,7 +205,10 @@ function stepsCarryTheirAlleles(
   }
 }
 
-/** Throws, naming the genotype, when it breaks a property of section 4. */
+/**
+ * Whether the genotype's coat is white. Throws, naming the genotype, when
+ * it breaks a property of section 4.
+ */
 function check(genotype: Genotype): boolean {
   const phenotype = resolve(genotype);
   const { steps } = phenotype;

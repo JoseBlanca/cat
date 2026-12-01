@@ -29,7 +29,7 @@ export const AUTOSOMAL_LOCI = [
   "L",
 ] as const;
 
-/** A locus on an autosome: every locus but O (research, section 1.1). */
+/** A locus on an autosome: every locus except O (research, section 1.1). */
 export type AutosomalLocus = (typeof AUTOSOMAL_LOCI)[number];
 
 /** A locus of the coat. O, the only X-linked one, and the ten autosomal. */
@@ -110,16 +110,27 @@ export type LAllele = (typeof L_ALLELES)[number];
 
 /** The allele type of each locus, keyed by locus id. */
 export interface AlleleOf {
+  /** An allele of Orange. */
   O: OAllele;
+  /** An allele of Agouti. */
   A: AAllele;
+  /** An allele of Brown. */
   B: BAllele;
+  /** An allele of Colour, *TYR*. */
   C: CAllele;
+  /** An allele of Dilute. */
   D: DAllele;
+  /** An allele of Inhibitor. */
   I: IAllele;
+  /** An allele of Tabby. */
   T: TAllele;
+  /** An allele of Ticked. */
   Ti: TiAllele;
+  /** An allele of Spotted. */
   Sp: SpAllele;
+  /** An allele of KIT. */
   KIT: KitAllele;
+  /** An allele of Long hair. */
   L: LAllele;
 }
 
@@ -209,15 +220,25 @@ export type LClass = "short" | "long";
 
 /** The class type of each autosomal locus. O has none: its effect is the orange state of `resolve`. */
 export interface ClassOf {
+  /** The class of an A pair: agouti or not. */
   A: AClass;
+  /** The class of a B pair: the type of eumelanin. */
   B: BClass;
+  /** The class of a C pair: the restriction of pigment. */
   C: CClass;
+  /** The class of a D pair: dense or dilute. */
   D: DClass;
+  /** The class of an I pair: silver or none. */
   I: IClass;
+  /** The class of a T pair: mackerel or blotched. */
   T: TClass;
+  /** The class of a Ti pair: ticked, ticked with bars, or none. */
   Ti: TiClass;
+  /** The class of an Sp pair: spotted or none. */
   Sp: SpClass;
+  /** The class of a KIT pair, for the coat. */
   KIT: KitClass;
+  /** The class of an L pair: short or long. */
   L: LClass;
 }
 
