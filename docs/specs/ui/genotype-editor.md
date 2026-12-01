@@ -7,14 +7,15 @@ now (`docs/specs/apps/builder/screen.md`), and the cross simulator will
 use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
-Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes, and **approved** by the owner on 1
-December 2026; **revised, awaiting the owner's approval**, on 1 December
-2026: the owner, having tried the first screen, asked for a compact
-editor ("the widget is huge"), one row per locus with two menus. On 1 December 2026 the owner renamed the karyotype the
+Written on 1 December 2026. State: **revised, awaiting the owner's
+approval**, 1 December 2026. History: approved on 1 December 2026 with
+radio groups; rewritten the same day as a compact editor, one row per
+locus with two menus, after the owner tried the first screen ("the
+widget is huge"), and revised after a spec-reviewer and a first-reader.
+On 1 December 2026 the owner renamed the karyotype the
 **sex-chromosome complement**, the set of sex chromosomes a cat
 carries, XX, XY or XXY: to them a karyotype is what is seen under the
-microscope. No code yet. It serves use
+microscope. It serves use
 case B1 of [`docs/use-cases.md`](../../use-cases.md). It reads the types
 of [`docs/specs/core/genotype-and-reaction-norm.md`](../core/genotype-and-reaction-norm.md)
 (`Genotype`, `Complement`, `XChromosome`, `ALLELES`, and `withComplement`,
@@ -44,22 +45,33 @@ is no menu: the complement is shown as text ("XY, male").
 table: O, A, B, C, D, I, T, Ti, Sp, KIT, L. O comes first, beside the
 sex chromosomes it depends on. A row holds:
 - the locus's name with a brief description, "Locus A (agouti)" (section
-  4). In a later piece the name links to the gene page of the locus; for
-  now it is text;
+  4). For I and Sp the description says what is not known, "Locus I
+  (silver; gene unknown)", so that the uncertainty stays in sight until
+  the gene pages exist. In a later piece the name links to the gene page
+  of the locus; for now it is text;
 - two menus, one per allele, with a slash between them, so the row reads
   "A/a". Each menu shows its allele as its symbol in its notation
   (c<sup>s</sup>), drawn by `AlleleSymbol`, the one component that draws
   an allele (`i18n.md`). Its opened list holds every allele of the locus
   in order of dominance (`ALLELES`), each with its symbol and its name,
-  "c<sup>s</sup> colourpoint (Siamese)".
+  "c<sup>s</sup> colourpoint (Siamese)", and the chosen one marked with a
+  check mark, not by colour alone (WCAG 1.4.1);
+- under a row whose order of dominance is assumed, a one-line note: for
+  Sp always (`genotypeEditor.dominanceAssumed`; research, section 1.2,
+  Sp); for KIT only while the chosen pair is S/w<sup>g</sup> or
+  w<sup>g</sup>/S (`genotypeEditor.pairAssumed`; research, executive
+  summary, item 12).
 
 **O follows the complement**: one menu and "/Y" for XY; two menus for
 XX; two menus and "/Y" for XXY. Changing the complement changes the row.
+The Y has accessible text, "Y: carries no allele of O"
+(`genotypeEditor.y`).
 
-**What moved off the editor.** The gene symbol, the status badge of what
-is known of a locus, and the notes of an assumed order of dominance (Sp;
-S over w<sup>g</sup>) go to the gene pages, a later piece
-(`docs/use-cases.md`, Later). Until then the builder does not show them.
+**What moved off the editor.** The gene symbol and the status badge of
+what is known of a locus go to the gene pages, a later piece
+(`docs/use-cases.md`, Later). What the uncertainty of a locus changes
+for a reader stays here meanwhile: "gene unknown" in the descriptions of
+I and Sp, and the notes of an assumed dominance.
 
 **Tabs were considered and rejected**, one tab per locus: they hide the
 other loci, which a student needs in sight to see epistasis, and twelve
@@ -113,30 +125,38 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   offered is a defect, and the editor throws.
 - **The instance** gives the editor its name and prefixes the name of
   each of its menus, so that two editors on a page share no name and no
-  id. They are two texts, and not one label filling two templates,
-  because Spanish cannot make "Genotipo de la madre" from "Madre" by a
-  template.
+  id. They are two texts, and not one label filling two templates.
 
 ## 3. Accessibility
 
 - **Names.** The editor is a group named "Genotype", or "Mother's
   genotype" with an instance; each row is a group named by its locus's
-  name. Each menu's accessible name says its locus and its place: "A,
-  first allele", "O, second X", "Sex chromosomes", unique in the editor.
-  With an instance it adds the prefix, "Mother: A, first allele", so that
-  a screen reader that lists the controls of a page lists no two alike.
-  The menu also reads its value, the allele chosen, as React Aria's
-  `Select` does.
+  name. Each menu's accessible name starts with the visible label of its
+  row, so that a user of speech control can say what they see (WCAG
+  2.5.3, label in name): "Locus A (agouti), first allele", "Locus O
+  (orange), second X", "Sex chromosomes", unique in the editor. With an
+  instance it adds the prefix, "Mother: Locus A (agouti), first allele",
+  so that a screen reader that lists the controls of a page lists no two
+  alike.
+- **The value of a menu** is read with its name: the menu shows the
+  symbol, and holds the allele's name as text hidden from the eye but
+  read by a screen reader, so the value reads "a, non-agouti" / "a, no
+  agutí" and not "a" alone.
 - **An allele's name in the list** is its visible text, the symbol's
   letters run together and the name, "cs colourpoint (Siamese)", "w+ no
   white", so that a user of speech control can say what they see (WCAG
   2.5.3, label in name). The slash between the menus is not read.
 - **The keyboard.** The order is the rows' order, and in a row the first
-  menu then the second. Each menu is one stop of the Tab key; Enter,
-  Space or the down arrow opens it; the arrows move through the alleles,
-  a typed letter jumps to the allele that starts with it, Enter chooses,
-  and Escape closes it without a change (ARIA Authoring Practices,
-  Select-Only Combobox, which React Aria's `Select` follows).
+  menu then the second. Each menu is one stop of the Tab key. On a closed
+  menu, Enter, Space and the up and down arrows open its list; the left
+  and right arrows choose the previous or next allele without opening
+  it, and a typed letter chooses the allele that starts with it, also
+  without opening it (React Aria's `useSelect`, read in `react-aria`
+  3.52.1 on 1 December 2026). In an open list the arrows move, a letter
+  jumps, Enter chooses, and Escape closes it without a change (ARIA
+  Authoring Practices, Select-Only Combobox). Every change of an allele,
+  from a closed menu or from a list, is one action of the user: one new
+  cat and one announcement.
 - **Announcements**: the editor announces nothing. The menu says the
   allele chosen; the page says whether the cat changed, so one action
   gives one announcement (`react.md`, Announcements).
@@ -168,9 +188,16 @@ Spanish text, a breeders' word with no Spanish one in use, drawn with
 | `complement.XXY` | XXY, macho con un cromosoma X de más | XXY, male with an extra X chromosome |
 | `genotypeEditor.allele1` | {locus}, primer alelo | {locus}, first allele |
 | `genotypeEditor.allele2` | {locus}, segundo alelo | {locus}, second allele |
-| `genotypeEditor.xOnly` | O, alelo en el X | O, allele on the X |
-| `genotypeEditor.x1` | O, primer X | O, first X |
-| `genotypeEditor.x2` | O, segundo X | O, second X |
+| `genotypeEditor.xOnly` | {locus}, alelo en el X | {locus}, allele on the X |
+| `genotypeEditor.x1` | {locus}, primer X | {locus}, first X |
+| `genotypeEditor.x2` | {locus}, segundo X | {locus}, second X |
+| `genotypeEditor.y` | Y: no lleva ningún alelo de O | Y: carries no allele of O |
+| `genotypeEditor.value` | {symbol}, {name} | {symbol}, {name} |
+| `genotypeEditor.dominanceAssumed` | El orden de dominancia de este locus se supone; no está demostrado. | The order of dominance of this locus is assumed; it has not been demonstrated. |
+| `genotypeEditor.pairAssumed` | Se supone que {dominant} domina sobre {recessive}; no está demostrado. | {dominant} is assumed to be dominant over {recessive}; it has not been demonstrated. |
+
+`{locus}` is the row's label below. The two notes of an assumed
+dominance are kept, under their rows, until the gene pages exist.
 
 **The loci** (`locus.<id>.label`), with the names of the domain spec's
 locus table:
@@ -182,10 +209,10 @@ locus table:
 | B | Locus B (marrón) | Locus B (brown) |
 | C | Locus C (color) | Locus C (colour) |
 | D | Locus D (diluido) | Locus D (dilute) |
-| I | Locus I (inhibidor) | Locus I (inhibitor) |
+| I | Locus I (plateado; gen desconocido) | Locus I (silver; gene unknown) |
 | T | Locus T (atigrado) | Locus T (tabby) |
 | Ti | Locus Ti (<en>ticked</en>) | Locus Ti (ticked) |
-| Sp | Locus Sp (moteado) | Locus Sp (spotted) |
+| Sp | Locus Sp (moteado; gen desconocido, quizá varios) | Locus Sp (spotted; gene unknown, possibly several) |
 | KIT | Locus KIT (blanco) | Locus KIT (white) |
 | L | Locus L (pelo largo) | Locus L (long hair) |
 
@@ -220,22 +247,25 @@ displayed on the screen.
 - **In Vitest, under jsdom**: two editors on one page, for the mother
   and the father, have no id in common and no two menus with the same
   accessible name. The options of the lists repeat by design and are not
-  compared. This is the second test of a component in jsdom, beside the
-  cat's, and `testing.md` lists it.
+  compared. A menu's value reads with the allele's name, "a, non-agouti".
+  This is the second test of a component in jsdom, beside the cat's, and
+  `testing.md` lists it.
 - **In Playwright, in the builder**, in both languages, with axe, the
   automatic accessibility checker, on each state: every menu reached by
   the Tab key in the order of section 3, and an allele chosen with the
   keyboard alone; choosing b in the first menu and B in the second keeps
-  b/B; O/o XX to XY to XX gives O/o again; the O row changes from two
-  menus to one with the complement; at 320 px nothing scrolls sideways,
-  with a list open too.
+  b/B; a typed letter on a closed menu changes the allele and gives one
+  announcement; O/o XX to XY to XX gives O/o again; the O row changes
+  from two menus to one with the complement; the Sp note always shows,
+  and the KIT note only for S/w<sup>g</sup>; at 320 px nothing scrolls
+  sideways, with a list open too.
 - **The texts**: every locus and allele has its entry in both languages
   (`i18n.md`).
 
 ## 6. Not in this spec
 
 - **The gene pages**, where the locus's name will link: the gene symbol,
-  the status badge, the assumed orders of dominance, and the molecular
+  the status badge, the assumed orders of dominance in full, and the molecular
   gene against the Mendelian gene, with a drawing of each class of the
   locus's genotypes. A later piece.
 

@@ -155,16 +155,24 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)�
   - the same migration to the eyes of a cat white by W, which decides
     whether its irises get pigment, drawn with weights that depend on
     its KIT genotype (section 2.1, row 1); other genes contribute here
-    too, with heritabilities of 0.55 and 0.75 beside the major gene
-    (Geigy et al. 2007, research, section 4.1);
+    too: Geigy et al. 2007 found a major gene for deafness and blue iris
+    plus polygenic effects, with heritabilities of deafness and blue
+    iris of 0.55 and 0.75 (research, section 4.1);
   - the random inactivation of one X in each line of pigment cells,
     which decides where the patches of a tortoiseshell fall (section
-    1.2, O).
+    1.2, O): chance alone.
+
+  So the patches come from chance; the grade of white and the eyes of a
+  white cat from chance and from genes the model leaves out. The name of
+  the type is open: the owner is asked whether to rename it `Residual`,
+  and meanwhile it is `Environment` (`docs/specs/core/phenotype.md`,
+  Open 2).
 - **Phenotype**: one cat, the reaction norm with the environment
   applied. `phenotype(norm, environment)` draws from the seed the grade
   of white and the eyes under W, within the ranges of the norm. Where no
-  locus decides the eyes, they are gold, one fixed colour: iris colour
-  outside the modelled loci is polygenic (domain spec, Colour palette,
+  locus decides the eyes, they are gold, one fixed stand-in that the seed
+  does not change: iris colour outside the modelled loci depends on
+  genes the builder does not model at all (domain spec, Colour palette,
   Eyes; research, table 2.2), and the builder does not offer a choice of
   what its loci do not decide (decided by the owner on 1 December 2026,
   after trying the first screen; a choice was the earlier design). It lives in the core, because the name depends on

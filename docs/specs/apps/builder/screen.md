@@ -61,11 +61,12 @@ this screen writes an allele by hand.
   description in words (section 4).
 - **The seed**, as "Seed: 2840193", a whole number without separators
   of thousands, since it is a name and not a quantity, with a line that
-  says what it stands for: chance and genes we don't model, which decide
-  the grade of white, the patches of a tortoiseshell and the eyes of a
-  cat white by W (`builder.seed.about`). Other genes contribute to the
-  first and the third (research, sections 4.5 and 4.1); the patches are
-  chance, the inactivation of an X.
+  says what it stands for (`builder.seed.about`): the patches of a
+  tortoiseshell come from chance, the random inactivation of an X; the
+  grade of white and the eyes of a cat white by W come from chance and
+  also from genes we don't model (research, sections 4.5 and 4.1). The
+  gold eyes where no locus decides are a fixed stand-in, and the seed
+  does not change them (`builder.eyes.fixed`).
 - **The re-roll button**, "Another cat with this genotype", which takes
   a new seed from the browser's random source (`crypto.getRandomValues`,
   in one function of `src/ui`, so that a test can fix it). The genotype
@@ -114,7 +115,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | masked, W | a white cat, eyes drawn (both blue, odd, or neither blue); the white-coat note and the eyes note; the other loci still editable | change alleles that do not show; re-roll to see other eyes |
 | masked, W with c<sup>s</sup>/c<sup>s</sup> | white, eyes blue, forced, with the forced-eyes note | re-roll changes nothing; the line says so |
 | masked, W with c<sup>b</sup>/c<sup>s</sup> | white, eyes aqua, forced | as above |
-| masked, W with c<sup>b</sup>/c<sup>b</sup> | white, eyes drawn as under W, not gold (approved spec, decided point 4) | re-roll |
+| masked, W with c<sup>b</sup>/c<sup>b</sup> | white, eyes not forced gold, drawn as under W (approved spec, decided point 4) | re-roll |
 | masked, c/c | a white cat with pale blue eyes, forced; the white-coat note | change alleles that do not show |
 | masked, other | a/a on a non-orange coat: no stripes; Ti<sup>A</sup>/Ti<sup>A</sup>: no body stripes, whatever T holds. The cat does not change, and the announcement says it looks the same; why is piece 2 | change A back to A to see the stripes appear, or T while ticked to see that nothing changes |
 | tortoiseshell | O/o in XX or XXY: orange and non-orange patches; an XXY male can be one | re-roll: the patches move |
@@ -124,7 +125,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | pointed | c<sup>s</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>b</sup>: a paler body, darker points; eyes forced | |
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
-| uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting | |
+| uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; in the editor, "gene unknown" in the rows of I and Sp, the note of an assumed dominance under Sp always, and under KIT while S/w<sup>g</sup> is chosen (`genotype-editor.md`) | |
 | narrow, 320 px | the cat above the editor, the whole width; a locus's name may wrap above its two menus; an opened list fits the width; nothing scrolls sideways | |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
@@ -172,10 +173,10 @@ filled by the screen, and an allele or a genotype in it is drawn by
 | `home.builder.link` | Constructor de pelajes | Coat builder |
 | `home.builder.about` | Elige los alelos de cada locus y mira el gato que dan. | Choose the alleles at each locus and see the cat they give. |
 | `builder.seed` | Semilla: {seed} | Seed: {seed} |
-| `builder.seed.about` | La semilla representa el azar y genes que no modelamos: decide el grado de blanco, las manchas de un pelaje carey y los ojos de un gato blanco por {W}. | The seed stands for chance and genes we don't model: it decides the grade of white, the patches of a tortoiseshell and the eyes of a cat white by {W}. |
+| `builder.seed.about` | La semilla representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula se apaga uno de los dos X. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | The seed stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each cell one of the two X is switched off. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |
 | `builder.reroll` | Otro gato con este genotipo | Another cat with this genotype |
 | `builder.nothingDrawn` | En este gato la semilla no cambia nada: otra semilla da el mismo gato. | The seed changes nothing in this cat: another seed gives the same cat. |
-| `builder.eyes.fixed` | Los ojos se dibujan dorados. Fuera de los loci de este constructor, el color del iris depende de muchos genes que no modelamos. | The eyes are drawn gold. Outside the loci of this builder, iris colour depends on many genes we don't model. |
+| `builder.eyes.fixed` | Los ojos se dibujan dorados, siempre igual: aquí el color del iris depende de genes que este constructor no modela, así que la semilla no lo cambia. | The eyes are drawn gold, always the same: here iris colour depends on genes this builder does not model, so the seed does not change it. |
 | `builder.eyes.forced` | Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}. | The eyes are {colour}: the C locus (<gene>TYR</gene>), {genotype}, sets them. |
 | `eyes.blue`, `.aqua`, `.gold`, `.paleBlue` | azul, aguamarina, dorado, azul pálido | blue, aqua, gold, pale blue |
 
@@ -321,13 +322,16 @@ decided by trying the page in both languages and both themes.
 
 ## 7. Open points
 
-One comes from `phenotype.md`, section 6, and is listed there too. The
+Both come from `phenotype.md`, section 6, and are listed there too. The
 colour of a non-blue eye under W, open before, is settled: gold.
 
 1. **The eyes of W/S and W/w<sup>g</sup> cats**, drawn with the weights
    of W/w<sup>+</sup> meanwhile. The eyes note names only W/W and
    W/w<sup>+</sup>, which is where the data are; the other answer
    changes the proportions, not the screen.
+2. **Whether to rename the type `Environment` `Residual`.** It changes
+   the code's names, not the screen, which says "chance and genes we
+   don't model" either way. Meanwhile: `Environment`.
 
 ## 8. Not in this spec
 

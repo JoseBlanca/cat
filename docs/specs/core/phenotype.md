@@ -14,13 +14,20 @@ norm:
   which other loci contribute, since the grade is a "noisy, overlapping"
   function of the genotype at KIT (section 4.5);
 - the eyes of a cat white by W, which the same migration to the iris
-  decides, beside a polygenic part with heritabilities of 0.55 and 0.75
-  (Geigy et al. 2007, research, section 4.1).
+  decides, beside polygenic effects: Geigy et al. 2007 found a major gene
+  for deafness and blue iris, with heritabilities of deafness and blue
+  iris of 0.55 and 0.75 (research, section 4.1).
+
+The patches of a tortoiseshell, drawn by `planCat` from the same seed,
+come from chance alone, the random inactivation of an X.
 
 The type keeps the name `Environment`, the term of phenotype = reaction
 norm + environment, in the sense of quantitative genetics, where the
-residual of a model includes the genes it leaves out. Where no locus
-decides the colour of the eyes, the cat has one fixed colour, gold: the
+residual of a model includes the genes it leaves out (**Open 2**: rename
+it `Residual`). Where no locus decides the colour of the eyes, the cat
+has one fixed colour, gold, a stand-in that the seed does not change,
+since iris colour depends there on genes the builder does not model at
+all: the
 builder does not offer a choice of what its loci do not decide (decided
 by the owner on 1 December 2026, after trying the first screen; the
 user's choice of copper, gold, green or hazel, a "genetic background",
@@ -376,7 +383,7 @@ and a wrong table or a biased draw does not.
 | W/w<sup>+</sup>, c<sup>s</sup>/c<sup>s</sup> | eyes `forced` blue; white `none` |
 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>s</sup> | eyes `forced` aqua |
 | W/w<sup>+</sup> | eyes `drawnUnderW`; a non-blue eye is gold |
-| W/w<sup>+</sup>, c<sup>b</sup>/c<sup>b</sup> | eyes `drawnUnderW`, not gold (approved spec, decided point 4) |
+| W/w<sup>+</sup>, c<sup>b</sup>/c<sup>b</sup> | eyes `drawnUnderW`: not forced gold, drawn as under W (approved spec, decided point 4) |
 | c/c, S/S | white `none`: the white coat hides the spotting |
 | S/w<sup>g</sup> | white `graded`, from `spottingLow` |
 | S/S, seed giving grade 7 | share 61, class `high` |
@@ -398,6 +405,15 @@ settled by the owner's decision of the fixed gold.
    effect. Recommended, and done meanwhile: the weights of
    W/w<sup>+</sup>, since nothing supports the guess, with the help of
    piece 2 saying the data are for W/W and W/w<sup>+</sup>.
+2. **The name of the type `Environment`.** The seed stands for chance
+   and for genes the model leaves out, and the screen says "chance and
+   genes we don't model"; "environment" can read as the weather or the
+   home of the cat. Options: keep `Environment`, the term of phenotype =
+   reaction norm + environment, explained in this spec; or rename it
+   `Residual`, the term of quantitative genetics for what a model does
+   not explain, which names both parts. The choice changes the names of
+   the code and of the architecture, not what a user sees. Meanwhile:
+   `Environment`.
 
 ## 7. Not in this spec
 
