@@ -337,8 +337,8 @@ order, since no rule reads a later one. Every cat gets all eleven steps,
 in this order (`docs/specs/core/genotype-and-resolve.md`, section 3).
 
 The interactions between genes are many and run one way, from earlier
-steps to later ones, so the chain is one module, with each step a
-function of its own called in order. A step reads the classes of a few
+steps to later ones, so the chain is one module, which evaluates the rules in order, each
+rule with logic of its own in a helper function. A step reads the classes of a few
 loci and what the steps before it gave. A step that makes the coat
 white, KIT or albino, does not hide what comes after. Steps 3 to 9 are
 still computed and given, marked hidden, because what a white cat
@@ -377,7 +377,7 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | file | holds | read by |
 |---|---|---|
 | `loci.json` | for each locus: gene, chromosome, position, status, dominance (established or assumed), sources; for each allele: its symbol as drawn | core (checked against `loci.ts`), the texts of the screens |
-| `sources.json` | the references of the research, `R1` onwards | the cards and help of the screens; a test that every source named exists |
+| `sources.json` | the references of the research, `R1` onwards, and its numbered sections | the cards and help of the screens; a test that every source named exists |
 | `naming/<registry>.json` | the words of each part of a name in one registry; CFA first | `naming.ts` |
 | `ems.json` | the letters and numbers of FIFe's EMS codes (research, section 3.2) | `naming.ts` |
 | `palette.json` | the colours of the fur, the eyes, the nose and the pads (domain spec, Colour palette) | `src/render` only |

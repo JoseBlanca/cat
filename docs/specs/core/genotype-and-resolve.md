@@ -12,8 +12,8 @@ the explanation and the drawing are made from:
 Written on 1 December 2026. State: **approved** by the owner on 1 December 2026,
 after revision by the spec-reviewer (two rounds) and first-reader
 subagents.
-It is on the branch `design/architecture`, and there is no code yet. It
-develops sections 1 to 4 of
+It is built on the branch `core-chain`
+(`docs/plans/core-chain.md`). It develops sections 1 to 4 of
 [`docs/architecture.md`](../../architecture.md), approved the same day, and depends on no other spec.
 
 The genetics comes from the research,
@@ -99,10 +99,10 @@ export type OAllele = (typeof O_ALLELES)[number];
 // … one constant and one type for each locus, as in the table …
 
 /** The allele type of each locus, keyed by locus id. */
-export type AlleleOf = {
+export interface AlleleOf {
   O: OAllele; A: AAllele; B: BAllele; C: CAllele; D: DAllele; I: IAllele;
   T: TAllele; Ti: TiAllele; Sp: SpAllele; KIT: KitAllele; L: LAllele;
-};
+}
 
 /** The alleles of each locus at run time, in order of dominance. */
 export const ALLELES: { readonly [L in LocusId]: readonly AlleleOf[L][] };
@@ -387,13 +387,13 @@ export type ColouredCoat = CoatColour & {
   readonly longHair: boolean;
 };
 
-export type WhiteCoat = {
+export interface WhiteCoat {
   readonly kind: "white";
   readonly causes: readonly ["kit"] | readonly ["albino"] | readonly ["kit", "albino"];
   readonly hidden: CoatColour & {
     readonly tyr: TyrClass;
     readonly whiteSpotting: WhiteSpotting | "maskedByW";
-  };
+  }
   readonly longHair: boolean;
 };
 ```
@@ -433,8 +433,9 @@ intersections; plain shapes are `interface`, as
 `.claude/skills/coding/typescript.md` asks.
 
 ```ts
-type Base<K extends string, H extends boolean = boolean> =
-  { readonly kind: K; readonly loci: readonly LocusId[]; readonly hidden: H };
+interface Base<K extends string, H extends boolean = boolean> {
+  readonly kind: K; readonly loci: readonly LocusId[]; readonly hidden: H;
+}
 
 export type Steps = readonly [
   Base<"kit", false> & { readonly alleles: Alleles<KitAllele>; readonly stops: boolean },
@@ -532,9 +533,8 @@ genotypes (3⁷ × 6 × 10 × 10), times the eight combinations above. The
 test:
 - runs every pair of every locus against three backgrounds: wild type,
   a/a, and W/w<sup>+</sup>;
-- runs 100,000 genotypes drawn from a fixed seed, with fast-check if the
-  owner takes it (`docs/architecture.md`, Open 5), otherwise with the
-  core's generator.
+- runs 100,000 genotypes drawn from a fixed seed, with fast-check, which
+  the owner took (`docs/architecture.md`, section 15, point 5).
 
 On each genotype:
 - `resolve` does not throw;

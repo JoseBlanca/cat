@@ -163,7 +163,7 @@ floor, but it is a new dependency, so it goes to the owner.
 
 Commits `3d9afd2`, `3843346` and `463e0bc`. Vitest 119/119. Reviewed by
 `science` and `api`. Every finding held except one, which belongs to the
-cross spec and is recorded there: a canonical genotype cannot be told
+cross spec and is recorded in the spec's section 6 until that spec exists: a canonical genotype cannot be told
 from a phased one. Fixed in `4dd1ab0`..`6889a57`:
 - KIT's S/w<sup>g</sup> marked an assumed pair;
 - R6 and R7 cited for C;
@@ -183,3 +183,32 @@ spec's citation for S/w<sup>g</sup>.
 The categories not yet sent (spec, errors, react, accessibility, bundle,
 and tests and architecture over the core) go to one review of the whole
 piece after phase 3, rather than reviewing the scaffold twice.
+
+### Phase 3, the chain
+
+Commit `6d50a77` builds `resolve`, `areas` and the types of the
+phenotype and the steps; `2e4c883` adds `scripts/full-run.ts`
+(`npm run test:full`).
+
+Different from the spec, recorded here:
+- **Class types reused.** `resolve.ts` reuses the class types of
+  `loci.ts` where the values are the same: `Eumelanin = BClass`,
+  `TyrClass = CClass`, `WhiteSpotting = Exclude<KitClass, "white">`,
+  and the classes of Ti, T and Sp in the pattern step. `Silver` keeps
+  its three values, since I's class has two.
+- **`Alleles` is declared in `loci.ts`**, which uses it too.
+- **Interfaces for plain shapes.** `WhiteCoat`, `Base` and `AlleleOf`
+  are interfaces, as the lint requires; the spec's examples now match.
+
+The full run: 100.7 s at first, then 119.5 s once the step facts and
+the reversed pairs were checked too. It runs 10,497,600 genotypes and
+finds 4,828,896 white coats, on an Apple M5 Pro with Node 26.13.1. It
+is over a minute, so it is a script of its own.
+
+Reviewed by `science` (no findings), `tests` and `spec`:
+- **tests:** ten changes to `resolve.ts` that the suite let through,
+  in seven findings. All now fail a named test, in `2161829`..`3e38742`;
+  `resolve.ts` itself was right and is unchanged. Vitest 322/322.
+- **spec:** the documents brought up to date. The CI workflow gets a job
+  that runs the full run before a deploy.
+
