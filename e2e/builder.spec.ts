@@ -202,26 +202,31 @@ test("O follows the complement: O/o XX to XY to XX is O/o again, with one menu w
   await expect(y).toHaveCount(1);
 });
 
-test("the line of S over wg shows for that pair only, in either order", async ({
+test("no note of an assumed dominance shows in the editor, for any pair of KIT", async ({
   page,
 }) => {
   await openBuilder(page, "en");
-  const line = page.getByRole("main").getByText(
+  const editor = page.getByRole("group", {
+    name: text("genotypeEditor.name", "en"),
+  });
+  const pairNote = editor.getByText(
     text("genotypeEditor.pairAssumed", "en", {
       dominant: "S",
       recessive: "wg",
     }),
   );
-  await expect(line).toHaveCount(0);
-  await setPair(page, "en", "KIT", "S", "wg");
-  await expect(line).toBeVisible();
-  await setPair(page, "en", "KIT", "wg", "S");
-  await expect(line).toBeVisible();
-  await setPair(page, "en", "KIT", "S", "S");
-  await expect(line).toHaveCount(0);
-  await expect(
-    page.getByText(text("genotypeEditor.dominanceAssumed", "en")),
-  ).toBeVisible();
+  const locusNote = editor.getByText(
+    text("genotypeEditor.dominanceAssumed", "en"),
+  );
+  for (const [first, second] of [
+    ["S", "wg"],
+    ["wg", "S"],
+    ["S", "S"],
+  ] as const) {
+    await setPair(page, "en", "KIT", first, second);
+    await expect(pairNote).toHaveCount(0);
+    await expect(locusNote).toHaveCount(0);
+  }
 });
 
 test("the Tab key reaches the home link, the re-roll, then every menu of the editor in its order", async ({
@@ -263,7 +268,7 @@ test("the Tab key reaches the home link, the re-roll, then every menu of the edi
     text("builder.reroll", "en"),
     text("genotypeEditor.complement", "en"),
     text("genotypeEditor.xOnly", "en", locus("O")),
-    ...["A", "B", "C", "D", "I", "T", "Ti", "Sp", "KIT", "L"].flatMap((id) => [
+    ...["B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"].flatMap((id) => [
       text("genotypeEditor.allele1", "en", locus(id)),
       text("genotypeEditor.allele2", "en", locus(id)),
     ]),
@@ -367,44 +372,26 @@ test("in an open list the arrows move, Enter chooses, and Escape closes without 
   expect(await said()).toEqual([text("builder.announce.same", "en")]);
 });
 
-test("choosing S/wg with the keyboard says the cat, then the note of KIT, as one announcement; the notes describe their menus", async ({
+test("choosing S/wg with the keyboard announces the cat alone, and no menu has a description", async ({
   page,
 }) => {
   await openBuilder(page, "en", [1]);
-  const note = text("genotypeEditor.pairAssumed", "en", {
-    dominant: "S",
-    recessive: "wg",
-  });
-  const spNote = text("genotypeEditor.dominanceAssumed", "en");
-  for (const which of [1, 2] as const) {
-    await expect(
-      alleleMenu(page, "en", "Sp", which),
-    ).toHaveAccessibleDescription(spNote);
-    await expect(
-      alleleMenu(page, "en", "KIT", which),
-    ).toHaveAccessibleDescription("");
-  }
   await setPair(page, "en", "KIT", "S", "wwt");
   const said = await recordAnnouncements(page);
   const second = alleleMenu(page, "en", "KIT", 2);
   await second.focus();
   await page.keyboard.press("ArrowRight");
   await expectShown(second, "en", "KIT", 2, "wg");
-  const expected = `${text("builder.announce.same", "en")} ${note}`;
-  await expect(status(page)).toHaveText(expected);
-  expect(await said()).toEqual([expected]);
-  for (const which of [1, 2] as const) {
-    await expect(
-      alleleMenu(page, "en", "KIT", which),
-    ).toHaveAccessibleDescription(note);
+  const same = text("builder.announce.same", "en");
+  await expect(status(page)).toHaveText(same);
+  expect(await said()).toEqual([same]);
+  for (const locus of ["Sp", "KIT"]) {
+    for (const which of [1, 2] as const) {
+      await expect(
+        alleleMenu(page, "en", locus, which),
+      ).toHaveAccessibleDescription("");
+    }
   }
-  // A change of another locus, with the note still there, does not say it
-  // again.
-  const hair = alleleMenu(page, "en", "L", 1);
-  await hair.focus();
-  await page.keyboard.press("ArrowRight");
-  await expectShown(hair, "en", "L", 1, "l");
-  expect(await said()).toEqual([expected, text("builder.announce.same", "en")]);
 });
 
 test("each action is announced once: changed, the same, and the seed after a re-roll", async ({
@@ -519,7 +506,7 @@ for (const language of ["en", "es"] as const) {
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
     await setPair(page, language, "C", "cs", "cs");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
-    // The notes of an assumed dominance, and a list open.
+    // KIT at S/wg, and a list open.
     await setPair(page, language, "KIT", "S", "wg");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
     await alleleMenu(page, language, "C", 1).click();
@@ -747,7 +734,10 @@ async function focusUncovered(page: Page, whole: boolean): Promise<string> {
     ) {
       return `${name}: outside the window, ${JSON.stringify(box)}`;
     }
-    const inset = 2;
+    // Far enough inside a corner rounded by --radius-md, 6 px, that the
+    // point is on the control and not on what is under its rounded corner,
+    // whatever the fraction of a pixel its edge falls on.
+    const inset = 3;
     const points = [
       centre,
       [box.left + inset, box.top + inset],

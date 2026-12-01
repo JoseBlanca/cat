@@ -1,57 +1,57 @@
 {
   "locus.O.label": {
-    "es": "Locus O (naranja)",
-    "en": "Locus O (orange)",
+    "es": "O (naranja)",
+    "en": "O (orange)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.A.label": {
-    "es": "Locus A (agutí)",
-    "en": "Locus A (agouti)",
+    "es": "A (agutí)",
+    "en": "A (agouti)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.B.label": {
-    "es": "Locus B (marrón)",
-    "en": "Locus B (brown)",
+    "es": "B (marrón)",
+    "en": "B (brown)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.C.label": {
-    "es": "Locus C (color)",
-    "en": "Locus C (colour)",
+    "es": "C (color)",
+    "en": "C (colour)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.D.label": {
-    "es": "Locus D (diluido)",
-    "en": "Locus D (dilute)",
+    "es": "D (diluido)",
+    "en": "D (dilute)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.I.label": {
-    "es": "Locus I (plateado; gen desconocido)",
-    "en": "Locus I (silver; gene unknown)",
+    "es": "I (plateado)",
+    "en": "I (silver)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.T.label": {
-    "es": "Locus T (atigrado)",
-    "en": "Locus T (tabby)",
+    "es": "T (atigrado)",
+    "en": "T (tabby)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.Ti.label": {
-    "es": "Locus Ti (<en>ticked</en>)",
-    "en": "Locus Ti (ticked)",
+    "es": "Ti (<en>ticked</en>)",
+    "en": "Ti (ticked)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.Sp.label": {
-    "es": "Locus Sp (moteado; gen desconocido, quizá varios)",
-    "en": "Locus Sp (spotted; gene unknown, possibly several)",
+    "es": "Sp (moteado)",
+    "en": "Sp (spotted)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.KIT.label": {
-    "es": "Locus KIT (blanco)",
-    "en": "Locus KIT (white)",
+    "es": "KIT (blanco)",
+    "en": "KIT (white)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.L.label": {
-    "es": "Locus L (pelo largo)",
-    "en": "Locus L (long hair)",
+    "es": "L (pelo largo)",
+    "en": "L (long hair)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "allele.O.O.name": {

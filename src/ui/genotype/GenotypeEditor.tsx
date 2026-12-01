@@ -3,20 +3,23 @@
  * with which a user chooses the sex chromosomes and the two alleles at
  * each locus of one cat. A row for the sex chromosomes, then one row per
  * locus, its name and two menus with a slash between them, so that the
- * row reads as the genotype, "A/a".
+ * row reads as the genotype, "A/a". The rows are grouped in blocks, the
+ * sex chromosomes, the colour of the pigment, the pattern, the white and
+ * the hair, each a group named by its heading.
  *
- * It holds no state: every menu shows the genotype the page gives, and
- * every choice goes to `onChange` as the whole new genotype, once per
- * action. A change of the sex chromosomes is made by the core's
- * `withComplement`, which keeps the second X of a male as the spare X the
- * page holds. When a choice makes the note of an assumed dominance of
- * KIT appear, the editor adds it to the page's announcement of the cat.
+ * It holds no state of the genotype: every menu shows the genotype the
+ * page gives, and every choice goes to `onChange` as the whole new
+ * genotype, once per action. A change of the sex chromosomes is made by
+ * the core's `withComplement`, which keeps the second X of a male as the
+ * spare X the page holds. What is uncertain of a locus is the gene
+ * panel's to say, not the editor's (the owner's amendment A of 1 December
+ * 2026).
  *
  * Two editors can share a page, the cross's mother and father: the
  * instance names each one and prefixes the names of its menus, and every
  * id is made by React, so that the two share no name and no id.
  */
-import { type ReactElement, type ReactNode, use, useId } from "react";
+import { type ReactElement, type ReactNode, useId } from "react";
 import ui from "../../data/i18n/ui.json";
 import {
   type Autosomes,
@@ -30,16 +33,12 @@ import {
 import {
   ALLELES,
   type AlleleOf,
-  AUTOSOMAL_LOCI,
   type AutosomalLocus,
   type LocusId,
   type OAllele,
 } from "../../core/loci.ts";
 import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
-import { LOCI_DATA } from "../lociData.ts";
-import type { Announcer } from "../shell/announcer.ts";
-import { AnnouncerContext } from "../shell/announcerContext.ts";
 import { alleleMessage } from "../text/AlleleSymbol.tsx";
 import {
   type Entry,
@@ -51,6 +50,7 @@ import {
 import { alleleNameEntry, locusLabelEntry } from "../text/texts.ts";
 import { ScreenReaderOnly } from "../widgets/ScreenReaderOnly.tsx";
 import { Select, type SelectOption } from "../widgets/Select.tsx";
+import { autosomalLoci, type BlockId, LOCUS_BLOCKS } from "./blocks.ts";
 import styles from "./GenotypeEditor.module.css";
 
 /** What the editor is drawn with (`genotype-editor.md`, section 2). */
@@ -79,8 +79,7 @@ const Y_CHROMOSOME = "Y";
 
 /**
  * The editor of one cat's genotype. Throws a defect when `value`'s
- * complement is not offered, and when no screen above it provides the
- * page's announcer.
+ * complement is not offered.
  */
 export function GenotypeEditor({
   value,
@@ -90,7 +89,6 @@ export function GenotypeEditor({
   instance,
   language,
 }: GenotypeEditorProps): ReactElement {
-  const announcer = pageAnnouncer(use(AnnouncerContext));
   const { complement } = value.sexChromosomes;
   if (!complements.includes(complement)) {
     throw new Error(
@@ -100,8 +98,8 @@ export function GenotypeEditor({
   const say = (entry: Entry, values?: MessageValues): Message =>
     formatMessage(entry, language, values);
 
-  /** The accessible name of a menu: its words, after the instance's prefix. */
-  function menuName(words: Message): Message {
+  /** The accessible name of a control: its words, after the instance's prefix. */
+  function prefixed(words: Message): Message {
     return instance === undefined
       ? words
       : say(ui["genotypeEditor.prefixed"], {
@@ -126,25 +124,14 @@ export function GenotypeEditor({
     locus: L,
     pair: Pair<AlleleOf[L]>,
   ): void {
-    const before = dominanceNotes(locus, value.autosomes[locus], language);
     onChange(
       { ...value, autosomes: withPair(value.autosomes, locus, pair) },
       spare,
     );
-    // The note that appears with this pair is said after the page's
-    // announcement of the cat, as part of it (genotype-editor.md, section 3).
-    const seen = new Set(before.map((note) => note.text));
-    for (const note of dominanceNotes(locus, pair, language)) {
-      if (!seen.has(note.text)) {
-        announcer.append(note.text);
-      }
-    }
   }
 
   const editorName = instance?.name ?? say(ui["genotypeEditor.name"]);
-  const xs = value.sexChromosomes.x;
-  const oOptions = alleleOptions("O", language);
-  const oLabel = say(locusLabelEntry("O"));
+  const complementWords = say(ui["genotypeEditor.complement"]);
 
   return (
     <div
@@ -152,102 +139,153 @@ export function GenotypeEditor({
       aria-label={editorName.text}
       className={classOf(styles, "editor")}
     >
-      <Row label={say(ui["genotypeEditor.complement"])} notes={[]}>
-        {() =>
-          complements.length > 1 ? (
-            <Select
-              label={menuName(say(ui["genotypeEditor.complement"]))}
-              options={complements.map((offered): SelectOption<Complement> => {
-                const words = say(ui[`complement.${offered}`]);
-                return { value: offered, label: words, shown: words };
-              })}
-              value={complement}
-              onChange={changeComplement}
-              describedBy={null}
-            />
-          ) : (
-            <span>{say(ui[`complement.${complement}`]).node}</span>
-          )
-        }
-      </Row>
-      <Row label={oLabel} notes={[]}>
-        {() => (
-          <>
-            {xs.length === 1 ? (
+      {/* The block of the sex chromosomes: its heading is its row's label. */}
+      <Block
+        block="complement"
+        heading={say(ui["genotypeEditor.block.complement"])}
+      >
+        {complements.length > 1 ? (
+          <div className={classOf(styles, "row")}>
+            <span className={classOf(styles, "controls")}>
               <Select
-                label={menuName(
-                  say(ui["genotypeEditor.xOnly"], { locus: oLabel }),
+                label={prefixed(complementWords)}
+                options={complements.map(
+                  (offered): SelectOption<Complement> => {
+                    const words = say(ui[`complement.${offered}`]);
+                    return { value: offered, label: words, shown: words };
+                  },
                 )}
-                options={oOptions}
-                value={xs[0].O}
-                onChange={(allele) => {
-                  changeX(0, allele);
-                }}
+                value={complement}
+                onChange={changeComplement}
                 describedBy={null}
               />
-            ) : (
-              <>
-                <Select
-                  label={menuName(
-                    say(ui["genotypeEditor.x1"], { locus: oLabel }),
-                  )}
-                  options={oOptions}
-                  value={xs[0].O}
-                  onChange={(allele) => {
-                    changeX(0, allele);
-                  }}
-                  describedBy={null}
-                />
-                <Slash />
-                <Select
-                  label={menuName(
-                    say(ui["genotypeEditor.x2"], { locus: oLabel }),
-                  )}
-                  options={oOptions}
-                  value={xs[1].O}
-                  onChange={(allele) => {
-                    changeX(1, allele);
-                  }}
-                  describedBy={null}
-                />
-              </>
-            )}
-            {complement !== "XX" && (
-              <>
-                <Slash />
-                <span className={classOf(styles, "y")}>
-                  <span aria-hidden="true">{Y_CHROMOSOME}</span>
-                  <ScreenReaderOnly>
-                    {say(ui["genotypeEditor.y"]).node}
-                  </ScreenReaderOnly>
-                </span>
-              </>
-            )}
-          </>
+            </span>
+          </div>
+        ) : (
+          <p className={classOf(styles, "row")}>
+            {say(ui[`complement.${complement}`]).node}
+          </p>
         )}
-      </Row>
-      {AUTOSOMAL_LOCI.map((locus) => (
-        <AutosomalRow
-          key={locus}
-          locus={locus}
-          pair={value.autosomes[locus]}
-          language={language}
-          menuName={menuName}
-          onChange={changePair}
-        />
+      </Block>
+      {LOCUS_BLOCKS.map(({ block, loci }) => (
+        <Block
+          key={block}
+          block={block}
+          heading={say(ui[`genotypeEditor.block.${block}`])}
+        >
+          {loci.includes("O") && (
+            <ORow
+              sex={value.sexChromosomes}
+              language={language}
+              prefixed={prefixed}
+              onChange={changeX}
+            />
+          )}
+          {autosomalLoci(loci).map((locus) => (
+            <AutosomalRow
+              key={locus}
+              locus={locus}
+              pair={value.autosomes[locus]}
+              language={language}
+              prefixed={prefixed}
+              onChange={changePair}
+            />
+          ))}
+        </Block>
       ))}
     </div>
   );
 }
 
-/** The page's announcer; a defect when no screen above the editor provides it. */
-function pageAnnouncer(announcer: Announcer | null): Announcer {
-  if (announcer === null) {
-    throw new Error(
-      "cat_coat defect: the genotype editor is drawn with no announcer of the page.",
-    );
-  }
-  return announcer;
+/** What a block is drawn with. */
+interface BlockProps {
+  /** Which block it is, which gives it its background. */
+  readonly block: BlockId;
+  /** Its heading, which names its group. */
+  readonly heading: Message;
+  readonly children: ReactNode;
+}
+
+/** A block of rows: a group named by its heading, on a background of its own. */
+function Block({ block, heading, children }: BlockProps): ReactElement {
+  const headingId = useId();
+  return (
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      className={`${classOf(styles, "block")} ${classOf(styles, block)}`}
+    >
+      <h3 id={headingId} className={classOf(styles, "blockHeading")}>
+        {heading.node}
+      </h3>
+      {children}
+    </div>
+  );
+}
+
+/** What the row of O is drawn with. */
+interface ORowProps {
+  readonly sex: SexChromosomes;
+  readonly language: Language;
+  readonly prefixed: (words: Message) => Message;
+  readonly onChange: (index: 0 | 1, allele: OAllele) => void;
+}
+
+/** The row of O: one menu per X, and the Y of a male, which carries no allele of O. */
+function ORow({ sex, language, prefixed, onChange }: ORowProps): ReactElement {
+  const say = (entry: Entry, values?: MessageValues): Message =>
+    formatMessage(entry, language, values);
+  const options = alleleOptions("O", language);
+  const label = say(locusLabelEntry("O"));
+  const xs = sex.x;
+  return (
+    <Row label={label}>
+      {xs.length === 1 ? (
+        <Select
+          label={prefixed(say(ui["genotypeEditor.xOnly"], { locus: label }))}
+          options={options}
+          value={xs[0].O}
+          onChange={(allele) => {
+            onChange(0, allele);
+          }}
+          describedBy={null}
+        />
+      ) : (
+        <>
+          <Select
+            label={prefixed(say(ui["genotypeEditor.x1"], { locus: label }))}
+            options={options}
+            value={xs[0].O}
+            onChange={(allele) => {
+              onChange(0, allele);
+            }}
+            describedBy={null}
+          />
+          <Slash />
+          <Select
+            label={prefixed(say(ui["genotypeEditor.x2"], { locus: label }))}
+            options={options}
+            value={xs[1].O}
+            onChange={(allele) => {
+              onChange(1, allele);
+            }}
+            describedBy={null}
+          />
+        </>
+      )}
+      {sex.complement !== "XX" && (
+        <>
+          <Slash />
+          <span className={classOf(styles, "y")}>
+            <span aria-hidden="true">{Y_CHROMOSOME}</span>
+            <ScreenReaderOnly>
+              {say(ui["genotypeEditor.y"]).node}
+            </ScreenReaderOnly>
+          </span>
+        </>
+      )}
+    </Row>
+  );
 }
 
 /** What the row of one autosomal locus is drawn with. */
@@ -255,54 +293,50 @@ interface AutosomalRowProps<L extends AutosomalLocus> {
   readonly locus: L;
   readonly pair: Pair<AlleleOf[L]>;
   readonly language: Language;
-  readonly menuName: (words: Message) => Message;
+  readonly prefixed: (words: Message) => Message;
   readonly onChange: (locus: L, pair: Pair<AlleleOf[L]>) => void;
 }
 
-/** One autosomal locus: its name, its two menus, and its notes of an assumed dominance. */
+/** One autosomal locus: its name and its two menus. */
 function AutosomalRow<L extends AutosomalLocus>({
   locus,
   pair,
   language,
-  menuName,
+  prefixed,
   onChange,
 }: AutosomalRowProps<L>): ReactElement {
   const [first, second] = pair;
   const options = alleleOptions(locus, language);
   const label = formatMessage(locusLabelEntry(locus), language);
   return (
-    <Row label={label} notes={dominanceNotes(locus, pair, language)}>
-      {(describedBy) => (
-        <>
-          <Select
-            label={menuName(
-              formatMessage(ui["genotypeEditor.allele1"], language, {
-                locus: label,
-              }),
-            )}
-            options={options}
-            value={first}
-            onChange={(allele) => {
-              onChange(locus, [allele, second]);
-            }}
-            describedBy={describedBy}
-          />
-          <Slash />
-          <Select
-            label={menuName(
-              formatMessage(ui["genotypeEditor.allele2"], language, {
-                locus: label,
-              }),
-            )}
-            options={options}
-            value={second}
-            onChange={(allele) => {
-              onChange(locus, [first, allele]);
-            }}
-            describedBy={describedBy}
-          />
-        </>
-      )}
+    <Row label={label}>
+      <Select
+        label={prefixed(
+          formatMessage(ui["genotypeEditor.allele1"], language, {
+            locus: label,
+          }),
+        )}
+        options={options}
+        value={first}
+        onChange={(allele) => {
+          onChange(locus, [allele, second]);
+        }}
+        describedBy={null}
+      />
+      <Slash />
+      <Select
+        label={prefixed(
+          formatMessage(ui["genotypeEditor.allele2"], language, {
+            locus: label,
+          }),
+        )}
+        options={options}
+        value={second}
+        onChange={(allele) => {
+          onChange(locus, [first, allele]);
+        }}
+        describedBy={null}
+      />
     </Row>
   );
 }
@@ -311,17 +345,13 @@ function AutosomalRow<L extends AutosomalLocus>({
 interface RowProps {
   /** The row's visible label, which names its group. */
   readonly label: Message;
-  /** The notes under the row, which describe its menus. */
-  readonly notes: readonly Message[];
-  /** The row's controls, given the ids of its notes, or null when it has none. */
-  readonly children: (describedBy: string | null) => ReactNode;
+  /** The row's controls. */
+  readonly children: ReactNode;
 }
 
-/** One row: a group named by its label, its controls, and the notes under it. */
-function Row({ label, notes, children }: RowProps): ReactElement {
+/** One row: a group named by its label, and its controls. */
+function Row({ label, children }: RowProps): ReactElement {
   const labelId = useId();
-  const notesId = useId();
-  const noteIds = notes.map((_, index) => `${notesId}-${String(index)}`);
   return (
     <div
       role="group"
@@ -331,18 +361,7 @@ function Row({ label, notes, children }: RowProps): ReactElement {
       <span id={labelId} className={classOf(styles, "label")}>
         {label.node}
       </span>
-      <span className={classOf(styles, "controls")}>
-        {children(noteIds.length === 0 ? null : noteIds.join(" "))}
-      </span>
-      {notes.map((note, index) => (
-        <p
-          key={note.text}
-          id={noteIds[index]}
-          className={classOf(styles, "note")}
-        >
-          {note.node}
-        </p>
-      ))}
+      <span className={classOf(styles, "controls")}>{children}</span>
     </div>
   );
 }
@@ -354,50 +373,6 @@ function Slash(): ReactElement {
       {"/"}
     </span>
   );
-}
-
-/**
- * The notes of an assumed dominance of a locus: for a locus whose whole
- * order is assumed, Sp, always; for a pair assumed, KIT's S over w^g, only
- * while the pair chosen is that one, in either order (`loci.json`,
- * `dominance`).
- */
-function dominanceNotes<L extends LocusId>(
-  locus: L,
-  pair: Pair<AlleleOf[L]>,
-  language: Language,
-): Message[] {
-  const { dominance } = LOCI_DATA[locus];
-  if (dominance === "established") {
-    return [];
-  }
-  if (dominance === "assumed") {
-    return [formatMessage(ui["genotypeEditor.dominanceAssumed"], language)];
-  }
-  const notes: Message[] = [];
-  for (const assumed of dominance.assumedPairs) {
-    const [dominant, recessive] = assumed
-      .split("/")
-      .map((id) => ALLELES[locus].find((allele) => allele === id));
-    if (dominant === undefined || recessive === undefined) {
-      throw new Error(
-        `cat_coat defect: the assumed pair ${assumed} names no allele of ${locus}.`,
-      );
-    }
-    const [a, b] = pair;
-    if (
-      (a === dominant && b === recessive) ||
-      (a === recessive && b === dominant)
-    ) {
-      notes.push(
-        formatMessage(ui["genotypeEditor.pairAssumed"], language, {
-          dominant: alleleMessage(locus, dominant),
-          recessive: alleleMessage(locus, recessive),
-        }),
-      );
-    }
-  }
-  return notes;
 }
 
 /**

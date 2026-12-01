@@ -1,20 +1,57 @@
 .editor {
   display: flex;
   flex-direction: column;
+  gap: var(--space-2);
   min-inline-size: 0;
+}
+
+/* A block of rows: a background of its own and a heading, so that the
+   grouping is said in words as well as by colour (WCAG 1.4.1). */
+.block {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+
+.complement {
+  background: var(--color-block-complement);
+}
+
+.pigment {
+  background: var(--color-block-pigment);
+}
+
+.pattern {
+  background: var(--color-block-pattern);
+}
+
+.white {
+  background: var(--color-block-white);
+}
+
+.hair {
+  background: var(--color-block-hair);
+}
+
+.blockHeading {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 /* One row: the name of the locus, and its menus beside it; on a narrow
    screen the name wraps above the menus, and nothing has a fixed width
-   (WCAG 1.4.10). The notes take the whole width under them. */
+   (WCAG 1.4.10). As compact as the target size of the menus allows (the
+   owner's amendment B of 1 December 2026). */
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  padding-block: var(--space-2);
-  border-block-end: 1px solid var(--color-border);
+  gap: 0 var(--space-2);
+  padding-block: var(--space-half);
   min-inline-size: 0;
 }
 
@@ -39,10 +76,4 @@
   align-items: center;
   min-block-size: var(--target-min);
   padding-inline: var(--space-1);
-}
-
-.note {
-  flex-basis: 100%;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }

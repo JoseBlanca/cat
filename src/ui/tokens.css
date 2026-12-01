@@ -32,11 +32,18 @@
   --color-badge-gene: #dfe8f5;
   --color-badge-mapped: #f5e8cf;
   --color-badge-unknown: #ece9e5;
+  /* the blocks of the genotype editor, a tint each */
+  --color-block-complement: #efebe5;
+  --color-block-pigment: #f6eadf;
+  --color-block-pattern: #e9efe2;
+  --color-block-white: #e7eef6;
+  --color-block-hair: #f2eaf2;
   /* the error bar, which interrupts */
   --color-alert: #fbe9e7;
   --color-alert-border: #b3261e;
 
   /* spacing: a scale of 0.25rem */
+  --space-half: 0.125rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -62,8 +69,8 @@
   --target-min: 1.5rem;
   --indicator-size: 1rem;
   --icon-size: 0.75rem;
-  --menu-min: 3rem;
-  --row-label-min: 12rem;
+  --menu-min: 3.5rem;
+  --row-label-min: 8rem;
   --measure: 40rem;
   --page-max: 75rem;
   --cat-column: 26rem;
@@ -88,6 +95,11 @@
     --color-badge-gene: #24364f;
     --color-badge-mapped: #4a3b1f;
     --color-badge-unknown: #3a3733;
+    --color-block-complement: #2e2c29;
+    --color-block-pigment: #352b23;
+    --color-block-pattern: #2a3025;
+    --color-block-white: #262e38;
+    --color-block-hair: #322a33;
     --color-alert: #4a1e1a;
     --color-alert-border: #f2b8b5;
   }
@@ -109,6 +121,11 @@
   --color-badge-gene: #24364f;
   --color-badge-mapped: #4a3b1f;
   --color-badge-unknown: #3a3733;
+  --color-block-complement: #2e2c29;
+  --color-block-pigment: #352b23;
+  --color-block-pattern: #2a3025;
+  --color-block-white: #262e38;
+  --color-block-hair: #322a33;
   --color-alert: #4a1e1a;
   --color-alert-border: #f2b8b5;
 }

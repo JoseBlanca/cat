@@ -3,6 +3,26 @@
     "es": "Genotipo",
     "en": "Genotype"
   },
+  "genotypeEditor.block.complement": {
+    "es": "Cromosomas sexuales",
+    "en": "Sex chromosomes"
+  },
+  "genotypeEditor.block.pigment": {
+    "es": "Color del pigmento",
+    "en": "Pigment colour"
+  },
+  "genotypeEditor.block.pattern": {
+    "es": "Dibujo",
+    "en": "Pattern"
+  },
+  "genotypeEditor.block.white": {
+    "es": "Blanco",
+    "en": "White"
+  },
+  "genotypeEditor.block.hair": {
+    "es": "Pelo",
+    "en": "Hair"
+  },
   "genotypeEditor.prefixed": {
     "es": "{prefix}: {name}",
     "en": "{prefix}: {name}"

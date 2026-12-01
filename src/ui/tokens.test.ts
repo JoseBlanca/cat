@@ -58,6 +58,16 @@ const PAIRS: readonly [string, string, number][] = [
   ["--color-text", "--color-badge-mapped", 4.5],
   ["--color-text", "--color-badge-unknown", 4.5],
   ["--color-text", "--color-alert", 4.5],
+  // the blocks of the genotype editor: their headings, the text of their
+  // rows, and the border and focus ring of the menus on them
+  ...["complement", "pigment", "pattern", "white", "hair"].flatMap(
+    (block): [string, string, number][] => [
+      ["--color-text", `--color-block-${block}`, 4.5],
+      ["--color-text-muted", `--color-block-${block}`, 4.5],
+      ["--color-border", `--color-block-${block}`, 3],
+      ["--color-focus", `--color-block-${block}`, 3],
+    ],
+  ),
   // links, in the accent
   ["--color-accent", "--color-background", 4.5],
   ["--color-accent", "--color-surface", 4.5],

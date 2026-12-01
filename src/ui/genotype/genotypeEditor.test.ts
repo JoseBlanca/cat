@@ -4,8 +4,9 @@
  * section 5): two editors on one page, as the cross will have them for the
  * mother and the father, have no id in common and no two menus with the
  * same accessible name; a menu's value reads with the allele's name; the
- * notes of an assumed dominance are attached to their row's menus. The
- * options of the lists repeat by design and are not compared. What the
+ * blocks are groups named by their headings, holding their rows in order;
+ * no row has a note of an assumed dominance, which the gene panel shows
+ * instead. The options of the lists repeat by design and are not compared. What the
  * keyboard and the pointer do is tested in the browsers, in the flows of
  * e2e/.
  */
@@ -188,29 +189,56 @@ describe("two genotype editors on one page", () => {
 });
 
 describe("the builder's editor", () => {
-  test("each row is a group named by its locus, and each menu's name starts with its row's", () => {
+  test("each block is a group named by its heading, holding its rows in order", () => {
     drawOne(wildType("XY"));
-    const rows = [...container.querySelectorAll('[role="group"]')]
-      .map(accessibleName)
-      .filter((name) => name.startsWith("Locus"));
-    expect(rows).toEqual([
-      "Locus O (orange)",
-      "Locus A (agouti)",
-      "Locus B (brown)",
-      "Locus C (colour)",
-      "Locus D (dilute)",
-      "Locus I (silver; gene unknown)",
-      "Locus T (tabby)",
-      "Locus Ti (ticked)",
-      "Locus Sp (spotted; gene unknown, possibly several)",
-      "Locus KIT (white)",
-      "Locus L (long hair)",
+    const blocks = [...container.querySelectorAll('[role="group"]')].filter(
+      (group) => group.querySelector(":scope > h3") !== null,
+    );
+    const rowsOf = (block: Element): string[] =>
+      [...block.querySelectorAll('[role="group"]')].map(accessibleName);
+    expect(
+      blocks.map((block) => [accessibleName(block), rowsOf(block)]),
+    ).toEqual([
+      ["Sex chromosomes", []],
+      [
+        "Pigment colour",
+        ["O (orange)", "B (brown)", "C (colour)", "D (dilute)", "I (silver)"],
+      ],
+      ["Pattern", ["A (agouti)", "T (tabby)", "Ti (ticked)", "Sp (spotted)"]],
+      ["White", ["KIT (white)"]],
+      ["Hair", ["L (long hair)"]],
     ]);
+    const [complement] = blocks;
+    expect(complement && menusOf("Sex chromosomes")[0]).toBeDefined();
+    expect(complement?.contains(menusOf("Sex chromosomes")[0] ?? null)).toBe(
+      true,
+    );
+  });
+
+  test("each menu's name starts with its row's label, and the menus follow the blocks", () => {
+    drawOne(wildType("XY"));
     expect(menusOf("Sex chromosomes")).toHaveLength(1);
-    expect(menusOf("Locus O (orange), allele on the X")).toHaveLength(1);
-    expect(menusOf("Locus A (agouti), first allele")).toHaveLength(1);
-    expect(menusOf("Locus A (agouti), second allele")).toHaveLength(1);
+    expect(menusOf("O (orange), allele on the X")).toHaveLength(1);
+    expect(menusOf("A (agouti), first allele")).toHaveLength(1);
+    expect(menusOf("A (agouti), second allele")).toHaveLength(1);
     expect(menus()).toHaveLength(1 + 1 + 20);
+    expect(
+      menus()
+        .map((menu) => accessibleName(menu).split(" (")[0])
+        .filter((_, index) => index % 2 === 0),
+    ).toEqual([
+      "Sex chromosomes XY, male",
+      "B",
+      "C",
+      "D",
+      "I",
+      "A",
+      "T",
+      "Ti",
+      "Sp",
+      "KIT",
+      "L",
+    ]);
   });
 
   test("a menu's value reads with the allele's name: a, non-agouti", () => {
@@ -219,13 +247,13 @@ describe("the builder's editor", () => {
       ...genotype,
       autosomes: { ...genotype.autosomes, A: ["A", "a"], C: ["cs", "C"] },
     });
-    const [second] = menusOf("Locus A (agouti), second allele");
+    const [second] = menusOf("A (agouti), second allele");
     expect(second && accessibleName(second)).toBe(
-      "Locus A (agouti), second allele a, non-agouti",
+      "A (agouti), second allele a, non-agouti",
     );
-    const [first] = menusOf("Locus C (colour), first allele");
+    const [first] = menusOf("C (colour), first allele");
     expect(first && accessibleName(first)).toBe(
-      "Locus C (colour), first allele cs, colourpoint (Siamese)",
+      "C (colour), first allele cs, colourpoint (Siamese)",
     );
     const [complement] = menusOf("Sex chromosomes");
     expect(complement && accessibleName(complement)).toBe(
@@ -239,50 +267,23 @@ describe("the builder's editor", () => {
     expect(readText(container)).not.toContain("/");
   });
 
-  test("the Sp note is attached to both menus of Sp, always", () => {
-    drawOne(wildType("XY"));
-    const note =
-      "The order of dominance of this locus is assumed; it has not been demonstrated.";
-    const sp = menusOf("Locus Sp");
-    expect(sp).toHaveLength(2);
-    for (const menu of sp) {
-      expect(named(menu, "aria-describedby")).toBe(note);
-    }
-    for (const menu of menusOf("Locus KIT")) {
-      expect(menu.hasAttribute("aria-describedby")).toBe(false);
-    }
-  });
-
   test.each([
     ["S", "wg"],
     ["wg", "S"],
+    ["S", "S"],
   ] as const)(
-    "the KIT note is attached to both menus of KIT for %s/%s",
+    "no row has a note of an assumed dominance, and no menu a description, for KIT %s/%s",
     (first, second) => {
       const genotype = wildType("XY");
       drawOne({
         ...genotype,
         autosomes: { ...genotype.autosomes, KIT: [first, second] },
       });
-      const kit = menusOf("Locus KIT");
-      expect(kit).toHaveLength(2);
-      for (const menu of kit) {
-        expect(named(menu, "aria-describedby")).toBe(
-          "S is assumed to be dominant over wg; it has not been demonstrated.",
-        );
+      for (const menu of menus()) {
+        expect(menu.hasAttribute("aria-describedby")).toBe(false);
       }
+      expect(container.textContent).not.toContain("assumed");
+      expect(container.textContent).not.toContain("gene unknown");
     },
   );
-
-  test("there is no KIT note for S/S", () => {
-    const genotype = wildType("XY");
-    drawOne({
-      ...genotype,
-      autosomes: { ...genotype.autosomes, KIT: ["S", "S"] },
-    });
-    for (const menu of menusOf("Locus KIT")) {
-      expect(menu.hasAttribute("aria-describedby")).toBe(false);
-    }
-    expect(container.textContent).not.toContain("assumed to be dominant");
-  });
 });
