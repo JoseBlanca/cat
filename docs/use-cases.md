@@ -57,6 +57,14 @@ the cat, and its name in a registry. Piece 2.
 the genotype, the seed and the language; and switch the language on the
 page. Piece 3.
 
+**B7. Read about a gene while choosing its alleles.** The user moves to
+a locus in the editor and reads, beside it, what its gene does and what
+each allele gives, with what is not known of it, so as to choose an
+allele knowing what it is. A teacher uses it to show the difference
+between the molecular gene, a stretch of DNA, and the Mendelian gene,
+the variation between cats. Phase 6 of the builder; the full gene pages
+come later.
+
 ## Later
 
 - **The cross simulator**: two parents give the offspring, with their

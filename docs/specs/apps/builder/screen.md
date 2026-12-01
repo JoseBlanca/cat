@@ -14,8 +14,11 @@ December 2026. On 1 December 2026 the owner renamed the concepts
 and the sex-chromosome complement (once "karyotype"); the section "The
 words for the concepts" below is new with it. **Revised, and approved by the owner**, on 1 December 2026, after the owner tried the first
 screen: a compact genotype editor, no choice of eye colour, and the seed
-described as chance and genes we don't model. It serves the
-cases B1, B2 and B3 (the cat alone; the reasons come in piece 2) of
+described as chance and genes we don't model. **Phase 6, draft,
+awaiting review**, 1 December 2026, decided by the owner the same day:
+the editor's rows grouped in blocks, and a gene panel beside the editor;
+the parts marked "phase 6" are the draft. It serves the
+cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
 section 7), at `jblanca.net/cat_coat/builder/`.
@@ -47,8 +50,13 @@ the drawing).
   the component **`Cat`** draws the plan.
 - **The genotype editor**, the controls of the alleles: a row for the sex
   chromosomes, then one row per locus, its name and two menus, which
-  reads as the genotype, "A/a"
+  reads as the genotype, "A/a", the rows grouped in blocks, pigment
+  colour, pattern, white and hair (phase 6)
   ([`genotype-editor.md`](../../ui/genotype-editor.md)).
+- **The gene panel** (phase 6), a few lines on the gene of the locus the
+  user is on and on each of its alleles, from `src/data/i18n/genes.json`
+  ([`genotype-editor.md`](../../ui/genotype-editor.md), section 7;
+  [`genes.md`](../../data/genes.md)).
 
 **`AlleleSymbol`** is the one component that draws an allele in its
 notation, c<sup>s</sup> (`.claude/skills/coding/i18n.md`); no text of
@@ -87,6 +95,10 @@ this screen writes an allele by hand.
   pale blue for c/c (research, table 2.2). Under W they come from the
   seed, tied to the KIT pair (the eyes note).
 - **The genotype editor**, offering XX, XY and XXY.
+- **The gene panel** (phase 6), after the editor: at first the two
+  meanings of "gene" and how to fill the panel; then the locus whose
+  menu last had the focus or changed, or, with a mouse, the row under
+  the pointer. Its link to the gene's page waits for the gene pages.
 - **The header**, with a link to the home page; the home page gets a
   link to the builder.
 
@@ -111,7 +123,8 @@ reload loses it, which changes only what the next change from XY keeps.
 
 | state | what the user sees | what they can do |
 |---|---|---|
-| first open | the wild-type brown mackerel tabby male, gold eyes with the fixed-eyes note, the seed with its line, the button, the line that the seed changes nothing, the editor at the wild type, every row reading as its genotype | change any allele and the sex chromosomes |
+| first open | the wild-type brown mackerel tabby male, gold eyes with the fixed-eyes note, the seed with its line, the button, the line that the seed changes nothing, the editor at the wild type in its blocks, every row reading as its genotype; the gene panel with its introduction (phase 6) | change any allele and the sex chromosomes; move to a locus to read about its gene |
+| on a locus (phase 6) | the gene panel shows that locus: its gene, what is known of it, what the gene does, a line per allele, the uncertainty marks; it keeps it when the focus leaves the editor | read the panel; move to another locus |
 | masked, W | a white cat, eyes drawn (both blue, odd, or neither blue); the white-coat note and the eyes note; the other loci still editable | change alleles that do not show; re-roll to see other eyes |
 | masked, W with c<sup>s</sup>/c<sup>s</sup> | white, eyes blue, forced, with the forced-eyes note | re-roll changes nothing; the line says so |
 | masked, W with c<sup>b</sup>/c<sup>s</sup> | white, eyes aqua, forced | as above |
@@ -126,7 +139,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
 | uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; in the editor, "gene unknown" in the rows of I and Sp, the note of an assumed dominance under Sp always, and under KIT while S/w<sup>g</sup> is chosen (`genotype-editor.md`) | |
-| narrow, 320 px | the cat above the editor, the whole width; a locus's name may wrap above its two menus; an opened list fits the width; nothing scrolls sideways | |
+| narrow, 320 px | one column: the cat, the editor, the gene panel, each the whole width; a locus's name may wrap above its two menus; an opened list fits the width; nothing scrolls sideways | |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
 
@@ -281,10 +294,15 @@ What this screen asks beyond the widgets of React Aria, the library of
 controls that already work with the keyboard and screen readers. The
 standard is WCAG 2.2 at level AA.
 
-- **Headings**: one first-level heading, and one each for the cat and
-  the genotype, so that a screen reader moves between them.
+- **Headings**: one first-level heading, and one each for the cat, the
+  genotype and the gene panel (phase 6), so that a screen reader moves
+  between them; the blocks of the editor and the panel's locus are a
+  level below.
 - **Keyboard order**: the link to the home page, the re-roll button,
-  then the genotype editor's menus in its own order. The cat is a
+  then the genotype editor's menus in its own order. The gene panel has
+  nothing to focus until its link exists; a screen-reader user reaches
+  it after the editor, as its spec says, and its changes are not
+  announced. The cat is a
   picture and takes no focus.
 - **The cat** is read as one picture with its short name, and its
   description is read on demand (WCAG 1.1.1, text alternatives); the
@@ -296,7 +314,8 @@ standard is WCAG 2.2 at level AA.
   of the genotype: "The cat changed." or "The cat looks the
   same." After a re-roll: "Seed {seed}." and one of the two.
 - **Focus not hidden** (WCAG 2.4.11): on wide screens, where the cat and
-  the editor are in two columns and the window is at least 34em tall,
+  the editor are in two columns (three with the gene panel, phase 6) and
+  the window is at least 34em tall,
   the cat's picture stays in view (`position: sticky`) while the editor
   scrolls; the seed and the notes below it scroll with
   the page, since the whole column can be taller than the window. The
@@ -319,6 +338,18 @@ standard is WCAG 2.2 at level AA.
 The layout, the cat beside the editor or above it, whether the cat stays
 in view on a phone (with section 5's rule), the sizes and the grouping,
 decided by trying the page in both languages and both themes.
+
+With the gene panel (phase 6), the layout keeps these constraints:
+- on a wide screen, three areas, the cat, the editor and the panel, the
+  panel beside the editor so that it can be read while choosing; the
+  cat's picture stays in view as now, and covers no control;
+- on a narrow screen, one column in the order of the page: the cat, the
+  editor, the panel;
+- the order of the page is that order on every width, so that the
+  keyboard and a screen reader meet the parts as a narrow screen shows
+  them;
+- each block of the editor keeps its background and its heading at
+  every width.
 
 ## 7. Open points
 
@@ -344,6 +375,7 @@ colour of a non-blue eye under W, open before, is settled: gold.
   the gene symbol, what is known of the locus, the molecular gene
   against the Mendelian gene, and a drawing of each class of its
   genotypes. A later piece.
+- **The link of the gene panel** to each gene's page, with those pages.
 - **A page on eye colour and the coat genes**, which explains the fixed
   gold. A later piece.
 - The export as SVG and PNG; presets; the cross and the problems.

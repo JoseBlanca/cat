@@ -7,8 +7,11 @@ now (`docs/specs/apps/builder/screen.md`), and the cross simulator will
 use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
-Written on 1 December 2026. State: **revised and approved by the owner**
-on 1 December 2026, after the third to fifth revisions. History: approved on 1 December 2026 with
+Written on 1 December 2026. State: **draft, awaiting review**, 1
+December 2026, for the additions of phase 6 of the builder, decided by
+the owner the same day: the rows grouped in blocks (section 1) and the
+gene panel (section 7). The rest was approved by the owner on 1 December
+2026, after the third to fifth revisions. History: approved on 1 December 2026 with
 radio groups; rewritten the same day as a compact editor, one row per
 locus with two menus, after the owner tried the first screen ("the
 widget is huge"), and revised after a spec-reviewer and a first-reader.
@@ -41,9 +44,23 @@ the complements the page offers, in the order XX, XY, XXY, each named
 with its sex ("XX, female"). When the page offers one complement, there
 is no menu: the complement is shown as text ("XY, male").
 
-**Then one row per locus**, in the order of the domain spec's locus
-table: O, A, B, C, D, I, T, Ti, Sp, KIT, L. O comes first, beside the
-sex chromosomes it depends on. A row holds:
+**The rows are grouped in blocks** (phase 6, draft), each with a
+background of its own and a small heading, so that the grouping is
+said in words as well as by colour (WCAG 1.4.1):
+
+| block | rows |
+|---|---|
+| Sex chromosomes | the complement |
+| Pigment colour | O, B, C, D, I |
+| Pattern | A, T, Ti, Sp |
+| White | KIT |
+| Hair | L |
+
+The order of the rows follows the blocks. O leads the pigment block, the
+row after the sex chromosomes it depends on. A sits with the pattern,
+since it decides whether the pattern shows. This replaces the order of
+the domain spec's locus table that the approved version used. A row
+holds:
 - the locus's name with a brief description, "Locus A (agouti)" (section
   4). For I and Sp the description says what is not known, "Locus I
   (silver; gene unknown)", so that the uncertainty stays in sight until
@@ -111,6 +128,10 @@ export interface GenotypeEditorProps {
   };
   /** The language of the page. */
   readonly language: Language;
+  /** Phase 6: a menu of this locus got the focus or changed its allele. */
+  readonly onLocusActive?: (locus: LocusId) => void;
+  /** Phase 6: the pointer entered a locus's row, or left the editor's rows (null). */
+  readonly onLocusHover?: (locus: LocusId | null) => void;
 }
 export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
 ```
@@ -127,12 +148,17 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
 - **The instance** gives the editor its name and prefixes the name of
   each of its menus, so that two editors on a page share no name and no
   id. They are two texts, and not one label filling two templates.
+- **The locus the user is on** (phase 6) is not the editor's state. The
+  editor reports it through `onLocusActive` and `onLocusHover`, and the
+  page keeps it for the gene panel (section 7). The menu of the sex
+  chromosomes reports nothing: it is not a locus.
 
 ## 3. Accessibility
 
 - **Names.** The editor is a group named "Genotype", or "Mother's
-  genotype" with an instance; each row is a group named by its locus's
-  name. Each menu's accessible name starts with the visible label of its
+  genotype" with an instance; each block is a group named by its
+  heading, "Pigment colour" (phase 6); each row is a group named by its
+  locus's name. Each menu's accessible name starts with the visible label of its
   row, so that a user of speech control can say what they see (WCAG
   2.5.3, label in name): "Locus A (agouti), first allele", "Locus O
   (orange), second X", "Sex chromosomes", unique in the editor. With an
@@ -178,6 +204,16 @@ Spanish text, a breeders' word with no Spanish one in use, drawn with
 `lang="en"` so that a screen reader says it in English (`i18n.md`).
 `{…}` is filled by the screen; an allele in a placeholder is drawn by
 `AlleleSymbol`, never written by hand.
+
+**The blocks** (phase 6):
+
+| key | es | en |
+|---|---|---|
+| `genotypeEditor.block.complement` | Cromosomas sexuales | Sex chromosomes |
+| `genotypeEditor.block.pigment` | Color del pigmento | Pigment colour |
+| `genotypeEditor.block.pattern` | Dibujo | Pattern |
+| `genotypeEditor.block.white` | Blanco | White |
+| `genotypeEditor.block.hair` | Pelo | Hair |
 
 **The editor:**
 
@@ -254,6 +290,8 @@ classic among them.
   compared. A menu's value reads with the allele's name, "a, non-agouti";
   the Sp note, and the KIT note for S/w<sup>g</sup>, are attached to
   their row's menus by `aria-describedby`.
+  Each block is a group named by its heading, and holds the rows of the
+  table of section 1, in that order (phase 6).
   This is the second test of a component in jsdom, beside the cat's, and
   `testing.md` lists it.
 - **In Playwright, in the builder**, in both languages, with axe, the
@@ -270,10 +308,9 @@ classic among them.
 
 ## 6. Not in this spec
 
-- **The gene pages**, where the locus's name will link: the gene symbol,
-  the status badge, the assumed orders of dominance in full, and the molecular
-  gene against the Mendelian gene, with a drawing of each class of the
-  locus's genotypes. A later piece.
+- **The gene pages**, where the locus's name and the gene panel will
+  link: the gene in full, the molecular gene against the Mendelian gene,
+  with a drawing of each class of the locus's genotypes. A later piece.
 
 What the cross will need, which this interface leaves room for without
 building:
@@ -287,3 +324,111 @@ building:
 - **extra controls per locus**, help buttons or a "more genes" panel.
 
 The steps of the explanation are piece 2.
+
+## 7. The gene panel (phase 6, draft)
+
+The gene panel sits beside the editor and says, in a few lines, what
+the gene of one locus does and what each of its alleles gives, so that a
+student can choose an allele knowing what it is. It shows the locus the
+user is on: the one whose menu last had the focus or last changed, and,
+on a device with a pointer that can hover, the one under the pointer
+while it is there. Hovering is never the only way: the keyboard and a
+touch reach every locus through the menus. It is a component of
+`src/ui/genotype/`, `GenePanel.tsx`, so that the cross can put one
+beside each parent's editor. Its texts are in `src/data/i18n/genes.json`,
+whose format and words are in [`docs/specs/data/genes.md`](../data/genes.md),
+and which the gene pages will reuse.
+
+### What it shows
+
+For one locus:
+- a heading, the locus's name as the editor writes it, "Locus A
+  (agouti)";
+- the gene line: "Gene *ASIP*, chromosome A3", from `loci.json`, or,
+  for I and Sp, "Gene unknown", with where the locus has been mapped, if
+  anywhere;
+- what is known of the locus, in words: "gene and variant known", "gene
+  known", "mapped to a chromosome, gene unknown", "gene and location
+  unknown", from the locus's `status` in `loci.json`;
+- one line on what the molecular gene does, the protein and its work in
+  the pigment cell or the hair follicle; where the locus has no known
+  gene, a line on what that means: a Mendelian gene known only by how it
+  is inherited (research, section 10.1);
+- one line per allele the app offers, in order of dominance, its symbol
+  drawn by `AlleleSymbol` and the phenotype it gives, with the DNA change
+  in plain words where it helps to choose; where one allele of the app
+  stands for several DNA changes (t<sup>b</sup>, Ti<sup>A</sup>, l), the
+  line says so, which is the owner's frame of the molecular gene against
+  the Mendelian gene;
+- the marks of uncertainty: the assumed dominance of Sp, and of S over
+  w<sup>g</sup> under KIT, in the words of the editor's notes;
+- a link, "More about this gene", to the gene's page. **It is not shown
+  in phase 6**: the gene pages are a later piece, and the link appears
+  with them.
+
+Before the user has been on any locus, the panel shows a short text on
+the two meanings of "gene", from research section 10.1, and says how to
+fill it (`genes.panel.intro`, `genes.panel.howTo`).
+
+### The interface
+
+```ts
+export interface GenePanelProps {
+  /** The locus to show; null before the user has been on one. */
+  readonly locus: LocusId | null;
+  /** The language of the page. */
+  readonly language: Language;
+}
+export function GenePanel(props: GenePanelProps): ReactElement;
+```
+
+The page keeps two values of the screen's own state (`react.md`, "What
+state goes where": nothing else needs them, and a reload may lose them):
+the active locus, from `onLocusActive`, and the hovered locus, from
+`onLocusHover`. It passes `hovered ?? active`. When the pointer leaves
+the rows, the panel goes back to the active locus. The panel reads no
+genotype: it describes the locus, not the cat.
+
+### Accessibility
+
+- **A region after the editor.** The panel is a landmark region named
+  by its heading level 2, "About the gene" / "Sobre el gen", followed by
+  the locus's heading, level 3. In the order of the page it comes after
+  the editor, so a screen-reader user reaches it by moving on from the
+  editor, or by heading or landmark. Because it shows the last locus
+  focused, it still shows the locus the user just left.
+- **Its changes are not announced.** A message on every move of the
+  focus between menus would talk over the menu's own name and value,
+  and an action of the user already gives one announcement, the cat's
+  (`react.md`, Announcements; WCAG 4.1.3 asks only that status messages
+  be announced, and a change of the panel is not one).
+- **One line tells a screen-reader user it is there**: the editor's
+  group is described (`aria-describedby`) by "The gene of the locus you
+  are on is explained after the editor" / "El gen del locus en el que
+  estás se explica después del editor", read once on entering the
+  editor, not on every menu, where 22 menus would repeat it.
+- **Focus does not move** into the panel by itself; it holds nothing
+  focusable until the link of the gene pages exists.
+- **Hover** changes content already on the page and adds nothing that
+  appears or covers, so WCAG 1.4.13 (content on hover) does not apply;
+  the pointer's locus is shown only under `(hover: hover)` and `(pointer:
+  fine)`, so a tap on a phone never leaves the panel on a locus the user
+  did not choose.
+- **At 320 CSS pixels** the panel is below the editor, the whole width,
+  and nothing scrolls sideways.
+
+### How it is verified
+
+- **In Vitest**: `genes.json` has, for every locus and every allele the
+  app offers, its texts in both languages with their sources (the data
+  test, `docs/specs/data/genes.md`).
+- **In Vitest, under jsdom**: the editor's blocks are groups named by
+  their headings; the editor calls `onLocusActive` on the focus of a
+  menu and on a change, and not for the menu of the sex chromosomes.
+- **In Playwright, in the builder**, in both languages, with axe: the
+  panel shows the introduction at first; it shows the locus of the menu
+  that gets the focus by the Tab key, and of the menu whose allele
+  changes; with a mouse, it follows the row under the pointer and goes
+  back to the active locus when the pointer leaves; the status region
+  gets nothing when only the focus moves; at 320 px it is below the
+  editor and nothing scrolls sideways.
