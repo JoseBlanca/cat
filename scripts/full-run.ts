@@ -3,7 +3,8 @@
  * v1 loci, 1,312,200 autosomal genotypes times the eight canonical
  * combinations of karyotype and O alleles, 10,497,600 in all, with the
  * properties of the spec's section 4, "Over many genotypes"
- * (`docs/specs/core/genotype-and-resolve.md`). It takes over a minute,
+ * (`docs/specs/core/genotype-and-resolve.md`), and with each step's
+ * facts checked against the coat. It takes over a minute,
  * so it is a script of its own, run before a release, and not part of
  * `npm test`, which samples 100,000 genotypes instead.
  *
@@ -25,7 +26,7 @@ import {
   type Alleles,
   type AutosomalLocus,
 } from "../src/core/loci.ts";
-import { resolve } from "../src/core/resolve.ts";
+import { type Phenotype, resolve } from "../src/core/resolve.ts";
 
 /** 3⁷ × 6 × 10 × 10 canonical autosomal genotypes, times 8 X combinations. */
 const EXPECTED_GENOTYPES = 10_497_600;
@@ -112,6 +113,45 @@ function* everyAutosomes(): Generator<Autosomes> {
                       yield { A, B, C, D, I, T, Ti, Sp, KIT, L };
 }
 
+/**
+ * Throws when a step's facts are not the coat's, or, for a white coat,
+ * those of the colour it hides; when the pattern step's classes do not
+ * give its pattern by the rule of the spec's section 3, step 5; or when
+ * the TYR class is albino other than on c/c.
+ */
+function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
+  const { coat, eyes, karyotype, steps } = phenotype;
+  const colour = coat.kind === "white" ? coat.hidden : coat;
+  const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.restriction;
+  const isCC =
+    genotype.autosomes.C[0] === "c" && genotype.autosomes.C[1] === "c";
+  if (coat.kind === "white") {
+    const causes = [
+      ...(steps[0].stops ? ["kit"] : []),
+      ...(steps[1].stops ? ["albino"] : []),
+    ];
+    deepStrictEqual(coat.causes, causes);
+  }
+  deepStrictEqual(steps[1].albino, isCC);
+  deepStrictEqual(steps[2].karyotype, karyotype);
+  deepStrictEqual(steps[2].orange, colour.orange.kind);
+  deepStrictEqual(steps[3].eumelanin, colour.eumelanin);
+  deepStrictEqual(steps[3].dilute, colour.dilute);
+  const { pattern, ti, t, sp } = steps[4];
+  deepStrictEqual(pattern, colour.pattern);
+  const byRule =
+    ti !== "none" ? ti : t === "mackerel" && sp === "spotted" ? "spotted" : t;
+  deepStrictEqual(pattern, byRule);
+  deepStrictEqual(steps[5].agouti, colour.agouti);
+  deepStrictEqual(steps[5].hasOrangeArea, colour.orange.kind !== "none");
+  deepStrictEqual(steps[6].silver, colour.silver);
+  deepStrictEqual(steps[7].tyr, tyr);
+  deepStrictEqual(tyr === "albino", isCC);
+  deepStrictEqual(steps[8].whiteSpotting, colour.whiteSpotting);
+  deepStrictEqual(steps[9].longHair, coat.longHair);
+  deepStrictEqual(steps[10].eyes, eyes);
+}
+
 /** Throws, naming the genotype, when it breaks a property of section 4. */
 function check(genotype: Genotype): boolean {
   const phenotype = resolve(genotype);
@@ -134,6 +174,7 @@ function check(genotype: Genotype): boolean {
     );
     deepStrictEqual(resolve(genotype), phenotype);
     deepStrictEqual(resolve(canonical(genotype)), phenotype);
+    stepsAgreeWithTheCoat(genotype, phenotype);
   } catch (error) {
     throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {
       cause: error,

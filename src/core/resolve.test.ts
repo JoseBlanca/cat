@@ -852,6 +852,45 @@ function holdsTheProperties(g: Genotype): void {
   ]);
   expect(resolve(g)).toEqual(phenotype);
   expect(resolve(canonical(g))).toEqual(phenotype);
+  stepsAgreeWithTheCoat(g, phenotype);
+}
+
+/**
+ * Each step's facts are the coat's, or, for a white coat, those of the
+ * colour it hides; the pattern step's classes give its pattern by the
+ * rule of the spec's section 3, step 5; and the TYR class is albino
+ * exactly on c/c.
+ */
+function stepsAgreeWithTheCoat(g: Genotype, phenotype: Phenotype): void {
+  const { coat, eyes, karyotype, steps } = phenotype;
+  const colour = coat.kind === "white" ? coat.hidden : coat;
+  const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.restriction;
+  const isCC = g.autosomes.C[0] === "c" && g.autosomes.C[1] === "c";
+  if (coat.kind === "white") {
+    const causes = [
+      ...(steps[0].stops ? ["kit"] : []),
+      ...(steps[1].stops ? ["albino"] : []),
+    ];
+    expect(coat.causes).toEqual(causes);
+  }
+  expect(steps[1].albino).toBe(isCC);
+  expect(steps[2].karyotype).toBe(karyotype);
+  expect(steps[2].orange).toBe(colour.orange.kind);
+  expect(steps[3].eumelanin).toBe(colour.eumelanin);
+  expect(steps[3].dilute).toBe(colour.dilute);
+  const { pattern, ti, t, sp } = steps[4];
+  expect(pattern).toBe(colour.pattern);
+  const byRule =
+    ti !== "none" ? ti : t === "mackerel" && sp === "spotted" ? "spotted" : t;
+  expect(pattern).toBe(byRule);
+  expect(steps[5].agouti).toBe(colour.agouti);
+  expect(steps[5].hasOrangeArea).toBe(colour.orange.kind !== "none");
+  expect(steps[6].silver).toBe(colour.silver);
+  expect(steps[7].tyr).toBe(tyr);
+  expect(tyr === "albino").toBe(isCC);
+  expect(steps[8].whiteSpotting).toBe(colour.whiteSpotting);
+  expect(steps[9].longHair).toBe(coat.longHair);
+  expect(steps[10].eyes).toEqual(eyes);
 }
 
 /** Every pair of the alleles of one locus, in both orders, on a background. */
