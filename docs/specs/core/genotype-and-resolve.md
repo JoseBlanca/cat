@@ -12,8 +12,8 @@ the explanation and the drawing are made from:
 Written on 1 December 2026. State: **approved** by the owner on 1 December 2026,
 after revision by the spec-reviewer (two rounds) and first-reader
 subagents.
-It is on the branch `design/architecture`, and there is no code yet. It
-develops sections 1 to 4 of
+It is built on the branch `core-chain`
+(`docs/plans/core-chain.md`). It develops sections 1 to 4 of
 [`docs/architecture.md`](../../architecture.md), approved the same day, and depends on no other spec.
 
 The genetics comes from the research,
@@ -99,10 +99,10 @@ export type OAllele = (typeof O_ALLELES)[number];
 // … one constant and one type for each locus, as in the table …
 
 /** The allele type of each locus, keyed by locus id. */
-export type AlleleOf = {
+export interface AlleleOf {
   O: OAllele; A: AAllele; B: BAllele; C: CAllele; D: DAllele; I: IAllele;
   T: TAllele; Ti: TiAllele; Sp: SpAllele; KIT: KitAllele; L: LAllele;
-};
+}
 
 /** The alleles of each locus at run time, in order of dominance. */
 export const ALLELES: { readonly [L in LocusId]: readonly AlleleOf[L][] };
@@ -172,7 +172,7 @@ The shape decided by the owner on 1 December 2026
 ```ts
 export type Pair<X> = readonly [maternal: X, paternal: X];
 /** Two alleles of a locus with no claim of origin: a canonical pair. */
-export type Alleles<X> = readonly [X, X];
+export type Alleles<X> = readonly [X, X];   // declared in loci.ts, which also uses it
 export type Karyotype = "XX" | "XY" | "XXY";
 
 export type Autosomes = { readonly [L in AutosomalLocus]: Pair<AlleleOf[L]> };
@@ -257,7 +257,8 @@ order of the explanation:
 2. **Albino.** C class `albino` makes the coat white: the pigment cells
    are there, but have no working enzyme (research, section 2.1, row 2).
    The step stops the coat. When KIT has already made it white, the
-   coat has both causes, and this step is shown as the second one.
+   coat has both causes, and this step is shown as the second one, also
+   with `stops: true` (decided on 1 December 2026 while building it).
 3. **Orange.** The orange state is `none`, `full` or `tortie`, from the
    X chromosomes: one O makes a male orange, O/O a female, and O/o a
    tortoiseshell (research, section 1.2, O; domain spec, Edge cases,
@@ -339,6 +340,10 @@ export type Pattern = "mackerel" | "blotched" | "spotted" | "ticked" | "tickedRe
 export type TyrClass = "full" | "sepia" | "mink" | "point" | "albino";
 export type Restriction = Exclude<TyrClass, "albino">;
 export type WhiteSpotting = "none" | "gloves" | "spottingLow" | "spottingHigh";
+/** The white spotting of a white coat's hidden colour: masked under W. */
+export type HiddenWhiteSpotting = WhiteSpotting | "maskedByW";
+/** An eye colour that TYR forces. */
+export type ForcedEyeColour = "blue" | "aqua" | "gold" | "paleBlue";
 export type Silver = "none" | "silver" | "smoke";
 
 /** Orange, with the size of a tortoiseshell's patches. */
@@ -346,7 +351,7 @@ export type Orange =
   | { readonly kind: "none" }
   | { readonly kind: "full" }
   | { readonly kind: "tortie";
-      readonly patchSize: "tortie" | "calico";
+      readonly patchSize: "small" | "large";
       readonly patchSizeCertainty: "unverified" };
 
 /** What sets the colour of the coat, before white. */
@@ -360,18 +365,24 @@ export interface CoatColour {
 }
 ```
 
-The patch size is `calico` when the coat has white spotting, `spottingLow`
-or `spottingHigh`, and `tortie` otherwise, gloves included: white on the
+The patch size is `large` when the coat has white spotting, `spottingLow`
+or `spottingHigh`, and `small` otherwise, gloves included. The values
+name sizes, not coats, so that the naming code cannot take the word
+"calico" from this field, which carries an UNVERIFIED mark a name must
+not inherit. Gloves stay `small`: white on the
 paws alone is too little white for the domain spec's reasoning about
 fewer clones. In the hidden coat of a white cat it follows the same
-rule, and is `tortie` under W, where the spotting is `maskedByW`; it is
+rule, and is `small` under W, where the spotting is `maskedByW`; it is
 never drawn there. That calico patches are larger
 is the domain spec's claim (Stochastic traits); the research marks it
 UNVERIFIED (executive summary, item 18), and the field carries that
 mark. `planCat` reads it and decides nothing itself
 (`docs/architecture.md`, section 1).
 
-A coloured coat adds the restriction, the white spotting and the hair.
+A coloured coat adds the TYR class, the white spotting and the hair.
+The field is `tyr` on every coat, coloured or white, and in the
+colourpoint step, with one name so that `"full"`, full colour, is never
+read as "fully restricted".
 A white coat keeps what it hides:
 - the TYR class, which may be `albino`;
 - the white spotting, or `maskedByW` when the cat has W. A W/S cat
@@ -381,20 +392,23 @@ A white coat keeps what it hides:
 ```ts
 export type ColouredCoat = CoatColour & {
   readonly kind: "coloured";
-  readonly restriction: Restriction;
+  readonly tyr: Restriction;
   readonly whiteSpotting: WhiteSpotting;
   readonly longHair: boolean;
 };
 
-export type WhiteCoat = {
+/** A white coat, typed by its cause, so that the hidden colour cannot disagree with it. */
+export type WhiteCoat =
+  | WhiteOf<readonly ["kit"], Restriction, "maskedByW">
+  | WhiteOf<readonly ["albino"], "albino", WhiteSpotting>
+  | WhiteOf<readonly ["kit", "albino"], "albino", "maskedByW">;
+
+interface WhiteOf<C, T extends TyrClass, S extends HiddenWhiteSpotting> {
   readonly kind: "white";
-  readonly causes: readonly ["kit"] | readonly ["albino"] | readonly ["kit", "albino"];
-  readonly hidden: CoatColour & {
-    readonly tyr: TyrClass;
-    readonly whiteSpotting: WhiteSpotting | "maskedByW";
-  };
+  readonly causes: C;
+  readonly hidden: CoatColour & { readonly tyr: T; readonly whiteSpotting: S };
   readonly longHair: boolean;
-};
+}
 ```
 
 The eyes, and the phenotype. The sex is not a field: it is
@@ -404,8 +418,8 @@ disagree with the orange state.
 
 ```ts
 export type Eyes =
-  | { readonly kind: "forced"; readonly colour: "blue" | "aqua" | "gold" | "paleBlue"; readonly by: "TYR" }
-  | { readonly kind: "kitWhite"; readonly kit: Alleles<KitAllele> }   // canonical; realize draws
+  | { readonly kind: "forced"; readonly colour: ForcedEyeColour; readonly by: "TYR" }
+  | { readonly kind: "kitWhite"; readonly kit: readonly ["W", KitAllele] }   // canonical, so W first; realize draws
   | { readonly kind: "free" };
 
 export interface Phenotype {
@@ -423,7 +437,11 @@ export function areas(c: CoatColour): readonly [Area] | readonly [Area, Area];
 
 Each step is one kind with its facts, never a sentence; the words are
 the screen's (`.claude/skills/coding/i18n.md`). Every step has `loci`,
-the loci it read, and `hidden`, which is the literal `false` for the
+the loci it read; `alleles`, the canonical pair of each of those loci
+(the alleles of the X chromosomes for O), so that the screen can say
+"b/b<sup>l</sup> is chocolate because b is dominant over b<sup>l</sup>"
+without reading the genotype (`docs/architecture.md`, invariant 10);
+and `hidden`, which is the literal `false` for the
 four steps that are never hidden. Steps 1 and 2 also have `stops`,
 true when the step makes the coat white. The steps are a tuple, a fixed
 list of eleven, so a missing or extra step does not compile. The
@@ -432,12 +450,17 @@ intersections; plain shapes are `interface`, as
 `.claude/skills/coding/typescript.md` asks.
 
 ```ts
-type Base<K extends string, H extends boolean = boolean> =
-  { readonly kind: K; readonly loci: readonly LocusId[]; readonly hidden: H };
+/** The canonical pairs of the loci a step read; O as the alleles of the X chromosomes. */
+export type StepAlleles =
+  { readonly [L in AutosomalLocus]?: Alleles<AlleleOf[L]> } & { readonly O?: readonly OAllele[] };
+
+interface Base<K extends string, H extends boolean = boolean> {
+  readonly kind: K; readonly loci: readonly LocusId[]; readonly alleles: StepAlleles; readonly hidden: H;
+}
 
 export type Steps = readonly [
-  Base<"kit", false> & { readonly alleles: Alleles<KitAllele>; readonly stops: boolean },
-  Base<"albino", false> & { readonly albino: boolean; readonly stops: boolean },
+  Base<"kit", false> & { readonly stops: boolean },
+  Base<"albino", false> & { readonly stops: boolean },
   Base<"orange"> & { readonly karyotype: Karyotype; readonly orange: Orange["kind"] },
   Base<"pigments"> & { readonly eumelanin: Eumelanin; readonly dilute: boolean },
   Base<"pattern"> & { readonly pattern: Pattern; readonly ti: "ticked" | "tickedResidual" | "none";
@@ -445,7 +468,7 @@ export type Steps = readonly [
   Base<"patternVisibility"> & { readonly agouti: boolean; readonly hasOrangeArea: boolean },
   Base<"silver"> & { readonly silver: Silver },
   Base<"colourpoint"> & { readonly tyr: TyrClass },
-  Base<"whiteSpotting"> & { readonly whiteSpotting: WhiteSpotting | "maskedByW" },
+  Base<"whiteSpotting"> & { readonly whiteSpotting: HiddenWhiteSpotting },
   Base<"hairLength", false> & { readonly longHair: boolean },
   Base<"eyes", false> & { readonly eyes: Eyes },
 ];
@@ -454,7 +477,10 @@ export type Steps = readonly [
 export function resolve(g: Genotype): Phenotype;
 ```
 
-`hasOrangeArea` lets the screen say "the orange patches still show
+`stops` of steps 1 and 2 is true exactly when that step's cause makes
+the coat white, so step 2 needs no separate `albino` flag.
+`hasOrangeArea` is true when the coat has an orange area at all; it lets
+the screen say "the orange patches still show
 their stripes" on an a/a tortoiseshell. The loci of each step are, in
 order: `KIT`; `C`; `O`; `B, D`; `Ti, T, Sp`; `A`; `I, A`; `C`; `KIT`;
 `L`; `C, KIT`.
@@ -482,7 +508,7 @@ All with Vitest, at the exported functions.
 
 **The first test**: `resolve(wildType("XY"))` gives:
 - a coloured coat: orange `none`, black, not dilute, agouti, mackerel,
-  silver `none`, restriction `full`, white spotting `none`, short hair;
+  silver `none`, tyr `full`, white spotting `none`, short hair;
 - eyes `free`;
 - the eleven steps in order, with `stops: false` and `hidden: false`
   throughout.
@@ -500,19 +526,19 @@ locus not named wild type, unless the row says otherwise:
 | 1 | W/w<sup>+</sup> | white; eyes `kitWhite` with the pair W/w<sup>+</sup> |
 | 1 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>s</sup> | white; eyes forced aqua |
 | 1 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>b</sup> | white; eyes `kitWhite` with the pair W/w<sup>+</sup>, not forced gold (**Open 4**) |
-| 2 | W/w<sup>+</sup>, c/c | white, causes `["kit", "albino"]`; eyes forced pale blue; step 2 `albino: true`, not hidden |
+| 2 | W/w<sup>+</sup>, c/c | white, causes `["kit", "albino"]`; eyes forced pale blue; step 2 `stops: true`, not hidden |
 | 2 | c/c | white, causes `["albino"]`; hidden TYR class `albino` |
 | 4 | O/Y, a/a | orange `full`; one area, orange, pattern visible |
 | 5 | Ti<sup>A</sup>/Ti<sup>A</sup>, a/a | pattern `ticked`; one area, pattern not visible |
 | 5 | Ti<sup>A</sup>/Ti<sup>A</sup>, t<sup>b</sup>/t<sup>b</sup> | pattern `ticked`; pattern step `t: "blotched"` |
 | 7 | XX, O/o, I/i, a/a | orange `tortie`, silver `smoke`; two areas, the orange one with its pattern visible |
 | 7 | XX, O/o, I/i | silver `silver` (a silver torbie) |
-| 9 | O/Y, c<sup>s</sup>/c<sup>s</sup> | orange `full`, restriction `point`; eyes forced blue |
+| 9 | O/Y, c<sup>s</sup>/c<sup>s</sup> | orange `full`, tyr `point`; eyes forced blue |
 
 **The domain spec's naming table** (Phenotype naming), at `resolve`:
 each genotype gives the phenotype fields its name is made from. For
 example, XX a/a B/B D/D O/o S/w<sup>+</sup> gives orange `tortie` with
-patch size `calico`, both pigments dense, `agouti: false` and white
+patch size `large`, both pigments dense, `agouti: false` and white
 spotting `spottingLow`. The names themselves are checked in the naming
 spec.
 
@@ -531,9 +557,8 @@ genotypes (3⁷ × 6 × 10 × 10), times the eight combinations above. The
 test:
 - runs every pair of every locus against three backgrounds: wild type,
   a/a, and W/w<sup>+</sup>;
-- runs 100,000 genotypes drawn from a fixed seed, with fast-check if the
-  owner takes it (`docs/architecture.md`, Open 5), otherwise with the
-  core's generator.
+- runs 100,000 genotypes drawn from a fixed seed, with fast-check, which
+  the owner took (`docs/architecture.md`, section 15, point 5).
 
 On each genotype:
 - `resolve` does not throw;
@@ -544,7 +569,10 @@ On each genotype:
 
 The full run of all genotypes is timed when the code exists. If it
 takes under a minute, it joins every test run; if longer, it becomes a
-script of its own, run before a release.
+script of its own, run before a release. Measured on 1 December 2026:
+100.7 s for 10,497,600 genotypes on an Apple M5 Pro, Node 26.13.1 (119.5 s
+once the step facts and the reversed pairs were checked too), so
+it is `scripts/full-run.ts`, run by `npm run test:full`.
 
 ## 5. Decided points
 
@@ -560,7 +588,7 @@ December 2026, so "done meanwhile" below is the decision.
    marked UNVERIFIED).
 2. **S/w<sup>g</sup>.** The research says only that S is "presumably
    dominant to both" w<sup>+</sup> and w<sup>g</sup>, and marks it
-   UNVERIFIED (section 1.2, KIT). The options:
+   UNVERIFIED (executive summary, item 12). The options:
    - `spottingLow`, as for S/w<sup>+</sup>;
    - spotting low with gloved paws as well.
 
@@ -599,7 +627,11 @@ December 2026, so "done meanwhile" below is the decision.
   distributions of the research, section 4.5.
 - **Names and EMS codes**: the naming spec.
 - **The cross**: the cross spec, which uses `Genotype` and the order by
-  parent of origin.
+  parent of origin. `canonical` returns a `Genotype` whose pairs are in
+  dominance order, and the compiler cannot tell it from one whose pairs
+  are in parental order. So a cross with linkage must take a type that
+  marks a genotype whose phase is known, which that spec defines
+  (found by the api review of 1 December 2026).
 - **`readGenotype` and the format of the link**:
   `docs/specs/core/genotype-link.md`.
 - **Colours, seal and sable, where the patches of a tortoiseshell fall**:

@@ -1,0 +1,403 @@
+{
+  "O": {
+    "gene": "ARHGAP36",
+    "chromosome": "X",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 107.73,
+      "endMb": 107.77,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": ["R1", "R2", "research 1.1", "research 1.2", "research 6"],
+    "alleles": [
+      {
+        "id": "O",
+        "symbol": {
+          "base": "O",
+          "sup": null
+        },
+        "wildType": false
+      },
+      {
+        "id": "o",
+        "symbol": {
+          "base": "o",
+          "sup": null
+        },
+        "wildType": true
+      }
+    ]
+  },
+  "A": {
+    "gene": "ASIP",
+    "chromosome": "A3",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 24.83,
+      "endMb": 24.99,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": ["R3", "research 1.1", "research 1.2", "research 6"],
+    "alleles": [
+      {
+        "id": "A",
+        "symbol": {
+          "base": "A",
+          "sup": null
+        },
+        "wildType": true
+      },
+      {
+        "id": "a",
+        "symbol": {
+          "base": "a",
+          "sup": null
+        },
+        "wildType": false
+      }
+    ]
+  },
+  "B": {
+    "gene": "TYRP1",
+    "chromosome": "D4",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 38.13,
+      "endMb": 38.15,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": ["R7", "R9", "research 1.1", "research 1.2", "research 6"],
+    "alleles": [
+      {
+        "id": "B",
+        "symbol": {
+          "base": "B",
+          "sup": null
+        },
+        "wildType": true
+      },
+      {
+        "id": "b",
+        "symbol": {
+          "base": "b",
+          "sup": null
+        },
+        "wildType": false
+      },
+      {
+        "id": "bl",
+        "symbol": {
+          "base": "b",
+          "sup": "l"
+        },
+        "wildType": false
+      }
+    ]
+  },
+  "C": {
+    "gene": "TYR",
+    "chromosome": "D1",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 43.92,
+      "endMb": 44.02,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": [
+      "R6",
+      "R7",
+      "R8",
+      "R4",
+      "R5",
+      "research 1.1",
+      "research 1.2",
+      "research 6",
+      "research 2.2"
+    ],
+    "alleles": [
+      {
+        "id": "C",
+        "symbol": {
+          "base": "C",
+          "sup": null
+        },
+        "wildType": true
+      },
+      {
+        "id": "cb",
+        "symbol": {
+          "base": "c",
+          "sup": "b"
+        },
+        "wildType": false
+      },
+      {
+        "id": "cs",
+        "symbol": {
+          "base": "c",
+          "sup": "s"
+        },
+        "wildType": false
+      },
+      {
+        "id": "c",
+        "symbol": {
+          "base": "c",
+          "sup": null
+        },
+        "wildType": false
+      }
+    ]
+  },
+  "D": {
+    "gene": "MLPH",
+    "chromosome": "C1",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 218.19,
+      "endMb": 218.24,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": ["R10", "research 1.1", "research 1.2", "research 6"],
+    "alleles": [
+      {
+        "id": "D",
+        "symbol": {
+          "base": "D",
+          "sup": null
+        },
+        "wildType": true
+      },
+      {
+        "id": "d",
+        "symbol": {
+          "base": "d",
+          "sup": null
+        },
+        "wildType": false
+      }
+    ]
+  },
+  "I": {
+    "gene": null,
+    "chromosome": "D2",
+    "position": {
+      "assembly": "2009",
+      "startMb": 95.87,
+      "endMb": 99.21,
+      "certainty": "notLiftedOver"
+    },
+    "status": "mappedOnly",
+    "dominance": "established",
+    "sources": ["R11", "R12", "research 1.1", "research 1.2", "research 6"],
+    "alleles": [
+      {
+        "id": "I",
+        "symbol": {
+          "base": "I",
+          "sup": null
+        },
+        "wildType": false
+      },
+      {
+        "id": "i",
+        "symbol": {
+          "base": "i",
+          "sup": null
+        },
+        "wildType": true
+      }
+    ]
+  },
+  "T": {
+    "gene": "LVRN",
+    "chromosome": "A1",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 94.48,
+      "endMb": 94.55,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": ["R13", "R16", "research 1.1", "research 1.2", "research 6"],
+    "alleles": [
+      {
+        "id": "TM",
+        "symbol": {
+          "base": "T",
+          "sup": "M"
+        },
+        "wildType": true
+      },
+      {
+        "id": "tb",
+        "symbol": {
+          "base": "t",
+          "sup": "b"
+        },
+        "wildType": false
+      }
+    ]
+  },
+  "Ti": {
+    "gene": "DKK4",
+    "chromosome": "B1",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 40.42,
+      "endMb": 40.43,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": ["R14", "R15", "research 1.1", "research 1.2", "research 6"],
+    "alleles": [
+      {
+        "id": "TiA",
+        "symbol": {
+          "base": "Ti",
+          "sup": "A"
+        },
+        "wildType": false
+      },
+      {
+        "id": "Tiwt",
+        "symbol": {
+          "base": "Ti",
+          "sup": "+"
+        },
+        "wildType": true
+      }
+    ]
+  },
+  "Sp": {
+    "gene": null,
+    "chromosome": null,
+    "position": null,
+    "status": "unknown",
+    "dominance": "assumed",
+    "sources": ["R16", "research 1.1", "research 1.2"],
+    "alleles": [
+      {
+        "id": "Sp",
+        "symbol": {
+          "base": "Sp",
+          "sup": null
+        },
+        "wildType": false
+      },
+      {
+        "id": "sp",
+        "symbol": {
+          "base": "sp",
+          "sup": null
+        },
+        "wildType": true
+      }
+    ]
+  },
+  "KIT": {
+    "gene": "KIT",
+    "chromosome": "B1",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 161.3,
+      "endMb": 161.39,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": { "assumedPairs": ["S/wg"] },
+    "sources": [
+      "R17",
+      "R20",
+      "R29",
+      "R30",
+      "research 1.1",
+      "research 1.2",
+      "research 6"
+    ],
+    "alleles": [
+      {
+        "id": "W",
+        "symbol": {
+          "base": "W",
+          "sup": null
+        },
+        "wildType": false
+      },
+      {
+        "id": "S",
+        "symbol": {
+          "base": "S",
+          "sup": null
+        },
+        "wildType": false
+      },
+      {
+        "id": "wwt",
+        "symbol": {
+          "base": "w",
+          "sup": "+"
+        },
+        "wildType": true
+      },
+      {
+        "id": "wg",
+        "symbol": {
+          "base": "w",
+          "sup": "g"
+        },
+        "wildType": false
+      }
+    ]
+  },
+  "L": {
+    "gene": "FGF5",
+    "chromosome": "B1",
+    "position": {
+      "assembly": "Fca126",
+      "startMb": 139.63,
+      "endMb": 139.66,
+      "certainty": "confirmed"
+    },
+    "status": "geneAndVariant",
+    "dominance": "established",
+    "sources": [
+      "R21",
+      "R22",
+      "R23",
+      "research 1.1",
+      "research 1.2",
+      "research 6"
+    ],
+    "alleles": [
+      {
+        "id": "L",
+        "symbol": {
+          "base": "L",
+          "sup": null
+        },
+        "wildType": true
+      },
+      {
+        "id": "l",
+        "symbol": {
+          "base": "l",
+          "sup": null
+        },
+        "wildType": false
+      }
+    ]
+  }
+}

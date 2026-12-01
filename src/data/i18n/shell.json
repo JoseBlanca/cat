@@ -1,0 +1,34 @@
+{
+  "site.name": {
+    "es": "Genética del pelaje del gato",
+    "en": "Cat coat genetics"
+  },
+  "errorBar.message": {
+    "es": "La aplicación ha tenido un error en su propio código, no en nada que hayas hecho. Para avisar del error, copia sus detalles y abre {issues}: allí, con una cuenta de GitHub, crea una incidencia nueva, que es un aviso de un problema, y pega los detalles con unas palabras sobre lo que estabas haciendo. Después vuelve a cargar la página para seguir.",
+    "en": "The application ran into an error in its own code, not in anything you did. To report the error, copy its details and open {issues}: there, with a GitHub account, start a new issue, which is a report of a problem, and paste the details with a few words on what you were doing. Then reload the page to go on."
+  },
+  "errorBar.issues.link": {
+    "es": "la página de incidencias de cat_coat en GitHub",
+    "en": "cat_coat's issues page on GitHub"
+  },
+  "errorBar.copy.label": {
+    "es": "Copiar los detalles",
+    "en": "Copy the details"
+  },
+  "errorBar.close.label": {
+    "es": "Cerrar",
+    "en": "Close"
+  },
+  "errorBar.copied": {
+    "es": "Los detalles se han copiado. Pégalos en la incidencia nueva.",
+    "en": "The details have been copied. Paste them into the new issue."
+  },
+  "errorBar.notCopied": {
+    "es": "No se han podido copiar los detalles. Selecciónalos en el cuadro «Detalles del error» y cópialos.",
+    "en": "The details could not be copied. Select them in the box “Details of the error” and copy them."
+  },
+  "errorBar.details.label": {
+    "es": "Detalles del error",
+    "en": "Details of the error"
+  }
+}

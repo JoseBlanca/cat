@@ -11,9 +11,12 @@ two workers, its wasm packages and its probe needed, and with the layers
 of cat_coat. popnei_web's were run on 24 September 2026 against a scratch
 project and caught what they are meant to; these have not been run yet.
 The scaffold runs them, and each rule that is new here, the layers, the
-texts in the code, the random numbers, is tried with a scratch file that
-breaks it, `npx eslint --stdin --stdin-filename <file>`, as popnei_web
-tried its own.
+texts in the code, the random numbers, is tried on a piece of code that
+breaks it and on one that does not, in `eslint.config.test.ts`, a Vitest
+test that lints each piece as a file at the path it gives, through
+ESLint's Node API. A rule added or changed gets its cases there, in the
+same commit; a scratch file, `npx eslint --stdin --stdin-filename
+<file>`, as popnei_web tried its own, shows a rule once and is not kept.
 
 ## The versions
 
@@ -26,24 +29,34 @@ worth taking, and writes here the versions it set.
 
 | package | popnei_web's | cat_coat's |
 |---|---|---|
-| `typescript` | 6.0.3 | to be set when scaffolding |
-| `typescript-eslint` | 8.70.1 | to be set when scaffolding |
-| `eslint` | 10.11.0 | to be set when scaffolding |
-| `@eslint/js` | 10.0.1 | to be set when scaffolding |
-| `eslint-plugin-react-hooks` | 7.1.1 | to be set when scaffolding |
-| `prettier` | 3.9.9 | to be set when scaffolding |
-| `vite` | 8.3.0 | to be set when scaffolding |
-| `@vitejs/plugin-react` | 6.1.1 | to be set when scaffolding |
-| `vitest` | 5.0.1 | to be set when scaffolding |
-| `@playwright/test` | 1.63.0 | to be set when scaffolding |
-| `react`, `react-dom` | 19.3.0 | to be set when scaffolding |
-| `@types/react`, `@types/react-dom` | 19.3.0 | to be set when scaffolding |
-| `@types/node` | 24.13.6 | to be set when scaffolding |
-| `react-aria-components` | 1.21.1 | to be set when scaffolding |
-| `@react-aria/optimize-locales-plugin` | 2.0.2 | proposed, the owner's decision |
-| `fast-check` | 4.10.2 | proposed, the owner's decision |
-| `jsdom` | 30.1.1 | proposed, the owner's decision |
-| `@axe-core/playwright` | 4.13.0 | proposed, the owner's decision |
+| `typescript` | 6.0.3 | 6.0.3 |
+| `typescript-eslint` | 8.70.1 | 8.70.1 |
+| `eslint` | 10.11.0 | 10.11.0 |
+| `@eslint/js` | 10.0.1 | 10.0.1 |
+| `eslint-plugin-react-hooks` | 7.1.1 | 7.1.1 |
+| `prettier` | 3.9.9 | 3.9.9 |
+| `vite` | 8.3.0 | 8.3.0 |
+| `@vitejs/plugin-react` | 6.1.1 | 6.1.1 |
+| `vitest` | 5.0.1 | 5.0.1 |
+| `@playwright/test` | 1.63.0 | 1.63.0 |
+| `react`, `react-dom` | 19.3.0 | 19.3.0 |
+| `@types/react`, `@types/react-dom` | 19.3.0 | 19.3.0 |
+| `@types/node` | 24.13.6 | 24.13.6 |
+| `react-aria-components` | 1.21.1 | 1.21.1 |
+| `@react-aria/optimize-locales-plugin` | 2.0.2 | 2.0.2, decided by the owner, 1 December 2026 |
+| `fast-check` | 4.10.2 | 4.10.2, decided by the owner, 1 December 2026 |
+| `jsdom` | 30.1.1 | 30.1.1, decided by the owner, 1 December 2026 |
+| `@axe-core/playwright` | 4.13.0 | 4.13.0, decided by the owner, 1 December 2026 |
+| `babel-plugin-react-compiler` | not taken | 1.0.0, the React Compiler, decided by the owner, 1 December 2026 |
+| `@babel/core` | not taken | 8.1.4, for the compiler, same decision |
+| `@rolldown/plugin-babel` | not taken | 0.2.4, for the compiler, same decision |
+| `eslint-plugin-compat` | not taken | 7.0.2, decided by the owner, 1 December 2026 |
+
+`@rolldown/plugin-babel` is 0.2.4 and not the newest, 0.3.2, because
+`@vitejs/plugin-react` 6.1.1 accepts `^0.1.7 || ^0.2.0` of it.
+`@babel/core` is Babel 8, which carries its own types, so
+`@types/babel__core` is not needed; `eslint-plugin-react-hooks` keeps
+the Babel 7 it depends on in a folder of its own.
 
 ## `.npmrc`
 
@@ -66,7 +79,7 @@ install on a Node older than `engines` fail instead of warn.
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-locales.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint --max-warnings=0 .",
@@ -76,7 +89,14 @@ install on a Node older than `engines` fail instead of warn.
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test --project=chromium --project=firefox --project=webkit",
     "screens": "npm run build && playwright test --project=screens"
-  }
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 115",
+    "safari >= 16.4",
+    "ios_saf >= 16.4"
+  ]
 }
 ```
 
@@ -86,9 +106,22 @@ install on a Node older than `engines` fail instead of warn.
 - `build` does not run `tsc` first, as Vite's template does, because the
   checks of `SKILL.md` run it on their own and a build that also type
   checks hides which of the two failed.
+- `build` then runs `scripts/check-locales.ts`, which fails when the
+  scripts of `dist/assets/` hold React Aria's words in a language other
+  than es-ES and en-US, as they would if `optimizeLocales` were lost.
+  Added on 1 December 2026: a scratch build without the plugin and with a
+  `DatePicker` held 32 other locales and failed it. Every job of the
+  continuous integration that builds, the flows and the deploy, runs it.
 - `test:watch`, `test:e2e` and `screens` are `testing.md`'s.
 - `--max-warnings=0`: a warning that is allowed to stay is one nobody
   reads. Every rule is an error or off.
+- `browserslist` is the floor of the browsers (`docs/architecture.md`,
+  section 10), written once for the tools that read it, which today is
+  `eslint-plugin-compat`. Safari on the iPhone and the iPad, `ios_saf`,
+  is named apart because browserslist counts it as a browser of its own.
+  Vite does not read this list, so `build.target` in `vite.config.ts`
+  says the same in its own words, and a test of `eslint.config.test.ts`
+  fails when the two disagree.
 
 ## TypeScript
 
@@ -217,12 +250,14 @@ in node:
     "lib": ["ES2022", "ES2023.Array", "DOM"],
     "types": ["node", "vite/client"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
+  "include": ["vite.config.ts", "playwright.config.ts", "eslint.config.test.ts", "e2e"]
 }
 ```
 
 `DOM` is there for the functions a Playwright test passes to
-`page.evaluate`, which run in the page.
+`page.evaluate`, which run in the page. `eslint.config.test.ts`, the
+test of the lint's own rules, runs in node and belongs to no layer, so it
+is checked here.
 
 `tsconfig.test.json`, the Vitest tests:
 
@@ -261,8 +296,10 @@ still checked by its own file, without them.
 
 ```js
 // @ts-check
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
+import compat from "eslint-plugin-compat";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
@@ -270,15 +307,36 @@ import tseslint from "typescript-eslint";
 const render = { group: ["**/render/**"], message: "src/core does not import the drawing." };
 const ui = { group: ["**/ui/**"], message: "Only src/apps imports src/ui." };
 const apps = { group: ["**/apps/**"], message: "Nothing imports an application." };
-const react = {
-  group: ["react", "react-dom", "react-dom/*", "react-aria-components"],
-  message: "React belongs to src/ui and src/apps.",
+// The core gives no word and no colour (docs/architecture.md, section 6):
+// the texts are the screens', the palette the drawing's.
+const textsAndColours = {
+  group: ["**/data/i18n/**", "**/data/palette.json"],
+  message: "src/core reads no text and no colour (docs/architecture.md, 6).",
 };
-// The core imports nothing but its own files and the JSON of src/data:
-// any path that is not relative is a library.
+// The core and the drawing import nothing but their own files, the core,
+// src/data and assets/cat: any path that is not relative is a library,
+// React among them.
 const library = {
   regex: "^[^.]",
-  message: "src/core imports no library (core.md).",
+  message: "src/core and src/render import no library; React belongs to src/ui and src/apps.",
+};
+// The core and the drawing hold no component: no JSX, whose hidden import
+// of react/jsx-runtime no import rule sees, and so no .tsx file.
+const noComponent = [
+  {
+    selector: "JSXElement, JSXFragment",
+    message: "src/core and src/render hold no JSX; components belong to src/ui.",
+  },
+];
+const noTsxFile = {
+  selector: "Program",
+  message: "src/core and src/render hold no component, so no .tsx file.",
+};
+// An import(), whose path may be any expression, passes by every rule of
+// the imports; the core and the drawing load all they need statically.
+const noImportCall = {
+  selector: "ImportExpression",
+  message: "src/core and src/render import statically, so the lint sees it.",
 };
 // What the tests share, fast-check and Vitest belong to the tests.
 const testOnly = {
@@ -286,17 +344,46 @@ const testOnly = {
   message: "Only the tests import testSupport.ts, fast-check and Vitest.",
 };
 
-// No text in the code (i18n.md): a word in JSX, or a literal string
-// given to an attribute a user reads or hears.
+// The attributes whose text a user reads or hears.
+const textAttribute = `JSXAttribute[name.name=/^(${[
+  "aria-label",
+  "aria-description",
+  "aria-valuetext",
+  "aria-roledescription",
+  "aria-placeholder",
+  "title",
+  "alt",
+  "placeholder",
+].join("|")})$/]`;
+// A child of an element or a fragment written between braces.
+const child = ":matches(JSXElement, JSXFragment) > JSXExpressionContainer";
+// A string or a part of a template with a letter in it.
+const literalWord = "Literal[value=/\\p{L}/u]";
+const templateWord = "TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]";
+
+// No text in the code (i18n.md): a word in JSX, as text, a string or a
+// template between braces; a string given to an attribute a user reads or
+// hears, or a word between its braces; and a number written by toFixed.
 const noTextInCode = [
   {
     selector: "JSXText[value=/\\p{L}/u]",
     message: "A text a user reads comes from src/data/i18n (i18n.md).",
   },
   {
-    selector:
-      "JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] > Literal",
+    selector: `${child} > ${literalWord}, ${child} > ${templateWord}`,
+    message: "A text a user reads comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector: [
+      `${textAttribute} > Literal`,
+      `${textAttribute} > JSXExpressionContainer > ${literalWord}`,
+      `${textAttribute} > JSXExpressionContainer > ${templateWord}`,
+    ].join(", "),
     message: "A text a user reads or hears comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector: "CallExpression > MemberExpression.callee[property.name='toFixed']",
+    message: "A number is written by Intl.NumberFormat of the page's language (i18n.md).",
   },
   {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
@@ -307,6 +394,61 @@ const noTextInCode = [
     message: "No markup is written as text into the page.",
   },
 ];
+
+/** The folder of the applications, each in a folder of its own. */
+const APPS_FOLDER = join(import.meta.dirname, "src", "apps");
+
+/**
+ * The application whose folder holds a file, or `null` when none does.
+ * @param {string} file an absolute path.
+ */
+function applicationOf(file) {
+  const path = relative(APPS_FOLDER, file);
+  return path.startsWith("..") || isAbsolute(path) ? null : (path.split(sep)[0] ?? null);
+}
+
+/**
+ * No application imports another (SKILL.md, the layers). The path of each
+ * relative import is resolved from the file that imports it, so the rule
+ * holds at any depth of an application's folder and needs no list of the
+ * applications. A pattern of no-restricted-imports sees the path as
+ * written, "../cross/x.ts", and cannot tell where it leads.
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noOtherApplication = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      other:
+        "An application imports no other application: what both need goes to src/core, src/render or src/ui.",
+    },
+  },
+  create(context) {
+    const own = applicationOf(context.filename);
+    /** @param {import("estree").Node | null | undefined} source */
+    const check = (source) => {
+      if (
+        own === null ||
+        source?.type !== "Literal" ||
+        typeof source.value !== "string" ||
+        !source.value.startsWith(".")
+      ) {
+        return;
+      }
+      const target = applicationOf(resolve(dirname(context.filename), source.value));
+      if (target !== null && target !== own) {
+        context.report({ node: source, messageId: "other" });
+      }
+    };
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+    };
+  },
+};
 
 // What is random comes from the seeded streams, and nothing that decides
 // an outcome goes through a function engines may round differently
@@ -370,8 +512,9 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [render, ui, apps, react, library, testOnly] },
+        { patterns: [render, ui, apps, library, textsAndColours, testOnly] },
       ],
+      "no-restricted-syntax": ["error", ...noComponent, noImportCall],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
@@ -382,11 +525,16 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [ui, apps, react, testOnly] },
+        { patterns: [ui, apps, library, testOnly] },
       ],
+      "no-restricted-syntax": ["error", ...noComponent, noImportCall],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
+  },
+  {
+    files: ["src/core/**/*.tsx", "src/render/**/*.tsx"],
+    rules: { "no-restricted-syntax": ["error", noTsxFile, ...noComponent, noImportCall] },
   },
   {
     files: ["src/ui/**/*.{ts,tsx}", "src/apps/**/*.{ts,tsx}"],
@@ -405,12 +553,20 @@ export default defineConfig(
   {
     files: ["src/apps/**/*.{ts,tsx}"],
     ignores: ["src/apps/**/*.test.ts"],
+    plugins: { cat_coat: { rules: { "no-other-application": noOtherApplication } } },
     rules: {
-      // With a second application, each block refuses the folders of the
-      // others, "**/apps/<other>/**", since an application imports its own
-      // files as "./x.ts".
+      "cat_coat/no-other-application": "error",
       "@typescript-eslint/no-restricted-imports": ["error", { patterns: [testOnly] }],
     },
+  },
+  {
+    // What runs in the browser calls no function of the browser that the
+    // floor lacks (typescript.md), the floor being the "browserslist" of
+    // package.json. A call behind a check that the function exists, the
+    // fallback that typescript.md asks for, passes. The tests run in node.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}", "src/**/testSupport.ts"],
+    extends: [compat.configs["flat/recommended"]],
   },
   {
     // The tools read their configuration from a default export.
@@ -453,22 +609,69 @@ export default defineConfig(
 - `no-restricted-imports` is typescript-eslint's version of the rule,
   which has `allowTypeImports` where a layer may take the types and not
   the values of another.
-- **`library`** refuses to the core any import whose path does not start
-  with `.`, which is every package; the core's tests are outside the
-  block, and import Vitest and fast-check.
-- **`noTextInCode`** refuses a word in JSX and a literal string given to
-  an attribute a user reads or hears, so that a text cannot be written in
-  one language in the code (`i18n.md`); and the two ways of writing
-  markup as text. A text built in a variable and then passed is not
-  caught; the wrappers' `label` of type `Message` is (`react.md`).
+- **`cat_coat/no-other-application`**, a rule of ours written in the
+  file, refuses to an application any import, static or `import()`, whose
+  path leads into the folder of another, `../cross/x.ts` from
+  `src/apps/builder/`. A pattern of `no-restricted-imports` cannot do it:
+  it matches the path as written, so `"**/apps/cross/**"` never matches
+  `../cross/x.ts`, and whether `../cross/` leaves the application depends
+  on how deep the importing file is. The rule resolves the path from the
+  file instead, and needs no list of the applications.
+- **`library`** refuses to the core and to the drawing any import whose
+  path does not start with `.`, which is every package, React and React
+  Aria among them, as the table of `SKILL.md` says: the drawing imports
+  the core, `src/data` and `assets/cat/` alone. A list of the packages
+  refused would let in the next one. The tests of both are outside the
+  blocks, and import Vitest and fast-check.
+- **`textsAndColours`** refuses to the core the texts of `src/data/i18n/`
+  and `src/data/palette.json`, the data it may not read
+  (`docs/architecture.md`, section 6): the core gives kinds and facts,
+  and the screens choose the words and the drawing the colours.
+- **`noComponent`** refuses JSX in the core and the drawing, and
+  `noTsxFile` any `.tsx` file there. JSX needs no import of React in the
+  file: the compiler adds one of `react/jsx-runtime` that no import rule
+  sees, so a component in `src/render/x.tsx` would bring React into the
+  drawing with every import rule passing.
+- **`noImportCall`** refuses `import()` in the core and the drawing.
+  `no-restricted-imports` reads only the static imports, and the path of
+  an `import()` may be built at run time, so it would load any layer or
+  any package past the rules above. The core and the drawing are small
+  and loaded whole; the screens may split their code with `import()`.
+- **`noTextInCode`** refuses a word in JSX, written as text, `<p>Gato</p>`,
+  or between braces, `{"Gato"}` or `` {`Gato ${n}`} ``; a literal string
+  given to an attribute a user reads or hears, and a string or template
+  with a letter between its braces, `alt={"Un gato"}`; so that a text
+  cannot be written in one language in the code (`i18n.md`). It refuses
+  `toFixed`, which writes a point in Spanish too, and the two ways of
+  writing markup as text. A string between braces with no letter,
+  `{" / "}`, and one given to an attribute no one reads,
+  `className={"cat"}`, pass; so does a string that is an argument,
+  `{format("site.name")}`, which is a key and not a text. A text built in
+  a variable and then passed is not caught; the wrappers' `label` of type
+  `Message` is (`react.md`).
 - **`noUnseeded`** refuses `Math.random` and the clock in the core and the
   drawing, and the functions of `Math` whose last bit an engine may round
   otherwise (`core.md`, "The seeded generator"). A use of one of them
   that decides no outcome, an angle of the artwork computed once, is
   silenced on its line with the reason.
+- **`compat/compat`**, of `eslint-plugin-compat`, taken by the owner on 1
+  December 2026, refuses in all of `src/` but the tests a function or an
+  object of the browser that a browser of the `browserslist` lacks, by
+  MDN's tables of compatibility. It reads no types, so it sees a global,
+  `requestIdleCallback(…)`, or a property of a global object,
+  `navigator.userActivation`, and not a method of a variable,
+  `element.showPopover()` or `element.checkVisibility()`, which pass it;
+  and its tables, those of the package `ast-metadata-inferer` 0.8.1 that
+  it depends on, lack some recent functions, `URL.canParse`,
+  `AbortSignal.any`, `document.startViewTransition`, `CloseWatcher`. Both
+  were tried on a scratch file of `src/ui` on 1 December 2026. So the
+  list of `typescript.md`, "DOM APIs above the floor", stays the rule,
+  and the lint is a second net. A call behind a check that the function
+  exists, `if (typeof requestIdleCallback === "function")`, passes, as
+  the fallback that list asks for.
 - The blocks of the layers match `.tsx` as well as `.ts`, so that a
   component written by mistake in `src/core` is held to the rules of its
-  layer.
+  layer, and refused by `noTsxFile`.
 
 ## `.prettierrc.json`
 
@@ -520,7 +723,8 @@ reason.
 ```ts
 import { resolve } from "node:path";
 import optimizeLocales from "@react-aria/optimize-locales-plugin";
-import react from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 // Each page is <name>/index.html at the root of the repository, so the
@@ -536,8 +740,14 @@ export default defineConfig({
   // Several pages and no single-page fallback: a missing file is a 404,
   // as on GitHub Pages, and not index.html with status 200.
   appType: "mpa",
-  // React Aria's words in the two languages of the site alone (i18n.md).
-  plugins: [react(), optimizeLocales.vite({ locales: ["es-ES", "en-US"] })],
+  // The React Compiler memoizes the components at build time, through
+  // Babel, the route @vitejs/plugin-react 6 documents (react.md). React
+  // Aria's words in the two languages of the site alone (i18n.md).
+  plugins: [
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+    optimizeLocales.vite({ locales: ["es-ES", "en-US"] }),
+  ],
   // A page is added here with its application: the build fails on a page
   // that does not exist.
   input: {
@@ -577,7 +787,17 @@ export default defineConfig({
   popnei_web, with English alone, it took the first script of a page from
   148.39 KB gzipped to 113.30 KB. Its list holds the languages the
   entries give React Aria's `I18nProvider`, and the two change together.
-- No React Compiler in `plugins` unless the owner takes it (`react.md`).
+- The React Compiler, taken by the owner on 1 December 2026 (`react.md`),
+  runs as a Babel step: `@vitejs/plugin-react` 6 no longer runs Babel
+  itself, so `@rolldown/plugin-babel` does, with the plugin's
+  `reactCompilerPreset`, which limits it to the files that can hold
+  components. This is the route of the plugin's README and of react.dev's
+  installation guide; the plugin's other route, `react({ compiler: true
+  })` through `oxc-transform-react`, is marked experimental. The
+  compiler's rules in the lint are in the `recommended` config of
+  `eslint-plugin-react-hooks` 7, already on for `src/ui` and `src/apps`.
+  On the home page it added 0.65 KB gzipped (84.12 to 84.77 KB) for
+  `react/compiler-runtime` and the caches of three components.
 
 ## Sources
 

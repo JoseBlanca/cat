@@ -1,0 +1,273 @@
+/**
+ * The full run of the chain: `resolve` on every canonical genotype of the
+ * v1 loci, 1,312,200 autosomal genotypes times the eight canonical
+ * combinations of karyotype and O alleles, 10,497,600 in all, with the
+ * properties of the spec's section 4, "Over many genotypes"
+ * (`docs/specs/core/genotype-and-resolve.md`), and with each step's
+ * facts checked against the coat. Since every genotype it enumerates is
+ * canonical, `resolve(canonical(g))` equals `resolve(g)` is checked on
+ * each one's reversal, every pair and the two X in the other order,
+ * which `canonical` turns back into it. It takes over a minute,
+ * so it is a script of its own, run before a release, and not part of
+ * `npm test`, which samples 100,000 genotypes instead.
+ *
+ * Run with `npm run test:full`. It exits with an error at the first
+ * genotype that breaks a property, and prints the genotype.
+ */
+
+import { deepStrictEqual } from "node:assert/strict";
+import { arch, cpus } from "node:os";
+import {
+  type Autosomes,
+  canonical,
+  type Genotype,
+  type SexChromosomes,
+} from "../src/core/genotype.ts";
+import {
+  type AlleleOf,
+  ALLELES,
+  type Alleles,
+  type AutosomalLocus,
+} from "../src/core/loci.ts";
+import { type Phenotype, resolve } from "../src/core/resolve.ts";
+
+/** 3⁷ × 6 × 10 × 10 canonical autosomal genotypes, times 8 X combinations. */
+const EXPECTED_GENOTYPES = 10_497_600;
+
+/**
+ * The white coats among them: W in 4 of the 10 KIT pairs, plus c/c, 1 of
+ * the 10 C pairs, in the other 6: 0.4 + 0.6 × 0.1 = 46%.
+ */
+const EXPECTED_WHITE = 4_828_896;
+
+const STEP_KINDS = [
+  "kit",
+  "albino",
+  "orange",
+  "pigments",
+  "pattern",
+  "patternVisibility",
+  "silver",
+  "colourpoint",
+  "whiteSpotting",
+  "hairLength",
+  "eyes",
+];
+
+const STEP_LOCI = [
+  ["KIT"],
+  ["C"],
+  ["O"],
+  ["B", "D"],
+  ["Ti", "T", "Sp"],
+  ["A"],
+  ["I", "A"],
+  ["C"],
+  ["KIT"],
+  ["L"],
+  ["C", "KIT"],
+];
+
+/** The pairs of a locus in order of dominance, each unordered pair once. */
+function canonicalPairs<L extends AutosomalLocus>(
+  locus: L,
+): readonly Alleles<AlleleOf[L]>[] {
+  const alleles = ALLELES[locus];
+  return alleles.flatMap((first, i) =>
+    alleles.slice(i).map((second): Alleles<AlleleOf[L]> => [first, second]),
+  );
+}
+
+const PAIRS = {
+  A: canonicalPairs("A"),
+  B: canonicalPairs("B"),
+  C: canonicalPairs("C"),
+  D: canonicalPairs("D"),
+  I: canonicalPairs("I"),
+  T: canonicalPairs("T"),
+  Ti: canonicalPairs("Ti"),
+  Sp: canonicalPairs("Sp"),
+  KIT: canonicalPairs("KIT"),
+  L: canonicalPairs("L"),
+} as const;
+
+const SEX_CHROMOSOMES: readonly SexChromosomes[] = [
+  { karyotype: "XY", x: [{ O: "O" }] },
+  { karyotype: "XY", x: [{ O: "o" }] },
+  ...(["XX", "XXY"] as const).flatMap((karyotype) => [
+    { karyotype, x: [{ O: "O" }, { O: "O" }] } as const,
+    { karyotype, x: [{ O: "O" }, { O: "o" }] } as const,
+    { karyotype, x: [{ O: "o" }, { O: "o" }] } as const,
+  ]),
+];
+
+/** Every canonical set of autosomes, one locus after another. */
+function* everyAutosomes(): Generator<Autosomes> {
+  for (const A of PAIRS.A)
+    for (const B of PAIRS.B)
+      for (const C of PAIRS.C)
+        for (const D of PAIRS.D)
+          for (const I of PAIRS.I)
+            for (const T of PAIRS.T)
+              for (const Ti of PAIRS.Ti)
+                for (const Sp of PAIRS.Sp)
+                  for (const KIT of PAIRS.KIT)
+                    for (const L of PAIRS.L)
+                      yield { A, B, C, D, I, T, Ti, Sp, KIT, L };
+}
+
+/**
+ * The genotype with every pair, and the two X of a female or an XXY
+ * cat, in the other order: not canonical wherever a pair is
+ * heterozygous, so that `resolve(canonical(g))` equals `resolve(g)` is
+ * checked on a genotype that `canonical` changes.
+ */
+function reversedOf({ autosomes, sexChromosomes }: Genotype): Genotype {
+  const swap = <T>([first, second]: readonly [T, T]): [T, T] => [second, first];
+  return {
+    autosomes: {
+      A: swap(autosomes.A),
+      B: swap(autosomes.B),
+      C: swap(autosomes.C),
+      D: swap(autosomes.D),
+      I: swap(autosomes.I),
+      T: swap(autosomes.T),
+      Ti: swap(autosomes.Ti),
+      Sp: swap(autosomes.Sp),
+      KIT: swap(autosomes.KIT),
+      L: swap(autosomes.L),
+    },
+    sexChromosomes:
+      sexChromosomes.karyotype === "XY"
+        ? sexChromosomes
+        : { karyotype: sexChromosomes.karyotype, x: swap(sexChromosomes.x) },
+  };
+}
+
+/**
+ * Throws when a step's facts are not the coat's, or, for a white coat,
+ * those of the colour it hides; when the pattern step's classes do not
+ * give its pattern by the rule of the spec's section 3, step 5; or when
+ * the TYR class is albino other than on c/c.
+ */
+function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
+  const { coat, eyes, karyotype, steps } = phenotype;
+  const colour = coat.kind === "white" ? coat.hidden : coat;
+  const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.tyr;
+  const isCC =
+    genotype.autosomes.C[0] === "c" && genotype.autosomes.C[1] === "c";
+  if (coat.kind === "white") {
+    const causes = [
+      ...(steps[0].stops ? ["kit"] : []),
+      ...(steps[1].stops ? ["albino"] : []),
+    ];
+    deepStrictEqual(coat.causes, causes);
+  }
+  deepStrictEqual(steps[1].stops, isCC);
+  deepStrictEqual(steps[2].karyotype, karyotype);
+  deepStrictEqual(steps[2].orange, colour.orange.kind);
+  deepStrictEqual(steps[3].eumelanin, colour.eumelanin);
+  deepStrictEqual(steps[3].dilute, colour.dilute);
+  const { pattern, ti, t, sp } = steps[4];
+  deepStrictEqual(pattern, colour.pattern);
+  const byRule =
+    ti !== "none" ? ti : t === "mackerel" && sp === "spotted" ? "spotted" : t;
+  deepStrictEqual(pattern, byRule);
+  deepStrictEqual(steps[5].agouti, colour.agouti);
+  deepStrictEqual(steps[5].hasOrangeArea, colour.orange.kind !== "none");
+  deepStrictEqual(steps[6].silver, colour.silver);
+  deepStrictEqual(steps[7].tyr, tyr);
+  deepStrictEqual(tyr === "albino", isCC);
+  deepStrictEqual(steps[8].whiteSpotting, colour.whiteSpotting);
+  deepStrictEqual(steps[9].longHair, coat.longHair);
+  deepStrictEqual(steps[10].eyes, eyes);
+}
+
+/**
+ * Throws when a step's alleles are not the canonical pair of each locus
+ * it read, and, for O, the alleles of the X chromosomes in canonical
+ * order. The genotype is canonical, so its pairs are those.
+ */
+function stepsCarryTheirAlleles(
+  { autosomes, sexChromosomes }: Genotype,
+  phenotype: Phenotype,
+): void {
+  for (const step of phenotype.steps) {
+    deepStrictEqual(
+      step.alleles,
+      Object.fromEntries(
+        step.loci.map((locus) => [
+          locus,
+          locus === "O" ? sexChromosomes.x.map((x) => x.O) : autosomes[locus],
+        ]),
+      ),
+    );
+  }
+}
+
+/**
+ * Whether the genotype's coat is white. Throws, naming the genotype, when
+ * it breaks a property of section 4.
+ */
+function check(genotype: Genotype): boolean {
+  try {
+    const phenotype = resolve(genotype);
+    const { steps } = phenotype;
+    const stops = steps[0].stops || steps[1].stops;
+    const hidden = steps.map((_, index) => index >= 2 && index <= 8 && stops);
+    deepStrictEqual(
+      steps.map((step) => step.kind),
+      STEP_KINDS,
+    );
+    deepStrictEqual(
+      steps.map((step) => step.loci),
+      STEP_LOCI,
+    );
+    deepStrictEqual(phenotype.coat.kind === "white", stops);
+    deepStrictEqual(
+      steps.map((step) => step.hidden),
+      hidden,
+    );
+    deepStrictEqual(resolve(genotype), phenotype);
+    const reversed = reversedOf(genotype);
+    deepStrictEqual(canonical(reversed), genotype);
+    deepStrictEqual(resolve(reversed), phenotype);
+    stepsAgreeWithTheCoat(genotype, phenotype);
+    stepsCarryTheirAlleles(genotype, phenotype);
+    return phenotype.coat.kind === "white";
+  } catch (error) {
+    throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {
+      cause: error,
+    });
+  }
+}
+
+const start = performance.now();
+let numGenotypes = 0;
+let numWhite = 0;
+for (const autosomes of everyAutosomes()) {
+  for (const sexChromosomes of SEX_CHROMOSOMES) {
+    numGenotypes += 1;
+    if (check({ autosomes, sexChromosomes })) {
+      numWhite += 1;
+    }
+  }
+}
+const seconds = (performance.now() - start) / 1000;
+
+deepStrictEqual(
+  numGenotypes,
+  EXPECTED_GENOTYPES,
+  `full run: ${String(numGenotypes)} genotypes enumerated, expected ${String(EXPECTED_GENOTYPES)}`,
+);
+deepStrictEqual(
+  numWhite,
+  EXPECTED_WHITE,
+  `full run: ${String(numWhite)} white coats, expected ${String(EXPECTED_WHITE)}`,
+);
+
+const machine = `${cpus()[0]?.model ?? "unknown CPU"} ${arch()}`;
+console.log(
+  `full run: ${String(numGenotypes)} genotypes, ${String(numWhite)} white, all properties hold`,
+);
+console.log(`${seconds.toFixed(1)} s on ${machine}, Node ${process.version}`);

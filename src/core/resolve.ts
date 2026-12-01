@@ -1,0 +1,597 @@
+/**
+ * The chain: a genotype to its phenotype and the eleven steps that
+ * explain it (`docs/specs/core/genotype-and-resolve.md`, section 3;
+ * `docs/architecture.md`, sections 1 and 4).
+ *
+ * The phenotype holds everything the genotype decides and nothing that
+ * chance does: no grade of white, no eye colour drawn, no colour value.
+ * `resolve` takes no seed, so the same genotype always gives the same
+ * phenotype.
+ */
+
+import {
+  canonical,
+  type Genotype,
+  type Karyotype,
+  type SexChromosomes,
+} from "./genotype.ts";
+import type {
+  AlleleOf,
+  Alleles,
+  AutosomalLocus,
+  BClass,
+  CClass,
+  KitAllele,
+  KitClass,
+  LocusId,
+  OAllele,
+  SpClass,
+  TClass,
+  TiClass,
+} from "./loci.ts";
+import { classOf } from "./loci.ts";
+
+/** The type of eumelanin, the B class: black, chocolate or cinnamon. */
+export type Eumelanin = BClass;
+
+/**
+ * The pattern from Ti, T and Sp: Ti over T, then Sp turning mackerel
+ * into spotted (research, section 2.1, row 5; section 1.2 Sp).
+ * `tickedResidual` is a ticked body with bars on the legs and tail.
+ */
+export type Pattern =
+  "mackerel" | "blotched" | "spotted" | "ticked" | "tickedResidual";
+
+/** The class of *TYR*, the C locus (research, table 2.2). */
+export type TyrClass = CClass;
+
+/** The restriction of pigment of a coloured coat: any TYR class except albino. */
+export type Restriction = Exclude<TyrClass, "albino">;
+
+/** The white spotting of KIT: any of its classes for the coat except W's white. */
+export type WhiteSpotting = Exclude<KitClass, "white">;
+
+/** The white spotting of a white coat's hidden colour: masked under W. */
+export type HiddenWhiteSpotting = WhiteSpotting | "maskedByW";
+
+/**
+ * An eye colour that TYR forces: blue for point, aqua for mink, gold for
+ * sepia, pale blue for albino (research, table 2.2).
+ */
+export type ForcedEyeColour = "blue" | "aqua" | "gold" | "paleBlue";
+
+/**
+ * Silver from I: `silver` with A/–, `smoke` with a/a, or `none`
+ * (research, section 2.1, row 7).
+ */
+export type Silver = "none" | "silver" | "smoke";
+
+/**
+ * Orange, from the X chromosomes at O: `none`, `full`, or `tortie` for a
+ * cat with two clones, one orange and one not. A tortoiseshell's patches
+ * are `large` when the coat has white spotting, low or high, and `small`
+ * otherwise; the research marks the size UNVERIFIED (executive summary,
+ * item 18), and `patchSizeCertainty` carries the mark.
+ */
+export type Orange =
+  | {
+      /** No X carries O: no orange area. */
+      readonly kind: "none";
+    }
+  | {
+      /** Every X carries O: the whole coat is orange. */
+      readonly kind: "full";
+    }
+  | {
+      /** One X carries O and the other o: orange and non-orange patches. */
+      readonly kind: "tortie";
+      /** `large` with white spotting, low or high; `small` otherwise. */
+      readonly patchSize: "small" | "large";
+      /** The research does not confirm the patch size: UNVERIFIED. */
+      readonly patchSizeCertainty: "unverified";
+    };
+
+/** What sets the colour of the coat, before white. */
+export interface CoatColour {
+  /** The orange state and, for a tortoiseshell, the size of its patches. */
+  readonly orange: Orange;
+  /** The type of eumelanin. */
+  readonly eumelanin: Eumelanin;
+  /** Whether D is dilute, which lightens both pigments. */
+  readonly dilute: boolean;
+  /** Whether A is agouti, which shows the pattern in non-orange areas. */
+  readonly agouti: boolean;
+  /** The pattern, computed even where it does not show. */
+  readonly pattern: Pattern;
+  /** Silver or smoke from I. */
+  readonly silver: Silver;
+}
+
+/** A coat with pigment: its colour, the TYR class, the white spotting and the hair. */
+export type ColouredCoat = CoatColour & {
+  /** A coat with pigment. */
+  readonly kind: "coloured";
+  /** The TYR class, which a coloured coat never has as albino. */
+  readonly tyr: Restriction;
+  /** The KIT class of white spotting; the grade is drawn by `realize`. */
+  readonly whiteSpotting: WhiteSpotting;
+  /** Whether L is long, l/l. */
+  readonly longHair: boolean;
+};
+
+/**
+ * A white coat, white because of W at KIT, of c/c at TYR, or of both,
+ * with the colour it hides, which the cat passes on. It is typed by its
+ * cause, so that the hidden colour cannot disagree with it: W masks the
+ * white spotting, and c/c is the TYR class albino.
+ */
+export type WhiteCoat =
+  | WhiteOf<readonly ["kit"], Restriction, "maskedByW">
+  | WhiteOf<readonly ["albino"], "albino", WhiteSpotting>
+  | WhiteOf<readonly ["kit", "albino"], "albino", "maskedByW">;
+
+/**
+ * A white coat of the causes `C`, whose hidden colour has a TYR class of
+ * `T` and a white spotting of `S`.
+ */
+interface WhiteOf<C, T extends TyrClass, S extends HiddenWhiteSpotting> {
+  /** A white coat. */
+  readonly kind: "white";
+  /** The causes of the white, KIT first when both. */
+  readonly causes: C;
+  /**
+   * The colour under the white, which the cat passes on, with the TYR
+   * class, albino when c/c is a cause, and the white spotting,
+   * `maskedByW` when W is.
+   */
+  readonly hidden: CoatColour & {
+    readonly tyr: T;
+    readonly whiteSpotting: S;
+  };
+  /** Whether L is long, l/l; a white cat shows its hair. */
+  readonly longHair: boolean;
+}
+
+/**
+ * The eyes: forced by TYR (research, section 2.1, row 1, and table 2.2);
+ * under W, from the KIT pair, which `realize` draws from; or free, the
+ * user's choice (domain spec, Colour palette, Eyes).
+ */
+export type Eyes =
+  | {
+      /** TYR sets the colour, under W too. */
+      readonly kind: "forced";
+      /** The colour TYR forces. */
+      readonly colour: ForcedEyeColour;
+      /** The locus that forces it. */
+      readonly by: "TYR";
+    }
+  | {
+      /** W at KIT, and no colour forced by TYR. */
+      readonly kind: "kitWhite";
+      /** The KIT pair in order of dominance, so W first. */
+      readonly kit: readonly ["W", KitAllele];
+    }
+  | {
+      /** Nothing in the genotype sets the colour. */
+      readonly kind: "free";
+    };
+
+/** The phenotype of a genotype: what the genotype decides, and its steps. */
+export interface Phenotype {
+  /** The karyotype; the sex is `sexOf(karyotype)`. */
+  readonly karyotype: Karyotype;
+  /** The coat, coloured or white. */
+  readonly coat: ColouredCoat | WhiteCoat;
+  /** The eyes. */
+  readonly eyes: Eyes;
+  /** The eleven steps of the explanation, in order. */
+  readonly steps: Steps;
+}
+
+/** A part of the coat made by one clone. */
+export interface Area {
+  /** Whether the clone's X carries O. */
+  readonly orange: boolean;
+  /** Whether the pattern shows in this area. */
+  readonly patternVisible: boolean;
+}
+
+/**
+ * The canonical pairs of the loci a step read, in order of dominance;
+ * O as the alleles of the X chromosomes, in order of dominance too, one
+ * for an XY male. So the screen can show why a pair gives its class
+ * without reading the genotype (`docs/architecture.md`, invariant 10).
+ */
+export type StepAlleles = {
+  readonly [L in AutosomalLocus]?: Alleles<AlleleOf[L]>;
+} & { readonly O?: readonly OAllele[] };
+
+/**
+ * What every step has: its kind, the loci it read with their alleles,
+ * and whether it is hidden.
+ */
+interface Base<K extends string, H extends boolean = boolean> {
+  /** The rule of the chain. */
+  readonly kind: K;
+  /** The loci the step read. */
+  readonly loci: readonly LocusId[];
+  /** The canonical pair of each locus in `loci`, and nothing else. */
+  readonly alleles: StepAlleles;
+  /** Whether the step describes the colour that a white coat hides. */
+  readonly hidden: H;
+}
+
+/**
+ * The eleven steps of the explanation, in the order of the spec's section
+ * 3, each a kind with its facts. `stops` is true when the step makes the
+ * coat white, and steps 3 to 9 are then hidden.
+ */
+export type Steps = readonly [
+  /** 1. KIT: whether W makes the coat white. */
+  Base<"kit", false> & {
+    /** Whether W is at KIT, which makes the coat white. */
+    readonly stops: boolean;
+  },
+  /** 2. Albino: whether TYR is c/c, which makes the coat white. */
+  Base<"albino", false> & {
+    /** Whether TYR is c/c, which makes the coat white. */
+    readonly stops: boolean;
+  },
+  /** 3. Orange: the karyotype and the orange state from the X chromosomes. */
+  Base<"orange"> & {
+    /** The karyotype, which fixes how many X chromosomes there are. */
+    readonly karyotype: Karyotype;
+    /** The orange state, without the patch size. */
+    readonly orange: Orange["kind"];
+  },
+  /** 4. Pigments: the type of eumelanin from B, and dilute from D. */
+  Base<"pigments"> & {
+    /** The type of eumelanin, the B class. */
+    readonly eumelanin: Eumelanin;
+    /** Whether D is dilute, d/d. */
+    readonly dilute: boolean;
+  },
+  /** 5. Pattern: the result, and the classes of Ti, T and Sp, kept when hidden. */
+  Base<"pattern"> & {
+    /** The pattern the three classes give. */
+    readonly pattern: Pattern;
+    /** The Ti class, which decides first. */
+    readonly ti: TiClass;
+    /** The T class, mackerel or blotched, which Ti may hide. */
+    readonly t: TClass;
+    /** The Sp class, which turns mackerel into spotted. */
+    readonly sp: SpClass;
+  },
+  /**
+   * 6. Pattern visibility: whether A is agouti, and whether the coat has
+   * an orange area, which shows the pattern anyway.
+   */
+  Base<"patternVisibility"> & {
+    /** Whether A is agouti, which shows the pattern in non-orange areas. */
+    readonly agouti: boolean;
+    /** Whether the coat has an orange area at all. */
+    readonly hasOrangeArea: boolean;
+  },
+  /** 7. Silver: silver, smoke or none, from I and A. */
+  Base<"silver"> & {
+    /** Silver, smoke or none. */
+    readonly silver: Silver;
+  },
+  /** 8. Colourpoint: the TYR class, on both pigments. */
+  Base<"colourpoint"> & {
+    /** The TYR class, albino included. */
+    readonly tyr: TyrClass;
+  },
+  /** 9. White spotting: the KIT class, or `maskedByW` under W. */
+  Base<"whiteSpotting"> & {
+    /** The KIT class for the coat, or `maskedByW` under W. */
+    readonly whiteSpotting: HiddenWhiteSpotting;
+  },
+  /** 10. Hair length: whether L is long. */
+  Base<"hairLength", false> & {
+    /** Whether L is long, l/l. */
+    readonly longHair: boolean;
+  },
+  /** 11. Eyes: forced by TYR, from the KIT pair under W, or free. */
+  Base<"eyes", false> & {
+    /** The eyes, as the phenotype has them. */
+    readonly eyes: Eyes;
+  },
+];
+
+/**
+ * The areas of a coat: one, or two for a tortoiseshell, the orange one
+ * first. An orange area always shows the pattern, since O acts
+ * downstream of ASIP; a non-orange area shows it when A is agouti
+ * (research, section 2.1, rows 4 and 6).
+ */
+export function areas(
+  coat: CoatColour,
+): readonly [Area] | readonly [Area, Area] {
+  const orange: Area = { orange: true, patternVisible: true };
+  const nonOrange: Area = { orange: false, patternVisible: coat.agouti };
+  switch (coat.orange.kind) {
+    case "none":
+      return [nonOrange];
+    case "full":
+      return [orange];
+    case "tortie":
+      return [orange, nonOrange];
+  }
+}
+
+/**
+ * The phenotype of a genotype, and the steps that explain it. Never
+ * throws.
+ *
+ * The loci are read in the order of the research, section 2.3: the
+ * orange state, the TYR class, KIT, albino, the pigments, the pattern,
+ * its visibility, silver, the colourpoint, the white spotting, the hair,
+ * and the eyes, which need TYR and KIT. The steps are then listed in the
+ * order of the explanation, KIT and albino first.
+ */
+export function resolve(genotype: Genotype): Phenotype {
+  const { autosomes, sexChromosomes } = canonical(genotype);
+  const { karyotype } = sexChromosomes;
+  const xAlleles = sexChromosomes.x.map((x) => x.O);
+
+  const orangeKind = orangeOf(sexChromosomes);
+  const tyr = classOf("C", autosomes.C);
+  const kit = autosomes.KIT;
+  const kitClass = classOf("KIT", kit);
+  const byKit = kitClass === "white";
+  const albino = tyr === "albino";
+  const eumelanin = classOf("B", autosomes.B);
+  const dilute = classOf("D", autosomes.D) === "dilute";
+  const ti = classOf("Ti", autosomes.Ti);
+  const t = classOf("T", autosomes.T);
+  const sp = classOf("Sp", autosomes.Sp);
+  const pattern = patternOf(ti, t, sp);
+  const agouti = classOf("A", autosomes.A) === "agouti";
+  const silver = silverOf(classOf("I", autosomes.I) === "silver", agouti);
+  const whiteSpotting: HiddenWhiteSpotting =
+    kitClass === "white" ? "maskedByW" : kitClass;
+  const longHair = classOf("L", autosomes.L) === "long";
+  const eyes = eyesOf(tyr, kit);
+
+  const colour: CoatColour = {
+    orange: withPatchSize(orangeKind, whiteSpotting),
+    eumelanin,
+    dilute,
+    agouti,
+    pattern,
+    silver,
+  };
+  const coat = coatOf(colour, tyr, whiteSpotting, longHair);
+  const hidden = coat.kind === "white";
+
+  return {
+    karyotype,
+    coat,
+    eyes,
+    steps: [
+      {
+        kind: "kit",
+        loci: ["KIT"],
+        alleles: { KIT: kit },
+        hidden: false,
+        stops: byKit,
+      },
+      {
+        kind: "albino",
+        loci: ["C"],
+        alleles: { C: autosomes.C },
+        hidden: false,
+        stops: albino,
+      },
+      {
+        kind: "orange",
+        loci: ["O"],
+        alleles: { O: xAlleles },
+        hidden,
+        karyotype,
+        orange: orangeKind,
+      },
+      {
+        kind: "pigments",
+        loci: ["B", "D"],
+        alleles: { B: autosomes.B, D: autosomes.D },
+        hidden,
+        eumelanin,
+        dilute,
+      },
+      {
+        kind: "pattern",
+        loci: ["Ti", "T", "Sp"],
+        alleles: { Ti: autosomes.Ti, T: autosomes.T, Sp: autosomes.Sp },
+        hidden,
+        pattern,
+        ti,
+        t,
+        sp,
+      },
+      {
+        kind: "patternVisibility",
+        loci: ["A"],
+        alleles: { A: autosomes.A },
+        hidden,
+        agouti,
+        hasOrangeArea: orangeKind !== "none",
+      },
+      {
+        kind: "silver",
+        loci: ["I", "A"],
+        alleles: { I: autosomes.I, A: autosomes.A },
+        hidden,
+        silver,
+      },
+      {
+        kind: "colourpoint",
+        loci: ["C"],
+        alleles: { C: autosomes.C },
+        hidden,
+        tyr,
+      },
+      {
+        kind: "whiteSpotting",
+        loci: ["KIT"],
+        alleles: { KIT: kit },
+        hidden,
+        whiteSpotting,
+      },
+      {
+        kind: "hairLength",
+        loci: ["L"],
+        alleles: { L: autosomes.L },
+        hidden: false,
+        longHair,
+      },
+      {
+        kind: "eyes",
+        loci: ["C", "KIT"],
+        alleles: { C: autosomes.C, KIT: kit },
+        hidden: false,
+        eyes,
+      },
+    ],
+  };
+}
+
+/**
+ * The orange state from the X chromosomes at O: one clone per distinct
+ * X, so O alone is `full`, o alone `none`, and O with o a tortoiseshell,
+ * in an XX female and an XXY male alike (research, sections 1.2 O and
+ * 4.2; section 2.1, row 3).
+ */
+function orangeOf(sexChromosomes: SexChromosomes): Orange["kind"] {
+  const alleles = sexChromosomes.x.map((x) => x.O);
+  if (!alleles.includes("O")) {
+    return "none";
+  }
+  return alleles.includes("o") ? "tortie" : "full";
+}
+
+/**
+ * The orange state with a tortoiseshell's patch size: `large` with
+ * white spotting, low or high, and `small` otherwise, gloves and W
+ * included (domain spec, Stochastic traits; UNVERIFIED in the research,
+ * executive summary, item 18).
+ */
+function withPatchSize(
+  kind: Orange["kind"],
+  whiteSpotting: HiddenWhiteSpotting,
+): Orange {
+  switch (kind) {
+    case "none":
+    case "full":
+      return { kind };
+    case "tortie":
+      return {
+        kind,
+        patchSize:
+          whiteSpotting === "spottingLow" || whiteSpotting === "spottingHigh"
+            ? "large"
+            : "small",
+        patchSizeCertainty: "unverified",
+      };
+  }
+}
+
+/**
+ * The pattern: Ti over T, then Sp turning mackerel into spotted, always
+ * computed (research, section 2.1, row 5). Spots from blotched are a
+ * breeders' claim the research marks UNVERIFIED (section 1.2 Sp), so Sp
+ * leaves blotched as it is.
+ */
+function patternOf(ti: TiClass, t: TClass, sp: SpClass): Pattern {
+  if (ti !== "none") {
+    return ti;
+  }
+  return t === "mackerel" && sp === "spotted" ? "spotted" : t;
+}
+
+/**
+ * Silver with A/–, smoke with a/a, the same in every area, orange ones
+ * included (research, section 2.1, row 7).
+ */
+function silverOf(inhibitor: boolean, agouti: boolean): Silver {
+  if (!inhibitor) {
+    return "none";
+  }
+  return agouti ? "silver" : "smoke";
+}
+
+/**
+ * The coat: white when TYR is albino or W is at KIT, keeping the colour
+ * it hides, which the cat passes on; coloured otherwise (research,
+ * section 2.1, rows 1 and 2).
+ */
+function coatOf(
+  colour: CoatColour,
+  tyr: TyrClass,
+  whiteSpotting: HiddenWhiteSpotting,
+  longHair: boolean,
+): ColouredCoat | WhiteCoat {
+  if (tyr === "albino") {
+    return whiteSpotting === "maskedByW"
+      ? {
+          kind: "white",
+          causes: ["kit", "albino"],
+          hidden: { ...colour, tyr, whiteSpotting },
+          longHair,
+        }
+      : {
+          kind: "white",
+          causes: ["albino"],
+          hidden: { ...colour, tyr, whiteSpotting },
+          longHair,
+        };
+  }
+  if (whiteSpotting === "maskedByW") {
+    return {
+      kind: "white",
+      causes: ["kit"],
+      hidden: { ...colour, tyr, whiteSpotting },
+      longHair,
+    };
+  }
+  return {
+    kind: "coloured",
+    ...colour,
+    tyr,
+    whiteSpotting,
+    longHair,
+  };
+}
+
+/**
+ * The eyes. TYR forces them first, under W too: blue for point, aqua for
+ * mink, pale blue for albino, gold for sepia on a coloured cat (research,
+ * section 2.1, row 1, and table 2.2). A white sepia cat is not forced,
+ * since the research has no data for it (spec, section 5, point 4).
+ * Otherwise, under W, the KIT pair, from which `realize` draws; otherwise
+ * free.
+ *
+ * @param kit the KIT pair in order of dominance, so W first when the cat
+ *   has W.
+ */
+function eyesOf(tyr: TyrClass, kit: Alleles<KitAllele>): Eyes {
+  const [first, second] = kit;
+  const byKit = first === "W";
+  const unforced: Eyes = byKit
+    ? { kind: "kitWhite", kit: [first, second] }
+    : { kind: "free" };
+  switch (tyr) {
+    case "point":
+      return { kind: "forced", colour: "blue", by: "TYR" };
+    case "mink":
+      return { kind: "forced", colour: "aqua", by: "TYR" };
+    case "albino":
+      return { kind: "forced", colour: "paleBlue", by: "TYR" };
+    case "sepia":
+      return byKit ? unforced : { kind: "forced", colour: "gold", by: "TYR" };
+    case "full":
+      return unforced;
+  }
+}

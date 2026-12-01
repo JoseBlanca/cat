@@ -278,8 +278,11 @@ them. TypeScript cannot take a union of literals from a JSON file: it
 reads `"B"` in a JSON file as `string`. Everything else about a locus is
 data, in `src/data/loci.json`, keyed by the same ids:
 - its gene, chromosome and position;
-- how it is inherited;
-- its status: gene and variant known, gene known, or mapped only;
+- whether its order of dominance is established or assumed, in whole
+  or for some pairs;
+- its status: gene and variant known, gene known, mapped only, or
+  unknown, for a locus the research gives no gene and no chromosome for
+  (Sp, which the code treats as autosomal by assumption);
 - its sources.
 
 A Vitest test checks that the ids of the JSON and of the TypeScript are
@@ -334,8 +337,8 @@ order, since no rule reads a later one. Every cat gets all eleven steps,
 in this order (`docs/specs/core/genotype-and-resolve.md`, section 3).
 
 The interactions between genes are many and run one way, from earlier
-steps to later ones, so the chain is one module, with each step a
-function of its own called in order. A step reads the classes of a few
+steps to later ones, so the chain is one module, which evaluates the rules in order, each
+rule with logic of its own in a helper function. A step reads the classes of a few
 loci and what the steps before it gave. A step that makes the coat
 white, KIT or albino, does not hide what comes after. Steps 3 to 9 are
 still computed and given, marked hidden, because what a white cat
@@ -373,8 +376,8 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 
 | file | holds | read by |
 |---|---|---|
-| `loci.json` | for each locus: gene, chromosome, position, inheritance, status, sources; for each allele: its symbol as drawn | core (checked against `loci.ts`), the texts of the screens |
-| `sources.json` | the references of the research, `R1` onwards | the cards and help of the screens; a test that every source named exists |
+| `loci.json` | for each locus: gene, chromosome, position, status, dominance (established or assumed), sources; for each allele: its symbol as drawn | core (checked against `loci.ts`), the texts of the screens |
+| `sources.json` | the references of the research, `R1` onwards, and its numbered sections | the cards and help of the screens; a test that every source named exists |
 | `naming/<registry>.json` | the words of each part of a name in one registry; CFA first | `naming.ts` |
 | `ems.json` | the letters and numbers of FIFe's EMS codes (research, section 3.2) | `naming.ts` |
 | `palette.json` | the colours of the fur, the eyes, the nose and the pads (domain spec, Colour palette) | `src/render` only |
@@ -495,13 +498,28 @@ Vitest, Playwright, ESLint with `@eslint/js`, typescript-eslint and
 The versions are exact, set when the project is scaffolded
 (`.claude/skills/coding/configs.md`).
 
-Proposed, not yet taken (Open 5):
+Decided by the owner on 1 December 2026 (section 15, point 5):
 - `fast-check`: property tests of the core, for example that every
   genotype gets exactly one name;
 - `jsdom`: tests of the component that draws the cat;
 - `@axe-core/playwright`: accessibility checks of the screens;
 - `@react-aria/optimize-locales-plugin`: keeps only React Aria's Spanish
-  and English words in the build.
+  and English words in the build;
+- the React Compiler, on: it memoizes the components when the site is
+  built, the work `useMemo`, `useCallback` and `memo` would do by hand.
+  It takes three development packages, `babel-plugin-react-compiler`,
+  `@babel/core` and `@rolldown/plugin-babel`, the Babel step that Vite 8
+  needs to run it, as `@vitejs/plugin-react` 6 documents. Its rules in
+  the lint come with the `recommended` config of
+  `eslint-plugin-react-hooks`, already taken.
+
+Decided by the owner on 1 December 2026, apart from section 15:
+- `eslint-plugin-compat`: the lint refuses, in the code that runs in the
+  browser, a function of the browser that the floor below lacks. It sees
+  only the ones reached from a global, `requestIdleCallback`, and not a
+  method called on a variable, `element.showPopover()`, so it is a
+  second net beside the check on MDN, not a replacement
+  (`.claude/skills/coding/typescript.md`).
 
 No library for the texts, none for charts yet, no web worker. A chart
 for the cross and a worker are each a design of their own
@@ -510,6 +528,9 @@ for the cross and a worker are each a design of their own
 **Browsers**: Chrome and Edge 111, Firefox 115, Safari 16.4, the floor of
 popnei_web, until the owner sets this project's own (Open 6). Every
 API the code uses is checked against it in MDN's compatibility tables.
+The floor is written once, as the `browserslist` of `package.json`,
+which the lint reads; Vite's `build.target` repeats it, since Vite does
+not read that list, and a test fails when the two disagree.
 
 ## 11. The invariants
 
@@ -600,7 +621,9 @@ three are added by this design.
   113.30 KB gzipped in English alone (`.claude/skills/coding/configs.md`).
   The budget for the builder's first load is 150 KB gzipped, scripts
   and artwork together. It is measured on the first build and written
-  here, and a page over it comes back to this design. A class of
+  here, and a page over it comes back to this design. Measured at
+  commit `ac6be44`: the home page loads one script of 83.80 KB gzipped,
+  mostly react-dom; the builder adds the artwork and its screens. A class of
   thirty on one school network loads it thirty times. The shared chunks
   are cached once for the whole site.
 - **A frozen page.** `resolve` is one pass over twelve loci and runs on

@@ -62,8 +62,8 @@ of a screen changes a text, so `i18n.md` is read with `react.md`.
 
 | layer | may import | must not import |
 |---|---|---|
-| `src/core` | itself; the JSON of `src/data` | `src/render`, `src/ui`, `src/apps`, React, any library |
-| `src/render` | itself; `src/core`; the JSON of `src/data`; `assets/cat/` | `src/ui`, `src/apps`, React |
+| `src/core` | itself; the JSON of `src/data` but the texts and the colours | `src/render`, `src/ui`, `src/apps`, React, any library, `src/data/i18n/`, `src/data/palette.json` |
+| `src/render` | itself; `src/core`; the JSON of `src/data`; `assets/cat/` | `src/ui`, `src/apps`, React, any library |
 | `src/ui` | everything above; React; React Aria | `src/apps` |
 | `src/apps/<app>` | everything above, and its own folder | another application's folder |
 
@@ -76,6 +76,8 @@ The reasons:
   without touching a test of the genetics.
 - **The core may read the data**, which is JSON, has no behaviour and
   runs anywhere; it validates what it reads (`core.md`, "The data").
+  Not the texts and not the palette, which would let a word or a colour
+  into the core (`docs/architecture.md`, section 6).
 - **The drawing knows nothing of React.** It takes a phenotype and a
   seed and gives a plan, and its export takes an element; `src/ui` joins
   it to the screen. So the plan of the drawing is tested in node, and

@@ -31,15 +31,16 @@ default and not an extra: a class has students who use both.
 - `eslint-plugin-react-hooks` with its `recommended` config, which holds
   the Rules of Hooks, the dependency check of effects and the rules the
   React Compiler needs.
-- **The React Compiler** is the owner's decision at the scaffold.
-  popnei_web left it off on 24 September 2026, to decide again with a
-  measure of what the renders cost. It memoizes components and values at
-  build time, which `useMemo`, `useCallback` and `memo` do by hand, and
-  takes three development dependencies, `babel-plugin-react-compiler`,
-  `@rolldown/plugin-babel` and `@babel/core`. Here a render costs little,
-  a cat of a few hundred elements whose attributes change, so the case
-  for it is weaker than in popnei_web; while it is off, a `useMemo` or a
-  `useCallback` is written only where a slowness was measured.
+- **The React Compiler is on**, decided by the owner on 1 December 2026
+  (`docs/architecture.md`, sections 10 and 15). popnei_web left it off
+  on 24 September 2026. It memoizes components and values at build time,
+  which `useMemo`, `useCallback` and `memo` do by hand, and takes three
+  development dependencies, `babel-plugin-react-compiler`,
+  `@rolldown/plugin-babel` and `@babel/core` (`configs.md`). So a
+  `useMemo`, a `useCallback` or a `memo` is not written by hand; where a
+  slowness is measured that the compiler did not remove, the reason goes
+  beside it. A component the compiler cannot compile is reported by the
+  rules of `eslint-plugin-react-hooks`.
 
 Components are functions. The one class is the error boundary, because
 React has no function form of it.

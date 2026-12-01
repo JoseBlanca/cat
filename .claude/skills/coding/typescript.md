@@ -44,6 +44,34 @@ are not, although some are in a `lib` the compiler knows:
 The versions are those of MDN's browser compatibility data, 8.1.2, read
 on 24 September 2026 for popnei_web.
 
+**DOM APIs above the floor.** The same holds for the functions of the
+browser, and here the type checker catches nothing: the `DOM` library
+of TypeScript declares what the current browsers have, with no floor, so
+each of these compiles in `src/ui` and `src/apps` and fails in the older
+browsers alone. Not used without a fallback that the flows try:
+
+- The popover, the attribute `popover` and `HTMLElement.showPopover`:
+  Chrome 114, Firefox 125, Safari 17. React Aria's popovers do not need
+  it.
+- `Element.checkVisibility`: Safari 17.4.
+- `requestIdleCallback`: not in Safari.
+- `Document.startViewTransition`: Firefox 144, Safari 18.
+- `URL.canParse`: Chrome 120, Safari 17. A `new URL` in a `try` does the
+  same.
+- `AbortSignal.any`: Chrome 116, Firefox 124, Safari 17.4.
+
+The list is of the ones a screen of cat_coat is likely to reach for, not
+of all of them; an API not named here is looked up on MDN against the
+floor before it is used. Since 1 December 2026 the lint checks the floor
+too, with `eslint-plugin-compat` and the `browserslist` of
+`package.json` (`configs.md`), but only in part: it catches
+`requestIdleCallback` and the other functions and objects reached from
+a global, and misses a method called on a variable,
+`element.showPopover()`, `element.checkVisibility()`, and the recent
+ones its tables lack, `URL.canParse`, `AbortSignal.any` and
+`document.startViewTransition`. A lint that passes does not show that
+the code keeps to the floor; this list and MDN still do.
+
 Two of the options go beyond `strict` and change how code is written:
 
 - **`noUncheckedIndexedAccess`**: `array[i]` and `record[key]` have the

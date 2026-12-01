@@ -285,7 +285,7 @@ sure as its source and no surer.
   thing about the genetics, with its source, and where to read more.
 - **A status badge** says how much is known of a locus in words, not only
   by its colour or its symbol: "gene and variant known", "gene known",
-  "mapped to a chromosome, gene unknown".
+  "mapped to a chromosome, gene unknown", "gene and location unknown".
 - **What is uncertain is said so, in the words of the research.** A
   white grade drawn for an S/w+ cat is "illustrative: the amount of white
   of a genotype varies, and the ranges overlap"; a lower contrast of the

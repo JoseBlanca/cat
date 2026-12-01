@@ -1,0 +1,117 @@
+# The continuous integration of the site, as .claude/skills/coding/testing.md
+# gives it: every push and pull request runs the checks of the coding skill,
+# the flows in the three engines and the full run of the chain among them.
+# A push to main, once all passed, also publishes dist/ to GitHub Pages,
+# which serves it at
+# https://jblanca.net/cat_coat/ (docs/architecture.md, section 7). So a push
+# to main is a release, made only on the owner's order.
+#
+# The actions are pinned to their major version, the latest released on
+# 1 December 2026.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# One run at a time for each branch, in the order of the pushes, and none
+# cancelled halfway, so that an older run cannot publish over a newer one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  # resolve on every genotype of the v1 loci, 10,497,600 of them, with the
+  # properties of the chain's spec, section 4: too long for npm test, which
+  # samples 100,000 (testing.md).
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:full
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # An engine that fails does not stop the others, whose results are
+      # still wanted.
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
+    name: e2e (${{ matrix.project }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The browser of the installed Playwright for this engine, and the
+      # system libraries it needs on Ubuntu.
+      - run: npx playwright install --with-deps ${{ matrix.project }}
+      - run: npm run build
+      - run: npx playwright test --project=${{ matrix.project }}
+      # The report and the traces, to read what the browser did, kept after
+      # every run not cancelled: a test that passed only on its retry fails
+      # the run but leaves the trace of its first attempt.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, full, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
