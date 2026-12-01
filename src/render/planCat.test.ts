@@ -310,16 +310,16 @@ describe("planCat, the white", () => {
 
   test("a graded cat's intercept is 25 t of its grade, with two decimals", () => {
     const expected = [
-      "5.00",
-      "8.75",
-      "11.25",
-      "13.00",
-      "15.00",
-      "16.50",
-      "18.00",
-      "20.00",
-      "22.00",
-      "23.75",
+      "3.00",
+      "6.00",
+      "8.00",
+      "10.50",
+      "14.25",
+      "17.25",
+      "19.00",
+      "20.50",
+      "21.50",
+      "23.25",
     ];
     const seen = new Set<number>();
     for (let seed = 0; seed < 2000 && seen.size < 10; seed += 1) {
@@ -336,14 +336,14 @@ describe("planCat, the white", () => {
     expect(seen.size).toBe(10);
   });
 
-  test("grade 10 gives the intercept of its t, 0.95: 23.75", () => {
+  test("grade 10 gives the intercept of its calibrated t, 0.93: 23.25", () => {
     let found = false;
     for (let seed = 0; seed < 1000 && !found; seed += 1) {
       const van = cat({ KIT: ["S", "S"] }, MALE_O, seed);
       if (van.white.kind === "graded" && van.white.grade === 10) {
         expect(planCat(van, PALETTE).white).toMatchObject({
           kind: "graded",
-          intercept: "23.75",
+          intercept: "23.25",
         });
         found = true;
       }
@@ -404,10 +404,10 @@ const NUMBER = String.raw`-?\d+(?:\.\d)?`;
 const POINT = `${NUMBER},${NUMBER}`;
 const BLOB_PATH = new RegExp(`^M${POINT}(?: Q${POINT} ${POINT}){8} Z$`, "u");
 
-/** The calico of seed 1: grade 3, t 0.45, its noise seed drawn from the stream whiteEdge; pinned when the code first ran. */
+/** The calico of seed 1: grade 3, t 0.32 as calibrated, its noise seed drawn from the stream whiteEdge; pinned when the code first ran. */
 const CALICO_1_WHITE = {
   kind: "graded",
-  intercept: "11.25",
+  intercept: "8.00",
   noiseSeed: 9390,
 };
 /** The 13 large blobs of the calico of seed 1, pinned when the code first ran. */

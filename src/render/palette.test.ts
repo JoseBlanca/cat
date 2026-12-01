@@ -79,9 +79,9 @@ function genotypes(): Genotype[] {
 }
 
 describe("palette.json", () => {
-  test("is read, with the colours of the domain spec, the starting values of the spec and the patch counts calibrated", () => {
+  test("is read, with the colours of the domain spec, the thresholds and the patch counts calibrated", () => {
     const read = palette();
-    expect(read.version).toBe(1);
+    expect(read.version).toBe(2);
     expect(read.eumelanin).toEqual({
       black: "#1F1B1A",
       blue: "#6F7A86",
@@ -113,7 +113,7 @@ describe("palette.json", () => {
     });
     expect(read.artwork.pointBody).toBe("#F1E6D3");
     expect(read.whiteThreshold).toEqual([
-      20, 35, 45, 52, 60, 66, 72, 80, 88, 95,
+      12, 24, 32, 42, 57, 69, 76, 82, 86, 93,
     ]);
     expect(read.tortiePatches.small).toEqual({
       count: 52,
