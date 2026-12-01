@@ -210,11 +210,11 @@ function stepsCarryTheirAlleles(
  * it breaks a property of section 4.
  */
 function check(genotype: Genotype): boolean {
-  const phenotype = resolve(genotype);
-  const { steps } = phenotype;
-  const stops = steps[0].stops || steps[1].stops;
-  const hidden = steps.map((_, index) => index >= 2 && index <= 8 && stops);
   try {
+    const phenotype = resolve(genotype);
+    const { steps } = phenotype;
+    const stops = steps[0].stops || steps[1].stops;
+    const hidden = steps.map((_, index) => index >= 2 && index <= 8 && stops);
     deepStrictEqual(
       steps.map((step) => step.kind),
       STEP_KINDS,
@@ -234,12 +234,12 @@ function check(genotype: Genotype): boolean {
     deepStrictEqual(resolve(reversed), phenotype);
     stepsAgreeWithTheCoat(genotype, phenotype);
     stepsCarryTheirAlleles(genotype, phenotype);
+    return phenotype.coat.kind === "white";
   } catch (error) {
     throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {
       cause: error,
     });
   }
-  return phenotype.coat.kind === "white";
 }
 
 const start = performance.now();
@@ -255,8 +255,16 @@ for (const autosomes of everyAutosomes()) {
 }
 const seconds = (performance.now() - start) / 1000;
 
-deepStrictEqual(numGenotypes, EXPECTED_GENOTYPES);
-deepStrictEqual(numWhite, EXPECTED_WHITE);
+deepStrictEqual(
+  numGenotypes,
+  EXPECTED_GENOTYPES,
+  `full run: ${String(numGenotypes)} genotypes enumerated, expected ${String(EXPECTED_GENOTYPES)}`,
+);
+deepStrictEqual(
+  numWhite,
+  EXPECTED_WHITE,
+  `full run: ${String(numWhite)} white coats, expected ${String(EXPECTED_WHITE)}`,
+);
 
 const machine = `${cpus()[0]?.model ?? "unknown CPU"} ${arch()}`;
 console.log(
