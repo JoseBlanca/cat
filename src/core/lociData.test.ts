@@ -59,13 +59,25 @@ describe("loci.json", () => {
     });
   });
 
-  test("Sp's dominance is marked assumed, and no other locus's", () => {
+  test("Sp's dominance is assumed, KIT's S/wg is assumed, and every other order is established", () => {
     const read = readLociData(lociJson);
     if (!read.ok) throw new Error(read.error.kind);
-    const assumed = LOCI.filter(
-      (locus) => read.value[locus].dominance === "assumed",
+    const dominance = Object.fromEntries(
+      LOCI.map((locus) => [locus, read.value[locus].dominance]),
     );
-    expect(assumed).toEqual(["Sp"]);
+    expect(dominance).toEqual({
+      O: "established",
+      A: "established",
+      B: "established",
+      C: "established",
+      D: "established",
+      I: "established",
+      T: "established",
+      Ti: "established",
+      Sp: "assumed",
+      KIT: { assumedPairs: ["S/wg"] },
+      L: "established",
+    });
   });
 
   test("I's position is on the 2009 assembly and marked unverified; the others are confirmed on Fca126", () => {
@@ -176,6 +188,32 @@ describe("readLociData refuses", () => {
     expect(readLociData(json)).toEqual({
       ok: false,
       error: { kind: "invalidField", path: "A.position.endMb", found: "24" },
+    });
+  });
+
+  test.each([
+    ["a pair out of the order of dominance", ["wg/S"]],
+    ["a pair with an allele of another locus", ["S/b"]],
+    ["a pair that is not two alleles", ["S"]],
+    ["no pair", []],
+    ["the same pair twice", ["S/wg", "S/wg"]],
+  ])("an assumed pair of KIT that is %s", (_, assumedPairs) => {
+    const json = withLocus("KIT", { dominance: { assumedPairs } });
+    expect(readLociData(json)).toEqual({
+      ok: false,
+      error: {
+        kind: "invalidField",
+        path: "KIT.dominance.assumedPairs",
+        found: JSON.stringify(assumedPairs),
+      },
+    });
+  });
+
+  test("a dominance with a misspelt field", () => {
+    const json = withLocus("KIT", { dominance: { assumedPair: ["S/wg"] } });
+    expect(readLociData(json)).toEqual({
+      ok: false,
+      error: { kind: "unknownField", path: "KIT.dominance.assumedPair" },
     });
   });
 

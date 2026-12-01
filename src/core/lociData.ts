@@ -21,8 +21,12 @@
  *   (research, section 1.1).
  * - `status`: what is known of the locus (research, section 1.1):
  *   `"geneAndVariant"`, `"gene"` or `"mappedOnly"`.
- * - `dominance`: `"established"`, or `"assumed"` when the order of the
- *   alleles in `loci.ts` is not known from the literature (Sp).
+ * - `dominance`: `"established"`; `"assumed"` when the order of the
+ *   alleles in `loci.ts` is not known from the literature at all (Sp);
+ *   or `{ "assumedPairs": [...] }` when it is established but for some
+ *   pairs, each written as a key of `loci.ts`'s class tables, the more
+ *   dominant allele first: KIT's `"S/wg"`, which the research leaves
+ *   untested (executive summary, item 12).
  * - `sources`: the ids of `src/data/sources.json` the locus rests on,
  *   references `"R17"` and sections `"research 1.2"`; at least one.
  * - `alleles`: each allele as `{ id, symbol, wildType }`, in the order of
@@ -75,6 +79,14 @@ export interface Position {
   readonly certainty: "confirmed" | "unverified";
 }
 
+/**
+ * How well the order of dominance of a locus is known: `"established"`,
+ * `"assumed"` for the whole locus, or established but for the pairs
+ * named, `"S/wg"`, the more dominant allele first.
+ */
+export type Dominance =
+  "established" | "assumed" | { readonly assumedPairs: readonly string[] };
+
 /** What is known of one locus (research, sections 1.1, 1.2 and 6). */
 export interface LocusData<L extends LocusId> {
   /** The gene symbol, or `null` when the gene is unknown. */
@@ -87,8 +99,8 @@ export interface LocusData<L extends LocusId> {
   readonly inheritance: "xLinked" | "autosomal";
   /** Gene and variant known, gene known, or mapped only (research, section 1.1). */
   readonly status: "geneAndVariant" | "gene" | "mappedOnly";
-  /** Whether the order of dominance is established or assumed. */
-  readonly dominance: "established" | "assumed";
+  /** Whether the order of dominance is established, assumed, or assumed for some pairs. */
+  readonly dominance: Dominance;
   /** The ids of `sources.json` it rests on. */
   readonly sources: readonly string[];
   /** The alleles, in the order of dominance of `loci.ts`. */
@@ -194,6 +206,7 @@ const LOCUS_FIELDS = [
 const POSITION_FIELDS = ["assembly", "startMb", "endMb", "certainty"] as const;
 const ALLELE_FIELDS = ["id", "symbol", "wildType"] as const;
 const SYMBOL_FIELDS = ["base", "sup"] as const;
+const DOMINANCE_FIELDS = ["assumedPairs"] as const;
 
 const ASSEMBLIES = ["Fca126", "2009"] as const;
 const CERTAINTIES = ["confirmed", "unverified"] as const;
@@ -230,8 +243,8 @@ function readLocus<L extends LocusId>(
     return invalid(at("inheritance"), inheritance);
   }
   if (!isOneOf(STATUSES, status)) return invalid(at("status"), status);
-  if (!isOneOf(DOMINANCES, dominance))
-    return invalid(at("dominance"), dominance);
+  const readDominance = readDominanceOf(locus, dominance, at("dominance"));
+  if (!readDominance.ok) return readDominance;
   if (
     !Array.isArray(sources) ||
     sources.length === 0 ||
@@ -248,10 +261,41 @@ function readLocus<L extends LocusId>(
     position: position.value,
     inheritance,
     status,
-    dominance,
+    dominance: readDominance.value,
     sources,
     alleles: alleles.value,
   });
+}
+
+function readDominanceOf(
+  locus: LocusId,
+  raw: unknown,
+  path: string,
+): Result<Dominance, LociDataError> {
+  if (isOneOf(DOMINANCES, raw)) return ok(raw);
+  if (!isObject(raw)) return invalid(path, raw);
+  const problem = fieldsProblem(raw, DOMINANCE_FIELDS, `${path}.`);
+  if (problem !== null) return fail(problem);
+  const { assumedPairs } = raw;
+  const pairs = new Set(pairKeysOf(locus));
+  if (
+    !Array.isArray(assumedPairs) ||
+    !assumedPairs.every(isText) ||
+    assumedPairs.length === 0 ||
+    new Set(assumedPairs).size !== assumedPairs.length ||
+    !assumedPairs.every((key) => pairs.has(key))
+  ) {
+    return invalid(`${path}.assumedPairs`, assumedPairs);
+  }
+  return ok({ assumedPairs });
+}
+
+/** Every pair of a locus's alleles as a key, the more dominant first: `"S/wg"`. */
+function pairKeysOf(locus: LocusId): readonly string[] {
+  const alleles: readonly string[] = ALLELES[locus];
+  return alleles.flatMap((first, rank) =>
+    alleles.slice(rank).map((second) => `${first}/${second}`),
+  );
 }
 
 function readPosition(
