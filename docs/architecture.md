@@ -123,7 +123,8 @@ Genotype ──resolve──▶ Phenotype ──realize(seed)──▶ Individua
     is the user's choice (domain spec, Colour palette, Eyes).
 
   `realize` lives in the core, because the name depends on the grade: a
-  cat with S and grade 2 is a bicolour, and with grade 8 a van.
+  cat with S and grade 1 has little white, with grade 4 is a bicolour, and
+  with grade 8 is a van or harlequin (`docs/specs/core/realize.md`).
 
   `realize` reads the phenotype alone, never the genotype. So the
   phenotype carries what the draws need: the KIT genotype of a white

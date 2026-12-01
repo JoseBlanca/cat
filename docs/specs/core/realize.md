@@ -47,16 +47,29 @@ study gives the distribution of grades per genotype.
 Each grade also has a **target share** of the coat that is white, which
 the drawing is calibrated to (`plan-cat.md`, section 3), and a **class
 for the names**, from the three groups of Górska et al. 2022: under 25%
-white, 25% to 50% (bicolour), 50% and over (van and harlequin) (research,
-section 4.5). Piece 2 names the cat from the class; this table is where
-it lives.
+white (`low`), 25% to 50% (`bicolour`), 50% and over (`high`, van and
+harlequin) (research, section 4.5). Piece 2 names the cat from the class;
+this table is where it lives.
+
+The shares and classes were set by the session within the owner's
+delegation on 1 December 2026, and are illustrative. Two constraints
+fixed them:
+- **S/w<sup>+</sup> is mostly bicolour**, as the domain spec has it
+  ("S/s ~0–50% white (bicolour)", Locus reference) and Górska's groups
+  assume: with the weights below, 26% of S/w<sup>+</sup> cats are `low`,
+  58% `bicolour` and 16% `high`; 83% of S/S cats are `high`.
+- **No grade whitens the top of the head or the tail**, which a van keeps
+  (domain spec, Stochastic traits). On the artwork's map they lie at
+  about 0.96 and 1.0, and a threshold of 0.95 whitens 80.6% of the coat
+  (0.97: 82.8%; 1.00: 89.1%; measured by the spec review on 1 December
+  2026). So grade 10 is 80%.
 
 | grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `spottingLow`, weight | 8 | 18 | 24 | 20 | 14 | 10 | 6 | 0 | 0 | 0 |
 | `spottingHigh`, weight | 0 | 0 | 3 | 5 | 9 | 17 | 20 | 20 | 17 | 9 |
-| target share of white, % | 2 | 6 | 12 | 20 | 30 | 42 | 55 | 68 | 82 | 92 |
-| class for names | `low` | `low` | `low` | `low` | `bicolour` | `bicolour` | `high` | `high` | `high` | `high` |
+| target share of white, % | 8 | 18 | 28 | 37 | 46 | 54 | 61 | 67 | 74 | 80 |
+| class for names | `low` | `low` | `bicolour` | `bicolour` | `bicolour` | `high` | `high` | `high` | `high` | `high` |
 
 Each row of weights sums to 100, so a weight reads as a percentage. In
 `spottingLow`, 62% of cats fall in grades 2 to 4; in `spottingHigh`, 74%
@@ -187,8 +200,8 @@ to its own version `v` (`docs/architecture.md`, section 13).
     "sources": ["R18", "research 4.5"],
     "spottingLow":  [8, 18, 24, 20, 14, 10, 6, 0, 0, 0],
     "spottingHigh": [0, 0, 3, 5, 9, 17, 20, 20, 17, 9],
-    "share":        [2, 6, 12, 20, 30, 42, 55, 68, 82, 92],
-    "nameClass":    ["low", "low", "low", "low", "bicolour", "bicolour", "high", "high", "high", "high"]
+    "share":        [8, 18, 28, 37, 46, 54, 61, 67, 74, 80],
+    "nameClass":    ["low", "low", "bicolour", "bicolour", "bicolour", "high", "high", "high", "high", "high"]
   },
   "eyesUnderW": {
     "certainty": "illustrative",
@@ -209,7 +222,7 @@ whose first is W. The file is read once by `readRealizeData(json):
 Result<RealizeData, RealizeDataError>`, which refuses: a `version` that
 is not a positive integer; a row of grades that is not ten non-negative
 integers; a row of weights with no positive weight; shares that do not
-rise from grade to grade, or fall outside 0 to 100; a class other than
+rise from grade to grade, or fall outside 0 to 80; a class other than
 the three; a `byPartner` without exactly the four KIT alleles; a
 certainty other than `"illustrative"`; a source not in `sources.json`. A
 refusal is a defect of the build, found by the data test.
@@ -323,7 +336,8 @@ and a wrong table or a biased draw does not.
 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>b</sup> | eyes `drawnUnderW`, not gold (approved spec, decided point 4) |
 | c/c, S/S | white `none`: the white coat hides the spotting |
 | S/w<sup>g</sup> | white `graded`, from `spottingLow` |
-| S/S, seed giving grade 7 | share 55, class `high` |
+| S/S, seed giving grade 7 | share 61, class `high` |
+| S/w<sup>+</sup>, seed giving grade 3 | share 28, class `bicolour` |
 
 **The data file**: `readRealizeData` accepts the file and refuses one
 example of each refusal of section 3.

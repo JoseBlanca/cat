@@ -641,8 +641,10 @@ December 2026, so "done meanwhile" below is the decision.
 ## 7. Added by piece 1: changing the karyotype
 
 Added on 1 December 2026 by the builder's first piece
-(`docs/specs/ui/genotype-editor.md`); not part of the approval of the
-rest of this spec. A user who changes the sex chromosomes in the builder
+(`docs/specs/ui/genotype-editor.md`). It changes this approved spec, so
+it **awaits the owner's approval** with the specs of the piece. The
+spare X is not carried by the link of piece 3: a reload loses it, which
+changes only what the next change from XY keeps. A user who changes the sex chromosomes in the builder
 must not lose the allele of an X: an O/o female made XY and then XX
 again is O/o again. So a male carries, outside the genotype, the second
 X he would have, the **spare X**, which the page holds, and one function
@@ -666,5 +668,6 @@ export function withKaryotype(
 
 Verified in Vitest with literal genotypes: XX O/o to XY gives O/Y with
 the spare o; that, back to XX, gives O/o and the spare null; XY O/Y with
-no spare to XX gives O/O; XX O/o to XXY gives O/o/Y; the autosomes of
+no spare to XX gives O/O; XX O/o to XXY gives O/o/Y; XXY O/o to XY and
+back to XXY gives O/o; the autosomes of
 each result equal those of the input.

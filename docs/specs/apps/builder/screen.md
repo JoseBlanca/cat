@@ -79,7 +79,8 @@ description and the notes are computed again on each change and never
 stored, so that they cannot disagree with the choice. Each action of the
 user changes the state once, so it gives one new cat and one
 announcement (`react.md`). Nothing is kept when the tab closes: the link
-that keeps the cat is piece 3.
+that keeps the cat is piece 3, and it will not carry the spare X: a
+reload loses it, which changes only what the next change from XY keeps.
 
 ## 3. The states
 
@@ -138,7 +139,8 @@ filled by the screen, and an allele or a genotype in it is drawn by
 | `builder.announce.same` | El gato se ve igual. | The cat looks the same. |
 | `builder.announce.seed` | Semilla {seed}. | Seed {seed}. |
 
-"Looks the same" is said when the new plan equals the old one: a masked
+"Looks the same" is said when the new plan equals the old one by
+`samePlan` (`plan-cat.md`, section 5): a masked
 allele changed, or a re-roll of a cat with nothing left to chance.
 
 **The notes** (sources: research, sections 1.2 KIT, 2.1 rows 1 and 2,
@@ -154,7 +156,7 @@ W/w<sup>+</sup>, drawn by `AlleleSymbol`.
 | `builder.note.white*.xxy` (one per cause) | the same first sentence, then: Los alelos de los demás loci siguen ahí aunque no se vean; pero un macho XXY suele ser estéril, así que es raro que los transmita. | the same first sentence, then: The alleles of the other loci are still there, though they do not show; but an XXY male is usually sterile, so he is unlikely to pass them on. |
 | `builder.note.grade` | Blanco de grado {grade} de 10, sorteado. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan. | White of grade {grade} of 10, drawn at random. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap. |
 | `builder.note.eyesUnderW` | Los ojos se sortean: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}. Las proporciones son ilustrativas. | The eyes are drawn at random: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats. The proportions are illustrative. |
-| `builder.note.patchSize` | Con manchas blancas, las manchas de color de una gata carey se dibujan más grandes, como describen los criadores; ningún estudio lo ha medido. | With white spotting, the colour patches of a tortoiseshell are drawn larger, as breeders describe; no study has measured it. |
+| `builder.note.patchSize` | Con manchas blancas, las manchas de color de un pelaje carey se dibujan más grandes, como describen los criadores; ningún estudio lo ha medido. | With white spotting, the colour patches of a tortoiseshell are drawn larger, as breeders describe; no study has measured it. |
 
 **The cat as an image.** Its short name is `builder.cat.name`, "El gato
 de este genotipo" / "The cat of this genotype"; the registry name
@@ -165,13 +167,20 @@ holds:
 | field | when | es | en |
 |---|---|---|---|
 | coat | always | Pelaje: {v}. | Coat: {v}. |
-| points | a coloured coat with TYR `point`, `mink` or `sepia` | Puntas: orejas, cara, patas y cola más oscuras que el cuerpo, {mucho / bastante / algo}. | Points: ears, face, legs and tail darker than the body, {much / clearly / slightly}. |
+| points | a coloured coat with TYR `point`, `mink` or `sepia` | Puntas (orejas, cara, patas y cola): {v}. | Points (ears, face, legs and tail): {v}. |
 | white | a coloured coat with white `gloves` or `graded` | Blanco: las patas. / Blanco: desde el vientre y las patas hacia arriba, grado {grade} de 10. | White: the paws. / White: from the belly and paws up, grade {grade} of 10. |
 | hair | always | Pelo: corto. / Pelo: largo. | Hair: short. / Hair: long. |
 | eyes | always | Ojos: {colour}. / Ojos: uno azul y otro {colour}. | Eyes: {colour}. / Eyes: one blue, one {colour}. |
 
 The coat, {v}: for a white coat, "todo blanco" / "all white", and no
-points or white field. For one area, the area's phrase; for a
+points or white field. **Under a restriction** (TYR `point`, `mink` or
+`sepia`) the coat names the pale body and the points take the area's
+colour: the coat is "cuerpo {mucho / bastante / algo} más pálido que las
+puntas" / "body {much / clearly / slightly} paler than the points", and
+the points' {v} is the phrase of the area, or of each area for a
+tortoiseshell, as below. So an a/a c<sup>s</sup>/c<sup>s</sup> cat reads
+"Coat: body much paler than the points. Points (ears, face, legs and
+tail): solid dark brown, with no stripes." For one area, the area's phrase; for a
 tortoiseshell, "manchas de dos clases: {area}; y {area}" / "patches of
 two kinds: {area}; and {area}", the orange area first. An area's phrase:
 

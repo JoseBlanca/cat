@@ -165,18 +165,23 @@ and the noise seed, `nextBelow(stream(seed, "whiteEdge"), 10000)`, for
 that each grade draws its target share of white (`realize.md`, section
 1), measured on the artwork: the share is the white pixels over the coat
 pixels of the short-haired cat, drawn at a fixed size with every other
-layer hidden. The starting values, before calibration, follow the
-README:
+layer hidden. The starting values, before calibration, are the README's
+ranges raised to the shares of `realize.md`:
 
 | grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| *t* | 0.12 | 0.18 | 0.30 | 0.38 | 0.45 | 0.55 | 0.65 | 0.75 | 0.88 | 0.95 |
+| *t* | 0.20 | 0.35 | 0.45 | 0.52 | 0.60 | 0.66 | 0.72 | 0.80 | 0.88 | 0.95 |
+
+Grade 10 stays at or below 0.95, where the head top and the tail keep
+their colour (`realize.md`, section 1).
 
 **Gloves**, with `#mask-gloves`, a new mask of the artwork: white shapes
 over the four paws, up to the top of the paw, fixed, for both
-silhouettes. It is an addition to the contract of `assets/cat/README.md`,
-made by the generator in `tools/cat-art/`, and listed in the README's
-table of masks. Gloves use no threshold and no stream: the same paws for
+silhouettes. This piece changes the artwork to add it: the generator in
+`tools/cat-art/` draws it, `cat.svg` is generated again, and the
+contract, `assets/cat/README.md`, lists it in its table of masks; its
+render stack's line for `#layer-white` then reads "mask=#mask-white or
+#mask-gloves", each with the cat's suffix once on the page. Gloves use no threshold and no stream: the same paws for
 every seed.
 
 The patch parameters, the threshold table and the gloves' mask give
@@ -240,6 +245,12 @@ export interface CatPlan {
 export function planCat(individual: Individual, seed: Seed, palette: Palette): CatPlan;
 ```
 
+Two plans are compared by `samePlan(a, b): boolean`, a pure function of
+`src/render` that compares them field by field, tested in node: equal
+plans for two genotypes that differ at a masked locus, unequal for a
+change of seed on a calico. The screen uses it to say that the cat looks
+the same.
+
 `seeded` lets the screen say when a re-roll can change nothing: the wild
 type and a gloved cat give `[]`, a calico `["whiteGrade", "whiteEdge",
 "tortiePatches"]`, a W/w<sup>+</sup> white `["eyes"]`. The ids in the
@@ -268,10 +279,13 @@ screen (`render.md` is aligned with this in the same branch).
   `<use>`; the `clip-path` of `#coat` and the outline shown; the children
   of `#tortie-blobs`, replaced; the `mask` of `#layer-white`; the
   `intercept` and `seed` of the white's filter. After a change of the
-  filter, the component removes the `mask` attribute of `#layer-white`
-  and sets it again: WebKit 26.6 (Safari's engine, in Playwright 1.63)
-  keeps drawing the old mask otherwise, found by the spec review on 1
-  December 2026. The artwork is never parsed again, and nothing from
+  filter, the component removes the `mask` attribute of `#layer-white`,
+  reads the layout of that layer (`getBoundingClientRect`), and sets the
+  attribute again. WebKit 26.6 (Safari's engine, in Playwright 1.63)
+  keeps drawing the old mask otherwise: removing and setting it in the
+  same task without the read does not redraw it, and waiting a frame
+  instead shows the coat all white for that frame (found by the spec
+  review on 1 December 2026). The artwork is never parsed again, and nothing from
   outside is written into its markup.
 - **For a screen reader** the component adds to the root `<svg>` a
   `<title>` and a `<desc>` with ids of their own, and gives the `<svg>`
@@ -303,7 +317,8 @@ screen (`render.md` is aligned with this in the same branch).
   phenotype from O/o and from o/O gives equal plans;
 - the patch sizes: over seeds 0 to 199, the coverage and the ratio of
   areas of section 3;
-- grade 10 gives the intercept of its calibrated *t*.
+- grade 10 gives the intercept of its calibrated *t*;
+- `samePlan`, as in section 5.
 
 **In Vitest, under jsdom, at `Cat`**: two cats in one document have no id
 in common, and every `url(#…)` and `href="#…"` resolves inside its own
@@ -332,8 +347,10 @@ script, so the seed is known.
   white's edge may differ by one between engines (`docs/architecture.md`,
   invariant 4); they are compared by eye, each engine with itself.
 - **The calibration of the white**: for each grade, with a fixed noise
-  seed, the drawn share of white, measured as in section 3, is within 5
-  points of its target share.
+  seed, the drawn share of white, measured as in section 3, is within 2
+  points of its target share, less than half the smallest gap between
+  two grades (6 points), so a grade drawn as its neighbour, or grade 1
+  drawn with no white, fails.
 - **A re-roll redraws the white**: on one page, an S/S cat is re-rolled
   to a seed of another grade, and its share of white equals, within 1
   point, that of a page opened directly at that seed. In WebKit this

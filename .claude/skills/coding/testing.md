@@ -106,7 +106,10 @@ Its configuration is in `vite.config.ts`, in a `test` section, and not in
 a file of its own: the tests see the same plugins and the same paths as
 the build, and the owner has one file to open. It has one project, as
 Vitest calls a group of tests with its own environment, in node, and a
-second in jsdom when the tests of the markup of the cat need it. A
+second in jsdom for two components shared by the applications whose
+markup a flow cannot check well: the cat (ids unique between two cats)
+and the genotype editor (no two radio groups named alike between two
+editors, `docs/specs/ui/genotype-editor.md`). A
 project written inline does not take the plugins and the options of the
 file unless it says `extends: true`.
 

@@ -75,8 +75,13 @@ export interface GenotypeEditorProps {
   readonly onChange: (next: Genotype, spareX: XChromosome | null) => void;
   /** The karyotypes offered, in order; one means fixed, and no control is shown. */
   readonly karyotypes: readonly [Karyotype, ...Karyotype[]];
-  /** The name of this editor among several on a page, "Mother"; none when it is alone. */
-  readonly label?: Message;
+  /** The instance, when there are several on a page; none when it is alone. */
+  readonly instance?: {
+    /** The editor's whole accessible name: "Genotipo de la madre" / "Mother's genotype". */
+    readonly name: Message;
+    /** The short prefix of its groups' names: "Madre" / "Mother". */
+    readonly prefix: Message;
+  };
   /** The language of the page. */
   readonly language: Language;
 }
@@ -92,8 +97,11 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   father: an XXY cat is sterile and cannot be a parent (domain spec, Edge
   cases; research, section 4.2). A `value` whose karyotype is not
   offered is a defect, and the editor throws.
-- **The label** names the editor and prefixes the name of each of its
-  groups, so that two editors on a page share no name and no id.
+- **The instance** gives the editor its name and prefixes the name of
+  each of its groups, so that two editors on a page share no name and no
+  id. They are two texts, and not one label filling two templates,
+  because Spanish cannot make "Genotipo de la madre" from "Madre" by a
+  template.
 
 ## 3. Accessibility
 
@@ -102,10 +110,10 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   radio group is one stop of the Tab key; the arrow keys move between its
   alleles (ARIA Authoring Practices, Radio Group).
 - **Names.** The editor is a group named "Genotype", or "Mother's
-  genotype" with a label. Each locus is a group named by its heading.
+  genotype" with an instance. Each locus is a group named by its heading.
   Each radio group has a visible label that names its locus, "B, first
-  allele", unique in the editor; with a label, its accessible name adds
-  the instance, "Mother: B, first allele", so that a screen reader that
+  allele", unique in the editor; with an instance, its accessible name
+  adds the prefix, "Mother: B, first allele", so that a screen reader that
   lists the controls of a page lists no two alike.
 - **Label in name** (WCAG 2.5.3). An allele's accessible name is its
   visible text as the page holds it, the symbol's letters run together
@@ -139,8 +147,7 @@ hand.
 | key | es | en |
 |---|---|---|
 | `genotypeEditor.name` | Genotipo | Genotype |
-| `genotypeEditor.named` | Genotipo de {label} | {label}'s genotype |
-| `genotypeEditor.prefix` | {label}: {name} | {label}: {name} |
+| `genotypeEditor.prefixed` | {prefix}: {name} | {prefix}: {name} |
 | `genotypeEditor.karyotype` | Cromosomas sexuales | Sex chromosomes |
 | `karyotype.XX` | XX, hembra | XX, female |
 | `karyotype.XY` | XY, macho | XY, male |
@@ -203,9 +210,11 @@ Sources: research, sections 1.1 and 1.2; approved spec, section 1.
 
 ## 5. How it is verified
 
-- **In Vitest, under jsdom**: two editors on one page, labelled
-  "Mother" and "Father", have no id in common and no two controls with
-  the same accessible name.
+- **In Vitest, under jsdom**: two editors on one page, for the mother
+  and the father, have no id in common and no two radio groups with the
+  same accessible name. The radios of the alleles repeat by design and
+  are not compared. This is the second test of a component in jsdom,
+  beside the cat's, and `testing.md` lists it.
 - **In Playwright, in the builder**, in both languages, with axe, the
   automatic accessibility checker, on each state: every control reached
   by the Tab key in the order of section 3; choosing b in the first
