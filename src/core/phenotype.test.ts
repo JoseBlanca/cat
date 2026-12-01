@@ -1,0 +1,366 @@
+import { describe, expect, test } from "vitest";
+import type { Autosomes, Genotype } from "./genotype.ts";
+import type { KitAllele } from "./loci.ts";
+import {
+  type Background,
+  FREE_EYE_COLOURS,
+  type Phenotype,
+  type PhenotypeEyes,
+  phenotype,
+  type WhiteGrade,
+} from "./phenotype.ts";
+import { type ReactionNorm, reactionNorm } from "./reactionNorm.ts";
+
+const WILD_AUTOSOMES: Autosomes = {
+  A: ["A", "A"],
+  B: ["B", "B"],
+  C: ["C", "C"],
+  D: ["D", "D"],
+  I: ["i", "i"],
+  T: ["TM", "TM"],
+  Ti: ["Tiwt", "Tiwt"],
+  Sp: ["sp", "sp"],
+  KIT: ["wwt", "wwt"],
+  L: ["L", "L"],
+};
+
+/** A genotype wild type but at the pairs given, an XY o male. */
+function cat(changes: Partial<Autosomes>): Genotype {
+  return {
+    autosomes: { ...WILD_AUTOSOMES, ...changes },
+    sexChromosomes: { complement: "XY", x: [{ O: "o" }] },
+  };
+}
+
+/** The reaction norm of a cat wild type but at the pairs given. */
+function norm(changes: Partial<Autosomes>): ReactionNorm {
+  return reactionNorm(cat(changes));
+}
+
+/** The reaction norm of a cat wild type but at KIT. */
+function kit(first: KitAllele, second: KitAllele): ReactionNorm {
+  return norm({ KIT: [first, second] });
+}
+
+const GOLD: Background = { eyeColour: "gold" };
+
+/** The phenotype of a norm for a seed, on a gold background unless said. */
+function of(
+  reaction: ReactionNorm,
+  seed: number,
+  background: Background = GOLD,
+): Phenotype {
+  return phenotype(reaction, { seed }, background);
+}
+
+/** The grade drawn for a norm and a seed; the test expects a graded white. */
+function gradeOf(reaction: ReactionNorm, seed: number): WhiteGrade {
+  const { white } = of(reaction, seed);
+  if (white.kind !== "graded") {
+    throw new Error(`expected a graded white, found ${white.kind}`);
+  }
+  return white.grade;
+}
+
+/** The eyes of a phenotype, which the test expects to be drawn under W. */
+function drawnEyes(
+  eyes: PhenotypeEyes,
+): Extract<PhenotypeEyes, { kind: "drawnUnderW" }> {
+  if (eyes.kind !== "drawnUnderW") {
+    throw new Error(`expected eyes drawn under W, found ${eyes.kind}`);
+  }
+  return eyes;
+}
+
+/** The seeds 0 to 9,999, fixed, so that the statistical tests are deterministic. */
+const SEEDS = Array.from({ length: 10_000 }, (_, seed) => seed);
+
+/** The frequency of each value among the draws, keyed by value. */
+function frequencies<T>(draws: readonly T[]): Map<T, number> {
+  const counts = new Map<T, number>();
+  for (const draw of draws) counts.set(draw, (counts.get(draw) ?? 0) + 1);
+  return new Map(
+    [...counts].map(([value, count]) => [value, count / draws.length]),
+  );
+}
+
+/** The value drawn most often. */
+function mode<T>(freqs: Map<T, number>): T {
+  const [first] = [...freqs].toSorted((a, b) => b[1] - a[1]);
+  if (first === undefined) throw new Error("no draws");
+  return first[0];
+}
+
+const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+
+describe("the same seed gives the same phenotype", () => {
+  const NORMS = {
+    "S/S": kit("S", "S"),
+    "S/w+": kit("S", "wwt"),
+    "W/W": kit("W", "W"),
+    "W/w+": kit("W", "wwt"),
+  };
+
+  test.each(Object.entries(NORMS))("for %s, two calls are equal", (_, n) => {
+    for (const seed of [0, 1, 99, 0xffffffff]) {
+      expect(of(n, seed)).toEqual(of(n, seed));
+    }
+  });
+
+  const graded = (
+    grade: WhiteGrade,
+    share: number,
+    nameClass: "low" | "bicolour" | "high",
+  ): Phenotype["white"] => ({
+    kind: "graded",
+    grade,
+    share,
+    nameClass,
+    certainty: "illustrative",
+  });
+  const goldEyes: PhenotypeEyes = { kind: "background", colour: "gold" };
+  const underW = (
+    outcome: "bothBlue" | "neitherBlue",
+    colour: "blue" | "gold",
+  ): PhenotypeEyes => ({
+    kind: "drawnUnderW",
+    outcome,
+    left: colour,
+    right: colour,
+    certainty: "illustrative",
+  });
+
+  // Written as literals once the code ran, on 1 December 2026, and pinned
+  // (phenotype.md, section 5): a change is another cat for a shared seed.
+  test.each([
+    ["S/S", 0, graded(6, 54, "high"), goldEyes],
+    ["S/S", 1, graded(7, 61, "high"), goldEyes],
+    ["S/S", 0xffffffff, graded(10, 80, "high"), goldEyes],
+    ["S/w+", 0, graded(2, 18, "low"), goldEyes],
+    ["S/w+", 1, graded(3, 28, "bicolour"), goldEyes],
+    ["S/w+", 0xffffffff, graded(7, 61, "high"), goldEyes],
+    ["W/W", 0, { kind: "none" }, underW("bothBlue", "blue")],
+    ["W/W", 1, { kind: "none" }, underW("bothBlue", "blue")],
+    ["W/W", 0xffffffff, { kind: "none" }, underW("bothBlue", "blue")],
+    ["W/w+", 0, { kind: "none" }, underW("neitherBlue", "gold")],
+    ["W/w+", 1, { kind: "none" }, underW("neitherBlue", "gold")],
+    ["W/w+", 0xffffffff, { kind: "none" }, underW("neitherBlue", "gold")],
+  ] as const)("%s, seed %s, is pinned", (name, seed, white, eyes) => {
+    const { white: drawnWhite, eyes: drawnEyesOf } = of(NORMS[name], seed);
+    expect({ white: drawnWhite, eyes: drawnEyesOf }).toEqual({ white, eyes });
+  });
+});
+
+describe("streams are independent", () => {
+  test("the grade of an S/w+ cat does not depend on the background's eye colour", () => {
+    const n = kit("S", "wwt");
+    for (let seed = 0; seed < 200; seed += 1) {
+      const grades = FREE_EYE_COLOURS.map(
+        (eyeColour) => of(n, seed, { eyeColour }).white,
+      );
+      for (const white of grades) expect(white).toEqual(grades[0]);
+    }
+  });
+
+  test("neighbouring seeds are unrelated: the same grade in at most 25% of 999 pairs", () => {
+    const n = kit("S", "wwt");
+    let same = 0;
+    for (let seed = 0; seed < 999; seed += 1) {
+      if (gradeOf(n, seed) === gradeOf(n, seed + 1)) same += 1;
+    }
+    expect(same / 999).toBeLessThanOrEqual(0.25);
+  });
+});
+
+describe("the shapes of the distributions, over seeds 0 to 9,999", () => {
+  test("spottingLow (S/w+): grades 1 to 7, the mode in 2 to 4, each within 0.02 of its weight", () => {
+    const n = kit("S", "wwt");
+    const freqs = frequencies(SEEDS.map((seed) => gradeOf(n, seed)));
+    expect([...freqs.keys()].toSorted((a, b) => a - b)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+    ]);
+    expect([2, 3, 4]).toContain(mode(freqs));
+    const weights = [8, 18, 24, 20, 14, 10, 6, 0, 0, 0];
+    for (const [index, grade] of GRADES.entries()) {
+      expect(
+        Math.abs((freqs.get(grade) ?? 0) - (weights[index] ?? NaN) / 100),
+        `grade ${String(grade)}`,
+      ).toBeLessThanOrEqual(0.02);
+    }
+  });
+
+  test("spottingHigh (S/S): grades 3 to 10, the mode in 6 to 9, each within 0.02 of its weight", () => {
+    const n = kit("S", "S");
+    const freqs = frequencies(SEEDS.map((seed) => gradeOf(n, seed)));
+    expect([...freqs.keys()].toSorted((a, b) => a - b)).toEqual([
+      3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+    expect([6, 7, 8, 9]).toContain(mode(freqs));
+    const weights = [0, 0, 3, 5, 9, 17, 20, 20, 17, 9];
+    for (const [index, grade] of GRADES.entries()) {
+      expect(
+        Math.abs((freqs.get(grade) ?? 0) - (weights[index] ?? NaN) / 100),
+        `grade ${String(grade)}`,
+      ).toBeLessThanOrEqual(0.02);
+    }
+  });
+
+  test.each([
+    ["W", [70, 18, 12]],
+    ["S", [18, 12, 70]],
+    ["wwt", [18, 12, 70]],
+    ["wg", [18, 12, 70]],
+  ] as const)(
+    "under W/%s, each outcome is within 0.02 of its weight",
+    (partner, weights) => {
+      const n = kit("W", partner);
+      const freqs = frequencies(
+        SEEDS.map((seed) => drawnEyes(of(n, seed).eyes).outcome),
+      );
+      const [bothBlue, odd, neitherBlue] = weights;
+      expect(
+        Math.abs((freqs.get("bothBlue") ?? 0) - bothBlue / 100),
+      ).toBeLessThanOrEqual(0.02);
+      expect(Math.abs((freqs.get("odd") ?? 0) - odd / 100)).toBeLessThanOrEqual(
+        0.02,
+      );
+      expect(
+        Math.abs((freqs.get("neitherBlue") ?? 0) - neitherBlue / 100),
+      ).toBeLessThanOrEqual(0.02);
+    },
+  );
+
+  test("more W/W cats than W/w+ cats have a blue eye", () => {
+    const blueShare = (n: ReactionNorm): number =>
+      SEEDS.filter(
+        (seed) => drawnEyes(of(n, seed).eyes).outcome !== "neitherBlue",
+      ).length / SEEDS.length;
+    expect(blueShare(kit("W", "W"))).toBeGreaterThan(
+      blueShare(kit("W", "wwt")),
+    );
+  });
+
+  test("among odd eyes, the left eye is blue in 45% to 55%", () => {
+    const n = kit("W", "W");
+    const odd = SEEDS.map((seed) => drawnEyes(of(n, seed).eyes)).filter(
+      (eyes) => eyes.outcome === "odd",
+    );
+    const leftBlue = odd.filter((eyes) => eyes.left === "blue").length;
+    expect(odd.length).toBeGreaterThan(1000);
+    expect(leftBlue / odd.length).toBeGreaterThanOrEqual(0.45);
+    expect(leftBlue / odd.length).toBeLessThanOrEqual(0.55);
+    for (const eyes of odd) {
+      expect([eyes.left, eyes.right].filter((c) => c === "blue")).toHaveLength(
+        1,
+      );
+    }
+  });
+});
+
+describe("the cases (phenotype.md, section 5)", () => {
+  test("the wild type on a copper background: no white, copper eyes, its inputs returned unchanged", () => {
+    const n = norm({});
+    const environment = { seed: 42 };
+    const background: Background = { eyeColour: "copper" };
+    const result = phenotype(n, environment, background);
+    expect(result.white).toEqual({ kind: "none" });
+    expect(result.eyes).toEqual({ kind: "background", colour: "copper" });
+    expect(result.norm).toBe(n);
+    expect(result.environment).toBe(environment);
+    expect(result.background).toBe(background);
+    expect(result.norm).toEqual(norm({}));
+    expect(environment).toEqual({ seed: 42 });
+    expect(background).toEqual({ eyeColour: "copper" });
+  });
+
+  test("wg/wg gives gloves for seeds 0 to 99", () => {
+    const n = kit("wg", "wg");
+    for (let seed = 0; seed < 100; seed += 1) {
+      expect(of(n, seed).white).toEqual({ kind: "gloves" });
+    }
+  });
+
+  test("cs/cs on a green background has blue eyes, forced", () => {
+    expect(
+      of(norm({ C: ["cs", "cs"] }), 7, { eyeColour: "green" }).eyes,
+    ).toEqual({ kind: "forced", colour: "blue" });
+  });
+
+  test("W/w+ cs/cs has blue eyes, forced, and no white spotting", () => {
+    const result = of(norm({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), 7);
+    expect(result.eyes).toEqual({ kind: "forced", colour: "blue" });
+    expect(result.white).toEqual({ kind: "none" });
+  });
+
+  test("W/w+ cb/cs has aqua eyes, forced", () => {
+    expect(of(norm({ KIT: ["W", "wwt"], C: ["cb", "cs"] }), 7).eyes).toEqual({
+      kind: "forced",
+      colour: "aqua",
+    });
+  });
+
+  test("W/w+ has eyes drawn under W, and a non-blue eye has the background's colour", () => {
+    const n = kit("W", "wwt");
+    let nonBlue = 0;
+    for (let seed = 0; seed < 100; seed += 1) {
+      const eyes = drawnEyes(of(n, seed, { eyeColour: "hazel" }).eyes);
+      for (const colour of [eyes.left, eyes.right]) {
+        expect(["blue", "hazel"]).toContain(colour);
+        if (colour === "hazel") nonBlue += 1;
+      }
+    }
+    expect(nonBlue).toBeGreaterThan(0);
+  });
+
+  test("W/w+ cb/cb has eyes drawn under W, not gold forced", () => {
+    const n = norm({ KIT: ["W", "wwt"], C: ["cb", "cb"] });
+    for (let seed = 0; seed < 100; seed += 1) {
+      const eyes = drawnEyes(of(n, seed, { eyeColour: "green" }).eyes);
+      expect([eyes.left, eyes.right]).not.toContain("gold");
+    }
+  });
+
+  test("c/c S/S has no white spotting: the white coat hides it", () => {
+    const n = norm({ C: ["c", "c"], KIT: ["S", "S"] });
+    for (let seed = 0; seed < 100; seed += 1) {
+      expect(of(n, seed).white).toEqual({ kind: "none" });
+    }
+  });
+
+  test("S/wg is graded, from spottingLow: grades 1 to 7 only", () => {
+    const n = kit("S", "wg");
+    const grades = new Set(
+      Array.from({ length: 1000 }, (_, seed) => gradeOf(n, seed)),
+    );
+    expect([...grades].toSorted((a, b) => a - b)).toEqual([
+      1, 2, 3, 4, 5, 6, 7,
+    ]);
+  });
+
+  test("S/S, seed 1, gives grade 7: share 61, class high", () => {
+    expect(of(kit("S", "S"), 1).white).toEqual({
+      kind: "graded",
+      grade: 7,
+      share: 61,
+      nameClass: "high",
+      certainty: "illustrative",
+    });
+  });
+
+  test("S/w+, seed 1, gives grade 3: share 28, class bicolour", () => {
+    expect(of(kit("S", "wwt"), 1).white).toEqual({
+      kind: "graded",
+      grade: 3,
+      share: 28,
+      nameClass: "bicolour",
+      certainty: "illustrative",
+    });
+  });
+
+  test.each([-1, 0x1_0000_0000, 2.5])(
+    "throws a defect on the seed %s, which is not a seed",
+    (seed) => {
+      expect(() => of(norm({}), seed)).toThrow(/^cat_coat defect:/);
+    },
+  );
+});
