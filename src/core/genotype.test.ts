@@ -30,7 +30,7 @@ const WILD_AUTOSOMES = {
 function withPairs(
   changes: Partial<Genotype["autosomes"]>,
   sexChromosomes: Genotype["sexChromosomes"] = {
-    karyotype: "XY",
+    complement: "XY",
     x: [{ O: "o" }],
   },
 ): Genotype {
@@ -49,21 +49,21 @@ describe("wildType", () => {
   test("an XY wild type has the wild-type pair at every autosomal locus and o on its X", () => {
     expect(wildType("XY")).toEqual({
       autosomes: WILD_AUTOSOMES,
-      sexChromosomes: { karyotype: "XY", x: [{ O: "o" }] },
+      sexChromosomes: { complement: "XY", x: [{ O: "o" }] },
     });
   });
 
   test("an XX wild type has o on both X", () => {
     expect(wildType("XX")).toEqual({
       autosomes: WILD_AUTOSOMES,
-      sexChromosomes: { karyotype: "XX", x: [{ O: "o" }, { O: "o" }] },
+      sexChromosomes: { complement: "XX", x: [{ O: "o" }, { O: "o" }] },
     });
   });
 
   test("an XXY wild type has o on both X", () => {
     expect(wildType("XXY")).toEqual({
       autosomes: WILD_AUTOSOMES,
-      sexChromosomes: { karyotype: "XXY", x: [{ O: "o" }, { O: "o" }] },
+      sexChromosomes: { complement: "XXY", x: [{ O: "o" }, { O: "o" }] },
     });
   });
 });
@@ -104,25 +104,25 @@ describe("canonical", () => {
   });
 
   test("an XX cat with o/O becomes O/o", () => {
-    const g = withPairs({}, { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] });
+    const g = withPairs({}, { complement: "XX", x: [{ O: "o" }, { O: "O" }] });
     expect(canonical(g).sexChromosomes).toEqual({
-      karyotype: "XX",
+      complement: "XX",
       x: [{ O: "O" }, { O: "o" }],
     });
   });
 
   test("an XXY cat with o/O becomes O/o", () => {
-    const g = withPairs({}, { karyotype: "XXY", x: [{ O: "o" }, { O: "O" }] });
+    const g = withPairs({}, { complement: "XXY", x: [{ O: "o" }, { O: "O" }] });
     expect(canonical(g).sexChromosomes).toEqual({
-      karyotype: "XXY",
+      complement: "XXY",
       x: [{ O: "O" }, { O: "o" }],
     });
   });
 
   test("an XY cat keeps its one X", () => {
-    const g = withPairs({}, { karyotype: "XY", x: [{ O: "O" }] });
+    const g = withPairs({}, { complement: "XY", x: [{ O: "O" }] });
     expect(canonical(g).sexChromosomes).toEqual({
-      karyotype: "XY",
+      complement: "XY",
       x: [{ O: "O" }],
     });
   });
@@ -147,7 +147,7 @@ describe("canonical", () => {
             sorted(g.autosomes[locus]),
           );
         }
-        expect(c.sexChromosomes.karyotype).toBe(g.sexChromosomes.karyotype);
+        expect(c.sexChromosomes.complement).toBe(g.sexChromosomes.complement);
         expect(sorted(c.sexChromosomes.x.map((x) => x.O))).toEqual(
           sorted(g.sexChromosomes.x.map((x) => x.O)),
         );
@@ -159,7 +159,7 @@ describe("canonical", () => {
   test("it does not change the genotype it is given", () => {
     const g = withPairs(
       { B: ["b", "B"] },
-      { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] },
+      { complement: "XX", x: [{ O: "o" }, { O: "O" }] },
     );
     const copy = structuredClone(g);
     canonical(g);
@@ -191,8 +191,8 @@ describe("sameGenotype", () => {
   });
 
   test("the order of the X chromosomes of a female counts", () => {
-    const a = withPairs({}, { karyotype: "XX", x: [{ O: "O" }, { O: "o" }] });
-    const b = withPairs({}, { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] });
+    const a = withPairs({}, { complement: "XX", x: [{ O: "O" }, { O: "o" }] });
+    const b = withPairs({}, { complement: "XX", x: [{ O: "o" }, { O: "O" }] });
     expect(sameGenotype(a, b)).toBe(false);
   });
 

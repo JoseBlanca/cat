@@ -11,8 +11,8 @@
  *
  * The class tables are the first level of the chain: how the two alleles
  * of one gene interact, by dominance, codominance or an allelic series
- * (`docs/specs/core/genotype-and-resolve.md`, section 1). How genes
- * interact is the chain of `resolve.ts`.
+ * (`docs/specs/core/genotype-and-reaction-norm.md`, section 1). How genes
+ * interact is the chain of `reactionNorm.ts`.
  */
 
 /** The autosomal loci, in the order of the spec's table of loci. */
@@ -137,7 +137,7 @@ export interface AlleleOf {
 /**
  * Two alleles of a locus with no claim of origin: a canonical pair, in
  * order of dominance once `inDominanceOrder` has put it so
- * (`docs/specs/core/genotype-and-resolve.md`, section 2). Declared here,
+ * (`docs/specs/core/genotype-and-reaction-norm.md`, section 2). Declared here,
  * where `genotype.ts` and the functions below both reach it.
  */
 export type Alleles<X> = readonly [X, X];
@@ -218,7 +218,7 @@ export type KitClass =
 /** The class of an L genotype. */
 export type LClass = "short" | "long";
 
-/** The class type of each autosomal locus. O has none: its effect is the orange state of `resolve`. */
+/** The class type of each autosomal locus. O has none: its effect is the orange state of `reactionNorm`. */
 export interface ClassOf {
   /** The class of an A pair: agouti or not. */
   A: AClass;

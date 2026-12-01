@@ -1,18 +1,20 @@
 /**
- * The chain: a genotype to its phenotype and the eleven steps that
- * explain it (`docs/specs/core/genotype-and-resolve.md`, section 3;
+ * The chain: a genotype to its reaction norm, what its genes give when
+ * they interact, and the eleven steps that explain it
+ * (`docs/specs/core/genotype-and-reaction-norm.md`, section 3;
  * `docs/architecture.md`, sections 1 and 4).
  *
- * The phenotype holds everything the genotype decides and nothing that
- * chance does: no grade of white, no eye colour drawn, no colour value.
- * `resolve` takes no seed, so the same genotype always gives the same
- * phenotype.
+ * The reaction norm holds everything the genotype decides and, where
+ * chance still decides, the range it decides within; nothing chance
+ * draws: no grade of white, no eye colour drawn, no colour value.
+ * `reactionNorm` takes no seed, so the same genotype always gives the
+ * same reaction norm.
  */
 
 import {
   canonical,
   type Genotype,
-  type Karyotype,
+  type Complement,
   type SexChromosomes,
 } from "./genotype.ts";
 import type {
@@ -113,7 +115,7 @@ export type ColouredCoat = CoatColour & {
   readonly kind: "coloured";
   /** The TYR class, which a coloured coat never has as albino. */
   readonly tyr: Restriction;
-  /** The KIT class of white spotting; the grade is drawn by `realize`. */
+  /** The KIT class of white spotting; the grade is drawn by `phenotype`. */
   readonly whiteSpotting: WhiteSpotting;
   /** Whether L is long, l/l. */
   readonly longHair: boolean;
@@ -154,8 +156,9 @@ interface WhiteOf<C, T extends TyrClass, S extends HiddenWhiteSpotting> {
 
 /**
  * The eyes: forced by TYR (research, section 2.1, row 1, and table 2.2);
- * under W, from the KIT pair, which `realize` draws from; or free, the
- * user's choice (domain spec, Colour palette, Eyes).
+ * under W, from the KIT pair, which `phenotype` draws from; or free, from the
+ * genetic background the user chooses, which stands for the polygenic
+ * genes the model leaves out (domain spec, Colour palette, Eyes).
  */
 export type Eyes =
   | {
@@ -177,10 +180,10 @@ export type Eyes =
       readonly kind: "free";
     };
 
-/** The phenotype of a genotype: what the genotype decides, and its steps. */
-export interface Phenotype {
-  /** The karyotype; the sex is `sexOf(karyotype)`. */
-  readonly karyotype: Karyotype;
+/** The reaction norm of a genotype: what the genotype decides, and its steps. */
+export interface ReactionNorm {
+  /** The complement; the sex is `sexOf(complement)`. */
+  readonly complement: Complement;
   /** The coat, coloured or white. */
   readonly coat: ColouredCoat | WhiteCoat;
   /** The eyes. */
@@ -238,10 +241,10 @@ export type Steps = readonly [
     /** Whether TYR is c/c, which makes the coat white. */
     readonly stops: boolean;
   },
-  /** 3. Orange: the karyotype and the orange state from the X chromosomes. */
+  /** 3. Orange: the complement and the orange state from the X chromosomes. */
   Base<"orange"> & {
-    /** The karyotype, which fixes how many X chromosomes there are. */
-    readonly karyotype: Karyotype;
+    /** The complement, which fixes how many X chromosomes there are. */
+    readonly complement: Complement;
     /** The orange state, without the patch size. */
     readonly orange: Orange["kind"];
   },
@@ -295,7 +298,7 @@ export type Steps = readonly [
   },
   /** 11. Eyes: forced by TYR, from the KIT pair under W, or free. */
   Base<"eyes", false> & {
-    /** The eyes, as the phenotype has them. */
+    /** The eyes, as the reaction norm has them. */
     readonly eyes: Eyes;
   },
 ];
@@ -322,7 +325,7 @@ export function areas(
 }
 
 /**
- * The phenotype of a genotype, and the steps that explain it. Never
+ * The reaction norm of a genotype, and the steps that explain it. Never
  * throws.
  *
  * The loci are read in the order of the research, section 2.3: the
@@ -331,9 +334,9 @@ export function areas(
  * and the eyes, which need TYR and KIT. The steps are then listed in the
  * order of the explanation, KIT and albino first.
  */
-export function resolve(genotype: Genotype): Phenotype {
+export function reactionNorm(genotype: Genotype): ReactionNorm {
   const { autosomes, sexChromosomes } = canonical(genotype);
-  const { karyotype } = sexChromosomes;
+  const { complement } = sexChromosomes;
   const xAlleles = sexChromosomes.x.map((x) => x.O);
 
   const orangeKind = orangeOf(sexChromosomes);
@@ -367,7 +370,7 @@ export function resolve(genotype: Genotype): Phenotype {
   const hidden = coat.kind === "white";
 
   return {
-    karyotype,
+    complement,
     coat,
     eyes,
     steps: [
@@ -390,7 +393,7 @@ export function resolve(genotype: Genotype): Phenotype {
         loci: ["O"],
         alleles: { O: xAlleles },
         hidden,
-        karyotype,
+        complement,
         orange: orangeKind,
       },
       {
@@ -570,7 +573,7 @@ function coatOf(
  * mink, pale blue for albino, gold for sepia on a coloured cat (research,
  * section 2.1, row 1, and table 2.2). A white sepia cat is not forced,
  * since the research has no data for it (spec, section 5, point 4).
- * Otherwise, under W, the KIT pair, from which `realize` draws; otherwise
+ * Otherwise, under W, the KIT pair, from which `phenotype` draws; otherwise
  * free.
  *
  * @param kit the KIT pair in order of dominance, so W first when the cat

@@ -40,7 +40,7 @@ jobs:
       - run: npm run lint
       - run: npm test
 
-  # resolve on every genotype of the v1 loci, 10,497,600 of them, with the
+  # reactionNorm on every genotype of the v1 loci, 10,497,600 of them, with the
   # properties of the chain's spec, section 4: too long for npm test, which
   # samples 100,000 (testing.md).
   full:
