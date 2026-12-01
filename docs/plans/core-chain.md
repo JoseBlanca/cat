@@ -212,3 +212,59 @@ Reviewed by `science` (no findings), `tests` and `spec`:
 - **spec:** the documents brought up to date. The CI workflow gets a job
   that runs the full run before a deploy.
 
+
+### The review of the whole piece
+
+After phase 3, the categories not yet sent went over the whole piece:
+`spec`, `errors`, `api` (of the chain), `react`, `accessibility` and
+`bundle`. The `science` review of the chain found nothing.
+
+Taken and fixed, `a06bf55`..`ee42005`:
+- **Spec:** a CI job runs the full run before any deploy.
+- **Errors:**
+  - the page has an error boundary, window listeners and an alert bar,
+    with its own root and its words in both languages, linking to the
+    repository's issues;
+  - data errors name both fields that contradict each other;
+  - the full run names the genotype that throws.
+- **API**, a spec change decided by the session within the owner's
+  delegation:
+  - one field `tyr` for the TYR class;
+  - patch sizes `small` and `large`;
+  - a white coat typed by its cause;
+  - the KIT pair of a white cat's eyes starts with W;
+  - every step carries the canonical pairs of its loci;
+  - named types for the hidden white spotting and the forced eye colours.
+- **React:** the language is one store shared by both roots, with
+  `setLanguage` rewriting the address (throttled, failures caught);
+  "copied" is tied to the error count; the bar's root comes first.
+- **Accessibility:** the English details are marked `lang="en"`; the
+  alert's words come a moment after its region; the boundary keeps a
+  `<main>`.
+- **Bundle:** the build fails when React Aria's words in other
+  languages reach it.
+
+Not taken:
+- **A landmark check with axe on a failed screen.** It needs a test
+  hook, so the check is in jsdom instead.
+- **Vite's `input` placement.** The reviewer suspected it is ignored;
+  the bundle review showed that a missing page fails the build.
+
+Decided by the session:
+- Spanish addresses the reader as "tú".
+- Errors are reported through the repository's GitHub issues.
+
+Final checks at `ee42005`:
+- format, typecheck and lint clean;
+- Vitest 350/350;
+- build 84.12 KB gzipped, with the locale check;
+- Playwright 24/24 in Chromium and WebKit;
+- the full run, 10,497,600 genotypes, all properties hold, 180 s on a
+  loaded machine.
+
+For the owner:
+- **The React Compiler** needs `@babel/core` and a Babel plugin.
+- **`eslint-plugin-compat`** would make the lint refuse browser APIs
+  above the floor.
+- **For the builder's plan:** check whether React shares a chunk with
+  the application's code.
