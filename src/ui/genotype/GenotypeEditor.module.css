@@ -78,6 +78,13 @@
   padding-inline: var(--space-1);
 }
 
+/* The Y of an XY male stands where a second menu stands in the other
+   rows, as wide as a menu at its narrowest, so that his one menu lines
+   up with the first allele of every row. */
+.yInPlace {
+  min-inline-size: var(--menu-min);
+}
+
 .wideOnly,
 .narrowOnly {
   display: inline-flex;

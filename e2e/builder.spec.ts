@@ -965,3 +965,28 @@ for (const [width, height] of [
     await expect(picture).toBeInViewport({ ratio: 1 });
   });
 }
+
+test("the O row's one menu of an XY cat lines up with the first-allele menus, wide and narrow", async ({
+  page,
+}) => {
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openBuilder(page, "en");
+    const oMenu = await menu(
+      page,
+      text("genotypeEditor.xOnly", "en", { locus: locusLabel("O", "en") }),
+    ).boundingBox();
+    for (const locus of ["B", "A", "L"]) {
+      const first = await menu(
+        page,
+        text("genotypeEditor.allele1", "en", {
+          locus: locusLabel(locus, "en"),
+        }),
+      ).boundingBox();
+      expect(
+        Math.abs((oMenu?.x ?? 0) - (first?.x ?? 1000)),
+        `${String(width)} px, ${locus}`,
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});

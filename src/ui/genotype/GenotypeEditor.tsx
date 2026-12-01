@@ -356,7 +356,15 @@ function ORow({ sex, shared, onChange }: ORowProps): ReactElement {
       {sex.complement !== "XX" && (
         <>
           <Slash />
-          <span className={classOf(styles, "y")}>
+          {/* A male's one X: the Y takes the place of a second menu, so
+              that the menu lines up with the first allele of every row. */}
+          <span
+            className={
+              xs.length === 1
+                ? `${classOf(styles, "y")} ${classOf(styles, "yInPlace")}`
+                : classOf(styles, "y")
+            }
+          >
             <span aria-hidden="true">{Y_CHROMOSOME}</span>
             <ScreenReaderOnly>
               {say(ui["genotypeEditor.y"]).node}

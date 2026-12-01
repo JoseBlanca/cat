@@ -118,6 +118,10 @@ C).
 
 **O follows the complement**: one menu and "/Y" for XY; two menus for
 XX; two menus and "/Y" for XXY. Changing the complement changes the row.
+For XY the Y stands where a second menu stands in the other rows, as
+wide as a menu, so that the one menu lines up with the first-allele
+menus of the rows below (decided by the session after the reviews of
+the live builder, 1 December 2026).
 The Y has accessible text, "Y: carries no allele of O"
 (`genotypeEditor.y`).
 
