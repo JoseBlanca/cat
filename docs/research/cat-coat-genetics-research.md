@@ -1020,6 +1020,431 @@ Per allele. "App allele" is the identifier the site's data file `src/data/loci.j
 
 ---
 
+## 11. Why an allele is dominant or recessive, and how each gene interacts with the others
+
+Added 1 December 2026. This section answers two questions for each gene page. First, for each pair of alleles of a v1 locus, what in the molecular gene makes one allele dominant, recessive or intermediate to the other, and how far that is shown in cats. Second, how the genotype at each locus changes or hides the visible effect of the others, with a pair of genotypes the page can draw side by side to show it. It builds on section 10: dominance is a relation between Mendelian alleles, seen by comparing the phenotypes of cats that differ at one locus; its explanation lies in what the molecular gene's product does, and how much of it each allele makes.
+
+Each mechanism below carries one of four labels:
+
+- **shown in cats**: a cat study measured it (expression, protein, or a count of cats by genotype and phenotype), with the number of cats where it is small;
+- **cat, from a review**: a cat statement taken from a review or from the authors' description, not from a measurement read here;
+- **cat, inferred**: the cat data are compatible with it and nothing else is proposed, but nobody measured the mechanism in cats;
+- **general principle**: it is the usual explanation of that kind of allele, from the reviews of dominance [R81, R82, R83] or from another species, applied to the cat by analogy. The analogy is closest for enzymes, the case Kacser and Burns analysed, and looser for secreted signals and transport adaptors, which this section says where it applies;
+- **UNVERIFIED**: no source was found for it.
+
+Sources: the full texts of Kaelin et al. 2021 [R14], Kaelin et al. 2025 [R2], David et al. 2014 [R17] and the Górska 2026 review [R12] were read through Europe PMC and PubMed Central on 1 December 2026; Kaelin et al. 2012 [R13] was read through PubMed Central. For every other paper cited here, including the three reviews [R81, R82, R83] and the mouse papers [R84, R85, R86], only the abstract was read; the text marks these "abstract only" where it leans on them.
+
+Terms used below:
+
+- **Genotype notation.** A genotype is two alleles with a slash, A/a. An X-linked locus in a male has one allele and a Y, O/Y. A dash stands for any allele, so A/- is A/A or A/a.
+- The **background** is the fixed genotype of all the loci not being compared in a drawing, as defined in section 10 (after 10.1): short-haired, black (B/B, D/D, C/C), mackerel tabby (A/A, T^M/T^M), no white (w+/w+), no silver (i/i), with Ti+/Ti+, sp+/sp+ and o/Y added here.
+- A **compound heterozygote** carries two different variants of one gene, one on each copy, for example the two blotched variants S59\* and W841\* of *LVRN*. Two variants **fail to complement** when such a compound heterozygote shows the mutant phenotype: neither copy supplies the missing function, so they behave as one Mendelian allele.
+- **Penetrance** is the share of cats with a genotype that show its phenotype at all; it is incomplete when some carriers look wild type.
+- For two alleles x and y of one locus, x is **dominant** to y when x/y looks like x/x; y is then **recessive**. The relation is **semidominant** (also called incomplete dominance) when x/y is intermediate between x/x and y/y. It is **codominant** when x/y shows the product of both alleles side by side. Yu et al. call c^m "co-dominant" with c^b for an intermediate phenotype [R4], and the mink c^b/c^s is often described the same way; this section writes "intermediate" for both.
+- Dominance belongs to a pair of alleles and to the phenotype being scored, not to one allele. The same W allele is fully dominant for a white coat and semidominant for blue eyes and deafness (below).
+- A **loss-of-function** allele makes less of a working product than the wild type. It is **null** when it makes none, and **hypomorphic** when it makes some. A **gain-of-function** allele makes a product in a new place or time, or one with a new or stronger activity. **Ectopic expression** is a gene switched on in a cell type where it is normally silent.
+- A gene is **haplosufficient** when one working copy, about half the normal amount of product, gives the normal phenotype; it is **haploinsufficient** when half the product gives a visible change. A **dominant-negative** product is a faulty protein that also stops the normal one from working, for example by joining it in a complex.
+- **Epistasis**: the genotype at one locus hides or changes the visible effect of another locus. The locus whose effect is hidden is **hypostatic**. In a pathway, a gene that acts later usually hides the genes that act earlier.
+- The **pre-pattern** is the map of future dark and light regions laid down in fetal skin before any hair or pigment is made; in the cat it is visible as regions that express *Dkk4* [R14].
+- A **reaction–diffusion** system is a pair of signals made by the same cells, a short-range activator and a long-range inhibitor that spreads further. Starting from uniform tissue, their interplay produces regularly spaced spots or stripes, whose spacing depends on how much of each signal there is.
+
+### 11.1 The general principle
+
+**Kacser and Burns 1981 [R81].** Most genes known in 1981 encoded enzymes. An enzyme acts in a chain of reactions, and the output of the chain, its **flux**, depends on all the enzymes of the chain together. The share of control that one enzyme has over the flux is usually small, because the shares of all the enzymes of the chain add up to one. "A reduction to 50% activity in the heterozygote, a common feature for many mutants, is therefore not expected to be detectable in the phenotype. The mutant would therefore be described as 'recessive'." So recessiveness of loss-of-function alleles follows from the kinetics of enzyme chains, without any selection for it. Abstract read; general principle.
+
+**Wilkie 1994 [R82].** "Studies of mutagenesis in many organisms indicate that the majority (over 90%) of mutations are recessive to wild type." The review sorts the minority, the dominant or semidominant mutations, into eight molecular classes: (1) reduced gene dosage or activity (haploinsufficiency); (2) increased gene dosage; (3) ectopic or temporally altered expression; (4) increased or constitutive protein activity; (5) dominant-negative effects; (6) altered structural proteins; (7) toxic protein alterations; (8) new protein functions. Abstract read; general principle.
+
+**Zschocke, Byers and Wilkie 2023 [R83]** restate the point for medical genetics: whether an allele shows in a heterozygote depends on the "quantitative and/or qualitative effects of individual variants" and on "allelic and non-allelic interactions". Abstract read; general principle.
+
+What follows for the site. The phenotype rises with the amount of working product and then levels off. This curve is my illustration of Kacser and Burns' argument, not a figure taken from their paper (I read only its abstract), and no such curve has been measured for any cat gene. An allele pair whose products both fall on the level part looks alike in every combination (C/C and C/c are both full colour). Where the amounts fall on the rising part, the heterozygote is intermediate (c^b/c^s, mink). The argument was made for enzymes in a chain. For a secreted signal (ASIP, FGF5, DKK4) or a transport adaptor (MLPH), "half the product is enough" is the same idea used more loosely: whether half is enough depends on how the receiving cells respond, which Kacser and Burns did not analyse. Recessive loss of function is the expected case; a dominant allele needs a reason from Wilkie's eight classes, and the gene page should give it or say it is unknown.
+
+### 11.2 Part A: the mechanism of dominance, locus by locus
+
+#### O (ARHGAP36), O and o, X-linked
+
+- **O/Y versus o/Y, and O/O versus o/o.** O is a gain of expression. The 5 kb deletion "leads to ectopic and melanocyte-specific expression" of *Arhgap36*, which is silent in normal melanocytes. Orange skin had 13 times more *Arhgap36* RNA than non-orange skin (qRT-PCR, 4 cats per group), and single-cell RNA showed no *Arhgap36* transcripts in melanoblasts with the normal allele [R2]. This is Wilkie's class (3), ectopic expression [R82]. **Shown in cats.** How the deletion switches the gene on is a proposal: the authors think "the deletion generates ectopic enhancer function", and also consider that it removes a repressor [R2]. **Proposal, not shown.**
+- **O/o females.** No allele is dominant here. In each melanocyte clone one X chromosome is silenced at random early in the embryo, so each clone expresses either O or o, never both. In the single-cell data of a calico fetus, *Arhgap36* was expressed in one of the two melanoblast populations, and the authors infer that the populations differ in which X was silenced [R2]. The tortoiseshell is a mosaic of the two homozygous-like phenotypes, clone by clone. **Shown in cats, in one fetus**: the single-cell evidence comes from one calico fetus; that tortoiseshell patches are X-inactivation clones is the classical explanation [R2]. For the site: "codominance", the textbook label often given to the tortoiseshell, is the wrong term. Mosaicism by X inactivation is the right one. (A hypothetical autosomal O would be expected to be dominant, because the normal allele cannot cancel expression switched on from the other copy. That is a general principle; no such allele exists.)
+- Whether O/O females differ from O/Y males in the depth of red is not reported (UNVERIFIED; the site draws them alike).
+
+#### A (ASIP), A and a
+
+- **A/a looks like A/A.** The a allele is a frameshift that loses the C-terminal domain of the protein (section 10.3) [R3]. One A copy is enough for the agouti band: haplosufficiency of a secreted signal. **General principle, by the looser analogy** [R81, R82]: ASIP is a signal that blocks a receptor, not an enzyme in a chain. The amount of ASIP in A/a cats has not been measured (UNVERIFIED).
+- **A side note that a gene page can use (cat, inferred).** The Bengal charcoal is a compound heterozygote of the leopard-cat ASIP haplotype A^Pbe with the domestic a (56 of 64 charcoal cats), which gives "a darker, yet not completely melanistic coat" [R46]. The authors' explanation is that the leopard-cat allele works less well in a domestic background. On that reading, one weak ASIP copy is below the level part of the curve, while one A copy is on it. This allele is not in v1.
+
+#### B (TYRP1), B, b and b^l
+
+- **B/b and B/b^l look like B/B.** b^l is a stop codon at residue 100 of 537, a null on the sequence [R9, R7]. One B copy gives black: haplosufficiency of the enzyme, the case of Kacser and Burns. **General principle** [R81]; TYRP1 activity in B/b^l cats was not measured (UNVERIFIED).
+- **b/b^l looks like b/b (chocolate), and b^l/b^l is lighter (cinnamon).** The b allele is a splice-site change that adds 17 or 18 amino acids inside the protein, in frame [R7], so b is expected to keep some activity. b is therefore a hypomorph, and one b copy gives as much brown as two. The order B > b > b^l was confirmed by segregation in a 60-cat pedigree, and Lyons et al. write that b/b and b/b^l are "supposedly" chocolate [R9]. **Cat, inferred.** No one measured the TYRP1 activity of the b protein, or whether some b transcripts are spliced normally (UNVERIFIED). That b/b^l is exactly as dark as b/b is the classical description, not a measurement (UNVERIFIED).
+
+#### C (TYR), C, c^b, c^s, c (and c^m, c^2, not in v1)
+
+- **C is dominant to every other allele.** One working tyrosinase copy gives full colour. The albino alleles are nulls (c is a frameshift, c^2, not in v1, a stop) [R8, R5]. Haplosufficiency of an enzyme. **General principle** [R81, R82]; no measurement of TYR activity in C/c cats was found (UNVERIFIED).
+- **c^b and c^s are recessive to C,** and both carry one amino-acid change: G227W and G302R [R6, R7]. Both are partial losses of activity whose strength depends on temperature: Burmese is "less temperature-sensitive" than Siamese [R6]. How the change acts on the protein is not measured for the cat enzyme. A cell study (not checked for peer review, [R40]) reports that the G302R protein aggregates and is broken down faster at non-permissive temperature. The mouse Himalayan allele (H420R) [R84] and the human temperature-sensitive OCA1 allele (R422Q) [R41, R42] are the closest analogues. **Other species; UNVERIFIED in cats.**
+- **c^b/c^s (mink) is intermediate between c^b/c^b (sepia) and c^s/c^s (point).** The usual explanation is that each allele makes its own partly active enzyme, and the activities add up: at body temperature c^b/c^s has more than c^s/c^s and less than c^b/c^b. Both lie on the rising part of the curve of 11.1, so the heterozygote is intermediate. **General principle; UNVERIFIED in cats**: no activity of either cat enzyme has been measured. Imes et al. wrote c^b ≥ c^s [R8] and Yu et al. c^b = c^s [R4]; the mink phenotype fits "=" (neither dominant), and the site should draw it intermediate, as section 2.2 does.
+- **c^s/c and c^b/c.** The same reasoning predicts that one c^s copy gives less enzyme than two, so c^s/c should be lighter than c^s/c^s. This is the classical expectation, not a measurement (section 2.2; UNVERIFIED).
+- **c^m (not in v1)** is an in-frame loss of 37 amino acids, recessive to C, and c^b/c^m kittens were lighter than c^b/c^b, "suggesting that the allele is temperature-sensitive and co-dominant" with c^b [R4]. The authors add that its "interactions with the c^b and c^s alleles are unclear due to the temperature-sensitivity of the alleles" [R4]. **Cat, partly shown.**
+
+#### D (MLPH), D and d
+
+- **D/d looks like D/D.** d is a frameshift that leaves 38 of 569 residues, a null on the sequence [R10]. Dilute is "a fully penetrant, autosomal recessive trait" [R10]. One copy of melanophilin is enough to move the pigment granules to the tips of the melanocyte: haplosufficiency of a transport adaptor. **General principle, by the looser analogy**: melanophilin links two other proteins rather than catalysing a step; not measured in cats (UNVERIFIED).
+
+#### I (Inhibitor), I and i
+
+- **I/i looks like I/I (as far as is known).** No gene and no variant are published (section 10.7), so the mechanism is unknown. Classical breeding data call I dominant [R80, through OMIA], and the review states that an I/I versus I/i dosage effect "has not been substantiated" [R12]. A dominant allele with no gene cannot be placed in any of Wilkie's classes. **UNVERIFIED**: mechanism, and whether I is fully dominant.
+
+#### T (LVRN, Taqpep), T^M and t^b
+
+- **T^M/t^b looks like T^M/T^M (mackerel).** Two of the three t^b alleles are stop codons, S59\* and W841\* [R13]. Of feral cats, "homozygosity or compound heterozygosity for the Ta^b S59X or W841X alleles" was found in 58 of 58 blotched cats, "with no phenotypic distinction among the different genotypic classes", against 51 of 51 mackerel cats with 0 or 1 Ta^b allele [R13]. So the recessiveness of t^b, and the equivalence of these two t^b variants in compound heterozygotes, are **shown in cats** (this partly answers the item on compound heterozygotes in 10.14; D228N was not part of that count). That one copy of *Taqpep* is enough is haplosufficiency, a **general principle**; LVRN activity was not measured.
+
+#### Ti (DKK4), Ti^A and Ti+
+
+- **Ti^A/Ti+ is intermediate.** Ti^A "obscures tabby markings except on the legs and the tail when heterozygous, and eliminates tabby markings when homozygous" [R14]. Both Ti^A variants are loss of function: in cultured cells "almost none of the p.Ala18Val variants is secreted, and secretion of the p.Cys63Tyr variant is reduced ~60%" [R14]. A loss-of-function allele that shows in the heterozygote means that *DKK4* is haploinsufficient: half the DKK4 changes the pattern. That is Wilkie's class (1) [R82]. **Cat, inferred.** One fetus heterozygous for A18V had a *Dkk4* expression pattern (the pre-pattern) in fetal skin that resembled the servaline (smaller, more numerous spots) of A18V Savannah cats [R14]. That shows that one copy of the allele already changes the pre-pattern; it is one embryo. **Shown in cats, n = 1.**
+- **Why dosage matters for an inhibitor.** Kaelin et al. propose a reaction–diffusion model (defined at the start of this section) in which WNT proteins are short-range activators and DKK4 is a secreted long-range inhibitor [R14]. In such a model the spacing of the marks depends on how much inhibitor there is, which would explain why halving DKK4 changes the pattern. The link between the model and the semidominance is my inference; the paper does not state it (UNVERIFIED).
+- **Ti^A (C63Y) with Ti^A (A18V).** Compound heterozygotes are ticked (7 in a Singapura pedigree) [R14], so the two variants behave as one Mendelian allele. **Shown in cats.** Whether C63Y/Ti+ and A18V/Ti+ differ, given their different secretion, is not reported (UNVERIFIED).
+
+#### Sp (spotting), Sp and sp+
+
+- **Sp/sp+ looks like Sp/Sp** in the spec's model. No locus has been mapped, and Eizirik et al. found only that "one or more additional loci act as modifiers" [R16]. The dominance comes from the classical single-locus series, in which the order of dominance was Abyssinian (ticked), Spotted, Mackerel, Blotched [R16], read into a separate locus. **UNVERIFIED (an assumption of the spec)**: inheritance, number of loci, mechanism.
+
+#### KIT (KIT), W, S, w+ and w^g
+
+- **W and S are regulatory.** Both are FERV1 insertions in intron 1 that interrupt "a DNAase I hypersensitive site in KIT intron 1 that is highly conserved across mammals". In the mouse, that site is needed "for high-level expression of Kit" in hematopoietic, germ and melanocytic cells [R17]. The authors "suggest that disruption of this regulatory region in the cat impacts melanocyte survival and/or migration" [R17]. KIT expression was not measured in the cat. **Proposed, not shown.**
+- **W is fully dominant for the coat.** All 33 W carriers were white: 6 W/W and 27 W/w+ [R17]. A regulatory insertion acts only on its own copy, and in the mouse a *Kit* allele that makes no working receptor has only "a weak phenotype" in heterozygotes, while some kinase-domain missense alleles have "dominant characteristics" [R85, abstract only]. So if W only lowered KIT expression from its own copy, W/w+ should look like a mouse null heterozygote, with some white, not an all-white coat. The cat's W must do more than remove its own copy's output, for example change KIT expression in a way that interferes with the other copy, but nothing of this has been tested. **Mechanism UNVERIFIED**; the reasoning that a cis loss alone cannot explain W/w+ is mine.
+- **W is semidominant for eyes and hearing.** In the survey of 270 cats, a W/W cat had odds of blue irises 77.25 times "the odds of having blue irises of a genotype other than W/W", and a W/w+ cat 4.667 times those of "a genotype other than W/w+" [R17]. Each comparison group is all the other cats of the survey, coloured ones included, so the two numbers do not compare W/W with W/w+ directly. The pedigree does: W/W 73% deaf, none with normal hearing; W/w+ 20.8% deaf, 58% normal [R17] (section 4.1). **Shown in cats** (6 W/W and 27 W/w+ in the survey). The page can use this as the example of "dominance depends on the phenotype scored".
+- **S is incompletely dominant.** S/S cats generally carry more white than S/w+, with wide overlap (section 4.5) [R17, R18]. Of 42 S/S cats in the survey, 2 had no white, and 1 of 54 S/w+ had none [R17]. These counts show only that S is incompletely penetrant in both genotypes; they are too few to say whether penetrance differs between S/S and S/w+, and no test was made. A dose effect of KIT in migrating melanoblasts fits: with less KIT, fewer melanoblasts survive, and two S copies leave fewer than one. In the mouse, heterozygotes for *Kit* alleles have visible phenotypes, so the gene is dosage-sensitive [R85, abstract only]. **General principle; UNVERIFIED in cats.**
+- **W > S > w+.** S is recessive to W and dominant to w+ [R17]. **Shown in cats** (pedigrees and the 270-cat survey). w^g is recessive to w+ (section 1.2); S has never been tested against w^g (UNVERIFIED).
+- **w^g recessive.** Two adjacent amino acids changed in the extracellular part of KIT (section 10.11); a partial loss of function whose one copy is enough. **General principle; mechanism UNVERIFIED** (section 10.14).
+
+#### L (FGF5), L and l
+
+- **L/l looks like L/L (short hair).** The l variants include two frameshifts and a stop codon (section 10.12). Kehler et al. found that "different combinations of paired mutant FGF5 alleles segregated with the long-haired phenotype in an autosomal recessive manner" [R21] (this partly answers the item on combinations in 10.14; which combinations were seen is in the full text, not read). In the mouse, *Fgf5* null homozygotes have long hair; the null and the spontaneous *angora* allele "fail to complement one another" [R86, abstract only]. One copy of the secreted FGF5 is enough to end anagen on time: haplosufficiency of a secreted signal. **General principle, by the looser analogy**, with **cat data** for recessiveness and for compound heterozygotes [R21].
+
+### 11.3 Part B: how each gene interacts with the others
+
+Each item gives the interaction, its source and certainty, one sentence a page can show, and a pair of genotypes to draw side by side. Unless stated, the pair differs only at the two loci named and the rest is the background of section 10 (short hair, B/B, D/D, C/C, A/A, T^M/T^M, Ti+/Ti+, sp+/sp+, w+/w+, i/i, o/Y).
+
+The order of action in the cat fits these interactions: KIT acts first (do melanoblasts reach the skin at all), then the pattern genes LVRN, DKK4 and the spotting factor (which regions of fetal skin will make dark hair) [R14], then the pigment-type switch (ASIP on MC1R, and ARHGAP36 below them on PKA) [R2], then the pigment enzymes TYR and TYRP1, then the transport of pigment (MLPH). The Inhibitor gene is not placed. FGF5 acts on the hair follicle, not on pigment cells.
+
+#### O
+
+- **O is epistatic to A.** Orange acts below MC1R and ASIP, on PKA, so the agouti genotype does not change the colour of an orange area. Epistasis of orange over non-agouti was "demonstrated at the genetic level" [R28]. The biochemical reason was found in 2025: "disruption of PKA signaling by Arhgap36 in orange cats is biochemically downstream of Asip and Mc1r" [R2]. **Shown in cats.** Teaching line: "Orange acts after the agouti signal, so a red cat shows its tabby stripes even when it is a/a." Pair: **O/Y a/a** (red tabby) beside **o/Y a/a** (solid black).
+- **O hides B in orange areas.** TYRP1 works only on the eumelanin branch [R7, R9], and orange melanoblasts make less *Tyrp1* [R2]. **Cat, inferred**; no study read here compared red b/b with red B/B cats. Teaching line: "A red cat can carry chocolate without showing it; its tortoiseshell sisters would show it." Pair: **O/Y B/B** beside **O/Y b/b** (both red), with **O/o b/b a/a** (chocolate tortoiseshell) as a third.
+- **D acts on orange.** d/d turns red to cream [R10]. **Shown in cats.** Pair: **O/Y D/D** (red) beside **O/Y d/d** (cream).
+- **S enlarges the patches of O/o.** In a calico, the white spotting allele lets fewer melanocyte clones survive, and those that do fill "a larger body region", so the red and black patches are bigger [R2]. **Explanation given by [R2]**; the executive summary (item 18) found no quantitative study of patch size, and none was found here (UNVERIFIED as a measurement). Pair: **O/o a/a w+/w+** (tortoiseshell, small patches) beside **O/o a/a S/w+** (calico, larger patches).
+- **I on orange gives cameo,** and the silver effect on red is strong (below, under I). Pair: **O/Y A/A i/i** beside **O/Y A/A I/i**.
+- **TYR restriction acts on orange,** giving the red point (below, under C). Pair: **O/Y C/C** beside **O/Y c^s/c^s**.
+
+#### A
+
+- **a/a hides the tabby pattern in eumelanin areas.** With ASIP lost, "eumelanogenic genes such as Tyr, Tyrp1, Dct, and Pmel are already up-regulated", so stripes are "difficult or impossible to visualize" (a "ghost pattern") [R13]. **Shown in cats** for the ghost pattern itself; the explanation by up-regulated genes is the authors' model [R13]. This hides T, Ti and Sp alike. Teaching line: "A black cat still has a tabby genotype; the stripes are there but black on black." Pair: **A/A T^M/T^M** (mackerel tabby) beside **a/a T^M/T^M** (solid black); and **a/a T^M/T^M** beside **a/a t^b/t^b** (identical solid black: the hidden genotype shows only in the kittens).
+- **a/a does not hide the pattern in orange areas** (see O). Pair: **O/o A/A** (torbie: striped black and striped red) beside **O/o a/a** (tortoiseshell: solid black patches, striped red patches).
+- **A decides what I looks like.** I on A/- gives silver tabby; I on a/a gives smoke, a solid cat with pale hair bases [R12]. **Cat, from a review** [R12], with light microscopy of smoke hairs [R67, abstract only]. Teaching line: "Silver and smoke are the same Inhibitor allele, on a banded and on an unbanded hair." Pair: **A/A I/i** (silver tabby) beside **a/a I/i** (black smoke).
+- **(Extended loci, not in v1.)** The ghost pattern "becomes apparent, however, in animals that are doubly mutant for Agouti and Mc1r" [R13]; and the CORIN wide band shows only on A/- (section 5).
+
+#### B
+
+- **B acts on eumelanin only** [R7, R9]: the yellow band of an agouti hair, and orange areas, are unchanged. **Shown in cats.** Teaching line: "Chocolate and cinnamon change black pigment only; the red-yellow pigment stays as it was." Pair: **B/B A/A** (black tabby) beside **b^l/b^l A/A** (cinnamon tabby): the dark parts change, the light bands do not.
+- **B is hidden** by O in orange areas (above), by W and by c/c (below), and **combines with D** (b/b d/d is lilac, b^l/b^l d/d fawn; section 10.6). Pair: **b/b D/D a/a** (chocolate) beside **b/b d/d a/a** (lilac).
+- **B shows on the points** of a colourpoint. Pair: **B/B c^s/c^s** (seal point) beside **b/b c^s/c^s** (chocolate point). Registry names in section 3; the drawing of point colours is section 2.2.
+
+#### C
+
+- **c/c hides the coat colour of every other locus.** Tyrosinase starts both eumelanin and phaeomelanin (section 10.5), so with none the coat is white whatever O, A, B, D, I and the pattern loci carry; the eyes are pale blue [R8]. **Shown in cats** for the albino phenotype; that c/c masks O in particular follows from the biochemistry (**cat, inferred**). Teaching line: "An albino cat has a colour genotype like any other; it cannot make any pigment to show it." Pair: **O/Y c/c** beside **o/Y a/a c/c** (both white with pale eyes; in a cross with a coloured cat their kittens differ).
+- **Restriction acts on both pigments.** Partial TYR activity lowers eumelanin and phaeomelanin alike, so red point exists (section 3) and the body of a red point is pale. **Cat, inferred** from the enzyme's role and the registry phenotypes; not measured.
+- **Restriction keeps the pattern on the points.** A/- c^s/c^s is the tabby (lynx) point (section 3). Pair: **A/A c^s/c^s** (tabby point) beside **a/a c^s/c^s** (seal point).
+- **TYR sets the eyes under W.** "Individuals that appear phenotypically white but exhibit blue eyes most commonly represent colourpoint cats (c^s/c^s) whose coat colour is masked by the dominant white allele" [R12] (section 2.1). **Cat, from a review.** Teaching line: "The coat is white because of KIT; the eyes are blue because of TYR." Pair: **W/w+ C/C** (white, eyes gold, green or blue) beside **W/w+ c^s/c^s** (white, blue eyes).
+
+#### D
+
+- **D acts on both pigments.** "The dilute phenotype in domestic cats affects both eumelanin and phaeomelanin pigment pathways" [R10]. **Shown in cats.** Teaching line: "Dilute packs the same pigment into fewer, larger clumps, black and red alike." Pair: **O/o a/a D/D** (black and red tortoiseshell) beside **O/o a/a d/d** (blue-cream).
+- **D is hidden** by W and c/c, like every pigment locus.
+
+#### I
+
+- **I acts on both pigments, more on phaeomelanin.** Silver mutations "suppress the development of pigment in the hair", with "an apparently greater influence on the production of pheomelanin than eumelanin" [R11]. The review states the opposite for the visual effect [R12] (section 9.5); the site follows the primary source. **Shown in cats** (direction from [R11]; no quantities).
+- **I depends on A** (silver versus smoke, above) **and on O** (cameo). Pair: **O/Y A/A I/i** (cameo: very pale red) beside **o/Y A/A I/i** (black silver tabby).
+- **I is hidden** by W and c/c.
+
+#### T
+
+- **T is hypostatic to Ti.** "Dkk4 is epistatic to Taqpep, such that the distinction between a Blotched and Mackerel phenotype can only be visualized in a non-Ticked background" [R14]. **Cat, stated by [R14]** from breed data and pedigrees; no cross was counted for it there. Teaching line: "A ticked cat still carries a tabby genotype; it shows only in its non-ticked kittens." Pair: **Ti^A/Ti^A T^M/T^M** beside **Ti^A/Ti^A t^b/t^b** (both ticked, alike), then **Ti+/Ti+ T^M/T^M** beside **Ti+/Ti+ t^b/t^b** (mackerel against blotched).
+- **T is hidden in eumelanin areas by a/a** (above) and shows in orange areas. Kaelin et al. note that blotched alleles are frequent in Abyssinian, Birman and Himalayan cats, "because tabby markings in these breeds are masked by epistatic interactions" [R13].
+- **Sp acts on T^M** (below, under Sp).
+
+#### Ti
+
+- **Ti is epistatic to T** (above). **Cat, stated by [R14].**
+- **Ti^A/Ti+ keeps bars on the legs and tail** [R14]. Pair: **Ti+/Ti+**, **Ti^A/Ti+** and **Ti^A/Ti^A** on **A/A T^M/T^M**: mackerel, ticked with barred legs and tail, fully ticked.
+- **Ti on a/a.** In Burmese cats, which are a/a, "Ticked has been selected for its ability to suppress tabby markings" [R14]: on a solid cat it removes the faint ghost markings. **Cat, from the authors' description**, not measured. The site's solid black does not draw ghost markings, so **Ti^A/Ti^A a/a** beside **Ti+/Ti+ a/a** look alike in v1, and that likeness is what the pair shows: a/a hides ticking as it hides stripes. Put it next to the same two Ti genotypes on **A/A**, where they differ (ticked against mackerel).
+- **Ti on orange** gives a ticked red (FIFe ABY `d`, section 2.1, rule 5). Pair: **O/Y Ti^A/Ti^A** beside **O/Y Ti+/Ti+** (ticked red against red mackerel tabby).
+- **Ti hides Sp.** In the classical single-locus order Abyssinian (ticked) was dominant to spotted [R16], which is what epistasis of Ti over the spotting factor would look like. **Classical; not tested with mapped loci (UNVERIFIED).**
+
+#### Sp
+
+- **Sp acts on mackerel.** Eizirik et al.: one or more loci "create a spotted coat by altering mackerel stripes" [R16]. Whether Sp breaks blotched swirls into larger spots is a breeder description (section 1.2, UNVERIFIED). Teaching line: "Spots are mackerel stripes broken into pieces by another gene." Pair: **Sp/sp+ T^M/T^M** (spotted) beside **sp+/sp+ T^M/T^M** (mackerel).
+- **Sp is hidden** by Ti^A/Ti^A (above), and in eumelanin areas by a/a.
+
+#### KIT
+
+- **W hides every coat colour locus.** W "exhibit[s] complete penetrance for absence of coat pigmentation" [R17], and "W/- cats possess an underlying genetic colour and pattern that remain masked by the dominant white gene" [R12]. **Shown in cats** (33 of 33 W carriers white in the survey). W does not hide TYR's effect on the eyes (under C). Teaching line: "A white cat has a full colour genotype; no pigment cells reach its skin to show it." Pair: **W/w+ O/o** (white) beside **w+/w+ O/o** (tortoiseshell); the classroom version is a cross of a W/w+ white cat with a black cat (section 7, problem 6).
+- **S hides the colour only where it is white,** and enlarges tortoiseshell patches (under O). Pair: **S/w+ a/a** (black and white bicolour) beside **w+/w+ a/a** (solid black).
+- **w^g with TYR** is the Birman: c^s/c^s w^g/w^g, a colourpoint with white paws (section 1.2). Pair (if w^g is drawn): **c^s/c^s w+/w+** beside **c^s/c^s w^g/w^g**.
+- **KIT and FGF5 are linked** on chromosome B1, about 22 Mb apart (section 6). That is linkage, not epistasis: it changes the proportions of kittens in a cross, not the look of any one cat.
+
+#### L
+
+- **No epistasis with the colour loci.** FGF5 acts on the length of the hair growth phase in the follicle [R86], not on pigment cells, so no colour genotype changes hair length and hair length changes no colour genotype's pigment. **General principle with mouse data**; no cat study tested it. That long hair makes stripes look softer is a breeder observation (UNVERIFIED). Teaching line: "Hair length is set by a different gene in a different cell; a long-haired cat can carry any colour." Pair: **L/L** beside **l/l** on the same mackerel tabby.
+- **Linked to KIT** (above). Pair for a cross page: **S/w+ L/l** in coupling and in repulsion, crossed with **w+/w+ l/l**.
+
+### 11.4 Summary table for the data file
+
+"Certainty" uses the four labels defined at the start of this section. "Interactions" lists the loci that hide (masked by) or change (changed by) this locus's visible effect, and those whose effect it hides or changes.
+
+| Locus | Allele pairs and relation | Mechanism of dominance | Certainty | Interactions |
+| --- | --- | --- | --- | --- |
+| O | O, o; X-linked; O/o is a mosaic | Gain of expression: ectopic *ARHGAP36* in melanocytes (Wilkie class 3); X inactivation gives clonal patches | expression: shown in cats; mosaic: shown in one fetus; enhancer mechanism: proposal | hides A in orange areas (shown); hides B in orange areas (cat, inferred); changed by D (cream), I (cameo), C (red point); patches enlarged by S (explanation in [R2], not measured); hidden by W, c/c (c/c on O inferred) |
+| A | A > a | a is a frameshift; one A copy suffices (haplosufficiency of a secreted signal) | general principle, looser analogy | a/a hides T, Ti, Sp in eumelanin areas, not in orange; decides silver versus smoke with I; hidden by O (orange areas), W, c/c |
+| B | B > b > b^l | b^l null; b hypomorph (in-frame insertion); one copy of the better allele suffices | B over b, b^l: general principle; b hypomorph: cat, inferred | acts on eumelanin only; changed by D; seen on points under C; hidden by O (orange areas), W, c/c |
+| C | C > c^b, c^s, c; c^b/c^s intermediate; c^s/c, c^b/c drawn as homozygotes | C over all: haplosufficiency; c null; c^b, c^s partial, temperature-sensitive activities that add in c^b/c^s | C over all: general principle; c^b/c^s additivity: general principle, UNVERIFIED in cats; temperature sensitivity: other species | c/c hides all coat loci; restriction acts on both pigments, keeps pattern on points; sets eye colour under W; hidden by W (coat only) |
+| D | D > d | d null (frameshift); haplosufficiency of melanophilin | general principle, looser analogy | acts on both pigments (blue, cream); combines with B (lilac, fawn); hidden by W, c/c |
+| I | I > i (I/I = I/i not substantiated) | unknown; no gene | UNVERIFIED | effect depends on A (silver, smoke) and O (cameo); more on phaeomelanin; hidden by W, c/c |
+| T | T^M > t^b | t^b loss of function; haplosufficiency | recessiveness and compound heterozygotes S59\*/W841\*: shown in cats; mechanism: general principle | hidden by Ti^A/Ti^A (cat, stated by [R14]) and by a/a in eumelanin areas; Sp acts on T^M (UNVERIFIED whether only on T^M); visible in orange areas |
+| Ti | Ti^A, Ti+ semidominant | Ti^A loss of function (less DKK4 secreted); haploinsufficiency of an inhibitor of a reaction–diffusion system | loss of function: shown in cats; haploinsufficiency: cat, inferred; reaction–diffusion link: UNVERIFIED | hides T (cat, stated by [R14]); hides Sp (classical, UNVERIFIED); hidden by a/a in eumelanin areas except for ghost markings (authors' description); visible on orange |
+| Sp | Sp > sp+ (spec's model) | unknown; no locus | UNVERIFIED | acts on T^M (cat, [R16]); on T^M only: UNVERIFIED; hidden by Ti^A/Ti^A (UNVERIFIED) and by a/a in eumelanin areas |
+| KIT | W > S > w+ > w^g; S semidominant; W semidominant for eyes and hearing | W, S: FERV1 insertions in a conserved intron-1 regulatory element; KIT dosage in melanoblasts (proposed); w^g partial loss of function | W > S > w+: shown in cats; w^g recessive to w+: cat data (section 1.2); S against w^g: untested; mechanism: proposed, UNVERIFIED | W hides all coat loci, not TYR's effect on eyes; S hides locally and enlarges O/o patches; w^g with c^s/c^s is the Birman; linked to L |
+| L | L > l (five variants) | l loss of function; haplosufficiency of a secreted growth factor | recessiveness and compound heterozygotes: shown in cats; mechanism: general principle, looser analogy (mouse, abstract only) | no epistasis with colour loci; linked to KIT |
+
+### 11.5 What remained UNVERIFIED
+
+- That O/O females are as red as O/Y males; how the O deletion switches *ARHGAP36* on (an ectopic enhancer is a proposal [R2]).
+- The amount of product in heterozygotes at any v1 locus: ASIP in A/a, TYRP1 in B/b^l, TYR in C/c, MLPH in D/d, LVRN in T^M/t^b, FGF5 in L/l. Their dominance rests on the phenotype; haplosufficiency is the general explanation, not a cat measurement.
+- The activity of the b protein (TYRP1 with 17 or 18 extra residues) and whether some b transcripts splice normally; whether b/b^l is exactly as dark as b/b.
+- Any measured activity of the cat c^b and c^s enzymes, their temperature curves, and the additive model of the mink phenotype; whether c^s/c and c^b/c are lighter than the homozygotes.
+- The mechanism and the full dominance of I.
+- That *DKK4* haploinsufficiency explains the semidominance of Ti^A through the reaction–diffusion model; whether C63Y/Ti+ and A18V/Ti+ differ.
+- Everything about Sp: mapping, inheritance, dominance, and whether it acts on blotched.
+- That Ti hides Sp, beyond the classical single-locus order.
+- How W and S change KIT expression; why W/w+ is completely white when a cis loss of one copy would be expected to give only partial white; the mode of action of w^g.
+- That S enlarges tortoiseshell patches, as a measurement in cats (it is a developmental explanation [R2]).
+- That O hides b and b^l in orange areas, as a cat comparison (it follows from TYRP1 acting on eumelanin only).
+- That c/c hides O, as an observation (it follows from the role of tyrosinase).
+- That long hair makes the pattern look softer.
+- Whether the three LVRN t^b variants all behave alike in compound heterozygotes with D228N (S59\* with W841\* is shown [R13]); which pairs of FGF5 variants were seen in Kehler et al.'s compound heterozygotes (abstract read only).
+
+---
+
+## 12. Breeds: their genotypes at the site's loci, for presets
+
+Added 1 December 2026. This section says, for 35 breeds and varieties, which genotype at the site's loci a breed preset of the coat builder can show, and how sure each part of that genotype is. The **coat builder** is the site's page where a user sets a genotype and sees the cat drawn; a **preset** is a named genotype stored in `presets.json` (`docs/architecture.md`), which the builder loads in one click. A preset holds alleles and the sex chromosomes only. It cannot hold a grade of white: the builder draws the amount of white of an S cat from the cat's random seed, from the overlapping distributions of section 4.5, so two cats loaded from one S/S preset can show different amounts of white.
+
+The site's loci are O, A, B, C, D, I, T, Ti, Sp, KIT and L, with the alleles of section 10 (C without c^m and c^2, KIT with W, S, w+ and w^g) and the sex chromosomes XX, XY or XXY. At Ti the site offers a single derived allele, Ti^A, which stands for either of the two DKK4 variants, C63Y and A18V (section 10.9); every Ti count below counts either variant as Ti^A.
+
+Two findings decide most of what follows. First, breed genotype data exist for A, B, C, D, KIT and L in many breeds, for Ti in seven breeds and for one T variant in three, and for O, I and Sp in none. Second, a breed has one genotype at a locus only where its registries allow one colour or one pattern there; where they allow several, a preset chooses one, and this section says where it chose.
+
+Terms used below:
+
+- A locus is **fixed** in a breed when every genotyped cat of the breed is homozygous for one allele, and **nearly fixed** when at least 95% are. Both are statements about the sample, given with its size.
+- The **derived allele** of a variant is the one that is not the wild type: a, b, b^l, c^b, c^s, d, w^g, the KIT insertion (W or S), each l variant of FGF5, Ti^A, t^b.
+- The **counts** of a variant in a breed are written x/y/z after the name of the derived allele: the number of genotyped cats with 0, 1 and 2 copies of it, with n, the number of cats with a result, where it differs from the breed's total. "a 3/27/116" means 3 cats A/A, 27 A/a and 116 a/a; "c^s 23/82/1009" means 23 cats without c^s, 82 with one copy and 1,009 c^s/c^s; "KIT insertion 136/10/0" means 136 cats with no insertion and 10 with one.
+- A **registry** is an organisation that keeps a stud book and a written **standard** for each breed, which lists the colours a cat of the breed may have and those that disqualify it from showing. Four are used here: the Cat Fanciers' Association (CFA, United States), the Fédération Internationale Féline (FIFe, Europe), The International Cat Association (TICA) and the Governing Council of the Cat Fancy (GCCF, United Kingdom). A fifth, the World Cat Federation (WCF), appears only as one of the registries of the cats in [R87]. The same breed name can allow different colours in different registries. **AOV** ("any other variety") is CFA's class for a colour that a breed may be registered in but that its standard does not list among its show colours.
+- FIFe names a breed with a three-letter code (SIA Siamese, BAL Balinese, OSH and OLH Oriental Shorthair and Longhair, SBI Birman, PER Persian, BSH British Shorthair, NEM Neva Masquerade, TUV Turkish Van, and so on) and a colour with an **EMS code** (Easy Mind System): colour letters and pattern numbers, such as `n 24` for black spotted tabby and `33` for colourpoint. Section 3.2 lists the codes.
+- A **typical preset** is the genotype of the look a standard describes as the breed's own (a seal point Siamese, a ruddy Abyssinian), not the commonest genotype in the data, which no source counts by colour.
+
+**How a preset is rated.** A locus is **constrained** by a breed when its standards, for the preset's look, allow only one phenotype there: a Siamese must be pointed (C), short-haired (L) and, in CFA, solid-pointed (A) and without white (KIT). Each constrained locus is rated in one of two ways:
+
+- **by data**, when a study of the breed with 30 or more genotyped cats, whose per-breed sample size is known, found 90% or more of them with a genotype that gives the preset's phenotype;
+- **by registry**, when the genotype follows from the standard but the data are absent, from fewer than 30 cats, below 90%, or from a study whose per-breed sample size was not read.
+
+O, I and Sp are rated by registry in every breed, since no study typed them in breeds (12.1); this is said here once and not repeated per breed. A preset is then labelled:
+
+- **established** when every other constrained locus is rated by data;
+- **established at X; registry-defined at Y** when some are rated by data and some by registry, naming the loci;
+- **registry-defined** when none is rated by data;
+- **example** when the breed allows many colours or patterns at most loci, so that the preset shows one cat of the breed and not the breed's genotype; and **not a preset of the breed** when what defines the breed (a coat or a tail) lies outside the site's loci.
+
+A **good preset** is one labelled established, partly established or registry-defined.
+
+**The asterisk.** In the presets below and in the table, an asterisk marks a locus where the preset's genotype is a **choice**, not a finding, and that locus is not rated. A choice is made for one of three reasons: the breed allows several genotypes there and the preset picks one look (the Himalayan division of the Persian allows solid points, a/a, and lynx points, A/-, so the seal point preset's a/a is a choice of the solid seal point, not a statement that Himalayans are a/a); the breed allows anything there and no data exist, so the preset takes the wild type of section 10 (o, A, B, C, D, i, T^M, Ti+, sp+, w+, L); or the locus is hidden by another (T under Ti^A/Ti^A, everything under W) and its allele changes nothing the site draws.
+
+### 12.1 The sources, and what each can say
+
+**Anderson et al. 2022 [R87]** genotyped 11,036 cats, 10,419 of them pedigreed, from 90 breeds and breed types, between 2016 and 2021. The samples came from the cat tests of Wisdom Panel, a commercial genetic testing company (its tests MyCatDNA and Optimal Selection Feline), read on a custom Illumina genotyping array. "The breed of a cat was reported by its owner with accompanying registration information confirming the cat was registered with" TICA, FIFe, CFA or WCF. The per-breed counts below were read from the paper's supplementary table 4 (S4 Table, the spreadsheet `pgen.1009804.s004`, downloaded and read on 1 December 2026); the breed sizes are from its supplementary table 1 (S1 Table). What this source can and cannot say:
+
+- It tests the site's alleles a (ASIP), c^b, c^s and c (TYR), b and b^l (TYRP1), d (MLPH), w^g, and "Partial and Full White" (KIT), and four of the five l variants of FGF5 (M1 to M4; M5, the Maine Coon variant [R23], is not on the panel). It does not test O, I, T, Ti or Sp. The albino c was not found in any cat.
+- **The KIT test does not tell W from S.** "We had a genotyping assay that detected if either one of the variants was present requiring combination of genotype with the cat's phenotype for result interpretation" [R87]. So a count under KIT below is a count of copies of a FERV1 insertion, W or S, and which one it is comes from the cat's look.
+- **The l counts are per variant, and per-cat combinations are not given.** S4 Table gives, for each FGF5 variant, how many cats carry 0, 1 or 2 copies; it does not say which variants one cat carries together. M3 and M4 often lie on one haplotype (section 10.12), so a cat with one M3 and one M4 copy may be L/l. So L is rated by data only where one variant is homozygous in 90% or more of the cats, or where 90% or more carry no l variant at all.
+- The cats are a commercial sample of owners who chose to test, not a random sample of each breed, and they include registered cats of colours that a standard does not allow on the show bench.
+- The assay cannot see an allele it does not test: a Burmese with no c^b copy may carry c^m (mocha [R4]), which is not on the panel.
+
+**Kaelin et al. 2021 [R14], Table 1**, typed DKK4 in breeds, as Ti+/Ti+, Ti+/Ti^A and Ti^A/Ti^A: Abyssinian 0/1/36 (n = 37), Singapura 0/2/24 (n = 26), Burmese 1/1/11 (n = 13); Egyptian Mau 8/0/0, Ocicat 13/0/0, Bengal 10/0/0; Oriental Shorthair and Longhair together, 25 ticked cats all carrying Ti^A and 21 non-ticked cats all Ti+/Ti+. "All breed cats in which Ticked is required (Abyssinian, Singapura) carried" a derived allele, and "in breeds in which tabby markings are required (Egyptian Mau, Ocicat, Bengal), none carried" one. Lyons et al. 2021 [R15] add that ticked "is fixed in the Abyssinian and Singapura cat breeds". Only the Abyssinian count reaches 30 cats.
+
+**Kaelin et al. 2012 [R13]** typed one of the three t^b variants, W841X, in "351 cats from 24 breeds" and report its allele frequency as 1.0 in the Abyssinian, 0.71 in the Birman and 0.77 in the Himalayan, and that W841X "is polymorphic in most breeds of Western origin, but rare or absent in Eastern breeds". The per-breed table (their table S2) was not read here, so the sample size behind each frequency and the list of "Eastern" breeds are not known. Because only one of the three t^b variants was typed, these frequencies are lower bounds for t^b. T is rated by registry or left as a choice in every breed for this reason.
+
+**The registry standards** were read on 1 December 2026: the CFA standard of each breed [R88], the FIFe standards [R89], TICA's "All Breed Standards" of May 2025 [R90] and three GCCF documents [R91–R93]. A standard is cited for what it allows, not as a count of cats.
+
+**No breed data exist for O, I and Sp.** O was not on the 2022 panel (its variant was published in 2025 [R1, R2]); I and Sp have no known variant (sections 10.7 and 10.10). At these three loci a preset's genotype comes from the standard alone: a breed allowed only non-red colours is o/o or o/Y; a breed allowed only silver is I/-; a spotted breed carries Sp in the site's model, which section 10.10 marks as an assumption. Since I/I and I/i look alike and Sp/Sp and Sp/sp+ look alike in the site's model, a preset writes the heterozygote (I/i, Sp/sp+) unless the breed allows only that one phenotype and nothing suggests the other allele is present; the choice changes the kittens of a cross, not the cat drawn.
+
+### 12.2 Pointed breeds (TYR c^s)
+
+**Siamese** (n = 146). c^s/c^s in 145 (c^s 0/1/145), no c^b; a/a in 116 (a 3/27/116); no KIT insertion in 136 (136/10/0). Varies: b 48/70/28 and b^l 119/16/11 (chocolate and cinnamon points), d 39/75/32 (blue, lilac). Registries differ: CFA allows only "seal point, chocolate point, blue point and lilac point", disqualifies white toes and long hair, and has no AOV class [R88]; FIFe SIA allows points in all colour letters, tabby points (21), points with white, and the white Siamese (w 67) [R89]. **L.** The breed is short-haired by standard, and the preset is L/L. The data do not show that: 42 of 146 Siamese carry M4 (M4 104/40/2) and 3 carry M3, so the breed carries long hair, as expected of the breed whose long-haired form is the Balinese; an L/l cat looks the same. 2 Siamese were M4/M4, which the site would draw long-haired; whether they were is not reported. Typical preset: seal point, o/Y, a/a, B/B\*, c^s/c^s, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. T and Ti are hidden by a/a; W841X is "rare or absent in Eastern breeds" [R13], and no Ti count exists for the Siamese. Rating: **established at C, KIT; registry-defined at A (116 of 146, 79%), L (no l copy in at most 104 of 146, 71%)**.
+
+**Balinese** (n = 76). c^s/c^s in 76. Every Balinese carries M4 (M4 0/12/64), and 10 carry M3, so the long hair is consistent with l/l, but only 64 of 76 (84%) are homozygous for one variant. a/a in 60 (79%). No KIT insertion in 68 (89%). CFA splits the breed into a Balinese division, the four Siamese solid points, and a **Javanese division**, the colours CFA's Siamese does not allow (red, cream, cinnamon and fawn points, lynx points and tortie points) [R88]; there is no separate Javanese breed in CFA. Typical preset: seal point Balinese, the Siamese preset with l/l. Rating: **established at C; registry-defined at A, KIT, L**.
+
+**Colorpoint Shorthair (CFA).** A CFA breed for the Siamese body in the colours CFA's Siamese does not allow: red and cream points, lynx points and tortie points; the four Siamese colours are only AOV in it [R88]. Data: 2 cats, both c^s/c^s. Typical preset: red point, O/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. A is a choice: a red shows its stripes whatever A says (section 11.3). In FIFe and GCCF the same cat is a Siamese (section 3). Rating: **registry-defined**.
+
+**Himalayan, colourpoint Persian** (n = 16). In CFA the Himalayan is a division of the Persian; the 16 cats registered as "Himalayan" were all c^s/c^s, 15 were M4/M4 and the 16th M3/M3, with no b [R87]. CFA Himalayan colours: seal, chocolate, blue, lilac, flame (red) and cream points, tortie and lynx points; "white toes, eye color other than blue" disqualify [R88]. FIFe has the same cats as PER 33 [R89]. Typical preset: seal point, o/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, t^b/t^b\*, Ti+/Ti+\*, sp+/sp+, w+/w+, l/l; XY. a/a is the choice explained under "The asterisk": solid seal point rather than seal lynx point. t^b/t^b is chosen from the W841X frequency of 0.77 [R13], whose sample size was not read; it is hidden by a/a. Rating: **registry-defined** (16 cats).
+
+**Birman** (n = 174). c^s/c^s in 172 (0/2/172), w^g/w^g in 159 (w^g 3/12/159, 91%), M4/M4 in 173 [R87]. Anderson et al. give the w^g allele frequency as 95.6%; the counts in S4 Table give (12 + 2 × 159) / (2 × 174) = 330 / 348 = 94.8%. The difference may come from the Birman breed types, which the paper counts separately and S4 Table may pool (UNVERIFIED). They call the gloves "breed-defining"; David et al. found no Birman carrying S [R17], and one Birman of 174 here carried two insertion copies. Varies: a 7/50/117 (seal point and seal tabby point), b 38/87/49, d 21/71/82. Standards: CFA allows six solid point colours, four tortie points and their tabby points, and disqualifies "lack of white gloves on any paw" and eye colour other than blue [R88]; FIFe SBI allows the same plus smoke and silver, without cinnamon or fawn [R89]. Typical preset: seal point Birman, o/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, t^b/t^b\*, Ti+/Ti+\*, sp+/sp+, w^g/w^g, l/l; XY. t^b/t^b is chosen from W841X at 0.71 [R13] (sample not read). Rating: **established** (C, KIT, L). The depth of the gloves varies and has modifiers (section 5), and w^g/w^g gave no gloves in other breeds (below, Chartreux).
+
+**Ragdoll** (n = 1,115). c^s/c^s in 1,009 (c^s 23/82/1009, 90.5%). c^b occurs (1029/67/19): the 19 c^b/c^b and the c^b/c^s cats are sepia and mink Ragdolls, which neither CFA nor FIFe recognises (CFA disqualifies "body and point color other than those listed") [R87, R88]. a/a in 897 (80%); lynx points are allowed, so A is a choice. Patterns: CFA allows colorpoint, mitted, bi-colour and van; FIFe colourpoint, mitted (04) and bicolour (03); in seal, blue, chocolate, lilac, red, cream, tortie and lynx [R88, R89].
+
+- **KIT.** 922 of 1,115 Ragdolls (83%) carry a KIT insertion (193/408/514), so most are mitted, bicolour or van, and the colourpoint is the minority pattern. The data are not split by pattern. The preset is the colourpoint, w+/w+, because it is the one pattern whose KIT genotype follows from its standard (CFA disqualifies "any locket or white spot" in the colorpoint); for the mitted (S/w+) and the bicolour (S/S) the genotype is the breeders' model, not a finding (UNVERIFIED). That 514 cats (46%) carry two copies fits a breed in which the bicolour, if it is S/S, is the commonest pattern; the site may prefer to ship the bicolour as the main preset, labelled "model".
+- **L.** All Ragdolls are long-haired by standard, but only 339 (30%) are homozygous for one variant: M1 698/376/41, M3 636/387/84 (n = 1,107), M4 241/535/339. Counted together, the three variants give 458 + 555 + 1,213 = 2,226 copies in 1,115 cats, 2.0 per cat, which is what l/l in nearly every cat would give if no cat carried two variants on one chromosome; M3 and M4 do often share one (section 10.12), so this is consistent with l/l, not a proof. The preset is l/l on the standard.
+
+Typical preset: seal colourpoint, o/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, l/l; XY; variants seal mitted (S/w+) and seal bicolour (S/S), marked "model". Rating: **established at C; registry-defined at KIT, L**; the mitted and bicolour are **examples**.
+
+**Neva Masquerade (FIFe NEM; the colourpoint Siberian)** (n = 23). c^s/c^s in 23 [R87]. FIFe NEM allows colourpoint in seal, blue, red, cream and tortie, with smoke, tabby, silver, golden and corin forms and with white, and excludes chocolate, lilac, cinnamon and fawn [R89]; CFA has no separate breed, and its Siberian standard allows the same colourpoints [R88]. Long hair: M4 1/5/17, M1 20/2/1, M2 20/3/0. Typical preset: seal tabby point, o/Y, A/A\*, B/B, c^s/c^s, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY. The tabby point is chosen because 21 of 23 carried A (a 9/12/2). Rating: **registry-defined** (23 cats).
+
+### 12.3 Sepia and mink breeds (TYR c^b)
+
+**Burmese** (n = 113). a/a in 109 (a 3/1/109, 96%); c^b/c^b in 99 (c^b 8/6/99, 88%); no KIT insertion in 113; no M4 in 109 [R87]. **Ti is not fixed**: "Among 13 Burmese cats, 11 were homozygous for the Dkk4 p.Ala18Val variant, one was heterozygous, and one was homozygous for the ancestral allele" [R14]. On a solid a/a cat, Ti changes nothing the site draws, since a/a hides ticking as it hides stripes (section 11.3). Of the 14 Burmese without two c^b copies, 3 carried c^s (2 heterozygous, 1 homozygous); the others may carry c^m, which the panel does not test (UNVERIFIED). Varies: b 21/36/56 and d 29/53/31, so the four CFA colours all occur: sable (B/-, D/-), champagne (b/b), blue (d/d) and platinum (b/b d/d). Registries differ: CFA allows only these four, disqualifying "distinct barring on the torso" [R88]; FIFe BUR (the "European" Burmese) also allows red, cream and the torties, without cinnamon, fawn, tabby or white [R89]. Typical preset: sable (CFA) or brown (FIFe), o/Y, a/a, B/B\*, c^b/c^b, D/D\*, i/i, T^M/T^M\*, Ti^A/Ti^A, sp+/sp+, w+/w+, L/L; XY. Ti^A/Ti^A is the genotype of 11 of 13 cats, the likelier one, not a fixed one. Rating: **established at A, KIT, L; registry-defined at C (99 of 113, 88%), Ti (11 of 13)**.
+
+**Tonkinese** (n = 41). a/a in 41; no KIT insertion in 41 [R87]. TYR segregates by design: c^b 11/26/4 and c^s 4/26/11, consistent with 26 c^b/c^s (mink), 4 c^b/c^b (sepia) and 11 c^s/c^s (point). The three patterns are allowed by CFA (mink with aqua eyes, solid, pointed) [R88], TICA (sepia, mink, pointed) [R90] and GCCF (31, 32, 33) [R92]; CFA disqualifies "yellow eyes in mink colors". L: M4 23/16/2, so 18 of 41 carry an l variant. Ti is not typed. Typical preset: natural mink (CFA) or brown Tonkinese (GCCF), o/Y, a/a, B/B\*, c^b/c^s\*, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. c^b/c^s is a choice among the three allowed patterns. A cross of two minks gives 1 sepia : 2 mink : 1 point, which the site can show (section 7, problem 3). Rating: **established at A, KIT; registry-defined at L**; Ti is not rated, since the breed is a/a and its standards say nothing that Ti would change.
+
+**Singapura** (n = 39). c^b/c^b in 38 (0/1/38), A/A in 38 (a 38/1/0), no KIT insertion and no l variant in 39 [R87]; Ti^A in all 26 typed, 24 homozygous [R14]. Carried but not allowed: b 30/9/0 (77% B/B) and d 33/6/0 (85% D/D). Standard: CFA "SEPIA AGOUTI only", disqualifying "barring on tail" and blue eyes [R88]; FIFe SIN "seal sepia ticked only" [R89]. Preset: o/Y, A/A, B/B, c^b/c^b, D/D, i/i, T^M/T^M\*, Ti^A/Ti^A, sp+/sp+, w+/w+, L/L; XY. T is hidden by Ti and not typed. Rating: **established at A, C, KIT, L; registry-defined at B, D, Ti (26 cats)**.
+
+**Bombay** (n = 4). All a/a; 2 carried c^b and 2 carried b [R87]. Standard: CFA black only, "black to the roots", gold to copper eyes [R88]; TICA black only [R90]; in GCCF the Bombay is the black Asian Self, not a separate breed [R93]. Preset: o/Y, a/a, B/B, C/C, D/D, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. The breed was made from Burmese and American Shorthair crosses (breed history, not checked here), so c^b carriers are expected; a c^b/c^b Bombay would be sepia, not black to the roots. Rating: **registry-defined**.
+
+### 12.4 Breeds of one solid colour
+
+**Chartreux** (n = 84). a/a and d/d in 84; B/B in 84; no KIT insertion in 84 [R87]. Standard: blue only in CFA (green eyes and a white locket disqualify) and FIFe [R88, R89]. **w^g.** 18 of 84 Chartreux were w^g/w^g and 33 heterozygous (w^g 33/33/18), and the w^g/w^g cats "were not associated with Gloving based on photographic evidence and owner reports" [R87]. The preset keeps w+/w+ because the site draws white paws for w^g/w^g, which a Chartreux does not have; why w^g/w^g gives no gloves on this background is UNVERIFIED. L: M4 56/28/0, so 28 carry an l variant. Preset: blue, o/Y, a/a, B/B, C/C, d/d, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. C/C in 80 of 84 (95%). Rating: **established at A, B, C, D, and at KIT for the absence of W and S; registry-defined at w^g, L**.
+
+**Russian Blue** (n = 64). a/a and d/d in 63; B/B, no KIT insertion in 64; w+/w+ in 62; no M4 in 62 [R87]. c^s is carried (53/10/1, 83% C/C), and one cat was c^s/c^s, which would be a pointed cat; the paper does not discuss it. Registries differ: CFA disqualifies "any color other than blue" [R88], FIFe allows blue only [R89], GCCF also recognises the Russian Black (RUS n) and the Russian White (RUS w 64) [R91]. Preset: Russian Blue, o/Y, a/a, B/B, C/C, d/d, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. Rating: **established at A, B, D, KIT, L; registry-defined at C**.
+
+**Korat** (n = 51). a/a and d/d in 51; no c^s or c^b; no KIT insertion; no l variant; B/B in 48 (94%) [R87]. Standard: "silver-tipped blue" only in CFA and FIFe [R88, R89]. Preset: as the Russian Blue. The silver tipping is not the I locus as far as any source says, so the preset is i/i (12.9). Rating: **established**.
+
+**Nebelung (TICA)** (n = 1). a/a, d/d and M4/M4 [R87]. Standard: TICA blue only [R90]; not a CFA breed [R88]. Preset: blue longhair, o/Y, a/a, B/B, C/C, d/d, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, l/l; XY. Rating: **registry-defined**.
+
+**Havana Brown (CFA) / Havana (TICA)** (n = 30). a/a in 30, b/b in 29 (b 0/1/29), no KIT insertion in 30, no M4 in 29 [R87]. Carried: d 24/4/2 (80% D/D; lilac is allowed in TICA, not CFA), c^s 17/12/1 (57% C/C), w^g 15/14/1. Standard: CFA brown only, "chocolate-bb" [R88]; TICA chocolate and lilac [R90]. Preset: o/Y, a/a, b/b, C/C, D/D, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. Rating: **established at A, B, KIT, L; registry-defined at C, D, w^g**. The Oriental Shorthair of the same colour is called Havana in FIFe (OSH b) [R89].
+
+**British Shorthair, as the British Blue** (n = 347). The breed is not of one colour: CFA, FIFe and GCCF allow nearly every colour [R88, R89]. The blue is the breed's best-known variety, and that is what a preset can show. Data: d/d 157 (d 60/130/157), a/a 195 (a 103/49/195), c^s/c^s 35 (c^s 239/73/35; colourpoint British are allowed by FIFe as BSH 33 and disqualified by CFA, "evidence of hybridization resulting in the Himalayan pattern"), b/b 45, b^l/b^l 14, KIT insertion 310/29/8, M4/M4 5 and M2 carried by 18 [R87]. The counts are of the breed, not of its blue cats. Preset: British Blue, o/Y, a/a, B/B, C/C, d/d, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY. Rating: **registry-defined**, as a variety.
+
+### 12.5 Ticked breeds
+
+**Abyssinian** (n = 167). A/A in 167 (a 167/0/0); Ti^A in 37 of 37 typed, 36 homozygous [R14]; no KIT insertion; C/C in 165; no M4 in 157 (94%) [R87]. Varies: b^l 45/77/45 (sorrel, genetically cinnamon, section 3) and d 53/74/40 (blue, fawn). Standard: CFA ruddy, cinnamon, blue and fawn only, disqualifying "white anywhere other than nostril, chin, and upper throat area" [R88, R74]; FIFe ABY also allows the four in silver [R89]. Preset: ruddy, o/Y, A/A, B/B\*, C/C, D/D\*, i/i, t^b/t^b\*, Ti^A/Ti^A, sp+/sp+, w+/w+, L/L; XY. **T.** Kaelin et al. report the W841X allele frequency in the Abyssinian as 1.0 [R13], which would make every Abyssinian t^b/t^b, a blotched tabby hidden by Ticked (section 11.3), and a good teaching case. Their per-breed sample size was not read, so t^b/t^b is a choice informed by that frequency, not a rated finding. Rating: **established** (A, C, Ti, KIT, L).
+
+**Somali** (n = 47). As the Abyssinian, with M4/M4 in 47 (l/l by data); A/A in 46; C/C and no KIT insertion in 47; b^l 7/21/19; d 14/22/11 [R87]. Ti is not typed in the Somali; Lyons et al. call it "the hallmark breed with a Ticked phenotype" and bred two obligate heterozygotes from a Somali [R15]. Preset: ruddy Somali, the Abyssinian preset with l/l; Ti^A/Ti^A follows the standard (a ticked coat), and t^b/t^b\* is taken from the Abyssinian. Rating: **established at A, C, KIT, L; registry-defined at Ti**.
+
+### 12.6 Spotted breeds
+
+**Egyptian Mau** (n = 55). Ti+/Ti+ in 8 of 8 [R14]; B/B, C/C (54 of 55), no KIT insertion and no l variant in 55 [R87]. A: 45 of 54 carry A (a 21/24/9); the 9 a/a cats are the smoke. d 48/7/0 (87% D/D). Standard: silver, bronze and smoke, spotted, in CFA (blue eyes disqualify) and FIFe (MAU n 24, ns 24, ns) [R88, R89]. Preset: silver spotted, o/Y, A/A\*, B/B, C/C, D/D, I/i, T^M/T^M\*, Ti+/Ti+, Sp/sp+, w+/w+, L/L; XY. A/A is a choice (A/a looks the same). I/i rather than I/I because the breed also has bronze (i/i) cats, so i is present in the breed; I/I and I/i look alike (section 10.7). Sp/sp+ by the rule of 12.1; the pattern rests on the site's Sp model (section 10.10), and T^M is chosen because spots are thought to come from mackerel stripes [R16]. Rating: **established at B, C, KIT, L; registry-defined at D, Ti (8 cats)**.
+
+**Ocicat** (n = 76). Ti+/Ti+ in 13 of 13 [R14]; A/- in 75 (a 49/26/1); no KIT insertion in 75 (n = 75); no M4 in 74 [R87]. C/C in 67 (88%). Varies: b 22/34/20, b^l 40/26/10, d 29/42/5. Standard: CFA spotted agouti in tawny, chocolate, cinnamon, blue, lavender and fawn and their silvers, with "no reds, creams, or torbies" and no blue eyes [R88]; FIFe the same colours [R89]. Preset: tawny spotted (tawny is black agouti), o/Y, A/A\*, B/B\*, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+, Sp/sp+, w+/w+, L/L; XY. Rating: **established at A, KIT, L; registry-defined at C, Ti (13 cats)**.
+
+**Bengal** (n = 1,703). Mostly A/A (a 1386/289/18), Ti+/Ti+ in 10 of 10 [R14], no KIT insertion (1700/1/0) [R87]. Varies: TYR c^b 1409/268/26 and c^s 821/651/226, which give the "snow" Bengals (seal sepia c^b/c^b, seal mink c^b/c^s, seal lynx point c^s/c^s); the charcoal ASIP haplotype 1368/290/45 [R46, R87]. Standards: CFA brown, black silver, blue and blue silver tabby, snow, and charcoal, in rosetted, spotted or marble pattern [R88]; FIFe BEN brown, seal sepia, seal mink, snow and silver, marbled (22) or spotted (24), with charcoal preliminary since 1 October 2025 [R89]; TICA the same colours, no blue [R90]. Preset: brown spotted, o/Y, A/A\*, B/B, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+, Sp/sp+, w+/w+, L/L; XY; snow variants by C. Rating: **example**: what makes a Bengal look like a Bengal is outside the site's loci (12.9), and a spotted Bengal drawn by the site will look like a spotted tabby.
+
+### 12.7 Breeds defined by white
+
+**Turkish Van** (n = 40). All 40 cats carried two copies of the KIT insertion. The panel cannot tell W from S, and the authors write that "all the cats had two copies of the White Spotting based on the phenotypic observations" [R87]: S/S is their reading of the van look, not a result of the assay. M4/M4 in 38 (95%); C/C in 36 (90%). Varies: a 0/5/35, d 28/11/1; no b^l. Standard: van pattern only; CFA disqualifies coloured areas covering more than 15% of the body, head and tail excluded ("Color in excess of 15% of the entire body"), and allows solid, tabby and tortie with white, excluding the Himalayan pattern, chocolate and lilac; FIFe TUV allows n, a, d (called auburn), e and the torties, solid or tabby [R88, R89]. The classic colour is red (auburn) and white (breed history, not checked; CFA lists it among others). Preset: red van, O/Y, a/a\*, B/B, C/C, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, S/S, l/l; XY. The amount of white is drawn from the seed (opening of this section), so the builder may show an S/S cat with less white than a show Van. Rating: **established at C, L, and at KIT for two insertion copies; registry-defined at KIT for S rather than W**.
+
+**Japanese Bobtail, mi-ke** (n = 9). All 9 HES7 homozygous (the bobtail, outside the site), all with one (5) or two (4) KIT insertion copies [R87]. Standard: CFA allows every colour, "no color or pattern is preferred", and lists the **mi-ke** (Japanese for "three fur", the tri-colour: red, black and white, which English calls calico) among the bi-colours [R88]; FIFe JBS allows all colours except shaded, golden, ticked and points [R89]. The mi-ke is the look the breed is known for: a female O/o with white. Preset: mi-ke, O/o, a/a\*, B/B\*, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, S/w+\*, L/L\*; XX. S/w+ rather than S/S is a choice; the 9 cats do not say which the mi-ke is. Rating: **example**.
+
+**Turkish Angora** (n = 110). CFA lists white first and allows "all colors … equal value" except chocolate, lilac and points; FIFe TUA allows all colours except pointed, chocolate, lilac, cinnamon and fawn [R88, R89]. Data: KIT insertion 36/62/12, which mixes W and S [R87]; M4/M4 in 95 of 110. The white cat is the best-known variety (breed history, not counted). Preset: white, o/Y\*, A/A\*, B/B, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, W/w+, l/l; XY. W hides every coat-colour locus, so the alleles from O to Sp change nothing the site draws; only KIT and the hair length (L) show. Rating: **example**.
+
+### 12.8 Breeds that allow many colours
+
+These breeds have no colour of their own. A preset shows one cat of the breed, and its genotype should be labelled "one of many". What the data constrain:
+
+- **Oriental (Shorthair and Longhair; FIFe OSH and OLH).** The Siamese body in non-pointed colours. OSH (n = 178): a 23/75/80, b 46/83/49, b^l 120/50/8, d 49/82/47, c^s 55/118/5: two in three Orientals carry c^s, a mark of the breed's Siamese origin. CFA allows solid, shaded, smoke, tabby, parti-colour, bicolour and pointed in non-Siamese colours, eyes green [R88]; FIFe OSH allows no pointed colours [R89]. Some are ticked: Kaelin et al. found the ticked and non-ticked Orientals matching the DKK4 alleles (12.1) [R14]. OLH (n = 51): M4/M4 in 48. Example preset: ebony (black) Oriental Shorthair, o/Y\*, a/a\*, B/B\*, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, L/L; XY; havana (b/b) as a variant.
+- **Persian and Exotic.** Persian (n = 120): M4/M4 in 101, with M2 and M3; c^s/c^s in 13 (CFA's Himalayans are Persians), KIT insertion 65/34/19, a 27/33/60, d 36/57/27. Exotic (n = 68): 52 carry one M4 copy; a long-haired Exotic is shown as a Persian in CFA [R87, R88]. CFA divisions: solid, silver and golden, shaded and smoke, tabby, parti-colour, calico and bi-colour, Himalayan [R88]. Example preset: black Persian, o/Y\*, a/a\*, B/B\*, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY; the Exotic with L/l.
+- **Maine Coon** (n = 1,971). a 361/933/677, d 674/947/350, KIT insertion 1292/579/100; c^s and b rare (10 and 6 carriers). Long hair from M3 (793/910/267) and M4 (309/903/759), plus M5, which the panel does not test [R23]. CFA and FIFe exclude chocolate, lilac, cinnamon, fawn and points [R88, R89]. Example preset: brown classic tabby, o/Y\*, A/A\*, B/B, C/C, D/D\*, i/i\*, t^b/t^b\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY (t^b is a choice; the breed's T frequency is not reported).
+- **Norwegian Forest Cat** (n = 121). Long hair from M2: M2/M2 in 75, M2 carried by 110 [R87]; M2 was first found in the breed [R21]. No b, no b^l. Amber (MC1R e) carried by 4 of 120. Chocolate, lilac, cinnamon, fawn and points excluded [R88, R89]. Example preset: brown mackerel tabby with white, o/Y\*, A/A\*, B/B, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, S/w+\*, l/l; XY.
+- **Siberian** (n = 559). No b; c^s/c^s in 84 (pointed Siberians, registered as Siberian where the Neva Masquerade is not a separate breed; FIFe registers them as NEM [R89]); long hair from M4, M1 and M2 together; a 272/214/73 [R87]. Example preset: brown mackerel tabby, o/Y\*, A/A\*, B/B, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY.
+- **Sphynx, Devon Rex, Cornish Rex.** All colours in CFA and FIFe [R88, R89]. The breed-defining coat is outside the site (12.9). The site cannot draw a hairless or curly coat, so a preset shows the colour only, on a normal coat. **Not a preset of the breed**; if the site wants one, any colour, with a note that the coat is drawn as short hair.
+- **Manx.** All colours except "chocolate/lavender/pointed" in CFA; all in FIFe [R88, R89]. The tail is outside the site (12.9). **Not a preset of the breed**.
+
+### 12.9 What a preset cannot show
+
+These breeds are defined, wholly or in part, by alleles outside the site's loci. A preset of the breed shows its colour at the site's loci and nothing of these; the help text of a preset should name them.
+
+| Breed | What the preset cannot show | Gene, allele | Source |
+| --- | --- | --- | --- |
+| Burmese | russet (New Zealand line); mocha (Thai line) | MC1R e^r; TYR c^m | R44; R4 |
+| Norwegian Forest Cat | amber, light amber (FIFe nt, at; newly listed by CFA) | MC1R e | R43, R88, R89 |
+| Kurilian Bobtail (not covered here) | copal | MC1R e^c | R45 |
+| Siberian, British Shorthair, Neva Masquerade | sunshine, extreme sunshine, copper/golden (FIFe u) | CORIN wb alleles | R48–R50, R12 |
+| Persian, Exotic, British | chinchilla and golden shading (the Persian golden is unexplained) | unknown | section 5 |
+| Bengal | rosettes and the marble pattern; charcoal; glitter | unmapped domestic variation; ASIP A^Pbe; FGFR2 | R47; R46; R47 |
+| Egyptian Mau | glitter (reported) | FGFR2 | R47 |
+| Korat, Russian Blue, Chartreux, Nebelung | the silver tipping of the blue coat | unknown; no source ties it to I | not found |
+| Maine Coon | the fifth long-hair variant M5 (drawn as l like the others, but not on the panel of [R87]); polydactyly | FGF5 M5; ZRS of LMBR1 | R23; R63 |
+| Sphynx | hairless coat | KRT71 hr (hr/hr in 303 of 547; 32 cats with no copy, of which "hairlessness could only explain the presence of some of these phenotypes") | R57, R87 |
+| Devon Rex | curly coat | KRT71 re (re/re in 95 of 97 typed) | R57, R87 |
+| Cornish Rex | curly coat | LPAR6 r (r/r in 106 of 106) | R56, R87 |
+| Selkirk Rex, Lykoi, Ural Rex (not covered here) | curly coat; roan hypotrichia | KRT71 Re^S; HR; LIPH | R58, R59, R60 |
+| Manx | taillessness (dominant, homozygous lethal; the panel tests one of four alleles, carried by 7 of 29) | TBXT | R62, R87 |
+| Japanese Bobtail | the bobtail (9 of 9 homozygous) | HES7 | OMIA 001987, R87 |
+| Scottish Fold (not covered here) | folded ears, with skeletal disease | TRPV4 | R61 |
+| Birman, Ragdoll | the exact depth of gloves and mitts (modifiers) | unknown | section 5 |
+
+### 12.10 Summary table
+
+"Preset genotype" lists O, A, B, C, D, I, T, Ti, Sp, KIT, L and the sex chromosomes, in that order. An asterisk marks a choice, not rated (see "The asterisk" above). O, I and Sp are always rated by registry and are not repeated in the "Rating" column. "Data" gives the breed sample of Anderson et al. [R87] and, for Ti, of Kaelin et al. [R14].
+
+| Breed | Preset (look) | Preset genotype | What varies in the breed | Rating | Data | Sources |
+| --- | --- | --- | --- | --- | --- | --- |
+| Siamese | seal point | o/Y, a/a, B/B\*, c^s/c^s, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY | B, D (four points in CFA; all colours, tabby and white in FIFe) | established at C, KIT; registry-defined at A, L | n = 146 | R87, R88, R89, R13 |
+| Balinese | seal point | as Siamese, l/l | B, D; Javanese division colours | established at C; registry-defined at A, KIT, L | n = 76 | R87, R88 |
+| Colorpoint Shorthair | red point | O/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY | O, A, D (red, cream, lynx, tortie points) | registry-defined | n = 2 | R87, R88 |
+| Himalayan | seal point | o/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, t^b/t^b\*, Ti+/Ti+\*, sp+/sp+, w+/w+, l/l; XY | A (lynx), B, D, O | registry-defined | n = 16 | R87, R88, R13 |
+| Birman | seal point | o/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, t^b/t^b\*, Ti+/Ti+\*, sp+/sp+, w^g/w^g, l/l; XY | A (tabby point), B, D, O | established | n = 174 | R87, R88, R89, R13, R17 |
+| Ragdoll | seal colourpoint | o/Y, a/a\*, B/B\*, c^s/c^s, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, l/l; XY | KIT (83% carry an insertion; mitted S/w+, bicolour S/S: model), A (lynx), B, D, O | established at C; registry-defined at KIT, L | n = 1,115 | R87, R88, R89 |
+| Neva Masquerade | seal tabby point | o/Y, A/A\*, B/B, c^s/c^s, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY | A, D, O, I, KIT | registry-defined | n = 23 | R87, R89 |
+| Burmese | sable / brown | o/Y, a/a, B/B\*, c^b/c^b, D/D\*, i/i, T^M/T^M\*, Ti^A/Ti^A, sp+/sp+, w+/w+, L/L; XY | B, D (four colours CFA), O (FIFe); Ti | established at A, KIT, L; registry-defined at C, Ti | n = 113; Ti n = 13 | R87, R14, R88, R89 |
+| Tonkinese | natural mink | o/Y, a/a, B/B\*, c^b/c^s\*, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY | C (sepia, mink, point), B, D | established at A, KIT; registry-defined at L | n = 41 | R87, R88, R90, R92 |
+| Singapura | sepia agouti | o/Y, A/A, B/B, c^b/c^b, D/D, i/i, T^M/T^M\*, Ti^A/Ti^A, sp+/sp+, w+/w+, L/L; XY | none allowed | established at A, C, KIT, L; registry-defined at B, D, Ti | n = 39; Ti n = 26 | R87, R14, R88, R89 |
+| Bombay | black | o/Y, a/a, B/B, C/C, D/D, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY | none allowed (c^b, b carried) | registry-defined | n = 4 | R87, R88, R90, R93 |
+| Chartreux | blue | o/Y, a/a, B/B, C/C, d/d, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY | none allowed (w^g carried, no gloves) | established at A, B, C, D, KIT (W, S); registry-defined at w^g, L | n = 84 | R87, R88, R89 |
+| Russian Blue | blue | as Chartreux | black and white in GCCF only | established at A, B, D, KIT, L; registry-defined at C | n = 64 | R87, R88, R89, R91 |
+| Korat | silver-tipped blue | as Chartreux | none allowed | established | n = 51 | R87, R88, R89 |
+| Nebelung | blue longhair | as Chartreux, l/l | none allowed | registry-defined | n = 1 | R87, R90 |
+| Havana Brown | chocolate | o/Y, a/a, b/b, C/C, D/D, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY | D (lilac, TICA only) | established at A, B, KIT, L; registry-defined at C, D, w^g | n = 30 | R87, R88, R90 |
+| British Shorthair | British Blue | o/Y, a/a, B/B, C/C, d/d, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, w+/w+, L/L; XY | every locus; c^s/c^s in FIFe only | registry-defined (a variety) | n = 347 | R87, R88, R89 |
+| Abyssinian | ruddy | o/Y, A/A, B/B\*, C/C, D/D\*, i/i, t^b/t^b\*, Ti^A/Ti^A, sp+/sp+, w+/w+, L/L; XY | B (b^l sorrel), D (blue, fawn); I (silver, FIFe) | established | n = 167; Ti n = 37 | R87, R14, R13, R88, R89 |
+| Somali | ruddy | as Abyssinian, l/l | as Abyssinian | established at A, C, KIT, L; registry-defined at Ti | n = 47 | R87, R15, R88 |
+| Egyptian Mau | silver spotted | o/Y, A/A\*, B/B, C/C, D/D, I/i, T^M/T^M\*, Ti+/Ti+, Sp/sp+, w+/w+, L/L; XY | A (smoke), I (bronze) | established at B, C, KIT, L; registry-defined at D, Ti | n = 55; Ti n = 8 | R87, R14, R88, R89 |
+| Ocicat | tawny spotted | o/Y, A/A\*, B/B\*, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+, Sp/sp+, w+/w+, L/L; XY | B, D, I (12 colours) | established at A, KIT, L; registry-defined at C, Ti | n = 76; Ti n = 13 | R87, R14, R88, R89 |
+| Bengal | brown spotted | o/Y, A/A\*, B/B, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+, Sp/sp+, w+/w+, L/L; XY | C (snow), I (silver), D (blue); charcoal, rosettes, marble (outside) | example | n = 1,703; Ti n = 10 | R87, R14, R88, R89, R90, R46, R47 |
+| Turkish Van | red van | O/Y, a/a\*, B/B, C/C, D/D\*, i/i, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, S/S, l/l; XY | O, A, D | established at C, L, KIT (two insertions); registry-defined at KIT (S, not W) | n = 40 | R87, R88, R89 |
+| Japanese Bobtail | mi-ke | O/o, a/a\*, B/B\*, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+, S/w+\*, L/L\*; XX | every locus | example | n = 9 | R87, R88, R89 |
+| Turkish Angora | white | o/Y\*, A/A\*, B/B, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, W/w+, l/l; XY | every locus except B, C | example | n = 110 | R87, R88, R89 |
+| Oriental Shorthair | ebony | o/Y\*, a/a\*, B/B\*, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, L/L; XY | every locus; c^s carried by two in three | example | n = 178 | R87, R88, R89, R14 |
+| Persian | black | o/Y\*, a/a\*, B/B\*, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY | every locus | example | n = 120 | R87, R88, R89 |
+| Exotic | black | as Persian, L/l\* | every locus | example | n = 68 | R87, R88 |
+| Maine Coon | brown classic tabby | o/Y\*, A/A\*, B/B, C/C, D/D\*, i/i\*, t^b/t^b\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY | O, A, D, I, T, KIT | example | n = 1,971 | R87, R88, R89 |
+| Norwegian Forest Cat | brown mackerel tabby with white | o/Y\*, A/A\*, B/B, C/C, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, S/w+\*, l/l; XY | O, A, D, I, T, KIT; amber (outside) | example | n = 121 | R87, R88, R89, R43 |
+| Siberian | brown mackerel tabby | o/Y\*, A/A\*, B/B, C/C\*, D/D\*, i/i\*, T^M/T^M\*, Ti+/Ti+\*, sp+/sp+\*, w+/w+\*, l/l; XY | O, A, C (points), D, I, T, KIT; CORIN (outside) | example | n = 559 | R87, R88, R89, R12 |
+| Sphynx, Devon Rex, Cornish Rex | any colour; coat outside the site | any | every locus | not a preset of the breed | n = 547, 447, 106 | R87, R56, R57, R88, R89 |
+| Manx | any colour; tail outside the site | any | every locus | not a preset of the breed | n = 30 | R87, R62, R88, R89 |
+
+**Count.** Of the 35 breeds and varieties (Sphynx, Devon Rex and Cornish Rex counted as three), 22 make good presets: 3 established at every rated locus (Birman, Korat, Abyssinian); 13 established at some loci and registry-defined at others (Siamese, Balinese, Ragdoll as a colourpoint, Burmese, Tonkinese, Singapura, Chartreux, Russian Blue, Havana Brown, Somali, Egyptian Mau, Ocicat, Turkish Van); and 6 registry-defined (Colorpoint Shorthair, Himalayan, Neva Masquerade, Bombay, Nebelung, British Blue). 9 are examples (Bengal, Japanese Bobtail, Turkish Angora, Oriental, Persian, Exotic, Maine Coon, Norwegian Forest Cat, Siberian), and 4 are not presets of the breed (Sphynx, Devon Rex, Cornish Rex, Manx).
+
+### 12.11 What remained UNVERIFIED
+
+- **O, I and Sp in any breed**: no breed genotype data exist; the presets follow the standards. The choice of Sp/sp+ against Sp/Sp, and of I/i against I/I, in the spotted and silver presets is a convention of 12.1, not a finding; the site draws both alike.
+- **Ti**: no count for the Siamese, the Somali, the Tonkinese or any breed outside the seven of 12.1. The Ti+/Ti+ of the Egyptian Mau, Ocicat and Bengal rests on 8, 13 and 10 cats, and the Ti^A/Ti^A of the Singapura and Burmese on 26 and 13.
+- **T**: the W841X frequencies of 1.0 (Abyssinian), 0.71 (Birman) and 0.77 (Himalayan) were read without their sample sizes (table S2 of [R13], not read), and the two other t^b variants were not typed in breeds. Every T allele in the presets is a choice.
+- **KIT**: the Turkish Van's S/S is the authors' reading of the look; the panel cannot tell it from W/W or W/S. Which KIT genotype gives the Ragdoll's mitted and bicolour patterns, and the Japanese Bobtail's mi-ke, is not measured.
+- **L**: the per-cat combinations of the FGF5 variants are not given, so l/l in the Ragdoll, Balinese and other long-haired breeds is read from the standard; whether the 2 M4/M4 Siamese, the M4/M4 Burmese and the M4/M4 Oriental Shorthair were long-haired is not reported.
+- The Birman w^g allele frequency: 94.8% from the counts against 95.6% in the paper.
+- Why 18 w^g/w^g Chartreux have no gloves; what the Burmese without c^b carry (c^m is a guess); the Russian Blue that was c^s/c^s.
+- That the silver tipping of the blue breeds is not I.
+- The registry rows for TICA were read from a May 2025 copy [R90], which may be older than TICA's current standards; GCCF was read only for the Russian, Tonkinese and Asian (Bombay) standards.
+- The "typical" look of the many-colour breeds (Maine Coon brown classic tabby, Persian black, Turkish Angora white, Norwegian Forest brown tabby with white) is a choice for the site, not a count.
+- Breed histories cited in passing (the Bombay from Burmese crosses, the red-and-white Turkish Van as the classic colour) were not checked against a source here.
+
+---
+
 ## Open questions for the spec owner
 
 1. **Ti naming.** Use one "Ti^A" allele, or the two molecular alleles (C63Y / A18V) with OMIA's Ti^A / Ti^CK names? This also affects the Burmese preset.
@@ -1130,3 +1555,19 @@ References added with section 10 (all read on 2026-12-01):
 - [R78] OMIA variant tables of the cat phene pages 001201, 000201, 001249, 000202, 000031, 001429, 001484, 000209, 001737, 001580 and 000439 (suffix -9685), page versions "last updated 01 Dec 2026". https://omia.org/
 - [R79] OMIA 001438-9685, Coat colour, silver (https://omia.org/OMIA001438/9685/), and OMIA 001584-9685, Coat colour, melanin inhibitor (https://omia.org/OMIA001584/9685/); both "Key variant known: no".
 - [R80] Turner P, Robinson R. 1980. Melanin inhibitor: a dominant gene in the domestic cat. *J Hered* 71:427. PMID 7217657. Cited through OMIA 001584; not read.
+- [R81] Kacser H, Burns JA. 1981. The molecular basis of dominance. *Genetics* 97:639–666. doi:10.1093/genetics/97.3-4.639. PMID 7297851, PMC1214416. (general principle; abstract read)
+- [R82] Wilkie AO. 1994. The molecular basis of genetic dominance. *J Med Genet* 31:89–98. doi:10.1136/jmg.31.2.89. PMID 8182727, PMC1049666. (general principle; abstract read)
+- [R83] Zschocke J, Byers PH, Wilkie AOM. 2023. Mendelian inheritance revisited: dominance and recessiveness in medical genetics. *Nat Rev Genet* 24:442–463. doi:10.1038/s41576-023-00574-0. PMID 36806206. (general principle; abstract read)
+- [R84] Kwon BS, Halaban R, Chintamaneni C. 1989. Molecular basis of mouse Himalayan mutation. *Biochem Biophys Res Commun* 161:252–260. doi:10.1016/0006-291x(89)91588-x. PMID 2567165. (mouse; abstract read)
+- [R85] Nocka K, Tan JC, Chiu E, Chu TY, Ray P, Traktman P, Besmer P. 1990. Molecular bases of dominant negative and loss of function mutations at the murine c-kit/white spotting locus: W37, Wv, W41 and W. *EMBO J* 9:1805–1813. doi:10.1002/j.1460-2075.1990.tb08305.x. PMID 1693331, PMC551885. (mouse; abstract read)
+- [R86] Hébert JM, Rosenquist T, Götz J, Martin GR. 1994. FGF5 as a regulator of the hair growth cycle: evidence from targeted and spontaneous mutations. *Cell* 78:1017–1025. doi:10.1016/0092-8674(94)90276-3. PMID 7923352. (mouse; abstract read)
+
+References added with section 12 (all read on 2026-12-01):
+
+- [R87] Anderson H, Davison S, Lytle KM, Honkanen L, Freyer J, Mathlin J, Kyöstilä K, Inman L, Louviere A, Chodroff Foran R, Forman OP, Lohi H, Donner J. 2022. Genetic epidemiology of blood type, disease and trait variants, and genome-wide genetic diversity in over 11,000 domestic cats. *PLoS Genet* 18:e1009804. doi:10.1371/journal.pgen.1009804. PMID 35709088, PMC9202916. Per-breed counts read from S4 Table (https://journals.plos.org/plosgenetics/article/file?type=supplementary&id=10.1371/journal.pgen.1009804.s004) and breed sizes from S1 Table (same URL ending s001); methods read from the full text.
+- [R88] CFA breed standards, one PDF per breed, linked from https://cfa.org/breed/<breed>/ and served at https://cfa.org/wp-content/uploads/2024/03/<breed>-standard.pdf (the Abyssinian under /2024/02/): 32 standards with "©2026" footers and revision years from 1997 to 2026 as printed in each. The colour-class lists at the end of each PDF are marked "for reference purposes only and not an official part of the CFA Show Standard"; they were checked against the standard's text. https://cfa.org/breed/nebelung/ returns 404 (not a CFA breed).
+- [R89] FIFe breed standards, linked from https://fifeweb.org/cats/breeds/, headers dated 01.01.2026 (BLH/BSH and SIB/NEM 01.07.2026): https://fifeweb.org/wp-content/uploads/2023/10/ followed by BAL-SIA-OLH-OSH.pdf, BUR.pdf, SBI.pdf, RAG.pdf, EXO-PER.pdf, BLH-BSH.pdf, CHA.pdf, RUS.pdf, KOR.pdf, ABY-SOM.pdf, SIN.pdf, TUV.pdf, TUA.pdf, MCO.pdf, NFO.pdf, SIB-NEM.pdf, MAU.pdf, OCI.pdf, BEN.pdf, JBS.pdf, MAN-CYM.pdf, SPH.pdf, DRX.pdf and CRX.pdf; and https://fifeweb.org/wp-content/uploads/2025/05/Charcoal-BEN.pdf, https://fifeweb.org/wp-content/uploads/2025/08/Golden-BLH-BSH.pdf.
+- [R90] TICA, All Breed Standards, May 2025, https://tica.org/wp-content/uploads/2025/05/AllBreedStandards.pdf, read through the Wayback Machine copy https://web.archive.org/web/2025id_/https://tica.org/wp-content/uploads/2025/05/AllBreedStandards.pdf because tica.org refused automated access. It may be older than TICA's current standards.
+- [R91] GCCF, Russian Standard of Points, October 2025, https://www.gccfcats.org/wp-content/uploads/2025/11/Russian-SOPs.October-2025.pdf, and Russian Registration Policy, June 2025, https://www.gccfcats.org/wp-content/uploads/2025/08/Russian-Registration-Policy-June-2025.pdf.
+- [R92] GCCF, Tonkinese Standard of Points, June 2025, https://www.gccfcats.org/wp-content/uploads/2025/08/2025-06-Tonkinese-SOP-clean-copy-2.pdf, and Tonkinese EMS codes, issue 6, https://www.gccfcats.org/wp-content/uploads/2023/01/EMS-Codes-Tonkinese-issue-6-2023-01-01.pdf.
+- [R93] GCCF, Asian Standard of Points, May 2024 (the Bombay as the black Asian Self), https://www.gccfcats.org/wp-content/uploads/2024/07/Asian-SOP.May2024.pdf.
