@@ -18,6 +18,14 @@ import { createDefects, type Defects } from "./shell/defects.ts";
 import { ErrorBar } from "./shell/ErrorBar.tsx";
 import { PageLanguage } from "./shell/PageLanguage.tsx";
 
+/** The text of the bar's alert in `language`: its message, with the words of the link. */
+function barMessage(language: Language): string {
+  return shell["errorBar.message"][language].replace(
+    "{issues}",
+    shell["errorBar.issues.link"][language],
+  );
+}
+
 declare global {
   // React's flag for a test that draws with act.
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
@@ -88,7 +96,7 @@ async function drawRoots(store: LanguageStore): Promise<void> {
 /** Expects both roots, the page's lang and its title in `language`. */
 function expectPageIn(language: Language, locale: string): void {
   expect(barContainer.querySelector('[role="alert"]')?.textContent).toBe(
-    shell["errorBar.message"][language],
+    barMessage(language),
   );
   const heading = screenContainer.querySelector("h1");
   expect(heading?.textContent).toBe(shell["site.name"][language]);

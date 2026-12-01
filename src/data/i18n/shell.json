@@ -4,8 +4,12 @@
     "en": "Cat coat genetics"
   },
   "errorBar.message": {
-    "es": "La aplicación ha tenido un error en su propio código, no en nada que hayas hecho. Vuelve a cargar la página para seguir. Para avisar del error, copia sus detalles y envíalos al autor del sitio con unas palabras sobre lo que estabas haciendo.",
-    "en": "The application ran into an error in its own code, not in anything you did. Reload the page to go on. To report the error, copy its details and send them to the site's author with a few words on what you were doing."
+    "es": "La aplicación ha tenido un error en su propio código, no en nada que hayas hecho. Para avisar del error, copia sus detalles y abre {issues}: allí, con una cuenta de GitHub, crea una incidencia nueva, que es un aviso de un problema, y pega los detalles con unas palabras sobre lo que estabas haciendo. Después vuelve a cargar la página para seguir.",
+    "en": "The application ran into an error in its own code, not in anything you did. To report the error, copy its details and open {issues}: there, with a GitHub account, start a new issue, which is a report of a problem, and paste the details with a few words on what you were doing. Then reload the page to go on."
+  },
+  "errorBar.issues.link": {
+    "es": "la página de incidencias de cat_coat en GitHub",
+    "en": "cat_coat's issues page on GitHub"
   },
   "errorBar.copy.label": {
     "es": "Copiar los detalles",
@@ -16,8 +20,8 @@
     "en": "Close"
   },
   "errorBar.copied": {
-    "es": "Los detalles se han copiado. Pégalos en tu mensaje.",
-    "en": "The details have been copied. Paste them into your message."
+    "es": "Los detalles se han copiado. Pégalos en la incidencia nueva.",
+    "en": "The details have been copied. Paste them into the new issue."
   },
   "errorBar.notCopied": {
     "es": "No se han podido copiar los detalles. Selecciónalos en el cuadro «Detalles del error» y cópialos.",

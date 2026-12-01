@@ -12,6 +12,14 @@ import shell from "../src/data/i18n/shell.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
 
+/** The text of the bar's alert in `language`: its message, with the words of the link. */
+function barMessage(language: Language): string {
+  return shell["errorBar.message"][language].replace(
+    "{issues}",
+    shell["errorBar.issues.link"][language],
+  );
+}
+
 test.use({ locale: "en-US" });
 
 /**
@@ -46,9 +54,12 @@ for (const language of ["en", "es"] as const) {
 
     await throwFromHandler(page);
 
-    await expect(page.getByRole("alert")).toHaveText(
-      shell["errorBar.message"][language],
-    );
+    await expect(page.getByRole("alert")).toHaveText(barMessage(language));
+    await expect(
+      page.getByRole("alert").getByRole("link", {
+        name: shell["errorBar.issues.link"][language],
+      }),
+    ).toHaveAttribute("href", "https://github.com/JoseBlanca/cat_coat/issues");
     await expect(
       page.getByRole("button", {
         name: shell["errorBar.copy.label"][language],
@@ -71,9 +82,7 @@ for (const language of ["en", "es"] as const) {
       void Promise.reject(new Error("cat_coat defect: rejected by the test."));
     });
 
-    await expect(page.getByRole("alert")).toHaveText(
-      shell["errorBar.message"][language],
-    );
+    await expect(page.getByRole("alert")).toHaveText(barMessage(language));
   });
 }
 
@@ -92,9 +101,7 @@ test("an index.html without #root shows the bar, drawn before the entry looks fo
   });
   await page.goto("./");
 
-  await expect(page.getByRole("alert")).toHaveText(
-    shell["errorBar.message"].en,
-  );
+  await expect(page.getByRole("alert")).toHaveText(barMessage("en"));
 });
 
 test("Close empties the bar and gives the focus to the page's heading", async ({
@@ -102,9 +109,7 @@ test("Close empties the bar and gives the focus to the page's heading", async ({
 }) => {
   await openHome(page, "en");
   await throwFromHandler(page);
-  await expect(page.getByRole("alert")).toHaveText(
-    shell["errorBar.message"].en,
-  );
+  await expect(page.getByRole("alert")).toHaveText(barMessage("en"));
 
   await page
     .getByRole("button", { name: shell["errorBar.close.label"].en })

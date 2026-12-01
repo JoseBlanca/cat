@@ -1,8 +1,9 @@
 /**
  * The bar at the top of the page that shows an error of our own code
  * (react.md, "Errors"): it says that the application met an error of its
- * own and what to do, with a button that copies the details for a
- * report, and stays until it is closed. The entry draws it in a root of
+ * own and what to do, reload the page, or report the error on the issues
+ * page of the repository, with a button that copies the details for the
+ * report; it stays until it is closed. The entry draws it in a root of
  * its own, `#errors`, outside the application's, so that it stays when
  * React empties the application's root after an error outside every
  * boundary.
@@ -26,6 +27,9 @@ import { Button } from "react-aria-components";
 import shell from "../../data/i18n/shell.json";
 import type { Language } from "../language.ts";
 import type { Defects } from "./defects.ts";
+
+/** Where an error of the site is reported: the issues of its repository. */
+export const ISSUES_URL = "https://github.com/JoseBlanca/cat_coat/issues";
 
 /** What the bar is drawn with. */
 export interface ErrorBarProps {
@@ -99,9 +103,7 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
   const notCopied = outcome?.copied === false;
   return (
     <div>
-      <div role="alert">
-        {shown && <p>{shell["errorBar.message"][language]}</p>}
-      </div>
+      <div role="alert">{shown && message(language)}</div>
       {shown && (
         <div>
           <Button
@@ -145,4 +147,26 @@ function moveFocusAfterClose(): void {
   if (document.activeElement instanceof HTMLElement) {
     document.activeElement.blur();
   }
+}
+
+/**
+ * The message of the bar in `language`, with `{issues}` drawn as the link
+ * to the issues page. The texts test checks that both languages hold the
+ * same placeholders, and the bar's tests draw it in both.
+ */
+function message(language: Language): ReactElement {
+  const parts = shell["errorBar.message"][language].split("{issues}");
+  const [before, after] = parts;
+  if (parts.length !== 2 || before === undefined || after === undefined) {
+    throw new Error(
+      `cat_coat defect: errorBar.message in ${language} must hold {issues} once.`,
+    );
+  }
+  return (
+    <p>
+      {before}
+      <a href={ISSUES_URL}>{shell["errorBar.issues.link"][language]}</a>
+      {after}
+    </p>
+  );
 }

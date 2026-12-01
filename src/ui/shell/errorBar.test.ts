@@ -9,8 +9,17 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import shell from "../../data/i18n/shell.json";
+import type { Language } from "../language.ts";
 import { createDefects, type Defects } from "./defects.ts";
 import { ErrorBar } from "./ErrorBar.tsx";
+
+/** The text of the bar's alert in `language`: its message, with the words of the link. */
+function barMessage(language: Language): string {
+  return shell["errorBar.message"][language].replace(
+    "{issues}",
+    shell["errorBar.issues.link"][language],
+  );
+}
 
 declare global {
   // React's flag for a test that draws with act.
@@ -47,10 +56,10 @@ function giveClipboard(write: (text: string) => Promise<void>): void {
   });
 }
 
-/** Draws the bar in English, and lets its words in after the first task. */
-async function drawBar(): Promise<void> {
+/** Draws the bar, and lets its words in after the first task. */
+async function drawBar(language: Language = "en"): Promise<void> {
   act(() => {
-    root.render(createElement(ErrorBar, { defects, language: "en" }));
+    root.render(createElement(ErrorBar, { defects, language }));
   });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -81,6 +90,25 @@ function statusText(): string | null | undefined {
   return container.querySelector('[role="status"]')?.textContent;
 }
 
+describe("the message", () => {
+  test.each<Language>(["en", "es"])(
+    "in %s, links to the issues page of the repository, by a text that says where it goes",
+    async (language) => {
+      await drawBar(language);
+      reportDefect("cat_coat defect: one.");
+
+      const link = container.querySelector('[role="alert"] a');
+      expect(link?.getAttribute("href")).toBe(
+        "https://github.com/JoseBlanca/cat_coat/issues",
+      );
+      expect(link?.textContent).toBe(shell["errorBar.issues.link"][language]);
+      expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+        barMessage(language),
+      );
+    },
+  );
+});
+
 describe("an error reported before the bar is drawn", () => {
   test("finds the alert drawn empty, and its words put in on a later task", () => {
     vi.useFakeTimers();
@@ -96,7 +124,7 @@ describe("an error reported before the bar is drawn", () => {
       vi.runAllTimers();
     });
     expect(container.querySelector('[role="alert"]')).toBe(alert);
-    expect(alert?.textContent).toBe(shell["errorBar.message"].en);
+    expect(alert?.textContent).toBe(barMessage("en"));
   });
 });
 

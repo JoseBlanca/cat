@@ -16,6 +16,14 @@ import { createDefects, defectsRootOptions, type Defects } from "./defects.ts";
 import { ErrorBar } from "./ErrorBar.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
 
+/** The text of the bar's alert in `language`: its message, with the words of the link. */
+function barMessage(language: Language): string {
+  return shell["errorBar.message"][language].replace(
+    "{issues}",
+    shell["errorBar.issues.link"][language],
+  );
+}
+
 declare global {
   // React's flag for a test that draws with act.
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
@@ -110,7 +118,7 @@ describe("a screen that throws while it is drawn", () => {
       expect(screenContainer.innerHTML).toBe(
         '<main><h1 tabindex="-1">Heading of the screen</h1></main>',
       );
-      expect(alertText()).toBe(shell["errorBar.message"][language]);
+      expect(alertText()).toBe(barMessage(language));
       expect(defects.getState().first?.origin).toBe("boundary");
       expect(defects.details()).toContain(THROWN);
     },
@@ -146,7 +154,7 @@ describe("an error outside every boundary", () => {
     screenRoot.render(createElement(Screen, { fails: true }));
 
     await vi.waitFor(() => {
-      expect(alertText()).toBe(shell["errorBar.message"].en);
+      expect(alertText()).toBe(barMessage("en"));
     });
     expect(defects.getState().first?.origin).toBe("drawing");
     expect(screenContainer.innerHTML).toBe("");
