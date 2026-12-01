@@ -12,8 +12,11 @@ import {
   type AlleleOf,
   AUTOSOMAL_LOCI,
   type AutosomalLocus,
+  LOCI,
+  type LocusId,
 } from "./loci.ts";
 import {
+  allelesInView,
   areas,
   type CoatColour,
   type ColouredCoat,
@@ -913,6 +916,103 @@ const WILD_COLOUR: CoatColour = {
   pattern: "mackerel",
   silver: "none",
 };
+
+describe("which carried alleles show, allelesInView", () => {
+  /** The alleles at `locus` of the cat, as "allele:shows" or "allele:hidden". */
+  function inView(genotype: Genotype, locus: LocusId): string[] {
+    return allelesInView(reactionNorm(genotype), locus).map(
+      ({ allele, shows }) => `${allele}:${shows ? "shows" : "hidden"}`,
+    );
+  }
+
+  test("A/a: A shows, a is hidden by dominance", () => {
+    expect(inView(cat({ A: ["a", "A"] }), "A")).toEqual([
+      "A:shows",
+      "a:hidden",
+    ]);
+  });
+
+  test("a homozygote shows its one allele, once", () => {
+    expect(inView(cat({ A: ["a", "a"] }), "A")).toEqual(["a:shows"]);
+  });
+
+  test("W/w+ with B/b: at B both hidden, at KIT W shows and w+ is hidden", () => {
+    const genotype = cat({ KIT: ["wwt", "W"], B: ["B", "b"] });
+    expect(inView(genotype, "B")).toEqual(["B:hidden", "b:hidden"]);
+    expect(inView(genotype, "KIT")).toEqual(["W:shows", "wwt:hidden"]);
+  });
+
+  test("c^s/c: c is hidden; c^b/c^s: both show, mink", () => {
+    expect(inView(cat({ C: ["c", "cs"] }), "C")).toEqual([
+      "cs:shows",
+      "c:hidden",
+    ]);
+    expect(inView(cat({ C: ["cb", "cs"] }), "C")).toEqual([
+      "cb:shows",
+      "cs:shows",
+    ]);
+  });
+
+  test("b/b^l: b^l is hidden; Ti^A/Ti+ and S/w+: both show", () => {
+    expect(inView(cat({ B: ["b", "bl"] }), "B")).toEqual([
+      "b:shows",
+      "bl:hidden",
+    ]);
+    expect(inView(cat({ Ti: ["Tiwt", "TiA"] }), "Ti")).toEqual([
+      "TiA:shows",
+      "Tiwt:shows",
+    ]);
+    expect(inView(cat({ KIT: ["S", "wwt"] }), "KIT")).toEqual([
+      "S:shows",
+      "wwt:shows",
+    ]);
+  });
+
+  test("c/c with A/a: at A both hidden, and c itself shows", () => {
+    const genotype = cat({ C: ["c", "c"], A: ["A", "a"] });
+    expect(inView(genotype, "A")).toEqual(["A:hidden", "a:hidden"]);
+    expect(inView(genotype, "C")).toEqual(["c:shows"]);
+  });
+
+  test("under W, C is hidden unless TYR forces the eyes", () => {
+    expect(inView(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), "C")).toEqual([
+      "cs:shows",
+    ]);
+    expect(inView(cat({ KIT: ["W", "wwt"], C: ["C", "cs"] }), "C")).toEqual([
+      "C:hidden",
+      "cs:hidden",
+    ]);
+  });
+
+  test("under W the hair and O's of a white cat: L shows, O is hidden", () => {
+    const genotype = cat({ KIT: ["W", "W"], L: ["l", "l"] }, FEMALE_TORTIE);
+    expect(inView(genotype, "L")).toEqual(["l:shows"]);
+    expect(inView(genotype, "O")).toEqual(["O:hidden", "o:hidden"]);
+  });
+
+  test("XX O/o: both show; an XY male shows his one allele", () => {
+    expect(inView(cat({}, FEMALE_TORTIE), "O")).toEqual(["O:shows", "o:shows"]);
+    expect(inView(cat({}, MALE_ORANGE), "O")).toEqual(["O:shows"]);
+  });
+
+  test("every allele carried, and no other, over every locus", () => {
+    fc.assert(
+      fc.property(genotypeArbitrary, (genotype) => {
+        const norm = reactionNorm(genotype);
+        for (const locus of LOCI) {
+          const carried =
+            locus === "O"
+              ? genotype.sexChromosomes.x.map((x) => x.O)
+              : genotype.autosomes[locus];
+          const listed = allelesInView(norm, locus).map(({ allele }) => allele);
+          expect(new Set(listed)).toEqual(new Set<string>(carried));
+          expect(listed.length).toBe(new Set(listed).size);
+        }
+      }),
+      { seed: 1, numRuns: 2000 },
+    );
+  });
+});
 
 describe("the types forbid what cannot happen", () => {
   // Each @ts-expect-error below fails the type check, `npm run typecheck`,

@@ -31,7 +31,7 @@ import type {
   TClass,
   TiClass,
 } from "./loci.ts";
-import { classOf } from "./loci.ts";
+import { ALLELES, classOf } from "./loci.ts";
 
 /** The type of eumelanin, the B class: black, chocolate or cinnamon. */
 export type Eumelanin = BClass;
@@ -624,4 +624,167 @@ function eyesOf(tyr: TyrClass, kit: Alleles<KitAllele>): Eyes {
     case "full":
       return unforced;
   }
+}
+
+/**
+ * An allele the cat carries at a locus, and whether it shows in the cat
+ * (`docs/specs/ui/genotype-editor.md`, section 7, "Shows or hidden").
+ */
+export interface AlleleInView<L extends LocusId> {
+  /** The allele, once even when the cat carries two copies. */
+  readonly allele: AlleleOf[L];
+  /** Whether the allele shows in the cat; false when it is hidden. */
+  readonly shows: boolean;
+}
+
+/**
+ * The alleles the cat carries at `locus`, in order of dominance, each
+ * with whether it shows, read from the reaction norm and its steps and
+ * never from the genotype (`docs/architecture.md`, invariant 10). An
+ * allele is hidden for one of three causes:
+ * - dominance: in a pair x/y, x is hidden when the class of x/y equals
+ *   the class of y/y, so a in A/a, c in c^s/c (research, sections 1.2
+ *   and 2.2);
+ * - W: when the KIT step makes the coat white, every allele of a locus
+ *   whose steps are all hidden is hidden, O, B, D, Ti, T, Sp, A and I,
+ *   and C's too unless TYR forces the eyes (research, section 2.1, rows 1
+ *   and 2);
+ * - c/c: the same when the albino step makes the coat white; c itself
+ *   shows.
+ *
+ * Other epistasis, a/a hiding the pattern, is left to the steps of the
+ * explanation. Never throws for a norm made by `reactionNorm`.
+ */
+export function allelesInView<L extends LocusId>(
+  norm: ReactionNorm,
+  locus: L,
+): readonly AlleleInView<L>[] {
+  const { carried, hiddenByDominance } = pairAt(norm, locus);
+  const masked = maskedByWhite(norm, locus);
+  return ALLELES[locus]
+    .filter((allele) => carried.includes(allele))
+    .map((allele) => ({
+      allele,
+      shows: !masked && !hiddenByDominance.has(allele),
+    }));
+}
+
+/** The alleles of a locus read from the steps, and those its dominance hides. */
+interface PairInView {
+  /** The alleles the cat carries at the locus. */
+  readonly carried: readonly string[];
+  /** The alleles whose pair has the class of the other allele's homozygote. */
+  readonly hiddenByDominance: ReadonlySet<string>;
+}
+
+/**
+ * The alleles of `locus` as a step read them, and those its dominance
+ * hides. Each autosomal locus is read from a step that is in every norm;
+ * a step without the pair of its locus is a defect.
+ */
+function pairAt(norm: ReactionNorm, locus: LocusId): PairInView {
+  switch (locus) {
+    case "O":
+      return {
+        carried: stepOf(norm, "orange").alleles.O ?? missing(locus),
+        hiddenByDominance: new Set(),
+      };
+    case "A":
+      return dominanceOf(
+        stepOf(norm, "patternVisibility").alleles.A ?? missing(locus),
+        (pair) => classOf("A", pair),
+      );
+    case "B":
+      return dominanceOf(
+        stepOf(norm, "pigments").alleles.B ?? missing(locus),
+        (pair) => classOf("B", pair),
+      );
+    case "C":
+      return dominanceOf(
+        stepOf(norm, "colourpoint").alleles.C ?? missing(locus),
+        (pair) => classOf("C", pair),
+      );
+    case "D":
+      return dominanceOf(
+        stepOf(norm, "pigments").alleles.D ?? missing(locus),
+        (pair) => classOf("D", pair),
+      );
+    case "I":
+      return dominanceOf(
+        stepOf(norm, "silver").alleles.I ?? missing(locus),
+        (pair) => classOf("I", pair),
+      );
+    case "T":
+      return dominanceOf(
+        stepOf(norm, "pattern").alleles.T ?? missing(locus),
+        (pair) => classOf("T", pair),
+      );
+    case "Ti":
+      return dominanceOf(
+        stepOf(norm, "pattern").alleles.Ti ?? missing(locus),
+        (pair) => classOf("Ti", pair),
+      );
+    case "Sp":
+      return dominanceOf(
+        stepOf(norm, "pattern").alleles.Sp ?? missing(locus),
+        (pair) => classOf("Sp", pair),
+      );
+    case "KIT":
+      return dominanceOf(
+        stepOf(norm, "whiteSpotting").alleles.KIT ?? missing(locus),
+        (pair) => classOf("KIT", pair),
+      );
+    case "L":
+      return dominanceOf(
+        stepOf(norm, "hairLength").alleles.L ?? missing(locus),
+        (pair) => classOf("L", pair),
+      );
+  }
+}
+
+/** A defect: a step that read a locus without its pair. */
+function missing(locus: LocusId): never {
+  throw new Error(`cat_coat defect: no step holds the pair of ${locus}.`);
+}
+
+/**
+ * The pair x/y with the alleles its dominance hides: x is hidden when
+ * the class of x/y equals the class of y/y. A homozygote hides nothing.
+ */
+function dominanceOf<X extends string>(
+  pair: Alleles<X>,
+  classOfPair: (pair: Alleles<X>) => string,
+): PairInView {
+  const [first, second] = pair;
+  const ofPair = classOfPair(pair);
+  const hidden = new Set<string>();
+  if (first !== second) {
+    if (classOfPair([second, second]) === ofPair) {
+      hidden.add(first);
+    }
+    if (classOfPair([first, first]) === ofPair) {
+      hidden.add(second);
+    }
+  }
+  return { carried: pair, hiddenByDominance: hidden };
+}
+
+/**
+ * Whether a white coat hides every allele of `locus`: when W or c/c makes
+ * the coat white, a locus whose steps are all hidden; and, under W alone,
+ * C, unless TYR forces the eyes.
+ */
+function maskedByWhite(norm: ReactionNorm, locus: LocusId): boolean {
+  const byKit = stepOf(norm, "kit").stops;
+  const byAlbino = stepOf(norm, "albino").stops;
+  if (!byKit && !byAlbino) {
+    return false;
+  }
+  const stepsOfLocus = norm.steps.filter((step) => step.loci.includes(locus));
+  if (stepsOfLocus.every((step) => step.hidden)) {
+    return true;
+  }
+  return (
+    locus === "C" && !byAlbino && stepOf(norm, "eyes").eyes.kind !== "forced"
+  );
 }
