@@ -14,9 +14,9 @@ written on 1 December 2026 before any code, from three sources:
 - the research that corrected it, [`docs/research/cat-coat-genetics-research.md`](research/cat-coat-genetics-research.md);
 - the decisions the owner took in conversation on 1 December 2026, each marked "decided by the owner" below.
 
-State: **revised** on 1 December 2026, after the architecture-reviewer
-and first-reader subagents; on the branch `design/architecture`; not yet
-approved by the owner.
+State: **approved** by the owner on 1 December 2026, after revision by
+the architecture-reviewer and first-reader subagents. The open points
+of section 15 were decided the same day, each as recommended.
 
 cat_coat is a set of static web applications that teach genetics with
 the coat of the domestic cat, in Spanish and in English. The first is
@@ -616,9 +616,12 @@ three are added by this design.
   named.
 - **What is lost when the tab is closed**: section 8.
 
-## 15. Open points for the owner
+## 15. Decided points
 
-Each has a recommendation, and what is done meanwhile.
+These were open in the draft. The owner took every recommendation on 1
+December 2026, so each recommendation below is now the decision, and
+"meanwhile" means "from now on". The owner also approved the artwork of
+`assets/cat/` the same day.
 
 1. **The alleles offered in v1** (research, open questions 1, 3 and 4).
    Recommended, and done meanwhile:

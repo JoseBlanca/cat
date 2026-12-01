@@ -9,13 +9,12 @@ the explanation and the drawing are made from:
 - `src/core/resolve.ts`: the chain that turns a genotype into a
   phenotype and the steps of its explanation.
 
-Written on 1 December 2026. State: **revised** on 1 December 2026,
-after the spec-reviewer (two rounds) and first-reader subagents; not
-yet approved.
+Written on 1 December 2026. State: **approved** by the owner on 1 December 2026,
+after revision by the spec-reviewer (two rounds) and first-reader
+subagents.
 It is on the branch `design/architecture`, and there is no code yet. It
 develops sections 1 to 4 of
-[`docs/architecture.md`](../../architecture.md), itself awaiting
-approval, and depends on no other spec.
+[`docs/architecture.md`](../../architecture.md), approved the same day, and depends on no other spec.
 
 The genetics comes from the research,
 [`docs/research/cat-coat-genetics-research.md`](../../research/cat-coat-genetics-research.md),
@@ -547,7 +546,10 @@ The full run of all genotypes is timed when the code exists. If it
 takes under a minute, it joins every test run; if longer, it becomes a
 script of its own, run before a release.
 
-## 5. Open points
+## 5. Decided points
+
+These were open in the draft. The owner took every recommendation on 1
+December 2026, so "done meanwhile" below is the decision.
 
 1. **The alleles offered in v1** (`docs/architecture.md`, Open 1;
    research, open questions 1, 3 and 4). Meanwhile, as recommended
