@@ -169,7 +169,7 @@ export const WILD_TYPE: { readonly [L in LocusId]: AlleleOf[L] } = {
  * `"B/b"`, never `"b/B"`. For `["B", "b", "bl"]` it is `"B/B" | "B/b" |
  * "B/bl" | "b/b" | "b/bl" | "bl/bl"`, one key for each pair.
  */
-export type PairKey<T extends readonly string[]> = T extends readonly [
+type PairKey<T extends readonly string[]> = T extends readonly [
   infer First extends string,
   ...infer Rest extends readonly string[],
 ]
@@ -181,10 +181,9 @@ export type PairKey<T extends readonly string[]> = T extends readonly [
  * A table declared with `satisfies ClassTable<…>` that misses a pair, or
  * names one that is not a pair of the locus, does not compile.
  */
-export type ClassTable<
-  T extends readonly string[],
-  C extends string,
-> = Readonly<Record<PairKey<T>, C>>;
+type ClassTable<T extends readonly string[], C extends string> = Readonly<
+  Record<PairKey<T>, C>
+>;
 
 /** The class of an A genotype (spec, section 1). */
 export type AClass = "agouti" | "nonAgouti";
@@ -223,14 +222,14 @@ export interface ClassOf {
 }
 
 /** A/– is agouti, a/a non-agouti (research, section 1.1). */
-export const A_CLASSES = {
+const A_CLASSES = {
   "A/A": "agouti",
   "A/a": "agouti",
   "a/a": "nonAgouti",
 } as const satisfies ClassTable<typeof A_ALLELES, AClass>;
 
 /** B > b > b<sup>l</sup>: b/b<sup>l</sup> is chocolate (research, section 1.2 B). */
-export const B_CLASSES = {
+const B_CLASSES = {
   "B/B": "black",
   "B/b": "black",
   "B/bl": "black",
@@ -245,7 +244,7 @@ export const B_CLASSES = {
  * and c<sup>s</sup>/c behave like the homozygotes. That they are lighter
  * is marked UNVERIFIED there, so the class is the same.
  */
-export const C_CLASSES = {
+const C_CLASSES = {
   "C/C": "full",
   "C/cb": "full",
   "C/cs": "full",
@@ -259,21 +258,21 @@ export const C_CLASSES = {
 } as const satisfies ClassTable<typeof C_ALLELES, CClass>;
 
 /** D/– is dense, d/d dilute (research, section 1.1). */
-export const D_CLASSES = {
+const D_CLASSES = {
   "D/D": "dense",
   "D/d": "dense",
   "d/d": "dilute",
 } as const satisfies ClassTable<typeof D_ALLELES, DClass>;
 
 /** I/– is silver (research, section 1.1); a dosage effect is not substantiated (section 1.2 I). */
-export const I_CLASSES = {
+const I_CLASSES = {
   "I/I": "silver",
   "I/i": "silver",
   "i/i": "none",
 } as const satisfies ClassTable<typeof I_ALLELES, IClass>;
 
 /** T<sup>M</sup>/– is mackerel, t<sup>b</sup>/t<sup>b</sup> blotched (research, section 1.1). */
-export const T_CLASSES = {
+const T_CLASSES = {
   "TM/TM": "mackerel",
   "TM/tb": "mackerel",
   "tb/tb": "blotched",
@@ -283,14 +282,14 @@ export const T_CLASSES = {
  * Ticked is semidominant: Ti<sup>A</sup>/Ti<sup>+</sup> keeps bars on the
  * legs and tail (research, section 1.2 Ti).
  */
-export const TI_CLASSES = {
+const TI_CLASSES = {
   "TiA/TiA": "ticked",
   "TiA/Tiwt": "tickedResidual",
   "Tiwt/Tiwt": "none",
 } as const satisfies ClassTable<typeof TI_ALLELES, TiClass>;
 
 /** Sp/– is spotted; the dominance is assumed (research, sections 1.1, 1.2 Sp). */
-export const SP_CLASSES = {
+const SP_CLASSES = {
   "Sp/Sp": "spotted",
   "Sp/sp": "spotted",
   "sp/sp": "none",
@@ -302,7 +301,7 @@ export const SP_CLASSES = {
  * the research says S is "presumably dominant" to both and marks it
  * UNVERIFIED, and the owner took this class (spec, section 5, point 2).
  */
-export const KIT_CLASSES = {
+const KIT_CLASSES = {
   "W/W": "white",
   "W/S": "white",
   "W/wwt": "white",
@@ -316,7 +315,7 @@ export const KIT_CLASSES = {
 } as const satisfies ClassTable<typeof KIT_ALLELES, KitClass>;
 
 /** L/– is short, l/l long (research, section 1.2 L). */
-export const L_CLASSES = {
+const L_CLASSES = {
   "L/L": "short",
   "L/l": "short",
   "l/l": "long",
@@ -340,7 +339,7 @@ interface AllelesTuple {
  * The class table of each autosomal locus. Each entry must be the table
  * of its own locus: B's table under C does not compile.
  */
-export const CLASS_TABLES: {
+const CLASS_TABLES: {
   readonly [L in AutosomalLocus]: ClassTable<AllelesTuple[L], ClassOf[L]>;
 } = {
   A: A_CLASSES,
