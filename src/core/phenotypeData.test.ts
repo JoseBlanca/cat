@@ -174,11 +174,6 @@ describe("readPhenotypeData refuses", () => {
       { kind: "invalidField", path: "eyesUnderW.certainty" },
     ],
     [
-      "a source not in sources.json",
-      withSection("whiteGrade", { sources: ["R18", "R999"] }),
-      { kind: "unknownSource", path: "whiteGrade.sources.1", found: "R999" },
-    ],
-    [
       "an empty list of sources",
       withSection("eyesUnderW", { sources: [] }),
       { kind: "invalidField", path: "eyesUnderW.sources", found: "[]" },

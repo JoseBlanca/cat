@@ -12,7 +12,6 @@
  * change.
  */
 
-import sources from "../data/sources.json";
 import { KIT_ALLELES, type KitAllele } from "./loci.ts";
 import type { WhiteNameClass } from "./phenotype.ts";
 import { fail, ok, type Result } from "./result.ts";
@@ -36,7 +35,7 @@ export type EyeOutcome = (typeof EYE_OUTCOMES)[number];
 export interface WhiteGradeData {
   /** The tables are illustrative: no study gives them. */
   readonly certainty: "illustrative";
-  /** The ids of `sources.json` they rest on. */
+  /** The ids of `sources.json` they rest on; the data test checks that each is there. */
   readonly sources: readonly string[];
   /** The weights of each grade for `spottingLow`, one copy of S. */
   readonly spottingLow: readonly number[];
@@ -52,7 +51,7 @@ export interface WhiteGradeData {
 export interface EyesUnderWData {
   /** The weights are illustrative. */
   readonly certainty: "illustrative";
-  /** The ids of `sources.json` they rest on. */
+  /** The ids of `sources.json` they rest on; the data test checks that each is there. */
   readonly sources: readonly string[];
   /** The weights of both blue, odd and neither blue, keyed by the second allele of the KIT pair, whose first is W. */
   readonly byPartner: Readonly<
@@ -94,12 +93,6 @@ export type PhenotypeDataError =
       readonly kind: "sharesNotRising";
       readonly path: string;
       readonly found: string;
-    }
-  | {
-      /** A source that `sources.json` does not list. */
-      readonly kind: "unknownSource";
-      readonly path: string;
-      readonly found: string;
     };
 
 /**
@@ -110,8 +103,11 @@ export type PhenotypeDataError =
  * shares that do not rise from grade to grade, or fall outside 0 to 80;
  * a class other than the three; outcomes other than both blue, odd and
  * neither blue in that order; a `byPartner` without exactly the four KIT
- * alleles; a certainty other than `"illustrative"`; a source not in
- * `sources.json`.
+ * alleles; a certainty other than `"illustrative"`; a list of sources
+ * that is empty or holds something other than a text. Whether each
+ * source is in `sources.json` is checked by the data test,
+ * `src/data/sources.test.ts`, as for `loci.json`, so that the page does
+ * not download the sources.
  */
 export function readPhenotypeData(
   json: unknown,
@@ -151,9 +147,6 @@ const WHITE_GRADE_FIELDS = [
   "nameClass",
 ] as const;
 const EYES_FIELDS = ["certainty", "sources", "outcomes", "byPartner"] as const;
-
-/** The ids of `sources.json`. */
-const SOURCE_IDS: ReadonlySet<string> = new Set(Object.keys(sources));
 
 function readWhiteGrade(
   raw: unknown,
@@ -231,7 +224,7 @@ function readEyesUnderW(
   });
 }
 
-/** The certainty, which must be illustrative, and the sources, each listed in `sources.json`. */
+/** The certainty, which must be illustrative, and the sources, a list of texts that is not empty. */
 function readHeader(
   raw: JsonObject,
   path: string,
@@ -246,13 +239,6 @@ function readHeader(
   for (const [index, source] of named.entries()) {
     if (typeof source !== "string")
       return invalid(`${path}.sources.${String(index)}`, source);
-    if (!SOURCE_IDS.has(source)) {
-      return fail({
-        kind: "unknownSource",
-        path: `${path}.sources.${String(index)}`,
-        found: source,
-      });
-    }
     read.push(source);
   }
   return ok(read);

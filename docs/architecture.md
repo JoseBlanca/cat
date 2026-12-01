@@ -665,13 +665,20 @@ three are added by this design.
   and the artwork, which is 32 KB gzipped (section 9). The nearest measured figure:
   popnei_web's first script, with the same React and React Aria, was
   113.30 KB gzipped in English alone (`.claude/skills/coding/configs.md`).
-  The budget for the builder's first load is 150 KB gzipped, scripts
-  and artwork together. It is measured on the first build and written
-  here, and a page over it comes back to this design. Measured at
-  commit `ac6be44`: the home page loads one script of 83.80 KB gzipped,
-  mostly react-dom; the builder adds the artwork and its screens. A class of
-  thirty on one school network loads it thirty times. The shared chunks
-  are cached once for the whole site.
+  The budget for the builder's first load is 160 KB gzipped, scripts
+  and artwork together, decided by the owner, who accepted a larger first
+  load on 1 December 2026; it was 150 KB. A page over it comes back to
+  this design. Measured at commit `ac6be44`: the home page loads one
+  script of 83.80 KB gzipped, mostly react-dom. Measured on 1 December
+  2026, once `sources.json` had left the page (it was 8.7 KB of the
+  159.8 KB the builder first loaded): the builder loads 150.46 KB
+  gzipped by Vite's count, its HTML 0.36, the shared script with React,
+  React Aria and the shell 85.99, the builder's script with the core,
+  the texts and the artwork 63.75, and Vite's runtime 0.36; its two
+  style sheets add 2.28, 152.74 KB in all. Compressed at the highest
+  level of gzip, as a server may send them, the same files are
+  150.68 KB. A class of thirty on one school network loads it thirty
+  times. The shared chunks are cached once for the whole site.
 - **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
   its input (section 12).

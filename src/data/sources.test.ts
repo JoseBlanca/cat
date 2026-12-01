@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import loci from "./loci.json";
+import phenotype from "./phenotype.json";
 import sources from "./sources.json";
 
 /** The research, whose references and sections sources.json reproduces. */
@@ -16,6 +17,21 @@ describe("sources.json", () => {
     for (const [locus, data] of Object.entries(loci)) {
       for (const source of data.sources) {
         expect(IDS.has(source), `${locus}: ${source}`).toBe(true);
+      }
+    }
+  });
+
+  // The reader of phenotype.json does not check its sources, so that the
+  // page does not download sources.json; this test does (phenotype.md,
+  // section 3).
+  test("every source named in phenotype.json exists", () => {
+    for (const [section, data] of [
+      ["whiteGrade", phenotype.whiteGrade],
+      ["eyesUnderW", phenotype.eyesUnderW],
+    ] as const) {
+      expect(data.sources.length, section).toBeGreaterThan(0);
+      for (const source of data.sources) {
+        expect(IDS.has(source), `${section}: ${source}`).toBe(true);
       }
     }
   });

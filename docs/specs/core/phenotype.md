@@ -255,8 +255,13 @@ is not a positive integer; a row of grades that is not ten non-negative
 integers; a row of weights with no positive weight; shares that do not
 rise from grade to grade, or fall outside 0 to 80; a class other than
 the three; a `byPartner` without exactly the four KIT alleles; a
-certainty other than `"illustrative"`; a source not in `sources.json`. A
-refusal is a defect of the build, found by the data test.
+certainty other than `"illustrative"`; a list of sources that is empty or
+holds something other than a text. A refusal is a defect of the build,
+found by the data test. That each source is in `sources.json` is checked
+by the data test, `src/data/sources.test.ts`, and not by the reader, as
+for `loci.json`: moved there on 1 December 2026 for the download budget,
+since the reader's check put the whole of `sources.json`, 8.7 kB gzipped,
+in the builder's first load (`docs/architecture.md`, section 14).
 
 ## 4. The phenotype (`phenotype.ts`)
 
