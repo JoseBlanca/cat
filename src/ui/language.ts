@@ -105,6 +105,25 @@ export function readStoredLanguage(
   }
 }
 
+/**
+ * Writes `language` to the browser's storage under `LANGUAGE_STORAGE_KEY`,
+ * as the user's last choice. Writing can throw, in a private window or a
+ * full storage, and the choice is then kept by the address alone.
+ *
+ * @param storage gives the storage, as for `readStoredLanguage`.
+ */
+export function writeStoredLanguage(
+  language: Language,
+  storage: () => Pick<Storage, "setItem"> = () => window.localStorage,
+): void {
+  try {
+    storage().setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Nothing to do: the next page opens in the address's language, or
+    // the browser's.
+  }
+}
+
 /** The language of the page now open, chosen as `chooseLanguage` says. */
 export function pageLanguage(): Language {
   return chooseLanguage(
