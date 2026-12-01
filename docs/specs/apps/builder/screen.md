@@ -18,8 +18,8 @@ described as chance and genes we don't model. **Phase 6, revised,
 and approved by the owner**, 1 December 2026, decided by the owner
 the same day and revised after a spec-reviewer and a first-reader: the
 editor's rows grouped in blocks, and a gene panel beside the editor;
-the parts marked "phase 6" await approval. **Revised after phase 6,
-awaiting the owner's approval**, 1 December 2026, for the owner's
+the parts marked "phase 6" are approved. **Revised after phase 6, and
+approved by the owner**, 1 December 2026, for the owner's
 decisions of that day: the gene panel a summary, glossary popovers, the
 icon of a link to a new tab, and no seed on the screen. **Amended by the owner on 1
 December 2026**, after seeing phase 5 (`genotype-editor.md`, its
@@ -94,7 +94,8 @@ this screen writes an allele by hand.
   why, "This genotype leaves nothing to chance." /
   "Este genotipo no deja nada al azar." (`builder.reroll.nothing`,
   joined to the button by `aria-describedby`). Pressing it does nothing
-  (**Open 3**).
+  The owner decided on 1 December 2026 that the inactive state is shown
+  by colour only, with no visible reason line.
 - **The seed stays in the code**, in the state of the page, and is what
   the link of piece 3 will carry, so that a shared link draws the same
   cat.
@@ -403,15 +404,10 @@ colour of a non-blue eye under W, open before, is settled: gold.
 2. **Whether to rename the type `Environment` `Residual`.** It changes
    the code's names, not the screen, which says "chance and genes we
    don't model" either way. Meanwhile: `Environment`.
-3. **Whether the inactive button also says why in visible text.** The
-   owner decided an inactive look by colour and a reason a screen reader
-   hears. A sighted user who cannot tell the colour, or who presses it
-   and sees nothing happen, gets no reason, and WCAG 1.4.1 asks that
-   colour not be the only way a state is shown. Options: keep it as
-   decided; or show the same reason as a line under the button while it
-   is inactive, in place of its "about" line. Recommended: the visible
-   line, which costs one line of text and serves both. Meanwhile: as
-   decided, with the reason for screen readers only.
+Decided: whether the inactive button also says why in visible text,
+open in the revision after phase 6. The owner decided on 1 December
+2026: colour only, with `aria-disabled`, the button focusable and the
+reason for screen readers; no visible line.
 
 ## 8. Not in this spec
 

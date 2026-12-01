@@ -7,8 +7,7 @@ now (`docs/specs/apps/builder/screen.md`), and the cross simulator will
 use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026, for amendment C below; before it,
+Written on 1 December 2026. State: **revised and approved by the owner**, 1 December 2026, for amendment C below; before it,
 approved by the owner on 1 December 2026 for the additions of phase 6 of the
 builder, decided by the owner the same day and revised after a
 spec-reviewer and a first-reader: the rows grouped in blocks (section 1)

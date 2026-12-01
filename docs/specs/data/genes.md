@@ -7,8 +7,9 @@ sources. The builder's gene panel reads it now
 7), and the gene pages of a later piece will read the same entries, so
 that a sentence about a gene is written once.
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026, after the owner saw phase 6: the panel is
+Written on 1 December 2026. State: **revised and approved by the owner**, 1 December 2026, after the owner saw phase 6, with "(assumed)" on
+the summary lines that rest on an assumption (I, Sp, and S with
+w<sup>g</sup>), as the owner asked: the panel is
 a summary, and what it no longer shows is kept here for the gene pages
 (section 4). Before, approved by the owner the same day, after a
 spec-reviewer and a first-reader who read the texts as a
@@ -178,7 +179,7 @@ in its `.dominance` line, and not by the two forms above.
 | key | es | en |
 |---|---|---|
 | `genes.I.molecular` | No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda. | Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited. |
-| `genes.I.allele.I.looks` | Plateado: fondo casi blanco; en un gato liso, humo. | Silver: a near-white ground; on a solid cat, smoke. |
+| `genes.I.allele.I.looks` | Plateado (dominante, supuesto): fondo casi blanco; en un gato liso, humo. | Silver (dominant, assumed): a near-white ground; on a solid cat, smoke. |
 | `genes.I.allele.I.dominance` | La literatura clásica y un laboratorio comercial lo describen como {term:dominant} sobre {i}; ningún artículo actual lo ha confirmado. | The classical literature and a commercial laboratory describe it as {term:dominant} over {i}; no current paper has confirmed it. |
 | `genes.I.allele.I.dna` | El cambio que usa un test comercial no se ha publicado. Frena el pigmento del pelo, más la {term:phaeomelanin} que la {term:eumelanin}. | The change used by a commercial test has not been published. It suppresses pigment in the hair, the {term:phaeomelanin} more than the {term:eumelanin}. |
 | `genes.I.allele.i.looks` | Con dos copias: fondo de color normal. | With two copies: normal ground colour. |
@@ -224,7 +225,7 @@ UNVERIFIED (research, table 2.2 and section 10.14).
 | key | es | en |
 |---|---|---|
 | `genes.Sp.molecular` | No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda; quizá sean varios genes, y aquí se trata como uno solo, una suposición. | Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited; it may be several genes, and here it is treated as one, an assumption. |
-| `genes.Sp.allele.Sp.looks` | Moteado: las rayas del atigrado rayado se rompen en manchas. | Spotted: the mackerel stripes break into spots. |
+| `genes.Sp.allele.Sp.looks` | Moteado (dominante, supuesto): las rayas del atigrado rayado se rompen en manchas. | Spotted (dominant, assumed): the mackerel stripes break into spots. |
 | `genes.Sp.allele.Sp.dominance` | Se supone {term:dominant} sobre {sp}. | It is assumed to be {term:dominant} over {sp}. |
 | `genes.Sp.allele.sp.looks` | Con dos copias: sin moteado; las rayas siguen siendo rayas. | With two copies: not spotted; the stripes stay stripes. |
 
@@ -236,7 +237,7 @@ UNVERIFIED (research, table 2.2 and section 10.14).
 | `genes.KIT.allele.W.looks` | Todo blanco; ojos azules y sordera más frecuentes. | All white; blue eyes and deafness more frequent. |
 | `genes.KIT.allele.W.dominance` | Es {term:dominant} sobre los otros tres. | It is {term:dominant} over the other three. |
 | `genes.KIT.allele.W.dna` | Un trozo corto de un {term:retrovirus} antiguo está insertado en un {term:intron} del gen. | A short piece of an old {term:retrovirus} sits in an {term:intron} of the gene. |
-| `genes.KIT.allele.S.looks` | Manchas blancas: algo de blanco con una copia, mucho con dos. | White spotting: some white with one copy, much with two. |
+| `genes.KIT.allele.S.looks` | Manchas blancas: algo de blanco con una copia, mucho con dos; con {wg}, como con {wwt} (supuesto). | White spotting: some white with one copy, much with two; with {wg}, as with {wwt} (assumed). |
 | `genes.KIT.allele.S.dominance` | Con {term:incompleteDominance} sobre {wwt}, y mucho solapamiento entre una copia y dos. Se supone que domina sobre {wg}. | Incompletely dominant over {wwt} ({term:incompleteDominance}), with wide overlap between one copy and two. It is assumed to be dominant over {wg}. |
 | `genes.KIT.allele.S.dna` | El {term:retrovirus} entero, en el mismo sitio. | The whole {term:retrovirus}, at the same place. |
 | `genes.KIT.allele.wwt.looks` | Sin blanco. | No white. |

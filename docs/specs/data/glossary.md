@@ -11,8 +11,7 @@ tab, so the cat on the page is kept, and says so by an icon and a text
 for screen readers only. This replaces the gloss in parentheses of the
 first version, decided the same day.
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026, for the popovers, the icon of a new tab
+Written on 1 December 2026. State: **revised and approved by the owner**, 1 December 2026, for the popovers, the icon of a new tab
 and the term `mendelianVariation`; the rest approved by the owner the
 same day. It is read by the gene panel
 ([`docs/specs/ui/genotype-editor.md`](../ui/genotype-editor.md), section
