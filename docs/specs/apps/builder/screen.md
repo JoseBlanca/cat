@@ -7,8 +7,8 @@ cat of the same genotype, and the colour of the eyes as a choice where no
 locus forces it, the cat's genetic background.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes, and awaiting the owner's
-approval. On 1 December 2026 the owner renamed the concepts
+the spec-reviewer and first-reader passes, and **approved** by the owner on 1
+December 2026. On 1 December 2026 the owner renamed the concepts
 (`docs/architecture.md`, section 1): the reaction norm (once
 "phenotype"), the environment, the genetic background and the phenotype
 (once "individual"), and the sex-chromosome complement (once

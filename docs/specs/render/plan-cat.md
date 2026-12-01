@@ -10,8 +10,8 @@ its white in the exported file, or a calico whose patches fall
 differently in Safari than in Chrome.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes, and awaiting the owner's
-approval. On 1 December 2026 the owner renamed the concepts
+the spec-reviewer and first-reader passes, and **approved** by the owner on 1
+December 2026. On 1 December 2026 the owner renamed the concepts
 (`docs/architecture.md`, section 1): what this spec called the
 individual is the phenotype, and what it called the phenotype is the
 reaction norm, which the phenotype carries; `planCat` now takes the

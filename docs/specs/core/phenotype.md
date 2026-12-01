@@ -21,8 +21,8 @@ different seeds can differ, in what the core gives, only in the grade of
 white of a cat with S and in the eyes of a cat made white by W.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes, and awaiting the owner's
-approval. On 1 December 2026 the owner renamed the concepts: what this
+the spec-reviewer and first-reader passes, and **approved** by the owner on 1
+December 2026. On 1 December 2026 the owner renamed the concepts: what this
 spec called the individual, made by `realize`, is the phenotype, made by
 `phenotype`; what it called the phenotype is the reaction norm; the
 user's choices are the genetic background; the seed is the environment.

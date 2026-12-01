@@ -8,8 +8,8 @@ use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes, and awaiting the owner's
-approval. On 1 December 2026 the owner renamed the karyotype the
+the spec-reviewer and first-reader passes, and **approved** by the owner on 1
+December 2026. On 1 December 2026 the owner renamed the karyotype the
 **sex-chromosome complement**, the set of sex chromosomes a cat
 carries, XX, XY or XXY: to them a karyotype is what is seen under the
 microscope. No code yet. It serves use

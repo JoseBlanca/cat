@@ -665,7 +665,7 @@ December 2026, so "done meanwhile" below is the decision.
 
 Added on 1 December 2026 by the builder's first piece
 (`docs/specs/ui/genotype-editor.md`). It changes this approved spec, so
-it **awaits the owner's approval** with the specs of the piece. The
+the owner **approved** it with the specs of the piece on 1 December 2026. The
 spare X is not carried by the link of piece 3: a reload loses it, which
 changes only what the next change from XY keeps. A user who changes the sex chromosomes in the builder
 must not lose the allele of an X: an O/o female made XY and then XX
