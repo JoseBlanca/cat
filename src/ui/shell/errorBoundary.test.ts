@@ -98,11 +98,11 @@ function alertText(): string | null | undefined {
 
 describe("a screen that throws while it is drawn", () => {
   test.each<Language>(["en", "es"])(
-    "leaves its heading alone, and the bar says so in %s",
+    "leaves its heading alone, in the page's main landmark, and the bar says so in %s",
     (language) => {
       draw(language, true);
       expect(screenContainer.innerHTML).toBe(
-        '<h1 tabindex="-1">Heading of the screen</h1>',
+        '<main><h1 tabindex="-1">Heading of the screen</h1></main>',
       );
       expect(alertText()).toBe(shell["errorBar.message"][language]);
       expect(defects.getState().first?.origin).toBe("boundary");
