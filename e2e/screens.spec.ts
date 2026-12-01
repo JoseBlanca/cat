@@ -130,6 +130,10 @@ for (const state of STATES) {
         if (state.asLeft !== true) {
           await page.mouse.move(0, 0);
           await page.evaluate(() => {
+            // No focus ring left on the last menu the script chose.
+            if (document.activeElement instanceof HTMLElement) {
+              document.activeElement.blur();
+            }
             window.scrollTo(0, 0);
           });
         }

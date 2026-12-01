@@ -224,7 +224,7 @@ test("the line of S over wg shows for that pair only, in either order", async ({
   ).toBeVisible();
 });
 
-test("the Tab key reaches the home link, the re-roll, then the editor's menus in its order", async ({
+test("the Tab key reaches the home link, the re-roll, then every menu of the editor in its order", async ({
   page,
   browserName,
 }) => {
@@ -237,7 +237,7 @@ test("the Tab key reaches the home link, the re-roll, then the editor's menus in
   await openBuilder(page, "en");
   await page.locator("body").focus();
   const order: string[] = [];
-  for (let step = 0; step < 7; step += 1) {
+  for (let step = 0; step < 24; step += 1) {
     await page.keyboard.press("Tab");
     order.push(
       await page.evaluate(() => {
@@ -263,10 +263,148 @@ test("the Tab key reaches the home link, the re-roll, then the editor's menus in
     text("builder.reroll", "en"),
     text("genotypeEditor.complement", "en"),
     text("genotypeEditor.xOnly", "en", locus("O")),
-    text("genotypeEditor.allele1", "en", locus("A")),
-    text("genotypeEditor.allele2", "en", locus("A")),
-    text("genotypeEditor.allele1", "en", locus("B")),
+    ...["A", "B", "C", "D", "I", "T", "Ti", "Sp", "KIT", "L"].flatMap((id) => [
+      text("genotypeEditor.allele1", "en", locus(id)),
+      text("genotypeEditor.allele2", "en", locus(id)),
+    ]),
   ]);
+});
+
+/** The menu of an allele of a locus: the first or the second. */
+function alleleMenu(
+  page: Page,
+  language: Language,
+  locus: string,
+  which: 1 | 2,
+): Locator {
+  return menu(
+    page,
+    text(`genotypeEditor.allele${String(which)}`, language, {
+      locus: locusLabel(locus, language),
+    }),
+  );
+}
+
+/** Whether a menu shows an allele, by its accessible name. */
+async function expectShown(
+  target: Locator,
+  language: Language,
+  locus: string,
+  which: 1 | 2,
+  allele: string,
+): Promise<void> {
+  const label = text(`genotypeEditor.allele${String(which)}`, language, {
+    locus: locusLabel(locus, language),
+  });
+  await expect(target).toHaveAccessibleName(
+    menuName(label, alleleValue(locus, allele, language)),
+  );
+}
+
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, the arrows and a typed letter on a closed menu change the allele without opening it: one cat, one announcement each`, async ({
+    page,
+  }) => {
+    await openBuilder(page, language, [1]);
+    const said = await recordAnnouncements(page);
+    const changed = text("builder.announce.changed", language);
+    const first = alleleMenu(page, language, "KIT", 1);
+    const before = await description(page, language);
+    await first.focus();
+
+    // A typed letter: w+ to S, a cat with white.
+    await page.keyboard.press("s");
+    await expectShown(first, language, "KIT", 1, "S");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(status(page)).toHaveText(changed);
+    expect(await said()).toEqual([changed]);
+    expect(await description(page, language)).not.toBe(before);
+
+    // The right arrow: the next allele, S to w+, the cat without white.
+    await page.keyboard.press("ArrowRight");
+    await expectShown(first, language, "KIT", 1, "wwt");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    expect(await said()).toEqual([changed, changed]);
+    expect(await description(page, language)).toBe(before);
+
+    // The left arrow: the allele before, w+ to S again.
+    await page.keyboard.press("ArrowLeft");
+    await expectShown(first, language, "KIT", 1, "S");
+    expect(await said()).toEqual([changed, changed, changed]);
+  });
+}
+
+test("in an open list the arrows move, Enter chooses, and Escape closes without a change", async ({
+  page,
+}) => {
+  await openBuilder(page, "en", [1]);
+  const said = await recordAnnouncements(page);
+  const first = alleleMenu(page, "en", "C", 1);
+  await first.focus();
+  await page.keyboard.press("Enter");
+  const listbox = page.getByRole("listbox");
+  await expect(listbox).toBeVisible();
+  // The option chosen has the focus, and is marked selected, not only by colour.
+  await expect(
+    listbox.getByRole("option", { name: alleleName("C", "C", "en") }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(listbox).toHaveCount(0);
+  await expectShown(first, "en", "C", 1, "C");
+  await expect(first).toBeFocused();
+  expect(await said()).toEqual([]);
+
+  await page.keyboard.press("ArrowDown");
+  await expect(listbox).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(listbox).toHaveCount(0);
+  await expectShown(first, "en", "C", 1, "cs");
+  await expect(first).toBeFocused();
+  expect(await said()).toEqual([text("builder.announce.same", "en")]);
+});
+
+test("choosing S/wg with the keyboard says the cat, then the note of KIT, as one announcement; the notes describe their menus", async ({
+  page,
+}) => {
+  await openBuilder(page, "en", [1]);
+  const note = text("genotypeEditor.pairAssumed", "en", {
+    dominant: "S",
+    recessive: "wg",
+  });
+  const spNote = text("genotypeEditor.dominanceAssumed", "en");
+  for (const which of [1, 2] as const) {
+    await expect(
+      alleleMenu(page, "en", "Sp", which),
+    ).toHaveAccessibleDescription(spNote);
+    await expect(
+      alleleMenu(page, "en", "KIT", which),
+    ).toHaveAccessibleDescription("");
+  }
+  await setPair(page, "en", "KIT", "S", "wwt");
+  const said = await recordAnnouncements(page);
+  const second = alleleMenu(page, "en", "KIT", 2);
+  await second.focus();
+  await page.keyboard.press("ArrowRight");
+  await expectShown(second, "en", "KIT", 2, "wg");
+  const expected = `${text("builder.announce.same", "en")} ${note}`;
+  await expect(status(page)).toHaveText(expected);
+  expect(await said()).toEqual([expected]);
+  for (const which of [1, 2] as const) {
+    await expect(
+      alleleMenu(page, "en", "KIT", which),
+    ).toHaveAccessibleDescription(note);
+  }
+  // A change of another locus, with the note still there, does not say it
+  // again.
+  const hair = alleleMenu(page, "en", "L", 1);
+  await hair.focus();
+  await page.keyboard.press("ArrowRight");
+  await expectShown(hair, "en", "L", 1, "l");
+  expect(await said()).toEqual([expected, text("builder.announce.same", "en")]);
 });
 
 test("each action is announced once: changed, the same, and the seed after a re-roll", async ({
@@ -381,6 +519,12 @@ for (const language of ["en", "es"] as const) {
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
     await setPair(page, language, "C", "cs", "cs");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+    // The notes of an assumed dominance, and a list open.
+    await setPair(page, language, "KIT", "S", "wg");
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+    await alleleMenu(page, language, "C", 1).click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
   });
 
   test(`in ${language}, at 320 px nothing scrolls sideways, and the targets are 24 px at least`, async ({
@@ -410,6 +554,32 @@ for (const language of ["en", "es"] as const) {
       .getByRole("button", { name: text("builder.reroll", language) })
       .boundingBox();
     expect(button?.height ?? 0).toBeGreaterThanOrEqual(24);
+
+    // With a list open, the longest names, C's and KIT's, fit the window,
+    // and each option is 24 px high at least.
+    for (const locus of ["C", "KIT"]) {
+      const opener = alleleMenu(page, language, locus, 1);
+      await opener.scrollIntoViewIfNeeded();
+      await opener.click();
+      const listbox = page.getByRole("listbox");
+      await expect(listbox).toBeVisible();
+      const list = await listbox.boundingBox();
+      expect(list?.x ?? -1).toBeGreaterThanOrEqual(0);
+      expect((list?.x ?? 0) + (list?.width ?? 1000)).toBeLessThanOrEqual(320);
+      for (const option of await listbox.getByRole("option").all()) {
+        expect(
+          (await option.boundingBox())?.height ?? 0,
+        ).toBeGreaterThanOrEqual(24);
+      }
+      const sideways = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(sideways, `${locus}'s list open`).toBeLessThanOrEqual(0);
+      await page.keyboard.press("Escape");
+      await expect(listbox).toHaveCount(0);
+    }
   });
 
   test(`in ${language}, the error bar on the builder passes axe`, async ({
