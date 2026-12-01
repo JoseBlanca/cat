@@ -62,9 +62,15 @@ browsers alone. Not used without a fallback that the flows try:
 
 The list is of the ones a screen of cat_coat is likely to reach for, not
 of all of them; an API not named here is looked up on MDN against the
-floor before it is used. A plugin of ESLint that checks the floor,
-`eslint-plugin-compat`, would be a new dependency, which is the owner's
-decision (`SKILL.md`, "Dependencies").
+floor before it is used. Since 1 December 2026 the lint checks the floor
+too, with `eslint-plugin-compat` and the `browserslist` of
+`package.json` (`configs.md`), but only in part: it catches
+`requestIdleCallback` and the other functions and objects reached from
+a global, and misses a method called on a variable,
+`element.showPopover()`, `element.checkVisibility()`, and the recent
+ones its tables lack, `URL.canParse`, `AbortSignal.any` and
+`document.startViewTransition`. A lint that passes does not show that
+the code keeps to the floor; this list and MDN still do.
 
 Two of the options go beyond `strict` and change how code is written:
 

@@ -33,7 +33,9 @@ export default defineConfig({
   input: {
     index: page("index"),
   },
-  // The floor of the browsers (typescript.md).
+  // The floor of the browsers (typescript.md). Vite does not read the
+  // "browserslist" of package.json, which the lint reads, so the two are
+  // written twice and eslint.config.test.ts checks that they agree.
   build: { target: ["chrome111", "edge111", "firefox115", "safari16.4"] },
   // The tests that need no browser (testing.md, "Vitest"). The include
   // names src/ and .test.ts, so that the Playwright files of e2e/, which

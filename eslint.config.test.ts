@@ -10,6 +10,8 @@
 import { ESLint } from "eslint";
 import tseslint from "typescript-eslint";
 import { describe, expect, test } from "vitest";
+import packageJson from "./package.json";
+import viteConfig from "./vite.config.ts";
 
 const eslint = new ESLint({
   cwd: import.meta.dirname,
@@ -203,5 +205,41 @@ describe("src/ui and src/apps write no text in the code", () => {
         `export declare function format(key: string): string;\n${component(jsx)}`,
       ),
     ).toEqual([]);
+  });
+});
+
+/**
+ * eslint-plugin-compat sees a global function or a property of a global
+ * object, and not a method of a variable, `element.showPopover()`, whose
+ * type it does not read (typescript.md, "DOM APIs above the floor").
+ */
+describe("what runs in the browser calls nothing the floor lacks", () => {
+  test.each([
+    ["src/ui/probe.ts", "requestIdleCallback(() => undefined);"],
+    ["src/apps/home/probe.ts", "requestIdleCallback(() => undefined);"],
+    ["src/core/probe.ts", "requestIdleCallback(() => undefined);"],
+    ["src/ui/probe.ts", "export const a = navigator.userActivation;"],
+  ])("%s refuses %s", async (file, code) => {
+    expect(await refusedBy(file, `${code}\n`)).toContain("compat/compat");
+  });
+
+  test.each([
+    ["src/ui/probe.test.ts", "requestIdleCallback(() => undefined);"],
+    [
+      "src/ui/probe.ts",
+      'if (typeof requestIdleCallback === "function") {\n  requestIdleCallback(() => undefined);\n}',
+    ],
+  ])("%s allows %s", async (file, code) => {
+    expect(await refusedBy(file, `${code}\n`)).not.toContain("compat/compat");
+  });
+
+  test("the build's target is the lint's browserslist", () => {
+    const list = packageJson.browserslist;
+    const desktop = list
+      .filter((query) => !query.startsWith("ios_saf "))
+      .map((query) => query.replace(" >= ", ""));
+    expect(viteConfig.build?.target).toEqual(desktop);
+    const safari = list.find((query) => query.startsWith("safari "));
+    expect(list).toContain(safari?.replace("safari", "ios_saf"));
   });
 });

@@ -513,6 +513,14 @@ Decided by the owner on 1 December 2026 (section 15, point 5):
   the lint come with the `recommended` config of
   `eslint-plugin-react-hooks`, already taken.
 
+Decided by the owner on 1 December 2026, apart from section 15:
+- `eslint-plugin-compat`: the lint refuses, in the code that runs in the
+  browser, a function of the browser that the floor below lacks. It sees
+  only the ones reached from a global, `requestIdleCallback`, and not a
+  method called on a variable, `element.showPopover()`, so it is a
+  second net beside the check on MDN, not a replacement
+  (`.claude/skills/coding/typescript.md`).
+
 No library for the texts, none for charts yet, no web worker. A chart
 for the cross and a worker are each a design of their own
 (`.claude/skills/designing/SKILL.md`, the expected cases).
@@ -520,6 +528,9 @@ for the cross and a worker are each a design of their own
 **Browsers**: Chrome and Edge 111, Firefox 115, Safari 16.4, the floor of
 popnei_web, until the owner sets this project's own (Open 6). Every
 API the code uses is checked against it in MDN's compatibility tables.
+The floor is written once, as the `browserslist` of `package.json`,
+which the lint reads; Vite's `build.target` repeats it, since Vite does
+not read that list, and a test fails when the two disagree.
 
 ## 11. The invariants
 

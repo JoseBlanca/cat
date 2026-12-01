@@ -2,6 +2,7 @@
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
+import compat from "eslint-plugin-compat";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
@@ -320,6 +321,15 @@ export default defineConfig(
         { patterns: [testOnly] },
       ],
     },
+  },
+  {
+    // What runs in the browser calls no function of the browser that the
+    // floor lacks (typescript.md), the floor being the "browserslist" of
+    // package.json. A call behind a check that the function exists, the
+    // fallback that typescript.md asks for, passes. The tests run in node.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}", "src/**/testSupport.ts"],
+    extends: [compat.configs["flat/recommended"]],
   },
   {
     // The scripts run in Node and report on the terminal.

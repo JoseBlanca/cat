@@ -50,6 +50,7 @@ worth taking, and writes here the versions it set.
 | `babel-plugin-react-compiler` | not taken | 1.0.0, the React Compiler, decided by the owner, 1 December 2026 |
 | `@babel/core` | not taken | 8.1.4, for the compiler, same decision |
 | `@rolldown/plugin-babel` | not taken | 0.2.4, for the compiler, same decision |
+| `eslint-plugin-compat` | not taken | 7.0.2, decided by the owner, 1 December 2026 |
 
 `@rolldown/plugin-babel` is 0.2.4 and not the newest, 0.3.2, because
 `@vitejs/plugin-react` 6.1.1 accepts `^0.1.7 || ^0.2.0` of it.
@@ -88,7 +89,14 @@ install on a Node older than `engines` fail instead of warn.
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test --project=chromium --project=firefox --project=webkit",
     "screens": "npm run build && playwright test --project=screens"
-  }
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 115",
+    "safari >= 16.4",
+    "ios_saf >= 16.4"
+  ]
 }
 ```
 
@@ -107,6 +115,13 @@ install on a Node older than `engines` fail instead of warn.
 - `test:watch`, `test:e2e` and `screens` are `testing.md`'s.
 - `--max-warnings=0`: a warning that is allowed to stay is one nobody
   reads. Every rule is an error or off.
+- `browserslist` is the floor of the browsers (`docs/architecture.md`,
+  section 10), written once for the tools that read it, which today is
+  `eslint-plugin-compat`. Safari on the iPhone and the iPad, `ios_saf`,
+  is named apart because browserslist counts it as a browser of its own.
+  Vite does not read this list, so `build.target` in `vite.config.ts`
+  says the same in its own words, and a test of `eslint.config.test.ts`
+  fails when the two disagree.
 
 ## TypeScript
 
@@ -284,6 +299,7 @@ still checked by its own file, without them.
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
+import compat from "eslint-plugin-compat";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
@@ -544,6 +560,15 @@ export default defineConfig(
     },
   },
   {
+    // What runs in the browser calls no function of the browser that the
+    // floor lacks (typescript.md), the floor being the "browserslist" of
+    // package.json. A call behind a check that the function exists, the
+    // fallback that typescript.md asks for, passes. The tests run in node.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}", "src/**/testSupport.ts"],
+    extends: [compat.configs["flat/recommended"]],
+  },
+  {
     // The tools read their configuration from a default export.
     files: ["*.config.ts", "*.config.js"],
     rules: { "no-restricted-exports": "off" },
@@ -629,6 +654,21 @@ export default defineConfig(
   otherwise (`core.md`, "The seeded generator"). A use of one of them
   that decides no outcome, an angle of the artwork computed once, is
   silenced on its line with the reason.
+- **`compat/compat`**, of `eslint-plugin-compat`, taken by the owner on 1
+  December 2026, refuses in all of `src/` but the tests a function or an
+  object of the browser that a browser of the `browserslist` lacks, by
+  MDN's tables of compatibility. It reads no types, so it sees a global,
+  `requestIdleCallback(…)`, or a property of a global object,
+  `navigator.userActivation`, and not a method of a variable,
+  `element.showPopover()` or `element.checkVisibility()`, which pass it;
+  and its tables, those of the package `ast-metadata-inferer` 0.8.1 that
+  it depends on, lack some recent functions, `URL.canParse`,
+  `AbortSignal.any`, `document.startViewTransition`, `CloseWatcher`. Both
+  were tried on a scratch file of `src/ui` on 1 December 2026. So the
+  list of `typescript.md`, "DOM APIs above the floor", stays the rule,
+  and the lint is a second net. A call behind a check that the function
+  exists, `if (typeof requestIdleCallback === "function")`, passes, as
+  the fallback that list asks for.
 - The blocks of the layers match `.tsx` as well as `.ts`, so that a
   component written by mistake in `src/core` is held to the rules of its
   layer, and refused by `noTsxFile`.
