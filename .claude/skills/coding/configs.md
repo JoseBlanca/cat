@@ -276,15 +276,24 @@ import tseslint from "typescript-eslint";
 const render = { group: ["**/render/**"], message: "src/core does not import the drawing." };
 const ui = { group: ["**/ui/**"], message: "Only src/apps imports src/ui." };
 const apps = { group: ["**/apps/**"], message: "Nothing imports an application." };
-const react = {
-  group: ["react", "react-dom", "react-dom/*", "react-aria-components"],
-  message: "React belongs to src/ui and src/apps.",
-};
-// The core imports nothing but its own files and the JSON of src/data:
-// any path that is not relative is a library.
+// The core and the drawing import nothing but their own files, the core,
+// src/data and assets/cat: any path that is not relative is a library,
+// React among them.
 const library = {
   regex: "^[^.]",
-  message: "src/core imports no library (core.md).",
+  message: "src/core and src/render import no library; React belongs to src/ui and src/apps.",
+};
+// The core and the drawing hold no component: no JSX, whose hidden import
+// of react/jsx-runtime no import rule sees, and so no .tsx file.
+const noComponent = [
+  {
+    selector: "JSXElement, JSXFragment",
+    message: "src/core and src/render hold no JSX; components belong to src/ui.",
+  },
+];
+const noTsxFile = {
+  selector: "Program",
+  message: "src/core and src/render hold no component, so no .tsx file.",
 };
 // What the tests share, fast-check and Vitest belong to the tests.
 const testOnly = {
@@ -431,8 +440,9 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [render, ui, apps, react, library, testOnly] },
+        { patterns: [render, ui, apps, library, testOnly] },
       ],
+      "no-restricted-syntax": ["error", ...noComponent],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
@@ -443,11 +453,16 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [ui, apps, react, testOnly] },
+        { patterns: [ui, apps, library, testOnly] },
       ],
+      "no-restricted-syntax": ["error", ...noComponent],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
+  },
+  {
+    files: ["src/core/**/*.tsx", "src/render/**/*.tsx"],
+    rules: { "no-restricted-syntax": ["error", noTsxFile, ...noComponent] },
   },
   {
     files: ["src/ui/**/*.{ts,tsx}", "src/apps/**/*.{ts,tsx}"],
@@ -521,9 +536,17 @@ export default defineConfig(
   `../cross/x.ts`, and whether `../cross/` leaves the application depends
   on how deep the importing file is. The rule resolves the path from the
   file instead, and needs no list of the applications.
-- **`library`** refuses to the core any import whose path does not start
-  with `.`, which is every package; the core's tests are outside the
-  block, and import Vitest and fast-check.
+- **`library`** refuses to the core and to the drawing any import whose
+  path does not start with `.`, which is every package, React and React
+  Aria among them, as the table of `SKILL.md` says: the drawing imports
+  the core, `src/data` and `assets/cat/` alone. A list of the packages
+  refused would let in the next one. The tests of both are outside the
+  blocks, and import Vitest and fast-check.
+- **`noComponent`** refuses JSX in the core and the drawing, and
+  `noTsxFile` any `.tsx` file there. JSX needs no import of React in the
+  file: the compiler adds one of `react/jsx-runtime` that no import rule
+  sees, so a component in `src/render/x.tsx` would bring React into the
+  drawing with every import rule passing.
 - **`noTextInCode`** refuses a word in JSX and a literal string given to
   an attribute a user reads or hears, so that a text cannot be written in
   one language in the code (`i18n.md`); and the two ways of writing
@@ -536,7 +559,7 @@ export default defineConfig(
   silenced on its line with the reason.
 - The blocks of the layers match `.tsx` as well as `.ts`, so that a
   component written by mistake in `src/core` is held to the rules of its
-  layer.
+  layer, and refused by `noTsxFile`.
 
 ## `.prettierrc.json`
 

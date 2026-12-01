@@ -15,15 +15,26 @@ const apps = {
   group: ["**/apps/**"],
   message: "Nothing imports an application.",
 };
-const react = {
-  group: ["react", "react-dom", "react-dom/*", "react-aria-components"],
-  message: "React belongs to src/ui and src/apps.",
-};
-// The core imports nothing but its own files and the JSON of src/data:
-// any path that is not relative is a library.
+// The core and the drawing import nothing but their own files, the core,
+// src/data and assets/cat: any path that is not relative is a library,
+// React among them.
 const library = {
   regex: "^[^.]",
-  message: "src/core imports no library (core.md).",
+  message:
+    "src/core and src/render import no library; React belongs to src/ui and src/apps.",
+};
+// The core and the drawing hold no component: no JSX, whose hidden import
+// of react/jsx-runtime no import rule sees, and so no .tsx file.
+const noComponent = [
+  {
+    selector: "JSXElement, JSXFragment",
+    message:
+      "src/core and src/render hold no JSX; components belong to src/ui.",
+  },
+];
+const noTsxFile = {
+  selector: "Program",
+  message: "src/core and src/render hold no component, so no .tsx file.",
 };
 // What the tests share, fast-check and Vitest belong to the tests.
 const testOnly = {
@@ -196,8 +207,9 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [render, ui, apps, react, library, testOnly] },
+        { patterns: [render, ui, apps, library, testOnly] },
       ],
+      "no-restricted-syntax": ["error", ...noComponent],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": [
         "error",
@@ -211,13 +223,20 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [ui, apps, react, testOnly] },
+        { patterns: [ui, apps, library, testOnly] },
       ],
+      "no-restricted-syntax": ["error", ...noComponent],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": [
         "error",
         { assertionStyle: "never" },
       ],
+    },
+  },
+  {
+    files: ["src/core/**/*.tsx", "src/render/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": ["error", noTsxFile, ...noComponent],
     },
   },
   {

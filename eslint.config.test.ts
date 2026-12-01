@@ -54,3 +54,54 @@ describe("an application imports no other application", () => {
     expect(await refusedBy(file, `${code}\nexport const y = x;\n`)).toEqual([]);
   });
 });
+
+describe("src/core and src/render hold no component", () => {
+  test.each(["src/core/probe.tsx", "src/render/probe.tsx"])(
+    "%s refuses JSX, an element or a fragment",
+    async (file) => {
+      const refused = await refusedBy(
+        file,
+        "export const y = <g />;\nexport const z = <></>;\n",
+      );
+      // The file itself, then the element and the fragment.
+      expect(refused).toEqual([
+        "no-restricted-syntax",
+        "no-restricted-syntax",
+        "no-restricted-syntax",
+      ]);
+    },
+  );
+
+  test.each(["src/core/probe.tsx", "src/render/probe.tsx"])(
+    "%s is refused as a .tsx file even with no JSX",
+    async (file) => {
+      expect(await refusedBy(file, "export const y = 1;\n")).toEqual([
+        "no-restricted-syntax",
+      ]);
+    },
+  );
+});
+
+describe("src/render imports no library", () => {
+  test.each([
+    'import { x } from "d3";',
+    'import { x } from "react";',
+    'import { x } from "react/jsx-runtime";',
+    'import { x } from "@react-aria/utils";',
+  ])("refuses %s", async (code) => {
+    expect(
+      await refusedBy("src/render/probe.ts", `${code}\nexport const y = x;\n`),
+    ).toEqual(["@typescript-eslint/no-restricted-imports"]);
+  });
+
+  test.each([
+    'import { x } from "./x.ts";',
+    'import { x } from "../core/x.ts";',
+    'import x from "../data/palette.json";',
+    'import x from "../../assets/cat/cat.svg?raw";',
+  ])("allows %s", async (code) => {
+    expect(
+      await refusedBy("src/render/probe.ts", `${code}\nexport const y = x;\n`),
+    ).toEqual([]);
+  });
+});

@@ -63,7 +63,7 @@ of a screen changes a text, so `i18n.md` is read with `react.md`.
 | layer | may import | must not import |
 |---|---|---|
 | `src/core` | itself; the JSON of `src/data` | `src/render`, `src/ui`, `src/apps`, React, any library |
-| `src/render` | itself; `src/core`; the JSON of `src/data`; `assets/cat/` | `src/ui`, `src/apps`, React |
+| `src/render` | itself; `src/core`; the JSON of `src/data`; `assets/cat/` | `src/ui`, `src/apps`, React, any library |
 | `src/ui` | everything above; React; React Aria | `src/apps` |
 | `src/apps/<app>` | everything above, and its own folder | another application's folder |
 
