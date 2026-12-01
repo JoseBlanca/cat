@@ -7,13 +7,19 @@ describe("chooseLanguage", () => {
     expect(chooseLanguage("?v=1&lang=en", "es", ["es-ES"])).toBe("en");
   });
 
+  test("the address's lang is matched as a browser's tag is, by its primary subtag in any case", () => {
+    expect(chooseLanguage("?lang=ES", null, ["en"])).toBe("es");
+    expect(chooseLanguage("?lang=es-ES", null, ["en"])).toBe("es");
+    expect(chooseLanguage("?lang=En-gB", "es", ["es"])).toBe("en");
+  });
+
   test("with no lang in the address, the stored choice wins over the browser", () => {
     expect(chooseLanguage("", "es", ["en-GB", "en"])).toBe("es");
   });
 
   test("with nothing stored, the first browser language that is Spanish or English is taken", () => {
     expect(chooseLanguage("", null, ["fr-FR", "es-AR", "en-US"])).toBe("es");
-    expect(chooseLanguage("", null, ["de", "EN-gb"])).toBe("en");
+    expect(chooseLanguage("", null, ["de", "ES-ar"])).toBe("es");
   });
 
   test("with no Spanish or English anywhere, the page is in English", () => {
@@ -23,7 +29,7 @@ describe("chooseLanguage", () => {
 
   test("a value that names no language of the site is passed over", () => {
     expect(chooseLanguage("?lang=fr", "de", ["es"])).toBe("es");
-    expect(chooseLanguage("?lang=ES", null, ["en"])).toBe("en");
+    expect(chooseLanguage("?lang=esp", null, ["en"])).toBe("en");
     expect(chooseLanguage("?lang=", "__proto__", ["et-EE", "es"])).toBe("es");
   });
 

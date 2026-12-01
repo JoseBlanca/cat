@@ -38,13 +38,20 @@ export function asLanguage(value: string | null): Language | null {
 }
 
 /**
+ * The language a tag of BCP 47 names by its primary subtag, in any case,
+ * `es-AR` and `ES` giving `es`, or `null` when it names none of the site's.
+ */
+function fromTag(tag: string | null): Language | null {
+  return asLanguage(tag?.split("-")[0]?.toLowerCase() ?? null);
+}
+
+/**
  * The language of the first of the browser's languages whose primary
  * subtag is one of the site's, `es-AR` giving `es`, or `null` when none is.
  */
 function fromBrowser(browserLanguages: readonly string[]): Language | null {
   for (const tag of browserLanguages) {
-    const primary = tag.split("-")[0]?.toLowerCase() ?? null;
-    const language = asLanguage(primary);
+    const language = fromTag(tag);
     if (language !== null) {
       return language;
     }
@@ -56,8 +63,10 @@ function fromBrowser(browserLanguages: readonly string[]): Language | null {
  * Chooses the language of a page, in the order of docs/architecture.md,
  * section 8: the `lang` parameter of the address; then the user's last
  * choice, kept in the browser's storage; then the first of the browser's
- * languages that is Spanish or English; then English. A value that names
- * no language of the site is passed over.
+ * languages that is Spanish or English; then English. The parameter is
+ * read as the browser's tags are, `?lang=ES` and `?lang=es-ES` giving
+ * `es`; the stored choice, which the page writes itself, must be `es` or
+ * `en`. A value that names no language of the site is passed over.
  *
  * @param search the query of the address, `?lang=es&v=1`, or `""`.
  * @param stored what the storage holds under `LANGUAGE_STORAGE_KEY`, or
@@ -71,7 +80,7 @@ export function chooseLanguage(
   browserLanguages: readonly string[],
 ): Language {
   return (
-    asLanguage(new URLSearchParams(search).get(LANGUAGE_PARAMETER)) ??
+    fromTag(new URLSearchParams(search).get(LANGUAGE_PARAMETER)) ??
     asLanguage(stored) ??
     fromBrowser(browserLanguages) ??
     DEFAULT_LANGUAGE
