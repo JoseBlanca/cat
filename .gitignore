@@ -6,3 +6,8 @@ coverage/
 *.log
 .env
 .env.*
+.claude/worktrees/
+playwright-report/
+test-results/
+screens/
+e2e/scratch.spec.ts

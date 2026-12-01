@@ -1,0 +1,267 @@
+# The genetics core, and its data
+
+How `src/core` and the data it reads, `src/data/loci.json`, the naming
+tables and the presets, are written. Read it before writing or changing
+either. `SKILL.md`, beside this file, has the layers and the checks;
+`typescript.md` the rules of the language, which hold here first;
+`render.md` how the drawing reads what the core gives; `i18n.md` how the
+texts are made from it; `testing.md` how it is tested.
+
+Written on 1 December 2026, before any code, from the domain spec,
+`docs/specs/cat-coat-genetics-spec.md`, and the research that corrected
+it, `docs/research/cat-coat-genetics-research.md`. The modules named
+below are the ones the domain spec calls for; `docs/architecture.md`
+settles them, and this file follows it where the two differ.
+
+## What the core holds
+
+| module | what it gives |
+|---|---|
+| `model.ts` | the loci and their alleles, read from `src/data/loci.json` and checked |
+| `genotype.ts` | the genotype of a cat, its canonical form, the reader of a genotype from a link |
+| `resolve.ts` | the chain: a genotype and a sex to a phenotype, with the steps of its explanation |
+| `naming.ts` | the name of a phenotype in a registry, from its naming table, and the code of FIFe's EMS |
+| `cross.ts` | the offspring of two parents, exactly as fractions, or drawn when they are too many |
+| `fraction.ts` | exact fractions of safe integers |
+| `rng.ts` | the seeded generator and its streams |
+| `result.ts` | the `Result` of `typescript.md` |
+
+Every application reads the genetics through these modules and no other
+way. A rule of genetics written in a screen, an `if` on an allele in
+`src/apps`, is a second copy of the chain that the tests of the chain do
+not see.
+
+## Pure, synchronous, and drawing-free
+
+- **A function of the core computes its result from its arguments** and
+  changes none of them. It reads no clock, no `Math.random`, no global,
+  no DOM, sets no timer and does no I/O. What is random comes from a
+  stream of `rng.ts`, passed in. So a test is a call and an assertion,
+  and the same call always gives the same answer.
+- **Nothing in the core is `async`.**
+- **Everything it gives is immutable and plain.** Every field is
+  `readonly`, every array `readonly T[]`; it holds only what JSON holds,
+  strings, finite numbers, booleans, `null`, arrays and plain objects,
+  so that it can be compared in a test, written into a link and given to
+  the drawing as it is.
+- **The core gives no colour and no word.** A phenotype says
+  `eumelanin: "chocolate"`, never `#4B2E22`, which is the drawing's, read
+  from `src/data/palette.json`; and a step of the explanation is a kind
+  with its facts, `{ kind: "kitWhite", allele: "W", stops: true }`,
+  never a sentence, which is the screen's, in the language of the page
+  (`i18n.md`). The domain spec's sketch of `resolve` puts the colours in
+  the phenotype; this rule moves them out, so that a colour tuned by eye
+  against a photograph changes no test of the genetics, and a sentence
+  reworded changes no test of the chain.
+
+## The model of the loci is data
+
+What the research gives as a table is data in `src/data/loci.json`;
+what it gives as a rule is code, with a doc comment that names its
+section.
+
+- **In the data**: each locus with its symbol, its gene, its chromosome,
+  its inheritance, autosomal or on the X; its alleles in their order of
+  dominance, each with its id, its symbol and whether it is the wild
+  type; the status of what is known of it, gene and variant, gene, or
+  mapped only (research, section 1.1); and its sources. The tables of a
+  locus whose genotypes map onto classes, the restriction of TYR
+  (research, section 2.2), the grades of white of KIT (section 4.5), are
+  data too.
+- **In the code**: the chain, below, whose steps are rules that read the
+  data.
+- **The ids**: a locus by its symbol, `"KIT"` for W, S and w+ as one
+  locus (domain spec, Modelling notes); an allele by its symbol in ASCII,
+  base and superscript run together, `"cb"`, `"cs"`, `"tb"`, `"TiA"`, and
+  `"wt"` where the symbol is `+`. The symbol itself, with its
+  superscript, is a separate field, `{ "base": "c", "sup": "s" }`, which
+  the screen draws (`i18n.md`, "The notation").
+- **Which alleles a locus offers** follows the owner's answers to the
+  open questions of the research, mocha, the second Ticked allele,
+  gloving and salmiak among them. Until an answer, the locus offers what
+  the domain spec lists, with the research's corrections of the names,
+  and the question is named in the spec of the piece.
+
+The data is read once by `parseModel(json: unknown): Result<Model,
+ModelError>`, which checks every field and every reference between them:
+an allele of a table that its locus does not have, a dominance order
+with an allele twice, a status not among the three. A data file is ours,
+so a failure at the start of the page is a defect; but a Vitest test
+parses every data file, the presets and the naming tables included, so
+that the defect is found before it ships.
+
+## The genotype
+
+- **Autosomal loci have two alleles, in a canonical order**: the more
+  dominant first, so that A/a and a/A are one genotype, made in one
+  function, `canonical`, and compared as values.
+- **The X is written by the sex.** A female has two alleles at O, a male
+  one and a Y, an XXY cat two and a Y (domain spec, Edge cases). The
+  types say which, so that a male with two alleles at O cannot be
+  written:
+
+  ```ts
+  type XGenotype =
+    | { readonly sex: "female"; readonly o: readonly [AlleleId, AlleleId] }
+    | { readonly sex: "male"; readonly o: AlleleId }
+    | { readonly sex: "xxy"; readonly o: readonly [AlleleId, AlleleId] };
+  ```
+
+- **A genotype from outside**, a link or a preset, comes through
+  `readGenotype(unknown, model): Result<Genotype, GenotypeError>`, which
+  names the locus and the allele it refused.
+
+## The chain
+
+`resolve(genotype, model, streams)` gives the phenotype and the steps of
+its explanation. It is the main thing the builder teaches, so its order
+and its steps are those of the research, and are the spec's to change.
+
+- **The order is that of the research, section 2.3**, which corrected the
+  domain spec's: the sex and the orange state; the class of TYR and the
+  colour of the eyes it forces; KIT, whose W makes the coat white and
+  ends the chain of the coat; c/c, which does the same; the pigments from
+  B and D; the pattern from Ti, T and Sp, always computed; its visibility
+  from A, in each area; silver or smoke from I, in each area, orange
+  included; the colourpoint, on both pigments; the white spotting; the
+  length of the hair. Each is one function, called in that order by
+  `resolve`, with a doc comment that names its row of section 2.1.
+- **A step that ends the chain does not hide the rest.** The steps after
+  it are still computed and given, marked hidden, since what a white cat
+  carries is what it passes on, and "white because of KIT, eyes blue
+  because of TYR" is the research's own example.
+- **Each step is a kind with its facts**, a member of one discriminated
+  union, so that a new kind of step fails the type check in every screen
+  that does not yet explain it.
+- **What is drawn at random in the chain** comes from a stream of its
+  own: the colour of the eyes of a white cat, weighted by its genotype as
+  the research asks (section 2.1, row 1), and the grade of white of an
+  S cat, from the overlapping distributions of section 4.5. Where the
+  patches of a tortoiseshell or the white fall on the body is not the
+  core's: it gives `orange: "tortie"` and the grade, and the drawing
+  places them from its own streams (`render.md`).
+- **What the research holds uncertain stays marked in the phenotype**, a
+  grade of white as `illustrative`, the lower contrast of a red a/a cat as
+  `breederObservation` if it is drawn at all, so that the screen cannot
+  show it as a fact.
+
+## The names
+
+- **A name is made from parts, in a fixed order**, colour, silver or
+  smoke, pattern, point, white (domain spec, Phenotype naming), and the
+  words of each part are in the naming table of the registry,
+  `src/data/naming/<registry>.json`, never in the code. The code knows
+  the order and the rules that join the parts: "brown" for black agouti
+  where the table says so, "calico" for tortoiseshell with white.
+- **Every genotype has exactly one name in every registry.** It is the
+  property the domain spec asks the tests to hold, and `testing.md` says
+  how.
+- **The registries differ**, and the research lists how (section 3.1):
+  the names of the points and of the sepia colours, "lynx point" against
+  "tabby point". Which registry names the cat first is the owner's
+  (research, open question 6); the code takes it as an argument.
+- **The code of EMS** is made alongside, from its own table (research,
+  section 3.2).
+- **Whether a registry's names are translated**, or stay in the language
+  of the registry with a gloss in the page's, is the owner's decision; a
+  name that stays in English on a Spanish page is marked with its
+  language (`i18n.md`).
+
+## The cross
+
+- **Each locus gives its offspring alone**, as exact fractions: an
+  autosomal locus by the Punnett square of the two parents; O by the
+  sexes, a son taking his mother's X alone and a daughter one X of each
+  parent (domain spec, Cross mode). Sex is drawn 1:1.
+- **Only the loci that segregate are combined**, and their product is
+  counted before it is made. Above `MAX_EXACT_CLASSES`, 10⁵ (domain spec,
+  Computing ratios), the offspring are drawn instead, from a stream of
+  their own, and the result says so in its type:
+
+  ```ts
+  type Offspring =
+    | { readonly kind: "exact"; readonly classes: readonly OffspringClass[] }
+    | { readonly kind: "drawn"; readonly numDraws: number;
+        readonly classes: readonly OffspringClass[] };
+  ```
+
+  so that a screen cannot show a drawn ratio as an exact one.
+- **The classes are grouped by name and sex**, and what is drawn at
+  random in the drawing, the patches and the white, does not split a
+  class (domain spec, Computing ratios, step 4).
+- **The loci assort independently** until the owner decides on linkage
+  (research, open question 2). KIT and FGF5 lie about 33 cM apart
+  (research, section 6); modelling them needs a design, since the
+  fractions stop being exact.
+
+## Fractions
+
+A ratio of a cross is a fraction, `{ num, den }`, reduced, with both
+safe integers: 3/16 is what a student checks against their Punnett
+square, and 0.1875 is not. The arithmetic is in `fraction.ts`, and every
+result is checked with `Number.isSafeInteger`; a fraction that would
+pass 2^53 is a defect, which the bound on the exact classes keeps away.
+A percentage is made by the screen, for the screen alone.
+
+## The seeded generator
+
+- **One seed per cat**, a 32-bit unsigned integer, shown to the user and
+  given to the re-roll button. The same seed gives the same cat: the
+  domain spec asks it, and a teacher who shows a cat to a class must see
+  the same one on every computer.
+- **A stream for each purpose.** `stream(seed, purpose)` makes a
+  generator from the seed and a fixed label, `"eyes"`, `"whiteGrade"`,
+  `"tortiePatches"`, `"litter"`, by mixing a hash of the label into the
+  seed. A draw added for one purpose then changes nothing that another
+  stream gives; with one stream shared, a new draw at the eyes would move
+  every patch of every tortoiseshell already shown to a class.
+- **Integer arithmetic only.** The generator is mulberry32, as the domain
+  spec proposes, written with `Math.imul` and `>>>`, and a number in
+  [0, 1) is the integer divided by 2^32. What a draw decides is reached
+  by comparisons and by `+`, `-`, `*`, `/` and `Math.sqrt`, which every
+  engine rounds alike. `Math.sin`, `Math.exp`, `Math.log` and `Math.pow`
+  are not required to give the same last bit in every engine, so a
+  threshold reached through them could fall one way in Chrome and the
+  other in Safari; they stay out of every path from a seed to an outcome.
+- **The generator is pinned by a test**: the first values of seed 1 as
+  literals. A change of the generator changes every cat ever shown for a
+  seed, and is the owner's decision.
+
+## Sources
+
+Every claim of genetics a user reads comes from the research, and the
+data says from where.
+
+- `src/data/sources.json` lists the references of the research, by its
+  ids, `R1` to the last, with their citation, and the sections of the
+  research.
+- Each locus, each table, each text of genetics in the data, a step, a
+  card, a badge, names its sources, `"sources": ["R17", "research 4.1"]`,
+  and its certainty when the research gives one less than confirmed,
+  `"certainty": "uncertain"`, `"illustrative"` or `"breederObservation"`.
+  What the research marks UNVERIFIED is left out of the data, or carries
+  its mark, and the screen shows the mark.
+- A Vitest test checks that every source named exists, and that every
+  text of genetics names one.
+- Where the research corrects the domain spec, the data follows the
+  research. A conflict the research leaves open is the owner's, and the
+  data follows the domain spec meanwhile, with the open question named
+  in the spec of the piece.
+
+## Testing the core
+
+`testing.md` has the tools; what the core asks of them:
+
+- **The naming tables, row by row.** The table of the domain spec,
+  "Phenotype naming", and the EMS examples of the research, section 3.2,
+  each a genotype, a sex and a name, as literals, in one test per row.
+- **The crosses, by their fractions.** The teaching presets of the domain
+  spec and the problems of the research, section 7, each with its
+  fractions worked by hand and written as literals: D/d × D/d gives 1/4
+  d/d; B/b D/d × B/b D/d gives 9:3:3:1; a red male and a black female
+  give tortoiseshell daughters and black sons.
+- **The chain, step by step**, a genotype per row of the research's
+  section 2.1, with the kinds of step it gives and the one that stops.
+- **The properties**: every genotype gets one name in every registry and
+  `resolve` never throws; the fractions of a cross sum to 1; a stream
+  gives the same values for the same seed and label.
