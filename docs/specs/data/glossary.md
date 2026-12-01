@@ -1,18 +1,20 @@
 # Data spec: the glossary, `src/data/i18n/glossary.json`
 
 The glossary gives each technical word the texts use, "stop codon",
-"allele", "tyrosinase", a short gloss and a link to the Wikipedia
+"allele", "tyrosinase", a short definition and a link to the Wikipedia
 article on it, in Spanish and in English. A student reading the gene
-panel meets the word with its meaning beside it, and can follow the link
-to read more. Decided by the owner on 1 December 2026: a technical term
-gets a short gloss where it first appears in a text, and a link to
-Wikipedia in the page's language, whose text says it goes to
-Wikipedia. The link opens in a new tab, so the cat on the page is kept,
-and its text says so (decided on 1 December 2026, in place of the same
-tab).
+panel sees which words are technical, opens one to read what it means,
+and can follow the link to read more. Decided by the owner on 1
+December 2026: a technical term opens a popover with its definition and
+a link to Wikipedia in the page's language; the link opens in a new
+tab, so the cat on the page is kept, and says so by an icon and a text
+for screen readers only. This replaces the gloss in parentheses of the
+first version, decided the same day.
 
-Written on 1 December 2026. State: **revised, and approved by the
-owner**, 1 December 2026. No code yet. It is read by the gene panel
+Written on 1 December 2026. State: **revised, awaiting the owner's
+approval**, 1 December 2026, for the popovers, the icon of a new tab
+and the term `mendelianVariation`; the rest approved by the owner the
+same day. It is read by the gene panel
 ([`docs/specs/ui/genotype-editor.md`](../ui/genotype-editor.md), section
 7) through [`genes.json`](genes.md), and will be read by the gene pages
 and the help. It extends `.claude/skills/coding/i18n.md`, which gains
@@ -23,26 +25,49 @@ the term placeholder below when it is built.
 A text names a term by a placeholder, `{term:stopCodon}`, or
 `{term:stopCodon:plural}` for the plural. A placeholder, and not a tag,
 because `i18n.md` allows no attribute on a tag, and the id of the term
-is what the formatter needs. The formatter replaces it with the term's
-word in the page's language, and in the place where the term first
-appears in a **text unit**, one summary of the gene panel, or one page,
-adds after the word its gloss and the link, in parentheses:
+is what the formatter needs. The formatter replaces it with a **term
+button**: the term's word in the page's language, in the text's flow.
+The words of the sentence around the placeholder agree with the term's
+word: "un {term:stopCodon}", "una {term:deletion}", which the writer of
+the text checks. A word kept in English on a Spanish page, "mink",
+"ticked", is drawn with `lang="en"`, as the tag `<en>` does.
 
-> a stop codon (three bases that tell the cell to end the protein
-> there; *stop codon, on Wikipedia, opens in a new tab*) ends the
-> protein early
+### The term and its popover
 
-The later appearances in the same unit are the word alone. The words of
-the sentence around the placeholder agree with the term's word: "un
-{term:stopCodon}", "una {term:deletion}", which the writer of the text
-checks. A word kept in English on a Spanish page, "mink", "ticked", is
-drawn with `lang="en"`, as the tag `<en>` does.
+- **How it looks.** The term is in the colour of links and has a dotted
+  underline, so that it is told from the text by more than its colour
+  (WCAG 1.4.1), and from a link, whose underline is solid.
+- **How it opens.** A click, a tap, or Enter or Space when it has the
+  focus, opens a popover beside it (React Aria's `DialogTrigger` with a
+  `Popover` and a `Dialog`). The popover holds the term's word as its
+  heading, its definition, and the link to Wikipedia. Escape, a second
+  press of the term, or a click outside closes it, and the focus goes
+  back to the term.
+- **For a screen reader.** The term is a button named by its word,
+  "tyrosinase"; React Aria says it opens a dialog. The popover is a
+  dialog labelled by the term's heading; the focus moves into it when it
+  opens, and the link is reached by the Tab key.
+- **The link** is an `<a>` to the article with `target="_blank"` and
+  `rel="noopener noreferrer"`, underlined. Its visible text is
+  "Wikipedia"; a small external-link icon follows it, hidden from screen
+  readers, and a text for screen readers only follows the icon, "(se
+  abre en una pestaña nueva)" / "(opens in a new tab)". No visible text
+  says that it opens a tab (decided by the owner on 1 December 2026),
+  here or in any link of the site that opens one. Its accessible name
+  is "Wikipedia: {word} (opens in a new tab)" (`glossary.link`, with
+  `glossary.newTab`).
+- **At 320 CSS pixels** the popover fits the width of the window, its
+  text wraps, and nothing scrolls sideways.
+- **Every appearance** of a term is a button, the first and the later
+  ones alike, so that the student can open whichever they meet.
 
-The link is an `<a>` to the article with `target="_blank"` and
-`rel="noopener noreferrer"`, underlined. Its text is the term's word,
-where it goes and what it does (`glossary.link`: "{word}, en
-Wikipedia, se abre en una pestaña nueva" / "{word}, on Wikipedia, opens
-in a new tab").
+| key | es | en |
+|---|---|---|
+| `glossary.link` | Wikipedia: {word} | Wikipedia: {word} |
+| `glossary.newTab` | (se abre en una pestaña nueva) | (opens in a new tab) |
+
+`glossary.link` is the link's accessible name before the screen-reader
+text, of which the visible "Wikipedia" is the start (WCAG 2.5.3).
 
 ## 2. The format
 
@@ -61,6 +86,7 @@ One JSON object, keyed by the term's id, in camelCase:
 }
 ```
 
+- `gloss` is the popover's definition.
 - `word`, required; `plural`, when a text uses it; `lang`, `{ "es": "en" }`
   for a word kept in English on a Spanish page.
 - `wikipedia` holds the article's title in each language; the link is
@@ -83,7 +109,7 @@ each Wikipedia, by the session that wrote this spec.
 
 | id | word es / en | gloss es | gloss en | Wikipedia es | Wikipedia en |
 |---|---|---|---|---|---|
-| `factor` | factor / factor | la palabra de Mendel para lo que se hereda: lo que hoy llamamos un gen en el sentido mendeliano, la variación entre individuos | Mendel's word for what is inherited: what we now call a gene in the Mendelian sense, the variation between individuals | Leyes de Mendel | Mendelian inheritance |
+| `mendelianVariation` | variación mendeliana / Mendelian variation | las diferencias entre individuos que se heredan en proporciones previsibles, las que estudió Mendel; lo que se llama el gen en el sentido mendeliano | the differences between individuals that are inherited in predictable proportions, the ones Mendel studied; what is called the gene in the Mendelian sense | Leyes de Mendel | Mendelian inheritance |
 | `locus` | locus, loci / locus, loci | el sitio de un gen en un cromosoma | the place of a gene on a chromosome | Locus | Locus (genetics) |
 | `allele` | alelo / allele | una de las formas de un gen | one of the forms of a gene | Alelo | Allele |
 | `dominant` | dominante / dominant | un alelo que se nota con una sola copia | an allele that shows with one copy | Dominancia (genética) | Dominance (genetics) |
@@ -116,7 +142,19 @@ The data test, in Vitest under node:
   none empty, and a `checked` date;
 - every `{term:id}` in any file of `src/data/i18n/` names a term of the
   glossary, and every `{term:id:plural}` one with a `plural`;
-- every title gives a well-formed address.
+- every title gives a well-formed address;
+- no text of `src/data/i18n/` uses the word "factor" in the sense of
+  Mendel's factor; the site says "Mendelian variation" / "variación
+  mendeliana" (decided by the owner on 1 December 2026).
+
+In Playwright, in the builder, in both languages, with axe: a term has
+the role of a button and its word as its name; a click opens its
+popover, and so do Enter and Space from the keyboard; the popover is a
+dialog named by the term; Escape closes it and the focus is on the term
+again; the link has `target="_blank"`, its visible text has no "new
+tab", and its accessible name ends "(opens in a new tab)" / "(se abre
+en una pestaña nueva)"; at 320 px the open popover fits and nothing
+scrolls sideways.
 
 The script `scripts/check-wikipedia.ts` checks, with the network, that
 each article exists, and is run when the glossary changes; a title that

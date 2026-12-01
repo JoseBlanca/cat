@@ -33,10 +33,11 @@ model.** The user asks for another cat of the same genotype and sees the
 white of a spotted cat, the patches of a tortoiseshell or the eyes of a
 white cat change while the genotype stays. A teacher uses it to separate
 the genotype from the phenotype, phenotype = reaction norm +
-environment, where the environment is what the builder leaves to the
-seed, chance and the genes it does not model: variable expressivity,
-X-inactivation. The seed on
-the screen names the cat. Built by piece 1.
+environment, where the environment is what the builder leaves to
+chance and to the genes it does not model, and the button is that
+environment: variable expressivity, X-inactivation. When a genotype
+leaves nothing to chance, the button is inactive, which is itself the
+lesson. Built by piece 1.
 
 **B3. See one locus hide another.** The user changes an allele and the
 cat does not change, or turns white whatever else is chosen: a/a hides
@@ -59,12 +60,12 @@ page. Piece 3.
 
 **B7. Read about a gene while choosing its alleles.** The user moves to
 a locus in the editor and reads, beside it, what its gene does and what
-each allele gives, which of them the cat carries, and what is not known
-of it, with each technical word explained and linked to Wikipedia, so
+each allele gives, and which of them the cat carries, with each
+technical word opening a short definition and a link to Wikipedia, so
 as to choose an allele knowing what it is. On a phone, the same text
 opens under the row. A teacher uses it to show the difference
 between the molecular gene, a stretch of DNA, and the Mendelian gene,
-the variation between cats. Phase 6 of the builder; the full gene pages
+Mendelian variation between cats. Phase 6 of the builder; the full gene pages
 come later.
 
 ## Later

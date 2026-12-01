@@ -2,9 +2,9 @@
 
 The first piece of the coat builder: a page where the user chooses a
 genotype at every v1 locus and the sex chromosomes, and sees the cat
-drawn at once, with the seed that names it and a button that draws
-another cat of the same genotype. The seed stands for what the builder
-leaves to it: chance and the genes it does not model.
+drawn at once, with a button that draws another cat of the same
+genotype. The button stands for what the builder leaves to chance and
+to the genes it does not model: the environment.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
 the spec-reviewer and first-reader passes, and **approved** by the owner on 1
@@ -18,7 +18,10 @@ described as chance and genes we don't model. **Phase 6, revised,
 and approved by the owner**, 1 December 2026, decided by the owner
 the same day and revised after a spec-reviewer and a first-reader: the
 editor's rows grouped in blocks, and a gene panel beside the editor;
-the parts marked "phase 6" await approval. **Amended by the owner on 1
+the parts marked "phase 6" await approval. **Revised after phase 6,
+awaiting the owner's approval**, 1 December 2026, for the owner's
+decisions of that day: the gene panel a summary, glossary popovers, the
+icon of a link to a new tab, and no seed on the screen. **Amended by the owner on 1
 December 2026**, after seeing phase 5 (`genotype-editor.md`, its
 amendments A and B): the uncertainty marks leave the editor for the
 gene panel, and the editor is smaller, its row labels without the word
@@ -71,20 +74,30 @@ this screen writes an allele by hand.
 
 - **The cat**, drawn by `Cat` from the plan, with a short name and a
   description in words (section 4).
-- **The seed**, as "Seed: 2840193", a whole number without separators
-  of thousands, since it is a name and not a quantity, with a line that
-  says what it stands for (`builder.seed.about`): the patches of a
+- **The re-roll button**, "Another cat with this genotype", is the
+  environment on the screen (decided by the owner on 1 December 2026).
+  Each press takes a new seed from the browser's random source
+  (`crypto.getRandomValues`, in one function of `src/ui`, so that a test
+  can fix it) and gives another cat of the same genotype; nothing else
+  on the screen changes, and no seed is printed. A line beside it says
+  what it stands for (`builder.reroll.about`): the patches of a
   tortoiseshell come from chance, the random inactivation of an X; the
   grade of white and the eyes of a cat white by W come from chance and
   also from genes we don't model (research, sections 4.5 and 4.1). The
   gold eyes where no locus decides depend on genes the builder does not
-  model, so it draws one colour for them and leaves them out of the seed
-  (`builder.eyes.fixed`).
-- **The re-roll button**, "Another cat with this genotype", which takes
-  a new seed from the browser's random source (`crypto.getRandomValues`,
-  in one function of `src/ui`, so that a test can fix it). The genotype
-  stays. When `seeded` is empty, a line under the button says that the
-  seed changes nothing in this cat.
+  model, so it draws one colour for them and the button does not change
+  them (`builder.eyes.fixed`).
+- **When the genotype leaves nothing to chance**, the plan's `seeded` is
+  empty: no graded white spotting, no tortoiseshell, no eyes drawn under
+  W. Then the button is shown inactive by its colour, has
+  `aria-disabled="true"` and stays focusable, and a screen reader hears
+  why, "This genotype leaves nothing to chance." /
+  "Este genotipo no deja nada al azar." (`builder.reroll.nothing`,
+  joined to the button by `aria-describedby`). Pressing it does nothing
+  (**Open 3**).
+- **The seed stays in the code**, in the state of the page, and is what
+  the link of piece 3 will carry, so that a shared link draws the same
+  cat.
 - **The notes** under the cat, each shown only when it applies: why a
   white cat is white, what sets the eyes, and what is illustrative
   (section 3).
@@ -110,14 +123,16 @@ this screen writes an allele by hand.
   carries, and stays in view while the editor scrolls. On a narrow
   screen there is no panel: the info button opens the same summary
   under the row. A visible line above the editor names the buttons.
-  Technical words are glossed and linked to Wikipedia in the page's
+  Technical words are buttons that open a popover with a definition and
+  a link to Wikipedia in the page's
   language, in a new tab (`docs/specs/data/glossary.md`). Its link to
   the gene's page waits for the gene pages.
 - **The header**, with a link to the home page; the home page gets a
   link to the builder.
 
 **First open**: the wild type, XY: every locus wild type, a brown
-mackerel tabby male with short hair, gold eyes, and a new seed.
+mackerel tabby male with short hair, gold eyes, a new seed, and the
+re-roll button inactive, since the wild type leaves nothing to chance.
 
 ## 2. What it reads and keeps
 
@@ -137,10 +152,10 @@ reload loses it, which changes only what the next change from XY keeps.
 
 | state | what the user sees | what they can do |
 |---|---|---|
-| first open | the wild-type brown mackerel tabby male, gold eyes with the fixed-eyes note, the seed with its line, the button, the line that the seed changes nothing, the editor at the wild type in its blocks, every row reading as its genotype; the gene panel with its introduction (phase 6) | change any allele and the sex chromosomes; move to a locus to read about its gene |
-| on a locus (phase 6) | the gene panel shows that locus: its gene, what is known of it, this cat's genotype there, what the gene does, a line per allele with "in this cat" on the alleles it carries, the uncertainty marks; it keeps it when the focus leaves the editor or the pointer leaves the rows | read the panel; follow a word's Wikipedia link; move to another locus |
+| first open | the wild-type brown mackerel tabby male, gold eyes with the fixed-eyes note, the button, inactive, with its line, the editor at the wild type in its blocks, every row reading as its genotype; the gene panel with its introduction (phase 6) | change any allele and the sex chromosomes; move to a locus to read about its gene |
+| on a locus (phase 6) | the gene panel shows that locus's summary: its heading, this cat's genotype there, one line on what the gene does, one short line per allele with "in this cat" on the alleles it carries; technical words as buttons; it keeps it when the focus leaves the editor or the pointer leaves the rows | read the panel; open a word's popover and its Wikipedia link; move to another locus |
 | masked, W | a white cat, eyes drawn (both blue, odd, or neither blue); the white-coat note and the eyes note; the other loci still editable | change alleles that do not show; re-roll to see other eyes |
-| masked, W with c<sup>s</sup>/c<sup>s</sup> | white, eyes blue, forced, with the forced-eyes note | re-roll changes nothing; the line says so |
+| masked, W with c<sup>s</sup>/c<sup>s</sup> | white, eyes blue, forced, with the forced-eyes note; the button inactive | |
 | masked, W with c<sup>b</sup>/c<sup>s</sup> | white, eyes aqua, forced | as above |
 | masked, W with c<sup>b</sup>/c<sup>b</sup> | white, eyes not forced gold, drawn as under W (approved spec, decided point 4) | re-roll |
 | masked, c/c | a white cat with pale blue eyes, forced; the white-coat note | change alleles that do not show |
@@ -148,11 +163,11 @@ reload loses it, which changes only what the next change from XY keeps.
 | tortoiseshell | O/o in XX or XXY: orange and non-orange patches; an XXY male can be one | re-roll: the patches move |
 | calico | O/o with S/w<sup>+</sup>, S/w<sup>g</sup> or S/S: larger patches and white; the patch-size note and the grade note | re-roll |
 | spotted with white | S/w<sup>+</sup> or S/S: the white grows from the paws and belly; the grade note with its grade | re-roll: another grade |
-| gloves | w<sup>g</sup>/w<sup>g</sup>: white paws, the same for every seed | re-roll changes nothing |
+| gloves | w<sup>g</sup>/w<sup>g</sup>: white paws, always the same; the button inactive | |
 | pointed | c<sup>s</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>b</sup>: a paler body, darker points; eyes forced | |
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
-| uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; in the gene panel on I or Sp, the status line, "gene unknown", and on Sp and KIT the marks of an assumed dominance; none of these in the editor (amendment A of `genotype-editor.md`) | move to I, Sp or KIT to read them |
+| uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; what is not known of a locus ("gene unknown", an assumed dominance) is in neither the editor nor the gene panel, and waits for the gene pages (amendments A and C of `genotype-editor.md`) | |
 | narrow, 320 px | one column: the cat, then the editor, the whole width; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two menus; an opened list or summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
@@ -172,7 +187,7 @@ teach the same split in these words:
   loci between them give the cat;
 - **the environment**, what the model leaves to the seed: "el azar y
   genes que no modelamos" / "chance and genes we don't model", in the
-  seed's line, the grade note and the eyes note. "Ambiente" /
+  button's line, the grade note and the eyes note. "Ambiente" /
   "environment" is not used on the screen, where a student would read it
   as the weather or the home of the cat;
 - **the phenotype**: the cat drawn and its description, "El gato" / "The
@@ -199,11 +214,10 @@ filled by the screen, and an allele or a genotype in it is drawn by
 | `builder.home` | Genética del pelaje del gato: inicio | Cat coat genetics: home |
 | `home.builder.link` | Constructor de pelajes | Coat builder |
 | `home.builder.about` | Elige los alelos de cada locus y mira el gato que dan. | Choose the alleles at each locus and see the cat they give. |
-| `builder.seed` | Semilla: {seed} | Seed: {seed} |
-| `builder.seed.about` | La semilla representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | The seed stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |
+| `builder.reroll.about` | Este botón representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | This button stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |
 | `builder.reroll` | Otro gato con este genotipo | Another cat with this genotype |
-| `builder.nothingDrawn` | En este gato la semilla no cambia nada: otra semilla da el mismo gato. | The seed changes nothing in this cat: another seed gives the same cat. |
-| `builder.eyes.fixed` | Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color y lo deja fuera de la semilla. | The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them and leaves them out of the seed. |
+| `builder.reroll.nothing` | Este genotipo no deja nada al azar. | This genotype leaves nothing to chance. |
+| `builder.eyes.fixed` | Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color, y el botón no lo cambia. | The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them, and the button does not change it. |
 | `builder.eyes.forced` | Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}. | The eyes are {colour}: the C locus (<gene>TYR</gene>), {genotype}, sets them. |
 | `eyes.blue`, `.aqua`, `.gold`, `.paleBlue` | azul, aguamarina, dorado, azul pálido | blue, aqua, gold, pale blue |
 
@@ -213,11 +227,11 @@ filled by the screen, and an allele or a genotype in it is drawn by
 |---|---|---|
 | `builder.announce.changed` | El gato ha cambiado. | The cat changed. |
 | `builder.announce.same` | El gato se ve igual. | The cat looks the same. |
-| `builder.announce.seed` | Semilla {seed}. | Seed {seed}. |
 
 "Looks the same" is said when the new plan equals the old one by
 `samePlan` (`plan-cat.md`, section 5): a masked
-allele changed, or a re-roll of a cat that the seed does not change.
+allele changed. A press of the button when the genotype leaves nothing
+to chance does nothing and announces nothing.
 
 **The notes** (sources: research, sections 1.2 KIT, 2.1 rows 1 and 2,
 4.2, 4.5; executive summary, items 15 and 18). `{W}`, `{cc}`, `{Sw}`,
@@ -230,8 +244,8 @@ W/w<sup>+</sup>, drawn by `AlleleSymbol`.
 | `builder.note.whiteAlbino` | Este gato es blanco por {cc} en el locus C (<gene>TYR</gene>): las células de pigmento están, pero sin una enzima que funcione. Los alelos de los demás loci siguen ahí aunque no se vean, y puede transmitirlos a sus crías. | This cat is white because of {cc} at the C locus (<gene>TYR</gene>): the pigment cells are there, but without a working enzyme. The alleles of the other loci are still there, though they do not show, and it can pass them to its kittens. |
 | `builder.note.whiteBoth` | Este gato es blanco por dos causas: {W} en <gene>KIT</gene> y {cc} en <gene>TYR</gene>. Los alelos de los demás loci siguen ahí aunque no se vean, y puede transmitirlos a sus crías. | This cat is white for two reasons: {W} at <gene>KIT</gene> and {cc} at <gene>TYR</gene>. The alleles of the other loci are still there, though they do not show, and it can pass them to its kittens. |
 | `builder.note.white*.xxy` (one per cause) | the same first sentence, then: Los alelos de los demás loci siguen ahí aunque no se vean; pero un macho XXY suele ser estéril, así que es raro que los transmita. | the same first sentence, then: The alleles of the other loci are still there, though they do not show; but an XXY male is usually sterile, so he is unlikely to pass them on. |
-| `builder.note.grade` | Blanco de grado {grade} de 10, según la semilla: el azar y genes que no modelamos. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan. | White of grade {grade} of 10, set by the seed: chance and genes we don't model. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap. |
-| `builder.note.eyesUnderW` | Los ojos salen de la semilla: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}; un ojo que no es azul se dibuja dorado. Las proporciones son ilustrativas. | The eyes come from the seed: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats; an eye that is not blue is drawn gold. The proportions are illustrative. |
+| `builder.note.grade` | Blanco de grado {grade} de 10, por el azar y genes que no modelamos. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan. | White of grade {grade} of 10, set by chance and genes we don't model. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap. |
+| `builder.note.eyesUnderW` | Los ojos salen del azar y de genes que no modelamos: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}; un ojo que no es azul se dibuja dorado. Las proporciones son ilustrativas. | The eyes come from chance and genes we don't model: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats; an eye that is not blue is drawn gold. The proportions are illustrative. |
 | `builder.note.patchSize` | Con manchas blancas, las manchas de color de un pelaje carey se dibujan más grandes, como describen los criadores; ningún estudio lo ha medido. | With white spotting, the colour patches of a tortoiseshell are drawn larger, as breeders describe; no study has measured it. |
 
 **The cat as an image.** Its short name is `builder.cat.name`, "El gato
@@ -315,7 +329,7 @@ standard is WCAG 2.2 at level AA.
 - **Keyboard order**: the link to the home page, the re-roll button,
   then the genotype editor's menus in its own order, with each row's
   info button after its menus. In the gene panel its scrolling area,
-  when it overflows, and its Wikipedia links take the focus; a row's
+  when it overflows, and its term buttons take the focus; a row's
   info button brings the focus to it, and its changes are not
   announced. The cat is a
   picture and takes no focus.
@@ -327,12 +341,13 @@ standard is WCAG 2.2 at level AA.
   present and empty from the first moment and added by this piece to
   the shell of every page in `src/ui/shell/` (WCAG 4.1.3). After a change
   of the genotype: "The cat changed." or "The cat looks the
-  same." After a re-roll: "Seed {seed}." and one of the two.
+  same." After a press of the button: "The cat changed.", and nothing
+  when the button is inactive.
 - **Focus not hidden** (WCAG 2.4.11): on wide screens, where the cat and
   the editor are in two columns (three with the gene panel, phase 6) and
   the window is at least 34em tall,
   the cat's picture stays in view (`position: sticky`) while the editor
-  scrolls; the seed and the notes below it scroll with
+  scrolls; the button and the notes below it scroll with
   the page, since the whole column can be taller than the window. The
   picture cannot cover a control of the editor, which is in the other
   column, and each control of its own column keeps a scroll margin the
@@ -340,9 +355,15 @@ standard is WCAG 2.2 at level AA.
   from under the picture. On one column nothing is kept in view. Decided
   on 1 December 2026, after the accessibility review measured the cat's
   column at 765 px in a window of 600.
-- **The seed's line**, `builder.seed.about`, describes the re-roll button
-  (`aria-describedby`), so a screen reader reads what a seed stands for
-  with the button.
+- **The button's line**, `builder.reroll.about`, describes the re-roll
+  button (`aria-describedby`), so a screen reader reads what it stands
+  for with the button; when the button is inactive, its reason,
+  `builder.reroll.nothing`, is read too. An inactive button stays in
+  the order of the Tab key, so a keyboard user can reach it and hear
+  why.
+- **A glossary term** in the gene panel is a button that opens a
+  popover; a link that opens a new tab says so by an icon and a text
+  for screen readers only (`glossary.md`).
 - **Target size** (WCAG 2.5.8): the re-roll button at least 24 × 24 CSS
   pixels; the editor's menus as its spec says.
 - **Colour** never carries information alone: the coat, the white and
@@ -380,6 +401,15 @@ colour of a non-blue eye under W, open before, is settled: gold.
 2. **Whether to rename the type `Environment` `Residual`.** It changes
    the code's names, not the screen, which says "chance and genes we
    don't model" either way. Meanwhile: `Environment`.
+3. **Whether the inactive button also says why in visible text.** The
+   owner decided an inactive look by colour and a reason a screen reader
+   hears. A sighted user who cannot tell the colour, or who presses it
+   and sees nothing happen, gets no reason, and WCAG 1.4.1 asks that
+   colour not be the only way a state is shown. Options: keep it as
+   decided; or show the same reason as a line under the button while it
+   is inactive, in place of its "about" line. Recommended: the visible
+   line, which costs one line of text and serves both. Meanwhile: as
+   decided, with the reason for screen readers only.
 
 ## 8. Not in this spec
 
@@ -387,7 +417,8 @@ colour of a non-blue eye under W, open before, is settled: gold.
   the explanation, which say why a masked allele does not show; the
   deafness card.
 - **Piece 3**: the link that keeps the genotype and the seed and the
-  language, its errors, and the language switch on the page.
+  language, its errors, and the language switch on the page. The seed,
+  not shown on the screen, is carried there.
 - **The gene pages**, which the locus's name in the editor will link to:
   the gene symbol, what is known of the locus, the molecular gene
   against the Mendelian gene, and a drawing of each class of its

@@ -7,8 +7,9 @@ now (`docs/specs/apps/builder/screen.md`), and the cross simulator will
 use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
-Written on 1 December 2026. State: **revised, and approved by the
-owner**, 1 December 2026, for the additions of phase 6 of the
+Written on 1 December 2026. State: **revised, awaiting the owner's
+approval**, 1 December 2026, for amendment C below; before it,
+approved by the owner on 1 December 2026 for the additions of phase 6 of the
 builder, decided by the owner the same day and revised after a
 spec-reviewer and a first-reader: the rows grouped in blocks (section 1)
 and the gene panel (section 7). The rest was approved by the owner on 1 December
@@ -19,14 +20,24 @@ written into the sections below:
 - **A. The uncertainty marks leave the editor.** The row labels no
   longer say "gene unknown" or "possibly several", and no note of an
   assumed dominance shows under a row, nor is announced. The gene panel
-  shows them, in its status line and its marks (section 7), so nothing
-  is lost. The keys `genotypeEditor.dominanceAssumed` and
-  `.pairAssumed` stay, for the panel.
+  showed them until amendment C, which leaves them to the gene pages.
+  The keys `genotypeEditor.dominanceAssumed` and `.pairAssumed` stay,
+  for those pages.
 - **B. The editor is smaller.** The row label drops the word "Locus",
   "O (orange)" / "O (naranja)", since the blocks' headings group the
   rows; the rows are as compact as the 24 px target size allows, with
   tighter spacing; the info button is a small icon button whose
   accessible name stays "About locus A (agouti)".
+
+**Amended by the owner on 1 December 2026**, after seeing phase 6:
+- **C. The gene panel is a summary.** A heading (the future link to the
+  gene's page), this cat's genotype at the locus, one line on what the
+  gene does, and one short line per allele on what the cat looks like,
+  with "in this cat". The chromosome, the status, the marks of
+  uncertainty, the dominance and the lines on the DNA go to the gene
+  pages (section 7; `genes.md`, section 3). Glossary terms open a
+  popover instead of a gloss in the text, and a link that opens a new
+  tab says so by an icon and a text for screen readers only.
 
 Two places that disagreed with the rule of section 7 are made to agree
 with it, in the same amendment: the interface's comment and the jsdom
@@ -262,8 +273,8 @@ Spanish text, a breeders' word with no Spanish one in use, drawn with
 | `genotypeEditor.pairAssumed` | Se supone que {dominant} domina sobre {recessive}; no está demostrado. | {dominant} is assumed to be dominant over {recessive}; it has not been demonstrated. |
 
 `{locus}` is the row's label below. The two notes of an assumed
-dominance are no longer shown under their rows; the gene panel shows
-them as its marks (amendment A).
+dominance are no longer shown under their rows, nor in the gene panel;
+they wait for the gene pages (amendments A and C).
 
 **The loci** (`locus.<id>.label`), with the names of the domain spec's
 locus table, without the word "Locus" and without what is not known of
@@ -382,45 +393,37 @@ when there are two editors.
 
 ### What a summary shows
 
-For one locus, in this order:
-- the locus's name with the word "Locus" before the editor's label,
-  "Locus A (agouti)" (`genes.panel.locus`);
-- the gene line: "Gene *ASIP*, chromosome A3", from `loci.json`; for I,
-  "Gene unknown; mapped to chromosome D2"; for Sp, "Gene unknown, and
-  not mapped to any chromosome";
-- what is known of the locus, in words, from its `status` in
-  `loci.json`: "gene and variant known", "gene known", "mapped to a
-  chromosome, gene unknown", "gene and location unknown";
+A summary, decided by the owner on 1 December 2026 after seeing phase 6:
+enough to choose an allele, and no more. For one locus, in this order:
+- a heading, the locus's name with the word "Locus" before the editor's
+  label, "Locus A (agouti)" (`genes.panel.locus`). When the gene pages
+  exist, the heading is the link to the locus's page; until then it is
+  plain text;
 - this cat's genotype at the locus, "This cat: A/a", drawn by
   `GenotypeText`; at O it follows the complement: "O/Y" for XY, two
   alleles for XX, two alleles and Y for XXY;
-- one line on what the molecular gene does, or, where none is known, on
-  what that means: a Mendelian gene, a factor known only by how it is
-  inherited (research, section 10.1);
+- one line on what the gene does; where no molecular gene is known, I
+  and Sp, the line says so in a few words;
 - for each allele the app offers, in order of dominance, its symbol
-  drawn by `AlleleSymbol`, then a first line in plain words on what the
-  cat looks like, ending with its dominance said the same way at every
-  locus ("It is dominant over a." / "It shows only with two copies: it
-  is recessive."; incomplete dominance for S and the doses of
-  Ti<sup>A</sup>, as `genes.md` says); then, for an allele other than the wild type, a
-  shorter second line on the change in its DNA. An allele this cat
-  carries is marked in words, "in this cat", also when another locus
-  hides it, W or c/c;
-- the marks of uncertainty: the assumed dominance of Sp, and of S over
-  w<sup>g</sup>, in the words of the editor's former notes
-  (`genotypeEditor.dominanceAssumed`, `.pairAssumed`), shown whenever
-  the panel is on Sp or KIT, whatever pair the cat has (amendment A);
-  for I, the
-  dominance "described in the classical literature and by a commercial
-  laboratory, not confirmed in a current paper"; for c<sup>b</sup> and
-  c<sup>s</sup> over c, that the heterozygote looks like the homozygote
-  is unchecked;
-- a link, "More about this gene", to the gene's page. **It is not shown
-  in phase 6**: the gene pages are a later piece, and the link appears
-  with them.
+  drawn by `AlleleSymbol` and one short line on what the cat looks like.
+  An allele this cat carries is marked in words, "in this cat", also
+  when another locus hides it, W or c/c.
 
-A technical word, "stop codon", is glossed and linked where it first
-appears in a summary, as `glossary.md` says.
+Left out of the summary, for the gene pages (`genes.md`, section 3):
+the chromosome and the location of the gene, the status of what is
+known of it ("gene and variant known", "gene unknown"), the marks of
+uncertainty (assumed dominance, the unconfirmed dominance of I, the
+unchecked c<sup>b</sup>/c and c<sup>s</sup>/c), the wording of the
+dominance of each allele and its explanation, and the lines on the
+changes in the DNA. Amendment A had moved the marks of uncertainty from
+the editor to the panel; they now wait for the gene pages, where they
+are stated in full. The builder keeps the uncertainty it draws, the
+grade of white, the eyes under W and the patch size, in its notes under
+the cat (`screen.md`, the uncertain state).
+
+A technical word in a summary, "tyrosinase", is a glossary term: shown
+in colour and with a dotted underline, it opens a popover with its
+definition and a link to Wikipedia (`glossary.md`).
 
 ### The panel, on a wide screen
 
@@ -513,12 +516,19 @@ gives the editor.
 - **The info buttons** are 24 × 24 CSS pixels at least (WCAG 2.5.8),
   reached by the Tab key after the row's menus, and pressed with Enter
   or Space.
-- **A Wikipedia link** opens in a new tab (`target="_blank"`, `rel="noopener
-  noreferrer"`), so the cat on the page is kept, and says both where it
-  goes and that it opens a tab: "stop codon, on Wikipedia, opens in a new
-  tab" (decided on 1 December 2026, in place of the same tab). It is
-  underlined, so that it is told from the text by more than its colour
-  (WCAG 1.4.1), and reached by the Tab key.
+- **A glossary term** is a button, named by the term, that opens a
+  popover dialog labelled by the term; Escape closes it and the focus
+  returns to the term (`glossary.md`).
+- **A link that opens a new tab**, the Wikipedia link of a popover, and
+  any such link of the gene pages, has `target="_blank"` and
+  `rel="noopener noreferrer"`, so the cat on the page is kept. No
+  visible text says it opens a tab: a small external-link icon follows
+  its text, and a text for screen readers only, "(opens in a new tab)"
+  / "(se abre en una pestaña nueva)", says it (decided by the owner on 1
+  December 2026). The link is underlined, so that it is told from the
+  text by more than its colour (WCAG 1.4.1). Whether the heading's link
+  to a gene page opens a new tab is decided with the gene pages; if it
+  does, it follows this rule.
 - **Hover** changes content already on the page and adds nothing that
   appears or covers, so WCAG 1.4.13 (content on hover) does not apply.
 - **At 320 CSS pixels**, one column, nothing scrolls sideways with a
@@ -535,7 +545,9 @@ gives the editor.
   info button has its locus's name, unique across two editors, and the
   narrow one `aria-expanded`; `GeneSummary` shows "This cat: O/Y" for an
   XY cat with O, marks the carried alleles, and marks S under W/S,
-  hidden by W. That what a width does not use has `display: none` is
+  hidden by W; it shows no chromosome, no status, no mark of
+  uncertainty, no dominance and no line on the DNA; its heading is
+  plain text, not a link. That what a width does not use has `display: none` is
   checked in Playwright, where the CSS is the built site's (jsdom does
   not apply the CSS Modules).
 - **In Playwright, in the builder**, in both languages, with axe: at
@@ -544,9 +556,11 @@ gives the editor.
   change of the complement shows O; with a mouse, it follows the row
   entered and keeps it when the pointer leaves the rows or enters the
   panel; a row's info button shows its locus and puts the focus on the
-  panel's heading; the Wikipedia links are reached by the Tab key, have
-  `target="_blank"`, and their text ends "opens in a new tab" / "se
-  abre en una pestaña nueva"; an overflowing panel passes axe's
+  panel's heading; a glossary term opens its popover by a click and by
+  Enter or Space, and Escape closes it and returns the focus to the
+  term; the popover's Wikipedia link has `target="_blank"`, an icon,
+  and an accessible name ending "(opens in a new tab)" / "(se abre en
+  una pestaña nueva)" that no visible text repeats; an overflowing panel passes axe's
   `scrollable-region-focusable`; the status region gets nothing when
   only the focus moves; the panel stays in view while the editor
   scrolls; at 320 px the panel is gone, an info button opens the
