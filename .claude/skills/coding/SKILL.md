@@ -13,7 +13,7 @@ settle them:
 - `src/core`, plain TypeScript: the model of the loci and their alleles,
   the genotype, the chain that turns a genotype into its reaction norm
   and the steps of its explanation, the phenotype that the environment
-  (a seed) and the genetic background (the eye colour) make of it, the
+  (a seed: chance and genes the model leaves out) makes of it, the
   names of the registries, the cross, and the seeded random generator. No DOM, no
   React, no colour, no text in a language.
 - `src/data`, JSON and nothing else: the loci with their sources, the

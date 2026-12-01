@@ -20,10 +20,16 @@ of section 15 were decided the same day, each as recommended.
 
 On 1 December 2026 the owner renamed the concepts of section 1, so that
 the code's names match what the site teaches: the reaction norm (once
-"phenotype", made by `resolve`), the environment and the genetic
-background (once "choices"), the phenotype (once "individual", made by
-`realize`), and the sex-chromosome complement (once "karyotype"). The
-code is renamed to match in a later change.
+"phenotype", made by `resolve`), the environment (once part of
+"choices"), the phenotype (once "individual", made by `realize`), and
+the sex-chromosome complement (once "karyotype"). The code is renamed to
+match in a later change. Later the same day, after trying the first
+screen, the owner removed the genetic background, the eye colour the
+user chose: where no locus decides the eyes, the cat has one fixed
+colour (section 1, Phenotype), and the environment is described as what
+the model leaves to the seed, chance and the genes it does not model.
+That change to sections 1, 8 and 11 is **revised, awaiting the owner's
+approval**, 1 December 2026.
 
 cat_coat is a set of static web applications that teach genetics with
 the coat of the domestic cat, in Spanish and in English. The first is
@@ -95,19 +101,20 @@ application, whose rules and tool choices this project starts from.
 
 Every application does the same thing at its centre: it turns a
 genotype into a cat that can be named, explained and drawn. The names
-on that path are the ones the site teaches, phenotype = genotype +
+on that path are the ones the site teaches, phenotype = reaction norm +
 environment: the genotype, what its genes give when they interact, what
-the environment adds, and the cat that results. They were set by the
+is left to chance and to the genes the model leaves out, and the cat
+that results. They were set by the
 owner on 1 December 2026, so that the code says what the screens say.
 
 The architecture is built around four values on that path. Each is
 plain data, and each is made from the one before by a pure function: a
 function whose result depends only on its arguments, and that reads no
-clock, no global and no page. Two inputs join the path at the
-phenotype, the environment and the genetic background.
+clock, no global and no page. One input joins the path at the
+phenotype, the environment.
 
 ```
-Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment, background)──▶ Phenotype ──planCat──▶ CatPlan ──▶ SVG on the page
+Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)──▶ Phenotype ──planCat──▶ CatPlan ──▶ SVG on the page
                                │                                                   │
                                ├─ steps of the explanation                          └─ name (naming table of a registry)
                                └─ class name (for grouping the offspring of a cross)
@@ -130,37 +137,41 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment, b
   never a sentence. `reactionNorm` takes no seed: the same genotype
   always gives the same reaction norm. That is the domain spec's first
   principle, "deterministic genetics" (Purpose and scope).
-- **Environment**: what makes two cats with the same genotype differ,
-  which here is developmental noise and nothing else. It is a seed,
-  `Environment = { seed }`, a 32-bit integer the page shows. A
-  "re-roll" button replaces it with a new one, showing another cat with
-  the same genotype. The seed stands for these events of development:
+- **Environment**: what the model leaves to the seed, developmental
+  noise and the genes it does not model, everything that makes two cats
+  with the same genotype at the modelled loci differ. The screen calls
+  it "chance and genes we don't model" / "el azar y genes que no
+  modelamos". The type keeps the name `Environment`, the term of
+  phenotype = reaction norm + environment, with this meaning: in
+  quantitative genetics the residual of a model includes the genes it
+  leaves out. It is a seed, `Environment = { seed }`, a 32-bit integer
+  the page shows. A "re-roll" button replaces it with a new one, showing
+  another cat with the same genotype. The seed stands for:
   - the migration of the pigment cells from the neural crest, which W and
     S hinder (research, section 9.10). It decides the grade of white of
     a cat with S, which the research calls a "noisy, overlapping"
-    function of the genotype (section 4.5), and where the edge of that
-    white falls on the body;
+    function of the genotype to which other loci also contribute
+    (section 4.5), and where the edge of that white falls on the body;
   - the same migration to the eyes of a cat white by W, which decides
     whether its irises get pigment, drawn with weights that depend on
-    its KIT genotype (section 2.1, row 1);
+    its KIT genotype (section 2.1, row 1); other genes contribute here
+    too, with heritabilities of 0.55 and 0.75 beside the major gene
+    (Geigy et al. 2007, research, section 4.1);
   - the random inactivation of one X in each line of pigment cells,
     which decides where the patches of a tortoiseshell fall (section
     1.2, O).
-- **Genetic background**: the colour of the eyes that the user chooses
-  when no locus forces it, `Background = { eyeColour }`. It is **not**
-  environment. Iris colour outside the loci of the model is polygenic
-  (domain spec, Colour palette, Eyes; research, table 2.2), so the
-  choice stands for the genes the model leaves out, the cat's genetic
-  background, which a real cat inherits like any other gene.
-- **Phenotype**: one cat, the reaction norm with the environment and the
-  background applied. `phenotype(norm, environment, background)` draws
-  from the seed the grade of white and the eyes under W, within the
-  ranges of the norm, and takes the eye colour of the background where
-  no locus forces it. It lives in the core, because the name depends on
+- **Phenotype**: one cat, the reaction norm with the environment
+  applied. `phenotype(norm, environment)` draws from the seed the grade
+  of white and the eyes under W, within the ranges of the norm. Where no
+  locus decides the eyes, they are gold, one fixed colour: iris colour
+  outside the modelled loci is polygenic (domain spec, Colour palette,
+  Eyes; research, table 2.2), and the builder does not offer a choice of
+  what its loci do not decide (decided by the owner on 1 December 2026,
+  after trying the first screen; a choice was the earlier design). It lives in the core, because the name depends on
   the grade: a cat with S and grade 1 has little white, with grade 4 is
   a bicolour, and with grade 8 is a van or harlequin
-  (`docs/specs/core/phenotype.md`). The phenotype keeps the norm, the
-  environment and the background it was made from, so whatever reads it
+  (`docs/specs/core/phenotype.md`). The phenotype keeps the norm and the
+  environment it was made from, so whatever reads it
   needs nothing else.
 
   `phenotype` reads the reaction norm alone, never the genotype. So the
@@ -208,8 +219,8 @@ Why four values and not one function from genotype to drawing:
 - **The look changes without touching the genetics.** A colour tuned by
   eye changes no test of the chain.
 - **The split mirrors the biology.** What the genotype fixes, with its
-  ranges (the reaction norm), the cat that the environment and the
-  background make of it (the phenotype), and how it is drawn (the plan)
+  ranges (the reaction norm), the cat that the environment makes of it
+  (the phenotype), and how it is drawn (the plan)
   are three different things. The builder can teach the difference.
   Variable expressivity is the white of two S/w+ siblings, one mitted
   and one bicolour: one reaction norm, two environments.
@@ -482,8 +493,8 @@ changes nothing else on the page (`.claude/skills/coding/i18n.md`, "The
 language of the page").
 
 **The builder's cat goes in the address**: the genotype with its
-sex-chromosome complement, the environment (the seed) and the genetic
-background (the colour of the eyes), as parameters of the query, for
+sex-chromosome complement and the environment (the seed), as
+parameters of the query, for
 example `?v=1&g=…&s=…`. A temperature for the colourpoint is a
 candidate (Open 8); it would be a second part of the environment,
 passed to `phenotype`, and one more parameter of the link. A teacher
@@ -587,7 +598,7 @@ three are added by this design.
 2. **The layers import as section 5 allows**, and no application imports
    another.
 3. **One source of truth.** A page holds what the user chose (the
-   genotype, the seed, the eye colour) once. The reaction norm, the
+   genotype, the spare X, the seed) once. The reaction norm, the
    phenotype, the name, the steps and the plan are derived from it on
    each change and never
    stored. A stored copy could show the cat of one genotype with the
@@ -609,7 +620,7 @@ three are added by this design.
    fetched from another origin, every address under `/cat_coat/`.
 8. **The reaction norm depends on the genotype alone.** `reactionNorm`
    takes no seed. What varies between cats with the same genotype comes
-   in at `phenotype`, from the environment and the background, and at
+   in at `phenotype`, from the environment, and at
    `planCat`, from the environment the phenotype carries.
 9. **An impossible sex-chromosome complement cannot be written.** The
    number of alleles at O follows from the complement, in the types.

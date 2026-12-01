@@ -186,11 +186,11 @@ Two of the options go beyond `strict` and change how code is written:
   research corrected them: a locus, an allele, a genotype, the chain and
   its steps, eumelanin and phaeomelanin, the KIT locus with W, S and w+.
   The path from a genotype to a cat has the names the owner set on 1
-  December 2026 for what the site teaches, phenotype = genotype +
+  December 2026 for what the site teaches, phenotype = reaction norm +
   environment (`docs/architecture.md`, section 1): the reaction norm,
   `ReactionNorm`, made by `reactionNorm`; the environment,
-  `Environment`, the seed; the genetic background, `Background`, the eye
-  colour the user chooses, never called environment; the phenotype,
+  `Environment`, the seed, what the model leaves to it, developmental
+  noise and the genes it does not model; the phenotype,
   `Phenotype`, made by `phenotype`; and the sex-chromosome complement,
   `Complement`, never "karyotype". The same thing has the same name in
   the data, the core, the drawing and the keys of the texts. The ids of the loci are their

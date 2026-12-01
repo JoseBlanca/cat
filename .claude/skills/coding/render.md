@@ -158,7 +158,9 @@ of the site.
 ### What is drawn at random
 
 What the drawing draws is the environment's, as the core's draws are:
-developmental noise, from the seed of the phenotype's environment.
+what the model leaves to the seed, from the seed of the phenotype's
+environment. For the patches of a tortoiseshell that is chance alone,
+the random inactivation of an X.
 
 - **The patches of a tortoiseshell** are seeded blobs over the body,
   where the random inactivation of an X put each line of pigment cells,

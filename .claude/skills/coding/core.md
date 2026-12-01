@@ -20,7 +20,7 @@ settles them, and this file follows it where the two differ.
 | `loci.ts` | the loci and their alleles as types, and the tables of dominance within a locus |
 | `genotype.ts` | the genotype of a cat, its canonical form, the reader of a genotype from a link |
 | `reactionNorm.ts` | the chain: a genotype to its reaction norm, what its genes give when they interact, with the steps of its explanation |
-| `phenotype.ts` | the phenotype: one cat, the reaction norm with the environment (the seed, which draws the grade of white and the eyes under W) and the genetic background (the eye colour the user chooses) |
+| `phenotype.ts` | the phenotype: one cat, the reaction norm with the environment (the seed: chance and genes the model does not include, which draws the grade of white and the eyes under W) |
 | `naming.ts` | the name of a phenotype in a registry, from its naming table, the class name of a reaction norm for the cross, and the code of FIFe's EMS |
 | `cross.ts` | the offspring of two parents, exactly as fractions, or drawn when they are too many |
 | `fraction.ts` | exact fractions of safe integers |
@@ -117,22 +117,23 @@ Decided by the owner on 1 December 2026; `docs/architecture.md`, section
 ## The chain
 
 The names are the owner's, decided on 1 December 2026 so that the code
-says what the site teaches, phenotype = genotype + environment
+says what the site teaches, phenotype = reaction norm + environment
 (`docs/architecture.md`, section 1):
 - `reactionNorm(genotype)` gives the **reaction norm**, what the genes
   give when they interact, everything the genotype decides and the
   ranges within which chance decides the rest, with the steps of its
   explanation, which belong to it. It takes no seed.
-- The **environment**, `Environment = { seed }`, is developmental noise:
-  the migration of the pigment cells, which decides the grade of white
-  and the eyes under W, and the random inactivation of an X, which
-  decides where a tortoiseshell's patches fall.
-- The **genetic background**, `Background = { eyeColour }`, is the eye
-  colour the user chooses where no locus forces it. It stands for the
-  polygenic genes the model leaves out, and is never called environment.
-- `phenotype(norm, environment, background)` gives the **phenotype**,
-  one cat, which carries the norm, the environment and the background
-  it was made from.
+- The **environment**, `Environment = { seed }`, is what the model
+  leaves to the seed: developmental noise and the genes it does not
+  model, "chance and genes we don't model" on the screen. It draws the
+  grade of white and the eyes under W, to which other genes also
+  contribute (research, sections 4.5 and 4.1), and where a
+  tortoiseshell's patches fall, the random inactivation of an X.
+- `phenotype(norm, environment)` gives the **phenotype**, one cat, which
+  carries the norm and the environment it was made from. Where no locus
+  decides the eyes, they are gold: no choice is offered of what the
+  modelled loci do not decide (decided by the owner on 1 December 2026,
+  which removed the genetic background, `Background = { eyeColour }`).
 
 The chain is the main thing the builder teaches, so its order and its
 steps are those of the research, and are the spec's to change.

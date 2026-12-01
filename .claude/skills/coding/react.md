@@ -9,7 +9,7 @@ carried over on 1 December 2026 without what belonged to its store, its
 workers and its plots.
 
 React here only draws the screens. What a genotype gives, its reaction
-norm, the phenotype that a seed and an eye colour make of it, its name,
+norm, the phenotype that a seed makes of it, its name,
 the steps of its explanation, the offspring of a cross, is in
 `src/core`, plain TypeScript; what the cat looks like is in
 `src/render`. A screen holds what the user chose, asks the core and the
@@ -54,7 +54,7 @@ it is made again on each render, never kept.
 
 | state | where it lives | why |
 |---|---|---|
-| the genotype with its sex-chromosome complement, the seed (the environment), the eye colour (the genetic background), the registry of the names | the state of the application, once, at the root of its page, and in the link if the architecture puts it there | every part of the screen reads it, and a teacher's link must give the same cat |
+| the genotype with its sex-chromosome complement, the spare X, the seed (the environment), the registry of the names | the state of the application, once, at the root of its page, and in the link if the architecture puts it there | every part of the screen reads it, and a teacher's link must give the same cat |
 | the reaction norm, the phenotype, the name, the steps, the plan of the drawing, the offspring | made in the render, by the core and `src/render` | made from the choice, so it cannot disagree with it |
 | the language | the page, as `i18n.md` says | it belongs to the reader, not to the cat |
 | the theme the user chose | `localStorage` and an attribute of `<html>` (`css.md`) | it belongs to this browser |

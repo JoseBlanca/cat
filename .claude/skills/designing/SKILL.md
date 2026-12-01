@@ -60,9 +60,9 @@ will rely on without checking them again:
 
 1. **The genetics is pure and draws nothing.** `src/core` turns a
    genotype into its reaction norm, what its genes give when they
-   interact, with the steps of the explanation; the reaction norm, the
-   environment (a seed) and the genetic background (the eye colour the
-   user chooses) into a phenotype, one cat, and its name; and two
+   interact, with the steps of the explanation; the reaction norm and
+   the environment (a seed: chance and the genes the model leaves out)
+   into a phenotype, one cat, and its name; and two
    genotypes into the offspring of a cross, all as plain data (the names
    are the owner's, `docs/architecture.md`, section 1): no DOM, no
    React, no colour value, no text in a language. The drawing and the

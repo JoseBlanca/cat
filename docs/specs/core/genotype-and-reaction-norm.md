@@ -326,11 +326,11 @@ order of the explanation:
       coloured cat (research, table 2.2; for a white cat, **Open 4**);
     - otherwise, under KIT `white`, the KIT pair, from which `phenotype`
       draws with the environment (**Open 3**);
-    - otherwise free: no locus of the model decides, and the colour
-      comes from the genetic background, which the user chooses. Iris
-      colour outside these loci is polygenic (domain spec, Colour
-      palette, Eyes; research, table 2.2), so the choice stands for the
-      genes the model leaves out; it is not environment.
+    - otherwise free: no locus of the model decides. Iris colour
+      outside these loci is polygenic (domain spec, Colour palette,
+      Eyes; research, table 2.2), and `phenotype` gives one fixed
+      colour, gold (changed by the owner on 1 December 2026 from a
+      colour the user chose).
 
     TYR can force the eyes of a white cat because the two loci act on
     different things. W decides whether pigment cells reach the iris.
@@ -645,8 +645,8 @@ December 2026, so "done meanwhile" below is the decision.
 ## 6. Not in this spec
 
 - **`phenotype`, the phenotype**: the grade of white and the eyes under
-  W, drawn from the environment, and the eye colour of the genetic
-  background. They have their own spec, `docs/specs/core/phenotype.md`,
+  W, drawn from the environment, and the fixed gold of eyes no locus
+  decides. They have their own spec, `docs/specs/core/phenotype.md`,
   with the distributions of the research, section 4.5.
 - **Names and EMS codes**: the naming spec.
 - **The cross**: the cross spec, which uses `Genotype` and the order by

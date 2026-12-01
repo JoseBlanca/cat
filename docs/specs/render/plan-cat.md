@@ -11,7 +11,9 @@ differently in Safari than in Chrome.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
 the spec-reviewer and first-reader passes, and **approved** by the owner on 1
-December 2026. On 1 December 2026 the owner renamed the concepts
+December 2026; **revised, awaiting the owner's approval**, on 1 December
+2026, for the eye colours, once the genetic background was removed
+(`docs/specs/core/phenotype.md`). On 1 December 2026 the owner renamed the concepts
 (`docs/architecture.md`, section 1): what this spec called the
 individual is the phenotype, and what it called the phenotype is the
 reaction norm, which the phenotype carries; `planCat` now takes the
@@ -124,11 +126,13 @@ pink, blue slate). `--point-body` is the ivory `#F1E6D3`; `--white`,
 `--shadow` are constants of the palette, starting from the README's
 defaults.
 
-**The eyes.** Blue `#6FA8DC`, aqua `#6FB7A8`, green `#7FA65A` and gold
-`#C9962E` are the domain spec's. The domain spec gives copper and gold
-one value; copper `#B8692E`, hazel `#9A8A45` and pale blue `#B9D3E6` are
-new, chosen by the session to be told apart at the size of the eye, and
-tuned by eye.
+**The eyes.** Four colours, those an eye of the phenotype can have
+(`EyeColour` of `phenotype.md`): blue `#6FA8DC`, aqua `#6FB7A8` and gold
+`#C9962E`, the domain spec's, and pale blue `#B9D3E6`, new, chosen by
+the session and tuned by eye. Gold is also the fixed colour of eyes that
+no locus decides. Copper, green and hazel, the colours of the genetic
+background the user once chose, were removed with it on 1 December
+2026.
 
 **Not the theme's.** A black cat is black in the dark theme too; only
 the stage behind the cat follows the theme, and `--outline` keeps 3:1
