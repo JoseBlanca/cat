@@ -15,7 +15,8 @@ interface HomeAppProps {
 export function HomeApp({ language }: HomeAppProps): ReactElement {
   return (
     <main>
-      <h1>{shell["site.name"][language]}</h1>
+      {/* Focusable, so that Close of the error bar can give it the focus. */}
+      <h1 tabIndex={-1}>{shell["site.name"][language]}</h1>
     </main>
   );
 }

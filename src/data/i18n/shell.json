@@ -2,5 +2,29 @@
   "site.name": {
     "es": "Genética del pelaje del gato",
     "en": "Cat coat genetics"
+  },
+  "errorBar.message": {
+    "es": "La aplicación ha tenido un error en su propio código, no en nada que hayas hecho. Vuelve a cargar la página para seguir. Para avisar del error, copia sus detalles y envíalos al autor del sitio con unas palabras sobre lo que estabas haciendo.",
+    "en": "The application ran into an error in its own code, not in anything you did. Reload the page to go on. To report the error, copy its details and send them to the site's author with a few words on what you were doing."
+  },
+  "errorBar.copy.label": {
+    "es": "Copiar los detalles",
+    "en": "Copy the details"
+  },
+  "errorBar.close.label": {
+    "es": "Cerrar",
+    "en": "Close"
+  },
+  "errorBar.copied": {
+    "es": "Los detalles se han copiado. Pégalos en tu mensaje.",
+    "en": "The details have been copied. Paste them into your message."
+  },
+  "errorBar.notCopied": {
+    "es": "No se han podido copiar los detalles. Selecciónalos en el cuadro «Detalles del error» y cópialos.",
+    "en": "The details could not be copied. Select them in the box “Details of the error” and copy them."
+  },
+  "errorBar.details.label": {
+    "es": "Detalles del error",
+    "en": "Details of the error"
   }
 }
