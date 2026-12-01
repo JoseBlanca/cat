@@ -25,9 +25,9 @@ W, H = 520, 420
 FLOOR = 404
 
 # ------------------------------------------------------------- head projection
-HX, HY = 148, 158          # head centre on the page
-HR = 57                    # page units per head unit
-YAW = math.radians(30)     # turn toward the viewer's left
+HX, HY = 140, 166          # head centre on the page
+HR = 52                    # page units per head unit
+YAW = math.radians(36)     # turn toward the viewer's left
 PITCH = math.radians(-4)   # chin slightly down
 RF = 86                    # frontal units per head unit (geom head)
 CA, SA = math.cos(YAW), math.sin(YAW)
@@ -42,7 +42,9 @@ def depth(x, y):
     """Front surface of the head (z toward the viewer), head units."""
     q = 1 - x * x - (y / 0.9) ** 2
     z = 0.78 * math.sqrt(q) if q > 0 else 0.0
-    z += 0.30 * math.exp(-(x * x / 0.08 + (y - 0.36) ** 2 / 0.05))    # muzzle
+    z += 0.40 * math.exp(-(x * x / 0.06 + (y - 0.38) ** 2 / 0.045))   # muzzle
+    z += 0.10 * math.exp(-(x * x / 0.03 + (y - 0.62) ** 2 / 0.01))    # chin
+    z -= 0.05 * math.exp(-(x * x / 0.02 + (y - 0.12) ** 2 / 0.02))    # stop between the eyes
     z -= 0.06 * math.exp(-((abs(x) - 0.37) ** 2 / 0.02 + (y + 0.07) ** 2 / 0.015))  # eye sockets
     return z
 
@@ -55,8 +57,26 @@ def rot(x, y, z):
     return x2, y2, z3
 
 
-def pj(X, Y, z=None):
+EYE_K = 0.84                 # eyes a little smaller than the frontal design
+
+
+def eye_pre(X, Y):
+    cx = G.EYE_L[0] if X < 200 else G.EYE_R[0]
+    cy = G.EYE_L[1]
+    return cx + (X - cx) * EYE_K + (-4 if X < 200 else 4), cy + (Y - cy) * EYE_K
+
+
+def ear_z(X, Y):
+    x, _ = norm(X, Y)
+    return EAR_Z - 0.45 * max(0.0, abs(x) - 0.5)
+
+
+def pj(X, Y, z=None, pre=None):
     """Frontal head coordinates -> page, on the head surface (or at depth z)."""
+    if pre:
+        X, Y = pre(X, Y)
+    if callable(z):
+        z = z(X, Y)
     x, y = norm(X, Y)
     if z is None:
         z = depth(x, y)
@@ -64,7 +84,7 @@ def pj(X, Y, z=None):
     return HX + x2 * HR, HY + y2 * HR
 
 
-def pj_ml(d, mode='surface', zc=0.3):
+def pj_ml(d, mode='surface', zc=0.3, pre=None):
     """Project a path made only of M/L/Z absolute commands."""
     out = []
     for sub in re.findall(r'M[^M]*', d):
@@ -73,29 +93,29 @@ def pj_ml(d, mode='surface', zc=0.3):
         if not pts:
             continue
         if mode == 'base':
-            x, y = norm(*pts[0])
+            x, y = norm(*(pre(*pts[0]) if pre else pts[0]))
             z = depth(x, y)
         elif mode == 'const':
             z = zc
         else:
             z = None
-        pp = [pj(X, Y, z) for X, Y in pts]
+        pp = [pj(X, Y, z, pre) for X, Y in pts]
         out.append('M' + ' L'.join(f'{fmt(a)},{fmt(b)}' for a, b in pp) + (' Z' if 'Z' in sub else ''))
     return ' '.join(out)
 
 
-def pj_path(path_or_d, mode='surface', zc=0.3, step=1.5):
+def pj_path(path_or_d, mode='surface', zc=0.3, step=1.5, pre=None):
     p = P(path_or_d) if isinstance(path_or_d, str) else path_or_d
     out = []
     for poly in contours(p, step):
-        z = zc if mode == 'const' else None
-        pp = [pj(X, Y, z) for X, Y in poly]
+        z = zc if mode == 'const' else (ear_z if mode == 'ear' else None)
+        pp = [pj(X, Y, z, pre) for X, Y in poly]
         out.append('M' + ' L'.join(f'{fmt(a)},{fmt(b)}' for a, b in pp) + ' Z')
     return ' '.join(out)
 
 
-def pj_ell(cx, cy, rx, ry, n=28, z=None):
-    pts = [pj(cx + rx * math.cos(2 * math.pi * k / n), cy + ry * math.sin(2 * math.pi * k / n), z) for k in range(n)]
+def pj_ell(cx, cy, rx, ry, n=28, z=None, pre=None):
+    pts = [pj(cx + rx * math.cos(2 * math.pi * k / n), cy + ry * math.sin(2 * math.pi * k / n), z, pre) for k in range(n)]
     return 'M' + ' L'.join(f'{fmt(a)},{fmt(b)}' for a, b in pts) + ' Z'
 
 
@@ -136,29 +156,29 @@ def head_outline():
 
 HEAD = head_outline()
 EAR_Z = 0.28
-EARS = U(P(pj_path(G.EAR_L_D, 'const', EAR_Z)), P(pj_path(G.EAR_R_D, 'const', EAR_Z)))
+EARS = U(P(pj_path(G.EAR_L_D, 'ear')), P(pj_path(G.EAR_R_D, 'ear')))
 NOSE_PT = pj(200, 141)
 
 # ------------------------------------------------------------------- body
-TORSO_PTS = [(184, 146), (200, 170), (214, 188), (250, 197), (300, 196), (345, 186), (382, 190), (402, 206),
-             (412, 234), (408, 262), (392, 280), (360, 284), (322, 282), (275, 293), (225, 303), (188, 307),
-             (154, 298), (130, 276), (121, 248), (128, 212), (138, 192)]
+TORSO_PTS = [(176, 140), (198, 168), (216, 188), (250, 197), (300, 196), (345, 186), (382, 190), (402, 206),
+             (412, 234), (408, 262), (392, 280), (360, 284), (322, 282), (275, 293), (225, 303), (190, 309),
+             (160, 302), (142, 288), (132, 266), (128, 242), (134, 220), (146, 202)]
 TORSO = P(smooth_closed(TORSO_PTS))
 
-LEG_FN_PTS = [(150, 240), (182, 228), (206, 250), (204, 286), (196, 304), (190, 320), (186, 350), (184, 374),
-              (183, 390), (178, 401), (150, 403), (139, 400), (142, 392), (160, 388), (164, 372), (164, 340),
-              (166, 312), (160, 290), (148, 266)]
+LEG_FN_PTS = [(146, 246), (186, 232), (214, 252), (214, 284), (207, 304), (197, 318), (193, 342), (188, 366),
+              (186, 378), (190, 388), (187, 398), (177, 403), (150, 404), (139, 401), (140, 394), (150, 389),
+              (161, 384), (164, 370), (162, 346), (163, 320), (159, 296), (148, 272)]
 LEG_FN = P(smooth_closed(LEG_FN_PTS))
-LEG_FF = T(LEG_FN, 28, -4)
-LEG_HN_PTS = [(318, 226), (350, 196), (390, 198), (412, 226), (414, 262), (406, 296), (402, 318), (410, 344),
-              (405, 362), (398, 384), (400, 398), (392, 403), (366, 403), (358, 399), (366, 392), (382, 384),
-              (384, 362), (380, 346), (370, 326), (350, 306), (334, 292), (322, 266)]
+LEG_FF = T(LEG_FN, 30, -4)
+LEG_HN_PTS = [(316, 226), (350, 194), (392, 196), (416, 226), (420, 264), (412, 298), (406, 320), (415, 342),
+              (411, 357), (402, 370), (400, 388), (404, 398), (396, 404), (366, 404), (356, 400), (358, 393),
+              (372, 388), (384, 380), (386, 362), (380, 348), (370, 330), (350, 312), (332, 296), (318, 268)]
 LEG_HN = P(smooth_closed(LEG_HN_PTS))
-LEG_HF = T(LEG_HN, -26, -4)
-PAW_FN = E(160, 397, 21, 7)
-PAW_FF = T(PAW_FN, 28, -4)
-PAW_HN = E(380, 397, 21, 7)
-PAW_HF = T(PAW_HN, -26, -4)
+LEG_HF = T(LEG_HN, -30, -4)
+PAW_FN = E(164, 398, 23, 7)
+PAW_FF = T(PAW_FN, 30, -4)
+PAW_HN = E(380, 398, 22, 7)
+PAW_HF = T(PAW_HN, -30, -4)
 PAWS = U(PAW_FN, PAW_FF, PAW_HN, PAW_HF)
 LEGS = U(LEG_FN, LEG_FF, LEG_HN, LEG_HF)
 
@@ -201,28 +221,36 @@ def short_len(x, y, nx, ny):
 
 
 def long_len(x, y, nx, ny):
-    if x > 425 and y < 210:
-        return 11, 0, 0
-    if math.hypot(x - HX, y - HY) < 75 and y < HY - 20:
-        return 2.5, 0, -0.4
-    if math.hypot(x - HX, y - HY) < 80:
-        return 12, 0, 0.9
-    if x < 170 and y < 300:
-        return 13, 0, 1.2
-    if 270 < y < 315 and 180 < x < 370 and ny > 0.2:
-        return 12, 0.4, 1.2
-    if x > 395 and 220 < y < 330:
-        return 11, 0.8, 0.8
-    if y < 215:
-        return 5, 0.8, 0
-    if 315 < y < 392:
-        return 3, 0, 0.6
+    """Long coat: lock length and fur direction. Cheek and chest ruff, belly fringe,
+    britches on the hind legs, plume tail; short on the face, ears and lower legs."""
+    hd = math.hypot(x - HX, y - HY)
+    if x > 405 and y < 215 or x > 430:                        # plume tail
+        (tx, ty), _ = G.tail_dir(x, y, TAIL_SEGS)
+        return 16, tx, ty
+    if y < HY - 18 and hd < 80:                               # head top and ears
+        return 3, 0, -0.3
+    if hd < 66:                                               # cheek ruff
+        dx, dy = x - NOSE_PT[0], y - NOSE_PT[1] + 10
+        m = math.hypot(dx, dy) or 1
+        return 15, dx / m, dy / m
+    if x < 200 and y < 300:                                   # chest ruff
+        return 20, -0.15, 1.0
+    if 260 < y < 320 and 180 < x < 375 and ny > 0.2:          # belly fringe
+        return 14, 0.5, 1.0
+    if x > 395 and 215 < y < 335:                             # britches
+        return 17, 0.55, 1.0
+    if y < 215:                                               # back
+        return 7, 1.0, 0.25
+    if 300 < y < 392:                                         # legs
+        return 4, 0, 1.0
     return 0, 0, 0
 
 
 SHORT = tufted(BODY_SHORT, short_len, spacing=5, seed=3)
-LONG_BASE = U(dilate(BODY_SHORT, 3.5), tail_shape(40, 26))
-LONG = U(tufted(LONG_BASE, long_len, spacing=8, seed=5), SHORT)
+LONG_BASE = U(dilate(BODY_SHORT, 3.5), tail_shape(44, 34),
+              P(smooth_closed([(118, 200), (150, 214), (176, 250), (170, 300), (140, 306), (112, 282), (106, 240)])),
+              P(smooth_closed([(396, 230), (424, 246), (430, 290), (420, 330), (404, 330), (400, 280)])))
+LONG = U(G.soft_tufted(LONG_BASE, long_len, spacing=20, seed=5), SHORT)
 LONG = AND(LONG, P(f'M-20,-20 L{W - 4},-20 L{W - 4},{FLOOR + 2} L-20,{FLOOR + 2} Z'))
 LONG = U(LONG, SHORT)
 
@@ -286,7 +314,7 @@ for k, pts in enumerate(NECK_PTS):
         x, y, _, _ = cub(seg, 0.5)
         NECK_BROKEN.append(blob(x, y, 5, 40 + k * 7 + int(x), n=7, irr=0.35))
 
-LEGS_SPEC = [(160, 190, 318, 380, 4), (188, 218, 314, 376, 4), (378, 412, 336, 390, 4), (352, 386, 332, 386, 4)]
+LEGS_SPEC = [(162, 194, 318, 380, 4), (192, 224, 314, 376, 4), (382, 414, 336, 390, 4), (352, 384, 332, 386, 4)]
 
 
 def leg_bars(spec, w, seed, scale=1.0):
@@ -410,7 +438,7 @@ INNER_LINES = ('M204,288 C198,300 194,306 190,320 M322,232 C318,256 324,282 340,
 FACE_FORM = [
     ('light', f'<path d="{pj_ell(186, 153, 13, 9)} {pj_ell(214, 153, 13, 9)}"/>'),
     ('light', f'<path d="{pj_ell(200, 170, 12, 6)}"/>'),
-    ('light', f'<path d="{pj_path(G.EYE_L_D)} {pj_path(G.EYE_R_D)}" transform="translate(0 0)" stroke="#fff" stroke-width="5" fill="none"/>'),
+    ('light', f'<path d="{pj_path(G.EYE_L_D, pre=eye_pre)} {pj_path(G.EYE_R_D, pre=eye_pre)}" stroke="#fff" stroke-width="4" fill="none"/>'),
     ('dark', f'<path d="{pj_ell(200, 112, 8, 18)}"/>'),
     ('dark', f'<path d="{pj_ell(200, 164, 10, 3)}"/>'),
     ('dark', f'<path d="{pj_ell(282, 128, 22, 52)}"/>'),       # far side of the head, turned away
@@ -478,17 +506,18 @@ def eye(side):
     cx, cy = (G.EYE_L if side == 'left' else G.EYE_R)
     ed = G.EYE_L_D if side == 'left' else G.EYE_R_D
     fib_d, fib_l = G.iris_fibres(cx, cy, 1 if side == 'left' else 2)
-    eye_p = pj_path(ed)
-    hx, hy = pj(cx + 6.5, cy - 7.5)
-    lx, ly = pj(cx - 6, cy + 8)
+    pre = eye_pre
+    eye_p = pj_path(ed, pre=pre)
+    hx, hy = pj(cx + 6.5, cy - 7.5, pre=pre)
+    lx, ly = pj(cx - 6, cy + 8, pre=pre)
     return f'''    <g id="eye-{side}">
       <path d="{eye_p}" fill="var(--pupil, #1C1515)"/>
       <g clip-path="url(#c-eye-{side})">
-        <path id="iris-{side}" d="{pj_ell(cx, cy, 16, 16, 36)}" fill="var(--eye-{side}, #C9962E)"/>
-        <path d="{pj_ell(cx, cy, 16, 16, 36)}" fill="url(#g-iris)"/>
-        <path d="{pj_ml(fib_d)}" stroke="#000" stroke-opacity="0.22" stroke-width="0.5" fill="none"/>
-        <path d="{pj_ml(fib_l)}" stroke="#fff" stroke-opacity="0.2" stroke-width="0.45" fill="none"/>
-        <path class="pupil" d="{pj_ell(cx, cy + 1, 7, 11, 28)}" fill="var(--pupil, #1C1515)"/>
+        <path id="iris-{side}" d="{pj_ell(cx, cy, 16, 16, 36, pre=pre)}" fill="var(--eye-{side}, #C9962E)"/>
+        <path d="{pj_ell(cx, cy, 16, 16, 36, pre=pre)}" fill="url(#g-iris)"/>
+        <path d="{pj_ml(fib_d, pre=pre)}" stroke="#000" stroke-opacity="0.22" stroke-width="0.5" fill="none"/>
+        <path d="{pj_ml(fib_l, pre=pre)}" stroke="#fff" stroke-opacity="0.2" stroke-width="0.45" fill="none"/>
+        <path class="pupil" d="{pj_ell(cx, cy + 1, 6, 10.5, 28, pre=pre)}" fill="var(--pupil, #1C1515)"/>
         <path d="{eye_p}" fill="url(#g-lid)"/>
       </g>
       <path d="{eye_p}" fill="none" stroke="var(--outline, #2A201C)" stroke-width="1.7"/>
@@ -508,9 +537,9 @@ def details():
                 px, py = pj(X, y)
                 fol.append(f'<circle cx="{fmt(px)}" cy="{fmt(py)}" r="0.6"/>')
     whisk = pj_ml(' '.join(G.whiskers()), 'base')
-    furnish = pj_ml(' '.join(G.EAR_FURNISH), 'const', EAR_Z + 0.02)
-    ie_l = pj_path(G.INNER_EAR_L_D, 'const', EAR_Z + 0.01)
-    ie_r = pj_path(G.INNER_EAR_R_D, 'const', EAR_Z + 0.01)
+    furnish = pj_ml(' '.join(G.EAR_FURNISH), 'base')
+    ie_l = pj_path(G.INNER_EAR_L_D, 'ear')
+    ie_r = pj_path(G.INNER_EAR_R_D, 'ear')
     bl = pj_ell(186, 154, 10, 6) + ' ' + pj_ell(214, 154, 10, 6)
     return f'''    <g id="inner-ears">
       <path d="{ie_l}" fill="var(--inner-ear, #E7A9A0)"/>
@@ -551,7 +580,7 @@ def subs():
         WHITE_LEGS_Y0=WHITE_LEGS_Y[0], WHITE_LEGS_Y1=WHITE_LEGS_Y[1],
         POINT_LEGS_Y0=POINT_LEGS_Y[0], POINT_LEGS_Y1=POINT_LEGS_Y[1],
         INNER_LINES=INNER_LINES, HEAD_TF='', EXTRA_DEFS=WHITE_DEFS,
-        EYE_L_D=pj_path(G.EYE_L_D), EYE_R_D=pj_path(G.EYE_R_D),
+        EYE_L_D=pj_path(G.EYE_L_D, pre=eye_pre), EYE_R_D=pj_path(G.EYE_R_D, pre=eye_pre),
         DETAILS=details(),
         SHADOW=f'<ellipse id="shadow" cx="276" cy="{FLOOR}" rx="170" ry="8" fill="var(--shadow, #000)" opacity="0.14"/>',
     )

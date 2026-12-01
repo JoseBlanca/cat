@@ -245,6 +245,118 @@ def area(poly):
                for i in range(len(poly))) / 2
 
 
+def safe_union(base, parts):
+    """Union shapes one at a time, skipping any that trips pathops (it can drop geometry
+    on tiny self-intersecting shapes)."""
+    out = U(base)
+    for t in parts:
+        try:
+            t = pathops.simplify(t)
+            nxt = pathops.op(out, t, pathops.PathOp.UNION)
+        except Exception:
+            continue
+        b0, b1 = out.bounds, nxt.bounds
+        if b1[0] <= b0[0] + 0.01 and b1[1] <= b0[1] + 0.01 and b1[2] >= b0[2] - 0.01 and b1[3] >= b0[3] - 0.01 \
+                and len(contours(nxt, 50)) <= len(contours(out, 50)) + 1:
+            out = nxt
+    return out
+
+
+def soft_tufted(path, fn, spacing=12.0, seed=1):
+    """Long, soft locks of hair along every contour of `path`.
+
+    fn(x, y, nx, ny) -> (length, dx, dy): the lock length and the fur direction there.
+    Locks have irregular widths and lengths, lean along the fur direction and curl a
+    little at the tip; a second, shorter layer sits between them, so the edge reads as
+    hair, not as a zigzag.
+    """
+    rnd = random.Random(seed)
+    locks = []
+    for poly in contours(path, 2.0):
+        if len(poly) < 12:
+            continue
+        sgn = 1 if area(poly) > 0 else -1
+        pts = resample(poly, 2.0)
+        n = len(pts)
+        for layer, (lf, sf) in enumerate(((1.0, 1.0), (0.6, 0.7))):
+            i = rnd.randint(0, 4) + (int(spacing / 4) if layer else 0)
+            while i < n - 1 + (0 if layer else 0):
+                step = max(3, int(spacing * sf * rnd.uniform(0.6, 1.4) / 2.0))
+                a, b = pts[i % n], pts[(i + step) % n]
+                i += step
+                mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+                tx, ty = b[0] - a[0], b[1] - a[1]
+                m = math.hypot(tx, ty) or 1
+                tx, ty = tx / m, ty / m
+                nx, ny = (ty, -tx) if sgn > 0 else (-ty, tx)
+                L, fx, fy = fn(mx, my, nx, ny)
+                L *= lf * rnd.uniform(0.55, 1.35)
+                if L < 1.5:
+                    continue
+                dot = fx * nx + fy * ny
+                if dot < 0:                            # fur points inward here: lay it along the edge
+                    fx, fy = fx - dot * nx, fy - dot * ny
+                dx, dy = nx * 0.6 + fx, ny * 0.6 + fy
+                dm = math.hypot(dx, dy) or 1
+                dx, dy = dx / dm, dy / dm
+                curl = rnd.uniform(-0.35, 0.35) * L
+                px, py = -dy, dx
+                tip = (mx + dx * L + px * curl, my + dy * L + py * curl)
+                c1 = (a[0] + nx * L * 0.3 + dx * L * 0.15, a[1] + ny * L * 0.3 + dy * L * 0.15)
+                c2 = (tip[0] - dx * L * 0.4 + (a[0] - mx) * 0.55, tip[1] - dy * L * 0.4 + (a[1] - my) * 0.55)
+                c3 = (tip[0] - dx * L * 0.45 + (b[0] - mx) * 0.5, tip[1] - dy * L * 0.45 + (b[1] - my) * 0.5)
+                c4 = (b[0] + nx * L * 0.15, b[1] + ny * L * 0.15)
+                ia = (a[0] - nx * 3, a[1] - ny * 3)
+                ib = (b[0] - nx * 3, b[1] - ny * 3)
+                locks.append(P(f'M{fmt(ia[0])},{fmt(ia[1])} L{fmt(a[0])},{fmt(a[1])} '
+                               f'C{fmt(c1[0])},{fmt(c1[1])} {fmt(c2[0])},{fmt(c2[1])} {fmt(tip[0])},{fmt(tip[1])} '
+                               f'C{fmt(c3[0])},{fmt(c3[1])} {fmt(c4[0])},{fmt(c4[1])} {fmt(b[0])},{fmt(b[1])} '
+                               f'L{fmt(ib[0])},{fmt(ib[1])} Z'))
+    return drop_small(safe_union(path, locks))
+
+
+def drop_small(path, min_area=40.0):
+    """Remove tiny stray contours (slivers left by the boolean union)."""
+    out = pathops.Path()
+    pen = out.getPen()
+    cur = []
+    for verb, pts in path:
+        cur.append((verb.name, pts))
+        if verb.name == 'CLOSE':
+            poly = contours(_rebuild(cur), 3.0)
+            if poly and abs(area(poly[0])) >= min_area:
+                for name, p in cur:
+                    if name == 'MOVE':
+                        pen.moveTo(p[0])
+                    elif name == 'LINE':
+                        pen.lineTo(p[0])
+                    elif name == 'QUAD':
+                        pen.qCurveTo(*p)
+                    elif name == 'CUBIC':
+                        pen.curveTo(*p)
+                    elif name == 'CLOSE':
+                        pen.closePath()
+            cur = []
+    return out
+
+
+def _rebuild(cmds):
+    p = pathops.Path()
+    pen = p.getPen()
+    for name, pts in cmds:
+        if name == 'MOVE':
+            pen.moveTo(pts[0])
+        elif name == 'LINE':
+            pen.lineTo(pts[0])
+        elif name == 'QUAD':
+            pen.qCurveTo(*pts)
+        elif name == 'CUBIC':
+            pen.curveTo(*pts)
+        elif name == 'CLOSE':
+            pen.closePath()
+    return p
+
+
 def tufted(path, length_fn, spacing=8.0, seed=1, inset=2.5):
     """Add pointed fur tufts along every contour of `path`.
 

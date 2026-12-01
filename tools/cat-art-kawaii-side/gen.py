@@ -30,6 +30,7 @@ def load_kawaii():
 
 
 K = load_kawaii()
+import geom as G  # noqa: E402
 from geom import (P, D, U, SUB, AND, T, E, dilate, fmt, cub, seg_d, smooth_closed, smooth_open,  # noqa: E402
                   brush_pts, blob, tufted, g)
 
@@ -52,16 +53,19 @@ def h2g(x, y):
 HEAD = htf(K.HEAD)
 EARS = htf(K.EARS)
 
-TORSO = P(smooth_closed([(176, 204), (230, 198), (300, 202), (366, 200), (410, 214), (432, 250), (428, 290),
-                         (404, 316), (330, 326), (250, 328), (192, 322), (160, 300), (148, 266), (154, 230)]))
+# The torso rises into a neck behind the head and fills out a chest under the chin,
+# so head, neck and shoulders read as one body.
+TORSO = P(smooth_closed([(198, 140), (228, 172), (256, 196), (300, 202), (366, 200), (410, 214), (432, 250),
+                         (428, 290), (404, 316), (330, 326), (250, 328), (192, 322), (158, 302), (140, 270),
+                         (136, 236), (144, 206)]))
 LEG_FN = P(smooth_closed([(170, 290), (210, 290), (210, 360), (208, 384), (190, 388), (172, 384), (170, 360)]))
-LEG_FF = T(LEG_FN, 30, -4)
+LEG_FF = T(LEG_FN, 16, -3)
 LEG_HN = P(smooth_closed([(352, 280), (396, 280), (398, 360), (396, 384), (378, 388), (358, 384), (354, 360)]))
-LEG_HF = T(LEG_HN, -30, -4)
+LEG_HF = T(LEG_HN, -16, -3)
 PAW_FN = E(184, 388, 24, 12)
-PAW_FF = T(PAW_FN, 30, -4)
+PAW_FF = T(PAW_FN, 16, -3)
 PAW_HN = E(372, 388, 24, 12)
-PAW_HF = T(PAW_HN, -30, -4)
+PAW_HF = T(PAW_HN, -16, -3)
 NEAR_LEGS = U(LEG_FN, PAW_FN, LEG_HN, PAW_HN)
 FAR_LEGS = U(LEG_FF, PAW_FF, LEG_HF, PAW_HF)
 LEGS = U(LEG_FN, LEG_FF, LEG_HN, LEG_HF)
@@ -88,25 +92,40 @@ SHORT = U(HEAD, EARS, TORSO, LEGS, PAWS, TAIL, HAUNCH)
 
 
 def long_len(x, y, nx, ny):
-    if x > 430 and y < 250:
-        return 9, 0, 0
-    if y < HY - 40:
-        return 0, 0, 0
-    if math.hypot(x - HX, y - HY) < 90:
-        return 13, 0, 0.6
-    if y < 222:
-        return 7, 0.8, 0
-    if 300 < y < 340 and ny > 0.2:
-        return 11, 0.4, 1.0
-    if x > 420 and y < 320:
-        return 10, 0.8, 0.6
-    return 0, 0, 0
+    """Long coat: lock length and fur direction (soft locks, see geom.soft_tufted)."""
+    hd = math.hypot(x - HX, y - HY)
+    if x > 425 and y < 250 or x > 450:                         # plume tail
+        best, bd = (1, 0), 1e9
+        for seg in TAIL_SEGS:
+            for i in range(21):
+                px, py, tx, ty = cub(seg, i / 20)
+                d = (px - x) ** 2 + (py - y) ** 2
+                if d < bd:
+                    bd, best = d, (tx, ty)
+        return 16, best[0], best[1]
+    if y < HY - 30 and hd < 110:                              # head top and ears: short
+        return 3, 0, -0.3
+    if hd < 100:                                              # cheek ruff
+        dx, dy = x - HX, y - HY + 30
+        m = math.hypot(dx, dy) or 1
+        return 16, dx / m, dy / m
+    if x < 210 and y < 320:                                   # chest ruff
+        return 20, -0.2, 1.0
+    if 300 < y < 345 and ny > 0.2:                            # belly fringe
+        return 14, 0.5, 1.0
+    if x > 415 and y < 330:                                   # britches
+        return 17, 0.6, 1.0
+    if y < 230:                                               # back
+        return 8, 1.0, 0.2
+    return 3, 0, 1.0
 
 
-LONG = U(tufted(U(K.dilate(SHORT, 3), tail_shape(TAIL_W + 16),
-                  htf(P('M88,40 C84,26 82,16 80,6 C90,14 98,22 104,28 Z')),
-                  htf(P('M312,40 C316,26 318,16 320,6 C310,14 302,22 296,28 Z'))),
-                long_len, spacing=12, seed=5), SHORT)
+LONG_BASE = U(K.dilate(SHORT, 3), tail_shape(TAIL_W + 18),
+              htf(P('M88,40 C84,26 82,16 80,6 C90,14 98,22 104,28 Z')),
+              htf(P('M312,40 C316,26 318,16 320,6 C310,14 302,22 296,28 Z')),
+              P(smooth_closed([(120, 220), (160, 216), (206, 250), (200, 316), (160, 320), (128, 290)])),
+              P(smooth_closed([(410, 236), (440, 260), (444, 300), (430, 330), (412, 320)])))
+LONG = U(G.soft_tufted(LONG_BASE, long_len, spacing=30, seed=5), SHORT)
 LONG = U(AND(LONG, P(f'M-20,-20 L{W - 4},-20 L{W - 4},{FLOOR + 3} L-20,{FLOOR + 3} Z')), SHORT)
 
 R_HEAD = U(HEAD, EARS, AND(LONG, dilate(U(HEAD, EARS), 16), P('M0,0 L240,0 L240,214 L0,214 Z')))
@@ -115,7 +134,9 @@ R_CHEST = SUB(AND(dilate(TORSO, 14), LONG, P('M0,0 L236,0 L236,330 L0,330 Z')), 
 R_BODY = SUB(AND(dilate(U(TORSO, HAUNCH), 20), LONG), R_HEAD, TAIL, R_LEGS, PAWS)
 R_TAIL = SUB(AND(tail_shape(TAIL_W + 40), LONG), TORSO, HAUNCH)
 R_HIND = AND(dilate(HAUNCH, 4), LONG)
-CLIP_CHIN = U(TORSO, LEGS)
+# The chin line is drawn only under the chin, where the head overlaps the chest; behind
+# the head the outline runs on into the neck without a line.
+CLIP_CHIN = AND(U(TORSO, LEGS), P(f'M0,{HY + 24} L{HX + 34},{HY + 24} L{HX + 34},420 L0,420 Z'))
 CLIP_LEGS_IN = U(AND(U(TORSO, HAUNCH), P('M0,318 L520,318 L520,420 L0,420 Z')), FAR_LEGS)
 CLIP_HAUNCH_IN = SUB(TORSO, NEAR_LEGS, P('M0,0 L520,0 L520,236 L0,236 Z'))
 
@@ -140,10 +161,10 @@ for pts in NECK_PTS:
 
 def leg_bars(w, ys_f, ys_h):
     out = []
-    for (x0, x1, dy) in ((170, 210, 0), (200, 240, -4)):
+    for (x0, x1, dy) in ((170, 210, 0), (186, 226, -3)):
         for y in ys_f:
             out.append(brush_pts([(x0 - 4, y + dy - 2), ((x0 + x1) / 2, y + dy + 4), (x1 + 4, y + dy - 2)], w, w, bump=2))
-    for (x0, x1, dy) in ((352, 398, 0), (322, 368, -4)):
+    for (x0, x1, dy) in ((352, 398, 0), (336, 382, -3)):
         for y in ys_h:
             out.append(brush_pts([(x0 - 4, y + dy - 2), ((x0 + x1) / 2, y + dy + 4), (x1 + 4, y + dy - 2)], w, w, bump=2))
     return out
@@ -159,7 +180,7 @@ for r in (34, 22):
 TAIL_RINGS = '0 6 7 7 7 7 7 7 7 7 7 7 7 6'
 TAIL_RINGS_THIN = '0 30 3 9 3 9 3 9 3 9'
 
-SPINE = brush_pts([(x, back_y(x) + 6) for x in range(236, 411, 25)], 7, 6)
+SPINE = brush_pts([(x, back_y(x) + 6) for x in range(236, 411, 25)], 7, 6, taper=(0.15, 0.1))
 MACKEREL = [SPINE]
 for i, x0 in enumerate(range(240, 340, 20)):
     top, bot = back_y(x0) + 4, belly_y(x0) - 4

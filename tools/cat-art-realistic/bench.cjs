@@ -11,9 +11,10 @@ const pw = require(process.argv[2] || 'playwright');
 const ROOT = path.join(__dirname, '..', '..');
 const FILES = {
   'kawaii front': 'assets/cat/cat.svg',
-  'kawaii side': 'assets/cat-kawaii-side/cat.svg',
-  'A v1': 'assets/cat-realistic/cat-a-v1.svg',
-  'A v2': 'assets/cat-realistic/cat-a.svg',
+  'kawaii side v1': 'assets/cat-kawaii-side/cat-v1.svg',
+  'kawaii side v2': 'assets/cat-kawaii-side/cat.svg',
+  'A v2': 'assets/cat-realistic/cat-a-v2.svg',
+  'A v3': 'assets/cat-realistic/cat-a.svg',
 };
 
 async function run(page, svg, n, white) {
@@ -66,7 +67,7 @@ async function run(page, svg, n, white) {
         ts.sort((a, b) => a - b);
         res[label] = ts[3].toFixed(0) + ' ms';
       }
-      console.log(eng.padEnd(9), name.padEnd(13), JSON.stringify(res));
+      console.log(eng.padEnd(9), name.padEnd(15), JSON.stringify(res));
     }
     await browser.close();
   }

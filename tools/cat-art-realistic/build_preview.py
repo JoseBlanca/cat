@@ -5,9 +5,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 FILES = {
     'kawaii': 'assets/cat/cat.svg',
+    'kawaii-side-v1': 'assets/cat-kawaii-side/cat-v1.svg',
     'kawaii-side': 'assets/cat-kawaii-side/cat.svg',
     'a-v1': 'assets/cat-realistic/cat-a-v1.svg',
-    'a-v2': 'assets/cat-realistic/cat-a.svg',
+    'a-v2': 'assets/cat-realistic/cat-a-v2.svg',
+    'a-v3': 'assets/cat-realistic/cat-a.svg',
     'b-side': 'assets/cat-realistic/cat-b.svg',
     'a-front': 'assets/cat-realistic/cat-a-front.svg',
     'b-front': 'assets/cat-realistic/cat-b-front.svg',

@@ -28,7 +28,7 @@
   <h1>Cat artwork: kawaii and realistic, frontal and three-quarter</h1>
   <p>Each row is one artwork file, recoloured as the same eight phenotypes with CSS custom properties and the
      layer switches of the contract. Tortie and calico patches are hand-placed blobs for this preview only;
-     the app generates them from a seed. Add <code>?only=a-side&amp;cat=0</code> to see one cat large, <code>?only=kawaii,b-side</code> to pick rows, or <code>?maps</code> for the two grayscale maps. The dropped files (b-side, a-front, b-front) show only when named in <code>only</code>.</p>
+     the app generates them from a seed. Add <code>?only=a-side&amp;cat=0</code> to see one cat large, <code>?only=kawaii,b-side</code> to pick rows, or <code>?maps</code> for the two grayscale maps. Older and dropped files (a-v1, b-side, a-front, b-front) show only when named in <code>only</code>.</p>
 </header>
 <div id="rows"></div>
 
@@ -164,9 +164,11 @@ const BLOBS = {
 };
 const ART = [
   { key: 'kawaii', label: 'Current kawaii cat, frontal (assets/cat/cat.svg)', pose: 'kawaii' },
-  { key: 'kawaii-side', label: 'Kawaii cat, three-quarter pose (assets/cat-kawaii-side/cat.svg)', pose: 'kside' },
-  { key: 'a-v1', label: 'Realistic A v1 (assets/cat-realistic/cat-a-v1.svg)', pose: 'side' },
-  { key: 'a-v2', label: 'Realistic A v2 (assets/cat-realistic/cat-a.svg)', pose: 'side2' },
+  { key: 'kawaii-side-v1', label: 'Kawaii cat, three-quarter, v1 (assets/cat-kawaii-side/cat-v1.svg)', pose: 'kside' },
+  { key: 'kawaii-side', label: 'Kawaii cat, three-quarter, v2 (assets/cat-kawaii-side/cat.svg)', pose: 'kside' },
+  { key: 'a-v1', label: 'Realistic A v1 (assets/cat-realistic/cat-a-v1.svg)', pose: 'side', hidden: true },
+  { key: 'a-v2', label: 'Realistic A v2 (assets/cat-realistic/cat-a-v2.svg)', pose: 'side2' },
+  { key: 'a-v3', label: 'Realistic A v3 (assets/cat-realistic/cat-a.svg)', pose: 'side2' },
   { key: 'b-side', label: 'Dropped: realistic B, hybrid (cat-b.svg)', pose: 'side', hidden: true },
   { key: 'a-front', label: 'Dropped: realistic A, frontal (cat-a-front.svg)', pose: 'front', hidden: true },
   { key: 'b-front', label: 'Dropped: realistic B, frontal (cat-b-front.svg)', pose: 'front', hidden: true },

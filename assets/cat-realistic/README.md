@@ -12,12 +12,13 @@ the record and appear in the preview only when named in `?only=`.
 
 | File | What it is |
 | --- | --- |
-| `cat-a.svg` | **A v2**, the current version: approach A in the three-quarter pose, with the anatomy and the head redone (see "A v2"). |
+| `cat-a.svg` | **A v3**, the current version (see "A v3"). |
+| `cat-a-v2.svg` | A v2, kept for comparison (see "A v2"). |
 | `cat-a-v1.svg` | A v1, the first three-quarter version, kept for comparison. |
 | `cat-b.svg` | Dropped: approach B, hybrid, three-quarter pose of v1. |
 | `cat-a-front.svg`, `cat-b-front.svg` | Dropped: A and B in the first pose, sitting and facing the viewer, viewBox `0 0 440 460`. |
 | `../cat-kawaii-side/cat.svg` | The kawaii cat redrawn in the three-quarter pose (see its README). |
-| `preview.html` | Four rows: the kawaii cat (frontal), the kawaii cat (three-quarter), A v1 and A v2. Each row shows the same eight phenotypes as `assets/cat/preview.html`, plus a long-haired silver classic tabby and a van. It works from `file://`. Options: `?only=kawaii,a-v2` picks rows, `?only=a-v2&cat=2` shows one cat large, and `?maps` adds the two grayscale maps. |
+| `preview.html` | Five rows: the kawaii cat (frontal), the kawaii cat in the three-quarter pose v1 and v2, and A v2 and v3. Each row shows the same eight phenotypes as `assets/cat/preview.html`, plus a long-haired silver classic tabby and a van. It works from `file://`. Options: `?only=kawaii,a-v3` picks rows, `?only=a-v3&cat=2` shows one cat large, and `?maps` adds the two grayscale maps. A v1 and the dropped files show only when named in `only`. |
 
 The generator is in `tools/cat-art-realistic/`. Rebuild A v2 and the preview with:
 
@@ -30,6 +31,28 @@ pose, which scales the frontal head onto the body. `side2.py` is the v2 pose, wi
 template `cat2.tmpl.svg`. `gen.py` builds A or B for any pose. `furmap.py` paints B's
 grayscale map. `build_preview.py` embeds the files in `preview.html`, and `bench.cjs`
 measures the draw times.
+
+## A v3
+
+The owner judged v2 "quite OK, we could improve on that". v3 works on the four weak points
+v2 left, again in `side2.py` (v2 is kept as `cat-a-v2.svg`):
+
+- **Head, less doll-like.** The head is turned further (36° instead of 30°) and is smaller
+  for the body. The muzzle and chin stand out more, and a slight stop sits between the eyes.
+  The eyes are 16 % smaller and set wider apart. Each ear is turned outward on its own, so the
+  far ear is seen more edge-on. The head sits lower and further forward, so it hangs in front
+  of the shoulders.
+- **Neck and chest.** The neck slants forward from the withers to the back of the skull. The
+  throat runs down to a chest that meets the front leg in one line, not a column.
+- **Legs.** The forelegs are thicker. They have a muscled upper arm, an elbow behind, a
+  forearm that narrows to the wrist, a carpal bump and a longer paw. The hind legs have a
+  heavier thigh, a pointed hock and a longer foot. The far legs stand 30 units behind the
+  near ones, so all four read as separate legs.
+- **Long hair, now soft** (shared with the kawaii cat, `geom.soft_tufted`). The edge is made
+  of irregular locks that lean along the fur direction and curl a little at the tip, with a
+  second, shorter layer between them. Bigger base shapes give a cheek ruff, a chest ruff,
+  britches on the hind legs and a plume tail. Stray slivers left by the boolean union are
+  removed.
 
 ## A v2
 
@@ -68,6 +91,39 @@ The contract is the same as v1's, with the changes listed below. v2 adds one fil
 `#f-soft-body`. Its eyes, iris and pupils are paths, not circles: `#iris-left` and
 `#iris-right` keep their ids and their `fill` of `--eye-left` and `--eye-right`, and the
 pupils keep the class `pupil`.
+
+## Numbers, round 3
+
+Measured the same way as round 2. Because of machine load, this run gave somewhat higher
+draw times for the same files than round 2. Compare within a table, not across rounds.
+
+| File | Raw | Gzipped |
+| --- | ---: | ---: |
+| `assets/cat/cat.svg` (kawaii, frontal) | 90,942 | 26,424 |
+| `assets/cat-kawaii-side/cat-v1.svg` | 103,282 | 28,011 |
+| `assets/cat-kawaii-side/cat.svg` (kawaii side v2) | 126,994 | 32,114 |
+| `cat-a-v2.svg` | 322,896 | 102,893 |
+| `cat-a.svg` (A v3) | 338,481 | 107,460 |
+
+| Engine | File | One cat | Six cats with white |
+| --- | --- | ---: | ---: |
+| Chromium | kawaii, frontal | 13 ms | 36 ms |
+| Chromium | kawaii side v1 | 13 ms | 34 ms |
+| Chromium | kawaii side v2 | 13 ms | 34 ms |
+| Chromium | A v2 | 19 ms | 92 ms |
+| Chromium | A v3 | 34 ms | 92 ms |
+| WebKit | kawaii, frontal | 9 ms | 85 ms |
+| WebKit | kawaii side v1 | 10 ms | 75 ms |
+| WebKit | kawaii side v2 | 11 ms | 77 ms |
+| WebKit | A v2 | 30 ms | 197 ms |
+| WebKit | A v3 | 30 ms | 209 ms |
+
+The one-cat times in Chromium vary most between runs, from 13 to 35 ms for the same file.
+
+Limits of v3: the head is still a simple 3-D shape and the face is still a flat design bent
+onto it. The long-hair edge is softer but still a cut-out silhouette, not hair over hair.
+The fur strokes in the long coat are straight lines. The anatomy is drawn by eye, not from a
+skeleton.
 
 ## Numbers, round 2
 
