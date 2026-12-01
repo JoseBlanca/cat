@@ -272,7 +272,7 @@ dominance; the frames state no other fact.
 | `genePages.refseq.XM` | RefSeq es la colección de secuencias de referencia de NCBI. Para este gen del gato no tiene ninguna leída de ARN mensajero: la que da es una predicción hecha por un programa a partir del genoma, y por eso su nombre empieza por XM_. | RefSeq is NCBI's collection of reference sequences. For this cat gene it has none read from mRNA: the one it gives was predicted by a program from the genome, which is why its name begins with XM_. | |
 | `genePages.location.known` | En el cromosoma {chromosome}, de la posición {start} a la {end} del {term:referenceGenome} del gato, F.catus_Fca126_mat1.0. Se lee en la cadena {strand}. | On chromosome {chromosome}, from position {start} to {end} of the cat's {term:referenceGenome}, F.catus_Fca126_mat1.0. It is read from the {strand} strand. | |
 | `genePages.dominance.intro` | Un alelo que pierde la función suele ser {term:recessive}: con una sola copia buena, la célula tiene bastante proteína y el gato se ve igual. En una cadena de reacciones, la mitad de una enzima apenas cambia el resultado (Kacser y Burns, 1981), y más del 90 % de las mutaciones estudiadas en muchos organismos son recesivas. Un alelo {term:dominant} necesita otra razón: que media proteína no baste, que el gen se encienda donde estaba apagado, o que la proteína alterada estorbe a la normal (Wilkie, 1994). | An allele that loses function is usually {term:recessive}: with one good copy the cell has enough protein, and the cat looks the same. In a chain of reactions, half of one enzyme barely changes the outcome (Kacser and Burns, 1981), and over 90% of the mutations studied in many organisms are recessive. A {term:dominant} allele needs another reason: half the protein is not enough, the gene is switched on where it was silent, or the altered protein gets in the way of the normal one (Wilkie, 1994). | analogy, abstractOnly |
-| `genePages.interactions.intro` | Cuando el genotipo de un locus oculta o cambia lo que se ve de otro, es {term:epistasis}. Un bloqueo en un paso temprano oculta los pasos que vienen después: sin células de pigmento en la piel, por {W}, no se ve ningún gen del pigmento; sin una enzima que funcione, por {c}/{c}, no se ven ni B ni D. En el gato, primero actúa KIT, que decide si las células de pigmento llegan a la piel; luego los genes del dibujo; luego la señal que elige el pigmento; luego las enzimas del pigmento, y al final el transporte del pigmento al pelo. | When the genotype at one locus hides or changes what another locus shows, it is {term:epistasis}. A block at an early step hides the steps after it: with no pigment cells in the skin, because of {W}, no pigment gene shows; with no working enzyme, because of {c}/{c}, neither B nor D shows. In the cat, KIT acts first, deciding whether pigment cells reach the skin; then the pattern genes; then the signal that chooses the pigment; then the enzymes of the pigment, and last the transport of pigment into the hair. | inferred |
+| `genePages.interactions.intro` | Cuando el genotipo de un locus oculta o cambia lo que se ve de otro, es {term:epistasis}. Un bloqueo en un paso temprano oculta los pasos que vienen después: sin células de pigmento en la piel, por {W}, no se ve ningún gen del pigmento; sin una enzima que funcione, por {c}/{c}, no se ven ni B ni D. Un interruptor tardío, como el agutí o el naranja, también puede ocultar lo que prepararon genes anteriores: {a}/{a} oculta el dibujo del atigrado, y el naranja oculta B. En el gato, primero actúa KIT, que decide si las células de pigmento llegan a la piel; luego los genes del dibujo; luego la señal que elige el pigmento; luego las enzimas del pigmento, y al final el transporte del pigmento al pelo; un locus puede ocultar a otro tanto si actúa antes como después. | When the genotype at one locus hides or changes what another locus shows, it is {term:epistasis}. A block at an early step hides the steps after it: with no pigment cells in the skin, because of {W}, no pigment gene shows; with no working enzyme, because of {c}/{c}, neither B nor D shows. A late switch, such as agouti or orange, can also hide what earlier genes set up: {a}/{a} hides the tabby pattern, and orange hides B. In the cat, KIT acts first, deciding whether pigment cells reach the skin; then the pattern genes; then the signal that chooses the pigment; then the enzymes of the pigment, and last the transport of pigment into the hair; a locus can hide another whether it acts before it or after. | inferred |
 
 `genePages.interactions.intro` follows research 11.3 ("The order of
 action in the cat fits these interactions") and 11 ("Terms used
@@ -356,18 +356,19 @@ sections 5 and 6 (sources: the sections named in each locus):
 
 The Spanish names of the genes, `genePages.<LOCUS>.geneName`, shown
 before the official name on the Spanish page (Open 12); the `en` entry
-is the official name. Source: R75, NCBI's official names; the Spanish
-forms follow the usual Spanish names of the proteins (R77).
+is the official name. Sources: R75 for the official names; the Spanish
+names are a translation by the site, the standard Spanish name where
+one is in use (tirosinasa, melanofilina).
 
 | locus | es | en (official, NCBI) |
 |---|---|---|
-| O | proteína activadora de GTPasas Rho 36 | Rho GTPase activating protein 36 |
-| A | proteína señalizadora agutí | agouti signaling protein |
+| O | proteína activadora de GTPasa Rho 36 | Rho GTPase activating protein 36 |
+| A | proteína de señalización agutí | agouti signaling protein |
 | B | proteína relacionada con la tirosinasa 1 | tyrosinase related protein 1 |
 | C | tirosinasa | tyrosinase |
 | D | melanofilina | melanophilin |
 | T | laeverina | laeverin |
-| Ti | inhibidor 4 de la vía de señalización WNT dickkopf | dickkopf WNT signaling pathway inhibitor 4 |
+| Ti | Dickkopf 4 (inhibidor de la vía WNT) | dickkopf WNT signaling pathway inhibitor 4 |
 | KIT | protooncogén KIT, receptor tirosina cinasa | KIT proto-oncogene, receptor tyrosine kinase |
 | L | factor de crecimiento de fibroblastos 5 | fibroblast growth factor 5 |
 
@@ -961,13 +962,16 @@ puntas" / "The pattern shows on the points".
 - Rows: c<sup>s</sup>/c<sup>s</sup> `tabbyPoint` | a/a
   c<sup>s</sup>/c<sup>s</sup> `sealPoint`.
 
-**`eyesUnderWhite`**, loci C, KIT. Heading: "Bajo el blanco, TYR decide
-los ojos" / "Under white, TYR sets the eyes".
+**`eyesUnderWhite`**, loci C, KIT. Heading: "Bajo el blanco, TYR puede
+decidir los ojos" / "Under white, TYR can set the eyes".
 - Statement (shown; R17, research 2.1, 4.1): "{W} hace más frecuentes
-  los ojos azules, y más con dos copias que con una, pero no los fija:
-  un gato {W}/{wwt} puede tener ojos de otro color." / "{W} makes blue
-  eyes more frequent, more with two copies than with one, but does not
-  fix them: a {W}/{wwt} cat can have eyes of another colour."
+  los ojos azules, pero no los fija: un gato {W}/{wwt} puede tener ojos
+  de otro color. Que lo haga más con dos copias que con una se vio en un
+  estudio de 270 gatos con solo 6 {W}/{W} y 27 {W}/{wwt}." / "{W} makes
+  blue eyes more frequent, but does not fix them: a {W}/{wwt} cat can
+  have eyes of another colour. That it does so more with two copies than
+  with one was seen in a survey of 270 cats with only 6 {W}/{W} and 27
+  {W}/{wwt} cats."
 - Statement (inferred; R6, research 2.1, 2.2): "{cs}/{cs} da ojos azules
   a cualquier gato, blanco o no; por eso un gato blanco {cs}/{cs} tiene
   siempre los ojos azules: el pelo es blanco por KIT, y los ojos, azules
@@ -1255,7 +1259,8 @@ the builder's presets.
 **Open 11. Blue eyes in white cats.** The draft quoted a review, that
 most white cats with blue eyes are colourpoints, {cs}/{cs} [R12].
 - (a) Drop the review's claim, and say what the data show: W raises
-  the frequency of blue eyes, more with two copies (R17), and
+  the frequency of blue eyes, more with two copies (R17, 6 W/W and 27
+  W/w<sup>+</sup> cats), and
   c<sup>s</sup>/c<sup>s</sup> gives blue eyes in any cat.
 - (b) Keep it, marked "from a review".
 

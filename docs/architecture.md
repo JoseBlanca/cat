@@ -581,10 +581,12 @@ Playwright 1.63, from the start of drawing to the first paint: WebKit
 ms; Chromium, 24 mixed cats 30 ms, 106–124 ms with the CPU slowed ×4,
 177–190 ms slowed ×6; Firefox not measured. So the gene pages draw a
 cat only when its place scrolls within one screen of the window
-(`IntersectionObserver`), the place reserved at the drawing's size and
-named as an image before. The trigger that sends this back is the first
-screen of the O page over 50 ms in WebKit on the owner's Mac or in
-Chromium slowed ×4.
+(`IntersectionObserver`), one cat per frame, the place reserved at the
+drawing's size and named and described as an image before. A
+`404.html` redirect is tested before release by Playwright, through a
+small static server that answers a missing file as GitHub Pages does. The trigger that sends this back is the first
+screen of the O page, or a jump to its cats or interactions, over 50 ms
+in WebKit on the owner's Mac or in Chromium slowed ×4.
 
 A realistic cat with the same contract and `viewBox` is kept in
 `assets/cat-alternatives/realistic/`, 102,892 bytes gzipped. The app

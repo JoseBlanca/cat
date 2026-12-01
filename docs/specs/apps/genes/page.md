@@ -174,13 +174,19 @@ the start of drawing to the end of the browser's first paint:
 Twenty-four cats at once pass 50 ms, the length of a long task, in
 WebKit on the Mac and in Chromium on a CPU four times slower, about a
 school's laptop. So lazy drawing is part of the design: a cat is drawn
-when its place scrolls within one screen of the window. Before that,
-its place is an image of the same size, with `role="img"` and its name,
-so the page does not jump and a screen reader finds every cat. Eight
+when its place scrolls within one screen of the window. The cats the
+observer reports together are drawn one per frame of the browser, each
+in a task of its own, never all in one task. Before a cat is drawn, its
+place is an image of the same size, with `role="img"`, its name and its
+description (`describeCat`, joined by `aria-describedby`) from the
+start, so the page does not jump and a screen reader finds every cat
+with what it shows. Eight
 cats, about what one screen shows, took 28–35 ms in WebKit. **The
 trigger** that sends this back: the first screen of the O page, on the
 built site, over 50 ms in WebKit on the owner's Mac, or in Chromium with
-the CPU slowed ×4; or Firefox, once measured, over 50 ms on the Mac.
+the CPU slowed ×4; or Firefox, once measured, over 50 ms on the Mac; or
+a jump straight to the section of the cats, or to the interactions, of
+the O or KIT page, with a task over 50 ms in the same browsers.
 
 **The invariants** of `docs/architecture.md`, section 11:
 - 2. The description of a cat in words, `describeCat`, is in
@@ -416,7 +422,7 @@ round.
 | a locus with four alleles in the builder (KIT) | four rows in the builder's order, W, S, w<sup>+</sup>, w<sup>g</sup>, and w<sup>sal</sup> not in the builder; the note that W and S are two insertions at one site; six cats of the typical variation, W/W apart from the other W genotypes since its eyes are drawn otherwise; the caption of S/w<sup>+</sup>, S/w<sup>g</sup> with the mark that S has not been crossed with w<sup>g</sup>; the white of the S cats said to be illustrative | as above |
 | X-linked (O) | the cats of O in both sexes: O/Y with O/O, O/o with the XXY male O/o/Y, o/Y with o/o; the line on what an XXY male is | as above |
 | a cat that chance drew | under the cat, the line on what chance decided: the white of S, the eyes of a white cat, the patches of a tortoiseshell | |
-| a cat not yet drawn | its place, of the size of the drawing, named as an image; drawn when it scrolls within one screen of the window | scroll |
+| a cat not yet drawn | its place, of the size of the drawing, an image with its name and its description; drawn when it scrolls within one screen of the window, one cat per frame | scroll |
 | uncertain | at every statement its marks in words, "[by analogy]", "[not confirmed]"; the legend of the marks before the sources | read the legend |
 | narrow, 320 px | one column; the cats of an interaction one under the other; the allele table shown as one block per allele, its column names written before each value, so that nothing scrolls sideways; an HGVS name, which has no spaces, breaks anywhere | as above |
 | the other language | every text in Spanish or in English; the official gene names, the citations and the HGVS names the same in both, the first two marked as English | |
@@ -517,7 +523,7 @@ What these pages ask beyond what React Aria gives, at WCAG 2.2 AA:
   keeps its table semantics.
 - **The cats.** Each is a figure whose caption is read once; the image
   inside is named "Drawing 2 of 5" and described by `describeCat`
-  (1.1.1). A cat not yet drawn has the same name. Nothing in a caption
+  (1.1.1). A cat not yet drawn has the same name and description. Nothing in a caption
   leans on the colour of the drawing: the look is said in words (1.4.1).
 - **The marks of certainty** are words in brackets, never a colour or
   an icon alone (1.4.1).
@@ -585,11 +591,18 @@ What these pages ask beyond what React Aria gives, at WCAG 2.2 AA:
   320 px nothing scrolls sideways on the KIT page; the builder's panel
   heading opens the gene page in a new tab, in the builder's language,
   and the builder's cat is unchanged; the home page links to the index.
-  `vite preview` does not serve `404.html` as GitHub Pages does, so the
-  404 is checked once by hand on the published site.
-- **The timings** of the design: the first screen of the O and KIT
-  pages in WebKit, in Chromium slowed ×4 and in Firefox, on the built
-  site, before the report.
+- **The 404, before release**: `vite preview` does not answer a missing
+  file with `404.html`, as GitHub Pages does, so Playwright serves
+  `dist/` with a small static server of the tests that answers a missing
+  file with `404.html` and status 404, as GitHub Pages does. Through it:
+  `/cat_coat/genes/kit` and `/cat_coat/genes/kit/?lang=es` arrive at the
+  KIT page, the second in Spanish; `/cat_coat/genes/X/` shows the 404
+  page with its links. `vite.config.ts`'s function `page()` gains a case
+  for `404.html` at the base, beside `index.html`.
+- **The timings** of the design, on the built site, in WebKit, in
+  Chromium slowed ×4 and in Firefox, before the report: the first screen
+  of the O and KIT pages, and a jump straight to their section of the
+  cats and to their interactions; no task over 50 ms.
 - **Screenshots** of `npm run screens` (`testing.md`): the C, I, KIT and
   O pages and the index, in both languages and both themes, wide and at
   320 px, which the session looks at before the report.
