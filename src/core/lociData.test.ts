@@ -166,6 +166,13 @@ describe("loci.json", () => {
   });
 });
 
+test.each(["A1", "B4", "C2", "D4", "E3", "F1", "F2"])(
+  "readLociData accepts the chromosome %s",
+  (chromosome) => {
+    expect(readLociData(withLocus("A", { chromosome })).ok).toBe(true);
+  },
+);
+
 describe("readLociData refuses", () => {
   test("an array", () => {
     expect(readLociData([])).toEqual({
@@ -318,6 +325,20 @@ describe("readLociData refuses", () => {
       },
     });
   });
+
+  test.each(["A4", "E4", "F3", "C3", "Y"])(
+    "a chromosome the cat does not have, %s",
+    (chromosome) => {
+      expect(readLociData(withLocus("A", { chromosome }))).toEqual({
+        ok: false,
+        error: {
+          kind: "invalidField",
+          path: "A.chromosome",
+          found: JSON.stringify(chromosome),
+        },
+      });
+    },
+  );
 
   test("no sources", () => {
     const json = withLocus("L", { sources: [] });

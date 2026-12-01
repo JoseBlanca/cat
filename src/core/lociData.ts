@@ -228,8 +228,12 @@ const ASSEMBLIES = ["Fca126", "2009"] as const;
 const CERTAINTIES = ["confirmed", "notLiftedOver"] as const;
 const DOMINANCES = ["established", "assumed"] as const;
 
-/** A cat chromosome: A1–A3, B1–B4, C1–C2, D1–D4, E1–E3, or X. */
-const CHROMOSOME = /^([A-E][1-4]|X)$/;
+/**
+ * A cat chromosome that a locus can lie on: the 18 autosomes of the
+ * haploid set, A1–A3, B1–B4, C1–C2, D1–D4, E1–E3 and F1–F2, or X. The
+ * cat has 2n = 38, 18 pairs of autosomes and X and Y.
+ */
+const CHROMOSOME = /^(A[1-3]|B[1-4]|C[12]|D[1-4]|E[1-3]|F[12]|X)$/;
 
 function readLocus<L extends LocusId>(
   locus: L,
