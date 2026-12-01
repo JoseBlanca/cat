@@ -77,6 +77,26 @@ for (const language of ["en", "es"] as const) {
   });
 }
 
+test("an index.html without #root shows the bar, drawn before the entry looks for it", async ({
+  page,
+}) => {
+  // The page as served, less the application's element: the entry's
+  // lookup of it throws after the bar is drawn.
+  await page.route("**/cat_coat/", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    await route.fulfill({
+      response,
+      body: html.replace('<div id="root"></div>', ""),
+    });
+  });
+  await page.goto("./");
+
+  await expect(page.getByRole("alert")).toHaveText(
+    shell["errorBar.message"].en,
+  );
+});
+
 test("Close empties the bar and gives the focus to the page's heading", async ({
   page,
 }) => {

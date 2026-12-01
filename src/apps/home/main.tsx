@@ -19,17 +19,6 @@ import { ErrorBoundary } from "../../ui/shell/ErrorBoundary.tsx";
 import { PageLanguage } from "../../ui/shell/PageLanguage.tsx";
 import { HomeApp } from "./HomeApp.tsx";
 
-// First, so that an error of what follows reaches the bar
-// (react.md, "Errors").
-const defects = createDefects();
-listenForDefects(defects, window);
-
-// The store also sets the page's lang and title: the static ones of
-// index.html are English, for the preview of a pasted link
-// (docs/architecture.md, section 8, and i18n.md, "The language of the
-// page").
-const languages = createLanguageStore(pageLanguage(), shell["site.name"]);
-
 /** The element of index.html with the id `id`; a defect when it lacks it. */
 function pageElement(id: string): HTMLElement {
   const found = document.getElementById(id);
@@ -39,13 +28,25 @@ function pageElement(id: string): HTMLElement {
   return found;
 }
 
-createRoot(pageElement("errors")).render(
+// The listeners first, and then the error bar, drawn before anything else
+// that can throw, so that such an error reaches the bar (react.md,
+// "Errors"). What the bar needs comes before it and reaches the console
+// alone if it throws: the lookup of #errors, and the choice of the
+// language, which also sets the page's lang and title (docs/architecture.md,
+// section 8; i18n.md, "The language of the page"). Both run on every load,
+// so every flow of e2e/ would fail on either.
+const defects = createDefects();
+listenForDefects(defects, window);
+const errorsElement = pageElement("errors");
+const languages = createLanguageStore(pageLanguage(), shell["site.name"]);
+createRoot(errorsElement).render(
   <StrictMode>
     <PageLanguage store={languages}>
       {(language) => <ErrorBar defects={defects} language={language} />}
     </PageLanguage>
   </StrictMode>,
 );
+
 createRoot(pageElement("root"), defectsRootOptions(defects)).render(
   <StrictMode>
     <PageLanguage store={languages}>
