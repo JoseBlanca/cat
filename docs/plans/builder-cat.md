@@ -110,6 +110,42 @@ calibrated against the drawn shares.
 **Screenshots of the states of the screen spec**, in both languages,
 read by the session.
 
+### Phase 5: the compact editor, and no eye choice
+
+Added on 1 December 2026, after the owner tried the first screen. The
+specs were revised three times and approved the same day:
+- `docs/specs/ui/genotype-editor.md`;
+- `docs/specs/apps/builder/screen.md`;
+- `docs/specs/core/phenotype.md`;
+- `docs/specs/render/plan-cat.md`;
+- `docs/architecture.md`, sections 1, 8 and 11.
+
+**The editor:**
+- one row for the sex chromosomes, then one row per locus, each with
+  its name and a short description, and two React Aria menus. The row
+  reads as the genotype;
+- each allele's value is read with its name;
+- each menu is named after the row's visible label;
+- the selected option has a check mark;
+- I and Sp say "gene unknown";
+- a note shows under a row whose dominance is assumed: Sp always, and
+  KIT when S/w<sup>g</sup> is chosen. The note is attached to the row's
+  menus, and is announced when it appears.
+
+**No choice of eye colour:**
+- `Background` is removed from the core;
+- where no locus decides the eyes, they are a fixed gold;
+- the eyes under W are still drawn from the seed;
+- the page's state is the genotype, the spare X and the seed.
+
+**The seed:** its texts in the new wording, "chance and genes we don't
+model". The patches come from early pigment cells and their descendants.
+
+**Locus I:** "silver" in its row and its alleles.
+
+**Tests:** all those the revised specs list. Screenshots of the states
+again, in both languages and both themes.
+
 ## Left out
 
 - **Names, EMS codes and the words of the steps:** piece 2.
