@@ -257,7 +257,8 @@ order of the explanation:
 2. **Albino.** C class `albino` makes the coat white: the pigment cells
    are there, but have no working enzyme (research, section 2.1, row 2).
    The step stops the coat. When KIT has already made it white, the
-   coat has both causes, and this step is shown as the second one.
+   coat has both causes, and this step is shown as the second one, also
+   with `stops: true` (decided on 1 December 2026 while building it).
 3. **Orange.** The orange state is `none`, `full` or `tortie`, from the
    X chromosomes: one O makes a male orange, O/O a female, and O/o a
    tortoiseshell (research, section 1.2, O; domain spec, Edge cases,
@@ -544,7 +545,9 @@ On each genotype:
 
 The full run of all genotypes is timed when the code exists. If it
 takes under a minute, it joins every test run; if longer, it becomes a
-script of its own, run before a release.
+script of its own, run before a release. Measured on 1 December 2026:
+100.7 s for 10,497,600 genotypes on an Apple M5 Pro, Node 26.13.1, so
+it is `scripts/full-run.ts`, run by `npm run test:full`.
 
 ## 5. Decided points
 
