@@ -1,0 +1,121 @@
+# Plan: the builder's first piece, the cat drawn from its genotype
+
+This piece gives the coat builder its page. A user chooses the
+sex-chromosome complement and the alleles of every v1 locus, and sees
+the cat drawn at once. The page shows a seed with a re-roll button, and
+offers an eye colour wherever no locus forces one. Started 1 December
+2026, on the branch `builder-cat`, in the worktree
+`.claude/worktrees/builder-cat`.
+
+## What it gives when it is done
+
+At `/cat_coat/builder/`, in Spanish or English:
+- the genotype editor, one row per locus, and the sex chromosomes;
+- the cat, redrawn on every change;
+- the seed, the re-roll, and the eye colour when it is free;
+- the notes on what is illustrative;
+- the description of the cat for a screen reader, and the short
+  announcements when it changes.
+
+The cases are B1 to B4 of [`docs/use-cases.md`](../use-cases.md).
+
+Specs, approved by the owner on 1 December 2026:
+- [`docs/specs/apps/builder/screen.md`](../specs/apps/builder/screen.md)
+- [`docs/specs/ui/genotype-editor.md`](../specs/ui/genotype-editor.md)
+- [`docs/specs/core/phenotype.md`](../specs/core/phenotype.md)
+- [`docs/specs/render/plan-cat.md`](../specs/render/plan-cat.md)
+- section 7 of
+  [`docs/specs/core/genotype-and-reaction-norm.md`](../specs/core/genotype-and-reaction-norm.md),
+  `withComplement`.
+
+Names, the explanation's words, the link and the language switch are
+pieces 2 and 3.
+
+## What it stands on
+
+The code on `main` at `327d23f`:
+- `src/core`: `loci.ts`, `genotype.ts`, `resolve.ts`, `lociData.ts`,
+  `result.ts` and `testSupport.ts`, with `loci.json` and `sources.json`;
+- `src/ui`: the language store, the address and the error shell;
+- `src/apps/home`, the home page;
+- `assets/cat/cat.svg`, the three-quarter kawaii cat, and its generator,
+  `tools/cat-art/`.
+
+The documents and the specs were renamed on 1 December 2026, and the
+code still uses the old names: `resolve` and its `Phenotype` are now
+the reaction norm, and the karyotype is now the sex-chromosome
+complement. Phase 1 renames the code.
+
+## The phases
+
+### Phase 1: the code follows the new names
+
+A rename only, with no change of behaviour:
+- `resolve.ts` becomes `reactionNorm.ts`;
+- `resolve` becomes `reactionNorm`, and the type `Phenotype` becomes
+  `ReactionNorm`, with the other types the spec names;
+- `karyotype` becomes `complement`, and `Karyotype` becomes
+  `Complement`;
+- the tests, `scripts/full-run.ts`, and every doc comment that links to
+  the old spec name follow.
+
+Then `withComplement`, with the spare X, as section 7 of the core spec
+says, with its tests, the XXY round trip included.
+
+**Checked:** all of the coding skill's checks, and `npm run test:full`.
+The counts must be unchanged: 10,497,600 genotypes and 4,828,896 white
+coats.
+
+### Phase 2: the phenotype
+
+What `docs/specs/core/phenotype.md` gives:
+- `rng.ts`: mulberry32, with streams per purpose, pinned to the
+  spec's literal values;
+- `phenotype.ts`;
+- `src/data/phenotype.json` and its reader, with the grade table and
+  the eye weights.
+
+**Tests:** all those the spec lists, including the statistical checks
+from fixed seeds.
+
+### Phase 3: the plan of the drawing
+
+What `docs/specs/render/plan-cat.md` gives:
+- `#mask-gloves`, added to the artwork through `tools/cat-art/`, with
+  the README of the contract;
+- `src/data/palette.json`;
+- `planCat` and `samePlan`.
+
+**Tests:** in node. The thresholds and the patch numbers are calibrated
+in phase 4, in a browser.
+
+### Phase 4: the screen
+
+What `docs/specs/ui/genotype-editor.md` and
+`docs/specs/apps/builder/screen.md` give:
+- the `Cat` component and the genotype editor, both in `src/ui`;
+- the builder page, `builder/index.html` with `src/apps/builder/`, and
+  its texts in both languages;
+- the first `tokens.css`, the look the error bar is still missing.
+
+The thresholds of the white and the parameters of the patches are
+calibrated against the drawn shares.
+
+**Tests:**
+- Playwright: the named genotypes in Chromium and WebKit, the re-roll
+  on the same page (the Safari redraw), the share of white per grade,
+  axe in both languages, and 320 px;
+- jsdom: `Cat`, and two editors on one page.
+
+**Screenshots of the states of the screen spec**, in both languages,
+read by the session.
+
+## Left out
+
+- **Names, EMS codes and the words of the steps:** piece 2.
+- **The link and the language switch:** piece 3.
+- **Presets, export, the cross and the hair drawing:** later pieces.
+
+## What was done
+
+(Filled in as the phases are done.)
