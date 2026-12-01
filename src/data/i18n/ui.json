@@ -71,14 +71,6 @@
     "es": "{symbol}, {name}",
     "en": "{symbol}, {name}"
   },
-  "genotypeEditor.dominanceAssumed": {
-    "es": "El orden de dominancia de este locus se supone; no está demostrado.",
-    "en": "The order of dominance of this locus is assumed; it has not been demonstrated."
-  },
-  "genotypeEditor.pairAssumed": {
-    "es": "Se supone que {dominant} domina sobre {recessive}; no está demostrado.",
-    "en": "{dominant} is assumed to be dominant over {recessive}; it has not been demonstrated."
-  },
   "glossary.wikipedia": {
     "es": "Wikipedia",
     "en": "Wikipedia"

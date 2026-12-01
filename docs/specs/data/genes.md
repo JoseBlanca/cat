@@ -1,4 +1,4 @@
-# Data spec: the texts of the genes, `src/data/i18n/genes.json`
+# Data spec: the texts of the genes, `src/data/i18n/genes.json` and `genePages.json`
 
 `genes.json` holds, for every locus of v1, a few lines on its gene and
 on each allele the app offers, in Spanish and in English, each with its
@@ -6,6 +6,13 @@ sources. The builder's gene panel reads it now
 ([`docs/specs/ui/genotype-editor.md`](../ui/genotype-editor.md), section
 7), and the gene pages of a later piece will read the same entries, so
 that a sentence about a gene is written once.
+
+**Split on 1 December 2026, during phase 7 of the builder, for its
+download budget**: the entries that only the gene pages read moved to
+`src/data/i18n/genePages.json`, which the builder does not load
+(section 4). They were 2.05 KB gzipped of the builder's first load,
+which was then 1.13 KB over its budget of 200 KB (`docs/architecture.md`,
+section 14). Their keys and texts did not change.
 
 Written on 1 December 2026. State: **revised and approved by the owner**, 1 December 2026, after the owner saw phase 6, with "(assumed)" on
 the summary lines that rest on an assumption (I, Sp, and S with
@@ -285,8 +292,9 @@ The data test, in Vitest under node:
 
 The summary of the builder shows `.molecular` and `.looks` only
 (decided by the owner on 1 December 2026, after seeing phase 6). These
-entries stay in the file, written and checked, for the gene pages of a
-later piece, which state them with their explanation:
+entries are kept, written and checked, in `genePages.json`, a file the
+builder does not import, so that they are not in its download, for the
+gene pages of a later piece, which state them with their explanation:
 - `genes.status.<status>` and `genes.line.*`: what is known of a locus,
   and its chromosome and location;
 - `genes.<locus>.allele.<id>.dominance`: the dominance of each allele,

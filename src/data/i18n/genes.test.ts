@@ -6,20 +6,39 @@
  * is particular to the genes: the sources of every entry, a text for
  * every locus, allele and status of the model and nothing else under a
  * locus, and allele placeholders that name an allele of their own locus.
- * The summary reads `.molecular` and `.looks`; the `.dominance` and
- * `.dna` lines and the status lines are kept for the gene pages
- * (`genes.md`, section 4).
+ * The summary reads `.molecular` and `.looks` from `genes.json`; the
+ * `.dominance` and `.dna` lines, the status and gene lines and the
+ * editor's former notes are kept for the gene pages in `genePages.json`,
+ * which the builder does not load (`genes.md`, section 4). The checks run
+ * over both files together, and each entry must be in the right one.
  */
 import { describe, expect, test } from "vitest";
 import { ALLELES, LOCI, type LocusId } from "../../core/loci.ts";
 import { STATUSES } from "../../core/lociData.ts";
 import loci from "../loci.json";
 import sources from "../sources.json";
+import genePages from "./genePages.json";
 import genes from "./genes.json";
 
-const ENTRIES: Readonly<
-  Record<string, { es: string; en: string; sources: string[] }>
-> = genes;
+/** An entry of the two files; the editor's former notes have no sources. */
+interface GeneEntry {
+  readonly es: string;
+  readonly en: string;
+  readonly sources?: readonly string[];
+}
+
+const SUMMARY: Readonly<Record<string, GeneEntry>> = genes;
+const PAGES: Readonly<Record<string, GeneEntry>> = genePages;
+const ENTRIES: Readonly<Record<string, GeneEntry>> = { ...SUMMARY, ...PAGES };
+
+/** Whether an entry is read by the gene pages alone. */
+function forGenePages(key: string): boolean {
+  return (
+    /\.(dominance|dna)$/.test(key) ||
+    /^genes\.(status|line)\./.test(key) ||
+    key.startsWith("genotypeEditor.")
+  );
+}
 
 /** The wild type of a locus, from `loci.json`. */
 function wildTypeOf(locus: LocusId): string {
@@ -30,11 +49,25 @@ function wildTypeOf(locus: LocusId): string {
   return found.id;
 }
 
-describe("genes.json", () => {
-  test("every entry names its sources, and each exists in sources.json", () => {
+describe("genes.json and genePages.json", () => {
+  test("the builder's file holds what the summary reads, and the gene pages' file the rest, with no key in both", () => {
+    for (const key of Object.keys(SUMMARY)) {
+      expect(forGenePages(key), key).toBe(false);
+      expect(Object.hasOwn(PAGES, key), key).toBe(false);
+    }
+    for (const key of Object.keys(PAGES)) {
+      expect(forGenePages(key), key).toBe(true);
+    }
+    expect(Object.keys(PAGES)).toContain("genotypeEditor.dominanceAssumed");
+    expect(Object.keys(PAGES)).toContain("genotypeEditor.pairAssumed");
+  });
+
+  test("every entry of a gene names its sources, and each exists in sources.json", () => {
     for (const [key, entry] of Object.entries(ENTRIES)) {
-      expect(entry.sources.length, key).toBeGreaterThan(0);
-      for (const source of entry.sources) {
+      if (!key.startsWith("genes.")) continue;
+      const named = entry.sources ?? [];
+      expect(named.length, key).toBeGreaterThan(0);
+      for (const source of named) {
         expect(Object.hasOwn(sources, source), `${key}: ${source}`).toBe(true);
       }
     }

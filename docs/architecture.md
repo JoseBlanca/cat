@@ -446,6 +446,7 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | `phenotype.json` | the illustrative tables of the ranges that the environment draws from, with a `version`: the weights of the grade of white for one and two copies of S, each grade's target share of white and class for names, and the weights of the eyes under W by KIT pair (`docs/specs/core/phenotype.md`) | `phenotype.ts` |
 | `presets.json` | named genotypes: the breeds and the teaching cases of the domain spec | the applications, through the core's reader of genotypes |
 | `i18n/*.json` | every text a user reads, both languages in each entry, with its sources | `src/ui`, `src/apps` |
+| `i18n/genePages.json` | the texts of the genes that only the gene pages read: dominance, DNA, status and gene lines; apart from `genes.json` so that the builder does not download them (1 December 2026) | the gene pages, a later piece; nothing yet |
 
 The JSON files are imported by the code, so Vite bundles them into the
 JavaScript of the page. Nothing is fetched at run time. A test reads
