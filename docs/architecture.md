@@ -538,9 +538,10 @@ new one (`.claude/skills/coding/render.md`, "On the screen").
 `cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
 side-on, so that the flank shows the classic bullseye, the mackerel
 stripes and the spots, and the head is turned to face the viewer. Its
-`viewBox` is `0 0 520 420`. It is 128,191 bytes, 34,910 bytes when
-gzipped at level 9, measured on 1 December 2026 on the file whose map
-of the white became smooth and grew over the long coat; it was 127,741
+`viewBox` is `0 0 520 420`. It is 128,260 bytes, 34,954 bytes when
+gzipped at level 9, measured again on 1 December 2026 after phase 5 of
+the builder; it was 128,191 and 34,910 bytes on the file whose map of
+the white became smooth and grew over the long coat, and 127,741
 and 32,415 bytes with the gloves mask of commit `3dad63e`. It replaced a cat sitting face
 on, 440 × 460, of 90,942 and 26,424 bytes. Its contract, the ids, the custom properties
 and the order of the layers, is `assets/cat/README.md`. The white of a spotted cat is drawn with SVG
@@ -699,7 +700,13 @@ three are added by this design.
   style sheets add 2.41, 152.87 KB in all, with the sticky picture of
   the cat. Compressed at the highest
   level of gzip, as a server may send them, the same files are
-  150.82 KB. A class of thirty on one school network loads it thirty
+  150.82 KB. Measured again at commit `b060a07`, phase 6 of the builder,
+  with the gene panel, `genes.json` and the glossary: the builder loads
+  195.77 KB gzipped by Vite's count, its HTML 0.35, the shared script
+  86.89, the builder's script 108.17 (96.71 before phase 6, which added
+  11.5), and Vite's runtime 0.36; its two style sheets add 3.33, 199.10
+  KB in all, 0.9 KB under the budget. At the highest level of gzip the
+  same files are 195.61 KB. A class of thirty on one school network loads it thirty
   times. The shared chunks are cached once for the whole site.
 - **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
