@@ -91,7 +91,9 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
       {shown && outcome === "notCopied" && (
         <label>
           {shell["errorBar.details.label"][language]}
-          <textarea readOnly rows={8} value={defects.details()} />
+          {/* The details are in English, the language of the code, on a
+              Spanish page too; lang tells a screen reader to read them so. */}
+          <textarea lang="en" readOnly rows={8} value={defects.details()} />
         </label>
       )}
     </div>
