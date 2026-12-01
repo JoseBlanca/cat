@@ -11,9 +11,12 @@ two workers, its wasm packages and its probe needed, and with the layers
 of cat_coat. popnei_web's were run on 24 September 2026 against a scratch
 project and caught what they are meant to; these have not been run yet.
 The scaffold runs them, and each rule that is new here, the layers, the
-texts in the code, the random numbers, is tried with a scratch file that
-breaks it, `npx eslint --stdin --stdin-filename <file>`, as popnei_web
-tried its own.
+texts in the code, the random numbers, is tried on a piece of code that
+breaks it and on one that does not, in `eslint.config.test.ts`, a Vitest
+test that lints each piece as a file at the path it gives, through
+ESLint's Node API. A rule added or changed gets its cases there, in the
+same commit; a scratch file, `npx eslint --stdin --stdin-filename
+<file>`, as popnei_web tried its own, shows a rule once and is not kept.
 
 ## The versions
 
@@ -217,12 +220,14 @@ in node:
     "lib": ["ES2022", "ES2023.Array", "DOM"],
     "types": ["node", "vite/client"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
+  "include": ["vite.config.ts", "playwright.config.ts", "eslint.config.test.ts", "e2e"]
 }
 ```
 
 `DOM` is there for the functions a Playwright test passes to
-`page.evaluate`, which run in the page.
+`page.evaluate`, which run in the page. `eslint.config.test.ts`, the
+test of the lint's own rules, runs in node and belongs to no layer, so it
+is checked here.
 
 `tsconfig.test.json`, the Vitest tests:
 
@@ -261,6 +266,7 @@ still checked by its own file, without them.
 
 ```js
 // @ts-check
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -307,6 +313,61 @@ const noTextInCode = [
     message: "No markup is written as text into the page.",
   },
 ];
+
+/** The folder of the applications, each in a folder of its own. */
+const APPS_FOLDER = join(import.meta.dirname, "src", "apps");
+
+/**
+ * The application whose folder holds a file, or `null` when none does.
+ * @param {string} file an absolute path.
+ */
+function applicationOf(file) {
+  const path = relative(APPS_FOLDER, file);
+  return path.startsWith("..") || isAbsolute(path) ? null : (path.split(sep)[0] ?? null);
+}
+
+/**
+ * No application imports another (SKILL.md, the layers). The path of each
+ * relative import is resolved from the file that imports it, so the rule
+ * holds at any depth of an application's folder and needs no list of the
+ * applications. A pattern of no-restricted-imports sees the path as
+ * written, "../cross/x.ts", and cannot tell where it leads.
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noOtherApplication = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      other:
+        "An application imports no other application: what both need goes to src/core, src/render or src/ui.",
+    },
+  },
+  create(context) {
+    const own = applicationOf(context.filename);
+    /** @param {import("estree").Node | null | undefined} source */
+    const check = (source) => {
+      if (
+        own === null ||
+        source?.type !== "Literal" ||
+        typeof source.value !== "string" ||
+        !source.value.startsWith(".")
+      ) {
+        return;
+      }
+      const target = applicationOf(resolve(dirname(context.filename), source.value));
+      if (target !== null && target !== own) {
+        context.report({ node: source, messageId: "other" });
+      }
+    };
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+    };
+  },
+};
 
 // What is random comes from the seeded streams, and nothing that decides
 // an outcome goes through a function engines may round differently
@@ -405,10 +466,9 @@ export default defineConfig(
   {
     files: ["src/apps/**/*.{ts,tsx}"],
     ignores: ["src/apps/**/*.test.ts"],
+    plugins: { cat_coat: { rules: { "no-other-application": noOtherApplication } } },
     rules: {
-      // With a second application, each block refuses the folders of the
-      // others, "**/apps/<other>/**", since an application imports its own
-      // files as "./x.ts".
+      "cat_coat/no-other-application": "error",
       "@typescript-eslint/no-restricted-imports": ["error", { patterns: [testOnly] }],
     },
   },
@@ -453,6 +513,14 @@ export default defineConfig(
 - `no-restricted-imports` is typescript-eslint's version of the rule,
   which has `allowTypeImports` where a layer may take the types and not
   the values of another.
+- **`cat_coat/no-other-application`**, a rule of ours written in the
+  file, refuses to an application any import, static or `import()`, whose
+  path leads into the folder of another, `../cross/x.ts` from
+  `src/apps/builder/`. A pattern of `no-restricted-imports` cannot do it:
+  it matches the path as written, so `"**/apps/cross/**"` never matches
+  `../cross/x.ts`, and whether `../cross/` leaves the application depends
+  on how deep the importing file is. The rule resolves the path from the
+  file instead, and needs no list of the applications.
 - **`library`** refuses to the core any import whose path does not start
   with `.`, which is every package; the core's tests are outside the
   block, and import Vitest and fast-check.

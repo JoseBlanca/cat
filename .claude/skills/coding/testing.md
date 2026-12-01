@@ -123,6 +123,7 @@ test: {
           "src/data/**/*.test.ts",
           "src/render/**/*.test.ts",
           "src/ui/**/*.test.ts",
+          "eslint.config.test.ts",
         ],
         environment: "node",
       },
@@ -132,7 +133,8 @@ test: {
 ```
 
 - A test file is beside the file it tests and ends in `.test.ts`:
-  `src/core/resolve.test.ts`. Playwright's files end in `.spec.ts` and
+  `src/core/resolve.test.ts`; the test of the lint's rules is beside
+  `eslint.config.js` (`configs.md`). Playwright's files end in `.spec.ts` and
   live in `e2e/`. The `include` names `src/` and `.test.ts` because
   Vitest by default also picks up `.spec.ts` files, and would try to run
   the Playwright tests.

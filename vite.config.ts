@@ -42,6 +42,7 @@ export default defineConfig({
             "src/data/**/*.test.ts",
             "src/render/**/*.test.ts",
             "src/ui/**/*.test.ts",
+            "eslint.config.test.ts",
           ],
           environment: "node",
         },

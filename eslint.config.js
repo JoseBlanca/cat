@@ -1,4 +1,5 @@
 // @ts-check
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -52,6 +53,65 @@ const noTextInCode = [
     message: "No markup is written as text into the page.",
   },
 ];
+
+/** The folder of the applications, each in a folder of its own. */
+const APPS_FOLDER = join(import.meta.dirname, "src", "apps");
+
+/**
+ * The application whose folder holds a file, or `null` when none does.
+ * @param {string} file an absolute path.
+ */
+function applicationOf(file) {
+  const path = relative(APPS_FOLDER, file);
+  return path.startsWith("..") || isAbsolute(path)
+    ? null
+    : (path.split(sep)[0] ?? null);
+}
+
+/**
+ * No application imports another (SKILL.md, the layers). The path of each
+ * relative import is resolved from the file that imports it, so the rule
+ * holds at any depth of an application's folder and needs no list of the
+ * applications. A pattern of no-restricted-imports sees the path as
+ * written, "../cross/x.ts", and cannot tell where it leads.
+ * @type {import("eslint").Rule.RuleModule}
+ */
+const noOtherApplication = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      other:
+        "An application imports no other application: what both need goes to src/core, src/render or src/ui.",
+    },
+  },
+  create(context) {
+    const own = applicationOf(context.filename);
+    /** @param {import("estree").Node | null | undefined} source */
+    const check = (source) => {
+      if (
+        own === null ||
+        source?.type !== "Literal" ||
+        typeof source.value !== "string" ||
+        !source.value.startsWith(".")
+      ) {
+        return;
+      }
+      const target = applicationOf(
+        resolve(dirname(context.filename), source.value),
+      );
+      if (target !== null && target !== own) {
+        context.report({ node: source, messageId: "other" });
+      }
+    };
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+    };
+  },
+};
 
 // What is random comes from the seeded streams, and nothing that decides
 // an outcome goes through a function engines may round differently
@@ -180,10 +240,11 @@ export default defineConfig(
   {
     files: ["src/apps/**/*.{ts,tsx}"],
     ignores: ["src/apps/**/*.test.ts"],
+    plugins: {
+      cat_coat: { rules: { "no-other-application": noOtherApplication } },
+    },
     rules: {
-      // With a second application, each block refuses the folders of the
-      // others, "**/apps/<other>/**", since an application imports its own
-      // files as "./x.ts".
+      "cat_coat/no-other-application": "error",
       "@typescript-eslint/no-restricted-imports": [
         "error",
         { patterns: [testOnly] },
