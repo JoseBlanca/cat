@@ -824,6 +824,26 @@ async function focusUncovered(page: Page, whole: boolean): Promise<string> {
   }, whole);
 }
 
+/**
+ * Expects nothing to cover the control with the focus, as focusUncovered
+ * says, once the browser has scrolled to it. The scroll may land after
+ * the call that moved the focus has returned: WebKit on Linux scrolls to
+ * an element given the focus by focus() some tens of milliseconds later.
+ * So the check is repeated until it holds, up to the expect's timeout.
+ */
+async function expectFocusUncovered(
+  page: Page,
+  whole: boolean,
+  message?: string,
+): Promise<void> {
+  await expect
+    .poll(
+      () => focusUncovered(page, whole),
+      message === undefined ? {} : { message },
+    )
+    .toBe("ok");
+}
+
 /** The menu of the sex chromosomes, the first control of the editor. */
 function complementMenu(page: Page, language: Language): Locator {
   return menu(page, text("genotypeEditor.complement", language));
@@ -855,10 +875,10 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
     window.scrollTo(0, 0);
   });
   await reroll.focus();
-  expect(await focusUncovered(page, true)).toBe("ok");
+  await expectFocusUncovered(page, true);
   await page.keyboard.press("Tab");
   await expect(complementMenu(page, "es")).toBeFocused();
-  expect(await focusUncovered(page, true)).toBe("ok");
+  await expectFocusUncovered(page, true);
 
   // Scrolled to the L locus, the cat's picture is still in the window.
   const lLocus = menu(
@@ -886,7 +906,7 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   );
   await page.keyboard.press("Shift+Tab");
   await expect(reroll).toBeFocused();
-  expect(await focusUncovered(page, true)).toBe("ok");
+  await expectFocusUncovered(page, true);
 });
 
 for (const language of ["en", "es"] as const) {
@@ -911,9 +931,7 @@ for (const language of ["en", "es"] as const) {
       .getByRole("button", { name: text("builder.reroll", language) })
       .focus();
     for (let step = 0; step < 12; step += 1) {
-      expect(await focusUncovered(page, false), `Tab ${String(step)}`).toBe(
-        "ok",
-      );
+      await expectFocusUncovered(page, false, `Tab ${String(step)}`);
       await page.keyboard.press("Tab");
     }
     await menu(
@@ -926,10 +944,7 @@ for (const language of ["en", "es"] as const) {
     // link before it is not in WebKit's order (see the Tab flow above).
     await complementMenu(page, language).focus();
     for (let step = 0; step < 2; step += 1) {
-      expect(
-        await focusUncovered(page, false),
-        `Shift+Tab ${String(step)}`,
-      ).toBe("ok");
+      await expectFocusUncovered(page, false, `Shift+Tab ${String(step)}`);
       await page.keyboard.press("Shift+Tab");
     }
   });
@@ -957,14 +972,12 @@ for (const [width, height] of [
     const box = await picture.boundingBox();
     // About 30% of the window's height, the picture's own.
     expect(box?.height ?? 0).toBeLessThanOrEqual(height * 0.31);
-    expect(await focusUncovered(page, true)).toBe("ok");
+    await expectFocusUncovered(page, true);
     // The editor is scrolled under the picture, which stays in view, as
     // the Tab key goes on to the last row.
     for (let step = 0; step < 4; step += 1) {
       await page.keyboard.press("Tab");
-      expect(await focusUncovered(page, true), `Tab ${String(step)}`).toBe(
-        "ok",
-      );
+      await expectFocusUncovered(page, true, `Tab ${String(step)}`);
     }
     await expect(picture).toBeInViewport({ ratio: 1 });
   });
