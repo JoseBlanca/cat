@@ -631,20 +631,24 @@ Added 1 December 2026. This section gathers, for each v1 locus, what a gene page
 Terms used below:
 
 - **Fca126** is the reference assembly F.catus_Fca126_mat1.0 (GCF_018350175.1), the one NCBI annotation release 105 and Ensembl release 116 both use. It is built from one haplotype of one cat, so at some loci it carries a derived allele, not the wild type; this happens at four loci below.
+- **felCat9** is the previous assembly, Felis_catus_9.0 (GCF_000181335.3). It appears below only where a source gives a position on it and no Fca126 position exists: the orange deletion, which Kaelin et al. and OMIA give only on felCat9. The same base has different numbers on the two assemblies.
+- An **isoform** is one of several proteins made from one gene by different transcripts (different first exons, or different exons spliced in). NCBI numbers its predicted ones **X1, X2, …**; the numbers are labels, not a ranking.
 - A **RefSeq** accession is NCBI's curated reference sequence: **NM_/NP_** are an mRNA and its protein that are based on cat cDNA and are marked PROVISIONAL (not yet reviewed by NCBI staff); **XM_/XP_** are mRNA and protein models predicted from the genome by NCBI's annotation pipeline; **NC_** is a chromosome of the assembly. Only five of the nine genes have an NM_ record. For the other four, OMIA names the variants on an XM_ model, and so does this section.
-- **HGVS** names a variant on a reference sequence: **c.** positions count from the A of the start codon of the mRNA, **g.** positions count along the chromosome, **p.** gives the effect on the protein (with parentheses when it is predicted, not measured). "fs\*12" means a frameshift whose new stop codon is the twelfth codon counting the first changed one.
+- **HGVS** names a variant on a reference sequence: **c.** positions count from the A of the start codon of the mRNA, **g.** positions count along the chromosome, **p.** gives the effect on the protein (with parentheses when it is predicted, not measured). "fs\*12" means a frameshift whose new stop codon is the twelfth codon counting the first changed one. **delins** is a deletion and insertion at the same place, bases replaced by other bases (c.1035_1036delinsCA: the two bases at 1035–1036 replaced by CA). **insN[617]** is an insertion of 617 bases whose sequence the name does not spell out. **dup** is a duplication; **=** means the reference already has that base.
+- **In cis** means on the same chromosome copy, so the two changes are inherited together as one haplotype.
+- **FERV1** is a feline endogenous retrovirus: the DNA copy of an old retrovirus, inherited in the cat genome. A full copy is flanked by two identical **long terminal repeats (LTRs)**, a few hundred bases each; a **solo LTR** is a single LTR left when the rest of the copy was lost by recombination between the two.
 - A **phene page** of OMIA is its entry for one trait in one species (for example OMIA 000201-9685, agouti in the cat); a **variant ID** is OMIA's number for one variant in the table of that page.
 - Coordinates are 1-based and inclusive, as OMIA and the NCBI web pages show them; (+) and (−) give the strand the gene is read from.
 
 ### 10.1 The two meanings of "gene": text for the site
 
-This is the teaching paragraph, in English, in the frame the spec owner gave on 1 December 2026; the Spanish text is written separately.
+This is the teaching paragraph, in English, in the frame the spec owner gave on 1 December 2026. The Spanish text will be written natively by the site with the same content, not translated from this paragraph.
 
-> We can talk about two things when we say "gene". The **molecular gene** is a stretch of DNA at one place on one chromosome, a sequence we can read and describe in a single cat: the *ASIP* gene, for example, lies on chromosome A3 and encodes the agouti signalling protein. The **Mendelian gene** is what Mendel called a factor. It exists only as variation between individuals: we see it because some cats differ from others, and because the difference is passed on in predictable proportions. An **allele** is one of those variants. The familiar ratios among the kittens, 3:1, 1:2:1, 9:3:3:1, come from the segregation of that variation, one allele from each parent into each kitten, and not from the gene as a sequence. Two consequences follow. A Mendelian gene can be studied, and its ratios predicted, before anyone knows its molecular gene: the silver (Inhibitor) factor has been bred and predicted for decades, and its DNA is still unknown. And one Mendelian allele can stand for several different changes in the DNA: five different mutations of *FGF5* each break the protein, and they all behave as the single long-hair allele l, so any two of them together give a long-haired cat.
+> We can talk about two things when we say "gene". The **molecular gene** is a stretch of DNA at one place on one chromosome, a sequence we can read and describe in a single cat: the *ASIP* gene, for example, lies on chromosome A3 and encodes the agouti signalling protein. The **Mendelian gene** is what Mendel called a factor. It exists only as variation between individuals: we see it because some cats differ from others, and because the difference is passed on in predictable proportions. An **allele** is one of those variants. The familiar ratios among the kittens, 3:1, 1:2:1, 9:3:3:1, come from the segregation of that variation, one allele from each parent into each kitten, and not from the gene as a sequence. Two consequences follow. A Mendelian gene can be studied, and its ratios predicted, before anyone knows its molecular gene: the silver (Inhibitor) factor has been bred and predicted for decades, and its DNA is still unknown. And one Mendelian allele can stand for several different changes in the DNA: five different changes in *FGF5* have been found in long-haired cats, and the breeding data treat them all as the single long-hair allele l.
 
 Each locus below has the same two halves. **Molecular gene**: name, chromosome and position, the reference sequences, what the protein does in pigment or hair cells. **Mendelian gene**: the alleles the app offers (and those the research lists but v1 does not offer, marked "not in v1"), each with its DNA change, its effect on the protein, its mode of action and its phenotype; where several molecular variants form one Mendelian allele; and the genotype classes a gene page can draw.
 
-The genotype classes are for drawings in which only that locus varies. The other loci of the drawn cats should be held at one background, for example short-haired, black (B/B, D/D, C/C), mackerel tabby (A/A, T^M/T^M), no white (w+/w+), no silver (i/i); a locus that needs a different background says so.
+The genotype classes are for drawings in which only that locus varies. The other loci of the drawn cats should be held at one fixed genotype, called the **background** below, for example short-haired, black (B/B, D/D, C/C), mackerel tabby (A/A, T^M/T^M), no white (w+/w+), no silver (i/i); a locus that needs a different background says so.
 
 ### 10.2 O (Orange): ARHGAP36
 
@@ -672,7 +676,7 @@ Genotype classes to draw (the locus is X-linked, so males have one allele):
 
 | Genotype | Typical cat |
 | --- | --- |
-| O/Y (male) | red (orange) tabby; markings always visible as deeper red |
+| O/Y (male) | red (orange) tabby; markings visible as deeper red (the markings are observed; their cause is a proposal of [R2], section 9.4) |
 | o/Y (male) | non-orange: black tabby on the background above |
 | O/O (female) | red tabby, as O/Y |
 | O/o (female) | tortoiseshell: patches of red and of black (torbie on an A/- background) |
@@ -704,7 +708,7 @@ Genotype classes to draw:
 | A/a | the same: A is dominant |
 | a/a | solid black |
 
-A second row on an orange background (O/Y with A/A and with a/a) shows that the red cat keeps its markings in both: ASIP does not act in an orange cat (section 1.2).
+A second row on an orange background (O/Y with A/A and with a/a) shows that the red cat keeps its markings in both: orange is epistatic to the agouti locus [R2, R28]. Whether ASIP still has a faint effect in orange agouti hairs is UNVERIFIED (section 9.4).
 
 ### 10.4 B (Brown): TYRP1
 
@@ -756,9 +760,9 @@ Genotype classes to draw (on a solid black background, a/a; the dominance is C >
 | Genotype | Typical cat |
 | --- | --- |
 | C/- | full colour, black; eyes gold, green or copper |
-| c^b/c^b, c^b/c | sepia: dark brown body, slightly darker points; gold eyes ("sable" in CFA, "brown" in FIFe) |
+| c^b/c^b, c^b/c | sepia: dark brown body, slightly darker points; gold eyes ("sable" in CFA, "brown" in FIFe). c^b/c drawn as c^b/c^b: UNVERIFIED (section 2.2) |
 | c^b/c^s | mink: medium contrast between body and points; aqua eyes |
-| c^s/c^s, c^s/c | point: pale body, dark (seal) points on ears, face, paws and tail; blue eyes |
+| c^s/c^s, c^s/c | point: pale body, dark (seal) points on ears, face, paws and tail; blue eyes. c^s/c drawn as c^s/c^s: UNVERIFIED (section 2.2) |
 | c/c | albino: white coat, pale blue eyes |
 
 The table follows section 2.2, which marks the c^b/c and c^s/c classes and all c^m classes as partly UNVERIFIED. A c^m row (not in v1) would draw c^m/c^m as lighter than sepia with aqua eyes [R4]; its exact shade is UNVERIFIED.
@@ -793,7 +797,7 @@ Genotype classes to draw (on a solid background, then on red):
 - **OMIA.** Silver is phene 001438-9685 [R79], "Key variant known: no", citing only [R11] (page last updated 1 December 2026). OMIA's link to OMIM 155550 is the human *PMEL* gene, which [R11] excluded in the cat. A second phene, 001584-9685 "melanin inhibitor", records the dominant factor described by Turner & Robinson 1980 [R80], also with no known variant [R79].
 - **Commercial tests.** The University of Missouri feline genetics laboratory offers a test for "the DNA variant causing the silver coat coloration" and states that "the gene that is disrupted is not yet determined" and that "the DNA variant acts dominantly" (page read 1 December 2026; it names no variant and cites no paper). The 2026 Siberian review reports that Petgeno announced silver-associated variants and a test in May 2023, and that some silver cats did not carry them [R12]. No peer-reviewed paper describing either test's variant was found (searched 1 December 2026). Candidate genes: none published.
 
-**Mendelian gene.** I > i, autosomal dominant. Its effect: phaeomelanin is removed from the hair more than eumelanin [R11].
+**Mendelian gene.** I > i, autosomal dominant. Dominance is the classical breeding description (OMIA 001584 cites Turner & Robinson 1980 [R80], not read), and the only current statement found is the Missouri laboratory's page, which cites no paper. Its effect: phaeomelanin is removed from the hair more than eumelanin [R11].
 
 | Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -827,9 +831,9 @@ Whether I/I differs from I/i is not established [R12]; draw them alike.
 
 Checked on the sequence: c.176 is C in codon 59 (S), c.682 is G in codon 228 (D), c.2522 is G in codon 841 (W). The two transcripts number the first 228 codons identically (I checked codons 59 and 228 on both), so all four variants can be named on the one transcript XM_045057763.1 with the same c. and p. numbers. For a data file, one transcript is simpler than OMIA's two.
 
-**The T139N row is inconsistent in OMIA.** On Fca126 the base at NC_058368.1:94,477,515 is A, and codon 139 of XM_045057763.1 is AAC, asparagine (N). So the Fca126 reference already carries the published variant amino acid N139, and the change from the reference to the threonine allele is c.416A>C p.(N139T). OMIA's row pairs c.416A>C with p.(T139N), which cannot both hold, and its note says the reference "represents the C allele / p.(N139T)", which the sequence contradicts (the reference has A). That N139 is the derived allele follows only from Kaelin et al.'s naming T139N [R13] and is not checked further here.
+**The T139N row is inconsistent in OMIA.** In one line: the Fca126 reference carries A at c.416 (codon AAC, asparagine N139), which is the amino acid of the published variant name T139N; so on the reference the variant allele is already present, and the threonine allele is written c.416A>C p.(N139T). OMIA's row pairs c.416A>C with p.(T139N), which cannot both hold, and its note says the reference "represents the C allele", which the sequence contradicts. That N139 is the derived allele follows only from Kaelin et al.'s naming T139N [R13] and is not checked further here.
 
-Several molecular variants, one Mendelian allele: each of the three loss-of-function variants is associated with blotched [R13], and the app treats them as the one allele t^b. That every combination of two of them gives blotched is what loss of function predicts; I did not find it tested in the sources read here (UNVERIFIED).
+Several molecular variants, one Mendelian allele: each of the three loss-of-function variants is associated with blotched [R13], and the site assumes they behave as the one allele t^b. That every combination of two of them gives blotched is what loss of function predicts; I did not find it tested in the sources read here (UNVERIFIED, an assumption of the site).
 
 Genotype classes to draw (A/- background, Ti+/Ti+, sp/sp):
 
@@ -900,7 +904,7 @@ Genotype classes to draw (A/- background, T^M/T^M, Ti+/Ti+); the page should say
 
 Checked on the sequence and the gene model: the W/S insertion site, g.161,388,687, lies 1.1 kb inside intron 1 (between exon 1, which ends at 161,389,782 on this minus-strand gene, and exon 2), as OMIA and [R17] say. c.1035_1036 of NM_001009837.3 read GC, codons 345 and 346 are E and H, and CA in their place gives D and N; on the genome's + strand the same change is TG, which OMIA writes "deinsTG", a typo for delinsTG. OMIA writes the gloving allele as "g", where the research writes w^g. The salmiak coordinates span 95,078 bp, while OMIA's own description says "a 94 991 bp deletion" and the paper's title says 95 kb [R19]; the 87 bp difference is UNVERIFIED (an insertion at the junction would explain it). The 617 versus 623 bp size of W is discussed in the executive summary (item 10).
 
-Two molecular variants of one locus at one site: W and S are two insertions of the same retrovirus at the same place in intron 1, a small part (the LTR) and the whole element, and they give two different Mendelian alleles. This is the reverse of FGF5: there, different DNA changes give one allele; here, two changes at one site give two alleles with different phenotypes.
+Two molecular variants of one locus at one site: W and S are two insertions of the same retrovirus, FERV1, at the same place in intron 1. S is the whole element, 7,125 bp, with an LTR at each end; W is a single LTR alone, about 620 bp. So the S insertion contains a sequence like W's, twice, plus the viral genes between them. That W arose from S by loss of the internal part is a plausible reading, not a finding of [R17] (UNVERIFIED). The two give two different Mendelian alleles. This is the reverse of FGF5: there, different DNA changes give one allele; here, two changes at one site give two alleles with different phenotypes.
 
 Genotype classes to draw (on any coloured background; the dominance is W > S > w+ > w^g):
 
@@ -908,7 +912,7 @@ Genotype classes to draw (on any coloured background; the dominance is W > S > w
 | --- | --- |
 | W/- | all white; eyes blue, odd or gold (genotype-weighted, section 2.1) |
 | S/S | high white: van or harlequin (illustrative; overlaps with S/w+) |
-| S/w+, S/w^g | bicolour: white belly, chest, legs and often face (S/w^g is not formally tested, UNVERIFIED) |
+| S/w+, S/w^g | bicolour: white belly, chest, legs and often face. S/w^g drawn as S/w+ is untested: S has not been crossed with w^g in a published study (UNVERIFIED, executive summary item 12) |
 | w+/w+, w+/w^g | no white |
 | w^g/w^g | white paws only (gloves) |
 
@@ -918,7 +922,7 @@ Genotype classes to draw (on any coloured background; the dominance is W > S > w
 
 **What the protein does.** FGF5 is a secreted growth factor that controls the hair cycle. UniProt (cat M3X9S6, by similarity): it "functions as an inhibitor of hair elongation by promoting progression from anagen, the growth phase of the hair follicle, into catagen". A hair grows for as long as anagen lasts; without FGF5, anagen lasts longer and the hair grows longer. It acts on the hair follicle, not on pigment cells.
 
-**Mendelian gene.** All five l variants are recessive loss-of-function alleles [R21, R22, R23].
+**Mendelian gene.** All five l variants are recessive and associated with long hair [R21, R22, R23]. What is shown and what is assumed differ by variant. M1 and M3 are frameshifts and M2 a stop codon, so their loss of function is expected from the sequence. M4 and M5 each change one amino acid; that they abolish FGF5 function is inferred from their association with long hair, not measured. The research states that the five are interchangeable in compound heterozygotes (executive summary item 13); I did not read the compound-heterozygote data in the papers here, so the site's single allele l is partly an assumption (UNVERIFIED for combinations other than M3 with M4, which occur together on one haplotype).
 
 | Allele | In v1 | DNA change (NM_001114546.1) | Protein (NP_001108018.1) | Mode | Phenotype | OMIA |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -926,12 +930,12 @@ Genotype classes to draw (on any coloured background; the dominance is W > S > w
 | l, M1 (l^Rag) | yes, as l | c.356_357insT (published c.ins356T); g.139653676_139653677insA | p.(M119Ifs\*43) computed here; OMIA writes p.(M119Ifs) without the stop | loss of function | long hair | variant 595 (phene 000439) |
 | l, M2 (l^NFC) | yes, as l | c.406C>T; g.139645946G>A | p.(R136\*) | loss of function | long hair | variant 311 |
 | l, M3 (l^MCC1) | yes, as l | c.474del (published c.474delT); g.139634261del | p.(F158Lfs\*104) computed here; OMIA gives none, since on the same haplotype as M4 the effect differs (next note) | loss of function | long hair | variant 498 |
-| l, M4 | yes, as l | c.475A>C; g.139634260= on Fca126 (see note) | p.(T159P) | loss of function | long hair | variant 130 |
-| l, M5 (l^MCC2) | yes, as l | c.577G>A; g.139634158C>T | p.(A193T) | loss of function | long hair | variant 1368 |
+| l, M4 | yes, as l | c.475A>C; g.139634260= on Fca126 (see note) | p.(T159P) | missense; loss of function inferred | long hair | variant 130 |
+| l, M5 (l^MCC2) | yes, as l | c.577G>A; g.139634158C>T | p.(A193T) | missense; loss of function inferred | long hair | variant 1368 |
 
 Checked on the sequence: c.356–357 lie in codon 119 (M); c.406 is C in codon 136 (R); c.474 is the last T of codon 158 (TTT, F); c.475 is A in codon 159 (T); c.577 is G in codon 193 (A). Translating M1 and M3 with the variant applied gives the frameshifts in the table. M3 and M4 together on one haplotype, c.[474del;475A>C], translate to p.(T159Pfs\*103) (computed here). **The Fca126 reference carries M4:** the genome reads G at NC_058371.1:139,634,260, which is C at c.475 on this minus-strand gene, as OMIA's note says (OMIA corrected its g. name to "g.139634260=" on 31 August 2026). The NM_ record, from cDNA, carries the wild-type A.
 
-Several molecular variants, one Mendelian allele: five different DNA changes in *FGF5* each break the protein, and any two of them together give a long-haired cat, so they behave as the single allele l. This is the clearest example in v1 of the difference between the molecular and the Mendelian gene; a teacher can show the five on the gene's diagram and then one l in the Punnett square.
+Several molecular variants, one Mendelian allele: five different DNA changes in *FGF5* are found in long-haired cats, three of them clearly breaking the protein, and the site treats any two of them together as l/l, a long-haired cat. This is the clearest example in v1 of the difference between the molecular and the Mendelian gene; a teacher can show the five on the gene's diagram and then one l in the Punnett square.
 
 Genotype classes to draw:
 
@@ -962,7 +966,7 @@ Per locus. Positions are on Fca126, 1-based. "RefSeq used" is the transcript on 
 
 URLs follow one pattern: NCBI Gene `https://www.ncbi.nlm.nih.gov/gene/<Gene ID>`, RefSeq `https://www.ncbi.nlm.nih.gov/nuccore/<accession>` (and `/protein/<accession>`), Ensembl `https://www.ensembl.org/Felis_catus/Gene/Summary?g=<Ensembl ID>`, UniProt `https://www.uniprot.org/uniprotkb/<accession>`, OMIA `https://omia.org/OMIA<phene>/9685/`.
 
-Per allele. "App allele" is the allele id of `src/data/loci.json`.
+Per allele. "App allele" is the identifier the site's data file `src/data/loci.json` uses for that allele (for example `bl` for b^l, `wwt` for w+).
 
 | Locus | App allele | Molecular variant | DNA change (HGVS) | Genomic (Fca126) | Protein | Kind | Mode | Phenotype | OMIA variant | Reference carries it |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -991,8 +995,8 @@ Per allele. "App allele" is the allele id of `src/data/loci.json`.
 | L | l | M1 | NM_001114546.1:c.356_357insT | NC_058371.1:g.139653676_139653677insA | p.(M119Ifs\*43) (computed here) | frameshift | loss of function | long hair | 595 | no |
 | L | l | M2 | NM_001114546.1:c.406C>T | NC_058371.1:g.139645946G>A | p.(R136\*) | nonsense | loss of function | long hair | 311 | no |
 | L | l | M3 | NM_001114546.1:c.474del | NC_058371.1:g.139634261del | p.(F158Lfs\*104) alone (computed here) | frameshift | loss of function | long hair | 498 | no |
-| L | l | M4 | NM_001114546.1:c.475A>C | NC_058371.1:g.139634260= | p.(T159P) | missense | loss of function | long hair | 130 | yes |
-| L | l | M5 | NM_001114546.1:c.577G>A | NC_058371.1:g.139634158C>T | p.(A193T) | missense | loss of function | long hair | 1368 | no |
+| L | l | M4 | NM_001114546.1:c.475A>C | NC_058371.1:g.139634260= | p.(T159P) | missense | loss of function inferred | long hair | 130 | yes |
+| L | l | M5 | NM_001114546.1:c.577G>A | NC_058371.1:g.139634158C>T | p.(A193T) | missense | loss of function inferred | long hair | 1368 | no |
 
 "Reference carries it" was checked by reading the Fca126 base at each SNV position; for the insertions and deletions it rests on the OMIA notation, which writes them as changes from the reference.
 
@@ -1009,7 +1013,9 @@ Per allele. "App allele" is the allele id of `src/data/loci.json`.
 - The 87 bp difference between OMIA's coordinates (95,078 bp) and its stated size (94,991 bp) of the salmiak deletion.
 - The frameshift consequences of FGF5 M1 and M3 (p.(M119Ifs\*43), p.(F158Lfs\*104), and p.(T159Pfs\*103) for the M3–M4 haplotype): computed here from NM_001114546.1, not published in this form.
 - That Ensembl's unnamed gene ENSFCTG00005026072 is *FGF5*: inferred from its position only.
-- For I: the variant of the commercial tests and the gene; whether I/I differs from I/i.
+- For I: the variant of the commercial tests and the gene; whether I/I differs from I/i; a current published source for its dominance.
+- That FGF5 M4 and M5 abolish function, and that all combinations of the five l variants give long hair.
+- That W arose from S by loss of the internal part of FERV1.
 - For Sp: any mapping, gene, mode of inheritance, or the number of loci involved; the dominant single-locus model of the spec is an assumption.
 
 ---
