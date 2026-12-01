@@ -59,6 +59,7 @@ describe("glossary.json", () => {
         ([, id, plural]) => [where, id ?? "", plural !== undefined] as const,
       ),
     );
+    expect(named.length).toBeGreaterThan(0);
     for (const [where, id, plural] of named) {
       const term = Object.hasOwn(GLOSSARY, id) ? GLOSSARY[id] : undefined;
       expect(term, `${where}: ${id}`).toBeDefined();

@@ -239,7 +239,10 @@ The data test, in Vitest under node:
   them;
 - for every locus of `LOCI` there is `genes.<locus>.molecular`; for each
   allele of `ALLELES`, `.looks`, and `.dna` for every allele but the
-  wild type of `loci.json`; and no other key under `genes.<locus>`;
+  wild type of `loci.json`, except at a locus whose `status` is
+  `unknown`, Sp, where no change of the DNA is known and the table
+  above gives none (found when the test was written, 1 December 2026);
+  and no other key under `genes.<locus>`;
 - every `status` of `loci.json` has its `genes.status.<status>`;
 - an allele placeholder in a line names an allele of the same locus;
   every `{term:…}` exists in the glossary (`glossary.md`).
