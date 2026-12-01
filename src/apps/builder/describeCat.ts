@@ -17,14 +17,17 @@ import {
 import { eumelaninColour, phaeomelaninColour } from "../../render/palette.ts";
 import type { Language } from "../../ui/language.ts";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
-import { entryOf } from "../../ui/text/texts.ts";
 
-/** The entries of `builder.json`, by key, for the keys built from an id. */
-const BUILDER: Readonly<Record<string, { es: string; en: string }>> = builder;
+/**
+ * A key of `builder.json`. The keys built here from an id, the TYR class,
+ * the colour, the pattern, are typed from the union of the ids, so that a
+ * key missing for one of them fails the type check (i18n.md).
+ */
+type BuilderKey = keyof typeof builder;
 
 /** The words of a key built from an id, in `language`. */
-function words(key: string, language: Language): Message {
-  return formatMessage(entryOf(BUILDER, key), language);
+function words(key: BuilderKey, language: Language): Message {
+  return formatMessage(builder[key], language);
 }
 
 /** The name of an eye colour, "gold", "pale blue". */
