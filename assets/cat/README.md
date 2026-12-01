@@ -186,6 +186,18 @@ renders as a brown mackerel tabby with gold eyes.
 - Masks and maps use blur and turbulence filters. They work in Chromium, Firefox and
   Safari. For a non-browser rasteriser (resvg or librsvg), check `feDisplacementMap` and
   `var()` support, or pre-resolve the variables.
-- Presentation attributes such as `fill="var(--ground, …)"` work in current browsers.
-  Only `#layer-point` uses an inline `style`, because `fill-opacity` is driven by a
-  variable.
+- Every colour taken from a custom property is written in a `style` attribute,
+  `style="fill: var(--ground, #9A7A55)"`, and so are `stroke` and `stop-color`; the
+  generator refuses to write a `var()` in a presentation attribute such as
+  `fill="var(--ground, …)"`. A presentation attribute is not a CSS declaration, SVG 1.1
+  does not allow a `var()` in one, and engines have not always read it alike, so the
+  floor of the browsers (Chrome 111, Firefox 115, Safari 16.4) had to be checked by
+  hand. A `style` declaration is plain CSS, which every engine of the floor reads, so
+  that check is no longer needed. Decided by the session after the reviews of the live
+  builder, 1 December 2026. The change moved the 33 colours and nothing else: the new
+  file is the old one with each `fill`, `stroke` or `stop-color` that held a `var()`
+  moved into `style`, and seven cats (the bare file, the wild type, a black solid, a
+  red tabby, a blue-cream tortoiseshell with white, a seal point and a silver spotted
+  long-hair, each with the plan the builder gives it) drew the same pixels, byte for
+  byte, from the old file and the new in Chromium 153 and WebKit 26.6. Gzipped at
+  level 9 the file grew from 34,958 to 34,972 bytes.
