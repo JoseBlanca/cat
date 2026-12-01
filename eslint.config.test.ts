@@ -105,3 +105,24 @@ describe("src/render imports no library", () => {
     ).toEqual([]);
   });
 });
+
+describe("src/core reads no text and no colour", () => {
+  test.each([
+    'import x from "../data/i18n/shell.json";',
+    'import x from "../data/i18n/genetics.json";',
+    'import x from "../data/palette.json";',
+  ])("refuses %s", async (code) => {
+    expect(
+      await refusedBy("src/core/probe.ts", `${code}\nexport const y = x;\n`),
+    ).toEqual(["@typescript-eslint/no-restricted-imports"]);
+  });
+
+  test.each([
+    'import x from "../data/loci.json";',
+    'import x from "../data/naming/cfa.json";',
+  ])("allows %s", async (code) => {
+    expect(
+      await refusedBy("src/core/probe.ts", `${code}\nexport const y = x;\n`),
+    ).toEqual([]);
+  });
+});

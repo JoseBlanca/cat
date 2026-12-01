@@ -15,6 +15,12 @@ const apps = {
   group: ["**/apps/**"],
   message: "Nothing imports an application.",
 };
+// The core gives no word and no colour (docs/architecture.md, section 6):
+// the texts are the screens', the palette the drawing's.
+const textsAndColours = {
+  group: ["**/data/i18n/**", "**/data/palette.json"],
+  message: "src/core reads no text and no colour (docs/architecture.md, 6).",
+};
 // The core and the drawing import nothing but their own files, the core,
 // src/data and assets/cat: any path that is not relative is a library,
 // React among them.
@@ -207,7 +213,7 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [render, ui, apps, library, testOnly] },
+        { patterns: [render, ui, apps, library, textsAndColours, testOnly] },
       ],
       "no-restricted-syntax": ["error", ...noComponent],
       "no-restricted-properties": ["error", ...noUnseeded],

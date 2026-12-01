@@ -276,6 +276,12 @@ import tseslint from "typescript-eslint";
 const render = { group: ["**/render/**"], message: "src/core does not import the drawing." };
 const ui = { group: ["**/ui/**"], message: "Only src/apps imports src/ui." };
 const apps = { group: ["**/apps/**"], message: "Nothing imports an application." };
+// The core gives no word and no colour (docs/architecture.md, section 6):
+// the texts are the screens', the palette the drawing's.
+const textsAndColours = {
+  group: ["**/data/i18n/**", "**/data/palette.json"],
+  message: "src/core reads no text and no colour (docs/architecture.md, 6).",
+};
 // The core and the drawing import nothing but their own files, the core,
 // src/data and assets/cat: any path that is not relative is a library,
 // React among them.
@@ -440,7 +446,7 @@ export default defineConfig(
     rules: {
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [render, ui, apps, library, testOnly] },
+        { patterns: [render, ui, apps, library, textsAndColours, testOnly] },
       ],
       "no-restricted-syntax": ["error", ...noComponent],
       "no-restricted-properties": ["error", ...noUnseeded],
@@ -542,6 +548,10 @@ export default defineConfig(
   the core, `src/data` and `assets/cat/` alone. A list of the packages
   refused would let in the next one. The tests of both are outside the
   blocks, and import Vitest and fast-check.
+- **`textsAndColours`** refuses to the core the texts of `src/data/i18n/`
+  and `src/data/palette.json`, the data it may not read
+  (`docs/architecture.md`, section 6): the core gives kinds and facts,
+  and the screens choose the words and the drawing the colours.
 - **`noComponent`** refuses JSX in the core and the drawing, and
   `noTsxFile` any `.tsx` file there. JSX needs no import of React in the
   file: the compiler adds one of `react/jsx-runtime` that no import rule
