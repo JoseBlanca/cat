@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat artwork preview</title>
+<style>
+  :root {
+    --bg: #FBF7F2; --card: #FFFFFF; --ink: #2E2622; --muted: #7A6E66; --rule: #EADFD4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1180px; margin: 0 auto; padding: 28px 16px 8px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); max-width: 70ch; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px;
+         grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: 18px;
+           padding: 12px 12px 14px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption b { display: block; font-size: 15px; }
+  figcaption span { color: var(--muted); font-size: 13px; }
+  .controls { display: grid; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .controls label { display: flex; align-items: center; gap: 8px; }
+  .controls input[type=range] { flex: 1; }
+  #error { color: #a33; padding: 0 16px; max-width: 1180px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Layered cat: preview</h1>
+  <p>Every cat below is the same <code>cat.svg</code>, recoloured with CSS custom properties and with layers
+     switched on or off. Tortie and calico patches are hand-placed blobs for this preview only; the app
+     generates them from a seed.</p>
+</header>
+<div id="error"></div>
+<main id="grid"></main>
+
+<!-- Fallback copy of cat.svg so the page also works when opened from file:// (fetch is blocked there).
+     When served over http the page fetches cat.svg instead, so edits to cat.svg show up directly. -->
+<script type="text/plain" id="cat-svg-embedded">
+<!--EMBED-->
+</script>
+<script>
+'use strict';
+
+// ---------------------------------------------------------------- helpers
+// Each inline copy needs unique ids, or url(#…) references collide between copies.
+function instantiate(svgText, sfx) {
+  return svgText
+    .replace(/<\?xml[^>]*>/, '')
+    .replace(/\bid="([^"]+)"/g, (m, id) => `id="${id}${sfx}"`)
+    .replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${id}${sfx})`)
+    .replace(/href="#([^"]+)"/g, (m, id) => `href="#${id}${sfx}"`);
+}
+
+// Small seeded RNG (mulberry32) and a smooth random blob, for the fake tortie patches.
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function blobPath(cx, cy, r, seed, n = 7) {
+  const rand = rng(seed), pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, rr = r * (0.7 + 0.55 * rand());
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  // closed Catmull-Rom spline -> cubic Béziers
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1.map(v => v.toFixed(1))} ${c2.map(v => v.toFixed(1))} ${p2.map(v => v.toFixed(1))}`;
+  }
+  return d + ' Z';
+}
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+// Apply a phenotype-like config to one instance. This mirrors what the app's renderer does.
+function applyCat(root, sfx, cfg) {
+  const $ = id => root.querySelector('#' + id + sfx);
+  for (const [k, v] of Object.entries(cfg.vars || {})) root.style.setProperty(k, v);
+
+  // pattern (null = solid / a/a)
+  if (cfg.pattern) $('use-pattern').setAttribute('href', `#pattern-${cfg.pattern}${sfx}`);
+  else $('layer-pattern').setAttribute('display', 'none');
+
+  // tortie: second sub-stack seen through blobs
+  if (cfg.tortie) {
+    const blobs = $('tortie-blobs');
+    cfg.tortie.blobs.forEach(([x, y, r, s]) => {
+      const p = document.createElementNS(SVGNS, 'path');
+      p.setAttribute('d', blobPath(x, y, r, s));
+      blobs.appendChild(p);
+    });
+    if (cfg.tortie.pattern) $('use-tortie-pattern').setAttribute('href', `#pattern-${cfg.tortie.pattern}${sfx}`);
+    else $('use-tortie-pattern').setAttribute('display', 'none');
+  }
+
+  if (cfg.smoke) $('layer-smoke').removeAttribute('display');
+  if (cfg.point) $('layer-point').removeAttribute('display');
+
+  // white spotting: threshold t in 0..1.05 on the priority map
+  if (cfg.white) {
+    $('layer-white').removeAttribute('display');
+    $('white-threshold-func').setAttribute('intercept', (25 * cfg.white).toFixed(2));
+    $('white-noise').setAttribute('seed', cfg.seed || 1);
+  }
+
+  if (cfg.long) {
+    $('coat').setAttribute('clip-path', `url(#silhouette-long${sfx})`);
+    $('outline-short').setAttribute('display', 'none');
+    $('outline-long').removeAttribute('display');
+  }
+
+  if (cfg.debugMap) {
+    // show a grayscale map inside the silhouette instead of the coat
+    $('coat').setAttribute('display', 'none');
+    $('details').setAttribute('display', 'none');
+    $('inner-lines').setAttribute('display', 'none');
+    $('outline-short').querySelectorAll('path')[1].setAttribute('display', 'none');
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('clip-path', `url(#silhouette-short${sfx})`);
+    const u = document.createElementNS(SVGNS, 'use');
+    u.setAttribute('href', `#${cfg.debugMap}${sfx}`);
+    g.appendChild(u);
+    $('coat').after(g);
+  }
+}
+
+// ---------------------------------------------------------------- examples
+// Colours follow the spec's palette section (illustrative flat values).
+const EYE = { copper: '#D0862A', gold: '#C9962E', green: '#7FA65A', hazel: '#A7A84A', blue: '#6FA8DC', aqua: '#6FB7A8' };
+const BLACK = '#1F1B1A', RED = '#D9822B';
+const CATS = [
+  { name: 'Brown mackerel tabby', note: 'A/- B/- D/- mc+ (mackerel)', pattern: 'mackerel',
+    vars: { '--ground': '#9A7A55', '--pattern': '#2E2420', '--eye-left': EYE.hazel, '--eye-right': EYE.hazel,
+            '--nose': '#B65A4C', '--pads': '#3A2C28' } },
+  { name: 'Black (solid)', note: 'a/a B/- D/-', pattern: null,
+    vars: { '--ground': BLACK, '--outline': '#120D0C', '--face-line': '#8C7B75', '--whisker': '#D9D2CC',
+            '--eye-left': EYE.copper, '--eye-right': EYE.copper, '--nose': '#3D3331', '--pads': '#3D3331',
+            '--inner-ear': '#7A5A58', '--blush': '#C46F6F', '--shade': '#000' } },
+  { name: 'Red classic tabby', note: 'O (male) Mc^b/Mc^b (blotched)', pattern: 'blotched',
+    vars: { '--ground': '#E39D58', '--pattern': '#A85F1C', '--eye-left': EYE.copper, '--eye-right': EYE.copper,
+            '--nose': '#E68C86', '--pads': '#E68C86' } },
+  { name: 'Blue spotted tabby', note: 'A/- d/d, mackerel + spotting modifier', pattern: 'spotted',
+    vars: { '--ground': '#B9A68C', '--pattern': '#64707D', '--eye-left': EYE.gold, '--eye-right': EYE.gold,
+            '--nose': '#8C7A84', '--pads': '#6E6A76' } },
+  { name: 'Seal point (Siamese)', note: 'a/a c^s/c^s: point mask over seal', pattern: null, point: true,
+    vars: { '--ground': '#3A2920', '--point-body': '#F1E6D3', '--point-k': '0.88', '--outline': '#2A1D17',
+            '--face-line': '#B8A493', '--whisker': '#E9DFD2',
+            '--eye-left': EYE.blue, '--eye-right': EYE.blue, '--nose': '#4A3830', '--pads': '#4A3830',
+            '--inner-ear': '#5A4236', '--blush': '#C78B7E' } },
+  { name: 'Ticked tabby (Ti^A/+)', note: 'residual bars on legs, tail and face', pattern: 'ticked-residual',
+    vars: { '--ground': '#B07A47', '--pattern': '#3A2A22', '--eye-left': EYE.green, '--eye-right': EYE.green,
+            '--nose': '#B65A4C', '--pads': '#3A2C28' } },
+  { name: 'Tortoiseshell', note: 'O/o female, a/a', pattern: null,
+    tortie: { pattern: 'mackerel', blobs: [[150, 110, 34, 3], [262, 66, 22, 7], [120, 300, 30, 11], [244, 236, 26, 5],
+              [290, 372, 34, 9], [170, 378, 22, 4], [372, 300, 28, 8], [100, 414, 22, 12], [222, 150, 16, 21], [330, 420, 20, 2]] },
+    vars: { '--ground': BLACK, '--tortie-ground': '#D27A2A', '--tortie-pattern': '#BC6A22', '--outline': '#140F0E',
+            '--face-line': '#8C7B75', '--whisker': '#D9D2CC', '--eye-left': EYE.copper, '--eye-right': EYE.copper,
+            '--nose': '#4A3B38', '--pads': '#4A3B38', '--inner-ear': '#8A6260' } },
+  { name: 'Calico (tortie and white)', note: 'O/o, S/s+: fewer, larger patches', pattern: null, white: 0.6, seed: 7,
+    tortie: { pattern: 'mackerel', blobs: [[146, 96, 46, 2], [300, 250, 60, 6], [390, 330, 44, 1], [90, 360, 40, 8]] },
+    vars: { '--ground': BLACK, '--tortie-ground': '#D9822B', '--tortie-pattern': '#C06F24', '--outline': '#2A1F1B',
+            '--face-line': '#3A2A26', '--whisker': '#3A2A26', '--eye-left': EYE.gold, '--eye-right': EYE.gold,
+            '--nose': '#E58F8F', '--pads': '#E58F8F' } },
+  { name: 'Silver classic tabby, long hair', note: 'I/- A/- l/l', pattern: 'blotched', long: true,
+    vars: { '--ground': '#E4E4E1', '--pattern': '#2A2626', '--eye-left': EYE.green, '--eye-right': EYE.green,
+            '--nose': '#B65A4C', '--pads': '#2E2828', '--outline': '#3A3333' } },
+  { name: 'Brown tabby van, odd-eyed', note: 'S/S high grade: colour kept on head top and tail', pattern: 'mackerel', white: 0.93, seed: 3,
+    vars: { '--ground': '#9A7A55', '--pattern': '#2E2420', '--eye-left': EYE.blue, '--eye-right': EYE.copper,
+            '--nose': '#E58F8F', '--pads': '#E58F8F' } },
+  { name: 'Blue smoke, ghost markings', note: 'I/- a/a d/d: pale undercoat, faint pattern', pattern: 'ghost', smoke: true,
+    vars: { '--ground': '#5E6873', '--pattern': '#2C333B', '--smoke-undercoat': '#EEF0F2', '--eye-left': EYE.copper, '--eye-right': EYE.copper,
+            '--nose': '#7E6E78', '--pads': '#5E5A66', '--face-line': '#2B2F35' } },
+  { name: 'Map: whiteness priority', note: '#map-white (dark = white first)', debugMap: 'map-white', vars: {} },
+  { name: 'Map: colourpoint', note: '#map-point (white = point colour)', debugMap: 'map-point', vars: {} },
+];
+
+// Interactive tile: drag the white grade and toggle point / long hair on a brown tabby.
+const PLAY = { name: 'Try it', note: 'white grade, point and hair length', pattern: 'mackerel',
+  vars: { '--ground': '#9A7A55', '--pattern': '#2E2420', '--eye-left': EYE.gold, '--eye-right': EYE.gold,
+          '--nose': '#B65A4C', '--pads': '#3A2C28' } };
+
+async function loadSvg() {
+  try {
+    const r = await fetch('cat.svg');
+    if (r.ok) return await r.text();
+  } catch (e) { /* file:// — fall back to the embedded copy */ }
+  return document.getElementById('cat-svg-embedded').textContent;
+}
+
+function addCard(svgText, cfg, i) {
+  const sfx = '-c' + i;
+  const fig = document.createElement('figure');
+  fig.innerHTML = instantiate(svgText, sfx) + `<figcaption><b>${cfg.name}</b><span>${cfg.note}</span></figcaption>`;
+  const root = fig.querySelector('svg');
+  root.removeAttribute('width'); root.removeAttribute('height');
+  document.getElementById('grid').appendChild(fig);
+  applyCat(root, sfx, cfg);
+  return { fig, root, sfx };
+}
+
+(async () => {
+  const text = (await loadSvg()).trim();
+  if (!text.startsWith('<svg')) { document.getElementById('error').textContent = 'Could not load cat.svg'; return; }
+  CATS.forEach((cfg, i) => addCard(text, cfg, i));
+
+  const { fig, root, sfx } = addCard(text, PLAY, CATS.length);
+  const $ = id => root.querySelector('#' + id + sfx);
+  const c = document.createElement('div');
+  c.className = 'controls';
+  c.innerHTML = `<label>white <input type="range" min="0" max="1.05" step="0.01" value="0"></label>
+    <label><input type="checkbox" data-k="point"> colourpoint</label>
+    <label><input type="checkbox" data-k="long"> long hair</label>`;
+  fig.appendChild(c);
+  const slider = c.querySelector('input[type=range]');
+  slider.addEventListener('input', () => {
+    const t = +slider.value;
+    if (t === 0) $('layer-white').setAttribute('display', 'none');
+    else $('layer-white').removeAttribute('display');
+    $('white-threshold-func').setAttribute('intercept', (25 * t).toFixed(2));
+  });
+  c.querySelector('[data-k=point]').addEventListener('change', e => {
+    if (e.target.checked) $('layer-point').removeAttribute('display'); else $('layer-point').setAttribute('display', 'none');
+  });
+  c.querySelector('[data-k=long]').addEventListener('change', e => {
+    const on = e.target.checked;
+    $('coat').setAttribute('clip-path', `url(#silhouette-${on ? 'long' : 'short'}${sfx})`);
+    $('outline-short').setAttribute('display', on ? 'none' : 'inline');
+    $('outline-long').setAttribute('display', on ? 'inline' : 'none');
+  });
+})();
+</script>
+</body>
+</html>
