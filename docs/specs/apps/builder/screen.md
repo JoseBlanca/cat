@@ -12,8 +12,7 @@ December 2026. On 1 December 2026 the owner renamed the concepts
 (`docs/architecture.md`, section 1): the reaction norm (once
 "phenotype"), the environment and the phenotype (once "individual"),
 and the sex-chromosome complement (once "karyotype"); the section "The
-words for the concepts" below is new with it. **Revised, awaiting the
-owner's approval**, on 1 December 2026, after the owner tried the first
+words for the concepts" below is new with it. **Revised, and approved by the owner**, on 1 December 2026, after the owner tried the first
 screen: a compact genotype editor, no choice of eye colour, and the seed
 described as chance and genes we don't model. It serves the
 cases B1, B2 and B3 (the cat alone; the reasons come in piece 2) of
