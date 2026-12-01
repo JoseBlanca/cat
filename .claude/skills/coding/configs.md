@@ -313,17 +313,46 @@ const testOnly = {
   message: "Only the tests import testSupport.ts, fast-check and Vitest.",
 };
 
-// No text in the code (i18n.md): a word in JSX, or a literal string
-// given to an attribute a user reads or hears.
+// The attributes whose text a user reads or hears.
+const textAttribute = `JSXAttribute[name.name=/^(${[
+  "aria-label",
+  "aria-description",
+  "aria-valuetext",
+  "aria-roledescription",
+  "aria-placeholder",
+  "title",
+  "alt",
+  "placeholder",
+].join("|")})$/]`;
+// A child of an element or a fragment written between braces.
+const child = ":matches(JSXElement, JSXFragment) > JSXExpressionContainer";
+// A string or a part of a template with a letter in it.
+const literalWord = "Literal[value=/\\p{L}/u]";
+const templateWord = "TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]";
+
+// No text in the code (i18n.md): a word in JSX, as text, a string or a
+// template between braces; a string given to an attribute a user reads or
+// hears, or a word between its braces; and a number written by toFixed.
 const noTextInCode = [
   {
     selector: "JSXText[value=/\\p{L}/u]",
     message: "A text a user reads comes from src/data/i18n (i18n.md).",
   },
   {
-    selector:
-      "JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] > Literal",
+    selector: `${child} > ${literalWord}, ${child} > ${templateWord}`,
+    message: "A text a user reads comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector: [
+      `${textAttribute} > Literal`,
+      `${textAttribute} > JSXExpressionContainer > ${literalWord}`,
+      `${textAttribute} > JSXExpressionContainer > ${templateWord}`,
+    ].join(", "),
     message: "A text a user reads or hears comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector: "CallExpression > MemberExpression.callee[property.name='toFixed']",
+    message: "A number is written by Intl.NumberFormat of the page's language (i18n.md).",
   },
   {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
@@ -568,11 +597,18 @@ export default defineConfig(
   an `import()` may be built at run time, so it would load any layer or
   any package past the rules above. The core and the drawing are small
   and loaded whole; the screens may split their code with `import()`.
-- **`noTextInCode`** refuses a word in JSX and a literal string given to
-  an attribute a user reads or hears, so that a text cannot be written in
-  one language in the code (`i18n.md`); and the two ways of writing
-  markup as text. A text built in a variable and then passed is not
-  caught; the wrappers' `label` of type `Message` is (`react.md`).
+- **`noTextInCode`** refuses a word in JSX, written as text, `<p>Gato</p>`,
+  or between braces, `{"Gato"}` or `` {`Gato ${n}`} ``; a literal string
+  given to an attribute a user reads or hears, and a string or template
+  with a letter between its braces, `alt={"Un gato"}`; so that a text
+  cannot be written in one language in the code (`i18n.md`). It refuses
+  `toFixed`, which writes a point in Spanish too, and the two ways of
+  writing markup as text. A string between braces with no letter,
+  `{" / "}`, and one given to an attribute no one reads,
+  `className={"cat"}`, pass; so does a string that is an argument,
+  `{format("site.name")}`, which is a key and not a text. A text built in
+  a variable and then passed is not caught; the wrappers' `label` of type
+  `Message` is (`react.md`).
 - **`noUnseeded`** refuses `Math.random` and the clock in the core and the
   drawing, and the functions of `Math` whose last bit an engine may round
   otherwise (`core.md`, "The seeded generator"). A use of one of them

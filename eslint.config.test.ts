@@ -142,3 +142,66 @@ describe("src/core reads no text and no colour", () => {
     ).toEqual([]);
   });
 });
+
+/** A component of src/ui whose body is `jsx`, with a number and a label. */
+function component(jsx: string): string {
+  return `export const C = (n: number, label: string): unknown => [n, label, ${jsx}];\n`;
+}
+
+/** The attributes whose text a user reads or hears (i18n.md). */
+const TEXT_ATTRIBUTES = [
+  "aria-label",
+  "aria-description",
+  "aria-valuetext",
+  "aria-roledescription",
+  "aria-placeholder",
+  "title",
+  "alt",
+  "placeholder",
+];
+
+describe("src/ui and src/apps write no text in the code", () => {
+  test.each([
+    "<p>Gato</p>",
+    '<p>{"Gato"}</p>',
+    '<>{"Gato"}</>',
+    "<p>{`Gato ${n}`}</p>",
+    ...TEXT_ATTRIBUTES.flatMap((attribute) => [
+      `<img ${attribute}="Un gato" />`,
+      `<img ${attribute}={"Un gato"} />`,
+      `<img ${attribute}={\`gato \${n}\`} />`,
+    ]),
+    "<p>{n.toFixed(2)}</p>",
+  ])("refuses %s", async (jsx) => {
+    expect(await refusedBy("src/ui/probe.tsx", component(jsx))).toEqual([
+      "no-restricted-syntax",
+    ]);
+  });
+
+  test("refuses toFixed outside JSX too", async () => {
+    expect(
+      await refusedBy(
+        "src/apps/home/probe.ts",
+        "export const f = (n: number): string => n.toFixed(2);\n",
+      ),
+    ).toEqual(["no-restricted-syntax"]);
+  });
+
+  test.each([
+    "<p>{n}</p>",
+    "<p>{label}</p>",
+    "<p>{`${n} / ${n}`}</p>",
+    '<p>{" / "}</p>',
+    '<p className={"cat"}>{label}</p>',
+    '<p>{format("site.name")}</p>',
+    "<img alt={label} />",
+    "<img title={`${label}`} />",
+  ])("allows %s", async (jsx) => {
+    expect(
+      await refusedBy(
+        "src/ui/probe.tsx",
+        `export declare function format(key: string): string;\n${component(jsx)}`,
+      ),
+    ).toEqual([]);
+  });
+});

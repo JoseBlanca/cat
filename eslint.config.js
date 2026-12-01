@@ -54,17 +54,48 @@ const testOnly = {
   message: "Only the tests import testSupport.ts, fast-check and Vitest.",
 };
 
-// No text in the code (i18n.md): a word in JSX, or a literal string
-// given to an attribute a user reads or hears.
+// The attributes whose text a user reads or hears.
+const textAttribute = `JSXAttribute[name.name=/^(${[
+  "aria-label",
+  "aria-description",
+  "aria-valuetext",
+  "aria-roledescription",
+  "aria-placeholder",
+  "title",
+  "alt",
+  "placeholder",
+].join("|")})$/]`;
+// A child of an element or a fragment written between braces.
+const child = ":matches(JSXElement, JSXFragment) > JSXExpressionContainer";
+// A string or a part of a template with a letter in it.
+const literalWord = "Literal[value=/\\p{L}/u]";
+const templateWord = "TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]";
+
+// No text in the code (i18n.md): a word in JSX, as text, a string or a
+// template between braces; a string given to an attribute a user reads or
+// hears, or a word between its braces; and a number written by toFixed.
 const noTextInCode = [
   {
     selector: "JSXText[value=/\\p{L}/u]",
     message: "A text a user reads comes from src/data/i18n (i18n.md).",
   },
   {
-    selector:
-      "JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] > Literal",
+    selector: `${child} > ${literalWord}, ${child} > ${templateWord}`,
+    message: "A text a user reads comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector: [
+      `${textAttribute} > Literal`,
+      `${textAttribute} > JSXExpressionContainer > ${literalWord}`,
+      `${textAttribute} > JSXExpressionContainer > ${templateWord}`,
+    ].join(", "),
     message: "A text a user reads or hears comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector:
+      "CallExpression > MemberExpression.callee[property.name='toFixed']",
+    message:
+      "A number is written by Intl.NumberFormat of the page's language (i18n.md).",
   },
   {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
