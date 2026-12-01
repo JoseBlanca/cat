@@ -60,7 +60,8 @@ sex chromosomes it depends on. A row holds:
   Sp always (`genotypeEditor.dominanceAssumed`; research, section 1.2,
   Sp); for KIT only while the chosen pair is S/w<sup>g</sup> or
   w<sup>g</sup>/S (`genotypeEditor.pairAssumed`; research, executive
-  summary, item 12).
+  summary, item 12). The note describes its row's menus
+  (`aria-describedby`), so a screen reader reads it with them.
 
 **O follows the complement**: one menu and "/Y" for XY; two menus for
 XX; two menus and "/Y" for XXY. Changing the complement changes the row.
@@ -157,9 +158,11 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   Authoring Practices, Select-Only Combobox). Every change of an allele,
   from a closed menu or from a list, is one action of the user: one new
   cat and one announcement.
-- **Announcements**: the editor announces nothing. The menu says the
-  allele chosen; the page says whether the cat changed, so one action
-  gives one announcement (`react.md`, Announcements).
+- **Announcements**: the editor announces one thing, the KIT note of an
+  assumed dominance when it appears, because S/w<sup>g</sup> was chosen;
+  it goes to the page's status region after the page's own announcement
+  of the cat. Otherwise the menu says the allele chosen and the page
+  says whether the cat changed (`react.md`, Announcements).
 - **Target size** (WCAG 2.5.8): each menu's button and each option of
   its list at least 24 × 24 CSS pixels.
 - **At 320 CSS pixels** a row's name may wrap above its menus, nothing
@@ -225,7 +228,7 @@ locus table:
 | B: B, b, b<sup>l</sup> | negro; chocolate; canela | black; chocolate; cinnamon |
 | C: C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (birmano); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
 | D: D, d | denso; diluido | dense; dilute |
-| I: I, i | inhibidor; sin inhibidor | inhibitor; no inhibitor |
+| I: I, i | plateado; no plateado | silver; non-silver |
 | T: T<sup>M</sup>, t<sup>b</sup> | rayado (<en>mackerel</en>); clásico (<en>blotched</en>) | mackerel; classic (blotched) |
 | Ti: Ti<sup>A</sup>, Ti<sup>+</sup> | abisinio (<en>ticked</en>); sin <en>ticked</en> | ticked; not ticked |
 | Sp: Sp, sp | moteado; sin moteado | spotted; not spotted |
@@ -233,21 +236,24 @@ locus table:
 | L: L, l | pelo corto; pelo largo | short hair; long hair |
 
 "Colorpoint" is the word Spanish breeders use, and is kept as Spanish.
+The I locus is "silver" / "plateado" in its row and its alleles, where
+the domain spec says "Inhibitor": one word for what the student sees,
+decided on 1 December 2026 for clarity.
 Sources: research, sections 1.1 and 1.2; approved spec, section 1.
 
 Changed on 1 December 2026, after the code review of the builder:
 T<sup>M</sup> is "rayado" in Spanish, no longer "atigrado", so that
 "atigrado", the word of the T locus, stays the name of every tabby, the
-classic among them; and the two notes of an assumed dominance end "it
-has not been demonstrated", since "not shown" could be read as not
-displayed on the screen.
+classic among them.
 
 ## 5. How it is verified
 
 - **In Vitest, under jsdom**: two editors on one page, for the mother
   and the father, have no id in common and no two menus with the same
   accessible name. The options of the lists repeat by design and are not
-  compared. A menu's value reads with the allele's name, "a, non-agouti".
+  compared. A menu's value reads with the allele's name, "a, non-agouti";
+  the Sp note, and the KIT note for S/w<sup>g</sup>, are attached to
+  their row's menus by `aria-describedby`.
   This is the second test of a component in jsdom, beside the cat's, and
   `testing.md` lists it.
 - **In Playwright, in the builder**, in both languages, with axe, the

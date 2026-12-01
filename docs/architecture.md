@@ -170,10 +170,10 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)�
 - **Phenotype**: one cat, the reaction norm with the environment
   applied. `phenotype(norm, environment)` draws from the seed the grade
   of white and the eyes under W, within the ranges of the norm. Where no
-  locus decides the eyes, they are gold, one fixed stand-in that the seed
-  does not change: iris colour outside the modelled loci depends on
-  genes the builder does not model at all (domain spec, Colour palette,
-  Eyes; research, table 2.2), and the builder does not offer a choice of
+  locus decides the eyes, they are gold: iris colour outside the
+  modelled loci depends on genes the builder does not model (domain
+  spec, Colour palette, Eyes; research, table 2.2), so the builder draws
+  one colour for it and leaves it out of the seed, and the builder does not offer a choice of
   what its loci do not decide (decided by the owner on 1 December 2026,
   after trying the first screen; a choice was the earlier design). It lives in the core, because the name depends on
   the grade: a cat with S and grade 1 has little white, with grade 4 is

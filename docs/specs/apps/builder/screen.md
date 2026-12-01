@@ -65,8 +65,9 @@ this screen writes an allele by hand.
   tortoiseshell come from chance, the random inactivation of an X; the
   grade of white and the eyes of a cat white by W come from chance and
   also from genes we don't model (research, sections 4.5 and 4.1). The
-  gold eyes where no locus decides are a fixed stand-in, and the seed
-  does not change them (`builder.eyes.fixed`).
+  gold eyes where no locus decides depend on genes the builder does not
+  model, so it draws one colour for them and leaves them out of the seed
+  (`builder.eyes.fixed`).
 - **The re-roll button**, "Another cat with this genotype", which takes
   a new seed from the browser's random source (`crypto.getRandomValues`,
   in one function of `src/ui`, so that a test can fix it). The genotype
@@ -173,10 +174,10 @@ filled by the screen, and an allele or a genotype in it is drawn by
 | `home.builder.link` | Constructor de pelajes | Coat builder |
 | `home.builder.about` | Elige los alelos de cada locus y mira el gato que dan. | Choose the alleles at each locus and see the cat they give. |
 | `builder.seed` | Semilla: {seed} | Seed: {seed} |
-| `builder.seed.about` | La semilla representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula se apaga uno de los dos X. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | The seed stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each cell one of the two X is switched off. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |
+| `builder.seed.about` | La semilla representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | The seed stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |
 | `builder.reroll` | Otro gato con este genotipo | Another cat with this genotype |
 | `builder.nothingDrawn` | En este gato la semilla no cambia nada: otra semilla da el mismo gato. | The seed changes nothing in this cat: another seed gives the same cat. |
-| `builder.eyes.fixed` | Los ojos se dibujan dorados, siempre igual: aquí el color del iris depende de genes que este constructor no modela, así que la semilla no lo cambia. | The eyes are drawn gold, always the same: here iris colour depends on genes this builder does not model, so the seed does not change it. |
+| `builder.eyes.fixed` | Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color y lo deja fuera de la semilla. | The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them and leaves them out of the seed. |
 | `builder.eyes.forced` | Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}. | The eyes are {colour}: the C locus (<gene>TYR</gene>), {genotype}, sets them. |
 | `eyes.blue`, `.aqua`, `.gold`, `.paleBlue` | azul, aguamarina, dorado, azul pálido | blue, aqua, gold, pale blue |
 

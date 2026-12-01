@@ -25,9 +25,9 @@ The type keeps the name `Environment`, the term of phenotype = reaction
 norm + environment, in the sense of quantitative genetics, where the
 residual of a model includes the genes it leaves out (**Open 2**: rename
 it `Residual`). Where no locus decides the colour of the eyes, the cat
-has one fixed colour, gold, a stand-in that the seed does not change,
-since iris colour depends there on genes the builder does not model at
-all: the
+has one fixed colour, gold. Iris colour depends there on genes the
+builder does not model, so the builder draws one colour for it and
+leaves it out of the seed; the
 builder does not offer a choice of what its loci do not decide (decided
 by the owner on 1 December 2026, after trying the first screen; the
 user's choice of copper, gold, green or hazel, a "genetic background",
