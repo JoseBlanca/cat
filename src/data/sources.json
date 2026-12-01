@@ -1,0 +1,342 @@
+{
+  "R1": {
+    "kind": "reference",
+    "citation": "Toh H, Au Yeung WK, Unoki M, et al. 2025. A deletion at the X-linked ARHGAP36 gene locus is associated with the orange coloration of tortoiseshell and calico cats. *Curr Biol* 35:2816–2825.e3. doi:10.1016/j.cub.2025.03.075. PMID 40378840. https://pubmed.ncbi.nlm.nih.gov/40378840/ (OMIA 001201-9685)"
+  },
+  "R2": {
+    "kind": "reference",
+    "citation": "Kaelin CB, McGowan KA, Trotman JC, Koroma DC, David VA, Menotti-Raymond M, Graff EC, Schmidt-Küntzel A, Oancea E, Barsh GS. 2025. Molecular and genetic characterization of sex-linked orange coat color in the domestic cat. *Curr Biol* 35:2826–2836.e5. doi:10.1016/j.cub.2025.04.055. PMID 40378841, PMC12187551. https://pmc.ncbi.nlm.nih.gov/articles/PMC12187551/"
+  },
+  "R3": {
+    "kind": "reference",
+    "citation": "Eizirik E, Yuhki N, Johnson WE, et al. 2003. Molecular genetics and evolution of melanism in the cat family. *Curr Biol* 13:448–453. doi:10.1016/s0960-9822(03)00128-3. PMID 12620197. (OMIA 000201-9685)"
+  },
+  "R4": {
+    "kind": "reference",
+    "citation": "Yu Y, Grahn RA, Lyons LA. 2019. Mocha tyrosinase variant: a new flavour of cat coat coloration. *Anim Genet* 50:182–186. doi:10.1111/age.12765. PMID 30716167, PMC6590430."
+  },
+  "R5": {
+    "kind": "reference",
+    "citation": "Abitbol M, Bossé P, Grimard B, Martignat L, Tiret L. 2017. Allelic heterogeneity of albinism in the domestic cat. *Anim Genet* 48:127–128. doi:10.1111/age.12503. PMID 27634063."
+  },
+  "R6": {
+    "kind": "reference",
+    "citation": "Lyons LA, Imes DL, Rah HC, Grahn RA. 2005. Tyrosinase mutations associated with Siamese and Burmese patterns in the domestic cat (*Felis catus*). *Anim Genet* 36:119–126. doi:10.1111/j.1365-2052.2005.01253.x. PMID 15771720."
+  },
+  "R7": {
+    "kind": "reference",
+    "citation": "Schmidt-Küntzel A, Eizirik E, O'Brien SJ, Menotti-Raymond M. 2005. Tyrosinase and tyrosinase related protein 1 alleles specify domestic cat coat color phenotypes of the albino and brown loci. *J Hered* 96:289–301. doi:10.1093/jhered/esi066. PMID 15858157."
+  },
+  "R8": {
+    "kind": "reference",
+    "citation": "Imes DL, Geary LA, Grahn RA, Lyons LA. 2006. Albinism in the domestic cat (*Felis catus*) is associated with a tyrosinase (TYR) mutation. *Anim Genet* 37:175–178. doi:10.1111/j.1365-2052.2005.01409.x. PMID 16573534, PMC1464423. (OMIA 000202-9685)"
+  },
+  "R9": {
+    "kind": "reference",
+    "citation": "Lyons LA, Foe IT, Rah HC, Grahn RA. 2005. Chocolate coated cats: TYRP1 mutations for brown color in domestic cats. *Mamm Genome* 16:356–366. doi:10.1007/s00335-004-2455-4. PMID 16104383. (OMIA 001249-9685)"
+  },
+  "R10": {
+    "kind": "reference",
+    "citation": "Ishida Y, David VA, Eizirik E, et al. 2006. A homozygous single-base deletion in MLPH causes the dilute coat color phenotype in the domestic cat. *Genomics* 88:698–705. doi:10.1016/j.ygeno.2006.06.006. PMID 16860533. (OMIA 000031-9685)"
+  },
+  "R11": {
+    "kind": "reference",
+    "citation": "Menotti-Raymond M, David VA, Eizirik E, Roelke ME, et al. 2009. Mapping of the domestic cat \"SILVER\" coat color locus identifies a unique genomic location for silver in mammals. *J Hered* 100(Suppl 1):S8–S13. doi:10.1093/jhered/esp018. PMID 19398491, PMC3307065."
+  },
+  "R12": {
+    "kind": "reference",
+    "citation": "Górska A, Zieniuk B, Wojciechowska M, et al. 2026. Colour variants in Siberian cats: a comprehensive review of phenotype, genetics, and breed registry standards. *Genes (Basel)* 17:208. doi:10.3390/genes17020208. PMID 41751592, PMC12941195."
+  },
+  "R13": {
+    "kind": "reference",
+    "citation": "Kaelin CB, Xu X, Hong LZ, et al. 2012. Specifying and sustaining pigmentation patterns in domestic and wild cats. *Science* 337:1536–1541. doi:10.1126/science.1220893. PMID 22997338, PMC3709578. (OMIA 001429-9685)"
+  },
+  "R14": {
+    "kind": "reference",
+    "citation": "Kaelin CB, McGowan KA, Barsh GS. 2021. Developmental genetics of color pattern establishment in cats. *Nat Commun* 12:5127. doi:10.1038/s41467-021-25348-2. PMID 34493721, PMC8423757."
+  },
+  "R15": {
+    "kind": "reference",
+    "citation": "Lyons LA, Buckley RM, Harvey RJ; 99 Lives Cat Genome Consortium. 2021. Mining the 99 Lives Cat Genome Sequencing Consortium database implicates genes and variants for the Ticked locus in domestic cats (*Felis catus*). *Anim Genet* 52:321–332. doi:10.1111/age.13059. PMID 33780570, PMC8252059. (OMIA 001484-9685)"
+  },
+  "R16": {
+    "kind": "reference",
+    "citation": "Eizirik E, David VA, Buckley-Beason V, et al. 2010. Defining and mapping mammalian coat pattern genes: multiple genomic regions implicated in domestic cat stripes and spots. *Genetics* 184:267–275. doi:10.1534/genetics.109.109629. PMID 19858284, PMC2815922."
+  },
+  "R17": {
+    "kind": "reference",
+    "citation": "David VA, Menotti-Raymond M, Wallace AC, et al. 2014. Endogenous retrovirus insertion in the KIT oncogene determines white and white spotting in domestic cats. *G3* 4:1881–1891. doi:10.1534/g3.114.013425. PMID 25085922, PMC4199695. (OMIA 000209-9685, 001737-9685)"
+  },
+  "R18": {
+    "kind": "reference",
+    "citation": "Górska A, Drobik-Czwarno W, Górska A, Bryś J. 2022. Genetic determination of the amount of white spotting: a case study in Siberian cats. *Genes (Basel)* 13:1006. doi:10.3390/genes13061006. PMID 35741768, PMC9223243."
+  },
+  "R19": {
+    "kind": "reference",
+    "citation": "Anderson H, Salonen M, Toivola S, Blades M, Lyons LA, Forman OP, Hytönen MK, Lohi H. 2024. A new Finnish flavor of feline coat coloration, \"salmiak,\" is associated with a 95-kb deletion downstream of the KIT gene. *Anim Genet* 55:676–680. doi:10.1111/age.13438. PMID 38721753."
+  },
+  "R20": {
+    "kind": "reference",
+    "citation": "Lyons LA. 2010. Feline genetics: clinical applications and genetic testing. *Top Companion Anim Med* 25:203–212. doi:10.1053/j.tcam.2010.09.002. PMID 21147473, PMC3073564. (OMIA 001580-9685)"
+  },
+  "R21": {
+    "kind": "reference",
+    "citation": "Kehler JS, David VA, Schäffer AA, et al. 2007. Four independent mutations in the feline fibroblast growth factor 5 gene determine the long-haired phenotype in domestic cats. *J Hered* 98:555–566. doi:10.1093/jhered/esm072. PMID 17767004, PMC3756544."
+  },
+  "R22": {
+    "kind": "reference",
+    "citation": "Drögemüller C, Rüfenacht S, Wichert B, Leeb T. 2007. Mutations within the FGF5 gene are associated with hair length in cats. *Anim Genet* 38:218–221. doi:10.1111/j.1365-2052.2007.01590.x. PMID 17433015."
+  },
+  "R23": {
+    "kind": "reference",
+    "citation": "Shaffer GD, Ballif BC, Meurs K, et al. 2021. Identification of a novel missense mutation in the fibroblast growth factor 5 gene associated with longhair in the Maine Coon Cat. *Hum Genet* 140:1517–1523. doi:10.1007/s00439-021-02373-1. PMID 34599367. (OMIA 000439-9685)"
+  },
+  "R24": {
+    "kind": "reference",
+    "citation": "Li G, Hillier LW, Grahn RA, Zimin AV, et al. 2016. A high-resolution SNP array-based linkage map anchors a new domestic cat draft genome assembly and provides detailed patterns of recombination. *G3* 6:1607–1616. doi:10.1534/g3.116.028746. PMID 27172201, PMC4889657."
+  },
+  "R25": {
+    "kind": "reference",
+    "citation": "Leaman T, Rowland R, Long SE. 1999. Male tortoiseshell cats in the United Kingdom. *Vet Rec* 144:9–12. doi:10.1136/vr.144.1.9. PMID 10028567."
+  },
+  "R26": {
+    "kind": "reference",
+    "citation": "Szczerbal I, Nowacka-Woszuk J, Switonski M. 2026. XX/XY chimerism in tortoiseshell tomcats: a new case and review of the literature. *Sex Dev* 20:68–74. doi:10.1159/000551472. PMID 41818390, PMC13160499."
+  },
+  "R27": {
+    "kind": "reference",
+    "citation": "Bugno-Poniewierska M, Kij B, Witarski W, Wojtaszek M, et al. 2020. Fertile male tortoiseshell cat with true chimerism 38,XY/38,XY. *Reprod Domest Anim* 55:1139–1144. doi:10.1111/rda.13752. PMID 32574385."
+  },
+  "R28": {
+    "kind": "reference",
+    "citation": "Schmidt-Küntzel A, Nelson G, David VA, Schäffer AA, et al. 2009. A domestic cat X chromosome linkage map and the sex-linked orange locus: mapping of orange, multiple origins and epistasis over nonagouti. *Genetics* 181:1415–1425. doi:10.1534/genetics.108.095240. PMID 19189955, PMC2666509."
+  },
+  "R29": {
+    "kind": "reference",
+    "citation": "Frischknecht M, Jagannathan V, Leeb T. 2015. Whole genome sequencing confirms KIT insertions in a white cat. *Anim Genet* 46:98. doi:10.1111/age.12246. PMID 25515300."
+  },
+  "R30": {
+    "kind": "reference",
+    "citation": "Montague MJ, Li G, Gandolfi B, Khan R, et al. 2014. Comparative analysis of the domestic cat genome reveals genetic signatures underlying feline biology and domestication. *PNAS* 111:17230–17235. doi:10.1073/pnas.1410083111. PMID 25385592, PMC4260561."
+  },
+  "R31": {
+    "kind": "reference",
+    "citation": "Zhang C, Xu M, Yang M, Liao A, et al. 2024. Efficient generation of cloned cats with altered coat colour by editing of the KIT gene. *Theriogenology* 222:54–65. doi:10.1016/j.theriogenology.2024.04.001. PMID 38621344."
+  },
+  "R34": {
+    "kind": "reference",
+    "citation": "Bergsma DR, Brown KS. 1971. White fur, blue eyes, and deafness in the domestic cat. *J Hered* 62:171–185. doi:10.1093/jhered/62.3.171. PMID 5137350."
+  },
+  "R36": {
+    "kind": "reference",
+    "citation": "Cvejic D, Steinberg TA, Kent MS, Fischer A. 2009. Unilateral and bilateral congenital sensorineural deafness in client-owned pure-breed white cats. *J Vet Intern Med* 23:392–395. doi:10.1111/j.1939-1676.2008.0262.x. PMID 19192155."
+  },
+  "R37": {
+    "kind": "reference",
+    "citation": "Mari L, Freeman J, Van Dijk J, De Risio L. 2019. Prevalence of congenital sensorineural deafness in a population of client-owned purebred kittens in the United Kingdom. *J Vet Intern Med* 33:1707–1713. doi:10.1111/jvim.15515. PMID 31144374, PMC6639530."
+  },
+  "R38": {
+    "kind": "reference",
+    "citation": "Geigy CA, Heid S, Steffen F, Danielson K, Jaggy A, Gaillard C. 2007. Does a pleiotropic gene explain deafness and blue irises in white cats? *Vet J* 173:548–553. doi:10.1016/j.tvjl.2006.07.021. PMID 16956778."
+  },
+  "R39": {
+    "kind": "reference",
+    "citation": "Centerwall WR, Benirschke K. 1973. Male tortoiseshell and calico (T-C) cats: animal models of sex chromosome mosaics, aneuploids, polyploids, and chimerics. *J Hered* 64:272–278. PMID 4798734. Also: Centerwall & Benirschke 1975, *Am J Vet Res* 36:1275–1280, PMID 1163864; Pyle et al. 1971, *J Hered* 62:220–222 (XXY Himalayan), PMID 5137354."
+  },
+  "R40": {
+    "kind": "reference",
+    "citation": "\"Siamese cat tyrosinase has enhanced proteasome degradation and increased cellular aggregation.\" bioRxiv 2020, doi:10.1101/2020.06.03.132613. A later version is listed on graphyonline.com (IJPBA-184, 2022), and a related 2025 paper in *BIOCELL* 49(12) reports ER aggregation and rapid degradation at non-permissive temperature. Authors, peer-review status and exact citations were not checked (UNVERIFIED)."
+  },
+  "R41": {
+    "kind": "reference",
+    "citation": "King RA, Townsend D, Oetting W, et al. 1991. Temperature-sensitive tyrosinase associated with peripheral pigmentation in oculocutaneous albinism. *J Clin Invest* 87:1046–1053. doi:10.1172/JCI115064. PMID 1900307, PMC329899."
+  },
+  "R42": {
+    "kind": "reference",
+    "citation": "Giebel LB, Tripathi RK, King RA, Spritz RA. 1991. A tyrosinase gene missense mutation in temperature-sensitive type I oculocutaneous albinism: a human homologue to the Siamese cat and the Himalayan mouse. *J Clin Invest* 87:1119–1122. doi:10.1172/JCI115075. PMID 1900309."
+  },
+  "R43": {
+    "kind": "reference",
+    "citation": "Peterschmitt M, Grain F, Arnaud B, Deléage G, Lambert V. 2009. Mutation in the melanocortin 1 receptor is associated with amber colour in the Norwegian Forest Cat. *Anim Genet* 40:547–552. doi:10.1111/j.1365-2052.2009.01864.x. PMID 19422360. (OMIA 001199-9685)"
+  },
+  "R44": {
+    "kind": "reference",
+    "citation": "Gustafson NA, Gandolfi B, Lyons LA. 2017. Not another type of potato: MC1R and the russet coloration of Burmese cats. *Anim Genet* 48:116–120. doi:10.1111/age.12505. PMID 27671997."
+  },
+  "R45": {
+    "kind": "reference",
+    "citation": "Abitbol M, Gache V. 2019. Copal, a new MC1R allele in the domestic cat. *Anim Genet* 50:553–554. doi:10.1111/age.12829. PMID 31361350."
+  },
+  "R46": {
+    "kind": "reference",
+    "citation": "Gershony LC, Penedo MC, Davis BW, Murphy WJ, Helps CR, Lyons LA. 2014. Who's behind that mask and cape? The Asian leopard cat's Agouti (ASIP) allele likely affects coat colour phenotype in the Bengal cat breed. *Anim Genet* 45:893–897. doi:10.1111/age.12206. PMID 25143047, PMC4211939. (OMIA 002549-9685)"
+  },
+  "R47": {
+    "kind": "reference",
+    "citation": "Kaelin CB, McGowan KA, Hutcherson AD, et al. 2024. Ancestry dynamics and trait selection in a designer cat breed. *Curr Biol* 34:1506–1518.e7. doi:10.1016/j.cub.2024.02.075. PMID 38531359, PMC11162505. (OMIA 001313-9685)"
+  },
+  "R48": {
+    "kind": "reference",
+    "citation": "Beauvois H, Dufaure de Citres C, Gache V, et al. 2021. Siberian cats help in solving part of the mystery surrounding golden cats. *Anim Genet* 52:482–491. doi:10.1111/age.13076. PMID 33970502. (OMIA 002159-9685)"
+  },
+  "R49": {
+    "kind": "reference",
+    "citation": "Abitbol M, Dargar T, Gache V. 2022. Golden cats: the story goes on. *Anim Genet* 53:543–545. doi:10.1111/age.13215. PMID 35574714."
+  },
+  "R50": {
+    "kind": "reference",
+    "citation": "Abitbol M, Dargar T, Gache V. 2022. Golden cats: a never-ending story! *Anim Genet* 53:715–718. doi:10.1111/age.13228. PMID 35703390, PMC9544971."
+  },
+  "R51": {
+    "kind": "reference",
+    "citation": "Rudd Garces G, Farke D, Schmidt MJ, et al. 2024. PAX3 haploinsufficiency in Maine Coon cats with dominant blue eyes and hearing loss resembling the human Waardenburg syndrome. *G3* 14:jkae131. doi:10.1093/g3journal/jkae131. PMID 38869246, PMC11373664."
+  },
+  "R52": {
+    "kind": "reference",
+    "citation": "Abitbol M, Couronné A, Dufaure de Citres C, Gache V. 2024. A PAX3 insertion in the Celestial breed and certain feline breeding lines with dominant blue eyes. *Anim Genet* 55:670–675. doi:10.1111/age.13433. PMID 38644700."
+  },
+  "R53": {
+    "kind": "reference",
+    "citation": "Abitbol M, Dufaure de Citres C, Rudd Garces G, Lühken G. 2024. Different founding effects underlie dominant blue eyes (DBE) in the domestic cat. *Animals* 14:1845. doi:10.3390/ani14131845. PMID 38997957, PMC11240321. Also: Abitbol M, Cloquell A, Kaczmarska A, Holmes K. 2025. *Anim Genet* 56:e70020, PMID 40459211."
+  },
+  "R54": {
+    "kind": "reference",
+    "citation": "Abitbol M, Eiselé T, Lipovenko E, et al. 2026. Additional PAX3 variants for dominant blue eyes in cats. *Anim Genet* 57:e70199. doi:10.1002/age.70199. PMID 42728793, PMC13569942. (OMIA 001688-9685)"
+  },
+  "R55": {
+    "kind": "reference",
+    "citation": "Shatokhina O, Curtis E, Foster VS. 2026. Blue eyes in *Felis catus*: genetics and health impacts. *Companion Anim Health Genet* 13. doi:10.1186/s40575-026-00159-0. PMID 42919426, PMC13688735."
+  },
+  "R56": {
+    "kind": "reference",
+    "citation": "Gandolfi B, Alhaddad H, Affolter VK, et al. 2013. To the root of the curl: a signature of a recent selective sweep identifies a mutation that defines the Cornish Rex cat breed. *PLoS One* 8:e67105. doi:10.1371/journal.pone.0067105. PMID 23826204. (OMIA 001684-9685)"
+  },
+  "R57": {
+    "kind": "reference",
+    "citation": "Gandolfi B, Outerbridge CA, Beresford LG, et al. 2010. The naked truth: Sphynx and Devon Rex cat breed mutations in KRT71. *Mamm Genome* 21:509–515. doi:10.1007/s00335-010-9290-6. PMID 20953787, PMC2974189. (OMIA 001581, 001583)"
+  },
+  "R58": {
+    "kind": "reference",
+    "citation": "Gandolfi B, Alhaddad H, Joslin SE, et al. 2013. A splice variant in KRT71 is associated with curly coat phenotype of Selkirk Rex cats. *Sci Rep* 3:2000. doi:10.1038/srep02000. PMID 23770706. (OMIA 001712-9685)"
+  },
+  "R59": {
+    "kind": "reference",
+    "citation": "Buckley RM, Gandolfi B, Creighton EK, Pyne CA, et al. 2020. Werewolf, there wolf: variants in Hairless associated with hypotrichia and roaning in the Lykoi cat breed. *Genes (Basel)* 11:682. doi:10.3390/genes11060682. PMID 32580512, PMC7348984. (OMIA 002229-9685)"
+  },
+  "R60": {
+    "kind": "reference",
+    "citation": "Manakhov AD, Andreeva TV, Rogaev EI. 2020. The curly coat phenotype of the Ural Rex feline breed is associated with a mutation in the lipase H gene. *Anim Genet* 51:584–589. doi:10.1111/age.12958. PMID 32463158. (OMIA 002273-9685)"
+  },
+  "R61": {
+    "kind": "reference",
+    "citation": "Gandolfi B, Alamri S, Darby WG, et al. 2016. A dominant TRPV4 variant underlies osteochondrodysplasia in Scottish fold cats. *Osteoarthritis Cartilage* 24:1441–1450. doi:10.1016/j.joca.2016.03.019. PMID 27063440. (OMIA 000319-9685)"
+  },
+  "R62": {
+    "kind": "reference",
+    "citation": "Buckingham KJ, McMillin MJ, Brassil MM, et al. 2013. Multiple mutant T alleles cause haploinsufficiency of Brachyury and short tails in Manx cats. *Mamm Genome* 24:400–408. doi:10.1007/s00335-013-9471-1. PMID 23949773, PMC3848309. (OMIA 000975-9685)"
+  },
+  "R63": {
+    "kind": "reference",
+    "citation": "Lettice LA, Hill AE, Devenney PS, Hill RE. 2008. Point mutations in a distant sonic hedgehog cis-regulator generate a variable regulatory output responsible for preaxial polydactyly. *Hum Mol Genet* 17:978–985. doi:10.1093/hmg/ddm370. PMID 18156157. (OMIA 000810-9685)"
+  },
+  "R32": {
+    "kind": "reference",
+    "citation": "FIFe EMS system and code list: https://fifeweb.org/cats/ems-system/ and https://fifeweb.org/?p=1125 (accessed 2026-12-01); full EMS document via https://fifeweb.org/library/rules-and-forms/"
+  },
+  "R33": {
+    "kind": "reference",
+    "citation": "CFA breed standards (Colorpoint Shorthair, Abyssinian): https://cfa.org/breed/colorpoint-shorthair/, https://cfa.org/wp-content/uploads/2024/03/24-25standards.pdf"
+  },
+  "R35": {
+    "kind": "reference",
+    "citation": "Strain GM, LSU deafness pages (summary of Bergsma & Brown 1971 and Mair 1973): https://lsu.edu/vetmed/deafness/catbreeds.php"
+  },
+  "research 1": {
+    "kind": "section",
+    "title": "Locus-by-locus verification"
+  },
+  "research 1.1": {
+    "kind": "section",
+    "title": "Summary table (corrected)"
+  },
+  "research 1.2": {
+    "kind": "section",
+    "title": "Notes per locus"
+  },
+  "research 2": {
+    "kind": "section",
+    "title": "The genotype → phenotype resolution chain"
+  },
+  "research 2.1": {
+    "kind": "section",
+    "title": "Issues found"
+  },
+  "research 2.2": {
+    "kind": "section",
+    "title": "TYR genotype → restriction class (proposed)"
+  },
+  "research 2.3": {
+    "kind": "section",
+    "title": "Suggested order of evaluation"
+  },
+  "research 3": {
+    "kind": "section",
+    "title": "Naming conventions"
+  },
+  "research 3.1": {
+    "kind": "section",
+    "title": "Registry differences relevant to the generator"
+  },
+  "research 3.2": {
+    "kind": "section",
+    "title": "FIFe EMS (Easy Mind System), short summary"
+  },
+  "research 4": {
+    "kind": "section",
+    "title": "Quantitative facts for UI text"
+  },
+  "research 4.1": {
+    "kind": "section",
+    "title": "Deafness in white cats"
+  },
+  "research 4.2": {
+    "kind": "section",
+    "title": "Tortoiseshell males"
+  },
+  "research 4.3": {
+    "kind": "section",
+    "title": "Fraction of orange cats that are male"
+  },
+  "research 4.4": {
+    "kind": "section",
+    "title": "Temperature sensitivity of c^s"
+  },
+  "research 4.5": {
+    "kind": "section",
+    "title": "Amount of white versus S genotype"
+  },
+  "research 5": {
+    "kind": "section",
+    "title": "Extended loci for a future \"more genes\" panel"
+  },
+  "research 6": {
+    "kind": "section",
+    "title": "Linkage and chromosome positions"
+  },
+  "research 7": {
+    "kind": "section",
+    "title": "Teaching value: classroom problems and demonstrations"
+  },
+  "research 8": {
+    "kind": "section",
+    "title": "Visual references and existing tools"
+  },
+  "research 8.1": {
+    "kind": "section",
+    "title": "Openly licensed image sources"
+  },
+  "research 8.2": {
+    "kind": "section",
+    "title": "Existing calculators and tools"
+  }
+}

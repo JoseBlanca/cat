@@ -1,0 +1,402 @@
+/**
+ * What is known of each locus beyond its alleles, read from
+ * `src/data/loci.json` and checked against `loci.ts`
+ * (`docs/architecture.md`, sections 3 and 6).
+ *
+ * The file is one object keyed by locus id, `"O"`, `"A"`, … `"L"`, every
+ * locus of `loci.ts` and no other. Each locus holds these fields, all
+ * required:
+ *
+ * - `gene`: the gene symbol, `"TYRP1"`, or `null` when no gene is known
+ *   (I and Sp).
+ * - `chromosome`: the cat chromosome, `"D4"`, `"X"`, or `null` when the
+ *   locus is not mapped to one (Sp).
+ * - `position`: `null`, or `{ assembly, startMb, endMb, certainty }`, the
+ *   interval in megabases (research, section 6). `assembly` is
+ *   `"Fca126"`, F.catus_Fca126_mat1.0, the current one, or `"2009"`, the
+ *   assembly of the 2009 mapping of I that the research did not lift over.
+ *   `certainty` is `"confirmed"`, or `"unverified"` where the research
+ *   marks the position UNVERIFIED on the current assembly.
+ * - `inheritance`: `"xLinked"` for O, `"autosomal"` for the others
+ *   (research, section 1.1).
+ * - `status`: what is known of the locus (research, section 1.1):
+ *   `"geneAndVariant"`, `"gene"` or `"mappedOnly"`.
+ * - `dominance`: `"established"`, or `"assumed"` when the order of the
+ *   alleles in `loci.ts` is not known from the literature (Sp).
+ * - `sources`: the ids of `src/data/sources.json` the locus rests on,
+ *   references `"R17"` and sections `"research 1.2"`; at least one.
+ * - `alleles`: each allele as `{ id, symbol, wildType }`, in the order of
+ *   dominance of `loci.ts`. `symbol` is `{ base, sup }`, the symbol as
+ *   drawn, `sup` the superscript or `null`: c<sup>s</sup> is
+ *   `{ "base": "c", "sup": "s" }`, w<sup>+</sup> is `{ "base": "w",
+ *   "sup": "+" }`. The id must be the symbol run together, with `+`
+ *   written `wt`. `wildType` is true for one allele, the wild type of
+ *   `loci.ts`.
+ *
+ * No other field is allowed, so that a misspelt one is found.
+ */
+
+import {
+  ALLELES,
+  type AlleleOf,
+  LOCI,
+  type LocusId,
+  WILD_TYPE,
+} from "./loci.ts";
+import { fail, ok, type Result } from "./result.ts";
+
+/** An allele's symbol as drawn: c<sup>s</sup> is `{ base: "c", sup: "s" }`. */
+export interface AlleleSymbol {
+  /** The letters on the line. */
+  readonly base: string;
+  /** The superscript, `"+"` for a wild type written with one, or `null`. */
+  readonly sup: string | null;
+}
+
+/** One allele of a locus, as `loci.json` describes it. */
+export interface AlleleData<X extends string> {
+  /** The id of `loci.ts`. */
+  readonly id: X;
+  /** The symbol, which the screens draw. */
+  readonly symbol: AlleleSymbol;
+  /** Whether it is the wild type of its locus. */
+  readonly wildType: boolean;
+}
+
+/** Where a locus lies on a genome assembly (research, section 6). */
+export interface Position {
+  /** `"Fca126"`, the current assembly, or `"2009"`, I's mapping. */
+  readonly assembly: "Fca126" | "2009";
+  /** The start of the interval, in megabases. */
+  readonly startMb: number;
+  /** The end of the interval, in megabases, not before the start. */
+  readonly endMb: number;
+  /** `"unverified"` where the research marks it so on the current assembly. */
+  readonly certainty: "confirmed" | "unverified";
+}
+
+/** What is known of one locus (research, sections 1.1, 1.2 and 6). */
+export interface LocusData<L extends LocusId> {
+  /** The gene symbol, or `null` when the gene is unknown. */
+  readonly gene: string | null;
+  /** The chromosome, or `null` when it is unknown. */
+  readonly chromosome: string | null;
+  /** The interval, or `null` when the locus has no known position. */
+  readonly position: Position | null;
+  /** `"xLinked"` for O, `"autosomal"` for every other locus. */
+  readonly inheritance: "xLinked" | "autosomal";
+  /** Gene and variant known, gene known, or mapped only (research, section 1.1). */
+  readonly status: "geneAndVariant" | "gene" | "mappedOnly";
+  /** Whether the order of dominance is established or assumed. */
+  readonly dominance: "established" | "assumed";
+  /** The ids of `sources.json` it rests on. */
+  readonly sources: readonly string[];
+  /** The alleles, in the order of dominance of `loci.ts`. */
+  readonly alleles: readonly AlleleData<AlleleOf[L]>[];
+}
+
+/** The data of every locus, keyed by locus id. */
+export type LociData = { readonly [L in LocusId]: LocusData<L> };
+
+/**
+ * Why `loci.json` was refused. `path` names the place, `"B.alleles.2.symbol"`;
+ * `found` is the value there, as JSON.
+ */
+export type LociDataError =
+  | { readonly kind: "notAnObject"; readonly path: string }
+  | { readonly kind: "unknownField"; readonly path: string }
+  | { readonly kind: "missingField"; readonly path: string }
+  | {
+      readonly kind: "invalidField";
+      readonly path: string;
+      readonly found: string;
+    }
+  | {
+      readonly kind: "allelesMismatch";
+      readonly locus: LocusId;
+      readonly expected: readonly string[];
+      readonly found: readonly string[];
+    }
+  | {
+      readonly kind: "symbolMismatch";
+      readonly locus: LocusId;
+      readonly allele: string;
+      readonly symbol: AlleleSymbol;
+    }
+  | {
+      readonly kind: "wildTypeMismatch";
+      readonly locus: LocusId;
+      readonly expected: string;
+      readonly found: readonly string[];
+    };
+
+/**
+ * Reads the content of `loci.json` and checks it against `loci.ts`.
+ * Fails with the first problem found: a field missing, unknown or of the
+ * wrong type; a locus missing or unknown; alleles that are not those of
+ * `loci.ts` in its order; an id that is not its symbol run together; a
+ * wild type other than that of `loci.ts`.
+ */
+export function readLociData(json: unknown): Result<LociData, LociDataError> {
+  if (!isObject(json)) return fail({ kind: "notAnObject", path: "" });
+  const problem = fieldsProblem(json, LOCI, "");
+  if (problem !== null) return fail(problem);
+  const O = readLocus("O", json["O"]);
+  if (!O.ok) return O;
+  const A = readLocus("A", json["A"]);
+  if (!A.ok) return A;
+  const B = readLocus("B", json["B"]);
+  if (!B.ok) return B;
+  const C = readLocus("C", json["C"]);
+  if (!C.ok) return C;
+  const D = readLocus("D", json["D"]);
+  if (!D.ok) return D;
+  const I = readLocus("I", json["I"]);
+  if (!I.ok) return I;
+  const T = readLocus("T", json["T"]);
+  if (!T.ok) return T;
+  const Ti = readLocus("Ti", json["Ti"]);
+  if (!Ti.ok) return Ti;
+  const Sp = readLocus("Sp", json["Sp"]);
+  if (!Sp.ok) return Sp;
+  const KIT = readLocus("KIT", json["KIT"]);
+  if (!KIT.ok) return KIT;
+  const L = readLocus("L", json["L"]);
+  if (!L.ok) return L;
+  return ok({
+    O: O.value,
+    A: A.value,
+    B: B.value,
+    C: C.value,
+    D: D.value,
+    I: I.value,
+    T: T.value,
+    Ti: Ti.value,
+    Sp: Sp.value,
+    KIT: KIT.value,
+    L: L.value,
+  });
+}
+
+/** A JSON object, read field by field. */
+type JsonObject = Readonly<Partial<Record<string, unknown>>>;
+
+const LOCUS_FIELDS = [
+  "gene",
+  "chromosome",
+  "position",
+  "inheritance",
+  "status",
+  "dominance",
+  "sources",
+  "alleles",
+] as const;
+const POSITION_FIELDS = ["assembly", "startMb", "endMb", "certainty"] as const;
+const ALLELE_FIELDS = ["id", "symbol", "wildType"] as const;
+const SYMBOL_FIELDS = ["base", "sup"] as const;
+
+const ASSEMBLIES = ["Fca126", "2009"] as const;
+const CERTAINTIES = ["confirmed", "unverified"] as const;
+const INHERITANCES = ["xLinked", "autosomal"] as const;
+const STATUSES = ["geneAndVariant", "gene", "mappedOnly"] as const;
+const DOMINANCES = ["established", "assumed"] as const;
+
+/** A cat chromosome: A1–A3, B1–B4, C1–C2, D1–D4, E1–E3, or X. */
+const CHROMOSOME = /^([A-E][1-4]|X)$/;
+
+function readLocus<L extends LocusId>(
+  locus: L,
+  raw: unknown,
+): Result<LocusData<L>, LociDataError> {
+  if (!isObject(raw)) return fail({ kind: "notAnObject", path: locus });
+  const problem = fieldsProblem(raw, LOCUS_FIELDS, `${locus}.`);
+  if (problem !== null) return fail(problem);
+  const at = (field: string): string => `${locus}.${field}`;
+
+  const { gene, chromosome, inheritance, status, dominance, sources } = raw;
+  if (gene !== null && !isText(gene)) return invalid(at("gene"), gene);
+  if (
+    chromosome !== null &&
+    !(isText(chromosome) && CHROMOSOME.test(chromosome))
+  ) {
+    return invalid(at("chromosome"), chromosome);
+  }
+  const position = readPosition(raw["position"], at("position"));
+  if (!position.ok) return position;
+  if (
+    !isOneOf(INHERITANCES, inheritance) ||
+    (inheritance === "xLinked") !== (locus === "O")
+  ) {
+    return invalid(at("inheritance"), inheritance);
+  }
+  if (!isOneOf(STATUSES, status)) return invalid(at("status"), status);
+  if (!isOneOf(DOMINANCES, dominance))
+    return invalid(at("dominance"), dominance);
+  if (
+    !Array.isArray(sources) ||
+    sources.length === 0 ||
+    !sources.every(isText)
+  ) {
+    return invalid(at("sources"), sources);
+  }
+  const alleles = readAlleles(locus, raw["alleles"]);
+  if (!alleles.ok) return alleles;
+
+  return ok({
+    gene,
+    chromosome,
+    position: position.value,
+    inheritance,
+    status,
+    dominance,
+    sources,
+    alleles: alleles.value,
+  });
+}
+
+function readPosition(
+  raw: unknown,
+  path: string,
+): Result<Position | null, LociDataError> {
+  if (raw === null) return ok(null);
+  if (!isObject(raw)) return fail({ kind: "notAnObject", path });
+  const problem = fieldsProblem(raw, POSITION_FIELDS, `${path}.`);
+  if (problem !== null) return fail(problem);
+  const { assembly, startMb, endMb, certainty } = raw;
+  if (!isOneOf(ASSEMBLIES, assembly))
+    return invalid(`${path}.assembly`, assembly);
+  if (
+    typeof startMb !== "number" ||
+    !Number.isFinite(startMb) ||
+    startMb <= 0
+  ) {
+    return invalid(`${path}.startMb`, startMb);
+  }
+  if (typeof endMb !== "number" || !Number.isFinite(endMb) || endMb < startMb) {
+    return invalid(`${path}.endMb`, endMb);
+  }
+  if (!isOneOf(CERTAINTIES, certainty))
+    return invalid(`${path}.certainty`, certainty);
+  return ok({ assembly, startMb, endMb, certainty });
+}
+
+function readAlleles<L extends LocusId>(
+  locus: L,
+  raw: unknown,
+): Result<readonly AlleleData<AlleleOf[L]>[], LociDataError> {
+  const path = `${locus}.alleles`;
+  if (!Array.isArray(raw)) return invalid(path, raw);
+  const entries: { id: string; symbol: AlleleSymbol; wildType: boolean }[] = [];
+  for (const [index, entry] of raw.entries()) {
+    const read = readAllele(entry, `${path}.${String(index)}`);
+    if (!read.ok) return read;
+    entries.push(read.value);
+  }
+
+  const expected = ALLELES[locus];
+  const found = entries.map((entry) => entry.id);
+  if (
+    found.length !== expected.length ||
+    found.some((id, i) => id !== expected[i])
+  ) {
+    return fail({ kind: "allelesMismatch", locus, expected, found });
+  }
+  for (const { id, symbol } of entries) {
+    if (id !== idOfSymbol(symbol)) {
+      return fail({ kind: "symbolMismatch", locus, allele: id, symbol });
+    }
+  }
+  const wild = entries
+    .filter((entry) => entry.wildType)
+    .map((entry) => entry.id);
+  if (wild.length !== 1 || wild[0] !== WILD_TYPE[locus]) {
+    return fail({
+      kind: "wildTypeMismatch",
+      locus,
+      expected: WILD_TYPE[locus],
+      found: wild,
+    });
+  }
+
+  // The ids are those of loci.ts, in its order: take the typed ones from there.
+  return ok(
+    expected.map((id, index) => {
+      const entry = entries[index];
+      if (entry === undefined) {
+        throw new Error(`cat_coat defect: ${locus} lost the allele ${id}.`);
+      }
+      return { id, symbol: entry.symbol, wildType: entry.wildType };
+    }),
+  );
+}
+
+function readAllele(
+  raw: unknown,
+  path: string,
+): Result<
+  { id: string; symbol: AlleleSymbol; wildType: boolean },
+  LociDataError
+> {
+  if (!isObject(raw)) return fail({ kind: "notAnObject", path });
+  const problem = fieldsProblem(raw, ALLELE_FIELDS, `${path}.`);
+  if (problem !== null) return fail(problem);
+  const { id, symbol, wildType } = raw;
+  if (!isText(id)) return invalid(`${path}.id`, id);
+  if (typeof wildType !== "boolean")
+    return invalid(`${path}.wildType`, wildType);
+  const symbolPath = `${path}.symbol`;
+  if (!isObject(symbol)) return fail({ kind: "notAnObject", path: symbolPath });
+  const symbolProblem = fieldsProblem(symbol, SYMBOL_FIELDS, `${symbolPath}.`);
+  if (symbolProblem !== null) return fail(symbolProblem);
+  const { base, sup } = symbol;
+  if (!isText(base)) return invalid(`${symbolPath}.base`, base);
+  if (sup !== null && !isText(sup)) return invalid(`${symbolPath}.sup`, sup);
+  return ok({ id, symbol: { base, sup }, wildType });
+}
+
+/** The id an allele's symbol gives: the superscript run together, `+` as `wt`. */
+function idOfSymbol({ base, sup }: AlleleSymbol): string {
+  if (sup === null) return base;
+  return sup === "+" ? `${base}wt` : `${base}${sup}`;
+}
+
+/** The first field of `object` not in `fields`, or the first of `fields` it lacks. */
+function fieldsProblem(
+  object: JsonObject,
+  fields: readonly string[],
+  prefix: string,
+): LociDataError | null {
+  const unknown = Object.keys(object).find((key) => !fields.includes(key));
+  if (unknown !== undefined)
+    return { kind: "unknownField", path: `${prefix}${unknown}` };
+  const missing = fields.find((field) => !Object.hasOwn(object, field));
+  if (missing !== undefined)
+    return { kind: "missingField", path: `${prefix}${missing}` };
+  return null;
+}
+
+function invalid(
+  path: string,
+  found: unknown,
+): { readonly ok: false; readonly error: LociDataError } {
+  return fail({
+    kind: "invalidField",
+    path,
+    found: JSON.stringify(found),
+  });
+}
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isText(value: unknown): value is string {
+  return typeof value === "string" && value !== "";
+}
+
+function isOneOf<T extends string>(
+  values: readonly T[],
+  value: unknown,
+): value is T {
+  return values.some((candidate) => candidate === value);
+}
