@@ -31,7 +31,7 @@ import type {
   TClass,
   TiClass,
 } from "./loci.ts";
-import { ALLELES, classOf } from "./loci.ts";
+import { ALLELES, classOf, WILD_TYPE } from "./loci.ts";
 
 /** The type of eumelanin, the B class: black, chocolate or cinnamon. */
 export type Eumelanin = BClass;
@@ -643,8 +643,9 @@ export interface AlleleInView<L extends LocusId> {
  * never from the genotype (`docs/architecture.md`, invariant 10). An
  * allele is hidden for one of three causes:
  * - dominance: in a pair x/y, x is hidden when the class of x/y equals
- *   the class of y/y, so a in A/a, c in c^s/c (research, sections 1.2
- *   and 2.2);
+ *   the class of y/y, or, when x is not the wild type, the class of y
+ *   with the wild type: a in A/a, c in c^s/c, w^g in S/w^g (research,
+ *   sections 1.2 and 2.2);
  * - W: when the KIT step makes the coat white, every allele of a locus
  *   whose steps are all hidden is hidden, O, B, D, Ti, T, Sp, A and I,
  *   and C's too unless TYR forces the eyes (research, section 2.1, rows 1
@@ -692,51 +693,61 @@ function pairAt(norm: ReactionNorm, locus: LocusId): PairInView {
     case "A":
       return dominanceOf(
         stepOf(norm, "patternVisibility").alleles.A ?? missing(locus),
+        WILD_TYPE.A,
         (pair) => classOf("A", pair),
       );
     case "B":
       return dominanceOf(
         stepOf(norm, "pigments").alleles.B ?? missing(locus),
+        WILD_TYPE.B,
         (pair) => classOf("B", pair),
       );
     case "C":
       return dominanceOf(
         stepOf(norm, "colourpoint").alleles.C ?? missing(locus),
+        WILD_TYPE.C,
         (pair) => classOf("C", pair),
       );
     case "D":
       return dominanceOf(
         stepOf(norm, "pigments").alleles.D ?? missing(locus),
+        WILD_TYPE.D,
         (pair) => classOf("D", pair),
       );
     case "I":
       return dominanceOf(
         stepOf(norm, "silver").alleles.I ?? missing(locus),
+        WILD_TYPE.I,
         (pair) => classOf("I", pair),
       );
     case "T":
       return dominanceOf(
         stepOf(norm, "pattern").alleles.T ?? missing(locus),
+        WILD_TYPE.T,
         (pair) => classOf("T", pair),
       );
     case "Ti":
       return dominanceOf(
         stepOf(norm, "pattern").alleles.Ti ?? missing(locus),
+        WILD_TYPE.Ti,
         (pair) => classOf("Ti", pair),
       );
     case "Sp":
       return dominanceOf(
         stepOf(norm, "pattern").alleles.Sp ?? missing(locus),
+        WILD_TYPE.Sp,
         (pair) => classOf("Sp", pair),
       );
     case "KIT":
       return dominanceOf(
         stepOf(norm, "whiteSpotting").alleles.KIT ?? missing(locus),
+        WILD_TYPE.KIT,
         (pair) => classOf("KIT", pair),
       );
     case "L":
       return dominanceOf(
         stepOf(norm, "hairLength").alleles.L ?? missing(locus),
+        WILD_TYPE.L,
         (pair) => classOf("L", pair),
       );
   }
@@ -748,21 +759,28 @@ function missing(locus: LocusId): never {
 }
 
 /**
- * The pair x/y with the alleles its dominance hides: x is hidden when
- * the class of x/y equals the class of y/y. A homozygote hides nothing.
+ * The pair x/y with the alleles its dominance hides. x is hidden when the
+ * class of x/y equals the class of y/y; or when x is not the wild type
+ * and x/y has the class of y with the wild type, so that w^g is hidden in
+ * S/w^g, which has the class of S/w+ (decided on 1 December 2026,
+ * `genotype-editor.md`, section 7). A homozygote hides nothing.
  */
 function dominanceOf<X extends string>(
   pair: Alleles<X>,
+  wildType: X,
   classOfPair: (pair: Alleles<X>) => string,
 ): PairInView {
   const [first, second] = pair;
   const ofPair = classOfPair(pair);
+  const hides = (x: X, y: X): boolean =>
+    classOfPair([y, y]) === ofPair ||
+    (x !== wildType && classOfPair([y, wildType]) === ofPair);
   const hidden = new Set<string>();
   if (first !== second) {
-    if (classOfPair([second, second]) === ofPair) {
+    if (hides(first, second)) {
       hidden.add(first);
     }
-    if (classOfPair([first, first]) === ofPair) {
+    if (hides(second, first)) {
       hidden.add(second);
     }
   }

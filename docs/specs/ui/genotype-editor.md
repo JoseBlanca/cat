@@ -416,10 +416,15 @@ its steps and never the genotype (`docs/architecture.md`, invariant 10).
 It gives, for the alleles of the cat at that locus, which show and
 which are hidden, for three causes:
 - **dominance**: in a pair x/y, x is hidden when the class of x/y in the
-  locus's class table (`loci.ts`) equals the class of y/y; so a in A/a,
-  c in c<sup>s</sup>/c, b<sup>l</sup> in b/b<sup>l</sup>, w<sup>+</sup>
-  in W/w<sup>+</sup>; both show in c<sup>b</sup>/c<sup>s</sup> (mink),
-  Ti<sup>A</sup>/Ti<sup>+</sup>, S/w<sup>+</sup> and O/o;
+  locus's class table (`loci.ts`) equals the class of y/y, or when x is
+  not the wild type and the class of x/y equals the class of y with the
+  wild type; so a in A/a, c in c<sup>s</sup>/c, b<sup>l</sup> in
+  b/b<sup>l</sup>, w<sup>+</sup> in W/w<sup>+</sup>, and w<sup>g</sup>
+  in S/w<sup>g</sup>, which has the class of S/w<sup>+</sup>; both show
+  in c<sup>b</sup>/c<sup>s</sup> (mink), Ti<sup>A</sup>/Ti<sup>+</sup>,
+  S/w<sup>+</sup> and O/o. The second clause was added on 1 December
+  2026, during phase 7, when the first alone was found to show
+  w<sup>g</sup> in S/w<sup>g</sup>;
 - **W**: when the KIT step stops the coat, every allele of a locus whose
   steps are hidden (O, B, D, Ti, T, Sp, A, I) is hidden, and so is C's
   unless the eyes step says TYR forces the eyes;
@@ -542,7 +547,13 @@ gives the editor.
   changes locus or closes, an open popover closes with it and the focus
   goes to the panel's heading, or on a narrow screen to the row's info
   button; Escape closes it and the focus
-  returns to the term (`glossary.md`).
+  returns to the term (`glossary.md`). Found in phase 7, 1 December
+  2026: React Aria's popover lays an invisible layer over the page, so a
+  click or a tap outside it closes it before anything under it is
+  reached, and its dialog keeps the focus of the keyboard; the case of a
+  summary that changes or closes under an open popover cannot then be
+  reached by a pointer or the keyboard. The code that handles it is
+  kept, against a later change of React Aria or of the page.
 - **A link that opens a new tab**, the Wikipedia link of a popover, and
   any such link of the gene pages, has `target="_blank"` and
   `rel="noopener noreferrer"`, so the cat on the page is kept. No
@@ -566,7 +577,8 @@ gives the editor.
   c<sup>s</sup>/c: c hidden; c<sup>b</sup>/c<sup>s</sup>: both show;
   c/c with A/a: at A both hidden; W/w<sup>+</sup> with
   c<sup>s</sup>/c<sup>s</sup>: at C c<sup>s</sup> shows (it forces the
-  eyes); XX O/o: both show.
+  eyes); XX O/o: both show; S/w<sup>g</sup>: w<sup>g</sup> hidden (added
+  1 December 2026).
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
   their headings; `onLocusActive` is called on a change of an allele, on
   a change of the complement (with O), on a mouse pointer entering a
@@ -597,4 +609,6 @@ gives the editor.
   narrow is hidden wide and shown again narrow; with a popover open,
   a change of the panel's locus closes it and puts the focus on the
   panel's heading, and closing a summary under a row closes it and puts
-  the focus on the row's info button.
+  the focus on the row's info button, both driven by events sent to the
+  row and to the info button by the test, since the popover's layer
+  stops a real pointer (above).

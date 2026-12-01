@@ -968,6 +968,24 @@ describe("which carried alleles show, allelesInView", () => {
     ]);
   });
 
+  test("S/wg: wg is hidden, since S/wg has the class of S/w+", () => {
+    expect(inView(cat({ KIT: ["wg", "S"] }), "KIT")).toEqual([
+      "S:shows",
+      "wg:hidden",
+    ]);
+  });
+
+  test("w+/wg: wg is hidden by dominance; W/S: S is hidden", () => {
+    expect(inView(cat({ KIT: ["wg", "wwt"] }), "KIT")).toEqual([
+      "wwt:shows",
+      "wg:hidden",
+    ]);
+    expect(inView(cat({ KIT: ["S", "W"] }), "KIT")).toEqual([
+      "W:shows",
+      "S:hidden",
+    ]);
+  });
+
   test("c/c with A/a: at A both hidden, and c itself shows", () => {
     const genotype = cat({ C: ["c", "c"], A: ["A", "a"] });
     expect(inView(genotype, "A")).toEqual(["A:hidden", "a:hidden"]);
