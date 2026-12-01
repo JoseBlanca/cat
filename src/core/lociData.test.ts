@@ -94,6 +94,35 @@ describe("loci.json", () => {
     ]);
   });
 
+  test("the chromosomes and positions are those of the research, section 6, and I's of section 1.2", () => {
+    const read = readLociData(lociJson);
+    if (!read.ok) throw new Error(read.error.kind);
+    const rows = Object.fromEntries(
+      LOCI.map((locus) => {
+        const { chromosome, position } = read.value[locus];
+        return [
+          locus,
+          position === null
+            ? [chromosome, null]
+            : [chromosome, position.startMb, position.endMb],
+        ];
+      }),
+    );
+    expect(rows).toEqual({
+      O: ["X", 107.73, 107.77],
+      A: ["A3", 24.83, 24.99],
+      B: ["D4", 38.13, 38.15],
+      C: ["D1", 43.92, 44.02],
+      D: ["C1", 218.19, 218.24],
+      I: ["D2", 95.87, 99.21],
+      T: ["A1", 94.48, 94.55],
+      Ti: ["B1", 40.42, 40.43],
+      Sp: [null, null],
+      KIT: ["B1", 161.3, 161.39],
+      L: ["B1", 139.63, 139.66],
+    });
+  });
+
   test("I's position is on the 2009 assembly, not lifted over; the others are confirmed on Fca126", () => {
     const read = readLociData(lociJson);
     if (!read.ok) throw new Error(read.error.kind);
