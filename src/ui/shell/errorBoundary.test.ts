@@ -78,8 +78,11 @@ function Screen({ fails }: { readonly fails: boolean }): ReactElement {
   return createElement("p", null, "drawn");
 }
 
-/** Draws the bar, and the screen inside its boundary. */
-function draw(language: Language, fails: boolean): void {
+/**
+ * Draws the bar, and the screen inside its boundary, and waits for the
+ * task after the first commit, when the bar puts in its words.
+ */
+async function draw(language: Language, fails: boolean): Promise<void> {
   act(() => {
     barRoot.render(createElement(ErrorBar, { defects, language }));
     screenRoot.render(
@@ -88,6 +91,9 @@ function draw(language: Language, fails: boolean): void {
         children: createElement(Screen, { fails }),
       }),
     );
+  });
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
 
@@ -99,8 +105,8 @@ function alertText(): string | null | undefined {
 describe("a screen that throws while it is drawn", () => {
   test.each<Language>(["en", "es"])(
     "leaves its heading alone, in the page's main landmark, and the bar says so in %s",
-    (language) => {
-      draw(language, true);
+    async (language) => {
+      await draw(language, true);
       expect(screenContainer.innerHTML).toBe(
         '<main><h1 tabindex="-1">Heading of the screen</h1></main>',
       );
@@ -110,15 +116,15 @@ describe("a screen that throws while it is drawn", () => {
     },
   );
 
-  test("a screen that does not throw is drawn, and the bar is empty", () => {
-    draw("en", false);
+  test("a screen that does not throw is drawn, and the bar is empty", async () => {
+    await draw("en", false);
     expect(screenContainer.textContent).toBe("drawn");
     expect(alertText()).toBe("");
     expect(barContainer.querySelector("button")).toBeNull();
   });
 
-  test("Close empties the bar", () => {
-    draw("en", true);
+  test("Close empties the bar", async () => {
+    await draw("en", true);
     const close = [...barContainer.querySelectorAll("button")].find(
       (button) => button.textContent === shell["errorBar.close.label"].en,
     );

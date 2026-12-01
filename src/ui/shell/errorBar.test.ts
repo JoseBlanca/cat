@@ -81,6 +81,25 @@ function statusText(): string | null | undefined {
   return container.querySelector('[role="status"]')?.textContent;
 }
 
+describe("an error reported before the bar is drawn", () => {
+  test("finds the alert drawn empty, and its words put in on a later task", () => {
+    vi.useFakeTimers();
+    defects.report(new Error("cat_coat defect: one."), "drawing", null);
+
+    act(() => {
+      root.render(createElement(ErrorBar, { defects, language: "en" }));
+    });
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert?.textContent).toBe("");
+
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(container.querySelector('[role="alert"]')).toBe(alert);
+    expect(alert?.textContent).toBe(shell["errorBar.message"].en);
+  });
+});
+
 describe("Copy the details", () => {
   test("says the details were copied until a later error, which the copy did not hold", async () => {
     giveClipboard(() => Promise.resolve());

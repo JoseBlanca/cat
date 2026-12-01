@@ -9,10 +9,15 @@
  *
  * Its alert and its status region are drawn empty from the start, since
  * a screen reader announces what changes in a live region that was
- * already on the page, and may miss one added with its text.
+ * already on the page, and may miss one added with its text. An error
+ * reported before the bar is first drawn, in the first render of the
+ * page, would give the alert its text in the same commit as the alert
+ * itself; so the bar shows nothing on its first commit, and its words
+ * come on a task after it, a timer of 0 ms.
  */
 import {
   type ReactElement,
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -48,6 +53,17 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
   // The number of the last copy, raised by Close, so that a copy that
   // settles after it, or after a later copy, says nothing.
   const copies = useRef(0);
+  // False on the first commit, when the regions are drawn empty, and true
+  // from the task after it.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setReady(true);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
 
   async function copyDetails(): Promise<void> {
     copies.current += 1;
@@ -75,7 +91,7 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
     moveFocusAfterClose();
   }
 
-  const shown = first !== null;
+  const shown = ready && first !== null;
   // "Copied" holds only while no error has come after the copy, which
   // the clipboard then lacks. A copy that failed keeps its box, which
   // always shows the details of every error kept.
