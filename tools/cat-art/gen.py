@@ -271,8 +271,13 @@ def path(p, fill):
 
 # The threshold's ramp, alpha = 25 (t - L), is steepened about alpha 0.5 by this factor,
 # so that the edge of the white is about a pixel wide: the white is then opaque wherever
-# it is drawn, and the share of half-white pixels stays small.
-EDGE_SLOPE = 12
+# it is drawn, and the share of half-white pixels stays small. WebKit keeps the ramp's
+# alpha in 8 bits, so it is a multiple of 1/255, and 128/255 lies 0.002 above 0.5: with
+# a factor of 12 the pixels at that step were half white, a grey ring a few pixels wide
+# wherever the map is nearly flat at the threshold, around the small chest spot of grade 1
+# (seen on 1 December 2026). A factor of 255 sends 127/255 to 0 and 128/255 to 1, so no
+# step of the ramp is drawn half white.
+EDGE_SLOPE = 255
 BODY = U(TORSO, HAUNCH)
 MAP_WHITE = '\n'.join('      ' + e for e in [
     '<rect x="-20" y="-20" width="560" height="460" fill="#e0e0e0"/>',

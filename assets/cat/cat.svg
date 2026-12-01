@@ -217,8 +217,9 @@
     </filter>
     <!--
       White-spotting threshold. Paints white where map-white < t.
-      alpha = clamp(25 * (t - L)), then steepened about 0.5 by 12, so that the edge
-      is about a pixel wide and the white is opaque, never a grey veil.
+      alpha = clamp(25 * (t - L)), then steepened about 0.5 by 255, so that the edge
+      is about a pixel wide and the white is opaque, never a grey veil: an alpha kept in
+      8 bits, as WebKit keeps it, is then 0 or 1.
       Code sets: #white-threshold-func intercept = 25 * t   (t = 0 none … 1.05 all white)
                  #white-noise seed = integer from the cat's seed (edge irregularity)
     -->
@@ -230,7 +231,7 @@
         <feFuncA id="white-threshold-func" type="linear" slope="-25" intercept="0"/>
       </feComponentTransfer>
       <feComponentTransfer in="thr" result="edge">
-        <feFuncA type="linear" slope="12" intercept="-5.5"/>
+        <feFuncA type="linear" slope="255" intercept="-127"/>
       </feComponentTransfer>
       <feFlood flood-color="#fff"/>
       <feComposite operator="in" in2="edge"/>

@@ -182,7 +182,14 @@ the seed of the environment, for
 that each grade draws its target share of white (`phenotype.md`, section
 1), measured on the artwork: the share is the white pixels over the coat
 pixels of the short-haired cat, drawn at a fixed size with every other
-layer hidden. The starting values, before calibration, are the README's
+layer hidden. The targets of the grades are defined on the short-haired
+coat. On the long-haired coat the plume of the tail, which a van keeps
+coloured, doubles the tail's area, so the same *t* draws less white
+there: its drawn share must rise with the grade and stay within 6
+points below the short-haired share at every grade, 6 being the
+smallest gap between two grades (decided by the session on 1 December
+2026; measured that day, 0 to 5 points below). The starting values,
+before calibration, are the README's
 ranges raised to the shares of `phenotype.md`:
 
 | grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |

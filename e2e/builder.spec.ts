@@ -492,6 +492,64 @@ test("each grade of white draws its share of near-white within 2 points, and alm
     .annotations.push({ type: "shares", description: shares.join(", ") });
 });
 
+/** The share of near-white of each grade, on a page whose cat is set, with noise seed 1. */
+async function sharesOfGrades(page: Page): Promise<number[]> {
+  const shares: number[] = [];
+  for (const t of palette.whiteThreshold.tPercent) {
+    await setWhiteFilter(page, "en", (0.25 * t).toFixed(2), 1);
+    shares.push((await measureWhite(page, "en")).white);
+  }
+  return shares;
+}
+
+// The grades are calibrated on the short-haired coat. On the long-haired
+// one the plume of the tail, which a van keeps coloured, doubles the
+// tail's area, so the share drawn is lower: it must still rise with the
+// grade, and stay within 6 points below the short-haired share, the
+// smallest gap between two grades (plan-cat.md, section 3, decided on
+// 1 December 2026).
+test("on the long-haired coat, the white rises with the grade and stays within 6 points below the short-haired share", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(180_000);
+  await openVan(page, "en", [1]);
+  const short = await sharesOfGrades(page);
+  const longPage = await context.newPage();
+  await openVan(longPage, "en", [1]);
+  await setPair(longPage, "en", "L", "l", "l");
+  const long = await sharesOfGrades(longPage);
+  test.info().annotations.push({
+    type: "shares, short / long",
+    description: short
+      .map(
+        (share, index) =>
+          `${share.toFixed(1)}/${(long[index] ?? NaN).toFixed(1)}`,
+      )
+      .join(", "),
+  });
+  for (const [index, share] of long.entries()) {
+    const grade = `grade ${String(index + 1)}`;
+    const below = (short[index] ?? NaN) - share;
+    // At grade 1 the white is the paws and a chest spot, the same on both
+    // coats, and the long one measured 0.1 points above the short in
+    // Chromium on 1 December 2026: half a point is the noise of the edge.
+    expect(
+      below,
+      `${grade}: ${below.toFixed(1)} points below`,
+    ).toBeGreaterThanOrEqual(-0.5);
+    expect(
+      below,
+      `${grade}: ${below.toFixed(1)} points below`,
+    ).toBeLessThanOrEqual(6);
+    if (index > 0) {
+      expect(share, `${grade} over the grade before`).toBeGreaterThan(
+        long[index - 1] ?? NaN,
+      );
+    }
+  }
+});
+
 /**
  * Whether nothing of the page is drawn over the control with the focus:
  * at its centre and near its four corners, those of the points that are
