@@ -80,6 +80,20 @@ describe("loci.json", () => {
     });
   });
 
+  test("C rests first on the papers of its alleles, R6 for point and sepia and R7 for albino", () => {
+    expect(lociJson.C.sources).toEqual([
+      "R6",
+      "R7",
+      "R8",
+      "R4",
+      "R5",
+      "research 1.1",
+      "research 1.2",
+      "research 6",
+      "research 2.2",
+    ]);
+  });
+
   test("I's position is on the 2009 assembly and marked unverified; the others are confirmed on Fca126", () => {
     const read = readLociData(lociJson);
     if (!read.ok) throw new Error(read.error.kind);

@@ -116,9 +116,11 @@
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": [
+      "R6",
+      "R7",
+      "R8",
       "R4",
       "R5",
-      "R8",
       "research 1.1",
       "research 1.2",
       "research 6",
