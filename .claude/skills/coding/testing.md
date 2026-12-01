@@ -369,7 +369,7 @@ For the testing part of the hub's list:
 
 ## Continuous integration and deployment
 
-A workflow, `.github/workflows/site.yml`, written with the scaffold. On
+A workflow, `.github/workflows/ci.yml`, written with the scaffold. On
 every push and pull request:
 
 - **check**: `npm ci`, the format, the types, the lint, and `npm test`.
