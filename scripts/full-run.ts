@@ -163,7 +163,7 @@ function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
     ];
     deepStrictEqual(coat.causes, causes);
   }
-  deepStrictEqual(steps[1].albino, isCC);
+  deepStrictEqual(steps[1].stops, isCC);
   deepStrictEqual(steps[2].karyotype, karyotype);
   deepStrictEqual(steps[2].orange, colour.orange.kind);
   deepStrictEqual(steps[3].eumelanin, colour.eumelanin);
@@ -181,6 +181,28 @@ function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
   deepStrictEqual(steps[8].whiteSpotting, colour.whiteSpotting);
   deepStrictEqual(steps[9].longHair, coat.longHair);
   deepStrictEqual(steps[10].eyes, eyes);
+}
+
+/**
+ * Throws when a step's alleles are not the canonical pair of each locus
+ * it read, and, for O, the alleles of the X chromosomes in canonical
+ * order. The genotype is canonical, so its pairs are those.
+ */
+function stepsCarryTheirAlleles(
+  { autosomes, sexChromosomes }: Genotype,
+  phenotype: Phenotype,
+): void {
+  for (const step of phenotype.steps) {
+    deepStrictEqual(
+      step.alleles,
+      Object.fromEntries(
+        step.loci.map((locus) => [
+          locus,
+          locus === "O" ? sexChromosomes.x.map((x) => x.O) : autosomes[locus],
+        ]),
+      ),
+    );
+  }
 }
 
 /** Throws, naming the genotype, when it breaks a property of section 4. */
@@ -208,6 +230,7 @@ function check(genotype: Genotype): boolean {
     deepStrictEqual(canonical(reversed), genotype);
     deepStrictEqual(resolve(reversed), phenotype);
     stepsAgreeWithTheCoat(genotype, phenotype);
+    stepsCarryTheirAlleles(genotype, phenotype);
   } catch (error) {
     throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {
       cause: error,

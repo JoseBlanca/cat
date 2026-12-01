@@ -119,20 +119,21 @@ describe("the first test", () => {
         {
           kind: "kit",
           loci: ["KIT"],
+          alleles: { KIT: ["wwt", "wwt"] },
           hidden: false,
-          alleles: ["wwt", "wwt"],
           stops: false,
         },
         {
           kind: "albino",
           loci: ["C"],
+          alleles: { C: ["C", "C"] },
           hidden: false,
-          albino: false,
           stops: false,
         },
         {
           kind: "orange",
           loci: ["O"],
+          alleles: { O: ["o"] },
           hidden: false,
           karyotype: "XY",
           orange: "none",
@@ -140,6 +141,7 @@ describe("the first test", () => {
         {
           kind: "pigments",
           loci: ["B", "D"],
+          alleles: { B: ["B", "B"], D: ["D", "D"] },
           hidden: false,
           eumelanin: "black",
           dilute: false,
@@ -147,6 +149,11 @@ describe("the first test", () => {
         {
           kind: "pattern",
           loci: ["Ti", "T", "Sp"],
+          alleles: {
+            Ti: ["Tiwt", "Tiwt"],
+            T: ["TM", "TM"],
+            Sp: ["sp", "sp"],
+          },
           hidden: false,
           pattern: "mackerel",
           ti: "none",
@@ -156,22 +163,43 @@ describe("the first test", () => {
         {
           kind: "patternVisibility",
           loci: ["A"],
+          alleles: { A: ["A", "A"] },
           hidden: false,
           agouti: true,
           hasOrangeArea: false,
         },
-        { kind: "silver", loci: ["I", "A"], hidden: false, silver: "none" },
-        { kind: "colourpoint", loci: ["C"], hidden: false, tyr: "full" },
+        {
+          kind: "silver",
+          loci: ["I", "A"],
+          alleles: { I: ["i", "i"], A: ["A", "A"] },
+          hidden: false,
+          silver: "none",
+        },
+        {
+          kind: "colourpoint",
+          loci: ["C"],
+          alleles: { C: ["C", "C"] },
+          hidden: false,
+          tyr: "full",
+        },
         {
           kind: "whiteSpotting",
           loci: ["KIT"],
+          alleles: { KIT: ["wwt", "wwt"] },
           hidden: false,
           whiteSpotting: "none",
         },
-        { kind: "hairLength", loci: ["L"], hidden: false, longHair: false },
+        {
+          kind: "hairLength",
+          loci: ["L"],
+          alleles: { L: ["L", "L"] },
+          hidden: false,
+          longHair: false,
+        },
         {
           kind: "eyes",
           loci: ["C", "KIT"],
+          alleles: { C: ["C", "C"], KIT: ["wwt", "wwt"] },
           hidden: false,
           eyes: { kind: "free" },
         },
@@ -398,7 +426,6 @@ describe("the research's rows, section 2.1", () => {
     expect(p.eyes).toEqual({ kind: "forced", colour: "paleBlue", by: "TYR" });
     expect(p.steps[0].stops).toBe(true);
     expect(p.steps[1].stops).toBe(true);
-    expect(p.steps[1].albino).toBe(true);
     expect(p.steps[1].hidden).toBe(false);
   });
 
@@ -756,9 +783,32 @@ describe("cases a reader might not expect", () => {
     expect(p.steps[4].sp).toBe("spotted");
   });
 
+  test("each step gives the canonical pairs of the loci it read, the X of a female at O", () => {
+    const p = resolve(
+      cat(
+        {
+          B: ["bl", "b"],
+          D: ["d", "D"],
+          I: ["i", "I"],
+          A: ["a", "A"],
+          C: ["c", "cs"],
+          KIT: ["wg", "S"],
+        },
+        { karyotype: "XX", x: [{ O: "o" }, { O: "O" }] },
+      ),
+    );
+    expect(p.steps[2].alleles).toEqual({ O: ["O", "o"] });
+    expect(p.steps[3].alleles).toEqual({ B: ["b", "bl"], D: ["D", "d"] });
+    expect(p.steps[6].alleles).toEqual({ I: ["I", "i"], A: ["A", "a"] });
+    expect(p.steps[10].alleles).toEqual({
+      C: ["cs", "c"],
+      KIT: ["S", "wg"],
+    });
+  });
+
   test("the KIT step and the eyes under W give the pair in order of dominance", () => {
     const p = resolve(cat({ KIT: ["wg", "W"] }));
-    expect(p.steps[0].alleles).toEqual(["W", "wg"]);
+    expect(p.steps[0].alleles).toEqual({ KIT: ["W", "wg"] });
     expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wg"] });
   });
 });
@@ -959,6 +1009,25 @@ function holdsTheProperties(g: Genotype): void {
   expect(resolve(g)).toEqual(phenotype);
   expect(resolve(canonical(g))).toEqual(phenotype);
   stepsAgreeWithTheCoat(g, phenotype);
+  stepsCarryTheirAlleles(g, phenotype);
+}
+
+/**
+ * Each step's alleles are the canonical pair of each locus it read, and,
+ * for O, the alleles of the X chromosomes in canonical order.
+ */
+function stepsCarryTheirAlleles(g: Genotype, phenotype: Phenotype): void {
+  const { autosomes, sexChromosomes } = canonical(g);
+  for (const step of phenotype.steps) {
+    expect(step.alleles).toEqual(
+      Object.fromEntries(
+        step.loci.map((locus) => [
+          locus,
+          locus === "O" ? sexChromosomes.x.map((x) => x.O) : autosomes[locus],
+        ]),
+      ),
+    );
+  }
 }
 
 /**
@@ -979,7 +1048,7 @@ function stepsAgreeWithTheCoat(g: Genotype, phenotype: Phenotype): void {
     ];
     expect(coat.causes).toEqual(causes);
   }
-  expect(steps[1].albino).toBe(isCC);
+  expect(steps[1].stops).toBe(isCC);
   expect(steps[2].karyotype).toBe(karyotype);
   expect(steps[2].orange).toBe(colour.orange.kind);
   expect(steps[3].eumelanin).toBe(colour.eumelanin);

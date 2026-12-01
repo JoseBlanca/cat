@@ -9,20 +9,27 @@
  * phenotype.
  */
 
-import type { Genotype, Karyotype, SexChromosomes } from "./genotype.ts";
 import {
-  type Alleles,
-  type BClass,
-  type CClass,
-  classOf,
-  inDominanceOrder,
-  type KitAllele,
-  type KitClass,
-  type LocusId,
-  type SpClass,
-  type TClass,
-  type TiClass,
+  canonical,
+  type Genotype,
+  type Karyotype,
+  type SexChromosomes,
+} from "./genotype.ts";
+import type {
+  AlleleOf,
+  Alleles,
+  AutosomalLocus,
+  BClass,
+  CClass,
+  KitAllele,
+  KitClass,
+  LocusId,
+  OAllele,
+  SpClass,
+  TClass,
+  TiClass,
 } from "./loci.ts";
+import { classOf } from "./loci.ts";
 
 /** The type of eumelanin, the B class: black, chocolate or cinnamon. */
 export type Eumelanin = BClass;
@@ -162,12 +169,27 @@ export interface Area {
   readonly patternVisible: boolean;
 }
 
-/** What every step has: its kind, the loci it read, and whether it is hidden. */
+/**
+ * The canonical pairs of the loci a step read, in order of dominance;
+ * O as the alleles of the X chromosomes, in order of dominance too, one
+ * for an XY male. So the screen can show why a pair gives its class
+ * without reading the genotype (`docs/architecture.md`, invariant 10).
+ */
+export type StepAlleles = {
+  readonly [L in AutosomalLocus]?: Alleles<AlleleOf[L]>;
+} & { readonly O?: readonly OAllele[] };
+
+/**
+ * What every step has: its kind, the loci it read with their alleles,
+ * and whether it is hidden.
+ */
 interface Base<K extends string, H extends boolean = boolean> {
   /** The rule of the chain. */
   readonly kind: K;
   /** The loci the step read. */
   readonly loci: readonly LocusId[];
+  /** The canonical pair of each locus in `loci`, and nothing else. */
+  readonly alleles: StepAlleles;
   /** Whether the step describes the colour that a white coat hides. */
   readonly hidden: H;
 }
@@ -178,13 +200,10 @@ interface Base<K extends string, H extends boolean = boolean> {
  * coat white, and steps 3 to 9 are then hidden.
  */
 export type Steps = readonly [
-  /** 1. KIT: its pair, in order of dominance, and whether W makes the coat white. */
-  Base<"kit", false> & {
-    readonly alleles: Alleles<KitAllele>;
-    readonly stops: boolean;
-  },
+  /** 1. KIT: whether W makes the coat white. */
+  Base<"kit", false> & { readonly stops: boolean },
   /** 2. Albino: whether TYR is c/c, which makes the coat white. */
-  Base<"albino", false> & { readonly albino: boolean; readonly stops: boolean },
+  Base<"albino", false> & { readonly stops: boolean },
   /** 3. Orange: the karyotype and the orange state from the X chromosomes. */
   Base<"orange"> & {
     readonly karyotype: Karyotype;
@@ -251,12 +270,13 @@ export function areas(
  * order of the explanation, KIT and albino first.
  */
 export function resolve(genotype: Genotype): Phenotype {
-  const { autosomes, sexChromosomes } = genotype;
+  const { autosomes, sexChromosomes } = canonical(genotype);
   const { karyotype } = sexChromosomes;
+  const xAlleles = sexChromosomes.x.map((x) => x.O);
 
   const orangeKind = orangeOf(sexChromosomes);
   const tyr = classOf("C", autosomes.C);
-  const kit = inDominanceOrder("KIT", autosomes.KIT);
+  const kit = autosomes.KIT;
   const kitClass = classOf("KIT", kit);
   const byKit = kitClass === "white";
   const albino = tyr === "albino";
@@ -289,23 +309,89 @@ export function resolve(genotype: Genotype): Phenotype {
     coat,
     eyes,
     steps: [
-      { kind: "kit", loci: ["KIT"], hidden: false, alleles: kit, stops: byKit },
-      { kind: "albino", loci: ["C"], hidden: false, albino, stops: albino },
-      { kind: "orange", loci: ["O"], hidden, karyotype, orange: orangeKind },
-      { kind: "pigments", loci: ["B", "D"], hidden, eumelanin, dilute },
-      { kind: "pattern", loci: ["Ti", "T", "Sp"], hidden, pattern, ti, t, sp },
+      {
+        kind: "kit",
+        loci: ["KIT"],
+        alleles: { KIT: kit },
+        hidden: false,
+        stops: byKit,
+      },
+      {
+        kind: "albino",
+        loci: ["C"],
+        alleles: { C: autosomes.C },
+        hidden: false,
+        stops: albino,
+      },
+      {
+        kind: "orange",
+        loci: ["O"],
+        alleles: { O: xAlleles },
+        hidden,
+        karyotype,
+        orange: orangeKind,
+      },
+      {
+        kind: "pigments",
+        loci: ["B", "D"],
+        alleles: { B: autosomes.B, D: autosomes.D },
+        hidden,
+        eumelanin,
+        dilute,
+      },
+      {
+        kind: "pattern",
+        loci: ["Ti", "T", "Sp"],
+        alleles: { Ti: autosomes.Ti, T: autosomes.T, Sp: autosomes.Sp },
+        hidden,
+        pattern,
+        ti,
+        t,
+        sp,
+      },
       {
         kind: "patternVisibility",
         loci: ["A"],
+        alleles: { A: autosomes.A },
         hidden,
         agouti,
         hasOrangeArea: orangeKind !== "none",
       },
-      { kind: "silver", loci: ["I", "A"], hidden, silver },
-      { kind: "colourpoint", loci: ["C"], hidden, tyr },
-      { kind: "whiteSpotting", loci: ["KIT"], hidden, whiteSpotting },
-      { kind: "hairLength", loci: ["L"], hidden: false, longHair },
-      { kind: "eyes", loci: ["C", "KIT"], hidden: false, eyes },
+      {
+        kind: "silver",
+        loci: ["I", "A"],
+        alleles: { I: autosomes.I, A: autosomes.A },
+        hidden,
+        silver,
+      },
+      {
+        kind: "colourpoint",
+        loci: ["C"],
+        alleles: { C: autosomes.C },
+        hidden,
+        tyr,
+      },
+      {
+        kind: "whiteSpotting",
+        loci: ["KIT"],
+        alleles: { KIT: kit },
+        hidden,
+        whiteSpotting,
+      },
+      {
+        kind: "hairLength",
+        loci: ["L"],
+        alleles: { L: autosomes.L },
+        hidden: false,
+        longHair,
+      },
+      {
+        kind: "eyes",
+        loci: ["C", "KIT"],
+        alleles: { C: autosomes.C, KIT: kit },
+        hidden: false,
+        eyes,
+      },
     ],
   };
 }
