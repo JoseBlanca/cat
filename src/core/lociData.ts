@@ -14,9 +14,11 @@
  * - `position`: `null`, or `{ assembly, startMb, endMb, certainty }`, the
  *   interval in megabases (research, section 6). `assembly` is
  *   `"Fca126"`, F.catus_Fca126_mat1.0, the current one, or `"2009"`, the
- *   assembly of the 2009 mapping of I that the research did not lift over.
- *   `certainty` is `"confirmed"`, or `"unverified"` where the research
- *   marks the position UNVERIFIED on the current assembly.
+ *   assembly of the 2009 mapping of I (research, section 1.2 I; R11).
+ *   `certainty` is `"confirmed"` for a position on Fca126, and
+ *   `"notLiftedOver"` for one on the 2009 assembly: the interval there is
+ *   published, but where it falls on Fca126 is not known, which the
+ *   research marks UNVERIFIED (section 6).
  * - `inheritance`: `"xLinked"` for O, `"autosomal"` for the others
  *   (research, section 1.1).
  * - `status`: what is known of the locus (research, section 1.1):
@@ -75,8 +77,11 @@ export interface Position {
   readonly startMb: number;
   /** The end of the interval, in megabases, not before the start. */
   readonly endMb: number;
-  /** `"unverified"` where the research marks it so on the current assembly. */
-  readonly certainty: "confirmed" | "unverified";
+  /**
+   * `"confirmed"` on Fca126; `"notLiftedOver"` on the 2009 assembly,
+   * whose interval is published but not placed on Fca126.
+   */
+  readonly certainty: "confirmed" | "notLiftedOver";
 }
 
 /**
@@ -209,7 +214,7 @@ const SYMBOL_FIELDS = ["base", "sup"] as const;
 const DOMINANCE_FIELDS = ["assumedPairs"] as const;
 
 const ASSEMBLIES = ["Fca126", "2009"] as const;
-const CERTAINTIES = ["confirmed", "unverified"] as const;
+const CERTAINTIES = ["confirmed", "notLiftedOver"] as const;
 const INHERITANCES = ["xLinked", "autosomal"] as const;
 const STATUSES = ["geneAndVariant", "gene", "mappedOnly"] as const;
 const DOMINANCES = ["established", "assumed"] as const;
@@ -319,8 +324,13 @@ function readPosition(
   if (typeof endMb !== "number" || !Number.isFinite(endMb) || endMb < startMb) {
     return invalid(`${path}.endMb`, endMb);
   }
-  if (!isOneOf(CERTAINTIES, certainty))
+  // Only the 2009 assembly is not lifted over to Fca126.
+  if (
+    !isOneOf(CERTAINTIES, certainty) ||
+    (certainty === "notLiftedOver") !== (assembly === "2009")
+  ) {
     return invalid(`${path}.certainty`, certainty);
+  }
   return ok({ assembly, startMb, endMb, certainty });
 }
 

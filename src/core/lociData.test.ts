@@ -94,14 +94,14 @@ describe("loci.json", () => {
     ]);
   });
 
-  test("I's position is on the 2009 assembly and marked unverified; the others are confirmed on Fca126", () => {
+  test("I's position is on the 2009 assembly, not lifted over; the others are confirmed on Fca126", () => {
     const read = readLociData(lociJson);
     if (!read.ok) throw new Error(read.error.kind);
     expect(read.value.I.position).toEqual({
       assembly: "2009",
       startMb: 95.87,
       endMb: 99.21,
-      certainty: "unverified",
+      certainty: "notLiftedOver",
     });
     expect(read.value.Sp.position).toBeNull();
     for (const locus of LOCI.filter((l) => l !== "I" && l !== "Sp")) {
@@ -228,6 +228,23 @@ describe("readLociData refuses", () => {
     expect(readLociData(json)).toEqual({
       ok: false,
       error: { kind: "unknownField", path: "KIT.dominance.assumedPair" },
+    });
+  });
+
+  test.each([
+    ["Fca126", "notLiftedOver"],
+    ["2009", "confirmed"],
+  ])("a position on the assembly %s marked %s", (assembly, certainty) => {
+    const json = withLocus("A", {
+      position: { assembly, startMb: 24.83, endMb: 24.99, certainty },
+    });
+    expect(readLociData(json)).toEqual({
+      ok: false,
+      error: {
+        kind: "invalidField",
+        path: "A.position.certainty",
+        found: JSON.stringify(certainty),
+      },
     });
   });
 

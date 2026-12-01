@@ -200,7 +200,7 @@
       "assembly": "2009",
       "startMb": 95.87,
       "endMb": 99.21,
-      "certainty": "unverified"
+      "certainty": "notLiftedOver"
     },
     "inheritance": "autosomal",
     "status": "mappedOnly",
