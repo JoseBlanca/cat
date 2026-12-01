@@ -9,6 +9,7 @@ import type { ReactElement, Ref } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { classOf } from "../classOf.ts";
 import type { Message } from "../text/formatMessage.tsx";
+import { InfoIcon } from "./InfoIcon.tsx";
 import styles from "./InfoButton.module.css";
 
 /** What an info button is drawn with. */
@@ -50,16 +51,7 @@ export function InfoButton({
       onPress={onPress}
       {...state}
     >
-      <svg
-        className={classOf(styles, "icon")}
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <circle cx="8" cy="8" r="6.75" className={classOf(styles, "ring")} />
-        <path d="M8 7.25v4.25" className={classOf(styles, "stroke")} />
-        <circle cx="8" cy="4.75" r="1" className={classOf(styles, "dot")} />
-      </svg>
+      <InfoIcon size="fill" />
     </AriaButton>
   );
 }

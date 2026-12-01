@@ -1,0 +1,32 @@
+/* In a button, the whole of its box. */
+.fill {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* In a line of text, a little larger than its letters and on their
+   middle, in the accent, as the buttons it stands for are drawn. */
+.inline {
+  display: inline-block;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  vertical-align: -0.3em;
+  color: var(--color-accent);
+}
+
+.ring {
+  fill: var(--info-ring-fill, none);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--info-mark, currentColor);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.dot {
+  fill: var(--info-mark, currentColor);
+}

@@ -555,7 +555,12 @@ gives the editor.
   (`genes.editorHint.wide`, `.narrow`), in the words of the buttons'
   names, so that a user of speech control can say them (WCAG 2.5.3).
   It is text everyone sees, not a description only a screen reader
-  reads.
+  reads. The line draws the buttons' ⓘ icon in place of their name,
+  "The ⓘ button of each row explains its gene…" / "El botón ⓘ de cada
+  fila…", and the icon is read as the words that begin the buttons'
+  names, “About locus…” / «Sobre el locus…» (`genes.editorHint.button`),
+  so that a screen reader and speech control still have them (decided by
+  the session after the reviews of the live builder, 1 December 2026).
 - **Its changes are not announced.** A message on every move of the
   focus would talk over the menu's own name and value, and an action of
   the user already gives one announcement, the cat's (`react.md`,

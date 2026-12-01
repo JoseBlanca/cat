@@ -43,7 +43,8 @@ sections of the research. Keys:
 | `genes.panel.howTo` | how to fill the panel |
 | `genes.panel.thisCat` | "This cat: {genotype}" |
 | `genes.panel.carried`, `.carriedHidden` | the mark of an allele the cat carries, when it shows and when it is hidden |
-| `genes.editorHint.wide`, `.narrow` | the visible line above the editor that says where the explanation is |
+| `genes.editorHint.wide`, `.narrow` | the visible line above the editor that says where the explanation is; `{info}` is the info buttons' ⓘ icon, drawn in the line (since 1 December 2026, after the reviews of the live builder) |
+| `genes.editorHint.button` | the words a screen reader reads for that icon, the beginning of the buttons' names |
 | `genes.panel.locus` | the summary's heading, "Locus {locus}" |
 | `genes.info` | the name of a row's info button, with `{locus}` |
 | `genes.<locus>.molecular` | the summary's one line on what the gene does |
@@ -94,8 +95,9 @@ locus; every entry of that locus carries them.
 | `genes.panel.thisCat` | Este gato: {genotype} | This cat: {genotype} |
 | `genes.panel.carried` | en este gato | in this cat |
 | `genes.panel.carriedHidden` | en este gato, oculto | in this cat, hidden |
-| `genes.editorHint.wide` | El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor. | Each row's "About locus…" button explains its gene in the panel beside the editor. |
-| `genes.editorHint.narrow` | El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila. | Each row's "About locus…" button explains its gene under the row. |
+| `genes.editorHint.wide` | El botón {info} de cada fila explica su gen en el panel junto al editor. | The {info} button of each row explains its gene in the panel beside the editor. |
+| `genes.editorHint.narrow` | El botón {info} de cada fila explica su gen debajo de la fila. | The {info} button of each row explains its gene under the row. |
+| `genes.editorHint.button` | «Sobre el locus…» | “About locus…” |
 | `genes.panel.locus` | Locus {locus} | Locus {locus} |
 | `genes.info` | Sobre el locus {locus} | About locus {locus} |
 | `genes.status.geneAndVariant` | gen y variante conocidos | gene and variant known |

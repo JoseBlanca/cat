@@ -36,8 +36,9 @@ import { randomSeed } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
 import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
-import { formatMessage } from "../../ui/text/formatMessage.tsx";
+import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
+import { InfoIcon } from "../../ui/widgets/InfoIcon.tsx";
 import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
@@ -119,6 +120,18 @@ export function BuilderApp({
     );
   }
 
+  // The info buttons' icon, as the hint above the editor draws it, read
+  // as the words that begin their names, "About locus…".
+  const infoWords = say(genes["genes.editorHint.button"]);
+  const infoIcon: Message = {
+    node: (
+      <>
+        <InfoIcon size="inline" />
+        <ScreenReaderOnly>{infoWords.node}</ScreenReaderOnly>
+      </>
+    ),
+    text: infoWords.text,
+  };
   const notes = catNotes(cat, language);
   const reroll = say(builder["builder.reroll"]);
   // When the genotype leaves nothing to chance, the button is inactive,
@@ -198,13 +211,14 @@ export function BuilderApp({
             >
               {say(builder["builder.genotype.heading"]).node}
             </h2>
-            {/* Where the explanation is, in the words of the buttons' names;
-                one line per width, the other not drawn. */}
+            {/* Where the explanation is: the buttons' icon drawn in the
+                line, read as the words of their names; one line per
+                width, the other not drawn. */}
             <p className={classOf(styles, "hintWide")}>
-              {say(genes["genes.editorHint.wide"]).node}
+              {say(genes["genes.editorHint.wide"], { info: infoIcon }).node}
             </p>
             <p className={classOf(styles, "hintNarrow")}>
-              {say(genes["genes.editorHint.narrow"]).node}
+              {say(genes["genes.editorHint.narrow"], { info: infoIcon }).node}
             </p>
             <GenotypeEditor
               value={choice.genotype}

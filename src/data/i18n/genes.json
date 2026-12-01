@@ -30,13 +30,18 @@
     "sources": ["research 10.1"]
   },
   "genes.editorHint.wide": {
-    "es": "El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor.",
-    "en": "Each row's \"About locus…\" button explains its gene in the panel beside the editor.",
+    "es": "El botón {info} de cada fila explica su gen en el panel junto al editor.",
+    "en": "The {info} button of each row explains its gene in the panel beside the editor.",
+    "sources": ["research 10.1"]
+  },
+  "genes.editorHint.button": {
+    "es": "«Sobre el locus…»",
+    "en": "“About locus…”",
     "sources": ["research 10.1"]
   },
   "genes.editorHint.narrow": {
-    "es": "El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila.",
-    "en": "Each row's \"About locus…\" button explains its gene under the row.",
+    "es": "El botón {info} de cada fila explica su gen debajo de la fila.",
+    "en": "The {info} button of each row explains its gene under the row.",
     "sources": ["research 10.1"]
   },
   "genes.panel.locus": {
