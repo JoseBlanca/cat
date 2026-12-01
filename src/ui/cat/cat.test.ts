@@ -45,7 +45,6 @@ function plan(
     phenotype(
       reactionNorm({ autosomes: { ...WILD, ...changes }, sexChromosomes }),
       { seed },
-      { eyeColour: "gold" },
     ),
     CAT_PALETTE,
   );

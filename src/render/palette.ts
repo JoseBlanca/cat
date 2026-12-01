@@ -38,10 +38,7 @@ export type PhaeomelaninColour = (typeof PHAEOMELANIN_COLOURS)[number];
 
 /** Every colour an eye can have, as `phenotype.md` gives them. */
 export const EYE_COLOURS = [
-  "copper",
   "gold",
-  "green",
-  "hazel",
   "blue",
   "aqua",
   "paleBlue",
@@ -209,7 +206,7 @@ export interface Palette {
 
 /**
  * Why `palette.json` was refused. `path` names the place,
- * `"eyes.copper.value"`; `found` is the value there, as JSON.
+ * `"eyes.gold.value"`; `found` is the value there, as JSON.
  */
 export type PaletteError =
   | { readonly kind: "notAnObject"; readonly path: string }

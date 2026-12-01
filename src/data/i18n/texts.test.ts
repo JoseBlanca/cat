@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import type { Complement } from "../../core/genotype.ts";
 import { ALLELES, LOCI } from "../../core/loci.ts";
 import { STATUSES } from "../../core/lociData.ts";
-import { FREE_EYE_COLOURS } from "../../core/phenotype.ts";
+import type { EyeColour } from "../../core/phenotype.ts";
 import sources from "../sources.json";
 import builder from "./builder.json";
 import genetics from "./genetics.json";
@@ -196,7 +196,7 @@ describe("the texts of src/data/i18n", () => {
       ...(["XX", "XY", "XXY"] satisfies Complement[]).map(
         (complement) => `complement.${complement}`,
       ),
-      ...[...FREE_EYE_COLOURS, "blue", "aqua", "paleBlue"].map(
+      ...(["gold", "blue", "aqua", "paleBlue"] satisfies EyeColour[]).map(
         (colour) => `eyes.${colour}`,
       ),
     ];

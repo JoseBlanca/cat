@@ -31,22 +31,11 @@
     "es": "En este gato nada queda al azar: otra semilla da el mismo gato.",
     "en": "Nothing in this cat is left to chance: another seed gives the same cat."
   },
-  "builder.eyes.label": {
-    "es": "Color de los ojos",
-    "en": "Eye colour"
-  },
-  "builder.eyes.background": {
-    "es": "Fuera de los loci de este constructor, el color del iris depende de muchos genes. Aquí lo eliges tú: representa ese fondo genético, no el azar.",
-    "en": "Outside the loci of this builder, iris colour depends on many genes. Here you choose it: it stands for that genetic background, not for chance."
-  },
   "builder.eyes.forced": {
     "es": "Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}.",
     "en": "The eyes are {colour}: the C locus (<gene>TYR</gene>), {genotype}, sets them."
   },
-  "eyes.copper": { "es": "cobre", "en": "copper" },
   "eyes.gold": { "es": "dorado", "en": "gold" },
-  "eyes.green": { "es": "verde", "en": "green" },
-  "eyes.hazel": { "es": "avellana", "en": "hazel" },
   "eyes.blue": { "es": "azul", "en": "blue" },
   "eyes.aqua": { "es": "aguamarina", "en": "aqua" },
   "eyes.paleBlue": { "es": "azul pálido", "en": "pale blue" },

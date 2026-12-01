@@ -64,16 +64,10 @@
     }
   },
   "eyes": {
-    "copper": { "value": "#B8692E", "source": "plan-cat spec, tuned by eye" },
     "gold": {
       "value": "#C9962E",
       "source": "domain spec, Colour palette, Eyes"
     },
-    "green": {
-      "value": "#7FA65A",
-      "source": "domain spec, Colour palette, Eyes"
-    },
-    "hazel": { "value": "#9A8A45", "source": "plan-cat spec, tuned by eye" },
     "blue": {
       "value": "#6FA8DC",
       "source": "domain spec, Colour palette, Eyes"

@@ -1,17 +1,19 @@
 /**
- * The phenotype: one cat, its reaction norm in an environment and on a
- * genetic background (`docs/specs/core/phenotype.md`, sections 1 and 4;
+ * The phenotype: one cat, its reaction norm in an environment
+ * (`docs/specs/core/phenotype.md`, sections 1 and 4;
  * `docs/architecture.md`, section 1).
  *
- * The environment is developmental noise, given as a seed. Within the
- * ranges of the reaction norm it draws the grade of white of a cat with
- * S, which the migration of the pigment cells from the neural crest
- * decides (research, sections 4.5 and 9.10), and the eyes of a cat white
- * by W, which the same migration to the iris decides (research, sections
- * 2.1 and 4.1). The genetic background is the colour of the eyes where
- * no locus decides it, which stands for the polygenic genes the model
- * leaves out (research, table 2.2); it is not environment and is not
- * drawn. `phenotype` reads the reaction norm alone, never the genotype.
+ * The environment is what the model leaves to the seed: developmental
+ * noise and the genes it does not model. Within the ranges of the
+ * reaction norm it draws the grade of white of a cat with S, which the
+ * migration of the pigment cells from the neural crest decides, with
+ * other loci (research, sections 4.5 and 9.10), and the eyes of a cat
+ * white by W, which the same migration to the iris decides, beside
+ * polygenic effects (research, sections 2.1 and 4.1). Where no locus
+ * decides the eyes they are a fixed gold: iris colour there is polygenic
+ * (research, table 2.2), the model leaves those genes out, and so it
+ * draws one colour and leaves it out of the seed. `phenotype` reads the
+ * reaction norm alone, never the genotype.
  */
 
 import phenotypeJson from "../data/phenotype.json";
@@ -29,29 +31,21 @@ import type {
 import type { KitAllele } from "./loci.ts";
 import { isSeed, type Seed, stream, weightedIndex } from "./rng.ts";
 
-/** The colours of the genetic background, which the user chooses; gold by default. */
-export const FREE_EYE_COLOURS = ["copper", "gold", "green", "hazel"] as const;
+/** Every colour an eye can have: blue, aqua, gold and pale blue. Gold is also the fixed colour. */
+export type EyeColour = ForcedEyeColour;
 
-/** A colour of the genetic background. Hazel, a green iris with a gold ring, was added by the owner. */
-export type FreeEyeColour = (typeof FREE_EYE_COLOURS)[number];
+/**
+ * The colour of the eyes where no locus of the model decides them, and of
+ * a non-blue eye under W: gold, the domain spec's default (Colour
+ * palette, Eyes). Iris colour there is polygenic (research, table 2.2).
+ */
+export const FIXED_EYE_COLOUR = "gold" satisfies EyeColour;
 
-/** Every colour an eye can have; gold is both a background colour and forced by sepia. */
-export type EyeColour = FreeEyeColour | ForcedEyeColour;
-
-/** The environment: developmental noise, given as a seed. */
+/** What the model leaves to the seed: developmental noise and the genes it does not model. */
 export interface Environment {
   /** The seed, shown on the page; the whole environment. */
   readonly seed: Seed;
 }
-
-/** The genetic background: what the genes outside the model decide, chosen by the user. */
-export interface Background {
-  /** The colour of an iris that no locus of the model decides. */
-  readonly eyeColour: FreeEyeColour;
-}
-
-/** The background the page starts with: gold eyes. */
-export const DEFAULT_BACKGROUND: Background = { eyeColour: "gold" };
 
 /** A grade of white, the breeders' scale from 1, a few white hairs, to 10, almost all white. */
 export type WhiteGrade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
@@ -91,32 +85,30 @@ export type PhenotypeEyes =
       readonly colour: ForcedEyeColour;
     }
   | {
-      /** No locus decides: both eyes take the background's colour. */
-      readonly kind: "background";
-      /** The background's colour. */
-      readonly colour: FreeEyeColour;
+      /** No locus decides: both eyes are the fixed gold. */
+      readonly kind: "fixed";
+      /** The fixed colour, gold. */
+      readonly colour: typeof FIXED_EYE_COLOUR;
     }
   | {
       /** White by W, with no colour forced: the environment drew which irises are blue. */
       readonly kind: "drawnUnderW";
       /** What was drawn: both eyes blue, one blue, or neither. */
       readonly outcome: EyeOutcome;
-      /** The viewer's left eye: blue, or the background's colour. */
+      /** The viewer's left eye: blue, or gold. */
       readonly left: EyeColour;
-      /** The viewer's right eye: blue, or the background's colour. */
+      /** The viewer's right eye: blue, or gold. */
       readonly right: EyeColour;
       /** The weights of the outcomes are illustrative. */
       readonly certainty: "illustrative";
     };
 
-/** One cat: its reaction norm, environment and background, and what they gave. */
+/** One cat: its reaction norm and environment, and what they gave. */
 export interface Phenotype {
   /** The reaction norm it was made from, unchanged. */
   readonly norm: ReactionNorm;
   /** The environment it was made in, unchanged. */
   readonly environment: Environment;
-  /** The genetic background it was made on, unchanged. */
-  readonly background: Background;
   /** Its white spotting. */
   readonly white: PhenotypeWhite;
   /** Its eyes. */
@@ -124,13 +116,12 @@ export interface Phenotype {
 }
 
 /**
- * One cat of this reaction norm, in this environment and on this
- * background. Pure; throws only on a seed that is not a Seed, a defect.
+ * One cat of this reaction norm in this environment. Pure; throws only on
+ * a seed that is not a Seed, a defect.
  */
 export function phenotype(
   norm: ReactionNorm,
   environment: Environment,
-  background: Background,
 ): Phenotype {
   if (!isSeed(environment.seed)) {
     throw new Error(
@@ -140,12 +131,11 @@ export function phenotype(
   return {
     norm,
     environment,
-    background,
     white:
       norm.coat.kind === "white"
         ? { kind: "none" }
         : white(norm.coat, environment.seed),
-    eyes: eyes(norm, environment.seed, background),
+    eyes: eyes(norm, environment.seed),
   };
 }
 
@@ -201,39 +191,31 @@ function white(coat: ColouredCoat, seed: Seed): PhenotypeWhite {
   }
 }
 
-/** The eyes: forced by TYR, the background's colour, or drawn from the stream `eyes` under W. */
-function eyes(
-  norm: ReactionNorm,
-  seed: Seed,
-  background: Background,
-): PhenotypeEyes {
+/** The eyes: forced by TYR, the fixed gold, or drawn from the stream `eyes` under W. */
+function eyes(norm: ReactionNorm, seed: Seed): PhenotypeEyes {
   switch (norm.eyes.kind) {
     case "forced":
       return { kind: "forced", colour: norm.eyes.colour };
     case "free":
-      return { kind: "background", colour: background.eyeColour };
+      return { kind: "fixed", colour: FIXED_EYE_COLOUR };
     case "kitWhite":
-      return eyesUnderW(norm.eyes.kit[1], seed, background);
+      return eyesUnderW(norm.eyes.kit[1], seed);
   }
 }
 
 /**
  * The eyes of a cat white by W with the KIT pair W/`partner`: the outcome
  * from the first value of the stream `eyes` and, for odd eyes, the blue
- * side from the second. A non-blue eye has the background's colour.
+ * side from the second. A non-blue eye is the fixed gold.
  */
-function eyesUnderW(
-  partner: KitAllele,
-  seed: Seed,
-  background: Background,
-): PhenotypeEyes {
+function eyesUnderW(partner: KitAllele, seed: Seed): PhenotypeEyes {
   const s = stream(seed, "eyes");
   const outcome =
     EYE_OUTCOMES[weightedIndex(s, DATA.eyesUnderW.byPartner[partner])];
   if (outcome === undefined) {
     throw new Error("cat_coat defect: no outcome of the eyes was drawn");
   }
-  const other = background.eyeColour;
+  const other = FIXED_EYE_COLOUR;
   switch (outcome) {
     case "bothBlue":
       return drawn(outcome, "blue", "blue");

@@ -2,14 +2,13 @@ import { describe, expect, test } from "vitest";
 import type { Autosomes, Genotype } from "./genotype.ts";
 import type { KitAllele } from "./loci.ts";
 import {
-  type Background,
-  FREE_EYE_COLOURS,
   type Phenotype,
   type PhenotypeEyes,
   phenotype,
   type WhiteGrade,
 } from "./phenotype.ts";
 import { type ReactionNorm, reactionNorm } from "./reactionNorm.ts";
+import { stream, weightedIndex } from "./rng.ts";
 
 const WILD_AUTOSOMES: Autosomes = {
   A: ["A", "A"],
@@ -42,15 +41,9 @@ function kit(first: KitAllele, second: KitAllele): ReactionNorm {
   return norm({ KIT: [first, second] });
 }
 
-const GOLD: Background = { eyeColour: "gold" };
-
-/** The phenotype of a norm for a seed, on a gold background unless said. */
-function of(
-  reaction: ReactionNorm,
-  seed: number,
-  background: Background = GOLD,
-): Phenotype {
-  return phenotype(reaction, { seed }, background);
+/** The phenotype of a norm for a seed. */
+function of(reaction: ReactionNorm, seed: number): Phenotype {
+  return phenotype(reaction, { seed });
 }
 
 /** The grade drawn for a norm and a seed; the test expects a graded white. */
@@ -118,7 +111,7 @@ describe("the same seed gives the same phenotype", () => {
     nameClass,
     certainty: "illustrative",
   });
-  const goldEyes: PhenotypeEyes = { kind: "background", colour: "gold" };
+  const goldEyes: PhenotypeEyes = { kind: "fixed", colour: "gold" };
   const underW = (
     outcome: "bothBlue" | "neitherBlue",
     colour: "blue" | "gold",
@@ -129,7 +122,7 @@ describe("the same seed gives the same phenotype", () => {
     right: colour,
     certainty: "illustrative",
   });
-  // Odd eyes: the viewer's left eye has the background's colour, the right is blue.
+  // Odd eyes: the viewer's left eye is gold, the right is blue.
   const oddEyes: PhenotypeEyes = {
     kind: "drawnUnderW",
     outcome: "odd",
@@ -161,13 +154,13 @@ describe("the same seed gives the same phenotype", () => {
 });
 
 describe("streams are independent", () => {
-  test("the grade of an S/w+ cat does not depend on the background's eye colour", () => {
+  test("the grade of an S/w+ cat is the grade drawn alone from its stream", () => {
     const n = kit("S", "wwt");
+    // The weights of spottingLow, phenotype.md, section 1.
+    const weights = [8, 18, 24, 20, 14, 10, 6, 0, 0, 0];
     for (let seed = 0; seed < 200; seed += 1) {
-      const grades = FREE_EYE_COLOURS.map(
-        (eyeColour) => of(n, seed, { eyeColour }).white,
-      );
-      for (const white of grades) expect(white).toEqual(grades[0]);
+      const alone = GRADES[weightedIndex(stream(seed, "whiteGrade"), weights)];
+      expect(gradeOf(n, seed)).toBe(alone);
     }
   });
 
@@ -267,19 +260,23 @@ describe("the shapes of the distributions, over seeds 0 to 9,999", () => {
 });
 
 describe("the cases (phenotype.md, section 5)", () => {
-  test("the wild type on a copper background: no white, copper eyes, its inputs returned unchanged", () => {
+  test("the wild type: no white, the fixed gold eyes, its inputs returned unchanged", () => {
     const n = norm({});
     const environment = { seed: 42 };
-    const background: Background = { eyeColour: "copper" };
-    const result = phenotype(n, environment, background);
+    const result = phenotype(n, environment);
     expect(result.white).toEqual({ kind: "none" });
-    expect(result.eyes).toEqual({ kind: "background", colour: "copper" });
+    expect(result.eyes).toEqual({ kind: "fixed", colour: "gold" });
     expect(result.norm).toBe(n);
     expect(result.environment).toBe(environment);
-    expect(result.background).toBe(background);
     expect(result.norm).toEqual(norm({}));
     expect(environment).toEqual({ seed: 42 });
-    expect(background).toEqual({ eyeColour: "copper" });
+  });
+
+  test("the fixed gold is the same for every seed", () => {
+    const n = norm({});
+    for (let seed = 0; seed < 100; seed += 1) {
+      expect(of(n, seed).eyes).toEqual({ kind: "fixed", colour: "gold" });
+    }
   });
 
   test("wg/wg gives gloves for seeds 0 to 99", () => {
@@ -289,10 +286,11 @@ describe("the cases (phenotype.md, section 5)", () => {
     }
   });
 
-  test("cs/cs on a green background has blue eyes, forced", () => {
-    expect(
-      of(norm({ C: ["cs", "cs"] }), 7, { eyeColour: "green" }).eyes,
-    ).toEqual({ kind: "forced", colour: "blue" });
+  test("cs/cs has blue eyes, forced", () => {
+    expect(of(norm({ C: ["cs", "cs"] }), 7).eyes).toEqual({
+      kind: "forced",
+      colour: "blue",
+    });
   });
 
   test("W/w+ cs/cs has blue eyes, forced, and no white spotting", () => {
@@ -308,25 +306,27 @@ describe("the cases (phenotype.md, section 5)", () => {
     });
   });
 
-  test("W/w+ has eyes drawn under W, and a non-blue eye has the background's colour", () => {
+  test("W/w+ has eyes drawn under W, and a non-blue eye is gold", () => {
     const n = kit("W", "wwt");
     let nonBlue = 0;
     for (let seed = 0; seed < 100; seed += 1) {
-      const eyes = drawnEyes(of(n, seed, { eyeColour: "hazel" }).eyes);
+      const eyes = drawnEyes(of(n, seed).eyes);
       for (const colour of [eyes.left, eyes.right]) {
-        expect(["blue", "hazel"]).toContain(colour);
-        if (colour === "hazel") nonBlue += 1;
+        expect(["blue", "gold"]).toContain(colour);
+        if (colour === "gold") nonBlue += 1;
       }
     }
     expect(nonBlue).toBeGreaterThan(0);
   });
 
-  test("W/w+ cb/cb has eyes drawn under W, not gold forced", () => {
+  test("W/w+ cb/cb has eyes drawn under W, not forced gold: some seeds give a blue eye", () => {
     const n = norm({ KIT: ["W", "wwt"], C: ["cb", "cb"] });
+    let blue = 0;
     for (let seed = 0; seed < 100; seed += 1) {
-      const eyes = drawnEyes(of(n, seed, { eyeColour: "green" }).eyes);
-      expect([eyes.left, eyes.right]).not.toContain("gold");
+      const eyes = drawnEyes(of(n, seed).eyes);
+      if (eyes.outcome !== "neitherBlue") blue += 1;
     }
+    expect(blue).toBeGreaterThan(0);
   });
 
   test("c/c S/S has no white spotting: the white coat hides it", () => {

@@ -51,17 +51,13 @@ function genotype(
   return { autosomes: { ...WILD, ...changes }, sexChromosomes };
 }
 
-/** The phenotype of a genotype for a seed, on a gold background. */
+/** The phenotype of a genotype for a seed. */
 function cat(
   changes: Partial<Autosomes>,
   sexChromosomes: SexChromosomes = MALE_O,
   seed = 0,
 ): Phenotype {
-  return phenotype(
-    reactionNorm(genotype(changes, sexChromosomes)),
-    { seed },
-    { eyeColour: "gold" },
-  );
+  return phenotype(reactionNorm(genotype(changes, sexChromosomes)), { seed });
 }
 
 /** The plan of a cat wild type but at the pairs given. */
@@ -150,7 +146,7 @@ describe("planCat, the layers and the colours", () => {
     expect(blue.properties["--whisker"]).toBe("#E4E6E8");
   });
 
-  test("W/W with seed 4 has odd eyes on a gold background: the left gold, the right blue", () => {
+  test("W/W with seed 4 has odd eyes: the left gold, the right blue", () => {
     const odd = plan({ KIT: ["W", "W"] }, MALE_O, 4);
     expect(odd.properties["--eye-left"]).toBe("#C9962E");
     expect(odd.properties["--eye-right"]).toBe("#6FA8DC");

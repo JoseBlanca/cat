@@ -116,7 +116,7 @@ function eyesField(cat: Phenotype, language: Language): string {
     }).text;
   switch (eyes.kind) {
     case "forced":
-    case "background":
+    case "fixed":
       return same(eyes.colour);
     case "drawnUnderW":
       if (eyes.left === eyes.right) {

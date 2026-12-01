@@ -389,7 +389,7 @@ function whitePlan(phenotype: Phenotype, palette: Palette): WhitePlan | null {
 function eyeColours(eyes: PhenotypeEyes): readonly [EyeColour, EyeColour] {
   switch (eyes.kind) {
     case "forced":
-    case "background":
+    case "fixed":
       return [eyes.colour, eyes.colour];
     case "drawnUnderW":
       return [eyes.left, eyes.right];

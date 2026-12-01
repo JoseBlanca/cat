@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import paletteJson from "../data/palette.json";
 import type { Autosomes, Genotype } from "../core/genotype.ts";
 import { ALLELES, type AlleleOf, type Alleles } from "../core/loci.ts";
-import { FREE_EYE_COLOURS } from "../core/phenotype.ts";
+import type { EyeColour } from "../core/phenotype.ts";
 import { reactionNorm } from "../core/reactionNorm.ts";
 import {
   eumelaninColour,
@@ -103,10 +103,7 @@ describe("palette.json", () => {
     });
     expect(read.pointK).toEqual({ point: 85, mink: 55, sepia: 25 });
     expect(read.eyes).toEqual({
-      copper: "#B8692E",
       gold: "#C9962E",
-      green: "#7FA65A",
-      hazel: "#9A8A45",
       blue: "#6FA8DC",
       aqua: "#6FB7A8",
       paleBlue: "#B9D3E6",
@@ -137,7 +134,13 @@ describe("palette.json", () => {
 
   test("has a value for every eumelanin, phaeomelanin, eye colour and restriction the core can give", () => {
     const read = palette();
-    for (const eyeColour of FREE_EYE_COLOURS) {
+    const eyeColours = [
+      "blue",
+      "aqua",
+      "gold",
+      "paleBlue",
+    ] as const satisfies readonly EyeColour[];
+    for (const eyeColour of eyeColours) {
       expect(read.eyes[eyeColour]).toMatch(/^#[0-9A-F]{6}$/u);
     }
     let coloured = 0;
@@ -168,8 +171,8 @@ describe("readPalette refuses", () => {
     ["what is not an object", [], { kind: "notAnObject", path: "" }],
     [
       "a missing key",
-      withValue(["eyes", "hazel"], undefined),
-      { kind: "missingField", path: "eyes.hazel" },
+      withValue(["eyes", "paleBlue"], undefined),
+      { kind: "missingField", path: "eyes.paleBlue" },
     ],
     [
       "an unknown key",

@@ -1,11 +1,12 @@
 /**
  * The coat builder's screen (`docs/specs/apps/builder/screen.md`): the
  * genotype editor, the cat drawn from it at once, the seed with its
- * re-roll, the eye colour where no locus forces one, and the notes.
+ * re-roll, and the notes.
  *
  * The page holds, once, what the user chose: the genotype with its
- * complement, the spare X, the seed (the environment) and the eye colour
- * (the genetic background). The reaction norm, the phenotype, the plan,
+ * complement, the spare X and the seed (the environment). The builder
+ * offers no choice of what its loci do not decide, so the eyes no locus
+ * decides are a fixed gold. The reaction norm, the phenotype, the plan,
  * the description and the notes are made from them on each render and
  * never stored (`docs/architecture.md`, invariant 3). Each action changes
  * the state once and makes one announcement.
@@ -17,13 +18,7 @@ import {
   wildType,
   type XChromosome,
 } from "../../core/genotype.ts";
-import {
-  DEFAULT_BACKGROUND,
-  FREE_EYE_COLOURS,
-  type FreeEyeColour,
-  type Phenotype,
-  phenotype,
-} from "../../core/phenotype.ts";
+import { type Phenotype, phenotype } from "../../core/phenotype.ts";
 import { reactionNorm, stepOf } from "../../core/reactionNorm.ts";
 import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
@@ -37,7 +32,6 @@ import type { Announcer } from "../../ui/shell/announcer.ts";
 import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
-import { RadioGroup } from "../../ui/widgets/RadioGroup.tsx";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
 import { describeCat, eyeColourName } from "./describeCat.ts";
@@ -58,8 +52,6 @@ interface Choice {
   readonly spare: XChromosome | null;
   /** The seed: the environment. */
   readonly seed: Seed;
-  /** The colour of the eyes where no locus decides it: the genetic background. */
-  readonly eyeColour: FreeEyeColour;
 }
 
 /** The complements the builder offers. */
@@ -67,22 +59,13 @@ const COMPLEMENTS = ["XX", "XY", "XXY"] as const;
 
 /** The cat of a choice: its phenotype and the plan of its drawing. */
 function catOf(choice: Choice): { cat: Phenotype; plan: CatPlan } {
-  const cat = phenotype(
-    reactionNorm(choice.genotype),
-    { seed: choice.seed },
-    { eyeColour: choice.eyeColour },
-  );
+  const cat = phenotype(reactionNorm(choice.genotype), { seed: choice.seed });
   return { cat, plan: planCat(cat, CAT_PALETTE) };
 }
 
-/** The first choice: the wild type, XY, gold eyes, and a new seed. */
+/** The first choice: the wild type, XY, and a new seed. */
 function firstChoice(): Choice {
-  return {
-    genotype: wildType("XY"),
-    spare: null,
-    seed: randomSeed(),
-    eyeColour: DEFAULT_BACKGROUND.eyeColour,
-  };
+  return { genotype: wildType("XY"), spare: null, seed: randomSeed() };
 }
 
 /** The coat builder. */
@@ -166,7 +149,7 @@ export function BuilderApp({
                 {say(builder["builder.nothingDrawn"]).node}
               </p>
             )}
-            {eyes.kind === "forced" ? (
+            {eyes.kind === "forced" && (
               <p>
                 {
                   say(builder["builder.eyes.forced"], {
@@ -178,19 +161,6 @@ export function BuilderApp({
                   }).node
                 }
               </p>
-            ) : (
-              <RadioGroup
-                label={say(builder["builder.eyes.label"])}
-                options={FREE_EYE_COLOURS.map((colour) => ({
-                  value: colour,
-                  label: eyeColourName(colour, language),
-                }))}
-                value={choice.eyeColour}
-                onChange={(eyeColour) => {
-                  change({ ...choice, eyeColour }, false);
-                }}
-                description={say(builder["builder.eyes.background"])}
-              />
             )}
             {notes.length > 0 && (
               <div className={classOf(styles, "notes")}>

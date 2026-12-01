@@ -128,7 +128,7 @@ renders as a brown mackerel tabby with gold eyes.
 | `--point-k` | `0.85` | `#layer-point` fill-opacity: 0.85 point, 0.55 mink, 0.25 sepia. |
 | `--white` | `#FBF8F2` | `#layer-white`. |
 | `--shade` | `#2A1A12` | `#shading` (fixed low opacity). |
-| `--eye-left`, `--eye-right` | `#C9962E` | Irises: copper, gold, green, blue, aqua, or two values for odd eyes. |
+| `--eye-left`, `--eye-right` | `#C9962E` | Irises: gold, blue, aqua, pale blue, or two values for odd eyes. |
 | `--pupil` | `#1C1515` | Pupils. |
 | `--nose` | `#E58F8F` | Nose leather. |
 | `--pads` | `#E58F8F` | Paw pads. No element uses it in this pose (`#pads` is empty); kept for the contract. |
