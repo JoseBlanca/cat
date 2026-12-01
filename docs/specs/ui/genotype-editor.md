@@ -337,7 +337,15 @@ Both are written once, for the gene pages and the help to reuse.
 The summary of one locus is a component, `GeneSummary`, in
 `src/ui/genotype/`. It appears in two places, by the width of the
 screen: in the **panel** beside the editor on a wide screen, and under
-a row, opened by that row's **info button**, on a narrow one.
+a row on a narrow one. **Wide** is a window at least 52em wide, the
+breakpoint at which the builder's page goes to columns
+(`BuilderApp.module.css`); **narrow** is below it. The choice is made in
+CSS, and what a width does not use is `display: none`, so that it
+leaves the accessibility tree too.
+
+Every locus's row has an **info button**, at every width: "About locus
+A (agouti)" / "Sobre el locus A (agutí)", with the instance's prefix
+when there are two editors.
 
 ### What a summary shows
 
@@ -359,14 +367,17 @@ For one locus, in this order:
   drawn by `AlleleSymbol`, then a first line in plain words on what the
   cat looks like, ending with its dominance said the same way at every
   locus ("It is dominant over a." / "It shows only with two copies: it
-  is recessive."); then, for an allele other than the wild type, a
+  is recessive."; incomplete dominance for S and the doses of
+  Ti<sup>A</sup>, as `genes.md` says); then, for an allele other than the wild type, a
   shorter second line on the change in its DNA. An allele this cat
   carries is marked in words, "in this cat", also when another locus
   hides it, W or c/c;
 - the marks of uncertainty: the assumed dominance of Sp, and of S over
   w<sup>g</sup>, in the words of the editor's notes; for I, the
-  dominance "described in classical breeding records, not confirmed in
-  a current paper";
+  dominance "described in the classical literature and by a commercial
+  laboratory, not confirmed in a current paper"; for c<sup>b</sup> and
+  c<sup>s</sup> over c, that the heterozygote looks like the homozygote
+  is unchecked;
 - a link, "More about this gene", to the gene's page. **It is not shown
   in phase 6**: the gene pages are a later piece, and the link appears
   with them.
@@ -382,29 +393,31 @@ its column), with a maximum height of the window and a scroll of its
 own, and covers no control of the editor.
 
 **Which locus it shows.** The last of these events wins:
-- the focus enters a menu of a locus's row;
 - an allele of a locus changes; a change of the complement counts as a
   change at O;
 - a mouse pointer enters a locus's row (`event.pointerType ===
-  "mouse"`; a touch or a pen never moves the panel by hovering).
+  "mouse"`; a touch or a pen never moves the panel by hovering);
+- a row's info button is pressed: the panel shows that locus and the
+  focus moves to the panel's locus heading, so a keyboard or
+  screen-reader user lands on what they asked for.
 
-Nothing else changes it: leaving a row, the block headings, the gaps
-between rows, the menu of the sex chromosomes when focused, and the
-pointer moving into the panel to read it. So a pointer resting on row B
-does not stop the Tab key from showing A, and a student can move the
-mouse to the panel without losing the locus. Before any of these
-events, the panel shows the two meanings of "gene" and how to fill it
+Keyboard focus alone does not change it: a keyboard user moving past
+the rows with the Tab key does not make the panel jump at every menu,
+which would also change what a screen-reader user finds when they reach
+it. Nothing else changes it either: leaving a row, the block headings,
+the gaps between rows, the menu of the sex chromosomes, and the pointer
+moving into the panel to read it. Before any of these events, the panel
+shows the two meanings of "gene" and how to fill it
 (`genes.panel.intro`, `genes.panel.howTo`).
 
 ### Under a row, on a narrow screen
 
-On one column, the panel is not shown. Each locus's row has an info
-button, a disclosure that opens the same summary directly under the
-row, so that a student on a phone reads it while choosing. Its name is
-"About locus A (agouti)" / "Sobre el locus A (agutí)", with the
-instance's prefix when there are two editors; it says whether it is
-open (`aria-expanded`). Several can be open at once, and each closes
-with its button.
+On one column, the panel is not shown. The info button of a row is a
+disclosure that opens the same summary directly under the row, so that
+a student on a phone reads it while choosing; it says whether it is open
+(`aria-expanded`). Several can be open at once, and each closes with its
+button. A summary left open stays open when the window widens and
+narrows again, and is shown only in the narrow layout.
 
 ### The interface
 
@@ -427,8 +440,11 @@ export function GenePanel(props: GenePanelProps): ReactElement;
 ```
 
 The editor gains `onLocusActive?: (locus: LocusId) => void`, called on
-each event of the list above, and renders the info buttons and their
-summaries itself from its `value`. The page keeps the panel's locus as
+each event of the list above, the info button's press included, and
+renders the info buttons and the narrow summaries itself from its
+`value`; which summaries are open is the editor's own state of the
+screen. The panel takes a request to focus its heading from the page
+when the locus came from an info button. The page keeps the panel's locus as
 state of the screen (`react.md`, "What state goes where": nothing else
 needs it, and a reload may lose it) and passes the same genotype it
 gives the editor.
@@ -438,27 +454,33 @@ gives the editor.
 - **The panel is a region** named by its heading, "About the gene" /
   "Sobre el gen", level 2, with the locus's name a level below; it comes
   after the editor in the order of the page, so a screen-reader user
-  reaches it by moving on from the editor, or by heading or landmark,
-  and finds the locus they last focused.
+  reaches it by moving on from the editor, by heading or landmark, or
+  by a row's info button, which brings the focus to it.
+- **When its text is taller than the window**, the panel's scrolling
+  area takes the focus (`tabIndex` 0) and scrolls with the arrow keys,
+  so a keyboard user can read all of it (axe's rule
+  `scrollable-region-focusable`).
 - **A visible line** above the editor says where the explanation is:
-  on a wide screen, that the panel beside the editor explains the gene
-  of the locus you are on; on a narrow one, that each row's "About the
-  locus" button does (`genes.editorHint.wide`, `.narrow`). It is text
-  everyone sees, not a description only a screen reader reads.
+  that each row's "About locus …" button explains its gene, beside the
+  editor on a wide screen and under the row on a narrow one
+  (`genes.editorHint.wide`, `.narrow`), in the words of the buttons'
+  names, so that a user of speech control can say them (WCAG 2.5.3).
+  It is text everyone sees, not a description only a screen reader
+  reads.
 - **Its changes are not announced.** A message on every move of the
   focus would talk over the menu's own name and value, and an action of
   the user already gives one announcement, the cat's (`react.md`,
   Announcements; WCAG 4.1.3 asks that status messages be announced, and
   a change of the panel is not one).
 - **The info buttons** are 24 × 24 CSS pixels at least (WCAG 2.5.8),
-  reached by the Tab key after the row's menus, and opened with Enter or
-  Space.
-- **A Wikipedia link** says where it goes in its text, "stop codon, on
-  Wikipedia", and opens in the same tab, as the owner decided on 1
-  December 2026. Until the link of piece 3 keeps the cat in the address,
-  a student who follows it and comes back may find the first cat again
-  where the browser does not keep the page; this is said in the report
-  to the owner, not on the screen.
+  reached by the Tab key after the row's menus, and pressed with Enter
+  or Space.
+- **A Wikipedia link** opens in a new tab (`target="_blank"`, `rel="noopener
+  noreferrer"`), so the cat on the page is kept, and says both where it
+  goes and that it opens a tab: "stop codon, on Wikipedia, opens in a new
+  tab" (decided on 1 December 2026, in place of the same tab). It is
+  underlined, so that it is told from the text by more than its colour
+  (WCAG 1.4.1), and reached by the Tab key.
 - **Hover** changes content already on the page and adds nothing that
   appears or covers, so WCAG 1.4.13 (content on hover) does not apply.
 - **At 320 CSS pixels**, one column, nothing scrolls sideways with a
@@ -474,14 +496,19 @@ gives the editor.
   headings, or the menu of the sex chromosomes; each info button has its
   locus's name, unique across two editors, and `aria-expanded`;
   `GeneSummary` shows "This cat: O/Y" for an XY cat with O, marks the
-  carried alleles, and marks S under W/S, hidden by W.
+  carried alleles, and marks S under W/S, hidden by W; what a width does
+  not use has `display: none`.
 - **In Playwright, in the builder**, in both languages, with axe: at
-  first the panel shows its introduction; it shows the locus of the menu
-  the Tab key reaches, and of the menu whose allele changes; a change of
-  the complement shows O; with a mouse, it follows the row entered and
-  keeps it when the pointer leaves the rows or enters the panel; with
-  the pointer resting on one row, the Tab key to another row's menu
-  shows the other; the status region gets nothing when only the focus
-  moves; the panel stays in view while the editor scrolls; at 320 px
-  the panel is gone, an info button opens the summary under its row, and
-  nothing scrolls sideways.
+  first the panel shows its introduction; the Tab key moving past the
+  rows does not change it; a change of an allele shows its locus, a
+  change of the complement shows O; with a mouse, it follows the row
+  entered and keeps it when the pointer leaves the rows or enters the
+  panel; a row's info button shows its locus and puts the focus on the
+  panel's heading; the Wikipedia links are reached by the Tab key, have
+  `target="_blank"`, and their text ends "opens in a new tab" / "se
+  abre en una pestaña nueva"; an overflowing panel passes axe's
+  `scrollable-region-focusable`; the status region gets nothing when
+  only the focus moves; the panel stays in view while the editor
+  scrolls; at 320 px the panel is gone, an info button opens the
+  summary under its row, and nothing scrolls sideways; a summary opened
+  narrow is hidden wide and shown again narrow.

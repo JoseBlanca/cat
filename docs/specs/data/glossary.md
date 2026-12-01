@@ -6,8 +6,10 @@ article on it, in Spanish and in English. A student reading the gene
 panel meets the word with its meaning beside it, and can follow the link
 to read more. Decided by the owner on 1 December 2026: a technical term
 gets a short gloss where it first appears in a text, and a link to
-Wikipedia in the page's language, opening in the same tab, whose text
-says it goes to Wikipedia.
+Wikipedia in the page's language, whose text says it goes to
+Wikipedia. The link opens in a new tab, so the cat on the page is kept,
+and its text says so (decided on 1 December 2026, in place of the same
+tab).
 
 Written on 1 December 2026. State: **revised, awaiting the owner's
 approval**, 1 December 2026. No code yet. It is read by the gene panel
@@ -27,7 +29,8 @@ appears in a **text unit**, one summary of the gene panel, or one page,
 adds after the word its gloss and the link, in parentheses:
 
 > a stop codon (three bases that tell the cell to end the protein
-> there; *stop codon, on Wikipedia*) ends the protein early
+> there; *stop codon, on Wikipedia, opens in a new tab*) ends the
+> protein early
 
 The later appearances in the same unit are the word alone. The words of
 the sentence around the placeholder agree with the term's word: "un
@@ -35,9 +38,11 @@ the sentence around the placeholder agree with the term's word: "un
 checks. A word kept in English on a Spanish page, "mink", "ticked", is
 drawn with `lang="en"`, as the tag `<en>` does.
 
-The link is an `<a>` to the article, in the same tab. Its text is the
-term's word and "on Wikipedia" / "en Wikipedia" (`glossary.link`:
-"{word}, en Wikipedia" / "{word}, on Wikipedia").
+The link is an `<a>` to the article with `target="_blank"` and
+`rel="noopener noreferrer"`, underlined. Its text is the term's word,
+where it goes and what it does (`glossary.link`: "{word}, en
+Wikipedia, se abre en una pestaña nueva" / "{word}, on Wikipedia, opens
+in a new tab").
 
 ## 2. The format
 
@@ -78,12 +83,13 @@ each Wikipedia, by the session that wrote this spec.
 
 | id | word es / en | gloss es | gloss en | Wikipedia es | Wikipedia en |
 |---|---|---|---|---|---|
-| `factor` | factor / factor | la palabra de Mendel para lo que se hereda: lo que hoy llamamos gen | Mendel's word for what is inherited: what we now call a gene | Leyes de Mendel | Mendelian inheritance |
+| `factor` | factor / factor | la palabra de Mendel para lo que se hereda: lo que hoy llamamos un gen en el sentido mendeliano, la variación entre individuos | Mendel's word for what is inherited: what we now call a gene in the Mendelian sense, the variation between individuals | Leyes de Mendel | Mendelian inheritance |
 | `locus` | locus, loci / locus, loci | el sitio de un gen en un cromosoma | the place of a gene on a chromosome | Locus | Locus (genetics) |
 | `allele` | alelo / allele | una de las formas de un gen | one of the forms of a gene | Alelo | Allele |
 | `dominant` | dominante / dominant | un alelo que se nota con una sola copia | an allele that shows with one copy | Dominancia (genética) | Dominance (genetics) |
+| `incompleteDominance` | dominancia incompleta / incomplete dominance | cuando el heterocigoto queda entre los dos homocigotos: una copia da algo, dos dan más | when the heterozygote falls between the two homozygotes: one copy gives some, two give more | Dominancia incompleta | Dominance (genetics) (Incomplete dominance redirects there) |
 | `recessive` | recesivo / recessive | un alelo que solo se nota con dos copias | an allele that shows only with two copies | Dominancia (genética) | Dominance (genetics) |
-| `pigmentCell` | célula de pigmento / pigment cell | una célula de la piel que fabrica el color del pelo y de los ojos (un melanocito) | a skin cell that makes the colour of the hair and the eyes (a melanocyte) | Melanocito | Melanocyte |
+| `pigmentCell` | célula de pigmento / pigment cell | una célula de la piel, de los folículos del pelo y del ojo que fabrica pigmento (un melanocito) | a cell of the skin, the hair follicles and the eye that makes pigment (a melanocyte) | Melanocito | Melanocyte |
 | `eumelanin` | eumelanina / eumelanin | el pigmento negro o marrón | the black or brown pigment | Melanina | Melanin |
 | `phaeomelanin` | feomelanina / phaeomelanin | el pigmento rojo-amarillo | the red-yellow pigment | Melanina | Melanin |
 | `enzyme` | enzima / enzyme | una proteína que hace que una reacción ocurra en la célula | a protein that makes a reaction happen in the cell | Enzima | Enzyme |

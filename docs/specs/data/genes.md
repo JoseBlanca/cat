@@ -75,8 +75,8 @@ locus; every entry of that locus carries them.
 | `genes.panel.howTo` | Elige un alelo, o ve a un {term:locus} del editor, para leer aquí sobre su gen. | Choose an allele, or move to a {term:locus} in the editor, to read about its gene here. |
 | `genes.panel.thisCat` | Este gato: {genotype} | This cat: {genotype} |
 | `genes.panel.carried` | en este gato | in this cat |
-| `genes.editorHint.wide` | El panel junto al editor explica el gen del locus en el que estás. | The panel beside the editor explains the gene of the locus you are on. |
-| `genes.editorHint.narrow` | El botón «Sobre el locus» de cada fila explica su gen. | Each row's "About the locus" button explains its gene. |
+| `genes.editorHint.wide` | El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor. | Each row's "About locus…" button explains its gene in the panel beside the editor. |
+| `genes.editorHint.narrow` | El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila. | Each row's "About locus…" button explains its gene under the row. |
 | `genes.info` | Sobre el {locus} | About {locus} |
 | `genes.link` | Más sobre este gen | More about this gene |
 | `genes.status.geneAndVariant` | gen y variante conocidos | gene and variant known |
@@ -130,9 +130,9 @@ in the O line, and not by the two forms above.
 |---|---|---|
 | `genes.C.molecular` | La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el rojo. | The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and red. |
 | `genes.C.allele.C.looks` | Color completo. Es {term:dominant} sobre los otros tres. | Full colour. It is {term:dominant} over the other three. |
-| `genes.C.allele.cb.looks` | Sepia (birmano): el cuerpo algo más pálido que las {term:points}, y ojos dorados. Con {cs} da el {term:mink}. Es {term:dominant} sobre {c}. | Sepia (Burmese): the body a little paler than the {term:points}, and gold eyes. With {cs} it gives {term:mink}. It is {term:dominant} over {c}. |
+| `genes.C.allele.cb.looks` | Sepia (birmano): el cuerpo algo más pálido que las {term:points}, y ojos dorados. Con {cs} da el {term:mink}. Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | Sepia (Burmese): the body a little paler than the {term:points}, and gold eyes. With {cs} it gives {term:mink}. It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
 | `genes.C.allele.cb.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} rinde menos. | One {term:aminoAcid} changes, and the {term:enzyme} works less. |
-| `genes.C.allele.cs.looks` | Siamés: cuerpo pálido con las {term:points} oscuras, y ojos azules. Es {term:dominant} sobre {c}. | Siamese: a pale body with dark {term:points}, and blue eyes. It is {term:dominant} over {c}. |
+| `genes.C.allele.cs.looks` | Siamés: cuerpo pálido con las {term:points} oscuras, y ojos azules. Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | Siamese: a pale body with dark {term:points}, and blue eyes. It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
 | `genes.C.allele.cs.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} falla a la temperatura del cuerpo; solo se oscurecen las partes más frías. | One {term:aminoAcid} changes, and the {term:enzyme} fails at body temperature; only the cooler parts darken. |
 | `genes.C.allele.c.looks` | Albino: blanco, con ojos azul pálido. Solo se nota con dos copias: es {term:recessive}. | Albino: white, with pale blue eyes. It shows only with two copies: it is {term:recessive}. |
 | `genes.C.allele.c.dna` | Falta una {term:base} y la {term:enzyme} se pierde. | One {term:base} is missing, and the {term:enzyme} is lost. |
@@ -151,14 +151,15 @@ in the O line, and not by the two forms above.
 | key | es | en |
 |---|---|---|
 | `genes.I.molecular` | No se conoce su gen molecular: está en una región del cromosoma D2, sin identificar. El plateado es un gen mendeliano, un {term:factor} que solo conocemos por cómo se hereda. | Its molecular gene is not known: it lies in a region of chromosome D2, not yet identified. Silver is a Mendelian gene, a {term:factor} known only by how it is inherited. |
-| `genes.I.allele.I.looks` | Plateado: en un atigrado, el fondo queda casi blanco; en un gato liso, humo: pelos oscuros con la base pálida. Los registros clásicos de criadores lo describen como {term:dominant} sobre {i}; ningún artículo actual lo ha confirmado. | Silver: on a tabby, the ground turns near white; on a solid cat, smoke: dark hairs with a pale base. Classical breeding records describe it as {term:dominant} over {i}; no current paper has confirmed it. |
-| `genes.I.allele.I.dna` | No se conoce su cambio en el ADN. Frena el pigmento del pelo, más la {term:phaeomelanin} que la {term:eumelanin}. | Its change in the DNA is not known. It suppresses pigment in the hair, the {term:phaeomelanin} more than the {term:eumelanin}. |
+| `genes.I.allele.I.looks` | Plateado: en un atigrado, el fondo queda casi blanco; en un gato liso, humo: pelos oscuros con la base pálida. La literatura clásica y un laboratorio comercial lo describen como {term:dominant} sobre {i}; ningún artículo actual lo ha confirmado. | Silver: on a tabby, the ground turns near white; on a solid cat, smoke: dark hairs with a pale base. The classical literature and a commercial laboratory describe it as {term:dominant} over {i}; no current paper has confirmed it. |
+| `genes.I.allele.I.dna` | El cambio que usa un test comercial no se ha publicado. Frena el pigmento del pelo, más la {term:phaeomelanin} que la {term:eumelanin}. | The change used by a commercial test has not been published. It suppresses pigment in the hair, the {term:phaeomelanin} more than the {term:eumelanin}. |
 | `genes.I.allele.i.looks` | Fondo de color normal. | Normal ground colour. |
 
-That I is dominant rests on Turner and Robinson 1980 [R80], cited
-through OMIA and not read, and a laboratory's page; the research marks a
-current published source UNVERIFIED (section 10.14), so the line says
-"no current paper has confirmed it".
+That I is dominant rests on Turner and Robinson 1980 [R80], a paper in
+the *Journal of Heredity* cited through OMIA and not read here, and on
+the page of a commercial laboratory; the research marks a current
+published source UNVERIFIED (section 10.14), so the line says "no
+current paper has confirmed it".
 
 **T**, *LVRN* (sources: R13, R77, research 10.8):
 
@@ -179,7 +180,13 @@ current published source UNVERIFIED (section 10.14), so the line says
 | `genes.Ti.allele.Tiwt.looks` | Sin <en>ticked</en>: el dibujo es el que fija el {term:locus} T. | Not ticked: the pattern is the one the T {term:locus} sets. |
 
 Ti<sup>A</sup> is semidominant (research 1.2, Ti), so its line says what
-one copy and two copies give, not one of the two forms.
+one copy and two copies give, not one of the two forms. S is exempt in
+the same way: it is incompletely dominant over w<sup>+</sup> (research
+1.2 and 10.11).
+
+The c<sup>b</sup> and c<sup>s</sup> lines carry the research's mark:
+that c<sup>b</sup>/c and c<sup>s</sup>/c look like the homozygotes is
+UNVERIFIED (research, table 2.2 and section 10.14).
 
 **Sp**, gene unknown (sources: R16, research 10.10, 1.2):
 
@@ -196,7 +203,7 @@ one copy and two copies give, not one of the two forms.
 | `genes.KIT.molecular` | Un receptor que las {term:pigmentCell:plural} jóvenes necesitan para sobrevivir mientras viajan hasta la piel; donde no llegan, el pelo es blanco. | A receptor that young {term:pigmentCell:plural} need to survive while they travel to the skin; where they do not arrive, the hair is white. |
 | `genes.KIT.allele.W.looks` | Todo blanco; los ojos azules y la sordera son más frecuentes. Es {term:dominant} sobre los otros tres. | All white; blue eyes and deafness are more frequent. It is {term:dominant} over the other three. |
 | `genes.KIT.allele.W.dna` | Un trozo corto de un {term:retrovirus} antiguo está insertado en un {term:intron} del gen. | A short piece of an old {term:retrovirus} sits in an {term:intron} of the gene. |
-| `genes.KIT.allele.S.looks` | Manchas blancas: una copia da algo de blanco y dos copias mucho más, con mucho solapamiento. Es {term:dominant} sobre {wwt}, y se supone que sobre {wg}. | White spotting: one copy gives some white and two copies much more, with wide overlap. It is {term:dominant} over {wwt}, and assumed to be over {wg}. |
+| `genes.KIT.allele.S.looks` | Manchas blancas, con {term:incompleteDominance} sobre {wwt}: una copia da algo de blanco y dos copias mucho más, con mucho solapamiento. Se supone que domina sobre {wg}. | White spotting, incompletely dominant over {wwt} ({term:incompleteDominance}): one copy gives some white and two copies much more, with wide overlap. It is assumed to be dominant over {wg}. |
 | `genes.KIT.allele.S.dna` | El {term:retrovirus} entero, en el mismo sitio. | The whole {term:retrovirus}, at the same place. |
 | `genes.KIT.allele.wwt.looks` | Sin blanco. Es {term:dominant} sobre {wg}. | No white. It is {term:dominant} over {wg}. |
 | `genes.KIT.allele.wg.looks` | Solo las patas blancas (guantes). Solo se nota con dos copias: es {term:recessive}. | White paws only (gloves). It shows only with two copies: it is {term:recessive}. |

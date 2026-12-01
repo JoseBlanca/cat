@@ -96,16 +96,18 @@ this screen writes an allele by hand.
   pale blue for c/c (research, table 2.2). Under W they come from the
   seed, tied to the KIT pair (the eyes note).
 - **The genotype editor**, offering XX, XY and XXY.
-- **The gene panel** (phase 6), after the editor, on a wide screen: at
-  first the two meanings of "gene" and how to fill the panel; then the
-  locus of the last of these: the focus entering a row's menu, a change
-  of an allele or of the complement (O), a mouse pointer entering a row.
-  It shows the cat's genotype at that locus and marks the alleles the
-  cat carries, and stays in view while the editor scrolls. On a narrow
-  screen there is no panel: each row's info button opens the same
-  summary under the row. A visible line above the editor says where the
-  explanation is. Technical words are glossed and linked to Wikipedia
-  in the page's language (`docs/specs/data/glossary.md`). Its link to
+- **The gene panel** (phase 6), after the editor, on a wide screen
+  (52em and more): at first the two meanings of "gene" and how to fill
+  the panel; then the locus of the last of these: a change of an allele
+  or of the complement (O), a mouse pointer entering a row, or a row's
+  info button, "About locus A (agouti)", which also brings the focus to
+  the panel. Keyboard focus moving past the rows does not change it. It
+  shows the cat's genotype at that locus and marks the alleles the cat
+  carries, and stays in view while the editor scrolls. On a narrow
+  screen there is no panel: the info button opens the same summary
+  under the row. A visible line above the editor names the buttons.
+  Technical words are glossed and linked to Wikipedia in the page's
+  language, in a new tab (`docs/specs/data/glossary.md`). Its link to
   the gene's page waits for the gene pages.
 - **The header**, with a link to the home page; the home page gets a
   link to the builder.
@@ -307,10 +309,11 @@ standard is WCAG 2.2 at level AA.
   between them; the blocks of the editor and the panel's locus are a
   level below.
 - **Keyboard order**: the link to the home page, the re-roll button,
-  then the genotype editor's menus in its own order, with a row's info
-  button after its menus on a narrow screen. In the gene panel only its
-  Wikipedia links take the focus; a screen-reader user reaches it after
-  the editor, as its spec says, and its changes are not announced. The cat is a
+  then the genotype editor's menus in its own order, with each row's
+  info button after its menus. In the gene panel its scrolling area,
+  when it overflows, and its Wikipedia links take the focus; a row's
+  info button brings the focus to it, and its changes are not
+  announced. The cat is a
   picture and takes no focus.
 - **The cat** is read as one picture with its short name, and its
   description is read on demand (WCAG 1.1.1, text alternatives); the
