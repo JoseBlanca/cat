@@ -1,7 +1,9 @@
 /**
  * The coat builder's screen (`docs/specs/apps/builder/screen.md`): the
- * genotype editor, the cat drawn from it at once, the seed with its
- * re-roll, the notes, and the gene panel beside the editor.
+ * genotype editor, the cat drawn from it at once, the button that draws
+ * another cat of the same genotype, the notes, and the gene panel beside
+ * the editor. The seed is not shown: it is the state the button changes,
+ * and what the link of piece 3 will carry.
  *
  * The page holds, once, what the user chose: the genotype with its
  * complement, the spare X and the seed (the environment). The builder
@@ -29,13 +31,14 @@ import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
-import { type Language, LOCALES } from "../../ui/language.ts";
+import type { Language } from "../../ui/language.ts";
 import { randomSeed } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
 import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
+import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
 import { describeCat } from "./describeCat.ts";
@@ -94,35 +97,33 @@ export function BuilderApp({
   });
   const catHeading = useId();
   const genotypeHeading = useId();
-  const seedAbout = useId();
+  const rerollAbout = useId();
+  const rerollNothing = useId();
   const { cat, plan } = catOf(choice);
   const say = formatMessageIn(language);
-  const seedText = new Intl.NumberFormat(LOCALES[language], {
-    useGrouping: false,
-  }).format(choice.seed);
 
-  /** Makes one change of the choice, and announces whether the cat changed. */
-  function change(next: Choice, withSeed: boolean): void {
+  /**
+   * Makes one change of the choice, and announces whether the cat changed
+   * or looks the same, by `samePlan`: a masked allele changed, or a press
+   * of the button drew the same cat again.
+   */
+  function change(next: Choice): void {
     const same = samePlan(plan, catOf(next).plan);
     setChoice(next);
-    const seed = new Intl.NumberFormat(LOCALES[language], {
-      useGrouping: false,
-    }).format(next.seed);
-    const words = [
-      ...(withSeed
-        ? [say(builder["builder.announce.seed"], { seed }).text]
-        : []),
+    announcer.announce(
       say(
         same
           ? builder["builder.announce.same"]
           : builder["builder.announce.changed"],
       ).text,
-    ];
-    announcer.announce(words.join(" "));
+    );
   }
 
   const notes = catNotes(cat, language);
   const reroll = say(builder["builder.reroll"]);
+  // When the genotype leaves nothing to chance, the button is inactive,
+  // which is itself the lesson (use case B2).
+  const nothingToChance = plan.seeded.length === 0;
 
   return (
     <AnnouncerContext value={announcer}>
@@ -153,28 +154,32 @@ export function BuilderApp({
                 description={describeCat(cat, language)}
               />
             </div>
-            <div className={classOf(styles, "seedRow")}>
-              <p>{say(builder["builder.seed"], { seed: seedText }).node}</p>
+            <div className={classOf(styles, "rerollRow")}>
               <Button
                 label={reroll}
+                inactive={nothingToChance}
                 onPress={() => {
-                  change({ ...choice, seed: randomSeed() }, true);
+                  change({ ...choice, seed: randomSeed() });
                 }}
-                describedBy={seedAbout}
+                describedBy={
+                  nothingToChance
+                    ? `${rerollNothing} ${rerollAbout}`
+                    : rerollAbout
+                }
               />
+              {/* The reason is for screen readers: the owner chose colour
+                  alone on the screen. */}
+              <ScreenReaderOnly id={rerollNothing}>
+                {say(builder["builder.reroll.nothing"]).node}
+              </ScreenReaderOnly>
             </div>
-            <p id={seedAbout} className={classOf(styles, "aside")}>
+            <p id={rerollAbout} className={classOf(styles, "aside")}>
               {
-                say(builder["builder.seed.about"], {
+                say(builder["builder.reroll.about"], {
                   W: alleleMessage("KIT", "W"),
                 }).node
               }
             </p>
-            {plan.seeded.length === 0 && (
-              <p className={classOf(styles, "aside")}>
-                {say(builder["builder.nothingDrawn"]).node}
-              </p>
-            )}
             {notes.length > 0 && (
               <div className={classOf(styles, "notes")}>
                 {notes.map((note) => (
@@ -207,7 +212,7 @@ export function BuilderApp({
               complements={COMPLEMENTS}
               language={language}
               onChange={(genotype, spare) => {
-                change({ ...choice, genotype, spare }, false);
+                change({ ...choice, genotype, spare });
               }}
               onLocusActive={(locus, by) => {
                 // The mouse moving in a row repeats its locus: the same

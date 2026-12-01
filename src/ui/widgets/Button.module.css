@@ -28,3 +28,13 @@
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
+
+/* Inactive: told by its colours alone, as the owner decided; its reason
+   is read by screen readers. No change on hover or press. */
+.button[aria-disabled="true"] {
+  border-color: var(--color-text-disabled);
+  background: var(--color-surface);
+  color: var(--color-text-disabled);
+  cursor: default;
+  opacity: 1;
+}

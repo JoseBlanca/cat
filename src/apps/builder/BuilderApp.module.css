@@ -131,7 +131,7 @@
   background: var(--color-stage);
 }
 
-.seedRow {
+.rerollRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
