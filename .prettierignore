@@ -6,3 +6,13 @@
 # writes it.
 assets/cat/preview.html
 tools/cat-art/preview.tmpl.html
+
+# The realistic alternative's preview is written by
+# tools/cat-art-realistic/build_preview.py from its template, kept as
+# that script writes it, like the preview above.
+assets/cat-alternatives/realistic/preview.html
+tools/cat-art-realistic/preview.tmpl.html
+
+# The draw-time benchmark of the artwork is a script of the artist's
+# tools, run by hand with node, not code of the site (tools/cat-art/README.md).
+tools/cat-art/bench.cjs

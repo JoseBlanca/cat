@@ -196,6 +196,9 @@ export default defineConfig(
     "test-results/",
     "screens/",
     ".claude/",
+    // The artwork's draw-time benchmark, a CommonJS script of the
+    // artist's tools run by hand, not code of the site.
+    "tools/cat-art/bench.cjs",
   ]),
   {
     files: ["**/*.{ts,tsx}"],
