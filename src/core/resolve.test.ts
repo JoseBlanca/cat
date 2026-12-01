@@ -394,20 +394,32 @@ describe("the research's rows, section 2.1", () => {
     const p = resolve(cat({ KIT: ["W", "wwt"], C: ["c", "c"] }));
     expect(whiteCoat(p).causes).toEqual(["kit", "albino"]);
     expect(p.eyes).toEqual({ kind: "forced", colour: "paleBlue", by: "TYR" });
+    expect(p.steps[0].stops).toBe(true);
+    expect(p.steps[1].stops).toBe(true);
     expect(p.steps[1].albino).toBe(true);
     expect(p.steps[1].hidden).toBe(false);
   });
 
-  test("row 2: c/c alone is white because of albino, and hides the TYR class albino", () => {
-    const coat = whiteCoat(resolve(cat({ C: ["c", "c"] })));
+  test("row 2: c/c alone is white because of albino, hides the TYR class albino, and has eyes forced pale blue", () => {
+    const p = resolve(cat({ C: ["c", "c"] }));
+    const coat = whiteCoat(p);
     expect(coat.causes).toEqual(["albino"]);
     expect(coat.hidden.tyr).toBe("albino");
+    expect(p.eyes).toEqual({ kind: "forced", colour: "paleBlue", by: "TYR" });
   });
 
   test("row 4: a red a/a male shows his pattern in his one orange area", () => {
     const coat = colouredCoat(resolve(cat({ A: ["a", "a"] }, MALE_ORANGE)));
     expect(coat.orange).toEqual({ kind: "full" });
     expect(areas(coat)).toEqual([{ orange: true, patternVisible: true }]);
+  });
+
+  test("row 7: a red a/a male with I is a red smoke, not a cameo tabby", () => {
+    const coat = colouredCoat(
+      resolve(cat({ A: ["a", "a"], I: ["I", "i"] }, MALE_ORANGE)),
+    );
+    expect(coat.orange).toEqual({ kind: "full" });
+    expect(coat.silver).toBe("smoke");
   });
 
   test("row 5: ticked on a/a is ticked, and hidden in the one non-orange area", () => {
@@ -503,6 +515,20 @@ describe("the domain spec's naming table, at the phenotype", () => {
     });
   });
 
+  test("a/a B/B D/D O/o S/S female: calico too, with high white spotting", () => {
+    const coat = colouredCoat(
+      resolve(cat({ A: ["a", "a"], KIT: ["S", "S"] }, FEMALE_TORTIE)),
+    );
+    expect(coat).toMatchObject({
+      orange: {
+        kind: "tortie",
+        patchSize: "calico",
+        patchSizeCertainty: "unverified",
+      },
+      whiteSpotting: "spottingHigh",
+    });
+  });
+
   test("A/A b/b D/d I/i tb/tb o male: chocolate silver classic tabby", () => {
     const coat = colouredCoat(
       resolve(
@@ -566,7 +592,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
     }
   });
 
-  test("W/- with anything: white", () => {
+  test("W/- with anything: white, and with cs/c eyes forced blue by TYR", () => {
     for (const kit of [
       ["W", "W"],
       ["W", "S"],
@@ -586,6 +612,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
         ),
       );
       expect(whiteCoat(p).causes).toEqual(["kit"]);
+      expect(p.eyes).toEqual({ kind: "forced", colour: "blue", by: "TYR" });
     }
   });
 });
@@ -721,10 +748,84 @@ describe("cases a reader might not expect", () => {
     expect(p.steps[4]).toMatchObject({ t: "blotched", sp: "spotted" });
   });
 
+  test("Ti hides Sp: TiA/TiA with Sp/sp is ticked, and the pattern step keeps Sp spotted", () => {
+    const p = resolve(cat({ Ti: ["TiA", "TiA"], Sp: ["Sp", "sp"] }));
+    expect(colouredCoat(p).pattern).toBe("ticked");
+    expect(p.steps[4].sp).toBe("spotted");
+  });
+
   test("the KIT step and the eyes under W give the pair in order of dominance", () => {
     const p = resolve(cat({ KIT: ["wg", "W"] }));
     expect(p.steps[0].alleles).toEqual(["W", "wg"]);
     expect(p.eyes).toEqual({ kind: "kitWhite", kit: ["W", "wg"] });
+  });
+});
+
+describe("what a white coat hides", () => {
+  test("a W/wwt cat hides its whole colour, its TYR class and its spotting masked by W", () => {
+    const coat = whiteCoat(
+      resolve(
+        cat(
+          {
+            KIT: ["W", "wwt"],
+            A: ["a", "a"],
+            B: ["bl", "bl"],
+            C: ["cs", "cs"],
+            D: ["d", "d"],
+            I: ["I", "i"],
+            T: ["tb", "tb"],
+          },
+          FEMALE_TORTIE,
+        ),
+      ),
+    );
+    expect(coat.hidden).toEqual({
+      orange: {
+        kind: "tortie",
+        patchSize: "tortie",
+        patchSizeCertainty: "unverified",
+      },
+      eumelanin: "cinnamon",
+      dilute: true,
+      agouti: false,
+      pattern: "blotched",
+      silver: "smoke",
+      tyr: "point",
+      whiteSpotting: "maskedByW",
+    });
+  });
+
+  test("a c/c cat without W hides its whole colour, the TYR class albino and its white spotting", () => {
+    const coat = whiteCoat(
+      resolve(
+        cat(
+          {
+            KIT: ["S", "S"],
+            A: ["a", "a"],
+            B: ["bl", "bl"],
+            C: ["c", "c"],
+            D: ["d", "d"],
+            I: ["I", "i"],
+            T: ["tb", "tb"],
+          },
+          FEMALE_TORTIE,
+        ),
+      ),
+    );
+    expect(coat.hidden).toEqual({
+      orange: {
+        kind: "tortie",
+        patchSize: "calico",
+        patchSizeCertainty: "unverified",
+      },
+      eumelanin: "cinnamon",
+      dilute: true,
+      agouti: false,
+      pattern: "blotched",
+      silver: "smoke",
+      tyr: "albino",
+      whiteSpotting: "spottingHigh",
+    });
   });
 });
 
