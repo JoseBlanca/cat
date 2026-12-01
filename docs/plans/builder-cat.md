@@ -176,6 +176,42 @@ that opens in a new tab.
 **Tests:** all those the specs list. Screenshots of the states again,
 in both languages and both themes.
 
+### Phase 7: the summary panel, the popovers and the seed button
+
+Decided by the owner on 1 December 2026, after seeing phase 6. The
+specs were revised, reviewed in a third round and approved the same
+day, up to `ad3ed21`.
+
+**The panel is a summary.** It shows:
+- a heading, which becomes a link once the gene pages exist;
+- the cat's genotype at the locus;
+- one line on the gene;
+- one short line per allele;
+- "(assumed)" on the Sp and I lines, and on the S line where it
+  concerns w<sup>g</sup>;
+- for each carried allele, "in this cat", or "in this cat, hidden" when
+  it does not show. This is decided by a new core function,
+  `allelesInView(norm, locus)`.
+
+Status, location, dominance and the DNA lines move to the gene pages,
+kept in `genes.md` §4.
+
+**The terms are popovers.** A term has colour and a dotted underline,
+and opens a dialog with its definition and a Wikipedia link. "Factor"
+becomes "Mendelian variation".
+
+**A new-tab link** carries an icon and screen-reader-only text.
+
+**The seed button:**
+- no number is printed;
+- each press gives another cat;
+- when nothing is left to chance, it is inactive, shown by its colour
+  only and `aria-disabled`, with the reason given to screen readers;
+- the announcement comes through `samePlan`.
+
+**Tests:** all those the specs list. Screenshots of the states again,
+in both languages and both themes.
+
 ## Left out
 
 - **Names, EMS codes and the words of the steps:** piece 2.
