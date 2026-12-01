@@ -13,13 +13,13 @@ function withLocus(locus: LocusKey, fields: Record<string, unknown>): unknown {
 describe("loci.json", () => {
   test("is read, and holds the loci of loci.ts and no other", () => {
     const read = readLociData(lociJson);
-    expect(read.ok).toBe(true);
+    expect(read).toMatchObject({ ok: true });
     expect(new Set(Object.keys(lociJson))).toEqual(new Set(LOCI));
   });
 
   test.each(LOCI)("%s has the alleles of loci.ts, in its order", (locus) => {
     const read = readLociData(lociJson);
-    if (!read.ok) throw new Error(read.error.kind);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
     expect(read.value[locus].alleles.map((allele) => allele.id)).toEqual(
       ALLELES[locus],
     );
@@ -27,14 +27,14 @@ describe("loci.json", () => {
 
   test.each(LOCI)("%s flags as wild type the allele loci.ts names", (locus) => {
     const read = readLociData(lociJson);
-    if (!read.ok) throw new Error(read.error.kind);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
     const wild = read.value[locus].alleles.filter((allele) => allele.wildType);
     expect(wild.map((allele) => allele.id)).toEqual([WILD_TYPE[locus]]);
   });
 
   test("the symbols are those of the spec's table", () => {
     const read = readLociData(lociJson);
-    if (!read.ok) throw new Error(read.error.kind);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
     const symbols = Object.fromEntries(
       LOCI.map((locus) => [
         locus,
@@ -61,7 +61,7 @@ describe("loci.json", () => {
 
   test("Sp's dominance is assumed, KIT's S/wg is assumed, and every other order is established", () => {
     const read = readLociData(lociJson);
-    if (!read.ok) throw new Error(read.error.kind);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
     const dominance = Object.fromEntries(
       LOCI.map((locus) => [locus, read.value[locus].dominance]),
     );
@@ -96,7 +96,7 @@ describe("loci.json", () => {
 
   test("the chromosomes and positions are those of the research, section 6, and I's of section 1.2", () => {
     const read = readLociData(lociJson);
-    if (!read.ok) throw new Error(read.error.kind);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
     const rows = Object.fromEntries(
       LOCI.map((locus) => {
         const { chromosome, position } = read.value[locus];
@@ -125,7 +125,7 @@ describe("loci.json", () => {
 
   test("I's position is on the 2009 assembly, not lifted over; the others are confirmed on Fca126", () => {
     const read = readLociData(lociJson);
-    if (!read.ok) throw new Error(read.error.kind);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
     expect(read.value.I.position).toEqual({
       assembly: "2009",
       startMb: 95.87,
@@ -143,7 +143,7 @@ describe("loci.json", () => {
 
   test("the genes, chromosomes and statuses are those of the research, sections 1.1 and 6", () => {
     const read = readLociData(lociJson);
-    if (!read.ok) throw new Error(read.error.kind);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
     const rows = Object.fromEntries(
       LOCI.map((locus) => {
         const { gene, chromosome, status } = read.value[locus];
