@@ -319,6 +319,58 @@
     "kind": "reference",
     "citation": "Turner P, Robinson R. 1980. Melanin inhibitor: a dominant gene in the domestic cat. *J Hered* 71:427. PMID 7217657. Cited through OMIA 001584; not read."
   },
+  "R81": {
+    "kind": "reference",
+    "citation": "Kacser H, Burns JA. 1981. The molecular basis of dominance. *Genetics* 97:639–666. doi:10.1093/genetics/97.3-4.639. PMID 7297851, PMC1214416. (general principle; abstract read)"
+  },
+  "R82": {
+    "kind": "reference",
+    "citation": "Wilkie AO. 1994. The molecular basis of genetic dominance. *J Med Genet* 31:89–98. doi:10.1136/jmg.31.2.89. PMID 8182727, PMC1049666. (general principle; abstract read)"
+  },
+  "R83": {
+    "kind": "reference",
+    "citation": "Zschocke J, Byers PH, Wilkie AOM. 2023. Mendelian inheritance revisited: dominance and recessiveness in medical genetics. *Nat Rev Genet* 24:442–463. doi:10.1038/s41576-023-00574-0. PMID 36806206. (general principle; abstract read)"
+  },
+  "R84": {
+    "kind": "reference",
+    "citation": "Kwon BS, Halaban R, Chintamaneni C. 1989. Molecular basis of mouse Himalayan mutation. *Biochem Biophys Res Commun* 161:252–260. doi:10.1016/0006-291x(89)91588-x. PMID 2567165. (mouse; abstract read)"
+  },
+  "R85": {
+    "kind": "reference",
+    "citation": "Nocka K, Tan JC, Chiu E, Chu TY, Ray P, Traktman P, Besmer P. 1990. Molecular bases of dominant negative and loss of function mutations at the murine c-kit/white spotting locus: W37, Wv, W41 and W. *EMBO J* 9:1805–1813. doi:10.1002/j.1460-2075.1990.tb08305.x. PMID 1693331, PMC551885. (mouse; abstract read)"
+  },
+  "R86": {
+    "kind": "reference",
+    "citation": "Hébert JM, Rosenquist T, Götz J, Martin GR. 1994. FGF5 as a regulator of the hair growth cycle: evidence from targeted and spontaneous mutations. *Cell* 78:1017–1025. doi:10.1016/0092-8674(94)90276-3. PMID 7923352. (mouse; abstract read)"
+  },
+  "R87": {
+    "kind": "reference",
+    "citation": "Anderson H, Davison S, Lytle KM, Honkanen L, Freyer J, Mathlin J, Kyöstilä K, Inman L, Louviere A, Chodroff Foran R, Forman OP, Lohi H, Donner J. 2022. Genetic epidemiology of blood type, disease and trait variants, and genome-wide genetic diversity in over 11,000 domestic cats. *PLoS Genet* 18:e1009804. doi:10.1371/journal.pgen.1009804. PMID 35709088, PMC9202916. Per-breed counts read from S4 Table (https://journals.plos.org/plosgenetics/article/file?type=supplementary&id=10.1371/journal.pgen.1009804.s004) and breed sizes from S1 Table (same URL ending s001); methods read from the full text."
+  },
+  "R88": {
+    "kind": "reference",
+    "citation": "CFA breed standards, one PDF per breed, linked from https://cfa.org/breed/<breed>/ and served at https://cfa.org/wp-content/uploads/2024/03/<breed>-standard.pdf (the Abyssinian under /2024/02/): 32 standards with \"©2026\" footers and revision years from 1997 to 2026 as printed in each. The colour-class lists at the end of each PDF are marked \"for reference purposes only and not an official part of the CFA Show Standard\"; they were checked against the standard's text. https://cfa.org/breed/nebelung/ returns 404 (not a CFA breed)."
+  },
+  "R89": {
+    "kind": "reference",
+    "citation": "FIFe breed standards, linked from https://fifeweb.org/cats/breeds/, headers dated 01.01.2026 (BLH/BSH and SIB/NEM 01.07.2026): https://fifeweb.org/wp-content/uploads/2023/10/ followed by BAL-SIA-OLH-OSH.pdf, BUR.pdf, SBI.pdf, RAG.pdf, EXO-PER.pdf, BLH-BSH.pdf, CHA.pdf, RUS.pdf, KOR.pdf, ABY-SOM.pdf, SIN.pdf, TUV.pdf, TUA.pdf, MCO.pdf, NFO.pdf, SIB-NEM.pdf, MAU.pdf, OCI.pdf, BEN.pdf, JBS.pdf, MAN-CYM.pdf, SPH.pdf, DRX.pdf and CRX.pdf; and https://fifeweb.org/wp-content/uploads/2025/05/Charcoal-BEN.pdf, https://fifeweb.org/wp-content/uploads/2025/08/Golden-BLH-BSH.pdf."
+  },
+  "R90": {
+    "kind": "reference",
+    "citation": "TICA, All Breed Standards, May 2025, https://tica.org/wp-content/uploads/2025/05/AllBreedStandards.pdf, read through the Wayback Machine copy https://web.archive.org/web/2025id_/https://tica.org/wp-content/uploads/2025/05/AllBreedStandards.pdf because tica.org refused automated access. It may be older than TICA's current standards."
+  },
+  "R91": {
+    "kind": "reference",
+    "citation": "GCCF, Russian Standard of Points, October 2025, https://www.gccfcats.org/wp-content/uploads/2025/11/Russian-SOPs.October-2025.pdf, and Russian Registration Policy, June 2025, https://www.gccfcats.org/wp-content/uploads/2025/08/Russian-Registration-Policy-June-2025.pdf."
+  },
+  "R92": {
+    "kind": "reference",
+    "citation": "GCCF, Tonkinese Standard of Points, June 2025, https://www.gccfcats.org/wp-content/uploads/2025/08/2025-06-Tonkinese-SOP-clean-copy-2.pdf, and Tonkinese EMS codes, issue 6, https://www.gccfcats.org/wp-content/uploads/2023/01/EMS-Codes-Tonkinese-issue-6-2023-01-01.pdf."
+  },
+  "R93": {
+    "kind": "reference",
+    "citation": "GCCF, Asian Standard of Points, May 2024 (the Bombay as the black Asian Self), https://www.gccfcats.org/wp-content/uploads/2024/07/Asian-SOP.May2024.pdf."
+  },
   "research 1": {
     "kind": "section",
     "title": "Locus-by-locus verification"
@@ -516,6 +568,78 @@
     "title": "Summary tables for the data file"
   },
   "research 10.14": {
+    "kind": "section",
+    "title": "What remained UNVERIFIED"
+  },
+  "research 11": {
+    "kind": "section",
+    "title": "Why an allele is dominant or recessive, and how each gene interacts with the others"
+  },
+  "research 11.1": {
+    "kind": "section",
+    "title": "The general principle"
+  },
+  "research 11.2": {
+    "kind": "section",
+    "title": "Part A: the mechanism of dominance, locus by locus"
+  },
+  "research 11.3": {
+    "kind": "section",
+    "title": "Part B: how each gene interacts with the others"
+  },
+  "research 11.4": {
+    "kind": "section",
+    "title": "Summary table for the data file"
+  },
+  "research 11.5": {
+    "kind": "section",
+    "title": "What remained UNVERIFIED"
+  },
+  "research 12": {
+    "kind": "section",
+    "title": "Breeds: their genotypes at the site's loci, for presets"
+  },
+  "research 12.1": {
+    "kind": "section",
+    "title": "The sources, and what each can say"
+  },
+  "research 12.2": {
+    "kind": "section",
+    "title": "Pointed breeds (TYR c^s)"
+  },
+  "research 12.3": {
+    "kind": "section",
+    "title": "Sepia and mink breeds (TYR c^b)"
+  },
+  "research 12.4": {
+    "kind": "section",
+    "title": "Breeds of one solid colour"
+  },
+  "research 12.5": {
+    "kind": "section",
+    "title": "Ticked breeds"
+  },
+  "research 12.6": {
+    "kind": "section",
+    "title": "Spotted breeds"
+  },
+  "research 12.7": {
+    "kind": "section",
+    "title": "Breeds defined by white"
+  },
+  "research 12.8": {
+    "kind": "section",
+    "title": "Breeds that allow many colours"
+  },
+  "research 12.9": {
+    "kind": "section",
+    "title": "What a preset cannot show"
+  },
+  "research 12.10": {
+    "kind": "section",
+    "title": "Summary table"
+  },
+  "research 12.11": {
     "kind": "section",
     "title": "What remained UNVERIFIED"
   }
