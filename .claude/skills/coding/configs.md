@@ -301,6 +301,12 @@ const noTsxFile = {
   selector: "Program",
   message: "src/core and src/render hold no component, so no .tsx file.",
 };
+// An import(), whose path may be any expression, passes by every rule of
+// the imports; the core and the drawing load all they need statically.
+const noImportCall = {
+  selector: "ImportExpression",
+  message: "src/core and src/render import statically, so the lint sees it.",
+};
 // What the tests share, fast-check and Vitest belong to the tests.
 const testOnly = {
   group: ["**/testSupport*", "fast-check", "vitest", "vitest/*"],
@@ -448,7 +454,7 @@ export default defineConfig(
         "error",
         { patterns: [render, ui, apps, library, textsAndColours, testOnly] },
       ],
-      "no-restricted-syntax": ["error", ...noComponent],
+      "no-restricted-syntax": ["error", ...noComponent, noImportCall],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
@@ -461,14 +467,14 @@ export default defineConfig(
         "error",
         { patterns: [ui, apps, library, testOnly] },
       ],
-      "no-restricted-syntax": ["error", ...noComponent],
+      "no-restricted-syntax": ["error", ...noComponent, noImportCall],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
   },
   {
     files: ["src/core/**/*.tsx", "src/render/**/*.tsx"],
-    rules: { "no-restricted-syntax": ["error", noTsxFile, ...noComponent] },
+    rules: { "no-restricted-syntax": ["error", noTsxFile, ...noComponent, noImportCall] },
   },
   {
     files: ["src/ui/**/*.{ts,tsx}", "src/apps/**/*.{ts,tsx}"],
@@ -557,6 +563,11 @@ export default defineConfig(
   file: the compiler adds one of `react/jsx-runtime` that no import rule
   sees, so a component in `src/render/x.tsx` would bring React into the
   drawing with every import rule passing.
+- **`noImportCall`** refuses `import()` in the core and the drawing.
+  `no-restricted-imports` reads only the static imports, and the path of
+  an `import()` may be built at run time, so it would load any layer or
+  any package past the rules above. The core and the drawing are small
+  and loaded whole; the screens may split their code with `import()`.
 - **`noTextInCode`** refuses a word in JSX and a literal string given to
   an attribute a user reads or hears, so that a text cannot be written in
   one language in the code (`i18n.md`); and the two ways of writing

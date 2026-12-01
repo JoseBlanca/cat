@@ -106,6 +106,22 @@ describe("src/render imports no library", () => {
   });
 });
 
+describe("src/core and src/render load no module by import()", () => {
+  test.each([
+    ["src/core/probe.ts", 'export const m = import("../ui/x.ts");'],
+    ["src/core/probe.ts", 'export const m = import("./x.ts");'],
+    ["src/render/probe.ts", 'export const m = import("react");'],
+    [
+      "src/render/probe.ts",
+      "export const m = (p: string): unknown => import(p);",
+    ],
+  ])("%s refuses %s", async (file, code) => {
+    expect(await refusedBy(file, `${code}\n`)).toEqual([
+      "no-restricted-syntax",
+    ]);
+  });
+});
+
 describe("src/core reads no text and no colour", () => {
   test.each([
     'import x from "../data/i18n/shell.json";',

@@ -42,6 +42,12 @@ const noTsxFile = {
   selector: "Program",
   message: "src/core and src/render hold no component, so no .tsx file.",
 };
+// An import(), whose path may be any expression, passes by every rule of
+// the imports; the core and the drawing load all they need statically.
+const noImportCall = {
+  selector: "ImportExpression",
+  message: "src/core and src/render import statically, so the lint sees it.",
+};
 // What the tests share, fast-check and Vitest belong to the tests.
 const testOnly = {
   group: ["**/testSupport*", "fast-check", "vitest", "vitest/*"],
@@ -215,7 +221,7 @@ export default defineConfig(
         "error",
         { patterns: [render, ui, apps, library, textsAndColours, testOnly] },
       ],
-      "no-restricted-syntax": ["error", ...noComponent],
+      "no-restricted-syntax": ["error", ...noComponent, noImportCall],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": [
         "error",
@@ -231,7 +237,7 @@ export default defineConfig(
         "error",
         { patterns: [ui, apps, library, testOnly] },
       ],
-      "no-restricted-syntax": ["error", ...noComponent],
+      "no-restricted-syntax": ["error", ...noComponent, noImportCall],
       "no-restricted-properties": ["error", ...noUnseeded],
       "@typescript-eslint/consistent-type-assertions": [
         "error",
@@ -242,7 +248,12 @@ export default defineConfig(
   {
     files: ["src/core/**/*.tsx", "src/render/**/*.tsx"],
     rules: {
-      "no-restricted-syntax": ["error", noTsxFile, ...noComponent],
+      "no-restricted-syntax": [
+        "error",
+        noTsxFile,
+        ...noComponent,
+        noImportCall,
+      ],
     },
   },
   {
