@@ -5,12 +5,12 @@
 
 import fc from "fast-check";
 import type { Genotype, SexChromosomes, XChromosome } from "./genotype.ts";
-import { ALLELES, type AlleleOf, type LocusId } from "./loci.ts";
+import { ALLELES, type AlleleOf, type Alleles, type LocusId } from "./loci.ts";
 
 /** Any pair of alleles of a locus, in any order. */
 function pairOf<L extends LocusId>(
   locus: L,
-): fc.Arbitrary<readonly [AlleleOf[L], AlleleOf[L]]> {
+): fc.Arbitrary<Alleles<AlleleOf[L]>> {
   const allele = fc.constantFrom(...ALLELES[locus]);
   return fc.tuple(allele, allele);
 }

@@ -22,9 +22,6 @@ import {
 /** Two alleles of a locus, the mother's first and the father's second. */
 export type Pair<X> = readonly [maternal: X, paternal: X];
 
-/** Two alleles of a locus with no claim of origin: a canonical pair. */
-export type Alleles<X> = readonly [X, X];
-
 /** The sex chromosomes: XX a female, XY a male, XXY a male with two X. */
 export type Karyotype = "XX" | "XY" | "XXY";
 

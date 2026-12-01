@@ -123,6 +123,14 @@ export interface AlleleOf {
   L: LAllele;
 }
 
+/**
+ * Two alleles of a locus with no claim of origin: a canonical pair, in
+ * order of dominance once `inDominanceOrder` has put it so
+ * (`docs/specs/core/genotype-and-resolve.md`, section 2). Declared here,
+ * where `genotype.ts` and the functions below both reach it.
+ */
+export type Alleles<X> = readonly [X, X];
+
 /** The alleles of each locus at run time, in order of dominance. */
 export const ALLELES: { readonly [L in LocusId]: readonly AlleleOf[L][] } = {
   O: O_ALLELES,
@@ -354,8 +362,8 @@ export function dominanceRank<L extends LocusId>(
  */
 export function inDominanceOrder<L extends LocusId>(
   locus: L,
-  pair: readonly [AlleleOf[L], AlleleOf[L]],
-): readonly [AlleleOf[L], AlleleOf[L]] {
+  pair: Alleles<AlleleOf[L]>,
+): Alleles<AlleleOf[L]> {
   const [first, second] = pair;
   return dominanceRank(locus, second) < dominanceRank(locus, first)
     ? [second, first]
@@ -368,7 +376,7 @@ export function inDominanceOrder<L extends LocusId>(
  */
 export function classOf<L extends AutosomalLocus>(
   locus: L,
-  pair: readonly [AlleleOf[L], AlleleOf[L]],
+  pair: Alleles<AlleleOf[L]>,
 ): ClassOf[L] {
   const [first, second] = inDominanceOrder(locus, pair);
   const table = CLASS_TABLES[locus];
