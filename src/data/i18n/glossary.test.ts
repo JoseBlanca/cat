@@ -77,6 +77,27 @@ describe("glossary.json", () => {
     }
   });
 
+  test("no term stands for Mendel's factor, and no text says it: the site says Mendelian variation", () => {
+    expect(Object.hasOwn(GLOSSARY, "factor")).toBe(false);
+    expect(Object.hasOwn(GLOSSARY, "mendelianVariation")).toBe(true);
+    for (const [where, text] of texts()) {
+      expect(text, where).not.toMatch(/Mendel's factor|factor de Mendel/i);
+      expect(text, where).not.toMatch(
+        /what Mendel called|lo que Mendel llamaba/i,
+      );
+    }
+  });
+
+  test("no gloss holds a term, so that a popover never opens another", () => {
+    for (const [id, term] of Object.entries(GLOSSARY)) {
+      for (const language of LANGUAGES) {
+        expect(term.gloss[language], `${id} ${language}`).not.toMatch(
+          /\{term:/,
+        );
+      }
+    }
+  });
+
   test("every title gives a well-formed address on the Wikipedia of its language", () => {
     for (const [id, term] of Object.entries(GLOSSARY)) {
       for (const language of LANGUAGES) {

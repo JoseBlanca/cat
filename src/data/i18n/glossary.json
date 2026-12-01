@@ -1,12 +1,12 @@
 {
-  "factor": {
+  "mendelianVariation": {
     "word": {
-      "es": "factor",
-      "en": "factor"
+      "es": "variación mendeliana",
+      "en": "Mendelian variation"
     },
     "gloss": {
-      "es": "la palabra de Mendel para lo que se hereda: lo que hoy llamamos un gen en el sentido mendeliano, la variación entre individuos",
-      "en": "Mendel's word for what is inherited: what we now call a gene in the Mendelian sense, the variation between individuals"
+      "es": "las diferencias entre individuos que se heredan en proporciones previsibles, las que estudió Mendel; lo que se llama el gen en el sentido mendeliano",
+      "en": "the differences between individuals that are inherited in predictable proportions, the ones Mendel studied; what is called the gene in the Mendelian sense"
     },
     "wikipedia": {
       "es": "Leyes de Mendel",

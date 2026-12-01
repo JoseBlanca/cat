@@ -5,8 +5,8 @@
     "sources": ["research 10.1"]
   },
   "genes.panel.intro": {
-    "es": "\"Gen\" quiere decir dos cosas. El gen molecular es un trozo de ADN en un sitio de un cromosoma, que se puede leer en un solo gato. El gen mendeliano, lo que Mendel llamaba un {term:factor}, es la variación entre gatos: lo vemos porque unos gatos difieren de otros y la diferencia se hereda en proporciones previsibles.",
-    "en": "\"Gene\" means two things. The molecular gene is a stretch of DNA at one place on one chromosome, which can be read in a single cat. The Mendelian gene, what Mendel called a {term:factor}, is the variation between cats: we see it because some cats differ from others, and the difference is inherited in predictable proportions.",
+    "es": "\"Gen\" quiere decir dos cosas. El gen molecular es un trozo de ADN en un sitio de un cromosoma, que se puede leer en un solo gato. El gen mendeliano es la {term:mendelianVariation}: lo vemos porque unos gatos difieren de otros y la diferencia se hereda en proporciones previsibles.",
+    "en": "\"Gene\" means two things. The molecular gene is a stretch of DNA at one place on one chromosome, which can be read in a single cat. The Mendelian gene is {term:mendelianVariation}: we see it because some cats differ from others, and the difference is inherited in predictable proportions.",
     "sources": ["research 10.1"]
   },
   "genes.panel.howTo": {
@@ -22,6 +22,11 @@
   "genes.panel.carried": {
     "es": "en este gato",
     "en": "in this cat",
+    "sources": ["research 10.1"]
+  },
+  "genes.panel.carriedHidden": {
+    "es": "en este gato, oculto",
+    "en": "in this cat, hidden",
     "sources": ["research 10.1"]
   },
   "genes.editorHint.wide": {
@@ -42,11 +47,6 @@
   "genes.info": {
     "es": "Sobre el locus {locus}",
     "en": "About locus {locus}",
-    "sources": ["research 10.1"]
-  },
-  "genes.link": {
-    "es": "Más sobre este gen",
-    "en": "More about this gene",
     "sources": ["research 10.1"]
   },
   "genes.status.geneAndVariant": {
@@ -90,8 +90,13 @@
     "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
   },
   "genes.O.allele.O.looks": {
-    "es": "Naranja. Un gato que lleva O en todos sus cromosomas X es naranja; uno con O en un X y o en el otro es carey, también un macho XXY.",
-    "en": "Orange. A cat with O on every X chromosome it has is orange; one with O on one X and o on the other is tortoiseshell, an XXY male included.",
+    "es": "Naranja; con o en el otro X, carey.",
+    "en": "Orange; with o on the other X, tortoiseshell.",
+    "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
+  },
+  "genes.O.allele.O.dominance": {
+    "es": "Un gato que lleva O en todos sus cromosomas X es naranja; uno con O en un X y o en el otro es carey, también un macho XXY.",
+    "en": "A cat with O on every X chromosome it has is orange; one with O on one X and o on the other is tortoiseshell, an XXY male included.",
     "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
   },
   "genes.O.allele.O.dna": {
@@ -110,13 +115,23 @@
     "sources": ["R3", "R77", "research 10.3", "research 9.1"]
   },
   "genes.A.allele.A.looks": {
-    "es": "Pelos con bandas, y el dibujo atigrado se ve. Es {term:dominant} sobre {a}.",
-    "en": "Banded hairs, and the tabby pattern shows. It is {term:dominant} over {a}.",
+    "es": "Pelos con bandas: el dibujo atigrado se ve.",
+    "en": "Banded hairs: the tabby pattern shows.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.A.allele.A.dominance": {
+    "es": "Es {term:dominant} sobre {a}.",
+    "en": "It is {term:dominant} over {a}.",
     "sources": ["R3", "R77", "research 10.3", "research 9.1"]
   },
   "genes.A.allele.a.looks": {
-    "es": "Color liso, con el dibujo oculto, salvo en lo naranja. Solo se nota con dos copias: es {term:recessive}.",
-    "en": "Solid colour, with the pattern hidden, except on orange. It shows only with two copies: it is {term:recessive}.",
+    "es": "Con dos copias: color liso, sin dibujo, salvo en lo naranja.",
+    "en": "With two copies: solid colour, no pattern, except on orange.",
+    "sources": ["R3", "R77", "research 10.3", "research 9.1"]
+  },
+  "genes.A.allele.a.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
     "sources": ["R3", "R77", "research 10.3", "research 9.1"]
   },
   "genes.A.allele.a.dna": {
@@ -130,13 +145,23 @@
     "sources": ["R7", "R9", "R77", "research 10.4"]
   },
   "genes.B.allele.B.looks": {
-    "es": "Negro. Es {term:dominant} sobre {b} y {bl}.",
-    "en": "Black. It is {term:dominant} over {b} and {bl}.",
+    "es": "Negro.",
+    "en": "Black.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.B.dominance": {
+    "es": "Es {term:dominant} sobre {b} y {bl}.",
+    "en": "It is {term:dominant} over {b} and {bl}.",
     "sources": ["R7", "R9", "R77", "research 10.4"]
   },
   "genes.B.allele.b.looks": {
-    "es": "Marrón chocolate. Es {term:dominant} sobre {bl}.",
-    "en": "Chocolate brown. It is {term:dominant} over {bl}.",
+    "es": "Con dos copias, o con {bl}: marrón chocolate.",
+    "en": "With two copies, or with {bl}: chocolate brown.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.b.dominance": {
+    "es": "Es {term:dominant} sobre {bl}.",
+    "en": "It is {term:dominant} over {bl}.",
     "sources": ["R7", "R9", "R77", "research 10.4"]
   },
   "genes.B.allele.b.dna": {
@@ -145,8 +170,13 @@
     "sources": ["R7", "R9", "R77", "research 10.4"]
   },
   "genes.B.allele.bl.looks": {
-    "es": "Canela, un marrón claro. Solo se nota con dos copias: es {term:recessive}.",
-    "en": "Cinnamon, a light brown. It shows only with two copies: it is {term:recessive}.",
+    "es": "Con dos copias: canela, un marrón claro.",
+    "en": "With two copies: cinnamon, a light brown.",
+    "sources": ["R7", "R9", "R77", "research 10.4"]
+  },
+  "genes.B.allele.bl.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
     "sources": ["R7", "R9", "R77", "research 10.4"]
   },
   "genes.B.allele.bl.dna": {
@@ -160,13 +190,23 @@
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.C.looks": {
-    "es": "Color completo. Es {term:dominant} sobre los otros tres.",
-    "en": "Full colour. It is {term:dominant} over the other three.",
+    "es": "Color completo.",
+    "en": "Full colour.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.C.dominance": {
+    "es": "Es {term:dominant} sobre los otros tres.",
+    "en": "It is {term:dominant} over the other three.",
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.cb.looks": {
-    "es": "Sepia (birmano): el cuerpo algo más pálido que las {term:points}, y ojos dorados. Con {cs} da el {term:mink}. Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
-    "en": "Sepia (Burmese): the body a little paler than the {term:points}, and gold eyes. With {cs} it gives {term:mink}. It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
+    "es": "Con dos copias, o con {c}, sepia (birmano): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}.",
+    "en": "With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cb.dominance": {
+    "es": "Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
+    "en": "It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.cb.dna": {
@@ -175,8 +215,13 @@
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.cs.looks": {
-    "es": "Siamés: cuerpo pálido con las {term:points} oscuras, y ojos azules. Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
-    "en": "Siamese: a pale body with dark {term:points}, and blue eyes. It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
+    "es": "Con dos copias, o con {c}, siamés: cuerpo pálido, {term:points} oscuras, ojos azules.",
+    "en": "With two copies, or with {c}, Siamese: pale body, dark {term:points}, blue eyes.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.cs.dominance": {
+    "es": "Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
+    "en": "It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.cs.dna": {
@@ -185,8 +230,13 @@
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.c.looks": {
-    "es": "Albino: blanco, con ojos azul pálido. Solo se nota con dos copias: es {term:recessive}.",
-    "en": "Albino: white, with pale blue eyes. It shows only with two copies: it is {term:recessive}.",
+    "es": "Con dos copias: albino, blanco, con ojos azul pálido.",
+    "en": "With two copies: albino, white, with pale blue eyes.",
+    "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
+  },
+  "genes.C.allele.c.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.c.dna": {
@@ -200,13 +250,23 @@
     "sources": ["R10", "R77", "research 10.6", "research 9.7"]
   },
   "genes.D.allele.D.looks": {
-    "es": "Color denso. Es {term:dominant} sobre {d}.",
-    "en": "Dense colour. It is {term:dominant} over {d}.",
+    "es": "Color denso.",
+    "en": "Dense colour.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.D.allele.D.dominance": {
+    "es": "Es {term:dominant} sobre {d}.",
+    "en": "It is {term:dominant} over {d}.",
     "sources": ["R10", "R77", "research 10.6", "research 9.7"]
   },
   "genes.D.allele.d.looks": {
-    "es": "Diluido, más claro: el negro pasa a azul (un gris) y el rojo a crema. Solo se nota con dos copias: es {term:recessive}.",
-    "en": "Dilute, paler: black becomes blue (a grey), red becomes cream. It shows only with two copies: it is {term:recessive}.",
+    "es": "Con dos copias: diluido; el negro pasa a azul (un gris), el rojo a crema.",
+    "en": "With two copies: dilute; black becomes blue (a grey), red becomes cream.",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+  },
+  "genes.D.allele.d.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
     "sources": ["R10", "R77", "research 10.6", "research 9.7"]
   },
   "genes.D.allele.d.dna": {
@@ -215,13 +275,18 @@
     "sources": ["R10", "R77", "research 10.6", "research 9.7"]
   },
   "genes.I.molecular": {
-    "es": "No se conoce su gen molecular: está en una región del cromosoma D2, sin identificar. El plateado es un gen mendeliano, un {term:factor} que solo conocemos por cómo se hereda.",
-    "en": "Its molecular gene is not known: it lies in a region of chromosome D2, not yet identified. Silver is a Mendelian gene, a {term:factor} known only by how it is inherited.",
+    "es": "No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda.",
+    "en": "Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited.",
     "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
   },
   "genes.I.allele.I.looks": {
-    "es": "Plateado: en un atigrado, el fondo queda casi blanco; en un gato liso, humo: pelos oscuros con la base pálida. La literatura clásica y un laboratorio comercial lo describen como {term:dominant} sobre {i}; ningún artículo actual lo ha confirmado.",
-    "en": "Silver: on a tabby, the ground turns near white; on a solid cat, smoke: dark hairs with a pale base. The classical literature and a commercial laboratory describe it as {term:dominant} over {i}; no current paper has confirmed it.",
+    "es": "Plateado (dominante, supuesto): fondo casi blanco; en un gato liso, humo.",
+    "en": "Silver (dominant, assumed): a near-white ground; on a solid cat, smoke.",
+    "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
+  },
+  "genes.I.allele.I.dominance": {
+    "es": "La literatura clásica y un laboratorio comercial lo describen como {term:dominant} sobre {i}; ningún artículo actual lo ha confirmado.",
+    "en": "The classical literature and a commercial laboratory describe it as {term:dominant} over {i}; no current paper has confirmed it.",
     "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
   },
   "genes.I.allele.I.dna": {
@@ -230,8 +295,8 @@
     "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
   },
   "genes.I.allele.i.looks": {
-    "es": "Fondo de color normal.",
-    "en": "Normal ground colour.",
+    "es": "Con dos copias: fondo de color normal.",
+    "en": "With two copies: normal ground colour.",
     "sources": ["R11", "R12", "R79", "R80", "research 10.7", "research 9.5"]
   },
   "genes.T.molecular": {
@@ -240,13 +305,23 @@
     "sources": ["R13", "R77", "research 10.8"]
   },
   "genes.T.allele.TM.looks": {
-    "es": "Rayado (<en>mackerel</en>): rayas estrechas y paralelas. Es {term:dominant} sobre {tb}.",
-    "en": "Mackerel: narrow, parallel stripes. It is {term:dominant} over {tb}.",
+    "es": "Rayado (<en>mackerel</en>): rayas estrechas y paralelas.",
+    "en": "Mackerel: narrow, parallel stripes.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.T.allele.TM.dominance": {
+    "es": "Es {term:dominant} sobre {tb}.",
+    "en": "It is {term:dominant} over {tb}.",
     "sources": ["R13", "R77", "research 10.8"]
   },
   "genes.T.allele.tb.looks": {
-    "es": "Clásico (<en>blotched</en>): remolinos anchos y una diana en el costado. Solo se nota con dos copias: es {term:recessive}.",
-    "en": "Classic (blotched): broad swirls and a bullseye on the flank. It shows only with two copies: it is {term:recessive}.",
+    "es": "Con dos copias: clásico (<en>blotched</en>), remolinos anchos y una diana en el costado.",
+    "en": "With two copies: classic (blotched), broad swirls and a bullseye on the flank.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genes.T.allele.tb.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
     "sources": ["R13", "R77", "research 10.8"]
   },
   "genes.T.allele.tb.dna": {
@@ -260,8 +335,13 @@
     "sources": ["R14", "R15", "R77", "research 10.9"]
   },
   "genes.Ti.allele.TiA.looks": {
-    "es": "Abisinio ({term:ticked}): cada pelo con bandas y sin rayas en el cuerpo. Con una sola copia quedan barras finas en patas y cola; con dos, el cuerpo queda del todo sin rayas.",
-    "en": "Abyssinian ({term:ticked}): every hair banded and no stripes on the body. With one copy, thin bars stay on the legs and tail; with two, the body has no stripes at all.",
+    "es": "Abisinio ({term:ticked}): pelos con bandas, sin rayas en el cuerpo.",
+    "en": "Abyssinian ({term:ticked}): banded hairs, no stripes on the body.",
+    "sources": ["R14", "R15", "R77", "research 10.9"]
+  },
+  "genes.Ti.allele.TiA.dominance": {
+    "es": "Con una sola copia quedan barras finas en patas y cola; con dos, el cuerpo queda del todo sin rayas.",
+    "en": "With one copy, thin bars stay on the legs and tail; with two, the body has no stripes at all.",
     "sources": ["R14", "R15", "R77", "research 10.9"]
   },
   "genes.Ti.allele.TiA.dna": {
@@ -270,23 +350,28 @@
     "sources": ["R14", "R15", "R77", "research 10.9"]
   },
   "genes.Ti.allele.Tiwt.looks": {
-    "es": "Sin <en>ticked</en>: el dibujo es el que fija el {term:locus} T.",
-    "en": "Not ticked: the pattern is the one the T {term:locus} sets.",
+    "es": "Sin <en>ticked</en>: el dibujo lo fija el {term:locus} T.",
+    "en": "Not ticked: the T {term:locus} sets the pattern.",
     "sources": ["R14", "R15", "R77", "research 10.9"]
   },
   "genes.Sp.molecular": {
-    "es": "No se conoce su gen molecular, ni dónde está, y quizá sean varios genes. Este constructor lo trata como un solo {term:factor}: es una suposición.",
-    "en": "Its molecular gene is not known, nor where it lies, and it may be several genes. This builder treats it as one {term:factor}: an assumption.",
+    "es": "No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda; quizá sean varios genes, y aquí se trata como uno solo, una suposición.",
+    "en": "Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited; it may be several genes, and here it is treated as one, an assumption.",
     "sources": ["R16", "research 10.10", "research 1.2"]
   },
   "genes.Sp.allele.Sp.looks": {
-    "es": "Moteado: las rayas de un atigrado rayado (<en>mackerel</en>) se rompen en manchas. Se supone {term:dominant} sobre {sp}.",
-    "en": "Spotted: the stripes of a mackerel tabby break into spots. It is assumed to be {term:dominant} over {sp}.",
+    "es": "Moteado (dominante, supuesto): las rayas del atigrado rayado se rompen en manchas.",
+    "en": "Spotted (dominant, assumed): the mackerel stripes break into spots.",
+    "sources": ["R16", "research 10.10", "research 1.2"]
+  },
+  "genes.Sp.allele.Sp.dominance": {
+    "es": "Se supone {term:dominant} sobre {sp}.",
+    "en": "It is assumed to be {term:dominant} over {sp}.",
     "sources": ["R16", "research 10.10", "research 1.2"]
   },
   "genes.Sp.allele.sp.looks": {
-    "es": "Sin moteado: las rayas siguen siendo rayas.",
-    "en": "Not spotted: the stripes stay stripes.",
+    "es": "Con dos copias: sin moteado; las rayas siguen siendo rayas.",
+    "en": "With two copies: not spotted; the stripes stay stripes.",
     "sources": ["R16", "research 10.10", "research 1.2"]
   },
   "genes.KIT.molecular": {
@@ -302,8 +387,20 @@
     ]
   },
   "genes.KIT.allele.W.looks": {
-    "es": "Todo blanco; los ojos azules y la sordera son más frecuentes. Es {term:dominant} sobre los otros tres.",
-    "en": "All white; blue eyes and deafness are more frequent. It is {term:dominant} over the other three.",
+    "es": "Todo blanco; ojos azules y sordera más frecuentes.",
+    "en": "All white; blue eyes and deafness more frequent.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.W.dominance": {
+    "es": "Es {term:dominant} sobre los otros tres.",
+    "en": "It is {term:dominant} over the other three.",
     "sources": [
       "R17",
       "R20",
@@ -326,8 +423,20 @@
     ]
   },
   "genes.KIT.allele.S.looks": {
-    "es": "Manchas blancas, con {term:incompleteDominance} sobre {wwt}: una copia da algo de blanco y dos copias mucho más, con mucho solapamiento. Se supone que domina sobre {wg}.",
-    "en": "White spotting, incompletely dominant over {wwt} ({term:incompleteDominance}): one copy gives some white and two copies much more, with wide overlap. It is assumed to be dominant over {wg}.",
+    "es": "Manchas blancas: algo de blanco con una copia, mucho con dos; con {wg}, como con {wwt} (supuesto).",
+    "en": "White spotting: some white with one copy, much with two; with {wg}, as with {wwt} (assumed).",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.S.dominance": {
+    "es": "Con {term:incompleteDominance} sobre {wwt}, y mucho solapamiento entre una copia y dos. Se supone que domina sobre {wg}.",
+    "en": "Incompletely dominant over {wwt} ({term:incompleteDominance}), with wide overlap between one copy and two. It is assumed to be dominant over {wg}.",
     "sources": [
       "R17",
       "R20",
@@ -350,8 +459,20 @@
     ]
   },
   "genes.KIT.allele.wwt.looks": {
-    "es": "Sin blanco. Es {term:dominant} sobre {wg}.",
-    "en": "No white. It is {term:dominant} over {wg}.",
+    "es": "Sin blanco.",
+    "en": "No white.",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.wwt.dominance": {
+    "es": "Es {term:dominant} sobre {wg}.",
+    "en": "It is {term:dominant} over {wg}.",
     "sources": [
       "R17",
       "R20",
@@ -362,8 +483,20 @@
     ]
   },
   "genes.KIT.allele.wg.looks": {
-    "es": "Solo las patas blancas (guantes). Solo se nota con dos copias: es {term:recessive}.",
-    "en": "White paws only (gloves). It shows only with two copies: it is {term:recessive}.",
+    "es": "Con dos copias: solo las patas blancas (guantes).",
+    "en": "With two copies: white paws only (gloves).",
+    "sources": [
+      "R17",
+      "R20",
+      "R77",
+      "research 10.11",
+      "research 4.1",
+      "research 4.5"
+    ]
+  },
+  "genes.KIT.allele.wg.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
     "sources": [
       "R17",
       "R20",
@@ -391,13 +524,23 @@
     "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
   },
   "genes.L.allele.L.looks": {
-    "es": "Pelo corto. Es {term:dominant} sobre {l}.",
-    "en": "Short hair. It is {term:dominant} over {l}.",
+    "es": "Pelo corto.",
+    "en": "Short hair.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  },
+  "genes.L.allele.L.dominance": {
+    "es": "Es {term:dominant} sobre {l}.",
+    "en": "It is {term:dominant} over {l}.",
     "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
   },
   "genes.L.allele.l.looks": {
-    "es": "Pelo largo. Solo se nota con dos copias: es {term:recessive}.",
-    "en": "Long hair. It shows only with two copies: it is {term:recessive}.",
+    "es": "Con dos copias: pelo largo.",
+    "en": "With two copies: long hair.",
+    "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
+  },
+  "genes.L.allele.l.dominance": {
+    "es": "Solo se nota con dos copias: es {term:recessive}.",
+    "en": "It shows only with two copies: it is {term:recessive}.",
     "sources": ["R21", "R22", "R23", "R77", "research 10.12"]
   },
   "genes.L.allele.l.dna": {

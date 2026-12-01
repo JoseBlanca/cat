@@ -6,6 +6,9 @@
  * is particular to the genes: the sources of every entry, a text for
  * every locus, allele and status of the model and nothing else under a
  * locus, and allele placeholders that name an allele of their own locus.
+ * The summary reads `.molecular` and `.looks`; the `.dominance` and
+ * `.dna` lines and the status lines are kept for the gene pages
+ * (`genes.md`, section 4).
  */
 import { describe, expect, test } from "vitest";
 import { ALLELES, LOCI, type LocusId } from "../../core/loci.ts";
@@ -44,12 +47,18 @@ describe("genes.json", () => {
   });
 
   // Sp's gene and its place are unknown, so no change of its DNA is
-  // known, and genes.md gives Sp no DNA line (its section 2, Sp).
-  test("every locus has its molecular line, every allele its first line, and every allele but the wild type its DNA line where the gene is known or mapped; nothing else", () => {
+  // known, and genes.md gives Sp no DNA line (its section 2, Sp). The
+  // alleles whose dominance genes.md's tables leave unsaid, since the
+  // other allele's line says it, have no dominance line.
+  test("every locus has its molecular line, every allele its summary line and its dominance where the tables give one, and every allele but the wild type its DNA line where the gene is known or mapped; nothing else", () => {
+    const withoutDominance = ["O.o", "I.i", "Ti.Tiwt", "Sp.sp"];
     const expected = LOCI.flatMap((locus) => [
       `genes.${locus}.molecular`,
       ...ALLELES[locus].flatMap((allele: string) => [
         `genes.${locus}.allele.${allele}.looks`,
+        ...(withoutDominance.includes(`${locus}.${allele}`)
+          ? []
+          : [`genes.${locus}.allele.${allele}.dominance`]),
         ...(allele === wildTypeOf(locus) || loci[locus].status === "unknown"
           ? []
           : [`genes.${locus}.allele.${allele}.dna`]),
@@ -68,11 +77,11 @@ describe("genes.json", () => {
       "genes.panel.howTo",
       "genes.panel.thisCat",
       "genes.panel.carried",
+      "genes.panel.carriedHidden",
       "genes.panel.locus",
       "genes.editorHint.wide",
       "genes.editorHint.narrow",
       "genes.info",
-      "genes.link",
       "genes.line.known",
       "genes.line.mappedOnly",
       "genes.line.unknown",
@@ -80,6 +89,32 @@ describe("genes.json", () => {
     ];
     for (const key of expected) {
       expect(Object.hasOwn(ENTRIES, key), key).toBe(true);
+    }
+    // The link to a gene's page comes with the gene pages.
+    expect(Object.hasOwn(ENTRIES, "genes.link")).toBe(false);
+  });
+
+  test("the summary line of a recessive allele begins 'With two copies', so that it is not expected to show in one", () => {
+    let recessives = 0;
+    for (const [key, entry] of Object.entries(ENTRIES)) {
+      if (!key.endsWith(".dominance") || !entry.en.includes("{term:recessive}"))
+        continue;
+      recessives += 1;
+      const looks = ENTRIES[key.replace(/\.dominance$/, ".looks")];
+      expect(looks?.en, key).toMatch(/^With two copies/);
+      expect(looks?.es, key).toMatch(/^Con dos copias/);
+    }
+    expect(recessives).toBeGreaterThan(0);
+  });
+
+  test("the summary lines that rest on an assumption say so: I, Sp, and S with wg", () => {
+    for (const key of [
+      "genes.I.allele.I.looks",
+      "genes.Sp.allele.Sp.looks",
+      "genes.KIT.allele.S.looks",
+    ]) {
+      expect(ENTRIES[key]?.en, key).toMatch(/assumed/);
+      expect(ENTRIES[key]?.es, key).toMatch(/supuest/);
     }
   });
 
