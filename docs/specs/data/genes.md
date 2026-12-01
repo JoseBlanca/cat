@@ -34,7 +34,7 @@ sections of the research. Keys:
 | `genes.panel.intro` | the two meanings of "gene", shown before the user is on a locus |
 | `genes.panel.howTo` | how to fill the panel |
 | `genes.panel.thisCat` | "This cat: {genotype}" |
-| `genes.panel.carried` | the mark of an allele the cat carries |
+| `genes.panel.carried`, `.carriedHidden` | the mark of an allele the cat carries, when it shows and when it is hidden |
 | `genes.editorHint.wide`, `.narrow` | the visible line above the editor that says where the explanation is |
 | `genes.panel.locus` | the summary's heading, "Locus {locus}" |
 | `genes.info` | the name of a row's info button, with `{locus}` |
@@ -64,7 +64,10 @@ The Spanish is written for a Spanish-speaking student, with "tú" where
 the text speaks to the reader; it is not a translation of the English.
 The summary reads two kinds of entry: `.molecular`, one line on what
 the gene does, and `.looks`, one short line per allele in plain words
-on what the cat looks like. The `.dominance` and `.dna` entries, and the
+on what the cat looks like. The `.looks` line of a recessive allele begins
+"With two copies" / "Con dos copias" (adding the allele it is also
+seen with, "or with {bl}"), so that a student does not expect it to
+show in one copy. The `.dominance` and `.dna` entries, and the
 status and gene lines, are for the gene pages (section 4). A
 `.dominance` line says it in one of two forms, the same at every locus:
 "It is {term:dominant} over …" / "Es {term:dominant} sobre …", or "It
@@ -82,6 +85,7 @@ locus; every entry of that locus carries them.
 | `genes.panel.howTo` | Elige un alelo, o ve a un {term:locus} del editor, para leer aquí sobre su gen. | Choose an allele, or move to a {term:locus} in the editor, to read about its gene here. |
 | `genes.panel.thisCat` | Este gato: {genotype} | This cat: {genotype} |
 | `genes.panel.carried` | en este gato | in this cat |
+| `genes.panel.carriedHidden` | en este gato, oculto | in this cat, hidden |
 | `genes.editorHint.wide` | El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor. | Each row's "About locus…" button explains its gene in the panel beside the editor. |
 | `genes.editorHint.narrow` | El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila. | Each row's "About locus…" button explains its gene under the row. |
 | `genes.panel.locus` | Locus {locus} | Locus {locus} |
@@ -123,7 +127,7 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.A.molecular` | Una pequeña proteína del {term:follicle} que, mientras crece el pelo, bloquea un momento la señal de la {term:eumelanin}, y así cada pelo tiene una banda amarilla. | A small protein of the {term:follicle} that, while the hair grows, briefly blocks the signal for {term:eumelanin}, so each hair gets a yellow band. |
 | `genes.A.allele.A.looks` | Pelos con bandas: el dibujo atigrado se ve. | Banded hairs: the tabby pattern shows. |
 | `genes.A.allele.A.dominance` | Es {term:dominant} sobre {a}. | It is {term:dominant} over {a}. |
-| `genes.A.allele.a.looks` | Color liso, sin dibujo, salvo en lo naranja. | Solid colour, no pattern, except on orange. |
+| `genes.A.allele.a.looks` | Con dos copias: color liso, sin dibujo, salvo en lo naranja. | With two copies: solid colour, no pattern, except on orange. |
 | `genes.A.allele.a.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.A.allele.a.dna` | Faltan dos {term:base:plural} y la proteína queda rota. | Two {term:base:plural} are missing, and the protein is broken. |
 
@@ -134,10 +138,10 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.B.molecular` | Una {term:enzyme} del gránulo de pigmento que solo actúa sobre la {term:eumelanin}; la {term:phaeomelanin} no cambia. | An {term:enzyme} of the pigment granule that works on {term:eumelanin} only; {term:phaeomelanin} is unchanged. |
 | `genes.B.allele.B.looks` | Negro. | Black. |
 | `genes.B.allele.B.dominance` | Es {term:dominant} sobre {b} y {bl}. | It is {term:dominant} over {b} and {bl}. |
-| `genes.B.allele.b.looks` | Marrón chocolate. | Chocolate brown. |
+| `genes.B.allele.b.looks` | Con dos copias, o con {bl}: marrón chocolate. | With two copies, or with {bl}: chocolate brown. |
 | `genes.B.allele.b.dominance` | Es {term:dominant} sobre {bl}. | It is {term:dominant} over {bl}. |
 | `genes.B.allele.b.dna` | Un cambio en el {term:splicing} deja menos {term:enzyme} útil. | A change in {term:splicing} leaves less working {term:enzyme}. |
-| `genes.B.allele.bl.looks` | Canela, un marrón claro. | Cinnamon, a light brown. |
+| `genes.B.allele.bl.looks` | Con dos copias: canela, un marrón claro. | With two copies: cinnamon, a light brown. |
 | `genes.B.allele.bl.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.B.allele.bl.dna` | Un {term:stopCodon} corta la proteína antes de tiempo: no queda {term:enzyme}. | A {term:stopCodon} ends the protein early: no {term:enzyme} is left. |
 
@@ -148,13 +152,13 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.C.molecular` | La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el rojo. | The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and red. |
 | `genes.C.allele.C.looks` | Color completo. | Full colour. |
 | `genes.C.allele.C.dominance` | Es {term:dominant} sobre los otros tres. | It is {term:dominant} over the other three. |
-| `genes.C.allele.cb.looks` | Sepia (birmano): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | Sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
+| `genes.C.allele.cb.looks` | Con dos copias, o con {c}, sepia (birmano): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
 | `genes.C.allele.cb.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
 | `genes.C.allele.cb.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} rinde menos. | One {term:aminoAcid} changes, and the {term:enzyme} works less. |
-| `genes.C.allele.cs.looks` | Siamés: cuerpo pálido, {term:points} oscuras, ojos azules. | Siamese: pale body, dark {term:points}, blue eyes. |
+| `genes.C.allele.cs.looks` | Con dos copias, o con {c}, siamés: cuerpo pálido, {term:points} oscuras, ojos azules. | With two copies, or with {c}, Siamese: pale body, dark {term:points}, blue eyes. |
 | `genes.C.allele.cs.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
 | `genes.C.allele.cs.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} falla a la temperatura del cuerpo; solo se oscurecen las partes más frías. | One {term:aminoAcid} changes, and the {term:enzyme} fails at body temperature; only the cooler parts darken. |
-| `genes.C.allele.c.looks` | Albino: blanco, ojos azul pálido. | Albino: white, pale blue eyes. |
+| `genes.C.allele.c.looks` | Con dos copias: albino, blanco, con ojos azul pálido. | With two copies: albino, white, with pale blue eyes. |
 | `genes.C.allele.c.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.C.allele.c.dna` | Falta una {term:base} y la {term:enzyme} se pierde. | One {term:base} is missing, and the {term:enzyme} is lost. |
 
@@ -165,7 +169,7 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.D.molecular` | La melanofilina une los gránulos de pigmento al motor que los lleva a los extremos de la {term:pigmentCell}, desde donde pasan al pelo. | Melanophilin links the pigment granules to the motor that carries them to the tips of the {term:pigmentCell}, from where they pass into the hair. |
 | `genes.D.allele.D.looks` | Color denso. | Dense colour. |
 | `genes.D.allele.D.dominance` | Es {term:dominant} sobre {d}. | It is {term:dominant} over {d}. |
-| `genes.D.allele.d.looks` | Diluido: el negro pasa a azul (un gris), el rojo a crema. | Dilute: black becomes blue (a grey), red becomes cream. |
+| `genes.D.allele.d.looks` | Con dos copias: diluido; el negro pasa a azul (un gris), el rojo a crema. | With two copies: dilute; black becomes blue (a grey), red becomes cream. |
 | `genes.D.allele.d.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.D.allele.d.dna` | Falta una {term:base}, la proteína queda rota y el pigmento llega al pelo en grumos. | One {term:base} is missing, the protein is broken, and the pigment reaches the hair in clumps. |
 
@@ -173,11 +177,11 @@ in its `.dominance` line, and not by the two forms above.
 
 | key | es | en |
 |---|---|---|
-| `genes.I.molecular` | No se conoce su gen: es un gen mendeliano que solo conocemos por cómo se hereda. | Its gene is not known: a Mendelian gene known only by how it is inherited. |
+| `genes.I.molecular` | No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda. | Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited. |
 | `genes.I.allele.I.looks` | Plateado: fondo casi blanco; en un gato liso, humo. | Silver: a near-white ground; on a solid cat, smoke. |
 | `genes.I.allele.I.dominance` | La literatura clásica y un laboratorio comercial lo describen como {term:dominant} sobre {i}; ningún artículo actual lo ha confirmado. | The classical literature and a commercial laboratory describe it as {term:dominant} over {i}; no current paper has confirmed it. |
 | `genes.I.allele.I.dna` | El cambio que usa un test comercial no se ha publicado. Frena el pigmento del pelo, más la {term:phaeomelanin} que la {term:eumelanin}. | The change used by a commercial test has not been published. It suppresses pigment in the hair, the {term:phaeomelanin} more than the {term:eumelanin}. |
-| `genes.I.allele.i.looks` | Fondo de color normal. | Normal ground colour. |
+| `genes.I.allele.i.looks` | Con dos copias: fondo de color normal. | With two copies: normal ground colour. |
 
 That I is dominant rests on Turner and Robinson 1980 [R80], a paper in
 the *Journal of Heredity* cited through OMIA and not read here, and on
@@ -192,7 +196,7 @@ current paper has confirmed it".
 | `genes.T.molecular` | La laeverina, una {term:membraneProtein} que, en la piel del feto, ayuda a fijar dónde irán las rayas oscuras. | Laeverin, a {term:membraneProtein} that, in the skin of the fetus, helps set where the dark stripes will be. |
 | `genes.T.allele.TM.looks` | Rayado (<en>mackerel</en>): rayas estrechas y paralelas. | Mackerel: narrow, parallel stripes. |
 | `genes.T.allele.TM.dominance` | Es {term:dominant} sobre {tb}. | It is {term:dominant} over {tb}. |
-| `genes.T.allele.tb.looks` | Clásico (<en>blotched</en>): remolinos anchos y una diana en el costado. | Classic (blotched): broad swirls and a bullseye on the flank. |
+| `genes.T.allele.tb.looks` | Con dos copias: clásico (<en>blotched</en>), remolinos anchos y una diana en el costado. | With two copies: classic (blotched), broad swirls and a bullseye on the flank. |
 | `genes.T.allele.tb.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.T.allele.tb.dna` | Tres cambios distintos del ADN rompen la proteína; aquí son un solo {term:allele}. | Three different changes in the DNA break the protein; here they are one {term:allele}. |
 
@@ -219,10 +223,10 @@ UNVERIFIED (research, table 2.2 and section 10.14).
 
 | key | es | en |
 |---|---|---|
-| `genes.Sp.molecular` | No se conoce su gen, y quizá sean varios; aquí se trata como uno solo, una suposición. | Its gene is not known, and it may be several; here it is treated as one, an assumption. |
-| `genes.Sp.allele.Sp.looks` | Moteado: las rayas se rompen en manchas. | Spotted: the stripes break into spots. |
+| `genes.Sp.molecular` | No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda; quizá sean varios genes, y aquí se trata como uno solo, una suposición. | Its molecular gene is not known: it is known only as Mendelian variation, by how it is inherited; it may be several genes, and here it is treated as one, an assumption. |
+| `genes.Sp.allele.Sp.looks` | Moteado: las rayas del atigrado rayado se rompen en manchas. | Spotted: the mackerel stripes break into spots. |
 | `genes.Sp.allele.Sp.dominance` | Se supone {term:dominant} sobre {sp}. | It is assumed to be {term:dominant} over {sp}. |
-| `genes.Sp.allele.sp.looks` | Sin moteado: las rayas siguen siendo rayas. | Not spotted: the stripes stay stripes. |
+| `genes.Sp.allele.sp.looks` | Con dos copias: sin moteado; las rayas siguen siendo rayas. | With two copies: not spotted; the stripes stay stripes. |
 
 **KIT**, *KIT* (sources: R17, R20, R77, research 10.11, 4.1, 4.5):
 
@@ -237,7 +241,7 @@ UNVERIFIED (research, table 2.2 and section 10.14).
 | `genes.KIT.allele.S.dna` | El {term:retrovirus} entero, en el mismo sitio. | The whole {term:retrovirus}, at the same place. |
 | `genes.KIT.allele.wwt.looks` | Sin blanco. | No white. |
 | `genes.KIT.allele.wwt.dominance` | Es {term:dominant} sobre {wg}. | It is {term:dominant} over {wg}. |
-| `genes.KIT.allele.wg.looks` | Solo las patas blancas (guantes). | White paws only (gloves). |
+| `genes.KIT.allele.wg.looks` | Con dos copias: solo las patas blancas (guantes). | With two copies: white paws only (gloves). |
 | `genes.KIT.allele.wg.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.KIT.allele.wg.dna` | Cambian dos {term:aminoAcid:plural}. | Two {term:aminoAcid:plural} change. |
 
@@ -248,7 +252,7 @@ UNVERIFIED (research, table 2.2 and section 10.14).
 | `genes.L.molecular` | Un {term:growthFactor} que pone fin a la {term:anagen}, la fase en que crece el pelo; sin él, el pelo crece más. | A {term:growthFactor} that ends {term:anagen}, the phase in which the hair grows; without it, the hair grows longer. |
 | `genes.L.allele.L.looks` | Pelo corto. | Short hair. |
 | `genes.L.allele.L.dominance` | Es {term:dominant} sobre {l}. | It is {term:dominant} over {l}. |
-| `genes.L.allele.l.looks` | Pelo largo. | Long hair. |
+| `genes.L.allele.l.looks` | Con dos copias: pelo largo. | With two copies: long hair. |
 | `genes.L.allele.l.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.L.allele.l.dna` | Se han encontrado cinco cambios distintos del ADN en gatos de pelo largo; aquí son un solo {term:allele}: el gen mendeliano es la variación, no la secuencia. | Five different changes in the DNA have been found in long-haired cats; here they are one {term:allele}: the Mendelian gene is the variation, not the sequence. |
 

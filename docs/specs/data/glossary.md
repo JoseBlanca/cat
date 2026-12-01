@@ -143,9 +143,12 @@ The data test, in Vitest under node:
 - every `{term:id}` in any file of `src/data/i18n/` names a term of the
   glossary, and every `{term:id:plural}` one with a `plural`;
 - every title gives a well-formed address;
-- no text of `src/data/i18n/` uses the word "factor" in the sense of
-  Mendel's factor; the site says "Mendelian variation" / "variación
-  mendeliana" (decided by the owner on 1 December 2026).
+- no glossary term stands for Mendel's factor, and no text of
+  `src/data/i18n/` has the phrase "Mendel's factor" / "factor de
+  Mendel"; the site says "Mendelian variation" / "variación mendeliana"
+  (decided by the owner on 1 December 2026). The word "factor" itself is
+  allowed, as in "growth factor";
+- no gloss holds a `{term:…}`, so that a popover never opens another.
 
 In Playwright, in the builder, in both languages, with axe: a term has
 the role of a button and its word as its name; a click opens its

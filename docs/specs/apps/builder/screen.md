@@ -229,8 +229,8 @@ filled by the screen, and an allele or a genotype in it is drawn by
 | `builder.announce.same` | El gato se ve igual. | The cat looks the same. |
 
 "Looks the same" is said when the new plan equals the old one by
-`samePlan` (`plan-cat.md`, section 5): a masked
-allele changed. A press of the button when the genotype leaves nothing
+`samePlan` (`plan-cat.md`, section 5): a masked allele changed, or a
+press of the button drew the same cat again. A press of the button when the genotype leaves nothing
 to chance does nothing and announces nothing.
 
 **The notes** (sources: research, sections 1.2 KIT, 2.1 rows 1 and 2,
@@ -328,10 +328,11 @@ standard is WCAG 2.2 at level AA.
   level below.
 - **Keyboard order**: the link to the home page, the re-roll button,
   then the genotype editor's menus in its own order, with each row's
-  info button after its menus. In the gene panel its scrolling area,
-  when it overflows, and its term buttons take the focus; a row's
-  info button brings the focus to it, and its changes are not
-  announced. The cat is a
+  info button after its menus; on a narrow screen, the term buttons of
+  a summary opened under a row come after that row's info button. In
+  the gene panel its scrolling area, when it overflows, and its term
+  buttons take the focus; a row's info button brings the focus to it,
+  and its changes are not announced. The cat is a
   picture and takes no focus.
 - **The cat** is read as one picture with its short name, and its
   description is read on demand (WCAG 1.1.1, text alternatives); the
@@ -341,8 +342,9 @@ standard is WCAG 2.2 at level AA.
   present and empty from the first moment and added by this piece to
   the shell of every page in `src/ui/shell/` (WCAG 4.1.3). After a change
   of the genotype: "The cat changed." or "The cat looks the
-  same." After a press of the button: "The cat changed.", and nothing
-  when the button is inactive.
+  same." After a press of the button, the same two, by `samePlan`: a
+  press can draw the same cat again, a grade of white or eyes that come
+  out as before; nothing when the button is inactive.
 - **Focus not hidden** (WCAG 2.4.11): on wide screens, where the cat and
   the editor are in two columns (three with the gene panel, phase 6) and
   the window is at least 34em tall,

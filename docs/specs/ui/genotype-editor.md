@@ -35,7 +35,7 @@ written into the sections below:
   gene does, and one short line per allele on what the cat looks like,
   with "in this cat". The chromosome, the status, the marks of
   uncertainty, the dominance and the lines on the DNA go to the gene
-  pages (section 7; `genes.md`, section 3). Glossary terms open a
+  pages (section 7; `genes.md`, section 4). Glossary terms open a
   popover instead of a gloss in the text, and a link that opens a new
   tab says so by an icon and a text for screen readers only.
 
@@ -114,7 +114,8 @@ The rows are as compact as the target size allows: a menu's button is
 24 CSS pixels high, with little space between the rows (amendment B).
 No note shows under a row: the notes of an assumed dominance, for Sp
 always and for KIT's S over w<sup>g</sup> (research, section 1.2, Sp;
-executive summary, item 12), are the gene panel's marks (amendment A).
+executive summary, item 12), wait for the gene pages (amendments A and
+C).
 
 **O follows the complement**: one menu and "/Y" for XY; two menus for
 XX; two menus and "/Y" for XXY. Changing the complement changes the row.
@@ -123,10 +124,9 @@ The Y has accessible text, "Y: carries no allele of O"
 
 **What moved off the editor.** The gene symbol and the status badge of
 what is known of a locus go to the gene pages, a later piece
-(`docs/use-cases.md`, Later). What the uncertainty of a locus changes
-for a reader is in the gene panel meanwhile: its status line, "gene and
-location unknown", and its marks of an assumed dominance (section 7;
-amendment A).
+(`docs/use-cases.md`, Later), and so do the marks of what is not known
+of a locus, "gene and location unknown" and an assumed dominance
+(amendments A and C). The gene panel's summary does not show them.
 
 **Tabs were considered and rejected**, one tab per locus: they hide the
 other loci, which a student needs in sight to see epistasis, and twelve
@@ -406,10 +406,32 @@ enough to choose an allele, and no more. For one locus, in this order:
   and Sp, the line says so in a few words;
 - for each allele the app offers, in order of dominance, its symbol
   drawn by `AlleleSymbol` and one short line on what the cat looks like.
-  An allele this cat carries is marked in words, "in this cat", also
-  when another locus hides it, W or c/c.
+  An allele this cat carries is marked in words: "in this cat" when it
+  shows, "in this cat, hidden" / "en este gato, oculto" when it does not
+  (`genes.panel.carried`, `genes.panel.carriedHidden`).
 
-Left out of the summary, for the gene pages (`genes.md`, section 3):
+**Shows or hidden.** Whether a carried allele shows is decided in the
+core, by a function added to `src/core/reactionNorm.ts` with this
+piece, `allelesInView(norm, locus)`, which reads the reaction norm and
+its steps and never the genotype (`docs/architecture.md`, invariant 10).
+It gives, for the alleles of the cat at that locus, which show and
+which are hidden, for three causes:
+- **dominance**: in a pair x/y, x is hidden when the class of x/y in the
+  locus's class table (`loci.ts`) equals the class of y/y; so a in A/a,
+  c in c<sup>s</sup>/c, b<sup>l</sup> in b/b<sup>l</sup>, w<sup>+</sup>
+  in W/w<sup>+</sup>; both show in c<sup>b</sup>/c<sup>s</sup> (mink),
+  Ti<sup>A</sup>/Ti<sup>+</sup>, S/w<sup>+</sup> and O/o;
+- **W**: when the KIT step stops the coat, every allele of a locus whose
+  steps are hidden (O, B, D, Ti, T, Sp, A, I) is hidden, and so is C's
+  unless the eyes step says TYR forces the eyes;
+- **c/c**: the same, when the albino step stops the coat; c itself
+  shows.
+
+Other epistasis, a/a hiding the pattern or Ti<sup>A</sup>/Ti<sup>A</sup>
+hiding T, is not marked here: it is what the steps of the explanation
+say, in piece 2.
+
+Left out of the summary, for the gene pages (`genes.md`, section 4):
 the chromosome and the location of the gene, the status of what is
 known of it ("gene and variant known", "gene unknown"), the marks of
 uncertainty (assumed dominance, the unconfirmed dominance of I, the
@@ -517,7 +539,10 @@ gives the editor.
   reached by the Tab key after the row's menus, and pressed with Enter
   or Space.
 - **A glossary term** is a button, named by the term, that opens a
-  popover dialog labelled by the term; Escape closes it and the focus
+  popover dialog labelled by the term; when the summary that holds it
+  changes locus or closes, an open popover closes with it and the focus
+  goes to the panel's heading, or on a narrow screen to the row's info
+  button; Escape closes it and the focus
   returns to the term (`glossary.md`).
 - **A link that opens a new tab**, the Wikipedia link of a popover, and
   any such link of the gene pages, has `target="_blank"` and
@@ -537,6 +562,12 @@ gives the editor.
 ### How it is verified
 
 - **In Vitest**: `genes.json` and `glossary.json` as their specs say.
+- **In Vitest, at `allelesInView`**: A/a: A shows, a hidden; W/w<sup>+</sup>
+  with B/b: at B both hidden, at KIT W shows and w<sup>+</sup> hidden;
+  c<sup>s</sup>/c: c hidden; c<sup>b</sup>/c<sup>s</sup>: both show;
+  c/c with A/a: at A both hidden; W/w<sup>+</sup> with
+  c<sup>s</sup>/c<sup>s</sup>: at C c<sup>s</sup> shows (it forces the
+  eyes); XX O/o: both show.
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
   their headings; `onLocusActive` is called on a change of an allele, on
   a change of the complement (with O), on a mouse pointer entering a
@@ -544,8 +575,7 @@ gives the editor.
   pointer, the block headings, or the row of the sex chromosomes; each
   info button has its locus's name, unique across two editors, and the
   narrow one `aria-expanded`; `GeneSummary` shows "This cat: O/Y" for an
-  XY cat with O, marks the carried alleles, and marks S under W/S,
-  hidden by W; it shows no chromosome, no status, no mark of
+  XY cat with O, and marks the carried alleles, shown or hidden; it shows no chromosome, no status, no mark of
   uncertainty, no dominance and no line on the DNA; its heading is
   plain text, not a link. That what a width does not use has `display: none` is
   checked in Playwright, where the CSS is the built site's (jsdom does
@@ -565,4 +595,7 @@ gives the editor.
   only the focus moves; the panel stays in view while the editor
   scrolls; at 320 px the panel is gone, an info button opens the
   summary under its row, and nothing scrolls sideways; a summary opened
-  narrow is hidden wide and shown again narrow.
+  narrow is hidden wide and shown again narrow; with a popover open,
+  a change of the panel's locus closes it and puts the focus on the
+  panel's heading, and closing a summary under a row closes it and puts
+  the focus on the row's info button.
