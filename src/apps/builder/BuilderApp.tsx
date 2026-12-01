@@ -70,8 +70,12 @@ interface PanelState {
   readonly focusRequests: number;
 }
 
-/** The complements the builder offers. */
-const COMPLEMENTS = ["XX", "XY", "XXY"] as const;
+/**
+ * The complements the builder offers, in the order its toggle goes
+ * through them: the first cat is XY, so one press gives a female
+ * (`genotype-editor.md`, amendment D).
+ */
+const COMPLEMENTS = ["XY", "XX", "XXY"] as const;
 
 /** The cat of a choice: its phenotype and the plan of its drawing. */
 function catOf(choice: Choice): { cat: Phenotype; plan: CatPlan } {
@@ -100,23 +104,30 @@ export function BuilderApp({
   const genotypeHeading = useId();
   const rerollAbout = useId();
   const rerollNothing = useId();
+  const editorHint = useId();
   const { cat, plan } = catOf(choice);
   const say = formatMessageIn(language);
 
   /**
    * Makes one change of the choice, and announces whether the cat changed
    * or looks the same, by `samePlan`: a masked allele changed, or a press
-   * of the button drew the same cat again.
+   * of the button drew the same cat again. A press of a toggle of the
+   * editor names its new value first, "B (brown), first allele: b,
+   * chocolate. The cat looks the same.", in the same one announcement.
    */
-  function change(next: Choice): void {
+  function change(next: Choice, pressed: Message | null): void {
     const same = samePlan(plan, catOf(next).plan);
     setChoice(next);
+    const cat = say(
+      same
+        ? builder["builder.announce.same"]
+        : builder["builder.announce.changed"],
+    );
     announcer.announce(
-      say(
-        same
-          ? builder["builder.announce.same"]
-          : builder["builder.announce.changed"],
-      ).text,
+      pressed === null
+        ? cat.text
+        : say(builder["builder.announce.pressed"], { toggle: pressed, cat })
+            .text,
     );
   }
 
@@ -172,7 +183,7 @@ export function BuilderApp({
                 label={reroll}
                 inactive={nothingToChance}
                 onPress={() => {
-                  change({ ...choice, seed: randomSeed() });
+                  change({ ...choice, seed: randomSeed() }, null);
                 }}
                 describedBy={
                   nothingToChance
@@ -224,23 +235,62 @@ export function BuilderApp({
             >
               {say(builder["builder.genotype.heading"]).node}
             </h2>
-            {/* Where the explanation is: the buttons' icon drawn in the
-                line, read as the words of their names; one line per
-                width, the other not drawn. */}
-            <p className={classOf(styles, "hintWide")}>
-              {say(genes["genes.editorHint.wide"], { info: infoIcon }).node}
-            </p>
-            <p className={classOf(styles, "hintNarrow")}>
-              {say(genes["genes.editorHint.narrow"], { info: infoIcon }).node}
+            {/* How to change an allele, by the pointer the device has,
+                and where the explanation is, by the width: the buttons'
+                icon drawn in the line, read as the words of their names.
+                Of each pair, the part the screen does not use is not
+                drawn. The line describes the editor's group. */}
+            <p id={editorHint} className={classOf(styles, "hint")}>
+              {
+                say(genes["genes.editorHint"], {
+                  change: {
+                    node: (
+                      <>
+                        <span className={classOf(styles, "hintClick")}>
+                          {say(genes["genes.editorHint.click"]).node}
+                        </span>
+                        <span className={classOf(styles, "hintTap")}>
+                          {say(genes["genes.editorHint.tap"]).node}
+                        </span>
+                      </>
+                    ),
+                    text: say(genes["genes.editorHint.click"]).text,
+                  },
+                  where: {
+                    node: (
+                      <>
+                        <span className={classOf(styles, "hintWide")}>
+                          {
+                            say(genes["genes.editorHint.wide"], {
+                              info: infoIcon,
+                            }).node
+                          }
+                        </span>
+                        <span className={classOf(styles, "hintNarrow")}>
+                          {
+                            say(genes["genes.editorHint.narrow"], {
+                              info: infoIcon,
+                            }).node
+                          }
+                        </span>
+                      </>
+                    ),
+                    text: say(genes["genes.editorHint.wide"], {
+                      info: infoIcon,
+                    }).text,
+                  },
+                }).node
+              }
             </p>
             <GenotypeEditor
               value={choice.genotype}
               spare={choice.spare}
               complements={COMPLEMENTS}
               language={language}
-              onChange={(genotype, spare) => {
-                change({ ...choice, genotype, spare });
+              onChange={(genotype, spare, pressed) => {
+                change({ ...choice, genotype, spare }, pressed);
               }}
+              describedBy={editorHint}
               onLocusActive={(locus, by) => {
                 // The mouse moving in a row repeats its locus: the same
                 // state, and no new drawing.

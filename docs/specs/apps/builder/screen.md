@@ -242,6 +242,7 @@ filled by the screen, and an allele or a genotype in it is drawn by
 |---|---|---|
 | `builder.announce.changed` | El gato ha cambiado. | The cat changed. |
 | `builder.announce.same` | El gato se ve igual. | The cat looks the same. |
+| `builder.announce.pressed` | {toggle}. {cat} | {toggle}. {cat} |
 
 "Looks the same" is said when the new plan equals the old one by
 `samePlan` (`plan-cat.md`, section 5): a masked allele changed, or a
@@ -357,8 +358,10 @@ standard is WCAG 2.2 at level AA.
   whose changes a screen reader reads aloud without moving the focus,
   present and empty from the first moment and added by this piece to
   the shell of every page in `src/ui/shell/` (WCAG 4.1.3). After a change
-  of the genotype: "The cat changed." or "The cat looks the
-  same." After a press of the button, the same two, by `samePlan`: a
+  of the genotype, the toggle's new name, then "The cat changed." or
+  "The cat looks the same.": "B (brown), first allele: b, chocolate. The
+  cat looks the same." (`builder.announce.pressed`, `{toggle}. {cat}`;
+  decided by the session within the owner's delegation, 1 December 2026, after the ux and accessibility reviews of the toggles). After a press of the button, the same two, by `samePlan`: a
   press can draw the same cat again, a grade of white or eyes that come
   out as before; nothing when the button is inactive.
 - **Focus not hidden** (WCAG 2.4.11): on wide screens, where the cat and
@@ -374,7 +377,9 @@ standard is WCAG 2.2 at level AA.
   on 1 December 2026, after the accessibility review measured the cat's
   column at 765 px in a window of 600. On one column a small picture is
   kept in view too, as section 6 says, and every control under it keeps
-  a scroll margin the height of the picture.
+  a scroll margin the height of the picture; a control of a block's
+  first row keeps the height of the block's heading besides, so that the
+  heading comes out from under the picture with it (decided by the session within the owner's delegation, 1 December 2026, after the ux and accessibility reviews of the toggles).
 - **The button's line**, `builder.reroll.about`, its one sentence,
   describes the re-roll button (`aria-describedby`), so a screen reader
   reads what it stands for with the button; the rest, behind "Why?", is
@@ -387,7 +392,8 @@ standard is WCAG 2.2 at level AA.
   for screen readers only (`glossary.md`).
 - **Target size** (WCAG 2.5.8): the re-roll button at least 24 × 24 CSS
   pixels; the editor's toggles as its spec says; the "Why?" at least 24
-  CSS pixels high.
+  CSS pixels high, and 44 on a narrow screen and on a touch screen
+  (decided by the session within the owner's delegation, 1 December 2026, after the ux and accessibility reviews of the toggles).
 - **Colour** never carries information alone: the coat, the white and
   the eyes are all in the description (WCAG 1.4.1).
 

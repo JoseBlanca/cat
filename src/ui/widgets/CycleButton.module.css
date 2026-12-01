@@ -31,11 +31,18 @@
   white-space: nowrap;
 }
 
-/* On one column, where the user is most likely on a phone, a finger's
-   size, 44 CSS px, Apple's and WCAG 2.5.5's (amendment D). The breakpoint
-   is the builder's page's, where it goes to columns
-   (BuilderApp.module.css); a media query cannot read a custom property. */
-@media (width < 52em) {
+/* Words, which wrap at 320 CSS px rather than scroll sideways (WCAG
+   1.4.10). */
+.words {
+  text-align: start;
+}
+
+/* On one column, where the user is most likely on a phone, and on any
+   touch screen, a finger's size, 44 CSS px, Apple's and WCAG 2.5.5's
+   (amendment D). The breakpoint is the builder's page's, where it goes to
+   columns (BuilderApp.module.css); a media query cannot read a custom
+   property. */
+@media (width < 52em), (pointer: coarse) {
   .toggle {
     min-block-size: var(--target-touch);
     min-inline-size: var(--target-touch);

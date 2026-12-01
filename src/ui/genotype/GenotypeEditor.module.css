@@ -90,6 +90,15 @@
   display: inline-flex;
 }
 
+/* After a press, on a narrow screen, the alleles of the row with their
+   names, the hidden ones marked (amendment D). */
+.pressedLine {
+  flex-basis: 100%;
+  margin-block-end: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 /* The summary of the gene under its row, the whole width of the row. */
 .under {
   flex-basis: 100%;
@@ -108,7 +117,24 @@
     display: none;
   }
 
-  /* As wide as a toggle on one column (CycleButton.module.css). */
+  /* The sticky picture of the cat covers the top of the window on one
+     column. A control of a block's first row keeps, besides the picture's
+     height, the height of the block's heading, so that the focus reaching
+     it brings the heading out from under the picture too (screen.md,
+     section 5). --stage-narrow-block is the page's
+     (BuilderApp.module.css), inherited; with no such page it is 0. */
+  .block > .row:first-of-type *,
+  .block > .row:first-of-type {
+    scroll-margin-block-start: calc(
+      var(--stage-narrow-block, 0rem) + var(--text-sm) * var(--leading-body) +
+        var(--space-2)
+    );
+  }
+}
+
+/* As wide as a toggle on one column and on a touch screen
+   (CycleButton.module.css). */
+@media (width < 52em), (pointer: coarse) {
   .yInPlace {
     min-inline-size: var(--target-touch);
   }
@@ -116,6 +142,7 @@
 
 @media (width >= 52em) {
   .narrowOnly,
+  .pressedLine,
   .under {
     display: none;
   }

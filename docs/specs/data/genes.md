@@ -43,7 +43,9 @@ sections of the research. Keys:
 | `genes.panel.howTo` | how to fill the panel |
 | `genes.panel.thisCat` | "This cat: {genotype}" |
 | `genes.panel.carried`, `.carriedHidden` | the mark of an allele the cat carries, when it shows and when it is hidden |
-| `genes.editorHint.wide`, `.narrow` | the visible line above the editor that says how to change an allele, by pressing its toggle, and where the explanation is; `{info}` is the info buttons' ⓘ icon, drawn in the line (since 1 December 2026, after the reviews of the live builder; how to change an allele added on 1 December 2026, decided by the session within the owner's delegation, when the menus became toggles, in place of an icon on each toggle) |
+| `genes.editorHint` | the visible line above the editor, `{change} {where}`; it describes the editor's group |
+| `genes.editorHint.click`, `.tap` | how to change an allele: `.tap` on a narrow screen and on a touch screen, `.click` with the arrow keys elsewhere (decided by the session within the owner's delegation, 1 December 2026, after the ux and accessibility reviews of the toggles) |
+| `genes.editorHint.wide`, `.narrow` | where the explanation is, by the width; `{info}` is the info buttons' ⓘ icon, drawn in the line (since 1 December 2026, after the reviews of the live builder; how to change an allele added on 1 December 2026, decided by the session within the owner's delegation, when the menus became toggles, in place of an icon on each toggle) |
 | `genes.editorHint.button` | the words a screen reader reads for that icon, the beginning of the buttons' names |
 | `genes.panel.locus` | the summary's heading, "Locus {locus}" |
 | `genes.info` | the name of a row's info button, with `{locus}` |
@@ -101,8 +103,11 @@ locus; every entry of that locus carries them.
 | `genes.panel.thisCat` | Este gato: {genotype} | This cat: {genotype} |
 | `genes.panel.carried` | en este gato | in this cat |
 | `genes.panel.carriedHidden` | en este gato, oculto | in this cat, hidden |
-| `genes.editorHint.wide` | Pulsa un alelo para cambiarlo; el botón {info} explica su gen en el panel junto al editor. | Click an allele to change it; the {info} button explains its gene in the panel beside the editor. |
-| `genes.editorHint.narrow` | Toca o pulsa un alelo para cambiarlo; el botón {info} explica su gen debajo de la fila. | Tap or click an allele to change it; the {info} button explains its gene under the row. |
+| `genes.editorHint` | {change} {where} | {change} {where} |
+| `genes.editorHint.click` | Pulsa un alelo, o usa las flechas del teclado, para cambiarlo; | Click an allele, or use the arrow keys, to change it; |
+| `genes.editorHint.tap` | Toca o pulsa un alelo para cambiarlo; | Tap or click an allele to change it; |
+| `genes.editorHint.wide` | el botón {info} explica su gen en el panel. | the {info} button explains its gene in the panel. |
+| `genes.editorHint.narrow` | el botón {info} explica su gen debajo de la fila. | the {info} button explains its gene under the row. |
 | `genes.editorHint.button` | «Sobre el locus…» | “About locus…” |
 | `genes.panel.locus` | Locus {locus} | Locus {locus} |
 | `genes.info` | Sobre el locus {locus} | About locus {locus} |

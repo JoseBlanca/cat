@@ -11,14 +11,15 @@
  * Its name is read and not shown: it sits in a row whose visible label
  * says what it is for, and its name starts with that label (WCAG 2.5.3),
  * then says the value, "A (agouti), first allele: a, non-agouti". The
- * name is one element hidden from the eye, so that a term kept in
- * another language keeps its `lang` there.
+ * name is one element with the `hidden` attribute, so that a term kept in
+ * another language keeps its `lang` there, and a screen reader's reading
+ * mode does not read it a second time beside the button: `aria-labelledby`
+ * reads a hidden element all the same.
  */
 import { type ReactElement, useId } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { classOf } from "../classOf.ts";
 import type { Message } from "../text/formatMessage.tsx";
-import { ScreenReaderOnly } from "./ScreenReaderOnly.tsx";
 import styles from "./CycleButton.module.css";
 
 /** What a toggle is drawn with. */
@@ -33,6 +34,8 @@ export interface CycleButtonProps<V extends string> {
   readonly value: V;
   /** Called with the next or the previous value, once per press or arrow. */
   readonly onChange: (value: V) => void;
+  /** Whether what it shows may wrap, for words such as "XXY, male with an extra X chromosome"; an allele's symbol never does. */
+  readonly wraps?: boolean;
 }
 
 /** The keys that move a toggle, and which way. */
@@ -50,6 +53,7 @@ export function CycleButton<V extends string>({
   values,
   value,
   onChange,
+  wraps = false,
 }: CycleButtonProps<V>): ReactElement {
   const nameId = useId();
   const index = values.indexOf(value);
@@ -67,7 +71,9 @@ export function CycleButton<V extends string>({
   }
   return (
     <>
-      <ScreenReaderOnly id={nameId}>{name.node}</ScreenReaderOnly>
+      <span id={nameId} hidden>
+        {name.node}
+      </span>
       <AriaButton
         className={classOf(styles, "toggle")}
         aria-labelledby={nameId}
@@ -84,7 +90,10 @@ export function CycleButton<V extends string>({
           move(step);
         }}
       >
-        <span aria-hidden="true" className={classOf(styles, "value")}>
+        <span
+          aria-hidden="true"
+          className={classOf(styles, wraps ? "words" : "value")}
+        >
           {shown.node}
         </span>
       </AriaButton>

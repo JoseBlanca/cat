@@ -23,6 +23,10 @@
     "es": "Este botón representa el azar y genes que no modelamos.",
     "en": "This button stands for chance and genes we don't model."
   },
+  "builder.announce.pressed": {
+    "es": "{toggle}. {cat}",
+    "en": "{toggle}. {cat}"
+  },
   "builder.reroll.why": {
     "es": "¿Por qué?",
     "en": "Why?"

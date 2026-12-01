@@ -307,7 +307,7 @@ for (const language of ["en", "es"] as const) {
       await openBuilder(page, language);
       const words = text("genes.editorHint.button", language);
       const read = text(key, language, { info: words });
-      const hint = page.getByText(read);
+      const hint = page.getByText(read, { exact: true });
       await expect(hint).toBeVisible();
       await expect(hint.locator('svg[aria-hidden="true"]')).toHaveCount(1);
       // Seen: the icon in place of the words, which take no room.
