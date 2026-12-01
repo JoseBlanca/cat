@@ -322,9 +322,26 @@ export const L_CLASSES = {
   "l/l": "long",
 } as const satisfies ClassTable<typeof L_ALLELES, LClass>;
 
-/** The class table of each autosomal locus. */
+/** The constant array of alleles of each autosomal locus, as its type. */
+interface AllelesTuple {
+  A: typeof A_ALLELES;
+  B: typeof B_ALLELES;
+  C: typeof C_ALLELES;
+  D: typeof D_ALLELES;
+  I: typeof I_ALLELES;
+  T: typeof T_ALLELES;
+  Ti: typeof TI_ALLELES;
+  Sp: typeof SP_ALLELES;
+  KIT: typeof KIT_ALLELES;
+  L: typeof L_ALLELES;
+}
+
+/**
+ * The class table of each autosomal locus. Each entry must be the table
+ * of its own locus: B's table under C does not compile.
+ */
 export const CLASS_TABLES: {
-  readonly [L in AutosomalLocus]: Readonly<Record<string, ClassOf[L]>>;
+  readonly [L in AutosomalLocus]: ClassTable<AllelesTuple[L], ClassOf[L]>;
 } = {
   A: A_CLASSES,
   B: B_CLASSES,
@@ -371,15 +388,29 @@ export function inDominanceOrder<L extends LocusId>(
 }
 
 /**
+ * A pair of alleles of one of the loci `L`. For a union of loci it is a
+ * union of pairs, each of one locus, so that a pair mixed from two loci,
+ * `["A", "b"]` for `"A" | "B"`, does not compile.
+ */
+type PairOf<L extends AutosomalLocus> = L extends AutosomalLocus
+  ? Alleles<AlleleOf[L]>
+  : never;
+
+/**
  * The class of a pair of alleles of an autosomal locus, in either order:
- * `classOf("B", ["bl", "b"])` is `"chocolate"`.
+ * `classOf("B", ["bl", "b"])` is `"chocolate"`. Throws a defect for a
+ * pair of another locus, which the types allow only when `locus` is a
+ * union and the pair is of a locus of the union other than the one
+ * passed.
  */
 export function classOf<L extends AutosomalLocus>(
   locus: L,
-  pair: Alleles<AlleleOf[L]>,
+  pair: PairOf<L>,
 ): ClassOf[L] {
-  const [first, second] = inDominanceOrder(locus, pair);
-  const table = CLASS_TABLES[locus];
+  const [first, second] = inDominanceOrder<AutosomalLocus>(locus, pair);
+  // Read by any pair key: whether this one is in the table is checked below.
+  const table: Readonly<Partial<Record<string, ClassOf[L]>>> =
+    CLASS_TABLES[locus];
   const key = `${first}/${second}`;
   // Own entries only: a key is made of allele ids, never "constructor".
   const value = Object.hasOwn(table, key) ? table[key] : undefined;

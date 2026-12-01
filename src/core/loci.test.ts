@@ -111,6 +111,14 @@ describe("the classes within a locus", () => {
   );
 });
 
+test("classOf called with a union of loci refuses, at compile time, a pair mixed from two of them", () => {
+  const locus: "A" | "B" = ALLELES.A.includes("A") ? "A" : "B";
+  // @ts-expect-error -- A is an allele of A and b of B: no locus has both.
+  expect(() => classOf(locus, ["A", "b"])).toThrow(/cat_coat defect/);
+  // A pair of one of the loci compiles.
+  expect(classOf(locus, ["a", "A"])).toBe("agouti");
+});
+
 /** `classOf` for a row of `ROWS`, whose locus and alleles are literals. */
 function classOfRow(
   locus: (typeof ROWS)[number][0],
