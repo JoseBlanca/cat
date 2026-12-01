@@ -1020,6 +1020,219 @@ Per allele. "App allele" is the identifier the site's data file `src/data/loci.j
 
 ---
 
+## 11. Why an allele is dominant or recessive, and how each gene interacts with the others
+
+Added 1 December 2026. This section answers two questions for each gene page. First, for each pair of alleles of a v1 locus, what in the molecular gene makes one allele dominant, recessive or intermediate to the other, and how far that is shown in cats. Second, how the genotype at each locus changes or hides the visible effect of the others, with a pair of genotypes the page can draw side by side to show it. It builds on section 10: dominance is a relation between Mendelian alleles, seen by comparing the phenotypes of cats that differ at one locus; its explanation lies in what the molecular gene's product does, and how much of it each allele makes.
+
+Each mechanism below carries one of four labels:
+
+- **shown in cats**: a cat study measured it (expression, protein, or a count of cats by genotype and phenotype), with the number of cats where it is small;
+- **cat, from a review**: a cat statement taken from a review or from the authors' description, not from a measurement read here;
+- **cat, inferred**: the cat data are compatible with it and nothing else is proposed, but nobody measured the mechanism in cats;
+- **general principle**: it is the usual explanation of that kind of allele, from the reviews of dominance [R81, R82, R83] or from another species, applied to the cat by analogy. The analogy is closest for enzymes, the case Kacser and Burns analysed, and looser for secreted signals and transport adaptors, which this section says where it applies;
+- **UNVERIFIED**: no source was found for it.
+
+Sources: the full texts of Kaelin et al. 2021 [R14], Kaelin et al. 2025 [R2], David et al. 2014 [R17] and the Górska 2026 review [R12] were read through Europe PMC and PubMed Central on 1 December 2026; Kaelin et al. 2012 [R13] was read through PubMed Central. For every other paper cited here, including the three reviews [R81, R82, R83] and the mouse papers [R84, R85, R86], only the abstract was read; the text marks these "abstract only" where it leans on them.
+
+Terms used below:
+
+- **Genotype notation.** A genotype is two alleles with a slash, A/a. An X-linked locus in a male has one allele and a Y, O/Y. A dash stands for any allele, so A/- is A/A or A/a.
+- The **background** is the fixed genotype of all the loci not being compared in a drawing, as defined in section 10 (after 10.1): short-haired, black (B/B, D/D, C/C), mackerel tabby (A/A, T^M/T^M), no white (w+/w+), no silver (i/i), with Ti+/Ti+, sp+/sp+ and o/Y added here.
+- A **compound heterozygote** carries two different variants of one gene, one on each copy, for example the two blotched variants S59\* and W841\* of *LVRN*. Two variants **fail to complement** when such a compound heterozygote shows the mutant phenotype: neither copy supplies the missing function, so they behave as one Mendelian allele.
+- **Penetrance** is the share of cats with a genotype that show its phenotype at all; it is incomplete when some carriers look wild type.
+- For two alleles x and y of one locus, x is **dominant** to y when x/y looks like x/x; y is then **recessive**. The relation is **semidominant** (also called incomplete dominance) when x/y is intermediate between x/x and y/y. It is **codominant** when x/y shows the product of both alleles side by side. Yu et al. call c^m "co-dominant" with c^b for an intermediate phenotype [R4], and the mink c^b/c^s is often described the same way; this section writes "intermediate" for both.
+- Dominance belongs to a pair of alleles and to the phenotype being scored, not to one allele. The same W allele is fully dominant for a white coat and semidominant for blue eyes and deafness (below).
+- A **loss-of-function** allele makes less of a working product than the wild type. It is **null** when it makes none, and **hypomorphic** when it makes some. A **gain-of-function** allele makes a product in a new place or time, or one with a new or stronger activity. **Ectopic expression** is a gene switched on in a cell type where it is normally silent.
+- A gene is **haplosufficient** when one working copy, about half the normal amount of product, gives the normal phenotype; it is **haploinsufficient** when half the product gives a visible change. A **dominant-negative** product is a faulty protein that also stops the normal one from working, for example by joining it in a complex.
+- **Epistasis**: the genotype at one locus hides or changes the visible effect of another locus. The locus whose effect is hidden is **hypostatic**. In a pathway, a gene that acts later usually hides the genes that act earlier.
+- The **pre-pattern** is the map of future dark and light regions laid down in fetal skin before any hair or pigment is made; in the cat it is visible as regions that express *Dkk4* [R14].
+- A **reaction–diffusion** system is a pair of signals made by the same cells, a short-range activator and a long-range inhibitor that spreads further. Starting from uniform tissue, their interplay produces regularly spaced spots or stripes, whose spacing depends on how much of each signal there is.
+
+### 11.1 The general principle
+
+**Kacser and Burns 1981 [R81].** Most genes known in 1981 encoded enzymes. An enzyme acts in a chain of reactions, and the output of the chain, its **flux**, depends on all the enzymes of the chain together. The share of control that one enzyme has over the flux is usually small, because the shares of all the enzymes of the chain add up to one. "A reduction to 50% activity in the heterozygote, a common feature for many mutants, is therefore not expected to be detectable in the phenotype. The mutant would therefore be described as 'recessive'." So recessiveness of loss-of-function alleles follows from the kinetics of enzyme chains, without any selection for it. Abstract read; general principle.
+
+**Wilkie 1994 [R82].** "Studies of mutagenesis in many organisms indicate that the majority (over 90%) of mutations are recessive to wild type." The review sorts the minority, the dominant or semidominant mutations, into eight molecular classes: (1) reduced gene dosage or activity (haploinsufficiency); (2) increased gene dosage; (3) ectopic or temporally altered expression; (4) increased or constitutive protein activity; (5) dominant-negative effects; (6) altered structural proteins; (7) toxic protein alterations; (8) new protein functions. Abstract read; general principle.
+
+**Zschocke, Byers and Wilkie 2023 [R83]** restate the point for medical genetics: whether an allele shows in a heterozygote depends on the "quantitative and/or qualitative effects of individual variants" and on "allelic and non-allelic interactions". Abstract read; general principle.
+
+What follows for the site. The phenotype rises with the amount of working product and then levels off. This curve is my illustration of Kacser and Burns' argument, not a figure taken from their paper (I read only its abstract), and no such curve has been measured for any cat gene. An allele pair whose products both fall on the level part looks alike in every combination (C/C and C/c are both full colour). Where the amounts fall on the rising part, the heterozygote is intermediate (c^b/c^s, mink). The argument was made for enzymes in a chain. For a secreted signal (ASIP, FGF5, DKK4) or a transport adaptor (MLPH), "half the product is enough" is the same idea used more loosely: whether half is enough depends on how the receiving cells respond, which Kacser and Burns did not analyse. Recessive loss of function is the expected case; a dominant allele needs a reason from Wilkie's eight classes, and the gene page should give it or say it is unknown.
+
+### 11.2 Part A: the mechanism of dominance, locus by locus
+
+#### O (ARHGAP36), O and o, X-linked
+
+- **O/Y versus o/Y, and O/O versus o/o.** O is a gain of expression. The 5 kb deletion "leads to ectopic and melanocyte-specific expression" of *Arhgap36*, which is silent in normal melanocytes. Orange skin had 13 times more *Arhgap36* RNA than non-orange skin (qRT-PCR, 4 cats per group), and single-cell RNA showed no *Arhgap36* transcripts in melanoblasts with the normal allele [R2]. This is Wilkie's class (3), ectopic expression [R82]. **Shown in cats.** How the deletion switches the gene on is a proposal: the authors think "the deletion generates ectopic enhancer function", and also consider that it removes a repressor [R2]. **Proposal, not shown.**
+- **O/o females.** No allele is dominant here. In each melanocyte clone one X chromosome is silenced at random early in the embryo, so each clone expresses either O or o, never both. In the single-cell data of a calico fetus, *Arhgap36* was expressed in one of the two melanoblast populations, and the authors infer that the populations differ in which X was silenced [R2]. The tortoiseshell is a mosaic of the two homozygous-like phenotypes, clone by clone. **Shown in cats, in one fetus**: the single-cell evidence comes from one calico fetus; that tortoiseshell patches are X-inactivation clones is the classical explanation [R2]. For the site: "codominance", the textbook label often given to the tortoiseshell, is the wrong term. Mosaicism by X inactivation is the right one. (A hypothetical autosomal O would be expected to be dominant, because the normal allele cannot cancel expression switched on from the other copy. That is a general principle; no such allele exists.)
+- Whether O/O females differ from O/Y males in the depth of red is not reported (UNVERIFIED; the site draws them alike).
+
+#### A (ASIP), A and a
+
+- **A/a looks like A/A.** The a allele is a frameshift that loses the C-terminal domain of the protein (section 10.3) [R3]. One A copy is enough for the agouti band: haplosufficiency of a secreted signal. **General principle, by the looser analogy** [R81, R82]: ASIP is a signal that blocks a receptor, not an enzyme in a chain. The amount of ASIP in A/a cats has not been measured (UNVERIFIED).
+- **A side note that a gene page can use (cat, inferred).** The Bengal charcoal is a compound heterozygote of the leopard-cat ASIP haplotype A^Pbe with the domestic a (56 of 64 charcoal cats), which gives "a darker, yet not completely melanistic coat" [R46]. The authors' explanation is that the leopard-cat allele works less well in a domestic background. On that reading, one weak ASIP copy is below the level part of the curve, while one A copy is on it. This allele is not in v1.
+
+#### B (TYRP1), B, b and b^l
+
+- **B/b and B/b^l look like B/B.** b^l is a stop codon at residue 100 of 537, a null on the sequence [R9, R7]. One B copy gives black: haplosufficiency of the enzyme, the case of Kacser and Burns. **General principle** [R81]; TYRP1 activity in B/b^l cats was not measured (UNVERIFIED).
+- **b/b^l looks like b/b (chocolate), and b^l/b^l is lighter (cinnamon).** The b allele is a splice-site change that adds 17 or 18 amino acids inside the protein, in frame [R7], so b is expected to keep some activity. b is therefore a hypomorph, and one b copy gives as much brown as two. The order B > b > b^l was confirmed by segregation in a 60-cat pedigree, and Lyons et al. write that b/b and b/b^l are "supposedly" chocolate [R9]. **Cat, inferred.** No one measured the TYRP1 activity of the b protein, or whether some b transcripts are spliced normally (UNVERIFIED). That b/b^l is exactly as dark as b/b is the classical description, not a measurement (UNVERIFIED).
+
+#### C (TYR), C, c^b, c^s, c (and c^m, c^2, not in v1)
+
+- **C is dominant to every other allele.** One working tyrosinase copy gives full colour. The albino alleles are nulls (c is a frameshift, c^2, not in v1, a stop) [R8, R5]. Haplosufficiency of an enzyme. **General principle** [R81, R82]; no measurement of TYR activity in C/c cats was found (UNVERIFIED).
+- **c^b and c^s are recessive to C,** and both carry one amino-acid change: G227W and G302R [R6, R7]. Both are partial losses of activity whose strength depends on temperature: Burmese is "less temperature-sensitive" than Siamese [R6]. How the change acts on the protein is not measured for the cat enzyme. A cell study (not checked for peer review, [R40]) reports that the G302R protein aggregates and is broken down faster at non-permissive temperature. The mouse Himalayan allele (H420R) [R84] and the human temperature-sensitive OCA1 allele (R422Q) [R41, R42] are the closest analogues. **Other species; UNVERIFIED in cats.**
+- **c^b/c^s (mink) is intermediate between c^b/c^b (sepia) and c^s/c^s (point).** The usual explanation is that each allele makes its own partly active enzyme, and the activities add up: at body temperature c^b/c^s has more than c^s/c^s and less than c^b/c^b. Both lie on the rising part of the curve of 11.1, so the heterozygote is intermediate. **General principle; UNVERIFIED in cats**: no activity of either cat enzyme has been measured. Imes et al. wrote c^b ≥ c^s [R8] and Yu et al. c^b = c^s [R4]; the mink phenotype fits "=" (neither dominant), and the site should draw it intermediate, as section 2.2 does.
+- **c^s/c and c^b/c.** The same reasoning predicts that one c^s copy gives less enzyme than two, so c^s/c should be lighter than c^s/c^s. This is the classical expectation, not a measurement (section 2.2; UNVERIFIED).
+- **c^m (not in v1)** is an in-frame loss of 37 amino acids, recessive to C, and c^b/c^m kittens were lighter than c^b/c^b, "suggesting that the allele is temperature-sensitive and co-dominant" with c^b [R4]. The authors add that its "interactions with the c^b and c^s alleles are unclear due to the temperature-sensitivity of the alleles" [R4]. **Cat, partly shown.**
+
+#### D (MLPH), D and d
+
+- **D/d looks like D/D.** d is a frameshift that leaves 38 of 569 residues, a null on the sequence [R10]. Dilute is "a fully penetrant, autosomal recessive trait" [R10]. One copy of melanophilin is enough to move the pigment granules to the tips of the melanocyte: haplosufficiency of a transport adaptor. **General principle, by the looser analogy**: melanophilin links two other proteins rather than catalysing a step; not measured in cats (UNVERIFIED).
+
+#### I (Inhibitor), I and i
+
+- **I/i looks like I/I (as far as is known).** No gene and no variant are published (section 10.7), so the mechanism is unknown. Classical breeding data call I dominant [R80, through OMIA], and the review states that an I/I versus I/i dosage effect "has not been substantiated" [R12]. A dominant allele with no gene cannot be placed in any of Wilkie's classes. **UNVERIFIED**: mechanism, and whether I is fully dominant.
+
+#### T (LVRN, Taqpep), T^M and t^b
+
+- **T^M/t^b looks like T^M/T^M (mackerel).** Two of the three t^b alleles are stop codons, S59\* and W841\* [R13]. Of feral cats, "homozygosity or compound heterozygosity for the Ta^b S59X or W841X alleles" was found in 58 of 58 blotched cats, "with no phenotypic distinction among the different genotypic classes", against 51 of 51 mackerel cats with 0 or 1 Ta^b allele [R13]. So the recessiveness of t^b, and the equivalence of these two t^b variants in compound heterozygotes, are **shown in cats** (this partly answers the item on compound heterozygotes in 10.14; D228N was not part of that count). That one copy of *Taqpep* is enough is haplosufficiency, a **general principle**; LVRN activity was not measured.
+
+#### Ti (DKK4), Ti^A and Ti+
+
+- **Ti^A/Ti+ is intermediate.** Ti^A "obscures tabby markings except on the legs and the tail when heterozygous, and eliminates tabby markings when homozygous" [R14]. Both Ti^A variants are loss of function: in cultured cells "almost none of the p.Ala18Val variants is secreted, and secretion of the p.Cys63Tyr variant is reduced ~60%" [R14]. A loss-of-function allele that shows in the heterozygote means that *DKK4* is haploinsufficient: half the DKK4 changes the pattern. That is Wilkie's class (1) [R82]. **Cat, inferred.** One fetus heterozygous for A18V had a *Dkk4* expression pattern (the pre-pattern) in fetal skin that resembled the servaline (smaller, more numerous spots) of A18V Savannah cats [R14]. That shows that one copy of the allele already changes the pre-pattern; it is one embryo. **Shown in cats, n = 1.**
+- **Why dosage matters for an inhibitor.** Kaelin et al. propose a reaction–diffusion model (defined at the start of this section) in which WNT proteins are short-range activators and DKK4 is a secreted long-range inhibitor [R14]. In such a model the spacing of the marks depends on how much inhibitor there is, which would explain why halving DKK4 changes the pattern. The link between the model and the semidominance is my inference; the paper does not state it (UNVERIFIED).
+- **Ti^A (C63Y) with Ti^A (A18V).** Compound heterozygotes are ticked (7 in a Singapura pedigree) [R14], so the two variants behave as one Mendelian allele. **Shown in cats.** Whether C63Y/Ti+ and A18V/Ti+ differ, given their different secretion, is not reported (UNVERIFIED).
+
+#### Sp (spotting), Sp and sp+
+
+- **Sp/sp+ looks like Sp/Sp** in the spec's model. No locus has been mapped, and Eizirik et al. found only that "one or more additional loci act as modifiers" [R16]. The dominance comes from the classical single-locus series, in which the order of dominance was Abyssinian (ticked), Spotted, Mackerel, Blotched [R16], read into a separate locus. **UNVERIFIED (an assumption of the spec)**: inheritance, number of loci, mechanism.
+
+#### KIT (KIT), W, S, w+ and w^g
+
+- **W and S are regulatory.** Both are FERV1 insertions in intron 1 that interrupt "a DNAase I hypersensitive site in KIT intron 1 that is highly conserved across mammals". In the mouse, that site is needed "for high-level expression of Kit" in hematopoietic, germ and melanocytic cells [R17]. The authors "suggest that disruption of this regulatory region in the cat impacts melanocyte survival and/or migration" [R17]. KIT expression was not measured in the cat. **Proposed, not shown.**
+- **W is fully dominant for the coat.** All 33 W carriers were white: 6 W/W and 27 W/w+ [R17]. A regulatory insertion acts only on its own copy, and in the mouse a *Kit* allele that makes no working receptor has only "a weak phenotype" in heterozygotes, while some kinase-domain missense alleles have "dominant characteristics" [R85, abstract only]. So if W only lowered KIT expression from its own copy, W/w+ should look like a mouse null heterozygote, with some white, not an all-white coat. The cat's W must do more than remove its own copy's output, for example change KIT expression in a way that interferes with the other copy, but nothing of this has been tested. **Mechanism UNVERIFIED**; the reasoning that a cis loss alone cannot explain W/w+ is mine.
+- **W is semidominant for eyes and hearing.** In the survey of 270 cats, a W/W cat had odds of blue irises 77.25 times "the odds of having blue irises of a genotype other than W/W", and a W/w+ cat 4.667 times those of "a genotype other than W/w+" [R17]. Each comparison group is all the other cats of the survey, coloured ones included, so the two numbers do not compare W/W with W/w+ directly. The pedigree does: W/W 73% deaf, none with normal hearing; W/w+ 20.8% deaf, 58% normal [R17] (section 4.1). **Shown in cats** (6 W/W and 27 W/w+ in the survey). The page can use this as the example of "dominance depends on the phenotype scored".
+- **S is incompletely dominant.** S/S cats generally carry more white than S/w+, with wide overlap (section 4.5) [R17, R18]. Of 42 S/S cats in the survey, 2 had no white, and 1 of 54 S/w+ had none [R17]. These counts show only that S is incompletely penetrant in both genotypes; they are too few to say whether penetrance differs between S/S and S/w+, and no test was made. A dose effect of KIT in migrating melanoblasts fits: with less KIT, fewer melanoblasts survive, and two S copies leave fewer than one. In the mouse, heterozygotes for *Kit* alleles have visible phenotypes, so the gene is dosage-sensitive [R85, abstract only]. **General principle; UNVERIFIED in cats.**
+- **W > S > w+.** S is recessive to W and dominant to w+ [R17]. **Shown in cats** (pedigrees and the 270-cat survey). w^g is recessive to w+ (section 1.2); S has never been tested against w^g (UNVERIFIED).
+- **w^g recessive.** Two adjacent amino acids changed in the extracellular part of KIT (section 10.11); a partial loss of function whose one copy is enough. **General principle; mechanism UNVERIFIED** (section 10.14).
+
+#### L (FGF5), L and l
+
+- **L/l looks like L/L (short hair).** The l variants include two frameshifts and a stop codon (section 10.12). Kehler et al. found that "different combinations of paired mutant FGF5 alleles segregated with the long-haired phenotype in an autosomal recessive manner" [R21] (this partly answers the item on combinations in 10.14; which combinations were seen is in the full text, not read). In the mouse, *Fgf5* null homozygotes have long hair; the null and the spontaneous *angora* allele "fail to complement one another" [R86, abstract only]. One copy of the secreted FGF5 is enough to end anagen on time: haplosufficiency of a secreted signal. **General principle, by the looser analogy**, with **cat data** for recessiveness and for compound heterozygotes [R21].
+
+### 11.3 Part B: how each gene interacts with the others
+
+Each item gives the interaction, its source and certainty, one sentence a page can show, and a pair of genotypes to draw side by side. Unless stated, the pair differs only at the two loci named and the rest is the background of section 10 (short hair, B/B, D/D, C/C, A/A, T^M/T^M, Ti+/Ti+, sp+/sp+, w+/w+, i/i, o/Y).
+
+The order of action in the cat fits these interactions: KIT acts first (do melanoblasts reach the skin at all), then the pattern genes LVRN, DKK4 and the spotting factor (which regions of fetal skin will make dark hair) [R14], then the pigment-type switch (ASIP on MC1R, and ARHGAP36 below them on PKA) [R2], then the pigment enzymes TYR and TYRP1, then the transport of pigment (MLPH). The Inhibitor gene is not placed. FGF5 acts on the hair follicle, not on pigment cells.
+
+#### O
+
+- **O is epistatic to A.** Orange acts below MC1R and ASIP, on PKA, so the agouti genotype does not change the colour of an orange area. Epistasis of orange over non-agouti was "demonstrated at the genetic level" [R28]. The biochemical reason was found in 2025: "disruption of PKA signaling by Arhgap36 in orange cats is biochemically downstream of Asip and Mc1r" [R2]. **Shown in cats.** Teaching line: "Orange acts after the agouti signal, so a red cat shows its tabby stripes even when it is a/a." Pair: **O/Y a/a** (red tabby) beside **o/Y a/a** (solid black).
+- **O hides B in orange areas.** TYRP1 works only on the eumelanin branch [R7, R9], and orange melanoblasts make less *Tyrp1* [R2]. **Cat, inferred**; no study read here compared red b/b with red B/B cats. Teaching line: "A red cat can carry chocolate without showing it; its tortoiseshell sisters would show it." Pair: **O/Y B/B** beside **O/Y b/b** (both red), with **O/o b/b a/a** (chocolate tortoiseshell) as a third.
+- **D acts on orange.** d/d turns red to cream [R10]. **Shown in cats.** Pair: **O/Y D/D** (red) beside **O/Y d/d** (cream).
+- **S enlarges the patches of O/o.** In a calico, the white spotting allele lets fewer melanocyte clones survive, and those that do fill "a larger body region", so the red and black patches are bigger [R2]. **Explanation given by [R2]**; the executive summary (item 18) found no quantitative study of patch size, and none was found here (UNVERIFIED as a measurement). Pair: **O/o a/a w+/w+** (tortoiseshell, small patches) beside **O/o a/a S/w+** (calico, larger patches).
+- **I on orange gives cameo,** and the silver effect on red is strong (below, under I). Pair: **O/Y A/A i/i** beside **O/Y A/A I/i**.
+- **TYR restriction acts on orange,** giving the red point (below, under C). Pair: **O/Y C/C** beside **O/Y c^s/c^s**.
+
+#### A
+
+- **a/a hides the tabby pattern in eumelanin areas.** With ASIP lost, "eumelanogenic genes such as Tyr, Tyrp1, Dct, and Pmel are already up-regulated", so stripes are "difficult or impossible to visualize" (a "ghost pattern") [R13]. **Shown in cats** for the ghost pattern itself; the explanation by up-regulated genes is the authors' model [R13]. This hides T, Ti and Sp alike. Teaching line: "A black cat still has a tabby genotype; the stripes are there but black on black." Pair: **A/A T^M/T^M** (mackerel tabby) beside **a/a T^M/T^M** (solid black); and **a/a T^M/T^M** beside **a/a t^b/t^b** (identical solid black: the hidden genotype shows only in the kittens).
+- **a/a does not hide the pattern in orange areas** (see O). Pair: **O/o A/A** (torbie: striped black and striped red) beside **O/o a/a** (tortoiseshell: solid black patches, striped red patches).
+- **A decides what I looks like.** I on A/- gives silver tabby; I on a/a gives smoke, a solid cat with pale hair bases [R12]. **Cat, from a review** [R12], with light microscopy of smoke hairs [R67, abstract only]. Teaching line: "Silver and smoke are the same Inhibitor allele, on a banded and on an unbanded hair." Pair: **A/A I/i** (silver tabby) beside **a/a I/i** (black smoke).
+- **(Extended loci, not in v1.)** The ghost pattern "becomes apparent, however, in animals that are doubly mutant for Agouti and Mc1r" [R13]; and the CORIN wide band shows only on A/- (section 5).
+
+#### B
+
+- **B acts on eumelanin only** [R7, R9]: the yellow band of an agouti hair, and orange areas, are unchanged. **Shown in cats.** Teaching line: "Chocolate and cinnamon change black pigment only; the red-yellow pigment stays as it was." Pair: **B/B A/A** (black tabby) beside **b^l/b^l A/A** (cinnamon tabby): the dark parts change, the light bands do not.
+- **B is hidden** by O in orange areas (above), by W and by c/c (below), and **combines with D** (b/b d/d is lilac, b^l/b^l d/d fawn; section 10.6). Pair: **b/b D/D a/a** (chocolate) beside **b/b d/d a/a** (lilac).
+- **B shows on the points** of a colourpoint. Pair: **B/B c^s/c^s** (seal point) beside **b/b c^s/c^s** (chocolate point). Registry names in section 3; the drawing of point colours is section 2.2.
+
+#### C
+
+- **c/c hides the coat colour of every other locus.** Tyrosinase starts both eumelanin and phaeomelanin (section 10.5), so with none the coat is white whatever O, A, B, D, I and the pattern loci carry; the eyes are pale blue [R8]. **Shown in cats** for the albino phenotype; that c/c masks O in particular follows from the biochemistry (**cat, inferred**). Teaching line: "An albino cat has a colour genotype like any other; it cannot make any pigment to show it." Pair: **O/Y c/c** beside **o/Y a/a c/c** (both white with pale eyes; in a cross with a coloured cat their kittens differ).
+- **Restriction acts on both pigments.** Partial TYR activity lowers eumelanin and phaeomelanin alike, so red point exists (section 3) and the body of a red point is pale. **Cat, inferred** from the enzyme's role and the registry phenotypes; not measured.
+- **Restriction keeps the pattern on the points.** A/- c^s/c^s is the tabby (lynx) point (section 3). Pair: **A/A c^s/c^s** (tabby point) beside **a/a c^s/c^s** (seal point).
+- **TYR sets the eyes under W.** "Individuals that appear phenotypically white but exhibit blue eyes most commonly represent colourpoint cats (c^s/c^s) whose coat colour is masked by the dominant white allele" [R12] (section 2.1). **Cat, from a review.** Teaching line: "The coat is white because of KIT; the eyes are blue because of TYR." Pair: **W/w+ C/C** (white, eyes gold, green or blue) beside **W/w+ c^s/c^s** (white, blue eyes).
+
+#### D
+
+- **D acts on both pigments.** "The dilute phenotype in domestic cats affects both eumelanin and phaeomelanin pigment pathways" [R10]. **Shown in cats.** Teaching line: "Dilute packs the same pigment into fewer, larger clumps, black and red alike." Pair: **O/o a/a D/D** (black and red tortoiseshell) beside **O/o a/a d/d** (blue-cream).
+- **D is hidden** by W and c/c, like every pigment locus.
+
+#### I
+
+- **I acts on both pigments, more on phaeomelanin.** Silver mutations "suppress the development of pigment in the hair", with "an apparently greater influence on the production of pheomelanin than eumelanin" [R11]. The review states the opposite for the visual effect [R12] (section 9.5); the site follows the primary source. **Shown in cats** (direction from [R11]; no quantities).
+- **I depends on A** (silver versus smoke, above) **and on O** (cameo). Pair: **O/Y A/A I/i** (cameo: very pale red) beside **o/Y A/A I/i** (black silver tabby).
+- **I is hidden** by W and c/c.
+
+#### T
+
+- **T is hypostatic to Ti.** "Dkk4 is epistatic to Taqpep, such that the distinction between a Blotched and Mackerel phenotype can only be visualized in a non-Ticked background" [R14]. **Cat, stated by [R14]** from breed data and pedigrees; no cross was counted for it there. Teaching line: "A ticked cat still carries a tabby genotype; it shows only in its non-ticked kittens." Pair: **Ti^A/Ti^A T^M/T^M** beside **Ti^A/Ti^A t^b/t^b** (both ticked, alike), then **Ti+/Ti+ T^M/T^M** beside **Ti+/Ti+ t^b/t^b** (mackerel against blotched).
+- **T is hidden in eumelanin areas by a/a** (above) and shows in orange areas. Kaelin et al. note that blotched alleles are frequent in Abyssinian, Birman and Himalayan cats, "because tabby markings in these breeds are masked by epistatic interactions" [R13].
+- **Sp acts on T^M** (below, under Sp).
+
+#### Ti
+
+- **Ti is epistatic to T** (above). **Cat, stated by [R14].**
+- **Ti^A/Ti+ keeps bars on the legs and tail** [R14]. Pair: **Ti+/Ti+**, **Ti^A/Ti+** and **Ti^A/Ti^A** on **A/A T^M/T^M**: mackerel, ticked with barred legs and tail, fully ticked.
+- **Ti on a/a.** In Burmese cats, which are a/a, "Ticked has been selected for its ability to suppress tabby markings" [R14]: on a solid cat it removes the faint ghost markings. **Cat, from the authors' description**, not measured. The site's solid black does not draw ghost markings, so **Ti^A/Ti^A a/a** beside **Ti+/Ti+ a/a** look alike in v1, and that likeness is what the pair shows: a/a hides ticking as it hides stripes. Put it next to the same two Ti genotypes on **A/A**, where they differ (ticked against mackerel).
+- **Ti on orange** gives a ticked red (FIFe ABY `d`, section 2.1, rule 5). Pair: **O/Y Ti^A/Ti^A** beside **O/Y Ti+/Ti+** (ticked red against red mackerel tabby).
+- **Ti hides Sp.** In the classical single-locus order Abyssinian (ticked) was dominant to spotted [R16], which is what epistasis of Ti over the spotting factor would look like. **Classical; not tested with mapped loci (UNVERIFIED).**
+
+#### Sp
+
+- **Sp acts on mackerel.** Eizirik et al.: one or more loci "create a spotted coat by altering mackerel stripes" [R16]. Whether Sp breaks blotched swirls into larger spots is a breeder description (section 1.2, UNVERIFIED). Teaching line: "Spots are mackerel stripes broken into pieces by another gene." Pair: **Sp/sp+ T^M/T^M** (spotted) beside **sp+/sp+ T^M/T^M** (mackerel).
+- **Sp is hidden** by Ti^A/Ti^A (above), and in eumelanin areas by a/a.
+
+#### KIT
+
+- **W hides every coat colour locus.** W "exhibit[s] complete penetrance for absence of coat pigmentation" [R17], and "W/- cats possess an underlying genetic colour and pattern that remain masked by the dominant white gene" [R12]. **Shown in cats** (33 of 33 W carriers white in the survey). W does not hide TYR's effect on the eyes (under C). Teaching line: "A white cat has a full colour genotype; no pigment cells reach its skin to show it." Pair: **W/w+ O/o** (white) beside **w+/w+ O/o** (tortoiseshell); the classroom version is a cross of a W/w+ white cat with a black cat (section 7, problem 6).
+- **S hides the colour only where it is white,** and enlarges tortoiseshell patches (under O). Pair: **S/w+ a/a** (black and white bicolour) beside **w+/w+ a/a** (solid black).
+- **w^g with TYR** is the Birman: c^s/c^s w^g/w^g, a colourpoint with white paws (section 1.2). Pair (if w^g is drawn): **c^s/c^s w+/w+** beside **c^s/c^s w^g/w^g**.
+- **KIT and FGF5 are linked** on chromosome B1, about 22 Mb apart (section 6). That is linkage, not epistasis: it changes the proportions of kittens in a cross, not the look of any one cat.
+
+#### L
+
+- **No epistasis with the colour loci.** FGF5 acts on the length of the hair growth phase in the follicle [R86], not on pigment cells, so no colour genotype changes hair length and hair length changes no colour genotype's pigment. **General principle with mouse data**; no cat study tested it. That long hair makes stripes look softer is a breeder observation (UNVERIFIED). Teaching line: "Hair length is set by a different gene in a different cell; a long-haired cat can carry any colour." Pair: **L/L** beside **l/l** on the same mackerel tabby.
+- **Linked to KIT** (above). Pair for a cross page: **S/w+ L/l** in coupling and in repulsion, crossed with **w+/w+ l/l**.
+
+### 11.4 Summary table for the data file
+
+"Certainty" uses the four labels defined at the start of this section. "Interactions" lists the loci that hide (masked by) or change (changed by) this locus's visible effect, and those whose effect it hides or changes.
+
+| Locus | Allele pairs and relation | Mechanism of dominance | Certainty | Interactions |
+| --- | --- | --- | --- | --- |
+| O | O, o; X-linked; O/o is a mosaic | Gain of expression: ectopic *ARHGAP36* in melanocytes (Wilkie class 3); X inactivation gives clonal patches | expression: shown in cats; mosaic: shown in one fetus; enhancer mechanism: proposal | hides A in orange areas (shown); hides B in orange areas (cat, inferred); changed by D (cream), I (cameo), C (red point); patches enlarged by S (explanation in [R2], not measured); hidden by W, c/c (c/c on O inferred) |
+| A | A > a | a is a frameshift; one A copy suffices (haplosufficiency of a secreted signal) | general principle, looser analogy | a/a hides T, Ti, Sp in eumelanin areas, not in orange; decides silver versus smoke with I; hidden by O (orange areas), W, c/c |
+| B | B > b > b^l | b^l null; b hypomorph (in-frame insertion); one copy of the better allele suffices | B over b, b^l: general principle; b hypomorph: cat, inferred | acts on eumelanin only; changed by D; seen on points under C; hidden by O (orange areas), W, c/c |
+| C | C > c^b, c^s, c; c^b/c^s intermediate; c^s/c, c^b/c drawn as homozygotes | C over all: haplosufficiency; c null; c^b, c^s partial, temperature-sensitive activities that add in c^b/c^s | C over all: general principle; c^b/c^s additivity: general principle, UNVERIFIED in cats; temperature sensitivity: other species | c/c hides all coat loci; restriction acts on both pigments, keeps pattern on points; sets eye colour under W; hidden by W (coat only) |
+| D | D > d | d null (frameshift); haplosufficiency of melanophilin | general principle, looser analogy | acts on both pigments (blue, cream); combines with B (lilac, fawn); hidden by W, c/c |
+| I | I > i (I/I = I/i not substantiated) | unknown; no gene | UNVERIFIED | effect depends on A (silver, smoke) and O (cameo); more on phaeomelanin; hidden by W, c/c |
+| T | T^M > t^b | t^b loss of function; haplosufficiency | recessiveness and compound heterozygotes S59\*/W841\*: shown in cats; mechanism: general principle | hidden by Ti^A/Ti^A (cat, stated by [R14]) and by a/a in eumelanin areas; Sp acts on T^M (UNVERIFIED whether only on T^M); visible in orange areas |
+| Ti | Ti^A, Ti+ semidominant | Ti^A loss of function (less DKK4 secreted); haploinsufficiency of an inhibitor of a reaction–diffusion system | loss of function: shown in cats; haploinsufficiency: cat, inferred; reaction–diffusion link: UNVERIFIED | hides T (cat, stated by [R14]); hides Sp (classical, UNVERIFIED); hidden by a/a in eumelanin areas except for ghost markings (authors' description); visible on orange |
+| Sp | Sp > sp+ (spec's model) | unknown; no locus | UNVERIFIED | acts on T^M (cat, [R16]); on T^M only: UNVERIFIED; hidden by Ti^A/Ti^A (UNVERIFIED) and by a/a in eumelanin areas |
+| KIT | W > S > w+ > w^g; S semidominant; W semidominant for eyes and hearing | W, S: FERV1 insertions in a conserved intron-1 regulatory element; KIT dosage in melanoblasts (proposed); w^g partial loss of function | W > S > w+: shown in cats; w^g recessive to w+: cat data (section 1.2); S against w^g: untested; mechanism: proposed, UNVERIFIED | W hides all coat loci, not TYR's effect on eyes; S hides locally and enlarges O/o patches; w^g with c^s/c^s is the Birman; linked to L |
+| L | L > l (five variants) | l loss of function; haplosufficiency of a secreted growth factor | recessiveness and compound heterozygotes: shown in cats; mechanism: general principle, looser analogy (mouse, abstract only) | no epistasis with colour loci; linked to KIT |
+
+### 11.5 What remained UNVERIFIED
+
+- That O/O females are as red as O/Y males; how the O deletion switches *ARHGAP36* on (an ectopic enhancer is a proposal [R2]).
+- The amount of product in heterozygotes at any v1 locus: ASIP in A/a, TYRP1 in B/b^l, TYR in C/c, MLPH in D/d, LVRN in T^M/t^b, FGF5 in L/l. Their dominance rests on the phenotype; haplosufficiency is the general explanation, not a cat measurement.
+- The activity of the b protein (TYRP1 with 17 or 18 extra residues) and whether some b transcripts splice normally; whether b/b^l is exactly as dark as b/b.
+- Any measured activity of the cat c^b and c^s enzymes, their temperature curves, and the additive model of the mink phenotype; whether c^s/c and c^b/c are lighter than the homozygotes.
+- The mechanism and the full dominance of I.
+- That *DKK4* haploinsufficiency explains the semidominance of Ti^A through the reaction–diffusion model; whether C63Y/Ti+ and A18V/Ti+ differ.
+- Everything about Sp: mapping, inheritance, dominance, and whether it acts on blotched.
+- That Ti hides Sp, beyond the classical single-locus order.
+- How W and S change KIT expression; why W/w+ is completely white when a cis loss of one copy would be expected to give only partial white; the mode of action of w^g.
+- That S enlarges tortoiseshell patches, as a measurement in cats (it is a developmental explanation [R2]).
+- That O hides b and b^l in orange areas, as a cat comparison (it follows from TYRP1 acting on eumelanin only).
+- That c/c hides O, as an observation (it follows from the role of tyrosinase).
+- That long hair makes the pattern look softer.
+- Whether the three LVRN t^b variants all behave alike in compound heterozygotes with D228N (S59\* with W841\* is shown [R13]); which pairs of FGF5 variants were seen in Kehler et al.'s compound heterozygotes (abstract read only).
+
+---
+
 ## Open questions for the spec owner
 
 1. **Ti naming.** Use one "Ti^A" allele, or the two molecular alleles (C63Y / A18V) with OMIA's Ti^A / Ti^CK names? This also affects the Burmese preset.
@@ -1130,3 +1343,9 @@ References added with section 10 (all read on 2026-12-01):
 - [R78] OMIA variant tables of the cat phene pages 001201, 000201, 001249, 000202, 000031, 001429, 001484, 000209, 001737, 001580 and 000439 (suffix -9685), page versions "last updated 01 Dec 2026". https://omia.org/
 - [R79] OMIA 001438-9685, Coat colour, silver (https://omia.org/OMIA001438/9685/), and OMIA 001584-9685, Coat colour, melanin inhibitor (https://omia.org/OMIA001584/9685/); both "Key variant known: no".
 - [R80] Turner P, Robinson R. 1980. Melanin inhibitor: a dominant gene in the domestic cat. *J Hered* 71:427. PMID 7217657. Cited through OMIA 001584; not read.
+- [R81] Kacser H, Burns JA. 1981. The molecular basis of dominance. *Genetics* 97:639–666. doi:10.1093/genetics/97.3-4.639. PMID 7297851, PMC1214416. (general principle; abstract read)
+- [R82] Wilkie AO. 1994. The molecular basis of genetic dominance. *J Med Genet* 31:89–98. doi:10.1136/jmg.31.2.89. PMID 8182727, PMC1049666. (general principle; abstract read)
+- [R83] Zschocke J, Byers PH, Wilkie AOM. 2023. Mendelian inheritance revisited: dominance and recessiveness in medical genetics. *Nat Rev Genet* 24:442–463. doi:10.1038/s41576-023-00574-0. PMID 36806206. (general principle; abstract read)
+- [R84] Kwon BS, Halaban R, Chintamaneni C. 1989. Molecular basis of mouse Himalayan mutation. *Biochem Biophys Res Commun* 161:252–260. doi:10.1016/0006-291x(89)91588-x. PMID 2567165. (mouse; abstract read)
+- [R85] Nocka K, Tan JC, Chiu E, Chu TY, Ray P, Traktman P, Besmer P. 1990. Molecular bases of dominant negative and loss of function mutations at the murine c-kit/white spotting locus: W37, Wv, W41 and W. *EMBO J* 9:1805–1813. doi:10.1002/j.1460-2075.1990.tb08305.x. PMID 1693331, PMC551885. (mouse; abstract read)
+- [R86] Hébert JM, Rosenquist T, Götz J, Martin GR. 1994. FGF5 as a regulator of the hair growth cycle: evidence from targeted and spontaneous mutations. *Cell* 78:1017–1025. doi:10.1016/0092-8674(94)90276-3. PMID 7923352. (mouse; abstract read)
