@@ -43,6 +43,12 @@ export type Restriction = Exclude<TyrClass, "albino">;
 /** The white spotting of KIT: its class for the coat but W's white. */
 export type WhiteSpotting = Exclude<KitClass, "white">;
 
+/** The white spotting of a white coat's hidden colour: masked under W. */
+export type HiddenWhiteSpotting = WhiteSpotting | "maskedByW";
+
+/** An eye colour that TYR forces. */
+export type ForcedEyeColour = "blue" | "aqua" | "gold" | "paleBlue";
+
 /** Silver from I: `silver` with A/–, `smoke` with a/a, or `none`. */
 export type Silver = "none" | "silver" | "smoke";
 
@@ -92,21 +98,32 @@ export type ColouredCoat = CoatColour & {
 
 /**
  * A white coat, white because of W at KIT, of c/c at TYR, or of both,
- * with the colour it hides, which the cat passes on.
+ * with the colour it hides, which the cat passes on. It is typed by its
+ * cause, so that the hidden colour cannot disagree with it: W masks the
+ * white spotting, and c/c is the TYR class albino.
  */
-export interface WhiteCoat {
+export type WhiteCoat =
+  | WhiteOf<readonly ["kit"], Restriction, "maskedByW">
+  | WhiteOf<readonly ["albino"], "albino", WhiteSpotting>
+  | WhiteOf<readonly ["kit", "albino"], "albino", "maskedByW">;
+
+/**
+ * A white coat of the causes `C`, whose hidden colour has a TYR class of
+ * `T` and a white spotting of `S`.
+ */
+interface WhiteOf<C, T extends TyrClass, S extends HiddenWhiteSpotting> {
   /** A white coat. */
   readonly kind: "white";
   /** The causes of the white, KIT first when both. */
-  readonly causes:
-    readonly ["kit"] | readonly ["albino"] | readonly ["kit", "albino"];
+  readonly causes: C;
   /**
-   * The colour under the white, with the TYR class, which may be albino,
-   * and the white spotting, `maskedByW` when the cat has W.
+   * The colour under the white, which the cat passes on, with the TYR
+   * class, albino when c/c is a cause, and the white spotting,
+   * `maskedByW` when W is.
    */
   readonly hidden: CoatColour & {
-    readonly tyr: TyrClass;
-    readonly whiteSpotting: WhiteSpotting | "maskedByW";
+    readonly tyr: T;
+    readonly whiteSpotting: S;
   };
   /** Whether L is long, l/l; a white cat shows its hair. */
   readonly longHair: boolean;
@@ -119,10 +136,10 @@ export interface WhiteCoat {
 export type Eyes =
   | {
       readonly kind: "forced";
-      readonly colour: "blue" | "aqua" | "gold" | "paleBlue";
+      readonly colour: ForcedEyeColour;
       readonly by: "TYR";
     }
-  | { readonly kind: "kitWhite"; readonly kit: Alleles<KitAllele> }
+  | { readonly kind: "kitWhite"; readonly kit: readonly ["W", KitAllele] }
   | { readonly kind: "free" };
 
 /** The phenotype of a genotype: what the genotype decides, and its steps. */
@@ -195,9 +212,7 @@ export type Steps = readonly [
   /** 8. Colourpoint: the TYR class, on both pigments. */
   Base<"colourpoint"> & { readonly tyr: TyrClass },
   /** 9. White spotting: the KIT class, or `maskedByW` under W. */
-  Base<"whiteSpotting"> & {
-    readonly whiteSpotting: WhiteSpotting | "maskedByW";
-  },
+  Base<"whiteSpotting"> & { readonly whiteSpotting: HiddenWhiteSpotting },
   /** 10. Hair length: whether L is long. */
   Base<"hairLength", false> & { readonly longHair: boolean },
   /** 11. Eyes: forced by TYR, from the KIT pair under W, or free. */
@@ -253,9 +268,10 @@ export function resolve(genotype: Genotype): Phenotype {
   const pattern = patternOf(ti, t, sp);
   const agouti = classOf("A", autosomes.A) === "agouti";
   const silver = silverOf(classOf("I", autosomes.I) === "silver", agouti);
-  const whiteSpotting = kitClass === "white" ? "maskedByW" : kitClass;
+  const whiteSpotting: HiddenWhiteSpotting =
+    kitClass === "white" ? "maskedByW" : kitClass;
   const longHair = classOf("L", autosomes.L) === "long";
-  const eyes = eyesOf(tyr, kit, byKit);
+  const eyes = eyesOf(tyr, kit);
 
   const colour: CoatColour = {
     orange: withPatchSize(orangeKind, whiteSpotting),
@@ -316,7 +332,7 @@ function orangeOf(sexChromosomes: SexChromosomes): Orange["kind"] {
  */
 function withPatchSize(
   kind: Orange["kind"],
-  whiteSpotting: WhiteSpotting | "maskedByW",
+  whiteSpotting: HiddenWhiteSpotting,
 ): Orange {
   switch (kind) {
     case "none":
@@ -366,16 +382,23 @@ function silverOf(inhibitor: boolean, agouti: boolean): Silver {
 function coatOf(
   colour: CoatColour,
   tyr: TyrClass,
-  whiteSpotting: WhiteSpotting | "maskedByW",
+  whiteSpotting: HiddenWhiteSpotting,
   longHair: boolean,
 ): ColouredCoat | WhiteCoat {
   if (tyr === "albino") {
-    return {
-      kind: "white",
-      causes: whiteSpotting === "maskedByW" ? ["kit", "albino"] : ["albino"],
-      hidden: { ...colour, tyr, whiteSpotting },
-      longHair,
-    };
+    return whiteSpotting === "maskedByW"
+      ? {
+          kind: "white",
+          causes: ["kit", "albino"],
+          hidden: { ...colour, tyr, whiteSpotting },
+          longHair,
+        }
+      : {
+          kind: "white",
+          causes: ["albino"],
+          hidden: { ...colour, tyr, whiteSpotting },
+          longHair,
+        };
   }
   if (whiteSpotting === "maskedByW") {
     return {
@@ -401,9 +424,16 @@ function coatOf(
  * since the research has no data for it (spec, section 5, point 4).
  * Otherwise, under W, the KIT pair, from which `realize` draws; otherwise
  * free.
+ *
+ * @param kit the KIT pair in order of dominance, so W first when the cat
+ *   has W.
  */
-function eyesOf(tyr: TyrClass, kit: Alleles<KitAllele>, byKit: boolean): Eyes {
-  const unforced: Eyes = byKit ? { kind: "kitWhite", kit } : { kind: "free" };
+function eyesOf(tyr: TyrClass, kit: Alleles<KitAllele>): Eyes {
+  const [first, second] = kit;
+  const byKit = first === "W";
+  const unforced: Eyes = byKit
+    ? { kind: "kitWhite", kit: [first, second] }
+    : { kind: "free" };
   switch (tyr) {
     case "point":
       return { kind: "forced", colour: "blue", by: "TYR" };

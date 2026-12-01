@@ -15,7 +15,9 @@ import {
 } from "./loci.ts";
 import {
   areas,
+  type CoatColour,
   type ColouredCoat,
+  type Eyes,
   type Phenotype,
   resolve,
   type WhiteCoat,
@@ -826,6 +828,110 @@ describe("what a white coat hides", () => {
       tyr: "albino",
       whiteSpotting: "spottingHigh",
     });
+  });
+});
+
+/** The colour of the wild type, to build coats by hand for the type tests. */
+const WILD_COLOUR: CoatColour = {
+  orange: { kind: "none" },
+  eumelanin: "black",
+  dilute: false,
+  agouti: true,
+  pattern: "mackerel",
+  silver: "none",
+};
+
+describe("the types forbid what cannot happen", () => {
+  // Each @ts-expect-error below fails the type check, `npm run typecheck`,
+  // when the line under it compiles: the test is the compiler's, and the
+  // assertions only keep the values used.
+
+  test("a white coat whose hidden colour disagrees with its causes does not compile", () => {
+    const kitHidingSpotting = {
+      kind: "white",
+      causes: ["kit"],
+      hidden: { ...WILD_COLOUR, tyr: "full", whiteSpotting: "none" },
+      longHair: false,
+    } as const;
+    const kitHidingAlbino = {
+      kind: "white",
+      causes: ["kit"],
+      hidden: { ...WILD_COLOUR, tyr: "albino", whiteSpotting: "maskedByW" },
+      longHair: false,
+    } as const;
+    const albinoNotAlbino = {
+      kind: "white",
+      causes: ["albino"],
+      hidden: { ...WILD_COLOUR, tyr: "point", whiteSpotting: "none" },
+      longHair: false,
+    } as const;
+    const albinoMaskedByW = {
+      kind: "white",
+      causes: ["albino"],
+      hidden: { ...WILD_COLOUR, tyr: "albino", whiteSpotting: "maskedByW" },
+      longHair: false,
+    } as const;
+    const bothNotMasked = {
+      kind: "white",
+      causes: ["kit", "albino"],
+      hidden: { ...WILD_COLOUR, tyr: "albino", whiteSpotting: "spottingLow" },
+      longHair: false,
+    } as const;
+    const bothNotAlbino = {
+      kind: "white",
+      causes: ["kit", "albino"],
+      hidden: { ...WILD_COLOUR, tyr: "point", whiteSpotting: "maskedByW" },
+      longHair: false,
+    } as const;
+    const kitAsItIs = {
+      kind: "white",
+      causes: ["kit"],
+      hidden: { ...WILD_COLOUR, tyr: "point", whiteSpotting: "maskedByW" },
+      longHair: false,
+    } as const;
+    const coats: readonly WhiteCoat[] = [
+      // @ts-expect-error -- W masks the white spotting.
+      kitHidingSpotting,
+      // @ts-expect-error -- c/c would make albino a cause.
+      kitHidingAlbino,
+      // @ts-expect-error -- albino as the cause is the TYR class albino.
+      albinoNotAlbino,
+      // @ts-expect-error -- W would make kit a cause.
+      albinoMaskedByW,
+      // @ts-expect-error -- W, a cause, masks the white spotting.
+      bothNotMasked,
+      // @ts-expect-error -- albino, a cause, is the TYR class albino.
+      bothNotAlbino,
+      kitAsItIs,
+    ];
+    expect(coats).toHaveLength(7);
+  });
+
+  test("a coloured coat with the TYR class albino does not compile", () => {
+    const albinoColoured = {
+      ...WILD_COLOUR,
+      kind: "coloured",
+      tyr: "albino",
+      whiteSpotting: "none",
+      longHair: false,
+    } as const;
+    // @ts-expect-error -- c/c makes the coat white.
+    const coat: ColouredCoat = albinoColoured;
+    expect(coat.kind).toBe("coloured");
+  });
+
+  test("eyes from a KIT pair without W first do not compile", () => {
+    const withoutW = { kind: "kitWhite", kit: ["S", "wwt"] } as const;
+    const wSecond = { kind: "kitWhite", kit: ["S", "W"] } as const;
+    const wFirst = { kind: "kitWhite", kit: ["W", "S"] } as const;
+    const eyes: readonly Eyes[] = [
+      // @ts-expect-error -- eyes come from the KIT pair only under W.
+      withoutW,
+      // @ts-expect-error -- the pair is canonical, so W comes first.
+      wSecond,
+      wFirst,
+    ];
+    expect(eyes).toHaveLength(3);
   });
 });
 
