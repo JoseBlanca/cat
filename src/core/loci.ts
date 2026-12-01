@@ -298,8 +298,10 @@ const SP_CLASSES = {
 /**
  * KIT for the coat: W > S > w<sup>+</sup> > w<sup>g</sup> (research,
  * sections 1.1, 1.2 KIT). S/w<sup>g</sup> is `spottingLow`, as S/w<sup>+</sup>:
- * the research says S is "presumably dominant" to both and marks it
- * UNVERIFIED, and the owner took this class (spec, section 5, point 2).
+ * the research says S is "presumably dominant" to w<sup>g</sup> and
+ * w<sup>sal</sup> and marks it UNVERIFIED (executive summary, item 12),
+ * and the owner took this class (spec, section 5, point 2). `loci.json`
+ * marks the pair S/w<sup>g</sup> as assumed.
  */
 const KIT_CLASSES = {
   "W/W": "white",
