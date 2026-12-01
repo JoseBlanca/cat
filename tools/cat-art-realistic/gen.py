@@ -1,14 +1,13 @@
-"""Generator for assets/cat-realistic/cat-*.svg.
+"""Generator for assets/cat-alternatives/realistic/cat.svg, the realistic alternative cat.
 
-    uv run -q --with skia-pathops --with fonttools --with numpy --with scipy --with pillow --with skia-python \
-        python gen.py POSE STYLE OUT.svg
+    uv run -q --with skia-pathops --with fonttools python gen.py ../../assets/cat-alternatives/realistic/cat.svg
 
-POSE is a geometry module: `front` (geom.py, sitting, facing the viewer) or `side`
-(side.py, three-quarter body, head turned to the viewer). STYLE is `A` (vector: form
-gradients, contact shadows, fur strokes) or `B` (hybrid: one grayscale fur and shading
-image, blended with mix-blend-mode: hard-light; made by furmap.py).
+pose.py holds the geometry (body, projected head, patterns, maps), geom.py the shared
+helpers and the frontal head design it projects, and cat.tmpl.svg the layer skeleton.
+This file adds the shading: a radial gradient per body part, blurred contact shadows,
+blurred light and dark accents of the face and the anatomy, and about 4,400 short fur
+strokes along the fur direction.
 """
-import importlib
 import math
 import os
 import random
@@ -17,7 +16,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-POSES = {'front': 'geom', 'side': 'side', 'side2': 'side2'}
 
 
 def point_in(polys, x, y):
@@ -128,24 +126,17 @@ def fur_strokes(G, seed=11):
     return out, len(dark) + len(light) + len(dark_l) + len(light_l)
 
 
-def build(pose, style, out):
-    G = importlib.import_module(POSES[pose])
+def build(out):
+    import pose as G
     s = G.subs()
-    s['STYLE'] = {'A': 'A, vector', 'B': 'B, hybrid'}[style]
+    s['STYLE'] = 'realistic'
     G.HEAD_TF_STR = s['HEAD_TF']
-    if style == 'A':
-        defs, body = form_shading(G)
-        fur, n = fur_strokes(G)
-        print('fur strokes', n)
-        s['FUR_DEFS'] = '    ' + '\n    '.join(defs)
-        s['FUR'] = '      ' + '\n      '.join(body + [face_form(G), fur])
-    else:
-        import furmap
-        uri = furmap.make(G)
-        s['FUR_DEFS'] = ''
-        s['FUR'] = (f'      <image id="fur-map" href="{uri}" x="0" y="0" width="{G.W}" height="{G.H}" '
-                    f'preserveAspectRatio="none" style="mix-blend-mode: hard-light"/>\n      ' + face_form(G))
-    tmpl = open(os.path.join(HERE, getattr(G, 'TEMPLATE', 'cat.tmpl.svg'))).read()
+    defs, body = form_shading(G)
+    fur, n = fur_strokes(G)
+    print('fur strokes', n)
+    s['FUR_DEFS'] = '    ' + '\n    '.join(defs)
+    s['FUR'] = '      ' + '\n      '.join(body + [face_form(G), fur])
+    tmpl = open(os.path.join(HERE, G.TEMPLATE)).read()
     for k, v in s.items():
         tmpl = tmpl.replace('{{' + k + '}}', str(v))
     assert '{{' not in tmpl, tmpl[tmpl.index('{{'):tmpl.index('{{') + 40]
@@ -154,4 +145,4 @@ def build(pose, style, out):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1], sys.argv[2], sys.argv[3])
+    build(sys.argv[1])
