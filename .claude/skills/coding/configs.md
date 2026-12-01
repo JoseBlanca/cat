@@ -69,7 +69,7 @@ install on a Node older than `engines` fail instead of warn.
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-locales.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint --max-warnings=0 .",
@@ -89,6 +89,12 @@ install on a Node older than `engines` fail instead of warn.
 - `build` does not run `tsc` first, as Vite's template does, because the
   checks of `SKILL.md` run it on their own and a build that also type
   checks hides which of the two failed.
+- `build` then runs `scripts/check-locales.ts`, which fails when the
+  scripts of `dist/assets/` hold React Aria's words in a language other
+  than es-ES and en-US, as they would if `optimizeLocales` were lost.
+  Added on 1 December 2026: a scratch build without the plugin and with a
+  `DatePicker` held 32 other locales and failed it. Every job of the
+  continuous integration that builds, the flows and the deploy, runs it.
 - `test:watch`, `test:e2e` and `screens` are `testing.md`'s.
 - `--max-warnings=0`: a warning that is allowed to stay is one nobody
   reads. Every rule is an error or off.
