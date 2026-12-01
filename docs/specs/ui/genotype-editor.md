@@ -162,8 +162,8 @@ hand.
 | `genotypeEditor.x1` | O, primer X | O, first X |
 | `genotypeEditor.x2` | O, segundo X | O, second X |
 | `genotypeEditor.y` | Y: no lleva ningún alelo de O | Y: carries no allele of O |
-| `genotypeEditor.dominanceAssumed` | El orden de dominancia de este locus se supone; no está demostrado. | The order of dominance of this locus is assumed, not shown. |
-| `genotypeEditor.pairAssumed` | Se supone que {dominant} domina sobre {recessive}; no está demostrado. | {dominant} is assumed to be dominant over {recessive}; it has not been shown. |
+| `genotypeEditor.dominanceAssumed` | El orden de dominancia de este locus se supone; no está demostrado. | The order of dominance of this locus is assumed; it has not been demonstrated. |
+| `genotypeEditor.pairAssumed` | Se supone que {dominant} domina sobre {recessive}; no está demostrado. | {dominant} is assumed to be dominant over {recessive}; it has not been demonstrated. |
 
 **The badges** (`status` of `loci.json`):
 
@@ -203,7 +203,7 @@ several".
 | C: C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (birmano); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
 | D: D, d | denso; diluido | dense; dilute |
 | I: I, i | inhibidor; sin inhibidor | inhibitor; no inhibitor |
-| T: T<sup>M</sup>, t<sup>b</sup> | atigrado (<en>mackerel</en>); clásico (<en>blotched</en>) | mackerel; classic (blotched) |
+| T: T<sup>M</sup>, t<sup>b</sup> | rayado (<en>mackerel</en>); clásico (<en>blotched</en>) | mackerel; classic (blotched) |
 | Ti: Ti<sup>A</sup>, Ti<sup>+</sup> | abisinio (<en>ticked</en>); sin <en>ticked</en> | ticked; not ticked |
 | Sp: Sp, sp | moteado; sin moteado | spotted; not spotted |
 | KIT: W, S, w<sup>+</sup>, w<sup>g</sup> | blanco dominante; manchas blancas; sin blanco; guantes | dominant white; white spotting; no white; gloves |
@@ -211,6 +211,13 @@ several".
 
 "Colorpoint" is the word Spanish breeders use, and is kept as Spanish.
 Sources: research, sections 1.1 and 1.2; approved spec, section 1.
+
+Changed on 1 December 2026, after the code review of the builder:
+T<sup>M</sup> is "rayado" in Spanish, no longer "atigrado", so that
+"atigrado", the word of the T locus, stays the name of every tabby, the
+classic among them; and the two notes of an assumed dominance end "it
+has not been demonstrated", since "not shown" could be read as not
+displayed on the screen.
 
 ## 5. How it is verified
 

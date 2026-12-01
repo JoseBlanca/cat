@@ -87,11 +87,11 @@
     "en": "This cat is white for two reasons: {W} at <gene>KIT</gene> and {cc} at <gene>TYR</gene>. The alleles of the other loci are still there, though they do not show; but an XXY male is usually sterile, so he is unlikely to pass them on."
   },
   "builder.note.grade": {
-    "es": "Blanco de grado {grade} de 10, sorteado. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan.",
+    "es": "Blanco de grado {grade} de 10, al azar. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan.",
     "en": "White of grade {grade} of 10, drawn at random. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap."
   },
   "builder.note.eyesUnderW": {
-    "es": "Los ojos se sortean: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}. Las proporciones son ilustrativas.",
+    "es": "El color de los ojos sale al azar: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}. Las proporciones son ilustrativas.",
     "en": "The eyes are drawn at random: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats. The proportions are illustrative."
   },
   "builder.note.patchSize": {
@@ -104,6 +104,10 @@
   },
   "builder.describe.coat": { "es": "Pelaje: {v}.", "en": "Coat: {v}." },
   "builder.describe.points": {
+    "es": "Puntas (orejas, cara, patas y cola): de color {v}.",
+    "en": "Points (ears, face, legs and tail): {v}."
+  },
+  "builder.describe.points.noun": {
     "es": "Puntas (orejas, cara, patas y cola): {v}.",
     "en": "Points (ears, face, legs and tail): {v}."
   },
@@ -121,7 +125,7 @@
   },
   "builder.describe.hair.long": { "es": "Pelo: largo.", "en": "Hair: long." },
   "builder.describe.eyes.same": {
-    "es": "Ojos: {colour}.",
+    "es": "Ojos: de color {colour}.",
     "en": "Eyes: {colour}."
   },
   "builder.describe.eyes.odd": {

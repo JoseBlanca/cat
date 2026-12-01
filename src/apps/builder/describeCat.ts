@@ -60,7 +60,21 @@ export function describeCat(cat: Phenotype, language: Language): string {
       }),
     );
     if (restricted) {
-      fields.push(say(builder["builder.describe.points"], { v: colour }));
+      // In Spanish, "de color" goes before a colour, "marrón oscuro liso",
+      // and not before a phrase that starts with its own noun, "fondo
+      // marrón de pelos con bandas" or "manchas de dos clases".
+      const pointAreas = areas(coat);
+      const startsWithNoun =
+        pointAreas.length > 1 ||
+        pointAreas.some((area) => area.patternVisible && !area.orange);
+      fields.push(
+        say(
+          startsWithNoun
+            ? builder["builder.describe.points.noun"]
+            : builder["builder.describe.points"],
+          { v: colour },
+        ),
+      );
     }
     switch (cat.white.kind) {
       case "none":

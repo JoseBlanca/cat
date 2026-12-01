@@ -197,8 +197,8 @@ W/w<sup>+</sup>, drawn by `AlleleSymbol`.
 | `builder.note.whiteAlbino` | Este gato es blanco por {cc} en el locus C (<gene>TYR</gene>): las células de pigmento están, pero sin una enzima que funcione. Los alelos de los demás loci siguen ahí aunque no se vean, y puede transmitirlos a sus crías. | This cat is white because of {cc} at the C locus (<gene>TYR</gene>): the pigment cells are there, but without a working enzyme. The alleles of the other loci are still there, though they do not show, and it can pass them to its kittens. |
 | `builder.note.whiteBoth` | Este gato es blanco por dos causas: {W} en <gene>KIT</gene> y {cc} en <gene>TYR</gene>. Los alelos de los demás loci siguen ahí aunque no se vean, y puede transmitirlos a sus crías. | This cat is white for two reasons: {W} at <gene>KIT</gene> and {cc} at <gene>TYR</gene>. The alleles of the other loci are still there, though they do not show, and it can pass them to its kittens. |
 | `builder.note.white*.xxy` (one per cause) | the same first sentence, then: Los alelos de los demás loci siguen ahí aunque no se vean; pero un macho XXY suele ser estéril, así que es raro que los transmita. | the same first sentence, then: The alleles of the other loci are still there, though they do not show; but an XXY male is usually sterile, so he is unlikely to pass them on. |
-| `builder.note.grade` | Blanco de grado {grade} de 10, sorteado. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan. | White of grade {grade} of 10, drawn at random. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap. |
-| `builder.note.eyesUnderW` | Los ojos se sortean: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}. Las proporciones son ilustrativas. | The eyes are drawn at random: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats. The proportions are illustrative. |
+| `builder.note.grade` | Blanco de grado {grade} de 10, al azar. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan. | White of grade {grade} of 10, drawn at random. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap. |
+| `builder.note.eyesUnderW` | El color de los ojos sale al azar: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}. Las proporciones son ilustrativas. | The eyes are drawn at random: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats. The proportions are illustrative. |
 | `builder.note.patchSize` | Con manchas blancas, las manchas de color de un pelaje carey se dibujan más grandes, como describen los criadores; ningún estudio lo ha medido. | With white spotting, the colour patches of a tortoiseshell are drawn larger, as breeders describe; no study has measured it. |
 
 **The cat as an image.** Its short name is `builder.cat.name`, "El gato
@@ -210,10 +210,10 @@ holds:
 | field | when | es | en |
 |---|---|---|---|
 | coat | always | Pelaje: {v}. | Coat: {v}. |
-| points | a coloured coat with TYR `point`, `mink` or `sepia` | Puntas (orejas, cara, patas y cola): {v}. | Points (ears, face, legs and tail): {v}. |
+| points | a coloured coat with TYR `point`, `mink` or `sepia` | Puntas (orejas, cara, patas y cola): de color {v}. / Puntas (orejas, cara, patas y cola): {v}., when {v} starts with a noun, "fondo" or "manchas" | Points (ears, face, legs and tail): {v}. |
 | white | a coloured coat with white `gloves` or `graded` | Blanco: las patas. / Blanco: desde el vientre y las patas hacia arriba, grado {grade} de 10. | White: the paws. / White: from the belly and paws up, grade {grade} of 10. |
 | hair | always | Pelo: corto. / Pelo: largo. | Hair: short. / Hair: long. |
-| eyes | always | Ojos: {colour}. / Ojos: uno azul y otro {colour}. | Eyes: {colour}. / Eyes: one blue, one {colour}. |
+| eyes | always | Ojos: de color {colour}. / Ojos: uno azul y otro {colour}. | Eyes: {colour}. / Eyes: one blue, one {colour}. |
 
 The coat, {v}: for a white coat, "todo blanco" / "all white", and no
 points or white field. **Under a restriction** (TYR `point`, `mink` or
@@ -253,7 +253,14 @@ A smoke area (silver with a/a) adds ", sobre una capa interna blanca" /
 - {p}: naranja, crema / orange, cream.
 
 The Spanish phrases put the colour after "de color", so that no colour
-word has to agree with the noun of the pattern.
+word has to agree with the noun of the pattern, and so do the eyes and
+the points, so that "dorado" need not agree with "ojos", nor "liso" with
+"puntas"; points whose phrase starts with its own noun, a banded ground
+or two kinds of patches, take it without "de color"
+(`builder.describe.points.noun`). Changed on 1 December 2026, after the
+code review of the builder found "Ojos: dorado." and "Puntas (…): marrón
+oscuro liso"; on the same day the grade and eyes notes took "al azar",
+the words of chance above, in place of "sorteado" and "se sortean".
 
 So the wild type reads "Coat: a brown ground of banded hairs, with black
 stripes. Hair: short. Eyes: gold.", and an a/a tortoiseshell "Coat:

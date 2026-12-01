@@ -301,6 +301,28 @@ test("each action is announced once: changed, the same, and the seed after a re-
   ).toBeVisible();
 });
 
+test("in Spanish, the eyes and the points put 'de color' before a colour and not before a noun", async ({
+  page,
+}) => {
+  await openBuilder(page, "es");
+  expect(await description(page, "es")).toBe(
+    "Pelaje: fondo marrón de pelos con bandas, con rayas de color negro. Pelo: corto. Ojos: de color dorado.",
+  );
+  await setPair(page, "es", "C", "cs", "cs");
+  expect(await description(page, "es")).toBe(
+    "Pelaje: cuerpo mucho más pálido que las puntas. Puntas (orejas, cara, patas y cola): fondo marrón de pelos con bandas, con rayas de color marrón oscuro. Pelo: corto. Ojos: de color azul.",
+  );
+  await setPair(page, "es", "A", "a", "a");
+  expect(await description(page, "es")).toBe(
+    "Pelaje: cuerpo mucho más pálido que las puntas. Puntas (orejas, cara, patas y cola): de color marrón oscuro liso, sin rayas. Pelo: corto. Ojos: de color azul.",
+  );
+  await setComplement(page, "es", "XX");
+  await setX(page, "es", ["O", "o"]);
+  expect(await description(page, "es")).toBe(
+    "Pelaje: cuerpo mucho más pálido que las puntas. Puntas (orejas, cara, patas y cola): manchas de dos clases: naranja, con rayas de un naranja más oscuro; y marrón oscuro liso, sin rayas. Pelo: corto. Ojos: de color azul.",
+  );
+});
+
 test("forced eyes replace the choice with a sentence, and the choice is kept for later", async ({
   page,
 }) => {
