@@ -20,6 +20,7 @@ import {
   type Eyes,
   type ReactionNorm,
   reactionNorm,
+  stepOf,
   type WhiteCoat,
 } from "./reactionNorm.ts";
 import { genotypeArbitrary } from "./testSupport.ts";
@@ -377,6 +378,18 @@ describe("the classes of each locus, through reactionNorm", () => {
     for (const changes of genotypes) {
       expect(reactionNorm(cat(changes)).coat).toMatchObject(coat);
     }
+  });
+});
+
+describe("a step found by its kind", () => {
+  test("stepOf gives the step of each kind, and the eyes step reads C and KIT", () => {
+    const p = reactionNorm(cat({ C: ["cs", "cb"] }));
+    for (const step of p.steps) {
+      expect(stepOf(p, step.kind)).toBe(step);
+    }
+    const eyes = stepOf(p, "eyes");
+    expect(eyes.kind).toBe("eyes");
+    expect(eyes.alleles.C).toEqual(["cb", "cs"]);
   });
 });
 

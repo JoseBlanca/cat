@@ -24,7 +24,7 @@ import {
   type Phenotype,
   phenotype,
 } from "../../core/phenotype.ts";
-import { reactionNorm } from "../../core/reactionNorm.ts";
+import { reactionNorm, stepOf } from "../../core/reactionNorm.ts";
 import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
@@ -173,7 +173,7 @@ export function BuilderApp({
                     colour: eyeColourName(eyes.colour, language),
                     genotype: genotypeMessage(
                       "C",
-                      cat.norm.steps[10].alleles.C ?? [],
+                      stepOf(cat.norm, "eyes").alleles.C ?? [],
                     ),
                   }).node
                 }

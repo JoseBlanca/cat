@@ -192,6 +192,33 @@ export interface ReactionNorm {
   readonly steps: Steps;
 }
 
+/** The kind of a step, `"kit"` to `"eyes"`. */
+export type StepKind = Steps[number]["kind"];
+
+/** The step of a kind, with the facts of that kind. */
+export type StepOf<K extends StepKind> = Extract<
+  Steps[number],
+  { readonly kind: K }
+>;
+
+/**
+ * The step of `kind` in a reaction norm, found by its kind and not by its
+ * place, so that a reader does not count to eleven. Every kind is in
+ * every norm; a missing one is a defect.
+ */
+export function stepOf<K extends StepKind>(
+  norm: ReactionNorm,
+  kind: K,
+): StepOf<K> {
+  const found = norm.steps.find(
+    (step): step is StepOf<K> => step.kind === kind,
+  );
+  if (found === undefined) {
+    throw new Error(`cat_coat defect: no step of the kind ${kind}.`);
+  }
+  return found;
+}
+
 /** A part of the coat made by one clone. */
 export interface Area {
   /** Whether the clone's X carries O. */
