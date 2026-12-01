@@ -27,6 +27,7 @@ import {
   type ReactElement,
   type ReactNode,
   useId,
+  useRef,
   useState,
 } from "react";
 import genes from "../../data/i18n/genes.json";
@@ -59,6 +60,7 @@ import {
 } from "../text/formatMessage.tsx";
 import { alleleNameEntry, locusLabelEntry } from "../text/texts.ts";
 import { InfoButton } from "../widgets/InfoButton.tsx";
+import { PopoverHostContext, usePopoverHost } from "../widgets/popoverHost.ts";
 import { ScreenReaderOnly } from "../widgets/ScreenReaderOnly.tsx";
 import { Select, type SelectOption } from "../widgets/Select.tsx";
 import { autosomalLoci, type BlockId, LOCUS_BLOCKS } from "./blocks.ts";
@@ -423,6 +425,10 @@ function Row({ locus, label, shared, children }: RowProps): ReactElement {
   const summaryId = useId();
   const { genotype, language, prefixed, onLocusActive, open, toggle } = shared;
   const isOpen = open.has(locus);
+  // A popover open in the summary when it closes goes with it, and the
+  // focus to the info button that closed it (section 7).
+  const narrowInfo = useRef<HTMLButtonElement>(null);
+  const host = usePopoverHost(narrowInfo, isOpen);
   const info = prefixed(
     formatMessage(genes["genes.info"], language, { locus: label }),
   );
@@ -458,18 +464,21 @@ function Row({ locus, label, shared, children }: RowProps): ReactElement {
             onPress={() => {
               toggle(locus);
             }}
+            buttonRef={narrowInfo}
             disclosure={{ expanded: isOpen, controls: summaryId }}
           />
         </span>
       </span>
       {isOpen && (
         <div id={summaryId} className={classOf(styles, "under")}>
-          <GeneSummary
-            locus={locus}
-            genotype={genotype}
-            language={language}
-            headingLevel={4}
-          />
+          <PopoverHostContext value={host}>
+            <GeneSummary
+              locus={locus}
+              genotype={genotype}
+              language={language}
+              headingLevel={4}
+            />
+          </PopoverHostContext>
         </div>
       )}
     </div>

@@ -1,10 +1,9 @@
 /**
  * The glossary of the technical words of the texts
- * (`docs/specs/data/glossary.md`), and the text unit that glosses each
- * term where it first appears: "a stop codon (three bases that tell the
- * cell to end the protein there; stop codon, on Wikipedia, opens in a new
- * tab)", and the word alone after. The link opens the article in a new
- * tab, so that the cat on the page is kept, and its text says so.
+ * (`docs/specs/data/glossary.md`), and the terms the formatter fills
+ * with it: each technical word a button that opens a popover with its
+ * definition and a link to Wikipedia, which opens in a new tab, so that
+ * the cat on the page is kept, and says so to screen readers.
  *
  * Only the screens that show a glossed text import this file, so that the
  * glossary is not in the script of a page that shows none.
@@ -13,6 +12,8 @@ import type { ReactNode } from "react";
 import glossary from "../../data/i18n/glossary.json";
 import ui from "../../data/i18n/ui.json";
 import type { Language } from "../language.ts";
+import { ExternalLink } from "../widgets/ExternalLink.tsx";
+import { TermPopover } from "../widgets/TermPopover.tsx";
 import { formatMessage, type Message, type Terms } from "./formatMessage.tsx";
 
 /** The words of a term in each language. */
@@ -75,43 +76,34 @@ function wordOf(term: Term, plural: boolean, language: Language): Message {
 }
 
 /**
- * The terms of a new text unit, in `language`: each term glossed and
- * linked the first time the unit asks for it, and its word alone after.
- * A unit is made for each drawing of the text it glosses, so that the
- * first use is always the first in the text.
+ * The terms of the glossary in `language`: each use of a term is a button
+ * with its word, which opens a popover with the term's word as its
+ * heading, its definition and a link to its Wikipedia article, in a new
+ * tab. Its text is the word alone.
  */
-export function textUnit(language: Language): Terms {
-  const glossed = new Set<string>();
+export function glossaryTerms(language: Language): Terms {
   return {
     term(id, plural) {
       const term = termOf(id);
-      const word = wordOf(term, plural, language);
-      if (glossed.has(id)) {
-        return word;
-      }
-      glossed.add(id);
-      const link = formatMessage(ui["glossary.link"], language, {
-        word: wordOf(term, false, language),
-      });
-      const gloss = term.gloss[language];
+      const label = wordOf(term, plural, language);
+      const title = wordOf(term, false, language);
       return {
         node: (
-          <>
-            {word.node}
-            {" ("}
-            {gloss}
-            {"; "}
-            <a
-              href={wikipediaUrl(term.wikipedia[language], language)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {link.node}
-            </a>
-            {")"}
-          </>
+          <TermPopover label={label} title={title}>
+            <p>{term.gloss[language]}</p>
+            <p>
+              <ExternalLink
+                href={wikipediaUrl(term.wikipedia[language], language)}
+                label={formatMessage(ui["glossary.wikipedia"], language)}
+                name={formatMessage(ui["glossary.link"], language, {
+                  word: title,
+                })}
+                newTab={formatMessage(ui["glossary.newTab"], language)}
+              />
+            </p>
+          </TermPopover>
         ),
-        text: `${word.text} (${gloss}; ${link.text})`,
+        text: label.text,
       };
     },
   };

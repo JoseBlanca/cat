@@ -5,8 +5,8 @@
  * mother and the father, have no id in common and no two menus with the
  * same accessible name; a menu's value reads with the allele's name; the
  * blocks are groups named by their headings, holding their rows in order;
- * no row has a note of an assumed dominance, which the gene panel shows
- * instead. The options of the lists repeat by design and are not compared. What the
+ * no row has a note of an assumed dominance, which waits for the gene
+ * pages. The options of the lists repeat by design and are not compared. What the
  * keyboard and the pointer do is tested in the browsers, in the flows of
  * e2e/.
  */
@@ -443,11 +443,27 @@ describe("the summary of a gene", () => {
     );
   }
 
-  /** The alleles of the summary marked as this cat's, by their symbol. */
+  /** A genotype wild type, XY, but at the pairs given. */
+  function catWith(changes: Partial<Genotype["autosomes"]>): Genotype {
+    const genotype = wildType("XY");
+    return { ...genotype, autosomes: { ...genotype.autosomes, ...changes } };
+  }
+
+  /**
+   * The alleles of the summary marked as this cat's, by their symbol,
+   * as "a:shows" or "a:hidden".
+   */
   function carried(): string[] {
     return [...container.querySelectorAll("li")]
       .filter((item) => item.textContent.includes("in this cat"))
-      .map((item) => item.querySelector("p span")?.textContent ?? "");
+      .map(
+        (item) =>
+          `${item.querySelector("p span")?.textContent ?? ""}:${
+            item.textContent.includes("in this cat, hidden")
+              ? "hidden"
+              : "shows"
+          }`,
+      );
   }
 
   test("an XY cat with O reads This cat: O/Y, and O is marked", () => {
@@ -457,55 +473,74 @@ describe("the summary of a gene", () => {
       sexChromosomes: { complement: "XY", x: [{ O: "O" }] },
     });
     expect(container.textContent).toContain("This cat: O/Y");
-    expect(carried()).toEqual(["O"]);
+    expect(carried()).toEqual(["O:shows"]);
   });
 
-  test("an XXY cat reads its two X and its Y", () => {
+  test("an XXY cat reads its two X and its Y, both shown", () => {
     const genotype = wildType("XY");
     drawSummary("O", {
       ...genotype,
       sexChromosomes: { complement: "XXY", x: [{ O: "O" }, { O: "o" }] },
     });
     expect(container.textContent).toContain("This cat: O/o/Y");
-    expect(carried()).toEqual(["O", "o"]);
+    expect(carried()).toEqual(["O:shows", "o:shows"]);
   });
 
-  test("S is marked under W/S, though W hides it", () => {
-    const genotype = wildType("XY");
-    drawSummary("KIT", {
-      ...genotype,
-      autosomes: { ...genotype.autosomes, KIT: ["W", "S"] },
-    });
-    expect(container.textContent).toContain("This cat: W/S");
-    expect(carried()).toEqual(["W", "S"]);
-    expect(container.textContent).toContain(
-      "S is assumed to be dominant over wg; it has not been demonstrated.",
+  test("A/a marks A in this cat, and a in this cat, hidden", () => {
+    drawSummary("A", catWith({ A: ["a", "A"] }));
+    expect(carried()).toEqual(["A:shows", "a:hidden"]);
+  });
+
+  test("W/w+ hides both alleles of B, and w+ at KIT", () => {
+    const genotype = catWith({ KIT: ["W", "wwt"], B: ["B", "b"] });
+    drawSummary("B", genotype);
+    expect(carried()).toEqual(["B:hidden", "b:hidden"]);
+    drawSummary("KIT", genotype);
+    expect(carried()).toEqual(["W:shows", "w+:hidden"]);
+  });
+
+  test("c^s/c marks c hidden", () => {
+    drawSummary("C", catWith({ C: ["cs", "c"] }));
+    expect(carried()).toEqual(["cs:shows", "c:hidden"]);
+  });
+
+  test("a summary shows no chromosome, no status, no mark of uncertainty, no dominance and no line on the DNA", () => {
+    drawSummary("Sp", catWith({ Sp: ["Sp", "sp"] }));
+    const sp = container.textContent;
+    expect(sp).not.toContain("Gene unknown");
+    expect(sp).not.toContain("gene and location unknown");
+    expect(sp).not.toContain("The order of dominance of this locus is assumed");
+    expect(sp).not.toContain("It is assumed to be dominant");
+    expect(sp).toContain("Spotted (dominant, assumed)");
+    drawSummary("B", catWith({ B: ["b", "bl"] }));
+    const b = container.textContent;
+    expect(b).not.toContain("chromosome");
+    expect(b).not.toContain("gene and variant known");
+    expect(b).not.toContain("It is dominant over");
+    expect(b).not.toContain("it is recessive");
+    expect(b).not.toContain("stop codon");
+    expect(b).toContain("With two copies: cinnamon, a light brown.");
+    drawSummary("KIT", catWith({ KIT: ["S", "wg"] }));
+    expect(container.textContent).not.toContain(
+      "S is assumed to be dominant over wg",
     );
   });
 
-  test("Sp says its gene and place are unknown, and its dominance assumed", () => {
-    drawSummary("Sp", wildType("XY"));
-    expect(container.textContent).toContain(
-      "Gene unknown, and not mapped to any chromosome",
-    );
-    expect(container.textContent).toContain("gene and location unknown");
-    expect(container.textContent).toContain(
-      "The order of dominance of this locus is assumed",
-    );
-    expect(carried()).toEqual(["sp"]);
+  test("its heading is plain text, and it holds no link", () => {
+    drawSummary("C", wildType("XY"));
+    const heading = container.querySelector("h3");
+    expect(heading?.textContent).toBe("Locus C (colour)");
+    expect(container.querySelectorAll("a")).toHaveLength(0);
   });
 
-  test("a term is glossed and linked once per summary", () => {
-    drawSummary("B", wildType("XY"));
-    const links = [...container.querySelectorAll("a")];
-    const enzyme = links.filter((link) =>
-      link.textContent.startsWith("enzyme,"),
+  test("every appearance of a term is a button named by its word, closed", () => {
+    drawSummary("C", wildType("XY"));
+    const points = [...container.querySelectorAll("button")].filter(
+      (button) => button.textContent === "points",
     );
-    expect(enzyme).toHaveLength(1);
-    expect(enzyme[0]?.getAttribute("target")).toBe("_blank");
-    expect(enzyme[0]?.getAttribute("rel")).toBe("noopener noreferrer");
-    expect(enzyme[0]?.textContent).toBe(
-      "enzyme, on Wikipedia, opens in a new tab",
-    );
+    expect(points).toHaveLength(2);
+    for (const button of points) {
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+    }
   });
 });

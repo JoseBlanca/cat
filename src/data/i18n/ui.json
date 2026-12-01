@@ -79,8 +79,16 @@
     "es": "Se supone que {dominant} domina sobre {recessive}; no está demostrado.",
     "en": "{dominant} is assumed to be dominant over {recessive}; it has not been demonstrated."
   },
+  "glossary.wikipedia": {
+    "es": "Wikipedia",
+    "en": "Wikipedia"
+  },
   "glossary.link": {
-    "es": "{word}, en Wikipedia, se abre en una pestaña nueva",
-    "en": "{word}, on Wikipedia, opens in a new tab"
+    "es": "Wikipedia: {word}",
+    "en": "Wikipedia: {word}"
+  },
+  "glossary.newTab": {
+    "es": "(se abre en una pestaña nueva)",
+    "en": "(opens in a new tab)"
   }
 }

@@ -5,7 +5,7 @@
  * says whether what it opens is open, `aria-expanded`, and names it,
  * `aria-controls`, while it is there.
  */
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { classOf } from "../classOf.ts";
 import type { Message } from "../text/formatMessage.tsx";
@@ -17,6 +17,8 @@ export interface InfoButtonProps {
   readonly label: Message;
   /** What a press does. */
   readonly onPress: () => void;
+  /** The button, for a page that gives it the focus. */
+  readonly buttonRef?: Ref<HTMLButtonElement>;
   /**
    * For a disclosure: whether what it opens is open, and the id of that,
    * which is there only while it is open; none for a plain button.
@@ -31,6 +33,7 @@ export interface InfoButtonProps {
 export function InfoButton({
   label,
   onPress,
+  buttonRef,
   disclosure,
 }: InfoButtonProps): ReactElement {
   const state =
@@ -41,6 +44,7 @@ export function InfoButton({
         : { "aria-expanded": false };
   return (
     <AriaButton
+      ref={buttonRef}
       className={classOf(styles, "button")}
       aria-label={label.text}
       onPress={onPress}

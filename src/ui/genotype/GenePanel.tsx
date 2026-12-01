@@ -8,7 +8,9 @@
  * When its text is taller than the window, its scrolling area takes the
  * focus and scrolls with the arrow keys, so that a keyboard user can read
  * all of it. When the locus came from a row's info button, the page asks
- * it to give its locus's heading the focus.
+ * it to give its locus's heading the focus; when the locus changes while
+ * a term's popover is open, the popover goes with its summary and the
+ * focus goes to the new locus's heading.
  */
 import { type ReactElement, useEffect, useId, useRef, useState } from "react";
 import genes from "../../data/i18n/genes.json";
@@ -17,7 +19,8 @@ import type { LocusId } from "../../core/loci.ts";
 import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
 import { formatMessage } from "../text/formatMessage.tsx";
-import { textUnit } from "../text/glossary.tsx";
+import { glossaryTerms } from "../text/glossary.tsx";
+import { PopoverHostContext, usePopoverHost } from "../widgets/popoverHost.ts";
 import styles from "./GenePanel.module.css";
 import { GeneSummary } from "./GeneSummary.tsx";
 
@@ -54,42 +57,46 @@ export function GenePanel({
     }
   }, [focusRequests]);
 
-  const terms = textUnit(language);
+  const terms = glossaryTerms(language);
+  const host = usePopoverHost(locusHeading, locus);
   return (
-    <section
-      ref={scroller}
-      aria-labelledby={headingId}
-      className={classOf(styles, "panel")}
-      {...(overflowing ? { tabIndex: 0 } : {})}
-    >
-      <h2 id={headingId} className={classOf(styles, "heading")}>
-        {formatMessage(genes["genes.panel.heading"], language).node}
-      </h2>
-      {locus === null ? (
-        <div className={classOf(styles, "intro")}>
-          <p>
-            {
-              formatMessage(genes["genes.panel.intro"], language, {}, terms)
-                .node
-            }
-          </p>
-          <p>
-            {
-              formatMessage(genes["genes.panel.howTo"], language, {}, terms)
-                .node
-            }
-          </p>
-        </div>
-      ) : (
-        <GeneSummary
-          locus={locus}
-          genotype={genotype}
-          language={language}
-          headingLevel={3}
-          headingRef={locusHeading}
-        />
-      )}
-    </section>
+    <PopoverHostContext value={host}>
+      <section
+        ref={scroller}
+        aria-labelledby={headingId}
+        className={classOf(styles, "panel")}
+        {...(overflowing ? { tabIndex: 0 } : {})}
+      >
+        <h2 id={headingId} className={classOf(styles, "heading")}>
+          {formatMessage(genes["genes.panel.heading"], language).node}
+        </h2>
+        {locus === null ? (
+          <div className={classOf(styles, "intro")}>
+            <p>
+              {
+                formatMessage(genes["genes.panel.intro"], language, {}, terms)
+                  .node
+              }
+            </p>
+            <p>
+              {
+                formatMessage(genes["genes.panel.howTo"], language, {}, terms)
+                  .node
+              }
+            </p>
+          </div>
+        ) : (
+          <GeneSummary
+            key={locus}
+            locus={locus}
+            genotype={genotype}
+            language={language}
+            headingLevel={3}
+            headingRef={locusHeading}
+          />
+        )}
+      </section>
+    </PopoverHostContext>
   );
 }
 

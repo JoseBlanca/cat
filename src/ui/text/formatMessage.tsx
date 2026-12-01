@@ -14,8 +14,8 @@
  *
  * A technical word is named by a term placeholder, `{term:stopCodon}` or
  * `{term:stopCodon:plural}` (`docs/specs/data/glossary.md`), which the
- * formatter fills from the terms of a text unit: the word, with its gloss
- * and its link to Wikipedia the first time the unit uses it.
+ * formatter fills from the terms of the glossary: the word, a button that
+ * opens its definition and its link to Wikipedia.
  */
 import { Fragment, type ReactNode } from "react";
 import type { Language } from "../language.ts";
@@ -40,10 +40,9 @@ export interface Message {
 export type MessageValues = Readonly<Record<string, Message | string>>;
 
 /**
- * The terms of one text unit, a summary of the gene panel or a page
- * (`glossary.md`, section 1): the words of the term `id`, its plural when
- * `plural`, with its gloss and its link the first time the unit asks for
- * it, and alone after.
+ * The terms of the glossary in a language (`glossary.md`, section 1): the
+ * words of the term `id`, its plural when `plural`, as the page draws
+ * them, a button that opens the term's popover, and as plain text.
  */
 export interface Terms {
   readonly term: (id: string, plural: boolean) => Message;
@@ -182,7 +181,7 @@ function build(
       case "term": {
         if (terms === null) {
           throw new Error(
-            `cat_coat defect: the term {term:${part.id}} is formatted with no text unit.`,
+            `cat_coat defect: the term {term:${part.id}} is formatted with no glossary.`,
           );
         }
         const words = terms.term(part.id, part.plural);
@@ -205,8 +204,8 @@ function build(
  * The message of `entry` in `language`, its placeholders filled from
  * `values`: a value that is a message, an allele drawn by `AlleleSymbol`
  * among them, keeps its nodes. Its terms are filled from `terms`, the
- * text unit it belongs to. Throws a defect on a mark the formatter does
- * not read, on a placeholder with no value, and on a term with no unit.
+ * glossary. Throws a defect on a mark the formatter does not read, on a
+ * placeholder with no value, and on a term with no glossary.
  */
 export function formatMessage(
   entry: Entry,
