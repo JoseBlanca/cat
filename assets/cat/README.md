@@ -43,7 +43,7 @@ git history. A realistic alternative with the same contract is in
   #layer-tortie   mask=#mask-tortie     orange sub-stack (base + pattern) var(--tortie-ground/-pattern)
   #layer-smoke    (display=none)        pale undercoat gradient          var(--smoke-undercoat)
   #layer-point    mask=#mask-point-body (display=none) colourpoint body pale-out
-  #layer-white    mask=#mask-white      (display=none) white spotting    var(--white)
+  #layer-white    mask=#mask-white or #mask-gloves (display=none) white  var(--white)
   #shading                              soft contact shadows (form only)  var(--shade)
 #details   inner ears, blush, eyes, nose, mouth, whiskers, paw pads
 #outline   #outline-short | #outline-long, #inner-lines            var(--outline)
@@ -51,6 +51,10 @@ git history. A realistic alternative with the same contract is in
 
 Hidden layers carry `display="none"`. To show one, remove the attribute (or set it to
 `inline`).
+
+`#layer-white` takes `#mask-white` for the white spotting of S and `#mask-gloves` for
+gloves (w^g/w^g). With more than one cat on the page, the mask named carries the cat's
+suffix, `url(#mask-gloves-c2)`, like every other id (see "How the app should use it").
 
 ## Ids
 
@@ -88,6 +92,7 @@ strokes).
 | `map-white` | `<g>` (in defs, blurred) | **Whiteness priority map**, grayscale. Dark = turns white first. Paws 0, belly ≈ 0.07, chest ≈ 0.12, legs 0.07–0.33 (darker toward the paws), muzzle and chin ≈ 0.23, inverted-V blaze ≈ 0.46, cheeks ≈ 0.54. The body is a vertical gradient from ≈ 0.84 along the back to ≈ 0.08 at the belly, so the flank whitens from below. Head ≈ 0.85, head top and ears ≈ 0.96, tail = 1.0. |
 | `f-white-threshold` | `<filter>` | Turns the map into a hard-edged white mask: alpha = clamp(25·(t − L)). It has two attributes for code to set: `#white-threshold-func` `intercept = 25 × t`, and `#white-noise` `seed` (an integer, which wobbles the edges). |
 | `mask-white` | `<mask>` | `<use href="#map-white" filter="url(#f-white-threshold)">`. Used by `#layer-white`. |
+| `mask-gloves` | `<mask>` | Gloves (w^g/w^g): white shapes over the four paws, up to the top of the paw, for both silhouettes. Fixed: no threshold, no seed, the same paws for every cat. Used by `#layer-white` in place of `#mask-white`. |
 | `map-point` | `<g>` (in defs, blurred) | **Colourpoint map**, grayscale. White = point (keeps full colour): ears, face mask, tail, paws and lower legs, with a fade up the legs and slight shading on the haunch. Black = warm body. |
 | `mask-point` | `<mask>` | `map-point` as is: opaque on the points. Use it if you composite a point-coloured stack over a pale body. |
 | `mask-point-body` | `<mask>` | The inverse (white = body). Used by `#layer-point`, which paints `--point-body` at opacity `--point-k` over everything below. |
@@ -163,6 +168,8 @@ renders as a brown mackerel tabby with gold eyes.
    van, ≥1.05 for all white), then set `#white-threshold-func`
    `intercept = (25 * t).toFixed(2)` and `#white-noise` `seed` = an integer from the seed.
    Remove `display` from `#layer-white`. The same seed always gives the same edge.
+   For gloves (w^g/w^g), set `#layer-white`'s `mask` to `url(#mask-gloves)` instead, with
+   the cat's suffix, and remove its `display`; nothing is seeded.
 8. **Long hair (l/l).** Set `#coat`'s `clip-path` to `url(#silhouette-long)`, hide
    `#outline-short` and show `#outline-long`.
 9. **Dominant white / albino.** Show `#layer-white` with t = 1.1 (or set `--ground` to

@@ -296,6 +296,10 @@
     <mask id="mask-white" maskUnits="userSpaceOnUse" x="-20" y="-20" width="560" height="460">
       <use href="#map-white" filter="url(#f-white-threshold)"/>
     </mask>
+    <!-- Gloves (w^g/w^g): the four paws, fixed; used by #layer-white instead of #mask-white. -->
+    <mask id="mask-gloves" maskUnits="userSpaceOnUse" x="-20" y="-20" width="560" height="460">
+      <path d="M408.1 370Q408.2 370.3 408.2 370.7Q408.3 377.7 408 380.4Q407.5 383.7 406 386.8Q406 387.4 406 388Q406 399.1 393.5 405.4Q384.3 410 372 410Q362.1 410 354.1 407Q343 406.6 334.5 402.4Q322 396.1 322 385Q322 376.8 328.7 371.3Q328.6 370.7 328.6 370H408.1ZM160 370H236.1Q236.2 375 235.9 377.3Q235.4 380.7 234 383.7Q234 384.4 234 385Q234 396.1 221.5 402.4Q213 406.6 201.9 407Q193.9 410 184 410Q171.7 410 162.5 405.4Q150 399.1 150 388Q150 380.8 155.8 375.2Q157.6 373.5 159.9 372Q159.9 371.6 159.9 371.2Q160 370.6 160 370Z" fill="#fff"/>
+    </mask>
     <!-- Tortie: code fills #tortie-blobs with seeded white blobs (white = orange patch). -->
     <mask id="mask-tortie" maskUnits="userSpaceOnUse" x="-20" y="-20" width="560" height="460">
       <g id="tortie-blobs" fill="#fff"></g>

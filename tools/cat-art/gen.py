@@ -224,6 +224,11 @@ MAP_POINT = f'''      <rect x="-20" y="-20" width="560" height="460" fill="#000"
       <path d="{D(LEGS)}" fill="url(#g-point-legs)"/>
       <path d="{D(dilate(PAWS, 4))}" fill="#fff"/>'''
 
+# Gloves, w^g/w^g: white on the four paws up to the top of the paw, the same for every
+# cat. Dilated past the legs so that it also covers the long silhouette's edge there.
+GLOVES_TOP = 370
+GLOVES = AND(dilate(U(LEGS, PAWS), 10), P(f'M0,{GLOVES_TOP} L{W},{GLOVES_TOP} L{W},{H} L0,{H} Z'))
+
 SH_CHIN = AND(SUB(T(HEAD, 0, 10), HEAD), U(TORSO, LEGS))
 SH_LEGS = AND(SUB(T(NEAR_LEGS, 6, 2), NEAR_LEGS), U(FAR_LEGS, TORSO))
 SH_FAR = SUB(FAR_LEGS, NEAR_LEGS, TORSO)
@@ -246,7 +251,7 @@ def main(out):
         TAIL_D=TAIL_D, TAIL_SW=TAIL_W + 60, TAIL_RINGS=TAIL_RINGS, TAIL_RINGS_THIN=TAIL_RINGS_THIN,
         TIP_X=fmt(TIP_X), TIP_Y=fmt(TIP_Y), TIP_R=15,
         MACKEREL=g(*MACKEREL), BLOTCHED=g(*BLOTCHED), SPOTTED=g(*SPOTTED),
-        MAP_WHITE=MAP_WHITE, MAP_POINT=MAP_POINT, EXTRA_DEFS=WHITE_DEFS,
+        MAP_WHITE=MAP_WHITE, GLOVES=D(GLOVES), MAP_POINT=MAP_POINT, EXTRA_DEFS=WHITE_DEFS,
         WHITE_LEGS_Y0=300, WHITE_LEGS_Y1=390, POINT_LEGS_Y0=300, POINT_LEGS_Y1=372,
         SHADOW=f'<ellipse id="shadow" cx="290" cy="{FLOOR}" rx="190" ry="11" fill="var(--shadow, #000)" opacity="0.1"/>',
         SHADE=D(U(SH_CHIN, SH_LEGS, SH_HAUNCH)), SHADE_FEET=D(SH_FAR),

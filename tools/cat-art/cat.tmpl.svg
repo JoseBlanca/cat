@@ -191,6 +191,10 @@
     <mask id="mask-white" maskUnits="userSpaceOnUse" x="-20" y="-20" width="{{FW}}" height="{{FH}}">
       <use href="#map-white" filter="url(#f-white-threshold)"/>
     </mask>
+    <!-- Gloves (w^g/w^g): the four paws, fixed; used by #layer-white instead of #mask-white. -->
+    <mask id="mask-gloves" maskUnits="userSpaceOnUse" x="-20" y="-20" width="{{FW}}" height="{{FH}}">
+      <path d="{{GLOVES}}" fill="#fff"/>
+    </mask>
     <!-- Tortie: code fills #tortie-blobs with seeded white blobs (white = orange patch). -->
     <mask id="mask-tortie" maskUnits="userSpaceOnUse" x="-20" y="-20" width="{{FW}}" height="{{FH}}">
       <g id="tortie-blobs" fill="#fff"></g>
