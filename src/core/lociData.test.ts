@@ -340,6 +340,14 @@ describe("readLociData refuses", () => {
     },
   );
 
+  test("a value JSON cannot write, which it names in words", () => {
+    const json = withLocus("B", { gene: undefined });
+    expect(readLociData(json)).toEqual({
+      ok: false,
+      error: { kind: "invalidField", path: "B.gene", found: "undefined" },
+    });
+  });
+
   test("no sources", () => {
     const json = withLocus("L", { sources: [] });
     expect(readLociData(json)).toEqual({

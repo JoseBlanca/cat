@@ -455,8 +455,18 @@ function invalid(
   return fail({
     kind: "invalidField",
     path,
-    found: JSON.stringify(found),
+    found: stringify(found) ?? String(found),
   });
+}
+
+/**
+ * `JSON.stringify` with the type it has: it gives undefined, whatever
+ * its declaration says, for undefined, a function or a symbol, which an
+ * object built in code can hold.
+ */
+function stringify(value: unknown): string | undefined {
+  const write: (value: unknown) => string | undefined = JSON.stringify;
+  return write(value);
 }
 
 function isObject(value: unknown): value is JsonObject {
