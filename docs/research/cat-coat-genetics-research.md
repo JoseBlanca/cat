@@ -506,11 +506,20 @@ Added 1 December 2026. This section answers how the pigment along one hair follo
 
 Two facts of hair growth make everything below follow. A hair is built from its base: the melanocytes of the follicle bulb put pigment into the shaft while it grows (the growth phase, **anagen**), so the tip is the part made first and the base the part made last. The colour at a point of the shaft therefore records what the melanocytes were making at that moment of anagen. The signals that set the pigment type and amount come from the **dermal papilla**, the small group of mesenchymal cells at the base of the follicle: ASIP (agouti protein) in mouse, from a hair-cycle promoter separate from the ventral one [R64, R65, R66], Edn3 in cat [R13].
 
+Terms used below:
+
+- **Guard hairs** are the long, stiff hairs of the outer coat; **down hairs** are the short, fine hairs of the undercoat. Cat papers mostly use these two classes (or "outer coat" and "undercoat").
+- Mouse papers split the coat into four hair types: **guard** (longest, straight, few), **awl** and **auchene** (intermediate, straight or with one bend), and **zigzag** (the short undercoat hairs with several bends, the most numerous).
+- **p0, p1, … p7** are postnatal days 0 to 7 in mouse, during the first hair cycle.
+- **A^y** ("lethal yellow") mice express ASIP everywhere and all the time, so all their hairs are yellow (phaeomelanin).
+- **PKA** (protein kinase A) is the enzyme that MC1R signalling activates through cAMP; PKA activity is what switches a melanocyte from phaeomelanin to eumelanin. ASIP works by lowering this signal; ARHGAP36 in orange cats lowers the amount of PKA itself (section 1.2).
+- The silver and golden names (**shaded**, **chinchilla**, **cameo**, **bimetallic**) and **lynx point** (a tabby colourpoint) are explained where they appear below, and the registry names in section 3.
+
 ### 9.1 Agouti (banded) hair, A/-
 
 - **Mechanism (mouse).** The hair-cycle *Agouti* promoter is "active at the midpoint of the hair cycle", and its transcripts are confined to the dermal papilla [R64]. Measured in mouse back skin after birth (first hair cycle), agouti mRNA is "extremely low at p0", rises "rapidly from p1 to p3" and is back to baseline by p7 [R66]. ASIP blocks MC1R, so melanocytes switch to phaeomelanin while it is present and back to eumelanin when it stops. In mouse this gives one **subapical yellow band**: black tip, yellow band, black lower shaft. Measured on mouse zigzag hairs (the undercoat type), the yellow band covers less than half of the terminal segment in wild type, and virtually all wild-type hairs have a black tip [R66].
 - **Hair types (mouse).** In mouse, guard hairs are "completely black" and their follicles show no agouti expression; awl and auchene hairs are banded or black [R66]. This is a mouse fact and does not carry over to cats (next point).
-- **Cat: banding and the dark tip.** The Siberian golden study describes "the short subapical [yellow band] usually observed in agouti hair" of cats [R48], so the cat agouti hair also has a dark tip. Kaelin et al. [R13] draw one band per hair in their diagram but add that "in reality cat hairs frequently exhibit multiple pheomelanic bands". The guard hairs of tabby domestic cats are banded: Lehmann & Stefen [R73] compared the banding patterns of guard hairs of wildcats and tabby domestic cats and found "several banding patterns ... some shared between both cat forms, but with different frequencies" (the counts per pattern are in the paper, which I could not read beyond the abstract; UNVERIFIED here). So, unlike in mouse, cat guard hairs carry bands.
+- **Cat: banding and the dark tip.** The Siberian golden study describes "the short subapical [yellow band] usually observed in agouti hair" of cats [R48]. "Subapical" means just below the tip; from it I infer that the tip itself is dark, as in mouse, though the abstract does not say so in words. The CFA standard's "extreme outer tip to be the darkest" [R74] agrees. Kaelin et al. [R13] draw one band per hair in their diagram but add that "in reality cat hairs frequently exhibit multiple pheomelanic bands". The guard hairs of tabby domestic cats are banded: Lehmann & Stefen [R73] compared the banding patterns of guard hairs of wildcats and tabby domestic cats and found "several banding patterns ... some shared between both cat forms, but with different frequencies" (the counts per pattern are in the paper, which I could not read beyond the abstract; UNVERIFIED here). From the abstract alone, then, the guard hairs of tabby domestic cats carry bands, unlike mouse guard hairs; how many and how wide is not known to me.
 - **How many bands.** No primary count of bands per hair in cats was found. The CFA Abyssinian standard asks for a coat "long enough to accommodate two or three dark bands of ticking", with "the extreme outer tip to be the darkest" [R74]. That is a show ideal, not a measurement, but it gives a plausible range for drawing: one to three phaeomelanic bands, dark tip. The Górska review [R12] attributes multiple bands to "cyclical on–off expression of ASIP during the hair growth cycle"; I found no cat expression data showing several ASIP pulses in one anagen (mechanism UNVERIFIED in cats).
 - **Base of the hair.** In mouse the base is black (ASIP is off again late in anagen) [R66]. In cats the base colour varies: the CFA standard asks for "undercoat color clear and bright to the skin" and disqualifies a "grey undercoat close to the skin" [R74], which shows that a grey (eumelanic) base occurs and is selected against in the breed. No primary data on the base of cat agouti hairs was found (UNVERIFIED).
 - **Undercoat versus guard hairs in cats.** No primary description of banding in cat down hairs was found (UNVERIFIED). The CFA wording ("orange-brown undercoat" in ruddy Abyssinians) suggests that the down hairs are mostly phaeomelanic, but that is a standard, not a measurement.
@@ -518,7 +527,7 @@ Two facts of hair growth make everything below follow. A hair is built from its 
 ### 9.2 Tabby pattern at the hair level
 
 - **Cat.** Kaelin et al. 2012 [R13]: tabby markings are "a light background component in which individual hairs have extensive light bands, and ... a superimposed darker component in which hairs have little or no banding". At 7 weeks of gestation "melanocytes are present in both dark and light areas but produce more" melanin in the dark ones: the difference is in pigment activity, not in cell type.
-- **Mechanism (cat, with a mouse test).** In neonatal domestic cat skin, *Edn3* mRNA was about twofold higher in dark than in light areas (qRT-PCR, 4 paired samples) and in situ hybridisation placed it in the dermal papilla [R13]. In *A^y* mice, which make phaeomelanin everywhere, an *Edn3* transgene turned yellow hair dark [R13]. The model: the dermal papilla of a follicle in a dark marking keeps producing Edn3 through successive hair cycles, which overrides the ASIP pulse and makes the hair eumelanic along its length. Kaelin 2021 [R14] adds that fetal *Dkk4*-expressing skin gives rise to follicles "that later produce dark pigment throughout successive hair cycles".
+- **Mechanism (cat, with a mouse test).** In neonatal domestic cat skin, *Edn3* mRNA was about twofold higher in dark than in light areas (qRT-PCR, 4 paired samples) and in situ hybridisation placed it in the dermal papilla [R13]. In *A^y* mice (defined above), an *Edn3* transgene turned yellow hair dark [R13]. The model: the dermal papilla of a follicle in a dark marking keeps producing Edn3 through successive hair cycles, which overrides the ASIP pulse and makes the hair eumelanic along its length. Kaelin 2021 [R14] adds that fetal *Dkk4*-expressing skin gives rise to follicles "that later produce dark pigment throughout successive hair cycles".
 - **For drawing:** a hair from a stripe is dark from tip to base, or has only a narrow, dull band; a hair from the background is banded as in 9.1. A ticked cat (Ti^A/Ti^A) has background-type banded hairs over the body [R14].
 
 ### 9.3 Non-agouti, a/a
@@ -529,19 +538,20 @@ Two facts of hair growth make everything below follow. A hair is built from its 
 ### 9.4 Orange, O
 
 - **Cat.** *Arhgap36* is expressed in the hair-follicle melanocytes of orange cats, at the boundary between the hair matrix and the dermal papilla, and orange melanoblasts make less *Tyrp1* and *Dct*, the enzymes of eumelanin [R2]. So an orange hair is phaeomelanin along its whole length, whatever the ASIP genotype.
-- **Darker and lighter red.** In an orange cat the "tabby markings are a dark orange" [R2]. Kaelin et al. propose that Edn3, through its Gq-coupled receptor and protein kinase C, "increases melanogenic enzyme activity independently of PKA", whereas pigment-type switching needs PKA, which ARHGAP36 removes. Hairs in the markings thus carry more phaeomelanin, not a different pigment. This is a proposal backed by the phenotype, not a measurement on hairs. The Górska review [R12] states that phaeomelanin "has a lower contrast in hair shaft banding than eumelanin", which implies faint bands in red agouti hairs. Whether an orange A/- hair shows a lighter band where the ASIP pulse falls, and why, was not found in primary data (UNVERIFIED; one possibility is that ASIP also lowers melanogenic activity, which would act even without PKA).
+- **Darker and lighter red.** In an orange cat the "tabby markings are a dark orange" [R2]. Kaelin et al. 2025 explain this with a proposal, not a measurement on hairs. Edn3 does two things to a melanocyte. It switches the pigment type to eumelanin, and that step needs PKA. It also raises the overall amount of pigment made, through a second enzyme, protein kinase C, that does not need PKA. In an orange cat ARHGAP36 has lowered PKA, so the first effect fails and the hair stays phaeomelanic, but the second still works. A follicle in a marking, with more Edn3, therefore makes more of the same red pigment, and its hair is a deeper red. The Górska review [R12] states that phaeomelanin "has a lower contrast in hair shaft banding than eumelanin", which implies faint bands in red agouti hairs. Whether an orange A/- hair shows a lighter band where the ASIP pulse falls, and why, was not found in primary data (UNVERIFIED; one possibility is that ASIP also lowers melanogenic activity, which would act even without PKA).
 
 ### 9.5 Silver, I
 
-- **Cat.** Menotti-Raymond et al. [R11]: silver mutations "suppress the development of pigment in the hair", with "an apparently greater influence on the production of pheomelanin than eumelanin". Prieur & Collier [R67] measured the smoke hair (a/a with I): "a paucity of melanin granules in the basal portions of the hair", with granules otherwise of normal size and distribution [R12 summarising R67]. So a smoke hair is dark at the tip and pale at the base.
-- **Silver agouti hair.** The phaeomelanic band becomes white or near-white and the base is pale; pigment stays at the tip and in the dark bands. The Górska review [R12] gives the share of the hair that is pigmented: about one-half in silver tabby, about one-third in shaded silver, the distal one-eighth to one-tenth in shell (chinchilla). These figures come from breeder literature cited by the review, not from measurements (UNVERIFIED as numbers).
+- **Cat.** Menotti-Raymond et al. [R11]: silver mutations "suppress the development of pigment in the hair", with "an apparently greater influence on the production of pheomelanin than eumelanin". Prieur & Collier [R67] examined smoke hair (a/a with I) by light microscopy; their abstract reports "a paucity of melanin granules in the basal portions of the hair", and the review [R12] adds, from the same paper, that the granules are otherwise of normal size and distribution. I read only the abstract and the review's summary, not the full paper. So a smoke hair is dark at the tip and pale at the base; how far down the dark part reaches is not given.
+- **Silver agouti hair.** The phaeomelanic band becomes white or near-white and the base is pale; pigment stays at the tip and in the dark bands [R12]. The Górska review [R12] gives the share of the hair that is pigmented in the three named grades: about one-half in **silver tabby**; about one-third in **shaded silver** (pattern softened, still seen on head, legs and tail); the distal one-eighth to one-tenth in **shell** or **chinchilla** (a nearly white coat with a veil of colour). **Cameo** is the same on an orange cat: pale red tips on a near-white hair [R12].
+- **Hairs of the dark markings of a silver tabby.** No source describes them separately. Whether their base is pale like the smoke hair's, or dark, is UNVERIFIED. These figures come from breeder literature cited by the review, not from measurements (UNVERIFIED as numbers).
 - **Conflict to keep in view.** The same review says that the suppression of eumelanin is "typically more visually pronounced", which contradicts Menotti-Raymond's "greater influence on the production of pheomelanin" [R11]. The primary source is Menotti-Raymond; the app should follow it (the yellow band goes white, the dark tip stays dark).
 
 ### 9.6 Wide band, CORIN
 
 - **Mouse.** *Corin* is expressed only in the dermal papilla and acts downstream of agouti expression as a suppressor of the agouti pathway [R66]. Agouti mRNA timing is unchanged in *Corin* mutants, yet the yellow band widens toward both ends: zigzag hairs with a long basal extension of the band rose from 33% to 85%, 70% of mutant zigzags lost the black tip, and in extreme hairs the band ran the whole terminal segment. Guard hairs stayed black [R66].
 - **Cat.** Siberian sunshine hairs "showed a large yellow band instead of the short subapical one" [R48]; British copper hairs "showed a wideband modification", with eumelanin restricted to the tail tip [R50]. Both are recessive *CORIN* alleles. No band widths were measured in cat hairs (UNVERIFIED as numbers).
-- **Tipping.** Wide band plus silver is the classical explanation of shaded and chinchilla (white base and band, short dark tip); this remains a hypothesis for Persians, whose golden and chinchilla are still unexplained molecularly [R12]. Silver plus a *CORIN* allele in Siberians gives "silver sunshine" (bimetallic) [R12].
+- **Tipping.** Wide band plus silver is the classical explanation of shaded and chinchilla (white base and band, short dark tip); this remains a hypothesis for Persians, whose golden and chinchilla are still unexplained molecularly [R12]. Silver plus a *CORIN* allele in Siberians gives "silver sunshine", also called **bimetallic**: a silver coat with golden-brown areas [R12].
 
 ### 9.7 Dilute, D (MLPH)
 
@@ -556,7 +566,7 @@ Two facts of hair growth make everything below follow. A hair is built from its 
 ### 9.9 Colourpoint, C (TYR)
 
 - **Analogy from human.** In temperature-sensitive human OCA1, hair-bulb tyrosinase activity was lost above 35–37 °C, giving white scalp hair and darker hair on the cooler extremities [R41, R42] (section 4.4).
-- **For the hair:** pigment is laid down in the bulb during anagen, so a hair records the skin temperature of its follicle while it grew. A body hair of a c^s/c^s cat is pale cream along its whole length, a point hair dark. Banding in an agouti colourpoint hair ("lynx point") is kept but faint on the body. No cat measurement of pigment along body versus point hairs was found (UNVERIFIED); that a hair which grows during a cold spell can be dark along part of its length follows from this logic but was not found in a primary source (UNVERIFIED).
+- **For the hair, by analogy with the human data, not measured in cats:** pigment is laid down in the bulb during anagen, so a hair should record the skin temperature of its follicle while it grew. On that reasoning, a body hair of a c^s/c^s cat would be pale cream along its whole length and a point hair dark; in an agouti colourpoint (**lynx point**, a tabby colourpoint) the bands would be kept on the point hairs and faint on the body hairs; and a hair that grows through a cold spell could be dark along part of its length. None of this was found measured on cat hairs (UNVERIFIED).
 
 ### 9.10 White, KIT (W, S)
 
@@ -564,32 +574,40 @@ Two facts of hair growth make everything below follow. A hair is built from its 
 
 ### 9.11 Numbers for drawing a plausible hair
 
-- **Length (cat).** Ryder [R70], four cats in Australia, 20 months: outer coat about 25 mm and undercoat about 12 mm in summer, 30 mm and 15 mm in winter. Lehmann & Stefen [R73]: guard hairs longer than 50 mm can be attributed to wildcats, and tabby domestic cat hairs are shorter. A ratio of about 2:1 between guard and down hair length is therefore a fair default for a shorthair. Long-haired (FGF5) coat lengths were not found in primary data (UNVERIFIED).
+- **Length (cat).** Ryder [R70], four cats in Australia, 20 months: outer coat about 25 mm and undercoat about 12 mm in summer, 30 mm and 15 mm in winter. Lehmann & Stefen [R73]: guard hairs longer than 50 mm can be attributed to wildcats, and tabby domestic cat hairs are shorter. A ratio of about 2:1 between guard and down hair length is a usable default for a shorthair, resting on Ryder's four cats only. Long-haired (FGF5) coat lengths were not found in primary data (UNVERIFIED).
 - **Growth and moult (cat).** Hair growth on the mid-side follows the seasons, from 289 µg/cm²/day in summer to 62 in winter (39 short-haired cats, New Zealand, 416 days) [R71]. Cats replace hair "in a mosaic pattern" rather than in waves [R71, citing R72], and in summer no more than 70% of outer-coat and 50% of undercoat follicles were active [R70]. So neighbouring hairs are of different ages, and a coat is never made of identical hairs.
 - **Band proportions.** No measured band widths in cat hairs were found. The figures available are the silver shares of [R12] (breeder-derived) and the mouse zigzag measurements of [R66]. Any proportions the app draws are illustrative.
 
 ### 9.12 Implications for drawing a hair in the app
 
-The drawing is a vertical strip from base (bottom) to tip (top), or the reverse, with a short dark tip, bands, and the rest of the shaft. The colours are named as phenotype terms; the app maps them to its palette. "Dark" means the eumelanin colour of the genotype (black, chocolate, cinnamon, blue, lilac, fawn); "light" means the phaeomelanin colour (red, cream). Proportions are illustrative.
+The drawing is a vertical strip from base to tip: a tip, the middle of the shaft with its bands, and a base. Colours are named as phenotype terms, and the app maps them to its palette. In the table:
 
-| Genotype or phenotype | Tip | Middle of the shaft | Base | Source and strength |
+- **dark** is the eumelanin colour of the genotype: black, chocolate, cinnamon, blue, lilac or fawn;
+- **light** is the phaeomelanin colour of the genotype: yellowish red, or cream under d/d;
+- **red** and **deeper red** are the phaeomelanin of an orange cat, the second with more pigment;
+- **white** means no pigment, and **pale** means much less pigment than normal, of the colour named in the cell.
+
+Proportions are illustrative. The last column says what each row rests on, on this scale: **cat data** (a primary study of cats), **cat, abstract only** (a primary study of cats read only in its abstract or through a review), **other species** (mouse or human, by analogy), **proposal** (a mechanism put forward by the authors, not measured on hairs), **breeder source** (a registry standard, or breeder literature reported by a review), and **UNVERIFIED** (no source found).
+
+| Genotype or phenotype | Tip | Middle of the shaft | Base | Basis |
 | --- | --- | --- | --- | --- |
-| A/-, background of a tabby (or ticked) | dark, short | one or two light bands separated by dark | dark or greyish, varies | Cat [R13, R48]; band count from a registry standard [R74]; base UNVERIFIED |
-| A/-, hair from a dark marking | dark | dark, at most a narrow dull light band | dark | Cat [R13] |
-| a/a (any pattern) | dark | dark | dark | Cat [R12, R67] |
-| O (orange), background | red | red with faint lighter band(s) | red | Cat [R2, R12]; faint band UNVERIFIED |
-| O, hair from a marking | deeper red | deeper red | deeper red | Cat [R2], proposed mechanism |
-| A/- I/- (silver tabby), background | dark | white band(s) | white | Cat [R11]; proportions from [R12], breeder-derived |
-| A/- I/-, marking | dark | dark, may thin toward the base | pale | Cat [R11, R12]; UNVERIFIED in detail |
-| a/a I/- (smoke) | dark, about the upper half | dark fading | white | Cat [R67]; proportion UNVERIFIED |
-| O I/- (cameo) | pale red | near-white | white | Cat [R11, R12] |
-| Shaded / chinchilla | dark, about one-third / one-eighth to one-tenth | white | white | Review, breeder-derived [R12] |
-| CORIN wide band (sunshine, copper) | dark, short or absent | wide warm light band | light, extends toward the base | Cat [R48, R50]; mouse proportions [R66] |
-| d/d (dilute) | same layout | same layout | same layout | Cat [R67]; both colours paler; optional speckled texture |
-| b, b^l | same layout | light band unchanged | same layout | Cat [R7, R9]; dark parts brown or cinnamon |
-| c^s/c^s body hair | pale | pale, bands faint | pale | Human analogy [R41]; UNVERIFIED in cat hairs |
-| c^s/c^s point hair | dark (seal) | as for C/- | as for C/- | Human analogy [R41] |
-| W, or a white area of S | white | white | white | Cat [R2] (no melanocytes); histology UNVERIFIED |
+| A/-, background of a tabby (or ticked) | dark, short | one to three light bands separated by dark | dark or greyish (varies) | Bands: cat data [R13, R48]; count: breeder source [R74]; dark tip: inferred from [R48]; base: UNVERIFIED |
+| A/-, hair from a dark marking | dark | dark, at most a narrow dull light band | dark | Cat data [R13] |
+| a/a (any pattern) | dark | dark | dark | Cat data [R12, R67] |
+| O, background | red | red, with faint lighter band(s) | red | Red: cat data [R2]; faint bands: UNVERIFIED (review statement [R12]) |
+| O, hair from a marking | deeper red | deeper red | deeper red | Proposal [R2] |
+| A/- I/- (silver tabby), background | dark | white band(s) | white | Effect on the yellow band: cat data [R11]; proportions: breeder source [R12] |
+| A/- I/-, hair from a dark marking | dark | dark | dark or pale | UNVERIFIED (no source describes these hairs) |
+| a/a I/- (smoke) | dark | dark, fading downward | white | Cat, abstract only [R67]; how far the dark reaches: UNVERIFIED |
+| O A/- I/- (cameo) | pale red | white | white | Cat data [R11]; description: breeder source [R12] |
+| Shaded / chinchilla (silver with a short tip) | dark, about one-third / one-eighth to one-tenth of the hair | white | white | Breeder source [R12] |
+| CORIN wide band (sunshine, copper) | dark, short or absent | one wide light band | light, reaching toward the base | Cat data [R48, R50]; proportions: other species (mouse) [R66] |
+| d/d (dilute) | layout as without d/d | same | same | Granules: cat, abstract only [R67]; paler look: UNVERIFIED as a measured effect |
+| b/b, b^l/b^l | layout unchanged | light band unchanged | unchanged | Cat data [R7, R9] (dark parts brown or cinnamon); hair microscopy: UNVERIFIED |
+| c^s/c^s, body hair | pale | pale, bands faint | pale | Other species (human) [R41]; UNVERIFIED in cats |
+| c^s/c^s, point hair | dark (seal) | as for C/- | as for C/- | Other species (human) [R41]; UNVERIFIED in cats |
+| W/-, or a white area of S | white | white | white | Cat data [R2] (no melanocytes reach the skin); follicle histology: UNVERIFIED |
+| Hair length, shorthair | guard about 25–30 mm, down about 12–15 mm (about 2:1) | | | Cat data, but four cats in Australia only [R70] |
 
 What is uncertain and should be said in the app's text:
 
@@ -598,6 +616,9 @@ What is uncertain and should be said in the app's text:
 - The faint banding of orange agouti hairs, and its cause, are not established.
 - Silver, shaded and chinchilla proportions come from breeder literature through a review.
 - The down hairs (undercoat) of cats are not described in primary data; drawing one guard hair is safer than drawing a guard and a down hair with different bands.
+- Colourpoint hairs have not been measured in cats; the body and point hairs of the table come from the human analogy.
+- The paler look of dilute hair is not measured in cats either: the clumped granules are observed [R67], the optical effect is the usual explanation.
+- The deeper red of orange markings is a proposal [R2], not a measurement.
 
 Ideas only, not sources: hobbyist pages (for example messybeast.com and sparrows-garden.com) describe and photograph banded, smoke and shaded hairs in detail. They can suggest what to look for but are not cited here.
 
