@@ -30,9 +30,10 @@ Built by piece 1.
 **B2. See what the genotype leaves to chance.** The user asks for another
 cat of the same genotype and sees the white of a spotted cat, the patches
 of a tortoiseshell or the eyes of a white cat change while the genotype
-stays. A teacher uses it to separate the genotype from the individual:
-variable expressivity, X-inactivation. The seed on the screen names the
-cat. Built by piece 1.
+stays. A teacher uses it to separate the genotype from the phenotype,
+phenotype = genotype + environment, where the environment is
+developmental noise: variable expressivity, X-inactivation. The seed on
+the screen names the cat. Built by piece 1.
 
 **B3. See one locus hide another.** The user changes an allele and the
 cat does not change, or turns white whatever else is chosen: a/a hides
@@ -43,7 +44,9 @@ the steps of the explanation, comes in piece 2.
 
 **B4. Choose what no locus decides.** The colour of the eyes of most cats
 is polygenic, so the user chooses it, copper, gold, green or hazel,
-where no locus forces it. Built by piece 1.
+where no locus forces it. The choice stands for the cat's genetic
+background, the genes the builder leaves out, and not for chance: a
+re-roll keeps it. Built by piece 1.
 
 **B5. Read why the cat looks as it does**, the steps from the genotype to
 the cat, and its name in a registry. Piece 2.
@@ -55,7 +58,8 @@ page. Piece 3.
 ## Later
 
 - **The cross simulator**: two parents give the offspring, with their
-  fractions, and a litter of kittens drawn as individuals. A teacher shows
+  fractions, and a litter of kittens, each a phenotype drawn with an
+  environment of its own. A teacher shows
   9:3:3:1 or the tortoiseshell daughters of a red father.
 - **The problems**: genetics exercises for class, which a student solves
   and checks.

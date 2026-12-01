@@ -11,14 +11,15 @@ owner planned them on 1 December 2026 and as `docs/architecture.md` will
 settle them:
 
 - `src/core`, plain TypeScript: the model of the loci and their alleles,
-  the genotype, the chain that turns a genotype and a sex into a
-  phenotype and the steps of its explanation, the names of the
-  registries, the cross, and the seeded random generator. No DOM, no
+  the genotype, the chain that turns a genotype into its reaction norm
+  and the steps of its explanation, the phenotype that the environment
+  (a seed) and the genetic background (the eye colour) make of it, the
+  names of the registries, the cross, and the seeded random generator. No DOM, no
   React, no colour, no text in a language.
 - `src/data`, JSON and nothing else: the loci with their sources, the
   naming tables of each registry, the texts in Spanish and in English,
   the presets, the colours of the fur.
-- `src/render`, the drawing: from a phenotype and a seed, the plan of
+- `src/render`, the drawing: from a phenotype, the plan of
   the drawing, which layers of the artwork show, the value of each
   custom property, the geometry of the masks; and the export of the cat
   as SVG and PNG.
@@ -78,8 +79,8 @@ The reasons:
   runs anywhere; it validates what it reads (`core.md`, "The data").
   Not the texts and not the palette, which would let a word or a colour
   into the core (`docs/architecture.md`, section 6).
-- **The drawing knows nothing of React.** It takes a phenotype and a
-  seed and gives a plan, and its export takes an element; `src/ui` joins
+- **The drawing knows nothing of React.** It takes a phenotype, with
+  the seed of its environment, and gives a plan, and its export takes an element; `src/ui` joins
   it to the screen. So the plan of the drawing is tested in node, and
   the same drawing serves the builder, the litter of the cross and the
   problems.
@@ -94,8 +95,8 @@ The ESLint configuration of `configs.md` turns each row into a
 TypeScript configuration checks `src/core` with no DOM library at all, so
 a `document` or a `window` in the core fails the type check.
 
-Imports are relative, with the `.ts` extension, `import { resolve } from
-"./resolve.ts"`: the path shows the layer, which is what the lint
+Imports are relative, with the `.ts` extension, `import { reactionNorm }
+from "./reactionNorm.ts"`: the path shows the layer, which is what the lint
 matches, and the extension is the name of the file, since nothing
 compiles it to `.js` but Vite. There are no path aliases, `@/core`, which
 would need the same setting in Vite, in TypeScript and in Vitest, and no
@@ -125,8 +126,8 @@ that the coordinator writes it in the plan and the report.
    types are the design: a state that cannot be written in them cannot
    happen, and a reviewer reads them before the code.
 2. **The test**, which fails before the change. To make it compile, the
-   new function gets a body that returns a wrong value, the phenotype of
-   the wild type, an empty array, `{ ok: false, ... }`, and does not
+   new function gets a body that returns a wrong value, the reaction
+   norm of the wild type, an empty array, `{ ok: false, ... }`, and does not
    throw. Run it and see it fail on the assertion. When a change cannot
    have such a test, a rename, a move, say so in the commit message.
 3. **The code**, as small as the step asks for.

@@ -19,9 +19,9 @@ settles them, and this file follows it where the two differ.
 |---|---|
 | `loci.ts` | the loci and their alleles as types, and the tables of dominance within a locus |
 | `genotype.ts` | the genotype of a cat, its canonical form, the reader of a genotype from a link |
-| `resolve.ts` | the chain: a genotype to a phenotype, with the steps of its explanation |
-| `realize.ts` | an individual: a phenotype with the grade of white and the eye colour drawn from a seed |
-| `naming.ts` | the name of a phenotype in a registry, from its naming table, and the code of FIFe's EMS |
+| `reactionNorm.ts` | the chain: a genotype to its reaction norm, what its genes give when they interact, with the steps of its explanation |
+| `phenotype.ts` | the phenotype: one cat, the reaction norm with the environment (the seed, which draws the grade of white and the eyes under W) and the genetic background (the eye colour the user chooses) |
+| `naming.ts` | the name of a phenotype in a registry, from its naming table, the class name of a reaction norm for the cross, and the code of FIFe's EMS |
 | `cross.ts` | the offspring of two parents, exactly as fractions, or drawn when they are too many |
 | `fraction.ts` | exact fractions of safe integers |
 | `rng.ts` | the seeded generator and its streams |
@@ -45,13 +45,13 @@ not see.
   strings, finite numbers, booleans, `null`, arrays and plain objects,
   so that it can be compared in a test, written into a link and given to
   the drawing as it is.
-- **The core gives no colour and no word.** A phenotype says
+- **The core gives no colour and no word.** A reaction norm says
   `eumelanin: "chocolate"`, never `#4B2E22`, which is the drawing's, read
   from `src/data/palette.json`; and a step of the explanation is a kind
   with its facts, `{ kind: "kit", alleles: ["W", "wwt"], stops: true }`,
   never a sentence, which is the screen's, in the language of the page
-  (`i18n.md`). The domain spec's sketch of `resolve` puts the colours in
-  the phenotype; this rule moves them out, so that a colour tuned by eye
+  (`i18n.md`). The domain spec's sketch of the chain puts the colours in
+  its result; this rule moves them out, so that a colour tuned by eye
   against a photograph changes no test of the genetics, and a sentence
   reworded changes no test of the chain.
 
@@ -100,10 +100,13 @@ Decided by the owner on 1 December 2026; `docs/architecture.md`, section
 2, has the types and the reasons.
 
 - **Autosomes and sex chromosomes apart.** `Genotype` holds the pairs of
-  the autosomal loci and a `SexChromosomes`, a union on the karyotype,
-  `"XX"`, `"XY"` or `"XXY"`, whose number of X chromosomes is fixed by
-  the type, so that a male with two alleles at O cannot be written. The
-  sex is read from the karyotype, never stored.
+  the autosomal loci and a `SexChromosomes`, a union on the
+  sex-chromosome complement, the field `complement` of type
+  `Complement`, `"XX"`, `"XY"` or `"XXY"`, whose number of X chromosomes
+  is fixed by the type, so that a male with two alleles at O cannot be
+  written. The sex is read from the complement, never stored. The word
+  "karyotype" is not used: to the owner a karyotype is what is seen
+  under the microscope.
 - **A pair is ordered by parent of origin**, the mother's allele first,
   which keeps the phase for linkage. `canonical` puts each pair in its
   order of dominance, for showing, comparing and grouping.
@@ -113,11 +116,26 @@ Decided by the owner on 1 December 2026; `docs/architecture.md`, section
 
 ## The chain
 
-`resolve(genotype)` gives the phenotype and the steps of its
-explanation, and takes no seed (`docs/architecture.md`, section 1);
-`realize(phenotype, seed, choices)` gives the individual, with what the
-genotype leaves to chance drawn. It is the main thing the builder teaches, so its order
-and its steps are those of the research, and are the spec's to change.
+The names are the owner's, decided on 1 December 2026 so that the code
+says what the site teaches, phenotype = genotype + environment
+(`docs/architecture.md`, section 1):
+- `reactionNorm(genotype)` gives the **reaction norm**, what the genes
+  give when they interact, everything the genotype decides and the
+  ranges within which chance decides the rest, with the steps of its
+  explanation, which belong to it. It takes no seed.
+- The **environment**, `Environment = { seed }`, is developmental noise:
+  the migration of the pigment cells, which decides the grade of white
+  and the eyes under W, and the random inactivation of an X, which
+  decides where a tortoiseshell's patches fall.
+- The **genetic background**, `Background = { eyeColour }`, is the eye
+  colour the user chooses where no locus forces it. It stands for the
+  polygenic genes the model leaves out, and is never called environment.
+- `phenotype(norm, environment, background)` gives the **phenotype**,
+  one cat, which carries the norm, the environment and the background
+  it was made from.
+
+The chain is the main thing the builder teaches, so its order and its
+steps are those of the research, and are the spec's to change.
 
 - **The order is that of the research, section 2.3**, which corrected the
   domain spec's: the sex and the orange state; the class of TYR and the
@@ -127,7 +145,7 @@ and its steps are those of the research, and are the spec's to change.
   from A, in each area; silver or smoke from I, in each area, orange
   included; the colourpoint, on both pigments; the white spotting; the
   length of the hair. Each is one function, called in that order by
-  `resolve`, with a doc comment that names its row of section 2.1.
+  `reactionNorm`, with a doc comment that names its row of section 2.1.
 - **A step that ends the chain does not hide the rest.** The steps after
   it are still computed and given, marked hidden, since what a white cat
   carries is what it passes on, and "white because of KIT, eyes blue
@@ -136,22 +154,24 @@ and its steps are those of the research, and are the spec's to change.
   union, so that a new kind of step fails the type check in every screen
   that does not yet explain it.
 - **The clones** of `docs/architecture.md`, section 4, differ only at
-  O, so the phenotype holds the orange state and `areas` derives the
+  O, so the reaction norm holds the orange state and `areas` derives the
   areas from it; no step has a rule for a tortoiseshell.
 - **The order of evaluation and the order of the steps differ**: TYR is
   evaluated before KIT, for the eyes, and the steps are listed as
-  `docs/specs/core/genotype-and-resolve.md`, section 3, gives them.
-- **What is drawn at random** is drawn by `realize`, not by the chain,
-  each from a stream of its own: the colour of the eyes of a white cat, weighted by its genotype as
-  the research asks (section 2.1, row 1), and the grade of white of an
-  S cat, from the overlapping distributions of section 4.5. Where the
-  patches of a tortoiseshell or the white fall on the body is not the
-  core's: it gives the orange state with the size of the patches, and the grade, and the drawing
-  places them from its own streams (`render.md`).
-- **What the research holds uncertain stays marked in the phenotype**, a
-  grade of white as `illustrative`, the lower contrast of a red a/a cat as
-  `breederObservation` if it is drawn at all, so that the screen cannot
-  show it as a fact.
+  `docs/specs/core/genotype-and-reaction-norm.md`, section 3, gives them.
+- **What is drawn at random** is drawn from the environment by
+  `phenotype`, not by the chain, within the range the reaction norm
+  gives, each from a stream of its own: the colour of the eyes of a
+  white cat, weighted by its genotype as the research asks (section 2.1,
+  row 1), and the grade of white of an S cat, from the overlapping
+  distributions of section 4.5. Where the patches of a tortoiseshell or
+  the white fall on the body is not the core's: it gives the orange
+  state with the size of the patches, and the grade, and the drawing
+  places them from its own streams of the same seed (`render.md`).
+- **What the research holds uncertain stays marked** in the reaction
+  norm or the phenotype, a grade of white as `illustrative`, the lower
+  contrast of a red a/a cat as `breederObservation` if it is drawn at
+  all, so that the screen cannot show it as a fact.
 
 ## The names
 
@@ -213,8 +233,8 @@ A percentage is made by the screen, for the screen alone.
 
 ## The seeded generator
 
-- **One seed per cat**, a 32-bit unsigned integer, shown to the user and
-  given to the re-roll button. The same seed gives the same cat: the
+- **One seed per cat**, a 32-bit unsigned integer, the whole of its
+  environment, shown to the user and given to the re-roll button. The same seed gives the same cat: the
   domain spec asks it, and a teacher who shows a cat to a class must see
   the same one on every computer.
 - **A stream for each purpose.** `stream(seed, purpose)` makes a
@@ -271,5 +291,5 @@ data says from where.
 - **The chain, step by step**, a genotype per row of the research's
   section 2.1, with the kinds of step it gives and the one that stops.
 - **The properties**: every genotype gets one name in every registry and
-  `resolve` never throws; the fractions of a cross sum to 1; a stream
+  `reactionNorm` never throws; the fractions of a cross sum to 1; a stream
   gives the same values for the same seed and label.

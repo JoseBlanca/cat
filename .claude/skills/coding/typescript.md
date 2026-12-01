@@ -133,7 +133,7 @@ Two of the options go beyond `strict` and change how code is written:
   The id of a locus and the id of an allele are both strings; an allele
   id is `type AlleleId = string & { readonly __brand: "AlleleId" }`, and
   only the reader of the model makes one, after checking that the locus
-  has it, so a string from a link does not reach `resolve` unchecked. This
+  has it, so a string from a link does not reach `reactionNorm` unchecked. This
   is the newtype of Rust, and costs nothing at run time.
 - **`interface` for the shape of an object, `type` for a union**, which the
   lint's stylistic rules ask for.
@@ -183,10 +183,17 @@ Two of the options go beyond `strict` and change how code is written:
 - A name says what the value is, `numClasses`, `whiteGrade`, never `n`,
   `data`, `tmp`, `val`.
 - The things of the genetics have the names of the domain spec as the
-  research corrected them: a locus, an allele, a genotype, a phenotype,
-  the chain and its steps, eumelanin and phaeomelanin, the KIT locus with
-  W, S and w+. The same thing has the same name in the data, the core,
-  the drawing and the keys of the texts. The ids of the loci are their
+  research corrected them: a locus, an allele, a genotype, the chain and
+  its steps, eumelanin and phaeomelanin, the KIT locus with W, S and w+.
+  The path from a genotype to a cat has the names the owner set on 1
+  December 2026 for what the site teaches, phenotype = genotype +
+  environment (`docs/architecture.md`, section 1): the reaction norm,
+  `ReactionNorm`, made by `reactionNorm`; the environment,
+  `Environment`, the seed; the genetic background, `Background`, the eye
+  colour the user chooses, never called environment; the phenotype,
+  `Phenotype`, made by `phenotype`; and the sex-chromosome complement,
+  `Complement`, never "karyotype". The same thing has the same name in
+  the data, the core, the drawing and the keys of the texts. The ids of the loci are their
   symbols, `"O"`, `"A"`, `"B"`, `"C"`, `"D"`, `"I"`, `"T"`, `"Ti"`,
   `"Sp"`, `"KIT"`, `"L"`, and the ids of the alleles their symbols in
   ASCII, `"cs"` for c<sup>s</sup> and `"wwt"` for w<sup>+</sup>, a superscript `+` written `wt`, as

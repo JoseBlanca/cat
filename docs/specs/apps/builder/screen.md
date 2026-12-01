@@ -4,10 +4,16 @@ The first piece of the coat builder: a page where the user chooses a
 genotype at every v1 locus and the sex chromosomes, and sees the cat
 drawn at once, with the seed that names it, a button that draws another
 cat of the same genotype, and the colour of the eyes as a choice where no
-locus forces it.
+locus forces it, the cat's genetic background.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes. No code yet. It serves the
+the spec-reviewer and first-reader passes, and awaiting the owner's
+approval. On 1 December 2026 the owner renamed the concepts
+(`docs/architecture.md`, section 1): the reaction norm (once
+"phenotype"), the environment, the genetic background and the phenotype
+(once "individual"), and the sex-chromosome complement (once
+"karyotype"); the section "The words for the concepts" below is new
+with it. No code yet. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B4 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
@@ -17,21 +23,27 @@ section 7), at `jblanca.net/cat_coat/builder/`.
 
 The screen calls four parts, each with its spec. It holds no rule of
 genetics itself: what it shows is read from what they give
-(`docs/architecture.md`, invariant 10: names, steps and drawings are
-made from the phenotype or the individual, never from the genotype).
+(`docs/architecture.md`, invariant 10: names and steps are made from
+the reaction norm or the phenotype, never from the genotype, and so is
+the drawing).
 
-- **`resolve`**, the core's function that turns a genotype into a
-  **phenotype**, everything the genotype decides
-  ([`genotype-and-resolve.md`](../../core/genotype-and-resolve.md),
+- **`reactionNorm`**, the core's function that turns a genotype into its
+  **reaction norm**: what the genes give when they interact, everything
+  the genotype decides and the ranges within which chance decides the
+  rest
+  ([`genotype-and-reaction-norm.md`](../../core/genotype-and-reaction-norm.md),
   approved). Its eyes are `forced` (TYR sets the colour), `kitWhite`
-  (white by W, eyes to be drawn) or `free` (nothing decides).
-- **`realize`**, which turns the phenotype, the seed and the eye choice
-  into an **individual**, one cat with the grade of white and the eyes
-  drawn; its eyes are `forced`, `chosen` or `drawnUnderW`
-  ([`realize.md`](../../core/realize.md)).
-- **`planCat`**, which turns the individual and the seed into a **plan**
-  of the drawing, with `seeded`, the list of what the seed changed in
-  this cat, empty when nothing ([`plan-cat.md`](../../render/plan-cat.md));
+  (white by W, eyes to be drawn) or `free` (no locus decides, so the
+  genetic background does).
+- **`phenotype`**, which turns the reaction norm, the **environment**
+  (the seed, which stands for developmental noise) and the **genetic
+  background** (the eye colour the user chooses) into the
+  **phenotype**, one cat with the grade of white and the eyes drawn; its
+  eyes are `forced`, `background` or `drawnUnderW`
+  ([`phenotype.md`](../../core/phenotype.md)).
+- **`planCat`**, which turns the phenotype into a **plan** of the
+  drawing, taking the seed from the phenotype's environment, with
+  `seeded`, the list of what the seed changed in this cat, empty when nothing ([`plan-cat.md`](../../render/plan-cat.md));
   the component **`Cat`** draws the plan.
 - **The genotype editor**, the controls of the alleles
   ([`genotype-editor.md`](../../ui/genotype-editor.md)).
@@ -49,13 +61,18 @@ this screen writes an allele by hand.
 - **The re-roll button**, "Another cat with this genotype", which takes
   a new seed from the browser's random source (`crypto.getRandomValues`,
   in one function of `src/ui`, so that a test can fix it). The genotype
-  and the eye choice stay. When `seeded` is empty, a line under the
+  and the eye colour stay. When `seeded` is empty, a line under the
   button says that nothing in this cat is left to chance.
 - **The notes** under the cat, each shown only when it applies: why a
   white cat is white, and what is illustrative (section 3).
 - **The eye colour**, a radio group of copper, gold, green and hazel,
-  default gold, when the phenotype's eyes are `free`, and also when they
-  are `kitWhite`, where it colours an eye with pigment (**Open 1**). When
+  default gold, when the reaction norm's eyes are `free`, and also when
+  they are `kitWhite`, where it colours an eye with pigment (**Open
+  1**). It is the cat's **genetic background**: iris colour outside the
+  loci of the builder is polygenic, so the user chooses it in the place
+  of the genes the model leaves out. It is not chance, and the re-roll
+  never changes it. A line under the radio group says so
+  (`builder.eyes.background`, section 4). When
   they are `forced`, the radio group is replaced by a sentence that names
   the colour and the locus: blue for c<sup>s</sup>/c<sup>s</sup> and
   c<sup>s</sup>/c, aqua for c<sup>b</sup>/c<sup>s</sup>, gold for
@@ -71,13 +88,14 @@ mackerel tabby male with short hair, gold eyes, and a new seed.
 
 ## 2. What it reads and keeps
 
-The page holds, once, at its root: the genotype with its karyotype, the
-spare X (the second X a male keeps while XY, `genotype-editor.md`), the
-seed, and the eye choice (`docs/architecture.md`, invariant 3: what the
-user chose is held once). The phenotype, the individual, the plan, the
-description and the notes are computed again on each change and never
-stored, so that they cannot disagree with the choice. Each action of the
-user changes the state once, so it gives one new cat and one
+The page holds, once, at its root: the genotype with its sex-chromosome
+complement, the spare X (the second X a male keeps while XY,
+`genotype-editor.md`), the seed, which is the environment, and the eye
+colour, which is the genetic background (`docs/architecture.md`,
+invariant 3: what the user chose is held once). The reaction norm, the
+phenotype, the plan, the description and the notes are computed again
+on each change and never stored, so that they cannot disagree with the
+choice. Each action of the user changes the state once, so it gives one new cat and one
 announcement (`react.md`). Nothing is kept when the tab closes: the link
 that keeps the cat is piece 3, and it will not carry the spare X: a
 reload loses it, which changes only what the next change from XY keeps.
@@ -107,6 +125,30 @@ reload loses it, which changes only what the next change from XY keeps.
 
 ## 4. Its words
 
+### The words for the concepts
+
+The core's names are those of `docs/architecture.md`, section 1, which
+the site teaches as phenotype = genotype + environment. The screens need
+not use the term "reaction norm", which a student meets later; they
+teach the same split in these words:
+- **the genotype**: "El genotipo" / "The genotype", the heading of the
+  editor;
+- **how the genes interact**, the reaction norm: the steps of the
+  explanation, piece 2, which say how the alleles of a locus and the
+  loci between them give the cat;
+- **chance**, the environment: "al azar" / "at random" and "queda al
+  azar" / "left to chance", in the seed, the re-roll, the grade note and
+  the eyes note;
+- **the eye colour as genetic background**, the genes the builder leaves
+  out: `builder.eyes.background`;
+- **the phenotype**: the cat drawn and its description, "El gato" / "The
+  cat". The word "fenotipo" / "phenotype", where a text uses it, names
+  the cat, never what the genotype alone decides;
+- **the sex chromosomes**, "Cromosomas sexuales" / "Sex chromosomes",
+  for the sex-chromosome complement; never "cariotipo" / "karyotype".
+
+### The texts
+
 `<gene>…</gene>` is a gene in italics; `<en>…</en>` a term kept in
 English on a Spanish page (`genotype-editor.md`, section 4); `{…}` is
 filled by the screen, and an allele or a genotype in it is drawn by
@@ -127,6 +169,7 @@ filled by the screen, and an allele or a genotype in it is drawn by
 | `builder.reroll` | Otro gato con este genotipo | Another cat with this genotype |
 | `builder.nothingDrawn` | En este gato nada queda al azar: otra semilla da el mismo gato. | Nothing in this cat is left to chance: another seed gives the same cat. |
 | `builder.eyes.label` | Color de los ojos | Eye colour |
+| `builder.eyes.background` | Fuera de los loci de este constructor, el color del iris depende de muchos genes. Aquí lo eliges tú: representa ese fondo genético, no el azar. | Outside the loci of this builder, iris colour depends on many genes. Here you choose it: it stands for that genetic background, not for chance. |
 | `eyes.copper`, `.gold`, `.green`, `.hazel` | cobre, dorado, verde, avellana | copper, gold, green, hazel |
 | `builder.eyes.forced` | Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}. | The eyes are {colour}: the C locus (<gene>TYR</gene>), {genotype}, sets them. |
 | `eyes.blue`, `.aqua`, `.paleBlue` | azul, aguamarina, azul pálido | blue, aqua, pale blue |
@@ -242,6 +285,9 @@ standard is WCAG 2.2 at level AA.
   the editor scrolls, the control with the focus is never under it: each
   control keeps a scroll margin the height of the cat, or the cat is not
   kept in view at narrow widths.
+- **The background line**, `builder.eyes.background`, describes the eye
+  colour's radio group (`aria-describedby`), so a screen reader reads it
+  with the group.
 - **Target size** (WCAG 2.5.8): the re-roll button and each eye colour
   at least 24 × 24 CSS pixels.
 - **Colour** never carries information alone: the coat, the white and
@@ -255,12 +301,12 @@ decided by trying the page in both languages and both themes.
 
 ## 7. Open points
 
-Both come from `realize.md`, section 6, and are listed there too.
+Both come from `phenotype.md`, section 6, and are listed there too.
 
 1. **The colour of a non-blue eye under W.** Recommended, and done
-   meanwhile: the user's choice; the eye colour stays on the screen
-   under W and colours an eye with pigment, and changes nothing when both
-   eyes come out blue, which the eyes note explains. With the other
+   meanwhile: the colour of the genetic background, the user's choice;
+   the eye colour stays on the screen under W and colours an eye with
+   pigment, and changes nothing when both eyes come out blue, which the eyes note explains. With the other
    answer, a second draw, the choice is replaced under W by the eyes
    note.
 2. **The eyes of W/S and W/w<sup>g</sup> cats**, drawn with the weights
@@ -273,6 +319,6 @@ Both come from `realize.md`, section 6, and are listed there too.
 - **Piece 2**: the registry name and EMS code of the cat; the steps of
   the explanation, which say why a masked allele does not show; the help
   of each locus; the deafness card.
-- **Piece 3**: the link that keeps the genotype, the seed, the eye choice
+- **Piece 3**: the link that keeps the genotype, the seed, the eye colour
   and the language, its errors, and the language switch on the page.
 - The export as SVG and PNG; presets; the cross and the problems.

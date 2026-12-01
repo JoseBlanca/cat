@@ -18,6 +18,13 @@ State: **approved** by the owner on 1 December 2026, after revision by
 the architecture-reviewer and first-reader subagents. The open points
 of section 15 were decided the same day, each as recommended.
 
+On 1 December 2026 the owner renamed the concepts of section 1, so that
+the code's names match what the site teaches: the reaction norm (once
+"phenotype", made by `resolve`), the environment and the genetic
+background (once "choices"), the phenotype (once "individual", made by
+`realize`), and the sex-chromosome complement (once "karyotype"). The
+code is renamed to match in a later change.
+
 cat_coat is a set of static web applications that teach genetics with
 the coat of the domestic cat, in Spanish and in English. The first is
 the **coat builder**: the user chooses two alleles at each locus and the
@@ -28,7 +35,8 @@ genotype gives that cat. Two more are planned:
 
 They share one genetics core and one drawing of the cat.
 
-Approving this document fixes the layers, the four values of section 1,
+Approving this document fixes the layers, the four values of section 1
+and the two inputs that join them,
 the genotype of section 2 and the invariants of section 11. Every
 module spec is then written to fit them, and changing one later means
 revising this document first. None of the open points of section 15
@@ -86,100 +94,132 @@ application, whose rules and tool choices this project starts from.
 ## 1. The path from a genotype to the cat on the screen
 
 Every application does the same thing at its centre: it turns a
-genotype into a cat that can be named, explained and drawn. The
-architecture is built around the four values on that path. Each is
+genotype into a cat that can be named, explained and drawn. The names
+on that path are the ones the site teaches, phenotype = genotype +
+environment: the genotype, what its genes give when they interact, what
+the environment adds, and the cat that results. They were set by the
+owner on 1 December 2026, so that the code says what the screens say.
+
+The architecture is built around four values on that path. Each is
 plain data, and each is made from the one before by a pure function: a
 function whose result depends only on its arguments, and that reads no
-clock, no global and no page.
+clock, no global and no page. Two inputs join the path at the
+phenotype, the environment and the genetic background.
 
 ```
-Genotype ──resolve──▶ Phenotype ──realize(seed)──▶ Individual ──planCat(seed)──▶ CatPlan ──▶ SVG on the page
-                          │                            │
-                          ├─ steps of the explanation   └─ name (naming table of a registry)
-                          └─ class name (for grouping the offspring of a cross)
+Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment, background)──▶ Phenotype ──planCat──▶ CatPlan ──▶ SVG on the page
+                               │                                                   │
+                               ├─ steps of the explanation                          └─ name (naming table of a registry)
+                               └─ class name (for grouping the offspring of a cross)
 ```
 
 - **Genotype**: the alleles of one cat at every locus, and its sex
   chromosomes. Section 2 gives its shape.
-- **Phenotype**: everything the genotype decides, and only that. For
-  example: the coat is white because of KIT; the coat is a tortoiseshell
-  of chocolate and red; the pattern is mackerel and visible; the cat has
-  one copy of S, so it has some white. With the phenotype, `resolve`
-  also gives the steps of the explanation. Each step is a kind of rule
-  with its facts, `{ kind: "kit", alleles: ["W", "wwt"], stops: true }`,
-  never a sentence. `resolve` takes no seed: the same genotype always
-  gives the same phenotype. That is the domain spec's first principle,
-  "deterministic genetics" (Purpose and scope).
-- **Individual**: one cat with that phenotype, with what the genotype
-  leaves to chance drawn from a seed. The seed is a 32-bit integer the
-  page shows. A "re-roll" button replaces it with a new one, showing
-  another cat with the same genotype. Two traits are drawn:
-  - the grade of white of a cat with S. The research says it is a
-    "noisy, overlapping" function of the genotype (research, section
-    4.5).
-  - the colour of the eyes, when no locus forces it. Under W it is drawn
-    with weights that depend on the genotype (research, section 2.1, row
-    1). When no locus has a say, as for most coloured cats, the colour
-    is the user's choice (domain spec, Colour palette, Eyes).
+- **Reaction norm**: what the genes give when they interact, and only
+  that: everything the genotype decides, and the ranges within which
+  chance still decides the rest. The term is the one of quantitative
+  genetics, the set of phenotypes that one genotype gives across
+  environments. For example: the coat is white because of KIT; the coat
+  is a tortoiseshell of chocolate and red; the pattern is mackerel and
+  visible; the cat has one copy of S, so its white falls in the range of
+  one copy, mostly grades 2 to 4. `reactionNorm(genotype)` makes it, and
+  with it the steps of the explanation, which belong to the reaction
+  norm: they say how the alleles of one locus and the loci between them
+  interact, dominance and epistasis. Each step is a kind of rule with
+  its facts, `{ kind: "kit", alleles: ["W", "wwt"], stops: true }`,
+  never a sentence. `reactionNorm` takes no seed: the same genotype
+  always gives the same reaction norm. That is the domain spec's first
+  principle, "deterministic genetics" (Purpose and scope).
+- **Environment**: what makes two cats with the same genotype differ,
+  which here is developmental noise and nothing else. It is a seed,
+  `Environment = { seed }`, a 32-bit integer the page shows. A
+  "re-roll" button replaces it with a new one, showing another cat with
+  the same genotype. The seed stands for these events of development:
+  - the migration of the pigment cells from the neural crest, which W and
+    S hinder (research, section 9.10). It decides the grade of white of
+    a cat with S, which the research calls a "noisy, overlapping"
+    function of the genotype (section 4.5), and where the edge of that
+    white falls on the body;
+  - the same migration to the eyes of a cat white by W, which decides
+    whether its irises get pigment, drawn with weights that depend on
+    its KIT genotype (section 2.1, row 1);
+  - the random inactivation of one X in each line of pigment cells,
+    which decides where the patches of a tortoiseshell fall (section
+    1.2, O).
+- **Genetic background**: the colour of the eyes that the user chooses
+  when no locus forces it, `Background = { eyeColour }`. It is **not**
+  environment. Iris colour outside the loci of the model is polygenic
+  (domain spec, Colour palette, Eyes; research, table 2.2), so the
+  choice stands for the genes the model leaves out, the cat's genetic
+  background, which a real cat inherits like any other gene.
+- **Phenotype**: one cat, the reaction norm with the environment and the
+  background applied. `phenotype(norm, environment, background)` draws
+  from the seed the grade of white and the eyes under W, within the
+  ranges of the norm, and takes the eye colour of the background where
+  no locus forces it. It lives in the core, because the name depends on
+  the grade: a cat with S and grade 1 has little white, with grade 4 is
+  a bicolour, and with grade 8 is a van or harlequin
+  (`docs/specs/core/phenotype.md`). The phenotype keeps the norm, the
+  environment and the background it was made from, so whatever reads it
+  needs nothing else.
 
-  `realize` lives in the core, because the name depends on the grade: a
-  cat with S and grade 1 has little white, with grade 4 is a bicolour, and
-  with grade 8 is a van or harlequin (`docs/specs/core/realize.md`).
-
-  `realize` reads the phenotype alone, never the genotype. So the
-  phenotype carries what the draws need: the KIT genotype of a white
-  cat, for the weights of its eyes, and the class of white spotting,
-  one copy of S or two.
+  `phenotype` reads the reaction norm alone, never the genotype. So the
+  norm carries what the draws need: the KIT genotype of a white cat, for
+  the weights of its eyes, and the class of white spotting, one copy of
+  S or two.
 - **CatPlan**: which layers of the artwork show, the value of every
   colour, and the shapes of the tortoiseshell patches. `planCat` in
-  `src/render` makes it from the individual, the seed and the palette
-  (`.claude/skills/coding/render.md`). Where the patches fall is the
-  drawing's business, not the genetics', so their geometry is drawn
-  here, from the same seed. How large they are is genetics: the domain
-  spec makes a calico's patches larger than a tortoiseshell's, a claim
-  the research marks UNVERIFIED (executive summary, item 18). So the
-  phenotype gives the patch size, with its certainty, and `planCat`
-  only reads it. The orange patches are drawn on the artwork's tortie
-  layer and the rest on its base layer, whatever the order of the
-  alleles, so O/o and o/O with the same seed draw the same cat.
+  `src/render` makes it from the phenotype and the palette alone
+  (`.claude/skills/coding/render.md`), and draws its geometry from
+  streams of the seed of the phenotype's environment. Where the patches
+  fall is the drawing's business, not the genetics', so their geometry
+  is drawn here. How large they are is genetics: the domain spec makes a
+  calico's patches larger than a tortoiseshell's, a claim the research
+  marks UNVERIFIED (executive summary, item 18). So the reaction norm
+  gives the patch size, with its certainty, and `planCat` only reads it.
+  The orange patches are drawn on the artwork's tortie layer and the
+  rest on its base layer, whatever the order of the alleles, so O/o and
+  o/O with the same seed draw the same cat.
 
-The shapes of the phenotype and of the steps are in the module spec of
-the chain, [`docs/specs/core/genotype-and-resolve.md`](specs/core/genotype-and-resolve.md).
+The shapes of the reaction norm and of the steps are in the module spec
+of the chain, [`docs/specs/core/genotype-and-reaction-norm.md`](specs/core/genotype-and-reaction-norm.md).
 
 The cross simulator uses the same path. It works on genotypes alone: it
 makes the offspring genotypes and their probabilities (section 2, "The
-cross"). It groups them by the **class name** of their phenotype, a name
-made without the seed. The domain spec asks that what is random does
-not split a class of offspring (Cross mode, Computing ratios, step 4).
-The class name keeps everything the genotype decides:
+cross"). It groups them by the **class name** of their reaction norm, a
+name made without the seed. The domain spec asks that what is random
+does not split a class of offspring (Cross mode, Computing ratios, step
+4). The class name keeps everything the genotype decides:
 - one copy of S and two copies are different classes, "black with some
   white" and "black with much white", so S/w+ × S/w+ shows 1:2:1, the
   incomplete dominance of the domain spec, and not a 3:1 that would
   teach S as dominant;
 - a white cat's class is "white", without the colour of its eyes, which
   is drawn. The registries that name a white cat by its eyes ("blue-eyed
-  white", CFA) do so in the individual's name.
+  white", CFA) do so in the name of the phenotype.
 
-The kittens of its litter are individuals, each with its own seed.
+The kittens of its litter are phenotypes, each with an environment of
+its own, a seed.
 
 Why four values and not one function from genotype to drawing:
-- **The genetics is tested alone.** The phenotype is checked against the
-  naming table of the domain spec and the corrected rules of the
+- **The genetics is tested alone.** The reaction norm is checked against
+  the naming table of the domain spec and the corrected rules of the
   research, with no browser.
 - **The look changes without touching the genetics.** A colour tuned by
   eye changes no test of the chain.
-- **The split mirrors the biology.** What the genotype fixes
-  (phenotype), what varies between cats with the same genotype
-  (individual) and how it is drawn (plan) are three different things.
-  The builder can teach the difference. Variable expressivity is the
-  white of two S/w+ siblings, one mitted and one bicolour.
+- **The split mirrors the biology.** What the genotype fixes, with its
+  ranges (the reaction norm), the cat that the environment and the
+  background make of it (the phenotype), and how it is drawn (the plan)
+  are three different things. The builder can teach the difference.
+  Variable expressivity is the white of two S/w+ siblings, one mitted
+  and one bicolour: one reaction norm, two environments.
 
-The other option was the domain spec's sketch: a `resolve` that also
-draws the grade of white and gives colour values. It is one function
-fewer, but the name of a cat would change with its seed inside the
-chain, the cross would need a special case to stop the grade from
-splitting its classes, and a colour change would break the tests of the
-genetics.
+The other option was the domain spec's sketch: one function from the
+genotype that also draws the grade of white and gives colour values. It
+is one function fewer, but the name of a cat would change with its seed
+inside the chain, the cross would need a special case to stop the grade
+from splitting its classes, and a colour change would break the tests of
+the genetics.
 
 ## 2. The genotype
 
@@ -213,15 +253,17 @@ c<sup>s</sup>, is made from the id by the texts
 **The sex chromosomes are their own structure.** O is the only locus of
 the coat on the X chromosome (research, section 1.1). The X chromosomes
 are therefore modelled as chromosomes, and the number of them follows
-the karyotype, so that a male with two alleles at O cannot be written:
+the **sex-chromosome complement**, the set of sex chromosomes the cat
+carries, XX, XY or XXY, so that a male with two alleles at O cannot be
+written:
 
 ```ts
 type XChromosome = { readonly O: OAllele };   // the X-linked loci; today only O
 
 type SexChromosomes =
-  | { readonly karyotype: "XX";  readonly x: readonly [XChromosome, XChromosome] }
-  | { readonly karyotype: "XY";  readonly x: readonly [XChromosome] }
-  | { readonly karyotype: "XXY"; readonly x: readonly [XChromosome, XChromosome] };
+  | { readonly complement: "XX";  readonly x: readonly [XChromosome, XChromosome] }
+  | { readonly complement: "XY";  readonly x: readonly [XChromosome] }
+  | { readonly complement: "XXY"; readonly x: readonly [XChromosome, XChromosome] };
 
 type Genotype = {
   readonly autosomes: { readonly A: Pair<AAllele>; readonly B: Pair<BAllele>; /* … one per autosomal locus */ };
@@ -229,7 +271,7 @@ type Genotype = {
 };
 ```
 
-The sex is not stored, but read from the karyotype: a Y makes a male.
+The sex is not stored, but read from the complement: a Y makes a male.
 So the XXY tortoiseshell male needs no special case (domain spec, Edge
 cases). The X chromosomes are also what the chain uses for
 X-inactivation. Each distinct X is one line of pigment cells, so a cat
@@ -251,8 +293,8 @@ and the pair is kept in the order the user chose it.
 
 **Left out**: chimeras and XO cats. A chimera, the commonest cause of a
 tortoiseshell male (research, section 4.2), is two genotypes in one
-cat. It can later be an `Individual` with two cell lines without
-changing `Genotype`. XO would be one more member of `SexChromosomes`.
+cat. It can later be a phenotype made from two reaction norms, one per
+cell line, without changing `Genotype`. XO would be one more member of `SexChromosomes`.
 
 **The cross works on chromosomes.** A gamete holds one allele at each
 autosomal locus and one sex chromosome: an X from the mother, an X or a
@@ -316,7 +358,7 @@ question named there.
 
 ## 4. The chain, and why it is one module
 
-`resolve` evaluates the loci in the order of the research, section
+`reactionNorm` evaluates the loci in the order of the research, section
 2.3. It computes the class of TYR before KIT, because TYR can force the
 eyes of a white cat. The steps of the explanation are listed in a
 slightly different order:
@@ -335,7 +377,7 @@ slightly different order:
 The explanation starts with whether there are pigment cells at all, and
 which pigment they make comes after. The result is the same in either
 order, since no rule reads a later one. Every cat gets all eleven steps,
-in this order (`docs/specs/core/genotype-and-resolve.md`, section 3).
+in this order (`docs/specs/core/genotype-and-reaction-norm.md`, section 3).
 
 The interactions between genes are many and run one way, from earlier
 steps to later ones, so the chain is one module, which evaluates the rules in order, each
@@ -348,7 +390,7 @@ carries is what it passes on.
 **The clones.** A clone is a line of pigment cells with one X active.
 A cat has one clone per distinct X at O: two for an O/o female or XXY
 male, one otherwise. Every locus but O is the same in both clones, so
-the two differ only in orange. The phenotype therefore records the
+the two differ only in orange. The reaction norm therefore records the
 orange state, `none`, `full` or `tortie`, and a function `areas` makes
 from it the one or two areas of the coat, each with whether it is
 orange and whether its pattern shows. A tortoiseshell needs no rule of
@@ -361,8 +403,8 @@ here:
 
 | folder | what it holds | may import |
 |---|---|---|
-| `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `resolve.ts` (the chain), `realize.ts` (the individual), `naming.ts` (names and FIFe's EMS codes), `cross.ts`, `fraction.ts`, `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
-| `src/data` | JSON only: `loci.json`, `palette.json`, `realize.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `sources.json`, `i18n/*.json` | nothing |
+| `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `reactionNorm.ts` (the chain), `phenotype.ts` (the phenotype), `naming.ts` (names and FIFe's EMS codes), `cross.ts`, `fraction.ts`, `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
+| `src/data` | JSON only: `loci.json`, `palette.json`, `phenotype.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `sources.json`, `i18n/*.json` | nothing |
 | `src/render` | `planCat`, the colours mixed from the palette, the patches of a tortoiseshell, the export as SVG and PNG | `src/core`, `src/data`, `assets/cat/` |
 | `src/ui` | the React shared by the applications: the shell of a page, the language switch, the widgets, the text of a message with its notation, the component that draws a cat | all of the above, React, React Aria |
 | `src/apps/<app>/` | the screens of one application and its page | all of the above, never another application |
@@ -382,7 +424,7 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | `naming/<registry>.json` | the words of each part of a name in one registry; CFA first | `naming.ts` |
 | `ems.json` | the letters and numbers of FIFe's EMS codes (research, section 3.2) | `naming.ts` |
 | `palette.json` | what the drawing tunes by eye, with a `version`: the colours of the fur, the eyes, the nose and the pads (domain spec, Colour palette), the seal shift and the shares of the derived colours, the table from grade of white to the threshold of the white map, and the size and number of the tortoiseshell patches (`docs/specs/render/plan-cat.md`) | `src/render` only |
-| `realize.json` | the illustrative tables of `realize`, with a `version`: the weights of the grade of white for one and two copies of S, each grade's target share of white and class for names, and the weights of the eyes under W by KIT pair (`docs/specs/core/realize.md`) | `realize.ts` |
+| `phenotype.json` | the illustrative tables of the ranges that the environment draws from, with a `version`: the weights of the grade of white for one and two copies of S, each grade's target share of white and class for names, and the weights of the eyes under W by KIT pair (`docs/specs/core/phenotype.md`) | `phenotype.ts` |
 | `presets.json` | named genotypes: the breeds and the teaching cases of the domain spec | the applications, through the core's reader of genotypes |
 | `i18n/*.json` | every text a user reads, both languages in each entry, with its sources | `src/ui`, `src/apps` |
 
@@ -439,13 +481,13 @@ some private windows, falls back to step 3. Changing the language
 changes nothing else on the page (`.claude/skills/coding/i18n.md`, "The
 language of the page").
 
-**The builder's cat goes in the address**: the genotype, the karyotype,
-the seed and the user's choices, as parameters of the query, for
-example `?v=1&g=…&s=…`. Today the only choice is the colour of the
-eyes. A temperature for the colourpoint is a candidate (Open 8); it
-would be a choice passed to `realize` and one more parameter of the
-link. A teacher sends a cat to a class by sending a
-link, and a reload keeps the cat. The query string is used, not the
+**The builder's cat goes in the address**: the genotype with its
+sex-chromosome complement, the environment (the seed) and the genetic
+background (the colour of the eyes), as parameters of the query, for
+example `?v=1&g=…&s=…`. A temperature for the colourpoint is a
+candidate (Open 8); it would be a second part of the environment,
+passed to `phenotype`, and one more parameter of the link. A teacher
+sends a cat to a class by sending a link, and a reload keeps the cat. The query string is used, not the
 part after `#`, because GitHub Pages serves the same `index.html`
 whatever the query, and the query is the part a teacher's tools keep
 when a link is pasted. `v` is the version of the format. A link with a
@@ -471,7 +513,7 @@ into a template. For each cat, it makes a copy whose ids get a suffix of
 their own. A mask is found by its id in the whole page, so with two
 cats sharing ids, the second cat would be cut by the first one's
 tortoiseshell patches. Then it sets the attributes and colours that the `CatPlan` gives.
-A new phenotype changes attributes on the same copy. It does not make a
+A new plan changes attributes on the same copy. It does not make a
 new one (`.claude/skills/coding/render.md`, "On the screen").
 
 `cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
@@ -545,8 +587,9 @@ three are added by this design.
 2. **The layers import as section 5 allows**, and no application imports
    another.
 3. **One source of truth.** A page holds what the user chose (the
-   genotype, the seed, the eye colour) once. The phenotype, individual,
-   name, steps and plan are derived from it on each change and never
+   genotype, the seed, the eye colour) once. The reaction norm, the
+   phenotype, the name, the steps and the plan are derived from it on
+   each change and never
    stored. A stored copy could show the cat of one genotype with the
    name of another.
 4. **The same seed gives the same cat in every browser.** Chance comes
@@ -564,25 +607,26 @@ three are added by this design.
    uncertain.
 7. **A static site served whole by its host**: no server, nothing
    fetched from another origin, every address under `/cat_coat/`.
-8. **The phenotype depends on the genotype alone.** `resolve` takes no
-   seed. What varies between cats with the same genotype comes in at
-   `realize` and `planCat`.
-9. **An impossible karyotype cannot be written.** The number of alleles
-   at O follows from the karyotype, in the types.
-10. **The names and the steps are made from the phenotype or the
-    individual, never from the genotype.** A rule of genetics written in
+8. **The reaction norm depends on the genotype alone.** `reactionNorm`
+   takes no seed. What varies between cats with the same genotype comes
+   in at `phenotype`, from the environment and the background, and at
+   `planCat`, from the environment the phenotype carries.
+9. **An impossible sex-chromosome complement cannot be written.** The
+   number of alleles at O follows from the complement, in the types.
+10. **The names and the steps are made from the reaction norm or the
+    phenotype, never from the genotype.** A rule of genetics written in
     a screen or in the naming code is a second copy of the chain, which
     the tests of the chain do not see.
 
 ## 12. How this design is tested, and what would prove it wrong
 
 - The naming table of the domain spec (Phenotype naming), row by row, at
-  the name of the individual. A row that needs the seed to get its name
+  the name of the phenotype. A row that needs the seed to get its name
   right, other than the grade of white, shows that something random
-  leaked into the phenotype.
+  leaked into the reaction norm.
 - The teaching crosses of the domain spec, with their fractions worked
   by hand, at the cross.
-- Property tests over genotypes: one class name each; `resolve` never
+- Property tests over genotypes: one class name each; `reactionNorm` never
   throws; two runs give equal results. There are over ten million
   canonical genotypes, so the test runs a sample from a fixed seed and
   every pair of each locus against a few fixed backgrounds. A full run
@@ -592,7 +636,7 @@ three are added by this design.
   is timed on the built site in Safari and Firefox when the cross is
   built; over 50 ms comes back here.
 - Performance. The cross makes every combination of the segregating loci
-  and runs `resolve` on each. If a cross that the screen allows (up to
+  and runs `reactionNorm` on each. If a cross that the screen allows (up to
   10⁵ classes, domain spec, Cross mode) takes more than 50 ms on the
   built site in Safari, it needs a worker, and that comes back here as a
   design. Not measured yet: no code.
@@ -628,7 +672,7 @@ three are added by this design.
   mostly react-dom; the builder adds the artwork and its screens. A class of
   thirty on one school network loads it thirty times. The shared chunks
   are cached once for the whole site.
-- **A frozen page.** `resolve` is one pass over twelve loci and runs on
+- **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
   its input (section 12).
 - **The browsers**: section 10. The artwork sets its colours with
@@ -699,7 +743,7 @@ version of it that section 9 describes.
 8. **A temperature slider for the colourpoint** (domain spec, Edge
    cases; research, section 4.4). The c<sup>s</sup> enzyme works less
    at body temperature, so a colder cat has darker points. The slider
-   would be an environmental input, the only one, passed to `realize`
-   beside the eye colour and kept in the link. Recommended: not in v1,
+   would be a second part of the environment, beside the seed, passed
+   to `phenotype` and kept in the link. Recommended: not in v1,
    since there is no enzyme data for the cat, only the human
    equivalent; the link's version leaves room to add it.

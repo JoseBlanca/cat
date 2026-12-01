@@ -1,17 +1,27 @@
-# Module spec: the genotype and the chain
+# Module spec: the genotype and the reaction norm
 
 This spec covers three modules of the core. Together they turn the
-alleles a user chooses into the description of a cat that the names,
-the explanation and the drawing are made from:
+alleles a user chooses into the **reaction norm** of a cat: what its
+genes give when they interact, everything the genotype decides and the
+ranges within which chance still decides the rest. The term is the one
+of quantitative genetics, the set of phenotypes one genotype gives
+across environments (`docs/architecture.md`, section 1). The names, the
+explanation and the drawing are made from it, or from the phenotype made
+from it:
 - `src/core/loci.ts`: the loci, their alleles, and the classes each
   locus's genotype falls into;
 - `src/core/genotype.ts`: the genotype of one cat;
-- `src/core/resolve.ts`: the chain that turns a genotype into a
-  phenotype and the steps of its explanation.
+- `src/core/reactionNorm.ts`: the chain that turns a genotype into its
+  reaction norm and the steps of its explanation.
 
 Written on 1 December 2026. State: **approved** by the owner on 1 December 2026,
 after revision by the spec-reviewer (two rounds) and first-reader
-subagents.
+subagents. On 1 December 2026 the owner renamed the concepts
+(`docs/architecture.md`, section 1): what this spec called the
+phenotype, made by `resolve` in `resolve.ts`, is the reaction norm, made
+by `reactionNorm` in `reactionNorm.ts`, and the karyotype is the
+sex-chromosome complement. The code is renamed to match in a later
+change.
 It is built on the branch `core-chain`
 (`docs/plans/core-chain.md`). It develops sections 1 to 4 of
 [`docs/architecture.md`](../../architecture.md), approved the same day, and depends on no other spec.
@@ -34,9 +44,10 @@ Where this spec departs from the domain spec:
   gloving w<sup>g</sup> (**Open 1**). W and S are two insertions at the
   same site of the same gene, *KIT* (research, section 1.2, KIT), so a
   cat has two of the four, never a W pair and an S pair.
-- **`resolve` gives no colour values and no grade of white.** These
-  belong to the drawing and to `realize` (`docs/architecture.md`,
-  section 1).
+- **`reactionNorm` gives no colour values and no grade of white.** The
+  colours belong to the drawing. The grade is drawn from the environment
+  by `phenotype`, within the range the reaction norm gives
+  (`docs/architecture.md`, section 1).
 
 **Reading the TypeScript**, for the owner. A `type` names a shape of
 data. `"a" | "b"` is a union: the value is one of those strings, as an
@@ -155,7 +166,7 @@ Where these classes come from:
   UNVERIFIED, so the class is the same.
 - **Ti**: the semidominance is in the research, section 1.2, Ti.
 - **KIT**: W/W, W/S, W/w<sup>+</sup> and W/w<sup>g</sup> share one class
-  for the coat. The eyes need the pair itself, which the phenotype keeps
+  for the coat. The eyes need the pair itself, which the reaction norm keeps
   (section 3, Eyes).
 
 ## 2. The genotype (`genotype.ts`)
@@ -165,24 +176,25 @@ Where these classes come from:
 The shape decided by the owner on 1 December 2026
 (`docs/architecture.md`, section 2):
 - the autosomes are one pair per autosomal locus;
-- the sex chromosomes are a union on the karyotype, which fixes how many
-  X chromosomes carry an allele at O;
+- the sex chromosomes are a union on the **sex-chromosome complement**,
+  the set of sex chromosomes the cat carries, XX, XY or XXY, which fixes
+  how many X chromosomes carry an allele at O;
 - every pair is ordered by parent of origin, the mother's allele first.
 
 ```ts
 export type Pair<X> = readonly [maternal: X, paternal: X];
 /** Two alleles of a locus with no claim of origin: a canonical pair. */
 export type Alleles<X> = readonly [X, X];   // declared in loci.ts, which also uses it
-export type Karyotype = "XX" | "XY" | "XXY";
+export type Complement = "XX" | "XY" | "XXY";
 
 export type Autosomes = { readonly [L in AutosomalLocus]: Pair<AlleleOf[L]> };
 
 export interface XChromosome { readonly O: OAllele }
 
 export type SexChromosomes =
-  | { readonly karyotype: "XX";  readonly x: readonly [maternal: XChromosome, paternal: XChromosome] }
-  | { readonly karyotype: "XY";  readonly x: readonly [maternal: XChromosome] }
-  | { readonly karyotype: "XXY"; readonly x: readonly [XChromosome, XChromosome] };
+  | { readonly complement: "XX";  readonly x: readonly [maternal: XChromosome, paternal: XChromosome] }
+  | { readonly complement: "XY";  readonly x: readonly [maternal: XChromosome] }
+  | { readonly complement: "XXY"; readonly x: readonly [XChromosome, XChromosome] };
 
 export interface Genotype { readonly autosomes: Autosomes; readonly sexChromosomes: SexChromosomes }
 ```
@@ -192,9 +204,9 @@ chromosomes carry no claim of origin.
 
 ### The functions
 
-The sex, from the karyotype: a Y makes a male.
+The sex, from the complement: a Y makes a male.
 ```ts
-export function sexOf(k: Karyotype): "female" | "male";
+export function sexOf(c: Complement): "female" | "male";
 ```
 
 The same genotype with each autosomal pair, and the two X chromosomes of
@@ -204,10 +216,10 @@ grouping. Applying it twice gives the same result as applying it once.
 export function canonical(g: Genotype): Genotype;
 ```
 
-The genotype that is wild type at every locus, for a karyotype: a
+The genotype that is wild type at every locus, for a complement: a
 short-haired brown mackerel tabby, the builder's first cat.
 ```ts
-export function wildType(k: Karyotype): Genotype;
+export function wildType(c: Complement): Genotype;
 ```
 
 Two genotypes are equal when every allele is equal, in order. Comparing
@@ -222,12 +234,19 @@ Reading a genotype from outside the code, a preset or a link, is
 the spec of the link (`docs/architecture.md`, section 8), not to this
 one.
 
-## 3. The chain (`resolve.ts`)
+## 3. The chain (`reactionNorm.ts`)
 
 ### What it does
 
-`resolve` takes a genotype and gives its phenotype, plus the steps that
-explain it, one per rule of the chain. It takes no seed: the same
+`reactionNorm` takes a genotype and gives its reaction norm, plus the
+steps that explain it, one per rule of the chain. The steps belong to
+the reaction norm: they say how the genes interact, dominance within a
+locus and epistasis between loci. The reaction norm holds everything the
+genotype decides, and, where chance still decides, the range it decides
+within: the class of white spotting, from which the grade of white is
+drawn, and the KIT pair of a white cat, from which its eyes are drawn.
+The draws themselves are made by `phenotype`, from the environment
+(`docs/specs/core/phenotype.md`). `reactionNorm` takes no seed: the same
 genotype always gives the same result (`docs/architecture.md`, invariant
 8). If it were wrong, a user would see:
 - a cat whose colour does not follow its alleles;
@@ -293,22 +312,25 @@ order of the explanation:
 8. **Colourpoint.** The TYR class applies to the whole coat, both
    pigments: a red colourpoint is a red (flame) point (research, section
    2.1, row 9). Turning black into "seal" or "sable" belongs to the
-   palette and the names, not to the phenotype.
+   palette and the names, not to the reaction norm.
 9. **White spotting.** The KIT class `spottingLow`, `spottingHigh`,
    `gloves` or `none`. KIT is read here a second time, for its other
    effect. W stops pigment cells from reaching any of the skin. S stops
    them from reaching part of it, beginning with the belly and paws
-   (domain spec, Stochastic traits). The grade itself is drawn by
-   `realize`.
+   (domain spec, Stochastic traits). The class is the range; the grade
+   itself is drawn from the environment by `phenotype`.
 10. **Hair length.** The L class.
 11. **Eyes.** In order:
     - when the TYR class forces a colour, that colour: blue for `point`,
       aqua for `mink`, pale blue for `albino`, and gold for `sepia` on a
       coloured cat (research, table 2.2; for a white cat, **Open 4**);
-    - otherwise, under KIT `white`, the KIT pair, from which `realize`
-      draws (**Open 3**);
-    - otherwise free: the user's choice (domain spec, Colour palette,
-      Eyes).
+    - otherwise, under KIT `white`, the KIT pair, from which `phenotype`
+      draws with the environment (**Open 3**);
+    - otherwise free: no locus of the model decides, and the colour
+      comes from the genetic background, which the user chooses. Iris
+      colour outside these loci is polygenic (domain spec, Colour
+      palette, Eyes; research, table 2.2), so the choice stands for the
+      genes the model leaves out; it is not environment.
 
     TYR can force the eyes of a white cat because the two loci act on
     different things. W decides whether pigment cells reach the iris.
@@ -411,19 +433,19 @@ interface WhiteOf<C, T extends TyrClass, S extends HiddenWhiteSpotting> {
 }
 ```
 
-The eyes, and the phenotype. The sex is not a field: it is
-`sexOf(karyotype)`, so the two cannot disagree. The areas are not a
+The eyes, and the reaction norm. The sex is not a field: it is
+`sexOf(complement)`, so the two cannot disagree. The areas are not a
 field either: `areas` makes them from the coat colour, so they cannot
 disagree with the orange state.
 
 ```ts
 export type Eyes =
   | { readonly kind: "forced"; readonly colour: ForcedEyeColour; readonly by: "TYR" }
-  | { readonly kind: "kitWhite"; readonly kit: readonly ["W", KitAllele] }   // canonical, so W first; realize draws
+  | { readonly kind: "kitWhite"; readonly kit: readonly ["W", KitAllele] }   // canonical, so W first; phenotype draws
   | { readonly kind: "free" };
 
-export interface Phenotype {
-  readonly karyotype: Karyotype;
+export interface ReactionNorm {
+  readonly complement: Complement;
   readonly coat: ColouredCoat | WhiteCoat;
   readonly eyes: Eyes;
   readonly steps: Steps;
@@ -461,7 +483,7 @@ interface Base<K extends string, H extends boolean = boolean> {
 export type Steps = readonly [
   Base<"kit", false> & { readonly stops: boolean },
   Base<"albino", false> & { readonly stops: boolean },
-  Base<"orange"> & { readonly karyotype: Karyotype; readonly orange: Orange["kind"] },
+  Base<"orange"> & { readonly complement: Complement; readonly orange: Orange["kind"] },
   Base<"pigments"> & { readonly eumelanin: Eumelanin; readonly dilute: boolean },
   Base<"pattern"> & { readonly pattern: Pattern; readonly ti: "ticked" | "tickedResidual" | "none";
                       readonly t: "mackerel" | "blotched"; readonly sp: "spotted" | "none" },
@@ -473,8 +495,8 @@ export type Steps = readonly [
   Base<"eyes", false> & { readonly eyes: Eyes },
 ];
 
-/** The phenotype of a genotype, and the steps that explain it. Never throws. */
-export function resolve(g: Genotype): Phenotype;
+/** The reaction norm of a genotype, and the steps that explain it. Never throws. */
+export function reactionNorm(g: Genotype): ReactionNorm;
 ```
 
 `stops` of steps 1 and 2 is true exactly when that step's cause makes
@@ -487,14 +509,14 @@ order: `KIT`; `C`; `O`; `B, D`; `Ti, T, Sp`; `A`; `I, A`; `C`; `KIT`;
 
 ### The cases a reader might not expect
 
-- **An XXY cat** is male, and resolves at O as a female. An O/o XXY cat
+- **An XXY cat** is male, and is evaluated at O as a female. An O/o XXY cat
   is a tortoiseshell male. That he is sterile belongs to the cross.
 - **W with c/c** is white for both reasons, `causes: ["kit", "albino"]`,
   and its eyes are forced pale blue by TYR.
 - **W with c<sup>s</sup>/c<sup>s</sup>** is white with eyes forced blue.
 - **A red a/a male** shows the pattern, since orange areas always do.
   Fainter markings on red a/a cats are a breeders' observation
-  (research, section 2.1, row 4), not in the phenotype (**Open 5**).
+  (research, section 2.1, row 4), not in the reaction norm (**Open 5**).
 - **Silver on a tortoiseshell**: a/a gives a smoke tortoiseshell, A/–
   a silver torbie (research, section 2.1, row 7).
 - **Ti<sup>A</sup>/Ti<sup>A</sup> on a/a**: the pattern is `ticked`, and
@@ -506,7 +528,7 @@ order: `KIT`; `C`; `O`; `B, D`; `Ti, T, Sp`; `A`; `I, A`; `C`; `KIT`;
 
 All with Vitest, at the exported functions.
 
-**The first test**: `resolve(wildType("XY"))` gives:
+**The first test**: `reactionNorm(wildType("XY"))` gives:
 - a coloured coat: orange `none`, black, not dilute, agouti, mackerel,
   silver `none`, tyr `full`, white spotting `none`, short hair;
 - eyes `free`;
@@ -514,10 +536,10 @@ All with Vitest, at the exported functions.
   throughout.
 
 **The classes, row by row.** One test per row of the class table of
-section 1, at `resolve`, with every other locus wild type. Each checks
-the field of the phenotype that the class sets.
+section 1, at `reactionNorm`, with every other locus wild type. Each
+checks the field of the reaction norm that the class sets.
 
-**The research's rows**, each at `resolve`, all in an XY cat with every
+**The research's rows**, each at `reactionNorm`, all in an XY cat with every
 locus not named wild type, unless the row says otherwise:
 
 | research 2.1 row | genotype | expected |
@@ -535,18 +557,18 @@ locus not named wild type, unless the row says otherwise:
 | 7 | XX, O/o, I/i | silver `silver` (a silver torbie) |
 | 9 | O/Y, c<sup>s</sup>/c<sup>s</sup> | orange `full`, tyr `point`; eyes forced blue |
 
-**The domain spec's naming table** (Phenotype naming), at `resolve`:
-each genotype gives the phenotype fields its name is made from. For
+**The domain spec's naming table** (Phenotype naming), at `reactionNorm`:
+each genotype gives the fields of the reaction norm its name is made from. For
 example, XX a/a B/B D/D O/o S/w<sup>+</sup> gives orange `tortie` with
 patch size `large`, both pigments dense, `agouti: false` and white
 spotting `spottingLow`. The names themselves are checked in the naming
 spec.
 
-**The X chromosomes.** The eight combinations of karyotype and O alleles
+**The X chromosomes.** The eight combinations of complement and O alleles
 in canonical form: XY with O or o; XX with O/O, O/o or o/o; XXY with
-O/O, O/o or o/o. At `areas(resolve(g).coat)`, these give one area each,
+O/O, O/o or o/o. At `areas(reactionNorm(g).coat)`, these give one area each,
 except O/o in XX and in XXY, which give two, the orange area first. The
-same eight under W/w<sup>+</sup>, at `areas(resolve(g).coat.hidden)`,
+same eight under W/w<sup>+</sup>, at `areas(reactionNorm(g).coat.hidden)`,
 give the same areas.
 
 **`canonical`**: applying it twice equals applying it once; b/B becomes
@@ -561,11 +583,11 @@ test:
   the owner took (`docs/architecture.md`, section 15, point 5).
 
 On each genotype:
-- `resolve` does not throw;
+- `reactionNorm` does not throw;
 - the steps come in the order of section 3;
 - steps 3 to 9 are hidden exactly when step 1 or 2 stops;
 - a second call gives an equal result;
-- `resolve(g)` equals `resolve(canonical(g))`.
+- `reactionNorm(g)` equals `reactionNorm(canonical(g))`.
 
 The full run of all genotypes is timed when the code exists. If it
 takes under a minute, it joins every test run; if longer, it becomes a
@@ -601,7 +623,7 @@ December 2026, so "done meanwhile" below is the decision.
      drawn with weights that depend on the KIT pair, more blue for W/W.
 
    Recommended, and done meanwhile: the research's rule. The weights
-   belong to the spec of `realize`; the research gives no numbers for
+   belong to the spec of `phenotype`; the research gives no numbers for
    them, so they will be marked illustrative.
 4. **The eyes of a white sepia cat**, W with c<sup>b</sup>/c<sup>b</sup>.
    The research gives the eyes of white cats with c<sup>s</sup>,
@@ -622,9 +644,10 @@ December 2026, so "done meanwhile" below is the decision.
 
 ## 6. Not in this spec
 
-- **`realize`, the individual**: the grade of white, the eyes under W,
-  the eye colour the user chose. They have their own spec, with the
-  distributions of the research, section 4.5.
+- **`phenotype`, the phenotype**: the grade of white and the eyes under
+  W, drawn from the environment, and the eye colour of the genetic
+  background. They have their own spec, `docs/specs/core/phenotype.md`,
+  with the distributions of the research, section 4.5.
 - **Names and EMS codes**: the naming spec.
 - **The cross**: the cross spec, which uses `Genotype` and the order by
   parent of origin. `canonical` returns a `Genotype` whose pairs are in
@@ -638,7 +661,7 @@ December 2026, so "done meanwhile" below is the decision.
   `src/render` and `src/data/palette.json`.
 - **The words of the steps**: the screen spec of the builder.
 
-## 7. Added by piece 1: changing the karyotype
+## 7. Added by piece 1: changing the sex-chromosome complement
 
 Added on 1 December 2026 by the builder's first piece
 (`docs/specs/ui/genotype-editor.md`). It changes this approved spec, so
@@ -651,13 +674,13 @@ X he would have, the **spare X**, which the page holds, and one function
 of `genotype.ts` makes the change:
 
 ```ts
-/** The genotype with karyotype `k`, and the spare X to keep. */
-export function withKaryotype(
-  g: Genotype, k: Karyotype, spare: XChromosome | null,
+/** The genotype with complement `c`, and the spare X to keep. */
+export function withComplement(
+  g: Genotype, c: Complement, spare: XChromosome | null,
 ): { readonly genotype: Genotype; readonly spare: XChromosome | null };
 ```
 
-- to the same karyotype: `g` and `spare` unchanged;
+- to the same complement: `g` and `spare` unchanged;
 - from XX or XXY to XY: the first X is kept, and the second becomes the
   spare;
 - from XY to XX or XXY: the second X is the spare, or a copy of the first

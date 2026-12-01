@@ -8,10 +8,14 @@ use two, one per parent. Decided by the owner on 1 December 2026, so
 that the cross does not build a second one.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes. No code yet. It serves use
+the spec-reviewer and first-reader passes, and awaiting the owner's
+approval. On 1 December 2026 the owner renamed the karyotype the
+**sex-chromosome complement**, the set of sex chromosomes a cat
+carries, XX, XY or XXY: to them a karyotype is what is seen under the
+microscope. No code yet. It serves use
 case B1 of [`docs/use-cases.md`](../../use-cases.md). It reads the types
-of [`docs/specs/core/genotype-and-resolve.md`](../core/genotype-and-resolve.md)
-(`Genotype`, `Karyotype`, `XChromosome`, `ALLELES`, and `withKaryotype`,
+of [`docs/specs/core/genotype-and-reaction-norm.md`](../core/genotype-and-reaction-norm.md)
+(`Genotype`, `Complement`, `XChromosome`, `ALLELES`, and `withComplement`,
 added by this piece in its section 7) and `src/data/loci.json` through
 `readLociData`. Files: `src/ui/genotype/GenotypeEditor.tsx` with its CSS
 Module; texts in `src/data/i18n/genetics.json` (loci, alleles, badges)
@@ -25,10 +29,10 @@ met at level AA (`docs/architecture.md`).
 
 ## 1. What it shows
 
-**The sex chromosomes**, first, as a radio group of the karyotypes the
-page offers, in the order XX, XY, XXY. When the page offers one
-karyotype, there is no control: the karyotype is shown as text ("XY,
-male").
+**The sex chromosomes**, first, as a radio group of the complements the
+page offers, in the order XX, XY, XXY, labelled "Sex chromosomes". When
+the page offers one complement, there is no control: the complement is
+shown as text ("XY, male").
 
 **Then one group per locus**, in the order of the domain spec's locus
 table: O, A, B, C, D, I, T, Ti, Sp, KIT, L. O comes first, beside the
@@ -47,7 +51,7 @@ sex chromosomes it depends on. Each group shows:
   Every allele in sight teaches that a locus has several (`react.md`,
   Widgets).
 
-**O follows the karyotype**: one radio group, "O, allele on the X", for
+**O follows the complement**: one radio group, "O, allele on the X", for
 XY; two, "O, first X" and "O, second X", for XX and XXY. The Y is shown
 as text: "Y: carries no allele of O".
 
@@ -57,8 +61,8 @@ choosing b then B keeps b/B. A pair is ordered by parent of origin in the
 genotype (`docs/architecture.md`, section 2); the builder has no phase,
 and keeps the order chosen.
 
-**A change of karyotype** is made by `withKaryotype` of the core
-(`genotype-and-resolve.md`, section 7), so the rule is tested there and
+**A change of complement** is made by `withComplement` of the core
+(`genotype-and-reaction-norm.md`, section 7), so the rule is tested there and
 not in the screen. A male keeps the second X he would lose as a **spare
 X**, which the page holds with the genotype: an O/o female made XY and
 then XX again is O/o again, not O/O.
@@ -69,12 +73,12 @@ then XX again is O/o again, not O/O.
 export interface GenotypeEditorProps {
   /** The genotype shown. The page holds it; the editor holds no copy. */
   readonly value: Genotype;
-  /** The second X kept while the karyotype is XY; null otherwise or when none. */
+  /** The second X kept while the complement is XY; null otherwise or when none. */
   readonly spareX: XChromosome | null;
   /** Called once per action of the user, with the whole new genotype and spare X. */
   readonly onChange: (next: Genotype, spareX: XChromosome | null) => void;
-  /** The karyotypes offered, in order; one means fixed, and no control is shown. */
-  readonly karyotypes: readonly [Karyotype, ...Karyotype[]];
+  /** The complements offered, in order; one means fixed, and no control is shown. */
+  readonly complements: readonly [Complement, ...Complement[]];
   /** The instance, when there are several on a page; none when it is alone. */
   readonly instance?: {
     /** The editor's whole accessible name: "Genotipo de la madre" / "Mother's genotype". */
@@ -92,10 +96,10 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   comes from `value` and its change goes to `onChange`. The editor keeps
   no state (`docs/architecture.md`, invariant 3: what the user chose is
   held once, by the page).
-- **The karyotypes offered.** The builder passes `["XX", "XY", "XXY"]`.
+- **The complements offered.** The builder passes `["XX", "XY", "XXY"]`.
   The cross will pass `["XX"]` for the mother and `["XY"]` for the
   father: an XXY cat is sterile and cannot be a parent (domain spec, Edge
-  cases; research, section 4.2). A `value` whose karyotype is not
+  cases; research, section 4.2). A `value` whose complement is not
   offered is a defect, and the editor throws.
 - **The instance** gives the editor its name and prefixes the name of
   each of its groups, so that two editors on a page share no name and no
@@ -148,10 +152,10 @@ hand.
 |---|---|---|
 | `genotypeEditor.name` | Genotipo | Genotype |
 | `genotypeEditor.prefixed` | {prefix}: {name} | {prefix}: {name} |
-| `genotypeEditor.karyotype` | Cromosomas sexuales | Sex chromosomes |
-| `karyotype.XX` | XX, hembra | XX, female |
-| `karyotype.XY` | XY, macho | XY, male |
-| `karyotype.XXY` | XXY, macho con un cromosoma X de más | XXY, male with an extra X chromosome |
+| `genotypeEditor.complement` | Cromosomas sexuales | Sex chromosomes |
+| `complement.XX` | XX, hembra | XX, female |
+| `complement.XY` | XY, macho | XY, male |
+| `complement.XXY` | XXY, macho con un cromosoma X de más | XXY, male with an extra X chromosome |
 | `genotypeEditor.allele1` | {locus}, primer alelo | {locus}, first allele |
 | `genotypeEditor.allele2` | {locus}, segundo alelo | {locus}, second allele |
 | `genotypeEditor.xOnly` | O, alelo en el X | O, allele on the X |
@@ -219,7 +223,7 @@ Sources: research, sections 1.1 and 1.2; approved spec, section 1.
   automatic accessibility checker, on each state: every control reached
   by the Tab key in the order of section 3; choosing b in the first
   allele and B in the second keeps b/B; O/o XX to XY to XX gives O/o
-  again; the O controls change from two to one with the karyotype; the
+  again; the O controls change from two to one with the complement; the
   S/w<sup>g</sup> line shows only for that pair; at 320 px nothing
   scrolls sideways.
 - **The texts**: every locus, allele and status has its entry in both
@@ -232,7 +236,7 @@ building:
 - **a partial genotype**, "black, carrier of chocolate", or an unknown
   allele, which needs a type other than `Genotype`, and so a new prop,
   not a change of `value`;
-- **presets**, a breed or a phenotype to start from: a control beside
+- **presets**, a breed or a named cat to start from: a control beside
   the editor, which sets `value`;
 - **the phase** of a parent for linkage (approved spec, section 6): a
   marked genotype type of the cross spec;

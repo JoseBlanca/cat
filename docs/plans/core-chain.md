@@ -4,6 +4,20 @@ This piece builds the project's tooling and the first three modules of
 the genetics core. Started 1 December 2026, on the branch `core-chain`,
 in the worktree `.claude/worktrees/core-chain`.
 
+**Note of 1 December 2026, after the piece.** The owner renamed the
+concepts (`docs/architecture.md`, section 1). This plan is a record and
+keeps the names it was built with; today they are:
+- `resolve` in `resolve.ts`, and its `Phenotype`, are `reactionNorm` in
+  `reactionNorm.ts` and its `ReactionNorm`, the reaction norm;
+- `Karyotype`, and the field `karyotype` of `SexChromosomes`, are
+  `Complement` and `complement`, the sex-chromosome complement;
+- `realize` and its individual, named below as left out, are
+  `phenotype` and the phenotype (`docs/specs/core/phenotype.md`);
+- the spec is `docs/specs/core/genotype-and-reaction-norm.md`, renamed
+  from `genotype-and-resolve.md`.
+
+The code built here still has the old names until it is renamed.
+
 ## What it gives when it is done
 
 No screen yet. When the piece is done:
@@ -19,7 +33,7 @@ Every later piece stands on it. The first screen, the builder, is the
 next piece, and `docs/use-cases.md` is written with it, since a core
 with no screen serves no use case directly.
 
-Spec: [`docs/specs/core/genotype-and-resolve.md`](../specs/core/genotype-and-resolve.md),
+Spec: [`docs/specs/core/genotype-and-reaction-norm.md`](../specs/core/genotype-and-reaction-norm.md),
 approved on 1 December 2026. Architecture: `docs/architecture.md`,
 sections 1 to 7, 10 and 11.
 

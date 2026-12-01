@@ -154,7 +154,7 @@ the dates; that there is no code yet or what there is; the part of
 
 **What it does.** In words first, what a user would see go right or wrong
 because of it, and then the rules. For a step of the chain: which loci
-it reads, what it adds to the phenotype, when it stops the chain, and the
+it reads, what it adds to the reaction norm, when it stops the chain, and the
 kind of step it gives the explanation, with the facts the words will be
 made from. For a data file: what each field holds, which are required,
 and how it is checked when it is read.
@@ -253,7 +253,7 @@ They show the size and the order. They were written with this skill on 1
 December 2026, from the domain spec and the research, before any code,
 and neither has been reviewed.
 
-A piece of a module spec, `docs/specs/core/resolve.md`:
+A piece of a module spec, `docs/specs/core/genotype-and-reaction-norm.md`:
 
 ```markdown
 ## The orange step
@@ -264,7 +264,7 @@ The O locus is on the X chromosome (research, section 1.2, O). A male
 has one X and so one allele, and is orange or not orange all over. A
 female has two: O/O is orange, o/o is not, and O/o is a tortoiseshell,
 patches of each, because one X is silenced at random in each cell line
-early in development. An XXY male has two X and resolves as a female
+early in development. An XXY male has two X and is evaluated as a female
 (domain spec, Edge cases; research, section 4.2).
 
 ### The TypeScript interface
@@ -282,7 +282,7 @@ their stream (`rng.ts`).
 
 At `orangeState`, with Vitest, one row per genotype: O/Y full, o/Y
 none, O/O full, o/o none, O/o tortie, and the XXY cat O/o/Y tortie. And
-at `resolve`, that the orange step of the explanation names the sex for
+at `reactionNorm`, that the orange step of the explanation names the sex for
 a male and the X-inactivation for a tortoiseshell.
 ```
 
@@ -295,7 +295,7 @@ A part of a screen spec, `docs/specs/apps/builder/chain.md`:
 
 Under the cat, the list of the steps the core gives for the current
 genotype, in their order, each a sentence or two (`explain` of
-`docs/specs/core/resolve.md`). A step that stops the chain says so, and
+`docs/specs/core/genotype-and-reaction-norm.md`). A step that stops the chain says so, and
 the steps after it are listed under "Hidden by KIT", since the loci they
 read are still what the cat passes on.
 

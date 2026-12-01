@@ -1,6 +1,7 @@
 # Module spec: the plan of the drawing (`planCat`) and the palette
 
-`planCat` turns an individual and its seed into a **plan**: which layers
+`planCat` turns a phenotype, one cat with its environment, into a
+**plan**: which layers
 of the artwork show, the value of each colour, the tortoiseshell patches
 and the edge of the white. The component of `src/ui` that draws a cat
 applies the plan to its own copy of the artwork. If the plan is wrong, a
@@ -9,8 +10,13 @@ its white in the exported file, or a calico whose patches fall
 differently in Safari than in Chrome.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes. No code yet. It develops
-section 1 ("CatPlan") and section 9 of
+the spec-reviewer and first-reader passes, and awaiting the owner's
+approval. On 1 December 2026 the owner renamed the concepts
+(`docs/architecture.md`, section 1): what this spec called the
+individual is the phenotype, and what it called the phenotype is the
+reaction norm, which the phenotype carries; `planCat` now takes the
+phenotype alone, and reads the seed from its environment. No code yet.
+It develops section 1 ("CatPlan") and section 9 of
 [`docs/architecture.md`](../../architecture.md) and
 `.claude/skills/coding/render.md`, against the contract of the artwork,
 [`assets/cat/README.md`](../../../assets/cat/README.md) (three-quarter
@@ -18,18 +24,20 @@ pose, `viewBox` `0 0 520 420`), whose ids and custom properties it does
 not repeat, and to which it adds one mask (section 3). A **custom
 property** is a named colour value set on the cat's root `<svg>`, such
 as `--ground`, that the layers read. It depends on
-[`docs/specs/core/realize.md`](../core/realize.md) and the approved
-[`docs/specs/core/genotype-and-resolve.md`](../core/genotype-and-resolve.md).
+[`docs/specs/core/phenotype.md`](../core/phenotype.md) and the approved
+[`docs/specs/core/genotype-and-reaction-norm.md`](../core/genotype-and-reaction-norm.md).
 Modules: `src/render/planCat.ts`, `src/render/palette.ts`,
 `src/ui/cat/Cat.tsx`; data: `src/data/palette.json`.
 
 ## 1. What the plan shows
 
-The plan reads the coat and the areas of the phenotype (`areas(coat)`,
-one area, or two for a tortoiseshell with the orange one first) and the
-individual's white and eyes. It holds no rule of genetics of its own
-(`docs/architecture.md`, invariant 10: names, steps and drawing are made
-from the phenotype or the individual, never from the genotype).
+The plan reads, all from the phenotype, the coat and the areas of its
+reaction norm (`areas(coat)`, one area, or two for a tortoiseshell with
+the orange one first), the phenotype's white and eyes, and the seed of
+its environment. It holds no rule of genetics of its own
+(`docs/architecture.md`, invariant 10: names and steps are made from
+the reaction norm or the phenotype, never from the genotype, and so is
+the drawing).
 
 | part of the artwork | shown when |
 |---|---|
@@ -107,7 +115,7 @@ it draws a silver tabby too dark, the share is tuned in the palette, not
 in the code.
 
 **The other properties.** `--eye-left` and `--eye-right` from the
-individual's eyes. `--nose`, `--face-line` and `--whisker` from a small
+phenotype's eyes. `--nose`, `--face-line` and `--whisker` from a small
 table keyed by the colour of the non-orange area (the six eumelanins),
 `orange` for a full orange coat, and `white` for a white coat, as the
 domain spec asks (Rendering, tips: black cats pink-grey to black, orange
@@ -128,9 +136,14 @@ contrast against the stage in both (`css.md`).
 
 ## 3. The parts drawn from the seed, and the white
 
+These parts are the environment's: the seed of the phenotype's
+environment, `phenotype.environment.seed`, gives their streams.
+
 **The tortoiseshell patches**, from the stream `"tortiePatches"`
-(`realize.md`, section 2), when the orange state is `tortie`. The patch
-size comes from the phenotype, `small` or `large` (larger with white
+(`phenotype.md`, section 2), when the orange state is `tortie`. Where
+they fall stands for the random inactivation of one X in each line of
+pigment cells (research, section 1.2, O). The patch size comes from the
+reaction norm, `small` or `large` (larger with white
 spotting, S/w<sup>+</sup>, S/w<sup>g</sup> or S/S, a claim marked
 UNVERIFIED, research, executive summary, item 18), and `planCat` only
 reads it.
@@ -160,20 +173,21 @@ coat no patches are made.
 **The white of a graded cat**, with `#mask-white`: the threshold *t*
 comes from the grade by a table of the palette, and the plan gives
 `intercept` = 25 × *t* with two decimals, for `#white-threshold-func`,
-and the noise seed, `nextBelow(stream(seed, "whiteEdge"), 10000)`, for
+and the noise seed, `nextBelow(stream(seed, "whiteEdge"), 10000)` with
+the seed of the environment, for
 `#white-noise` (README, Masks and maps). The table is **calibrated** so
-that each grade draws its target share of white (`realize.md`, section
+that each grade draws its target share of white (`phenotype.md`, section
 1), measured on the artwork: the share is the white pixels over the coat
 pixels of the short-haired cat, drawn at a fixed size with every other
 layer hidden. The starting values, before calibration, are the README's
-ranges raised to the shares of `realize.md`:
+ranges raised to the shares of `phenotype.md`:
 
 | grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | *t* | 0.20 | 0.35 | 0.45 | 0.52 | 0.60 | 0.66 | 0.72 | 0.80 | 0.88 | 0.95 |
 
 Grade 10 stays at or below 0.95, where the head top and the tail keep
-their colour (`realize.md`, section 1).
+their colour (`phenotype.md`, section 1).
 
 **Gloves**, with `#mask-gloves`, a new mask of the artwork: white shapes
 over the four paws, up to the top of the paw, fixed, for both
@@ -202,7 +216,7 @@ PaletteError>`, which refuses a colour that is not `#rrggbb`, a share
 that is not a whole number from 0 to 100, a threshold table that does
 not rise from grade to grade, and a missing key. The data test checks
 that every eumelanin, phaeomelanin, eye colour (`EyeColour` of
-`realize.md`) and restriction the core can give has its value.
+`phenotype.md`) and restriction the core can give has its value.
 
 ## 5. The interface
 
@@ -241,8 +255,8 @@ export interface CatPlan {
   readonly seeded: readonly SeededPart[];
 }
 
-/** The plan of one cat. Pure, no DOM; tested in node. */
-export function planCat(individual: Individual, seed: Seed, palette: Palette): CatPlan;
+/** The plan of one cat; the seed comes from phenotype.environment. Pure, no DOM; tested in node. */
+export function planCat(phenotype: Phenotype, palette: Palette): CatPlan;
 ```
 
 Two plans are compared by `samePlan(a, b): boolean`, a pure function of
@@ -298,7 +312,7 @@ screen (`render.md` is aligned with this in the same branch).
 ## 7. How it is verified
 
 **In Vitest, under node, at `planCat`**, with the palette of the file:
-- the first test: the wild-type individual gives the short hair,
+- the first test: the wild-type phenotype gives the short hair,
   `#pattern-mackerel`, only `layer-pattern` shown among the toggled
   layers, `--ground` mix(black, tan, 35) = `#8E714E` worked by hand,
   `--pattern` `#1F1B1A`, eyes gold `#C9962E` on both, `seeded` `[]`;
@@ -313,8 +327,8 @@ screen (`render.md` is aligned with this in the same branch).
 - w<sup>g</sup>/w<sup>g</sup> gives `white` `{ kind: "gloves" }` and
   `seeded` `[]` for seeds 0 to 99;
 - a calico with seed 1: its blobs and noise seed written as literals once
-  the code runs, and pinned; seed 2 gives other blobs; the same
-  phenotype from O/o and from o/O gives equal plans;
+  the code runs, and pinned; seed 2 gives other blobs; the phenotypes
+  from O/o and from o/O, with the same environment, give equal plans;
 - the patch sizes: over seeds 0 to 199, the coverage and the ratio of
   areas of section 3;
 - grade 10 gives the intercept of its calibrated *t*;

@@ -1,40 +1,62 @@
-# Module spec: the individual (`realize`) and the seeded generator
+# Module spec: the phenotype (`phenotype`) and the seeded generator
 
-`realize` turns a phenotype into one cat, an **individual**, by drawing
-from a seed what the genotype leaves to chance, and by taking the colour
-of the eyes the user chose where no locus decides it. The names (piece
-2) and the drawing (`docs/specs/render/plan-cat.md`) are made from the
-individual. Two cats with the same genotype and different seeds can
-differ, in what the core gives, only in the grade of white of a cat with
-S and in the eyes of a cat made white by W.
+`phenotype` turns a reaction norm into one cat, its **phenotype**. The
+**reaction norm** is what the genes give when they interact: everything
+the genotype decides, and the ranges within which chance still decides
+the rest (`genotype-and-reaction-norm.md`). Two more things make the
+phenotype, as the site teaches it, phenotype = genotype + environment:
+- the **environment**, here developmental noise and nothing else, given
+  as a seed. It draws, within the ranges of the norm, the grade of white
+  of a cat with S, which the migration of the pigment cells from the
+  neural crest decides (research, section 9.10), and the eyes of a cat
+  white by W, which the same migration to the iris decides;
+- the **genetic background**, the colour of the eyes that the user
+  chooses where no locus decides it. It stands for the genes the model
+  leaves out, since iris colour outside its loci is polygenic, and it is
+  not environment.
+
+The names (piece 2) and the drawing (`docs/specs/render/plan-cat.md`)
+are made from the phenotype. Two cats with the same genotype and
+different seeds can differ, in what the core gives, only in the grade of
+white of a cat with S and in the eyes of a cat made white by W.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
-the spec-reviewer and first-reader passes. No code yet. It develops
-section 1 of [`docs/architecture.md`](../../architecture.md)
-("Individual") and section 13 (what turns a seed into a cat), and "The
-seeded generator" of `.claude/skills/coding/core.md`. It depends on the
-approved [`genotype-and-resolve.md`](genotype-and-resolve.md), whose
-`Phenotype`, `Eyes` and `WhiteSpotting` it reads. Modules:
-`src/core/rng.ts`, `src/core/realize.ts`; data: `src/data/realize.json`.
+the spec-reviewer and first-reader passes, and awaiting the owner's
+approval. On 1 December 2026 the owner renamed the concepts: what this
+spec called the individual, made by `realize`, is the phenotype, made by
+`phenotype`; what it called the phenotype is the reaction norm; the
+user's choices are the genetic background; the seed is the environment.
+No code yet. It develops section 1 of
+[`docs/architecture.md`](../../architecture.md) ("Environment",
+"Genetic background" and "Phenotype") and section 13 (what turns a seed
+into a cat), and "The seeded generator" of
+`.claude/skills/coding/core.md`. It depends on the approved
+[`genotype-and-reaction-norm.md`](genotype-and-reaction-norm.md), whose
+`ReactionNorm`, `Eyes` and `WhiteSpotting` it reads. Modules:
+`src/core/rng.ts`, `src/core/phenotype.ts`; data:
+`src/data/phenotype.json`.
 
 The **grade of white** is the breeders' scale from 1, a few white hairs,
 to 10, almost all white (domain spec, Stochastic traits).
 
-**The eyes, by name.** The phenotype says what decides the eyes
+**The eyes, by name.** The reaction norm says what decides the eyes
 (approved spec, section 3, step 11): `forced`, TYR sets the colour;
 `kitWhite`, the cat is white by W and TYR forces nothing, so the eyes
-are drawn; `free`, nothing in the genotype decides. The individual says
-what this cat's eyes are: `forced`, `chosen` (the user's choice) or
+are drawn from the environment; `free`, no locus of the model decides,
+so the genetic background does. The phenotype says what this cat's eyes
+are: `forced`, `background` (the colour of the genetic background) or
 `drawnUnderW`. These six names are used in every spec of piece 1.
 
-## 1. What is drawn, and what is chosen
+## 1. What the environment draws, and what the background gives
 
 Decided by the owner, or by the session within the owner's delegation,
 on 1 December 2026, unless marked open.
 
 ### The grade of white
 
-Drawn for a coloured coat whose white spotting is `spottingLow`
+The reaction norm gives the range, the class of white spotting; the
+environment draws the grade within it. Drawn for a coloured coat whose
+white spotting is `spottingLow`
 (S/w<sup>+</sup>, S/w<sup>g</sup>) or `spottingHigh` (S/S), from
 overlapping distributions, one per class, as the research recommends:
 the amount of white is "a noisy, overlapping function of genotype", from
@@ -84,7 +106,10 @@ No grade is drawn for:
 
 ### The eyes of a white cat by W
 
-Drawn when the phenotype's eyes are `kitWhite`. Blue eyes are much more
+Drawn when the reaction norm's eyes are `kitWhite`. W hinders the
+pigment cells on their way to the iris as it does on their way to the
+skin, so whether an iris gets pigment is developmental noise, the
+environment, within odds that the KIT pair sets. Blue eyes are much more
 frequent in W/W cats than in W/w<sup>+</sup> cats: odds of blue irises
 77 times those of a reference group for W/W, and 4.7 times for
 W/w<sup>+</sup> (David et al. 2014, R17; research, executive summary,
@@ -105,29 +130,34 @@ weights below give 17 (any blue eye: 88% against 30%, odds 7.3 against
 
 W/S and W/w<sup>g</sup> take the weights of W/w<sup>+</sup> (**Open 2**).
 For odd eyes, which eye is blue is drawn, each side with weight 1. A
-non-blue eye takes the colour the user chose (**Open 1**).
+non-blue eye takes the colour of the genetic background (**Open 1**).
 
-### The colour the user chose
+### The colour of the genetic background
 
 One of copper, gold, green and hazel, default gold, decided on 1
-December 2026. Iris colour outside the loci of the model is polygenic
-(domain spec, Polygenic and unresolved traits; research, table 2.2,
-"polygenic (gold, green, copper)"), so it is a choice and not a draw.
+December 2026, chosen by the user. Iris colour outside the loci of the
+model is polygenic (domain spec, Polygenic and unresolved traits;
+research, table 2.2, "polygenic (gold, green, copper)"). So the choice
+stands for the genes the model leaves out, the cat's **genetic
+background**, decided by the owner on 1 December 2026. It is not
+environment, and it is not drawn: a real cat inherits its iris colour
+from those genes as it inherits its alleles at the modelled loci.
 Hazel, a green iris with a gold ring, is in neither document's list; it
 was added by the owner's decision as a fourth point on the same
-continuum. It is used when the phenotype's eyes are `free`, and for a
-non-blue eye under W.
+continuum. It is used when the reaction norm's eyes are `free`, and for
+a non-blue eye under W.
 
 ### Forced eyes
 
-When the phenotype's eyes are `forced`, both eyes take that colour: blue
-for TYR class `point`, aqua for `mink`, pale blue for `albino`, gold for
-`sepia` on a coloured cat (approved spec, section 3, step 11). The
-choice is ignored and kept.
+When the reaction norm's eyes are `forced`, both eyes take that colour:
+blue for TYR class `point`, aqua for `mink`, pale blue for `albino`,
+gold for `sepia` on a coloured cat (approved spec, section 3, step 11).
+The background's colour is ignored and kept.
 
 ## 2. The seeded generator (`rng.ts`)
 
-- **A seed** is an integer from 0 to 2³² − 1, shown on the page.
+- **A seed** is an integer from 0 to 2³² − 1, shown on the page. It is
+  the whole environment, `Environment = { seed }`.
 - **The generator** is mulberry32 (domain spec, Stochastic traits),
   written with `Math.imul` and `>>>`. Its state is one 32-bit integer.
 - **A stream** is a generator for one purpose. Its state is
@@ -184,10 +214,11 @@ export function weightedIndex(s: Stream, weights: readonly number[]): number;
 A `Stream` is the one mutable object of the core. It lives inside the
 call that made it and is never stored or returned in a result.
 
-## 3. The data file, `src/data/realize.json`
+## 3. The data file, `src/data/phenotype.json`
 
-The tables of section 1, with their certainty and sources. They are data
-because they are illustrative numbers to be tuned (`core.md`). Changing
+The tables of section 1, the ranges the environment draws from, with
+their certainty and sources. They are data because they are
+illustrative numbers to be tuned (`core.md`). Changing
 any number gives another cat for a seed already shared, so the file has a
 `version`, raised with each such change, which the link of piece 3 ties
 to its own version `v` (`docs/architecture.md`, section 13).
@@ -218,8 +249,8 @@ to its own version `v` (`docs/architecture.md`, section 13).
 ```
 
 `byPartner` is keyed by the second allele of the canonical KIT pair,
-whose first is W. The file is read once by `readRealizeData(json):
-Result<RealizeData, RealizeDataError>`, which refuses: a `version` that
+whose first is W. The file is read once by `readPhenotypeData(json):
+Result<PhenotypeData, PhenotypeDataError>`, which refuses: a `version` that
 is not a positive integer; a row of grades that is not ten non-negative
 integers; a row of weights with no positive weight; shares that do not
 rise from grade to grade, or fall outside 0 to 80; a class other than
@@ -227,23 +258,26 @@ the three; a `byPartner` without exactly the four KIT alleles; a
 certainty other than `"illustrative"`; a source not in `sources.json`. A
 refusal is a defect of the build, found by the data test.
 
-## 4. The individual (`realize.ts`)
+## 4. The phenotype (`phenotype.ts`)
 
 ```ts
 export const FREE_EYE_COLOURS = ["copper", "gold", "green", "hazel"] as const;
 export type FreeEyeColour = (typeof FREE_EYE_COLOURS)[number];
-/** Every colour an eye can have; gold is both a choice and forced by sepia. */
+/** Every colour an eye can have; gold is both a background colour and forced by sepia. */
 export type EyeColour = FreeEyeColour | ForcedEyeColour;
 
-/** What the user chose that the genotype does not decide. */
-export interface Choices { readonly eyeColour: FreeEyeColour }
-export const DEFAULT_CHOICES: Choices = { eyeColour: "gold" };
+/** The environment: developmental noise, given as a seed. */
+export interface Environment { readonly seed: Seed }
+
+/** The genetic background: what the genes outside the model decide, chosen by the user. */
+export interface Background { readonly eyeColour: FreeEyeColour }
+export const DEFAULT_BACKGROUND: Background = { eyeColour: "gold" };
 
 export type WhiteGrade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type WhiteNameClass = "low" | "bicolour" | "high";
 
 /** The white spotting of this cat. `none` also for a white coat. */
-export type IndividualWhite =
+export type PhenotypeWhite =
   | { readonly kind: "none" }
   | { readonly kind: "gloves" }
   | { readonly kind: "graded"; readonly grade: WhiteGrade;
@@ -252,34 +286,39 @@ export type IndividualWhite =
       readonly certainty: "illustrative" };
 
 /** The eyes of this cat; "left" is the viewer's left, as in the artwork. */
-export type IndividualEyes =
+export type PhenotypeEyes =
   | { readonly kind: "forced"; readonly colour: ForcedEyeColour }
-  | { readonly kind: "chosen"; readonly colour: FreeEyeColour }
+  | { readonly kind: "background"; readonly colour: FreeEyeColour }
   | { readonly kind: "drawnUnderW";
       readonly outcome: "bothBlue" | "odd" | "neitherBlue";
       readonly left: EyeColour; readonly right: EyeColour;
       readonly certainty: "illustrative" };
 
-export interface Individual {
-  readonly phenotype: Phenotype;
-  readonly white: IndividualWhite;
-  readonly eyes: IndividualEyes;
+export interface Phenotype {
+  readonly norm: ReactionNorm;
+  readonly environment: Environment;
+  readonly background: Background;
+  readonly white: PhenotypeWhite;
+  readonly eyes: PhenotypeEyes;
 }
 
-/** One cat of this phenotype, drawn from the seed. Pure; throws only on a seed that is not a Seed. */
-export function realize(phenotype: Phenotype, seed: Seed, choices: Choices): Individual;
+/** One cat of this reaction norm, in this environment and on this background. Pure; throws only on a seed that is not a Seed. */
+export function phenotype(norm: ReactionNorm, environment: Environment, background: Background): Phenotype;
 ```
 
-`realize` reads the phenotype alone, never the genotype
-(`docs/architecture.md`, section 1), and returns the phenotype it was
-given as `individual.phenotype`, unchanged. The seed is not part of the
-individual: the page holds it once, and `planCat` takes it as an
-argument.
+`phenotype` reads the reaction norm alone, never the genotype
+(`docs/architecture.md`, section 1). It returns the norm, the
+environment and the background it was given, unchanged, inside the
+phenotype, so that the names and `planCat` read the phenotype and
+nothing else: `planCat` takes the seed of its geometry from
+`phenotype.environment`. The page still holds the seed and the eye
+colour once, as what the user chose (`docs/architecture.md`, invariant
+3); the phenotype is made from them on each change and never stored.
 
 ## 5. How it is verified
 
 With Vitest, in node, at `stream`, `weightedIndex`, `nextBelow` and
-`realize`.
+`phenotype`.
 
 **The generator, pinned.** Computed on 1 December 2026 by the session
 and, independently, by the spec reviewer, with the definitions of
@@ -297,13 +336,13 @@ section 2:
 
 A change to them is the owner's decision (`core.md`).
 
-**The same seed gives the same individual.** For the phenotypes of S/S,
+**The same seed gives the same phenotype.** For the reaction norms of S/S,
 S/w<sup>+</sup>, W/W and W/w<sup>+</sup>, two calls with one seed give
 equal results; for seeds 0, 1 and 2³² − 1, the results are written as
 literals once the code runs, and pinned.
 
 **Streams are independent.** For an S/w<sup>+</sup> cat, the grade for
-a seed is the same whatever the eye choice. Neighbouring seeds are
+a seed is the same whatever the background's eye colour. Neighbouring seeds are
 unrelated: over seeds 0 to 999, the grade of seed *s* equals the grade
 of seed *s* + 1 in at most 25% of the 999 pairs (about 17% is expected
 of independent draws from `spottingLow`, the sum of the squared
@@ -325,33 +364,35 @@ and a wrong table or a biased draw does not.
 
 **The cases, one test each:**
 
-| phenotype from | expected |
+| reaction norm of | expected |
 |---|---|
-| wild type, choice copper | white `none`; eyes `chosen` copper |
+| wild type, background copper | white `none`; eyes `background` copper; the norm, environment and background returned unchanged |
 | w<sup>g</sup>/w<sup>g</sup> | white `gloves` for seeds 0 to 99 |
-| c<sup>s</sup>/c<sup>s</sup>, choice green | eyes `forced` blue |
+| c<sup>s</sup>/c<sup>s</sup>, background green | eyes `forced` blue |
 | W/w<sup>+</sup>, c<sup>s</sup>/c<sup>s</sup> | eyes `forced` blue; white `none` |
 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>s</sup> | eyes `forced` aqua |
-| W/w<sup>+</sup> | eyes `drawnUnderW`; a non-blue eye has the chosen colour |
+| W/w<sup>+</sup> | eyes `drawnUnderW`; a non-blue eye has the background's colour |
 | W/w<sup>+</sup>, c<sup>b</sup>/c<sup>b</sup> | eyes `drawnUnderW`, not gold (approved spec, decided point 4) |
 | c/c, S/S | white `none`: the white coat hides the spotting |
 | S/w<sup>g</sup> | white `graded`, from `spottingLow` |
 | S/S, seed giving grade 7 | share 61, class `high` |
 | S/w<sup>+</sup>, seed giving grade 3 | share 28, class `bicolour` |
 
-**The data file**: `readRealizeData` accepts the file and refuses one
+**The data file**: `readPhenotypeData` accepts the file and refuses one
 example of each refusal of section 3.
 
 ## 6. Open points
 
 1. **The colour of a non-blue eye under W.** The research gives blue or
    not blue; which non-blue colour is polygenic, as in a coloured cat.
-   Options: (a) the user's choice, so the choice stays on the screen
-   under W, where it changes nothing when both eyes come out blue; (b) a
-   second draw among the four colours, so the choice is hidden under W
-   and the screen is simpler, at the cost of drawing a polygenic trait
-   with weights no source gives. Recommended, and done meanwhile: (a),
-   one rule for every polygenic iris. Affects the builder's screen.
+   Options: (a) the colour of the genetic background, so the choice
+   stays on the screen under W, where it changes nothing when both eyes
+   come out blue; (b) a second draw among the four colours, so the
+   choice is hidden under W and the screen is simpler, at the cost of
+   drawing from the environment a trait that is polygenic, with weights
+   no source gives. Recommended, and done meanwhile: (a), one rule for
+   every polygenic iris, and the background stays genetic. Affects the
+   builder's screen.
 2. **The eyes of W/S and W/w<sup>g</sup> cats.** The research gives the
    odds of blue eyes for W/W and W/w<sup>+</sup> only; for W/S it has six
    cats, and their hearing alone (section 4.1). Options: the weights of
@@ -368,9 +409,9 @@ example of each refusal of section 3.
 - How the screen says that a grade or the eyes are illustrative:
   `docs/specs/apps/builder/screen.md`.
 - The names made from the class of white: piece 2.
-- A temperature for the colourpoint, a later choice
-  (`docs/architecture.md`, section 15, point 8).
+- A temperature for the colourpoint, a later second part of the
+  environment (`docs/architecture.md`, section 15, point 8).
 - The seed in a link, and the link's version that the `version` of the
   data belongs to: piece 3, `docs/specs/core/genotype-link.md`.
 - Deafness, which tracks blue eyes under W (research, section 4.1): a
-  card of piece 2, not a trait of the individual.
+  card of piece 2, not a trait of the phenotype.

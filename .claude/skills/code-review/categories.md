@@ -112,8 +112,9 @@ Could the screen show a cat, a name, a step and a text that come from
 two different choices of the user? `.claude/skills/coding/react.md`,
 "What state goes where".
 
-- What the user chose, the genotype, the sex, the seed, the registry, is
-  held once. A phenotype, a name, a plan of the drawing or a list of
+- What the user chose, the genotype with its sex chromosomes, the seed,
+  the eye colour, the registry, is held once. A reaction norm, a
+  phenotype, a name, a plan of the drawing or a list of
   steps kept in `useState`, in a ref or in a module, beside the choice it
   came from, is a finding: after the next change it shows the old one.
 - A change made in an effect that watches a value, rather than in the
@@ -165,7 +166,7 @@ The TypeScript rules and the names of
   where a union of its values belongs, an allele id that is a plain
   string, a `switch` over a union with no check that every case is
   handled.
-- The phenotype and the steps: a colour value or a sentence in what the
+- The reaction norm, the phenotype and the steps: a colour value or a sentence in what the
   core gives (`core.md`, "Pure, synchronous, and drawing-free").
 - The format of a data file: a field added without its check in the
   reader, or without the test that reads every file.
@@ -187,7 +188,7 @@ finding: a name you would choose differently that says the same.
 - A rule of genetics written outside the core: an `if` on an allele in a
   screen or in the drawing, which the tests of the chain do not see.
 - What the core gives is immutable: a push, a splice or an assignment
-  into a phenotype, a model or an offspring.
+  into a reaction norm, a phenotype, a model or an offspring.
 - A part two applications need, copied into both rather than moved to
   the layer it belongs to.
 - The invariants of `docs/architecture.md`, each one the change touches.

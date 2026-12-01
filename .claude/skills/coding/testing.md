@@ -44,7 +44,7 @@ expectation with the code under test checks nothing.
 
 Some of what the core promises holds for every genotype, not for one
 example, and is tested as a property: every genotype gets exactly one
-name in every registry, `resolve` never throws, the fractions of a cross
+name in every registry, `reactionNorm` never throws, the fractions of a cross
 sum to 1, a stream gives the same values for the same seed and label.
 The v1 loci give about a million autosomal genotypes, times the sexes
 and the genotypes at O; whether they are all enumerated in a test, or
@@ -136,7 +136,7 @@ test: {
 ```
 
 - A test file is beside the file it tests and ends in `.test.ts`:
-  `src/core/resolve.test.ts`; the test of the lint's rules is beside
+  `src/core/reactionNorm.test.ts`; the test of the lint's rules is beside
   `eslint.config.js` (`configs.md`). Playwright's files end in `.spec.ts` and
   live in `e2e/`. The `include` names `src/` and `.test.ts` because
   Vitest by default also picks up `.spec.ts` files, and would try to run
@@ -376,7 +376,7 @@ A workflow, `.github/workflows/ci.yml`, written with the scaffold. On
 every push and pull request:
 
 - **check**: `npm ci`, the format, the types, the lint, and `npm test`.
-- **full**: `npm ci` and `npm run test:full`, `resolve` on every
+- **full**: `npm ci` and `npm run test:full`, `reactionNorm` on every
   genotype of the v1 loci with the properties of the chain's spec
   (`scripts/full-run.ts`), with a time limit of 15 minutes; a few
   minutes on a runner, too long for `npm test`, which samples them.

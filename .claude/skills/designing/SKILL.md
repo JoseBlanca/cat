@@ -59,8 +59,12 @@ The invariants the first design starts from, which the rest of the code
 will rely on without checking them again:
 
 1. **The genetics is pure and draws nothing.** `src/core` turns a
-   genotype and a sex into a phenotype, a name, the steps of the
-   explanation and the offspring of a cross, as plain data: no DOM, no
+   genotype into its reaction norm, what its genes give when they
+   interact, with the steps of the explanation; the reaction norm, the
+   environment (a seed) and the genetic background (the eye colour the
+   user chooses) into a phenotype, one cat, and its name; and two
+   genotypes into the offspring of a cross, all as plain data (the names
+   are the owner's, `docs/architecture.md`, section 1): no DOM, no
    React, no colour value, no text in a language. The drawing and the
    words are made from that data elsewhere. So the genetics is tested
    alone, against the naming tables and the Punnett squares, and the
@@ -68,8 +72,9 @@ will rely on without checking them again:
 2. **The layers import as `.claude/skills/coding/SKILL.md` allows**, and
    no application imports another: what two need is in `src/core`,
    `src/render`, `src/data` or `src/ui`.
-3. **One source of truth.** What the user chose, the genotype, the sex,
-   the seed, is held once per page; the phenotype, the name, the
+3. **One source of truth.** What the user chose, the genotype with its
+   sex chromosomes, the seed, the eye colour, is held once per page; the
+   reaction norm, the phenotype, the name, the
    explanation and the drawing are derived from it on every change and
    never kept. A copy kept would show a cat and a name of two different
    genotypes.
@@ -90,7 +95,7 @@ A design is needed when a change:
 
 - adds a kind of module that the architecture does not have;
 - changes an interface between layers: the model of the loci that the
-  core reads, the phenotype the core gives, the plan of the drawing that
+  core reads, the reaction norm and the phenotype the core gives, the plan of the drawing that
   `src/render` makes, the format of the texts;
 - changes one of the invariants above;
 - changes what the site depends on: a dependency, a capability asked of
