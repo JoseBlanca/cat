@@ -169,7 +169,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
 | uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; what is not known of a locus ("gene unknown", an assumed dominance) is in neither the editor nor the gene panel, and waits for the gene pages (amendments A and C of `genotype-editor.md`) | |
-| narrow, 320 px | one column: the cat, then the editor, the whole width; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two menus; an opened list or summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
+| narrow, 320 px | one column: a small picture of the cat kept in view at the top, the button, then the editor, the whole width, then the button's line and the notes; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two menus; an opened list or summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
 
@@ -355,9 +355,11 @@ standard is WCAG 2.2 at level AA.
   picture cannot cover a control of the editor, which is in the other
   column, and each control of its own column keeps a scroll margin the
   height of the picture, so that the focus reaching one brings it out
-  from under the picture. On one column nothing is kept in view. Decided
+  from under the picture. Decided
   on 1 December 2026, after the accessibility review measured the cat's
-  column at 765 px in a window of 600.
+  column at 765 px in a window of 600. On one column a small picture is
+  kept in view too, as section 6 says, and every control under it keeps
+  a scroll margin the height of the picture.
 - **The button's line**, `builder.reroll.about`, describes the re-roll
   button (`aria-describedby`), so a screen reader reads what it stands
   for with the button; when the button is inactive, its reason,
@@ -384,11 +386,22 @@ With the gene panel (phase 6), the layout keeps these constraints:
   cat's picture stays in view as now, and the panel stays in view in
   its column, no taller than the window, with a scroll of its own;
   neither covers a control;
-- on a narrow screen, one column in the order of the page: the cat, the
-  editor; the panel's summaries open under their rows;
-- the order of the page is that order on every width, so that the
-  keyboard and a screen reader meet the parts as a narrow screen shows
-  them;
+- on a narrow screen, one column: the cat's heading, a small picture of
+  the cat, the re-roll button, the editor, then the button's line and
+  the notes; the panel's summaries open under their rows. The picture,
+  about 30% of the window's height (`30vh`), stays in view at the top of
+  the window while the editor scrolls under it (`position: sticky`), so
+  that a student who changes an allele far down the editor, W at KIT on
+  a phone, sees the cat change; it never covers a control that takes the
+  focus, since each control under it keeps a scroll margin the height of
+  the picture. The button's line and the notes, which hold no control,
+  are drawn after the editor so that the editor starts right under the
+  button; in the order of the page they stay after the button, where a
+  screen reader reads them with the cat. Decided by the session after
+  the reviews of the live builder, 1 December 2026, in place of "on one
+  column nothing is kept in view"; checked at 375 × 667 and 768 × 1024;
+- the order of the page, and of the Tab key, is the same on every width:
+  the cat, the button, the editor, the panel;
 - each block of the editor keeps its background and its heading at
   every width.
 

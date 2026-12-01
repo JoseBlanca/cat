@@ -886,7 +886,7 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
 });
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, at 320 px nothing is kept in view and nothing covers a control with the focus`, async ({
+  test(`in ${language}, at 320 px only the cat's picture is kept in view, and nothing covers a control with the focus`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
@@ -897,10 +897,12 @@ for (const language of ["en", "es"] as const) {
       // pixel wide, is neither.
       [...document.querySelectorAll("main *")]
         .filter((element) => element.getBoundingClientRect().width > 1)
-        .map((element) => getComputedStyle(element).position)
-        .filter((position) => position === "sticky" || position === "fixed"),
+        .filter((element) =>
+          ["sticky", "fixed"].includes(getComputedStyle(element).position),
+        )
+        .map((element) => element.querySelector('[role="img"]') !== null),
     );
-    expect(kept).toEqual([]);
+    expect(kept).toEqual([true]);
     await page
       .getByRole("button", { name: text("builder.reroll", language) })
       .focus();
@@ -926,5 +928,40 @@ for (const language of ["en", "es"] as const) {
       ).toBe("ok");
       await page.keyboard.press("Shift+Tab");
     }
+  });
+}
+
+for (const [width, height] of [
+  [375, 667],
+  [768, 1024],
+] as const) {
+  test(`at ${String(width)} × ${String(height)}, one column, choosing W at KIT keeps the cat's picture in the window, over no control with the focus`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openBuilder(page, "en", [1]);
+    const kit = menu(
+      page,
+      text("genotypeEditor.allele1", "en", {
+        locus: locusLabel("KIT", "en"),
+      }),
+    );
+    await choose(kit, alleleName("KIT", "W", "en"));
+    await expect(kit).toBeFocused();
+    const picture = catImage(page, "en");
+    await expect(picture).toBeInViewport({ ratio: 1 });
+    const box = await picture.boundingBox();
+    // About 30% of the window's height, the picture's own.
+    expect(box?.height ?? 0).toBeLessThanOrEqual(height * 0.31);
+    expect(await focusUncovered(page, true)).toBe("ok");
+    // The editor is scrolled under the picture, which stays in view, as
+    // the Tab key goes on to the last row.
+    for (let step = 0; step < 4; step += 1) {
+      await page.keyboard.press("Tab");
+      expect(await focusUncovered(page, true), `Tab ${String(step)}`).toBe(
+        "ok",
+      );
+    }
+    await expect(picture).toBeInViewport({ ratio: 1 });
   });
 }

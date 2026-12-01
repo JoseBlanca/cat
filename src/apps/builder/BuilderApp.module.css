@@ -68,12 +68,6 @@
   }
 }
 
-.hintWide,
-.hintNarrow {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 /* Beside the editor, and when the window is tall enough to show the cat
    and a control under it, the picture of the cat stays in view while the
    editor scrolls. Only the picture: the seed, its line and the
@@ -149,5 +143,67 @@
   gap: var(--space-2);
   padding: var(--space-3);
   border-inline-start: 3px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+/* On one column, a small picture of the cat stays in view at the top of
+   the window while the editor scrolls under it, so that a change of an
+   allele far down the editor shows its cat (screen.md, section 6,
+   decided after the reviews of the live builder, 1 December 2026). The
+   picture is 30% of the window's height, centred on the stage. The cat's
+   column gives its parts to the page's column, so that the picture can
+   stay in view along the whole of it; the re-roll's line and the notes
+   go after the editor, so that the editor starts right under the button.
+   This block comes last, so that it wins over the rules of every width
+   above. Every control under the picture keeps a scroll margin the height of
+   the picture, so that the browser, when it moves the focus there,
+   scrolls it out from under the picture (WCAG 2.4.11). */
+@media (width < 52em) {
+  .layout {
+    --stage-narrow: 30vh;
+    --stage-narrow-block: calc(
+      var(--stage-narrow) + 2 * var(--space-2) + var(--space-6) + var(--space-3)
+    );
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .catColumn {
+    display: contents;
+  }
+
+  .stage {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    /* The cat's width for a height of --stage-narrow: the viewBox is
+       520 × 420 (assets/cat/README.md). */
+    padding-inline: max(
+      var(--space-2),
+      (100% - var(--stage-narrow) * 520 / 420) / 2
+    );
+  }
+
+  .aside,
+  .notes {
+    order: 1;
+  }
+
+  .rerollRow,
+  .rerollRow *,
+  .genotypeColumn,
+  .genotypeColumn *,
+  .aside,
+  .notes,
+  .notes * {
+    scroll-margin-block-start: var(--stage-narrow-block);
+  }
+}
+
+.hintWide,
+.hintNarrow {
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
