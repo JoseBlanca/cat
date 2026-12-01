@@ -126,4 +126,60 @@ minute, a script of its own otherwise.
 
 ## What was done
 
-(Filled in as the phases are done.)
+### Phase 1, the scaffold
+
+Commits `6e1ff8c` (scaffold and home page) and `897ea60` (CI). Checks:
+format, typecheck and lint clean; Vitest 9/9; build 69.86 KB gzipped;
+Playwright in Chromium and WebKit. Firefox does not launch on this Mac,
+as `testing.md` records.
+
+Different from the plan:
+- **No React Compiler.** It needs `@babel/core` and a Babel plugin for
+  Vite, which the owner has not approved. It goes in the report.
+- **A playwright-core override.** `@axe-core/playwright` pulled in a
+  newer Playwright that broke the type check.
+
+Reviewed by `architecture`, `tests`, `i18n` and `browser`. Every finding
+held. Fixed in `03c5f88`..`23eeb28`:
+- the rule against one application importing another, rewritten as a
+  small ESLint rule of our own, since a pattern could not express it;
+- no JSX, `.tsx`, library or dynamic `import()` in the core or the
+  drawing;
+- no texts or palette in the core;
+- the rule against text written in code, extended to `{}` forms, eight
+  attributes and `toFixed`;
+- the texts test refuses unknown tags, attributes and malformed
+  placeholders;
+- `?lang=` read like the browser's tags;
+- e2e flows for the browser language, the stored choice, and a storage
+  that throws;
+- `typescript.md` lists the DOM APIs above the floor.
+
+The lint rules are tested by a Vitest file that runs ESLint. Finding not
+taken: `eslint-plugin-compat` would make the lint refuse APIs above the
+floor, but it is a new dependency, so it goes to the owner.
+
+### Phase 2, the loci and the genotype
+
+Commits `3d9afd2`, `3843346` and `463e0bc`. Vitest 119/119. Reviewed by
+`science` and `api`. Every finding held except one, which belongs to the
+cross spec and is recorded there: a canonical genotype cannot be told
+from a phased one. Fixed in `4dd1ab0`..`6889a57`:
+- KIT's S/w<sup>g</sup> marked an assumed pair;
+- R6 and R7 cited for C;
+- I's 2009 interval "notLiftedOver" rather than "unverified";
+- a table test of every position;
+- the fourth status "unknown", for Sp, with the location fields checked
+  against each other, and `inheritance` dropped as redundant;
+- the chromosome pattern corrected;
+- the class tables typed per locus;
+- `Alleles` used throughout;
+- unused exports removed.
+
+Vitest 241/241 after the fixes. Documents brought into line: the
+architecture's section 3, the badge texts of the writing skill, and the
+spec's citation for S/w<sup>g</sup>.
+
+The categories not yet sent (spec, errors, react, accessibility, bundle,
+and tests and architecture over the core) go to one review of the whole
+piece after phase 3, rather than reviewing the scaffold twice.

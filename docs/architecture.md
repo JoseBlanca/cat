@@ -278,7 +278,8 @@ them. TypeScript cannot take a union of literals from a JSON file: it
 reads `"B"` in a JSON file as `string`. Everything else about a locus is
 data, in `src/data/loci.json`, keyed by the same ids:
 - its gene, chromosome and position;
-- how it is inherited;
+- whether its order of dominance is established or assumed, in whole
+  or for some pairs;
 - its status: gene and variant known, gene known, mapped only, or
   unknown, for a locus the research gives no gene and no chromosome for
   (Sp, which the code treats as autosomal by assumption);
@@ -375,7 +376,7 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 
 | file | holds | read by |
 |---|---|---|
-| `loci.json` | for each locus: gene, chromosome, position, inheritance, status, sources; for each allele: its symbol as drawn | core (checked against `loci.ts`), the texts of the screens |
+| `loci.json` | for each locus: gene, chromosome, position, status, dominance (established or assumed), sources; for each allele: its symbol as drawn | core (checked against `loci.ts`), the texts of the screens |
 | `sources.json` | the references of the research, `R1` onwards | the cards and help of the screens; a test that every source named exists |
 | `naming/<registry>.json` | the words of each part of a name in one registry; CFA first | `naming.ts` |
 | `ems.json` | the letters and numbers of FIFe's EMS codes (research, section 3.2) | `naming.ts` |

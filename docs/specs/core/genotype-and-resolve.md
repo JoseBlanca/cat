@@ -172,7 +172,7 @@ The shape decided by the owner on 1 December 2026
 ```ts
 export type Pair<X> = readonly [maternal: X, paternal: X];
 /** Two alleles of a locus with no claim of origin: a canonical pair. */
-export type Alleles<X> = readonly [X, X];
+export type Alleles<X> = readonly [X, X];   // declared in loci.ts, which also uses it
 export type Karyotype = "XX" | "XY" | "XXY";
 
 export type Autosomes = { readonly [L in AutosomalLocus]: Pair<AlleleOf[L]> };
