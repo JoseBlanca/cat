@@ -260,4 +260,13 @@ describe("the texts of src/data/i18n", () => {
     expect(html).toContain(`<title>${shell["site.name"].en}</title>`);
     expect(html).toContain('<html lang="en">');
   });
+
+  test("both pages name an empty icon, so that no browser asks the server for /favicon.ico", () => {
+    for (const page of ["../../../index.html", "../../../builder/index.html"]) {
+      const html = readFileSync(new URL(page, import.meta.url), {
+        encoding: "utf8",
+      });
+      expect(html, page).toContain('<link rel="icon" href="data:," />');
+    }
+  });
 });
