@@ -250,7 +250,9 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   again. It announced the KIT note of an assumed dominance until
   amendment A moved the note to the gene panel.
 - **Target size** (WCAG 2.5.8): each toggle at least 24 × 24 CSS pixels;
-  on a narrow screen 44 × 44 (section 1).
+  on a narrow screen 44 × 44 (section 1), and so is each row's info
+  button there, its icon kept at 24 px (decided by the session within
+  the owner's delegation, 1 December 2026).
 - **At 320 CSS pixels** a row's name may wrap above its toggles, nothing
   has a fixed width, and nothing scrolls sideways (WCAG 1.4.10).
 
@@ -581,7 +583,12 @@ gives the editor.
   area takes the focus (`tabIndex` 0) and scrolls with the arrow keys,
   so a keyboard user can read all of it (axe's rule
   `scrollable-region-focusable`).
-- **A visible line** above the editor says where the explanation is:
+- **A visible line** above the editor says how to change an allele,
+  by pressing it, "Tap or click an allele to change it" on a narrow
+  screen and "Click an allele to change it" on a wide one, since the
+  toggles carry no mark of their own that they cycle (decided by the
+  session within the owner's delegation, 1 December 2026, with
+  amendment D); and where the explanation is:
   that each row's "About locus …" button explains its gene, beside the
   editor on a wide screen and under the row on a narrow one
   (`genes.editorHint.wide`, `.narrow`), in the words of the buttons'
@@ -599,6 +606,7 @@ gives the editor.
   Announcements; WCAG 4.1.3 asks that status messages be announced, and
   a change of the panel is not one).
 - **The info buttons** are 24 × 24 CSS pixels at least (WCAG 2.5.8),
+  44 × 44 on a narrow screen (amendment D),
   reached by the Tab key after the row's toggles, and pressed with Enter
   or Space.
 - **A glossary term** is a button, named by the term, that opens a

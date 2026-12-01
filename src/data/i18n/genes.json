@@ -30,8 +30,8 @@
     "sources": ["research 10.1"]
   },
   "genes.editorHint.wide": {
-    "es": "El botón {info} de cada fila explica su gen en el panel junto al editor.",
-    "en": "The {info} button of each row explains its gene in the panel beside the editor.",
+    "es": "Pulsa un alelo para cambiarlo; el botón {info} explica su gen en el panel junto al editor.",
+    "en": "Click an allele to change it; the {info} button explains its gene in the panel beside the editor.",
     "sources": ["research 10.1"]
   },
   "genes.editorHint.button": {
@@ -40,8 +40,8 @@
     "sources": ["research 10.1"]
   },
   "genes.editorHint.narrow": {
-    "es": "El botón {info} de cada fila explica su gen debajo de la fila.",
-    "en": "The {info} button of each row explains its gene under the row.",
+    "es": "Toca o pulsa un alelo para cambiarlo; el botón {info} explica su gen debajo de la fila.",
+    "en": "Tap or click an allele to change it; the {info} button explains its gene under the row.",
     "sources": ["research 10.1"]
   },
   "genes.panel.locus": {

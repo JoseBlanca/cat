@@ -586,7 +586,7 @@ for (const language of ["en", "es"] as const) {
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
   });
 
-  test(`in ${language}, at 320 px nothing scrolls sideways, and the toggles are 44 px, a finger's size`, async ({
+  test(`in ${language}, at 320 px nothing scrolls sideways, and the toggles and info buttons are 44 px, a finger's size`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
@@ -611,6 +611,17 @@ for (const language of ["en", "es"] as const) {
       expect(width).toBeGreaterThanOrEqual(44);
       expect(height).toBeGreaterThanOrEqual(44);
     }
+    // Each row's info button, the narrow one, is a finger's size too.
+    const info = await page
+      .getByRole("button", {
+        name: text("genes.info", language, {
+          locus: locusLabel("A", language),
+        }),
+        exact: true,
+      })
+      .boundingBox();
+    expect(info?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(info?.height ?? 0).toBeGreaterThanOrEqual(44);
     const overflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -

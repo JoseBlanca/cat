@@ -26,6 +26,20 @@
   outline-offset: var(--focus-offset);
 }
 
+/* On one column, where the user is most likely on a phone, a finger's
+   size, 44 CSS px, as the editor's toggles (CycleButton.module.css); the
+   icon keeps its 24 px inside it. Its box is a rounded square, not a
+   circle, so that a tap near a corner of the target still reaches it.
+   The breakpoint is the builder's page's (BuilderApp.module.css). */
+@media (width < 52em) {
+  .button {
+    inline-size: var(--target-touch);
+    block-size: var(--target-touch);
+    padding: calc((var(--target-touch) - var(--target-min)) / 2);
+    border-radius: var(--radius-md);
+  }
+}
+
 /* Open: the ring filled with the accent, the i in the colour drawn on it
    (InfoIcon.module.css). */
 .button[aria-expanded="true"] {
