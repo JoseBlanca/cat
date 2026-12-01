@@ -14,10 +14,11 @@ December 2026. On 1 December 2026 the owner renamed the concepts
 and the sex-chromosome complement (once "karyotype"); the section "The
 words for the concepts" below is new with it. **Revised, and approved by the owner**, on 1 December 2026, after the owner tried the first
 screen: a compact genotype editor, no choice of eye colour, and the seed
-described as chance and genes we don't model. **Phase 6, draft,
-awaiting review**, 1 December 2026, decided by the owner the same day:
-the editor's rows grouped in blocks, and a gene panel beside the editor;
-the parts marked "phase 6" are the draft. It serves the
+described as chance and genes we don't model. **Phase 6, revised,
+awaiting the owner's approval**, 1 December 2026, decided by the owner
+the same day and revised after a spec-reviewer and a first-reader: the
+editor's rows grouped in blocks, and a gene panel beside the editor;
+the parts marked "phase 6" await approval. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
@@ -95,10 +96,17 @@ this screen writes an allele by hand.
   pale blue for c/c (research, table 2.2). Under W they come from the
   seed, tied to the KIT pair (the eyes note).
 - **The genotype editor**, offering XX, XY and XXY.
-- **The gene panel** (phase 6), after the editor: at first the two
-  meanings of "gene" and how to fill the panel; then the locus whose
-  menu last had the focus or changed, or, with a mouse, the row under
-  the pointer. Its link to the gene's page waits for the gene pages.
+- **The gene panel** (phase 6), after the editor, on a wide screen: at
+  first the two meanings of "gene" and how to fill the panel; then the
+  locus of the last of these: the focus entering a row's menu, a change
+  of an allele or of the complement (O), a mouse pointer entering a row.
+  It shows the cat's genotype at that locus and marks the alleles the
+  cat carries, and stays in view while the editor scrolls. On a narrow
+  screen there is no panel: each row's info button opens the same
+  summary under the row. A visible line above the editor says where the
+  explanation is. Technical words are glossed and linked to Wikipedia
+  in the page's language (`docs/specs/data/glossary.md`). Its link to
+  the gene's page waits for the gene pages.
 - **The header**, with a link to the home page; the home page gets a
   link to the builder.
 
@@ -124,7 +132,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | state | what the user sees | what they can do |
 |---|---|---|
 | first open | the wild-type brown mackerel tabby male, gold eyes with the fixed-eyes note, the seed with its line, the button, the line that the seed changes nothing, the editor at the wild type in its blocks, every row reading as its genotype; the gene panel with its introduction (phase 6) | change any allele and the sex chromosomes; move to a locus to read about its gene |
-| on a locus (phase 6) | the gene panel shows that locus: its gene, what is known of it, what the gene does, a line per allele, the uncertainty marks; it keeps it when the focus leaves the editor | read the panel; move to another locus |
+| on a locus (phase 6) | the gene panel shows that locus: its gene, what is known of it, this cat's genotype there, what the gene does, a line per allele with "in this cat" on the alleles it carries, the uncertainty marks; it keeps it when the focus leaves the editor or the pointer leaves the rows | read the panel; follow a word's Wikipedia link; move to another locus |
 | masked, W | a white cat, eyes drawn (both blue, odd, or neither blue); the white-coat note and the eyes note; the other loci still editable | change alleles that do not show; re-roll to see other eyes |
 | masked, W with c<sup>s</sup>/c<sup>s</sup> | white, eyes blue, forced, with the forced-eyes note | re-roll changes nothing; the line says so |
 | masked, W with c<sup>b</sup>/c<sup>s</sup> | white, eyes aqua, forced | as above |
@@ -139,7 +147,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
 | uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; in the editor, "gene unknown" in the rows of I and Sp, the note of an assumed dominance under Sp always, and under KIT while S/w<sup>g</sup> is chosen (`genotype-editor.md`) | |
-| narrow, 320 px | one column: the cat, the editor, the gene panel, each the whole width; a locus's name may wrap above its two menus; an opened list fits the width; nothing scrolls sideways | |
+| narrow, 320 px | one column: the cat, then the editor, the whole width; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two menus; an opened list or summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
 
@@ -299,10 +307,10 @@ standard is WCAG 2.2 at level AA.
   between them; the blocks of the editor and the panel's locus are a
   level below.
 - **Keyboard order**: the link to the home page, the re-roll button,
-  then the genotype editor's menus in its own order. The gene panel has
-  nothing to focus until its link exists; a screen-reader user reaches
-  it after the editor, as its spec says, and its changes are not
-  announced. The cat is a
+  then the genotype editor's menus in its own order, with a row's info
+  button after its menus on a narrow screen. In the gene panel only its
+  Wikipedia links take the focus; a screen-reader user reaches it after
+  the editor, as its spec says, and its changes are not announced. The cat is a
   picture and takes no focus.
 - **The cat** is read as one picture with its short name, and its
   description is read on demand (WCAG 1.1.1, text alternatives); the
@@ -342,9 +350,11 @@ decided by trying the page in both languages and both themes.
 With the gene panel (phase 6), the layout keeps these constraints:
 - on a wide screen, three areas, the cat, the editor and the panel, the
   panel beside the editor so that it can be read while choosing; the
-  cat's picture stays in view as now, and covers no control;
+  cat's picture stays in view as now, and the panel stays in view in
+  its column, no taller than the window, with a scroll of its own;
+  neither covers a control;
 - on a narrow screen, one column in the order of the page: the cat, the
-  editor, the panel;
+  editor; the panel's summaries open under their rows;
 - the order of the page is that order on every width, so that the
   keyboard and a screen reader meet the parts as a narrow screen shows
   them;

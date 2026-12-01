@@ -59,8 +59,10 @@ page. Piece 3.
 
 **B7. Read about a gene while choosing its alleles.** The user moves to
 a locus in the editor and reads, beside it, what its gene does and what
-each allele gives, with what is not known of it, so as to choose an
-allele knowing what it is. A teacher uses it to show the difference
+each allele gives, which of them the cat carries, and what is not known
+of it, with each technical word explained and linked to Wikipedia, so
+as to choose an allele knowing what it is. On a phone, the same text
+opens under the row. A teacher uses it to show the difference
 between the molecular gene, a stretch of DNA, and the Mendelian gene,
 the variation between cats. Phase 6 of the builder; the full gene pages
 come later.
