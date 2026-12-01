@@ -17,7 +17,7 @@ that finds it tells the owner, and neither is changed in silence.
 
 ## The principle: the artwork drawn once, recoloured and switched
 
-The cat is one SVG drawn by hand, a stack of layers each tied to one step
+The cat is one SVG, made once by the generator in `tools/cat-art/`, a stack of layers each tied to one step
 of the chain. A phenotype only chooses which layers and which pattern
 show, which masks cut them, and the values of the custom properties that
 colour them. No code of ours reads or writes a pixel: no canvas whose
@@ -43,7 +43,7 @@ when the first piece that draws the white is specified.
 
 What the code relies on, from the README:
 
-- **One `viewBox`, `0 0 440 460`**, for every layer, mask and map.
+- **One `viewBox`, `0 0 520 420`**, for every layer, mask and map.
 - **The ids** of the silhouettes, the pattern groups, the layers, the
   masks and maps, the details and the outlines, as the README lists them.
   The list the code uses is an `as const` array in `src/render/`, and a
