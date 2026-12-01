@@ -18,6 +18,7 @@ import {
   group,
   measureWhite,
   openBuilder,
+  recordAnnouncements,
   setComplement,
   setPair,
   setWhiteFilter,
@@ -266,24 +267,35 @@ test("each action is announced once: changed, the same, and the seed after a re-
   page,
 }) => {
   await openBuilder(page, "en", [1, 5]);
+  const said = await recordAnnouncements(page);
+  const same = text("builder.announce.same", "en");
+  const changed = text("builder.announce.changed", "en");
+  const reseeded = `${text("builder.announce.seed", "en", { seed: "5" })} ${same}`;
+
   await setPair(page, "en", "A", "a", "A");
-  await expect(status(page)).toHaveText(text("builder.announce.same", "en"));
+  await expect(status(page)).toHaveText(same);
+  // The second allele was A already, so choosing it is no action.
+  expect(await said()).toEqual([same]);
+
   await choose(
     group(page, text("genotypeEditor.allele2", "en", { locus: "A" })),
     alleleName("A", "a", "en"),
   );
-  await expect(status(page)).toHaveText(text("builder.announce.changed", "en"));
+  await expect(status(page)).toHaveText(changed);
+  expect(await said()).toEqual([same, changed]);
+
   await choose(
     group(page, text("genotypeEditor.allele1", "en", { locus: "T" })),
     alleleName("T", "tb", "en"),
   );
-  await expect(status(page)).toHaveText(text("builder.announce.same", "en"));
+  await expect(status(page)).toHaveText(same);
+  expect(await said()).toEqual([same, changed, same]);
+
   await page
     .getByRole("button", { name: text("builder.reroll", "en") })
     .click();
-  await expect(status(page)).toHaveText(
-    `${text("builder.announce.seed", "en", { seed: "5" })} ${text("builder.announce.same", "en")}`,
-  );
+  await expect(status(page)).toHaveText(reseeded);
+  expect(await said()).toEqual([same, changed, same, reseeded]);
   await expect(
     page.getByText(text("builder.seed", "en", { seed: "5" })),
   ).toBeVisible();

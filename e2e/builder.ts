@@ -207,6 +207,28 @@ export function status(page: Page): Locator {
 }
 
 /**
+ * Starts recording the announcements of the page: the status region draws
+ * each one as a new element, so every element added to it is one
+ * announcement. Returns a function that reads the words said since.
+ */
+export async function recordAnnouncements(
+  page: Page,
+): Promise<() => Promise<string[]>> {
+  const handle = await status(page).evaluateHandle((region) => {
+    const said: string[] = [];
+    new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          said.push(node.textContent ?? "");
+        }
+      }
+    }).observe(region, { childList: true });
+    return said;
+  });
+  return () => handle.evaluate((said) => [...said]);
+}
+
+/**
  * The share of white of the cat as drawn on the page, in percent of the
  * coat: the cat's svg, at the size the window of the flow gives it, is
  * screenshot with the coat in black, its white in
