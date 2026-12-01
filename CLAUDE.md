@@ -2,23 +2,28 @@
 
 cat_coat is a set of static web applications that teach genetics with the
 coat of the domestic cat, for classes and for science outreach, in Spanish
-and in English. The first is the coat builder: the user chooses the
-alleles of each locus and sees the cat drawn, with a text that explains,
-step by step, how its genes interact, and what is left to chance. A
-cross simulator and a set of genetics problems for class come later.
-All of them share one genetics core written in plain TypeScript.
+and in English. The first is the coat builder, published at
+`https://jblanca.net/cat_coat/builder/`: the user chooses the alleles of
+each locus and sees the cat drawn, with a button for another cat of the
+same genotype and a panel on the gene of each locus. A text that
+explains, step by step, how its genes interact comes next, then a cross
+simulator and a set of genetics problems for class. All of them share
+one genetics core written in plain TypeScript.
 
-The site teaches phenotype = genotype + environment, and the code uses
-the owner's names for it, set on 1 December 2026
+The site teaches phenotype = reaction norm + environment, and the code
+uses the owner's names for it, set on 1 December 2026
 (`docs/architecture.md`, section 1): the **genotype**, the alleles at
 each locus; the **reaction norm**, what the genes give when they
 interact, with the ranges chance picks from, and the steps that explain
-it; the **environment**, developmental noise, a seed; the **genetic
-background**, the eye colour the user chooses where no locus forces it,
-which stands for the genes the model leaves out and is not environment;
-and the **phenotype**, one cat, made from the other three. The sex
-chromosomes are a **sex-chromosome complement**, XX, XY or XXY, never a
-karyotype.
+it; the **environment**, a seed, which stands for what the model leaves
+out, chance and the genes it does not model; and the **phenotype**, one
+cat, made from the reaction norm and the environment. On the screen the
+environment is the button "Another cat with this genotype", which
+"stands for chance and genes we don't model". There is no choice of eye
+colour: where no locus decides the eyes they are drawn gold, and a note
+says that iris colour depends on genes the builder does not model. The
+sex chromosomes are a **sex-chromosome complement**, XX, XY or XXY,
+never a karyotype.
 
 The documents:
 
@@ -28,15 +33,17 @@ The documents:
 - `docs/research/cat-coat-genetics-research.md`, the research that checked
   the domain spec against the literature. Where the two disagree, the
   research holds, and its open questions are the owner's to answer.
-- `docs/architecture.md`, not written yet: the layers, their invariants,
-  the data files, the deployment and the dependencies with their reasons.
-  It is the first design, made as the `designing` skill says, and no code
-  is written before the owner approves it.
-- `docs/use-cases.md`, not written yet: what a teacher, a student and a
-  visitor come to do. It is written with the first piece, as the
-  `building` skill says.
-- `docs/specs/`, `docs/plans/` and `docs/designs/` for the specs, the
-  plans and the designs of each piece.
+- [`docs/architecture.md`](docs/architecture.md), approved by the owner
+  on 1 December 2026: the layers, their invariants, the data files, the
+  deployment, the dependencies with their reasons, and the budget of the
+  builder's first load (section 14). A piece that changes it gets a
+  design first, as the `designing` skill says.
+- [`docs/use-cases.md`](docs/use-cases.md): what a teacher, a student and
+  a visitor come to do. It grows with the pieces, as the `building`
+  skill says, and each piece names the case it serves.
+- `docs/specs/` and `docs/plans/` for the specs and the plans of each
+  piece, and `docs/designs/` for its designs, a folder made with the
+  first one.
 
 The owner is a geneticist who programs in Python and Rust, and whose web
 applications, popnei_web among them, were built with the assistant. They

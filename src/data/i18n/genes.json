@@ -29,9 +29,24 @@
     "en": "in this cat, hidden",
     "sources": ["research 10.1"]
   },
+  "genes.editorHint": {
+    "es": "{change} {where}",
+    "en": "{change} {where}",
+    "sources": ["research 10.1"]
+  },
+  "genes.editorHint.click": {
+    "es": "Pulsa un alelo, o usa las flechas del teclado, para cambiarlo;",
+    "en": "Click an allele, or use the arrow keys, to change it;",
+    "sources": ["research 10.1"]
+  },
+  "genes.editorHint.tap": {
+    "es": "Toca o pulsa un alelo para cambiarlo;",
+    "en": "Tap or click an allele to change it;",
+    "sources": ["research 10.1"]
+  },
   "genes.editorHint.wide": {
-    "es": "El botón {info} de cada fila explica su gen en el panel junto al editor.",
-    "en": "The {info} button of each row explains its gene in the panel beside the editor.",
+    "es": "el botón {info} explica su gen en el panel.",
+    "en": "the {info} button explains its gene in the panel.",
     "sources": ["research 10.1"]
   },
   "genes.editorHint.button": {
@@ -40,8 +55,8 @@
     "sources": ["research 10.1"]
   },
   "genes.editorHint.narrow": {
-    "es": "El botón {info} de cada fila explica su gen debajo de la fila.",
-    "en": "The {info} button of each row explains its gene under the row.",
+    "es": "el botón {info} explica su gen debajo de la fila.",
+    "en": "the {info} button explains its gene under the row.",
     "sources": ["research 10.1"]
   },
   "genes.panel.locus": {

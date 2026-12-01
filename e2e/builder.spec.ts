@@ -11,15 +11,12 @@ import phenotypeData from "../src/data/phenotype.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
 import {
-  alleleName,
   alleleValue,
   catImage,
-  choose,
+  cycleTo,
   description,
   locusLabel,
   measureWhite,
-  menu,
-  menuName,
   openBuilder,
   recordAnnouncements,
   setComplement,
@@ -28,6 +25,8 @@ import {
   setX,
   status,
   text,
+  toggle,
+  toggleName,
 } from "./builder.ts";
 import { NAMED_CATS, setCat } from "./cats.ts";
 
@@ -70,7 +69,7 @@ for (const language of ["en", "es"] as const) {
     // The button's line describes it, so it is read with it; the wild type
     // leaves nothing to chance, so the button is inactive and its reason
     // is read first.
-    const about = text("builder.reroll.about", language, { W: "W" });
+    const about = text("builder.reroll.about", language);
     await expect(page.getByText(about)).toBeVisible();
     const reroll = page.getByRole("button", {
       name: text("builder.reroll", language),
@@ -80,15 +79,31 @@ for (const language of ["en", "es"] as const) {
       `${text("builder.reroll.nothing", language)} ${about}`,
     );
     await expect(page.getByRole("radiogroup")).toHaveCount(0);
+    await expect(page.getByRole("listbox")).toHaveCount(0);
     const complement = text("genotypeEditor.complement", language);
-    await expect(menu(page, complement)).toHaveAccessibleName(
-      menuName(complement, text("complement.XY", language)),
+    await expect(toggle(page, complement)).toHaveAccessibleName(
+      toggleName(complement, text("complement.XY", language)),
     );
     await expect(
       page.getByRole("link", { name: text("builder.home", language) }),
     ).toBeVisible();
     await expect(status(page)).toHaveText("");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+
+    // The rest of the button's line is behind "Why?", closed at first,
+    // and opened by the keyboard; the cat does not change.
+    const why = text("builder.reroll.whyText", language, { W: "W" });
+    await expect(page.getByText(why)).toBeHidden();
+    const summary = page.getByText(text("builder.reroll.why", language), {
+      exact: true,
+    });
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText(why)).toBeVisible();
+    await expect(status(page)).toHaveText("");
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+    await summary.click();
+    await expect(page.getByText(why)).toBeHidden();
   });
 }
 
@@ -168,13 +183,13 @@ test("the editor keeps the order of a pair: b then B is b/B", async ({
     ["genotypeEditor.allele2", "B"],
   ] as const) {
     const label = text(key, "en", { locus });
-    await expect(menu(page, label)).toHaveAccessibleName(
-      menuName(label, alleleValue("B", allele, "en")),
+    await expect(toggle(page, label)).toHaveAccessibleName(
+      toggleName(label, alleleValue("B", allele, "en")),
     );
   }
 });
 
-test("O follows the complement: O/o XX to XY to XX is O/o again, with one menu while XY", async ({
+test("O follows the complement: O/o XX to XY to XX is O/o again, with one toggle while XY", async ({
   page,
 }) => {
   await openBuilder(page, "en");
@@ -187,20 +202,20 @@ test("O follows the complement: O/o XX to XY to XX is O/o again, with one menu w
   await setComplement(page, "en", "XX");
   await expect(y).toHaveCount(0);
   await setX(page, "en", ["O", "o"]);
-  await expect(menu(page, x2)).toBeVisible();
+  await expect(toggle(page, x2)).toBeVisible();
   await setComplement(page, "en", "XY");
-  await expect(menu(page, x1)).toHaveCount(0);
-  await expect(menu(page, xOnly)).toBeVisible();
+  await expect(toggle(page, x1)).toHaveCount(0);
+  await expect(toggle(page, xOnly)).toBeVisible();
   await expect(y).toHaveCount(1);
   await setComplement(page, "en", "XX");
-  await expect(menu(page, x1)).toHaveAccessibleName(
-    menuName(x1, alleleValue("O", "O", "en")),
+  await expect(toggle(page, x1)).toHaveAccessibleName(
+    toggleName(x1, alleleValue("O", "O", "en")),
   );
-  await expect(menu(page, x2)).toHaveAccessibleName(
-    menuName(x2, alleleValue("O", "o", "en")),
+  await expect(toggle(page, x2)).toHaveAccessibleName(
+    toggleName(x2, alleleValue("O", "o", "en")),
   );
   await setComplement(page, "en", "XXY");
-  await expect(menu(page, x2)).toBeVisible();
+  await expect(toggle(page, x2)).toBeVisible();
   await expect(y).toHaveCount(1);
 });
 
@@ -232,7 +247,7 @@ test("no note of an assumed dominance shows in the editor, for any pair of KIT",
 });
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the Tab key reaches the home link, the re-roll, then every menu of the editor in its order, each row's info button after its menus`, async ({
+  test(`in ${language}, the Tab key reaches the home link, the re-roll, its "Why?", then every toggle of the editor in its order, each row's info button after its toggles`, async ({
     page,
     browserName,
   }) => {
@@ -245,18 +260,18 @@ for (const language of ["en", "es"] as const) {
     await openBuilder(page, language);
     await page.locator("body").focus();
     const order: string[] = [];
-    for (let step = 0; step < 35; step += 1) {
+    for (let step = 0; step < 36; step += 1) {
       await page.keyboard.press("Tab");
       order.push(
         await page.evaluate(() => {
           const active = document.activeElement;
           if (active === null) return "";
-          // A menu: the first part of its name, its label.
+          // A toggle: its name before the value it shows, its words.
           const labelledBy = active.getAttribute("aria-labelledby");
           if (labelledBy !== null) {
             return (
-              document.getElementById(labelledBy.split(" ")[0] ?? "")
-                ?.textContent ?? ""
+              document.getElementById(labelledBy)?.textContent.split(": ")[0] ??
+              ""
             );
           }
           // An info button: its name, read and not shown.
@@ -270,6 +285,7 @@ for (const language of ["en", "es"] as const) {
     expect(order).toEqual([
       text("builder.home", language),
       text("builder.reroll", language),
+      text("builder.reroll.why", language),
       text("genotypeEditor.complement", language),
       text("genotypeEditor.xOnly", language, locus("O")),
       text("genes.info", language, locus("O")),
@@ -284,14 +300,14 @@ for (const language of ["en", "es"] as const) {
   });
 }
 
-/** The menu of an allele of a locus: the first or the second. */
-function alleleMenu(
+/** The toggle of an allele of a locus: the first or the second. */
+function alleleToggle(
   page: Page,
   language: Language,
   locus: string,
   which: 1 | 2,
 ): Locator {
-  return menu(
+  return toggle(
     page,
     text(`genotypeEditor.allele${String(which)}`, language, {
       locus: locusLabel(locus, language),
@@ -299,7 +315,7 @@ function alleleMenu(
   );
 }
 
-/** Whether a menu shows an allele, by its accessible name. */
+/** Whether a toggle shows an allele, by its accessible name. */
 async function expectShown(
   target: Locator,
   language: Language,
@@ -311,130 +327,167 @@ async function expectShown(
     locus: locusLabel(locus, language),
   });
   await expect(target).toHaveAccessibleName(
-    menuName(label, alleleValue(locus, allele, language)),
+    toggleName(label, alleleValue(locus, allele, language)),
   );
 }
 
+/**
+ * The one announcement after a press of an allele's toggle: its new name,
+ * then whether the cat changed, "B (brown), first allele: b, chocolate.
+ * The cat looks the same.".
+ */
+function pressSaid(
+  language: Language,
+  locus: string,
+  which: 1 | 2,
+  allele: string,
+  cat: "changed" | "same",
+): string {
+  return text("builder.announce.pressed", language, {
+    toggle: toggleName(
+      text(`genotypeEditor.allele${String(which)}`, language, {
+        locus: locusLabel(locus, language),
+      }),
+      alleleValue(locus, allele, language),
+    ),
+    cat: text(`builder.announce.${cat}`, language),
+  });
+}
+
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the arrows and a typed letter on a closed menu change the allele without opening it: one cat, one announcement each`, async ({
+  test(`in ${language}, the arrows, Enter and Space on a toggle each move it through the alleles in order, wrapping, without scrolling: one cat, one announcement each`, async ({
     page,
   }) => {
     await openBuilder(page, language, [1]);
     const said = await recordAnnouncements(page);
-    const changed = text("builder.announce.changed", language);
-    const first = alleleMenu(page, language, "KIT", 1);
+    // KIT's alleles in order of dominance: W, S, w+, wg; the cat starts at
+    // w+/w+, and wg/w+ looks like it, since gloves are recessive.
+    const first = alleleToggle(page, language, "KIT", 1);
     const before = await description(page, language);
     await first.focus();
-
-    // A typed letter: w+ to S, a cat with white.
-    await page.keyboard.press("s");
-    await expectShown(first, language, "KIT", 1, "S");
-    await expect(page.getByRole("listbox")).toHaveCount(0);
-    await expect(status(page)).toHaveText(changed);
-    expect(await said()).toEqual([changed]);
-    expect(await description(page, language)).not.toBe(before);
-
-    // The right arrow: the next allele, S to w+, the cat without white.
-    await page.keyboard.press("ArrowRight");
-    await expectShown(first, language, "KIT", 1, "wwt");
-    await expect(page.getByRole("listbox")).toHaveCount(0);
-    expect(await said()).toEqual([changed, changed]);
-    expect(await description(page, language)).toBe(before);
-
-    // The left arrow: the allele before, w+ to S again.
-    await page.keyboard.press("ArrowLeft");
-    await expectShown(first, language, "KIT", 1, "S");
-    expect(await said()).toEqual([changed, changed, changed]);
+    const scrolled = await page.evaluate(() => window.scrollY);
+    const steps = [
+      ["ArrowLeft", "S", "changed"],
+      ["ArrowRight", "wwt", "changed"],
+      ["Enter", "wg", "same"],
+      [" ", "W", "changed"],
+      ["ArrowUp", "wg", "changed"],
+      ["ArrowDown", "W", "changed"],
+    ] as const;
+    const heard: string[] = [];
+    for (const [key, allele, announced] of steps) {
+      await page.keyboard.press(key);
+      await expectShown(first, language, "KIT", 1, allele);
+      await expect(first).toBeFocused();
+      heard.push(pressSaid(language, "KIT", 1, allele, announced));
+      await expect.poll(said, { message: key }).toEqual(heard);
+      // With w+ or wg beside w+ the cat has no white, as at the start.
+      if (allele === "wwt" || allele === "wg") {
+        expect(await description(page, language)).toBe(before);
+      } else {
+        expect(await description(page, language)).not.toBe(before);
+      }
+    }
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
   });
 }
 
-test("in an open list the arrows move, Enter chooses, and Escape closes without a change", async ({
+test("a click on a toggle moves it to the next allele, and from the last to the first: C, cb, cs, c, C", async ({
   page,
 }) => {
   await openBuilder(page, "en", [1]);
   const said = await recordAnnouncements(page);
-  const first = alleleMenu(page, "en", "C", 1);
-  await first.focus();
-  await page.keyboard.press("Enter");
-  const listbox = page.getByRole("listbox");
-  await expect(listbox).toBeVisible();
-  // The option chosen has the focus, and is marked selected, not only by colour.
-  await expect(
-    listbox.getByRole("option", { name: alleleName("C", "C", "en") }),
-  ).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Escape");
-  await expect(listbox).toHaveCount(0);
-  await expectShown(first, "en", "C", 1, "C");
-  await expect(first).toBeFocused();
-  expect(await said()).toEqual([]);
-
-  await page.keyboard.press("ArrowDown");
-  await expect(listbox).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  await expect(listbox).toHaveCount(0);
-  await expectShown(first, "en", "C", 1, "cs");
-  await expect(first).toBeFocused();
-  expect(await said()).toEqual([text("builder.announce.same", "en")]);
+  const first = alleleToggle(page, "en", "C", 1);
+  for (const [index, allele] of ["cb", "cs", "c", "C"].entries()) {
+    await first.click();
+    await expectShown(first, "en", "C", 1, allele);
+    await expect.poll(async () => (await said()).length).toBe(index + 1);
+  }
+  await expectShown(alleleToggle(page, "en", "C", 2), "en", "C", 2, "C");
 });
 
-test("choosing S/wg with the keyboard announces the cat alone, and no menu has a description", async ({
+test("choosing S/wg with the keyboard announces the toggle and the cat alone, and no toggle has a description", async ({
   page,
 }) => {
   await openBuilder(page, "en", [1]);
   await setPair(page, "en", "KIT", "S", "wwt");
   const said = await recordAnnouncements(page);
-  const second = alleleMenu(page, "en", "KIT", 2);
+  const second = alleleToggle(page, "en", "KIT", 2);
   await second.focus();
   await page.keyboard.press("ArrowRight");
   await expectShown(second, "en", "KIT", 2, "wg");
-  const same = text("builder.announce.same", "en");
+  const same = pressSaid("en", "KIT", 2, "wg", "same");
   await expect(status(page)).toHaveText(same);
   expect(await said()).toEqual([same]);
   for (const locus of ["Sp", "KIT"]) {
     for (const which of [1, 2] as const) {
       await expect(
-        alleleMenu(page, "en", locus, which),
+        alleleToggle(page, "en", locus, which),
       ).toHaveAccessibleDescription("");
     }
   }
 });
+
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, each press of a toggle is announced once: its new value first, then changed, or the same`, async ({
+    page,
+  }) => {
+    await openBuilder(page, language, [1]);
+    const said = await recordAnnouncements(page);
+    await setPair(page, language, "B", "b", "B");
+    const first = pressSaid(language, "B", 1, "b", "same");
+    await expect(status(page)).toHaveText(first);
+    expect(await said()).toEqual([first]);
+    // The sex chromosomes: one press from the first cat gives a female.
+    await toggle(page, text("genotypeEditor.complement", language)).click();
+    const female = text("builder.announce.pressed", language, {
+      toggle: toggleName(
+        text("genotypeEditor.complement", language),
+        text("complement.XX", language),
+      ),
+      cat: text("builder.announce.same", language),
+    });
+    await expect.poll(said).toEqual([first, female]);
+  });
+}
 
 test("each change of an allele is announced once: changed, or the same", async ({
   page,
 }) => {
   await openBuilder(page, "en", [1]);
   const said = await recordAnnouncements(page);
-  const same = text("builder.announce.same", "en");
-  const changed = text("builder.announce.changed", "en");
+  const same = (locus: string, which: 1 | 2, allele: string): string =>
+    pressSaid("en", locus, which, allele, "same");
 
   await setPair(page, "en", "A", "a", "A");
-  await expect(status(page)).toHaveText(same);
+  await expect(status(page)).toHaveText(same("A", 1, "a"));
   // The second allele was A already, so the flow made one action.
-  expect(await said()).toEqual([same]);
+  expect(await said()).toEqual([same("A", 1, "a")]);
 
-  await choose(
-    menu(
+  await cycleTo(
+    toggle(
       page,
       text("genotypeEditor.allele2", "en", { locus: locusLabel("A", "en") }),
     ),
-    alleleName("A", "a", "en"),
+    alleleValue("A", "a", "en"),
   );
+  const changed = pressSaid("en", "A", 2, "a", "changed");
   await expect(status(page)).toHaveText(changed);
-  expect(await said()).toEqual([same, changed]);
+  expect(await said()).toEqual([same("A", 1, "a"), changed]);
 
-  await choose(
-    menu(
+  await cycleTo(
+    toggle(
       page,
       text("genotypeEditor.allele1", "en", { locus: locusLabel("T", "en") }),
     ),
-    alleleName("T", "tb", "en"),
+    alleleValue("T", "tb", "en"),
   );
-  await expect(status(page)).toHaveText(same);
-  expect(await said()).toEqual([same, changed, same]);
+  await expect(status(page)).toHaveText(same("T", 1, "tb"));
+  expect(await said()).toEqual([
+    same("A", 1, "a"),
+    changed,
+    same("T", 1, "tb"),
+  ]);
 });
 
 test("a press of the re-roll announces that the cat changed, or that it looks the same when it drew the same cat again, and prints no seed", async ({
@@ -452,7 +505,7 @@ test("a press of the re-roll announces that the cat changed, or that it looks th
   });
   await expect(reroll).not.toHaveAttribute("aria-disabled", "true");
   await expect(reroll).toHaveAccessibleDescription(
-    text("builder.reroll.about", "en", { W: "W" }),
+    text("builder.reroll.about", "en"),
   );
   await reroll.click();
   await expect.poll(said).toEqual([changed]);
@@ -482,7 +535,7 @@ for (const language of ["en", "es"] as const) {
     await expect(reroll).toHaveAttribute("aria-disabled", "true");
     const inactive = await colours();
     const reason = text("builder.reroll.nothing", language);
-    const about = text("builder.reroll.about", language, { W: "W" });
+    const about = text("builder.reroll.about", language);
     await expect(reroll).toHaveAccessibleDescription(`${reason} ${about}`);
     const said = await recordAnnouncements(page);
     const before = await description(page, language);
@@ -574,29 +627,50 @@ for (const language of ["en", "es"] as const) {
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
     await setPair(page, language, "C", "cs", "cs");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
-    // KIT at S/wg, and a list open.
+    // KIT at S/wg, and a toggle with the focus of the keyboard.
     await setPair(page, language, "KIT", "S", "wg");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
-    await alleleMenu(page, language, "C", 1).click();
-    await expect(page.getByRole("listbox")).toBeVisible();
+    await alleleToggle(page, language, "C", 1).focus();
+    await page.keyboard.press("ArrowRight");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
   });
 
-  test(`in ${language}, at 320 px nothing scrolls sideways, and the targets are 24 px at least`, async ({
+  test(`in ${language}, at 320 px nothing scrolls sideways, and the toggles and info buttons are 44 px, a finger's size`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openBuilder(page, language);
-    const first = await menu(
-      page,
-      text("genotypeEditor.allele1", language, {
-        locus: locusLabel("A", language),
-      }),
-    ).boundingBox();
-    expect(first?.height ?? 0).toBeGreaterThanOrEqual(24);
-    expect(first?.width ?? 0).toBeGreaterThanOrEqual(24);
     await setPair(page, language, "KIT", "S", "wg");
     await setPair(page, language, "C", "cb", "cs");
+    await setPair(page, language, "Ti", "TiA", "TiA");
+    const sizes = await page
+      .getByRole("group", { name: text("genotypeEditor.name", language) })
+      .getByRole("button")
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((button) => button.hasAttribute("aria-labelledby"))
+          .map((button) => {
+            const box = button.getBoundingClientRect();
+            return [box.width, box.height];
+          }),
+      );
+    // The sex chromosomes, the one X of a male, and two per other locus.
+    expect(sizes).toHaveLength(1 + 1 + 20);
+    for (const [width, height] of sizes) {
+      expect(width).toBeGreaterThanOrEqual(44);
+      expect(height).toBeGreaterThanOrEqual(44);
+    }
+    // Each row's info button, the narrow one, is a finger's size too.
+    const info = await page
+      .getByRole("button", {
+        name: text("genes.info", language, {
+          locus: locusLabel("A", language),
+        }),
+        exact: true,
+      })
+      .boundingBox();
+    expect(info?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(info?.height ?? 0).toBeGreaterThanOrEqual(44);
     const overflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
@@ -609,32 +683,76 @@ for (const language of ["en", "es"] as const) {
       .getByRole("button", { name: text("builder.reroll", language) })
       .boundingBox();
     expect(button?.height ?? 0).toBeGreaterThanOrEqual(24);
+    const why = await page
+      .getByText(text("builder.reroll.why", language), { exact: true })
+      .boundingBox();
+    expect(why?.height ?? 0).toBeGreaterThanOrEqual(44);
 
-    // With a list open, the longest names, C's and KIT's, fit the window,
-    // and each option is 24 px high at least.
-    for (const locus of ["C", "KIT"]) {
-      const opener = alleleMenu(page, language, locus, 1);
-      await opener.scrollIntoViewIfNeeded();
-      await opener.click();
-      const listbox = page.getByRole("listbox");
-      await expect(listbox).toBeVisible();
-      const list = await listbox.boundingBox();
-      expect(list?.x ?? -1).toBeGreaterThanOrEqual(0);
-      expect((list?.x ?? 0) + (list?.width ?? 1000)).toBeLessThanOrEqual(320);
-      for (const option of await listbox.getByRole("option").all()) {
-        expect(
-          (await option.boundingBox())?.height ?? 0,
-        ).toBeGreaterThanOrEqual(24);
-      }
-      const sideways = await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      );
-      expect(sideways, `${locus}'s list open`).toBeLessThanOrEqual(0);
-      await page.keyboard.press("Escape");
-      await expect(listbox).toHaveCount(0);
-    }
+    // XXY, the longest words of the toggle of the sex chromosomes, wrap
+    // inside it rather than push the page sideways.
+    await setComplement(page, language, "XXY");
+    const wide = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(wide, "XXY").toBeLessThanOrEqual(0);
+    const complement = await toggle(
+      page,
+      text("genotypeEditor.complement", language),
+    ).boundingBox();
+    expect(
+      (complement?.x ?? 0) + (complement?.width ?? 1000),
+    ).toBeLessThanOrEqual(320);
+  });
+
+  test(`in ${language}, the hint above the editor describes its group, and says how to change an allele by the pointer and the width`, async ({
+    page,
+  }) => {
+    const words = text("genes.editorHint.button", language);
+    const editor = page.getByRole("group", {
+      name: text("genotypeEditor.name", language),
+      exact: true,
+    });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openBuilder(page, language);
+    await expect(editor).toHaveAccessibleDescription(
+      `${text("genes.editorHint.click", language)} ${text("genes.editorHint.wide", language, { info: words })}`,
+    );
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect(editor).toHaveAccessibleDescription(
+      `${text("genes.editorHint.tap", language)} ${text("genes.editorHint.narrow", language, { info: words })}`,
+    );
+  });
+
+  test(`in ${language}, the reading order holds each toggle's name once, as the name of its button`, async ({
+    page,
+  }) => {
+    await openBuilder(page, language);
+    const row = page.getByRole("group", {
+      name: locusLabel("A", language),
+      exact: true,
+    });
+    const snapshot = await row.ariaSnapshot();
+    const name = toggleName(
+      text("genotypeEditor.allele1", language, {
+        locus: locusLabel("A", language),
+      }),
+      alleleValue("A", "A", language),
+    );
+    // Once, as a button, and not again as text beside it.
+    expect(snapshot.split(name).length - 1).toBe(1);
+    expect(snapshot).toContain(`button "${name}"`);
+  });
+
+  test(`in ${language}, wide, the toggles are 24 px at least`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openBuilder(page, language);
+    const first = await alleleToggle(page, language, "A", 1).boundingBox();
+    expect(first?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(first?.width ?? 0).toBeGreaterThanOrEqual(24);
   });
 
   test(`in ${language}, the error bar on the builder passes axe`, async ({
@@ -844,9 +962,9 @@ async function expectFocusUncovered(
     .toBe("ok");
 }
 
-/** The menu of the sex chromosomes, the first control of the editor. */
-function complementMenu(page: Page, language: Language): Locator {
-  return menu(page, text("genotypeEditor.complement", language));
+/** The toggle of the sex chromosomes, the first control of the editor. */
+function complementToggle(page: Page, language: Language): Locator {
+  return toggle(page, text("genotypeEditor.complement", language));
 }
 
 /** A calico with S: S/w+, XX, O/o, whose notes make the cat's column long. */
@@ -877,11 +995,13 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   await reroll.focus();
   await expectFocusUncovered(page, true);
   await page.keyboard.press("Tab");
-  await expect(complementMenu(page, "es")).toBeFocused();
+  await expectFocusUncovered(page, true);
+  await page.keyboard.press("Tab");
+  await expect(complementToggle(page, "es")).toBeFocused();
   await expectFocusUncovered(page, true);
 
   // Scrolled to the L locus, the cat's picture is still in the window.
-  const lLocus = menu(
+  const lLocus = toggle(
     page,
     text("genotypeEditor.allele2", "es", { locus: locusLabel("L", "es") }),
   );
@@ -893,9 +1013,9 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   expect((box?.y ?? 0) + (box?.height ?? 1000)).toBeLessThanOrEqual(600);
 
   // With the page scrolled so that the re-roll is under the picture, the
-  // focus reaching it by Shift+Tab from the editor's first control brings
-  // it out from under the picture.
-  await complementMenu(page, "es").focus();
+  // focus reaching it by Shift+Tab from the editor's first control, past
+  // the "Why?" of its line, brings it out from under the picture.
+  await complementToggle(page, "es").focus();
   await reroll.evaluate((element) => {
     window.scrollBy(0, element.getBoundingClientRect().top - 120);
   });
@@ -904,6 +1024,8 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   expect(under?.y ?? 0).toBeLessThan(
     (picture?.y ?? 0) + (picture?.height ?? 0),
   );
+  await page.keyboard.press("Shift+Tab");
+  await expectFocusUncovered(page, true);
   await page.keyboard.press("Shift+Tab");
   await expect(reroll).toBeFocused();
   await expectFocusUncovered(page, true);
@@ -917,8 +1039,8 @@ for (const language of ["en", "es"] as const) {
     await openBuilder(page, language, [1]);
     await setCalico(page, language);
     const kept = await page.evaluate(() =>
-      // What is kept in view and seen: a menu's hidden native select, one
-      // pixel wide, is neither.
+      // What is kept in view and seen: words for a screen reader alone,
+      // one pixel wide, are neither.
       [...document.querySelectorAll("main *")]
         .filter((element) => element.getBoundingClientRect().width > 1)
         .filter((element) =>
@@ -934,16 +1056,17 @@ for (const language of ["en", "es"] as const) {
       await expectFocusUncovered(page, false, `Tab ${String(step)}`);
       await page.keyboard.press("Tab");
     }
-    await menu(
+    await toggle(
       page,
       text("genotypeEditor.allele2", language, {
         locus: locusLabel("L", language),
       }),
     ).scrollIntoViewIfNeeded();
-    // Shift+Tab from the editor's first menu reaches the re-roll; the home
-    // link before it is not in WebKit's order (see the Tab flow above).
-    await complementMenu(page, language).focus();
-    for (let step = 0; step < 2; step += 1) {
+    // Shift+Tab from the editor's first toggle reaches the "Why?" and the
+    // re-roll; the home link before them is not in WebKit's order (see the
+    // Tab flow above).
+    await complementToggle(page, language).focus();
+    for (let step = 0; step < 3; step += 1) {
       await expectFocusUncovered(page, false, `Shift+Tab ${String(step)}`);
       await page.keyboard.press("Shift+Tab");
     }
@@ -959,13 +1082,13 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     await openBuilder(page, "en", [1]);
-    const kit = menu(
+    const kit = toggle(
       page,
       text("genotypeEditor.allele1", "en", {
         locus: locusLabel("KIT", "en"),
       }),
     );
-    await choose(kit, alleleName("KIT", "W", "en"));
+    await cycleTo(kit, alleleValue("KIT", "W", "en"));
     await expect(kit).toBeFocused();
     const picture = catImage(page, "en");
     await expect(picture).toBeInViewport({ ratio: 1 });
@@ -983,27 +1106,131 @@ for (const [width, height] of [
   });
 }
 
-test("the O row's one menu of an XY cat lines up with the first-allele menus, wide and narrow", async ({
+for (const [width, height] of [
+  [375, 667],
+  [768, 1024],
+] as const) {
+  test(`at ${String(width)} × ${String(height)}, the Tab key reaching the first row of a block brings the block's heading out from under the cat's picture, and the editor takes the whole width`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openBuilder(page, "en", [1]);
+    const picture = catImage(page, "en");
+    for (const [block, previous, first] of [
+      ["Pattern", "I", "A"],
+      ["White", "Sp", "KIT"],
+      ["Hair", "KIT", "L"],
+    ] as const) {
+      const heading = page.getByRole("heading", {
+        level: 3,
+        name: block,
+        exact: true,
+      });
+      // The block's heading scrolled under the picture, the focus on the
+      // previous row's info button without a scroll, then Tab to the
+      // block's first toggle, which the browser brings into view.
+      await heading.evaluate((element) => {
+        const stage = document.querySelector('main [role="img"]');
+        const below = stage?.getBoundingClientRect().top ?? 0;
+        window.scrollBy(0, element.getBoundingClientRect().top - below - 4);
+      });
+      await page
+        .getByRole("button", {
+          name: text("genes.info", "en", { locus: locusLabel(previous, "en") }),
+          exact: true,
+        })
+        .evaluate((element) => {
+          (element as HTMLElement).focus({ preventScroll: true });
+        });
+      await page.keyboard.press("Tab");
+      await expect(alleleToggle(page, "en", first, 1)).toBeFocused();
+      await expect
+        .poll(
+          async () => {
+            const box = await picture.boundingBox();
+            const top = (await heading.boundingBox())?.y ?? -1;
+            return top - ((box?.y ?? 0) + (box?.height ?? 0));
+          },
+          { message: block },
+        )
+        .toBeGreaterThanOrEqual(0);
+    }
+    // The editor as wide as the page's column (screen.md, section 6).
+    const editor = await page
+      .getByRole("group", {
+        name: text("genotypeEditor.name", "en"),
+        exact: true,
+      })
+      .boundingBox();
+    const main = await page.locator("main").evaluate((element) => {
+      const style = getComputedStyle(element);
+      return (
+        element.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+      );
+    });
+    expect(Math.abs((editor?.width ?? 0) - main)).toBeLessThanOrEqual(1);
+  });
+}
+
+test("the O row's one toggle of an XY cat lines up with the first-allele toggles, wide and narrow", async ({
   page,
 }) => {
   for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await openBuilder(page, "en");
-    const oMenu = await menu(
+    const oToggle = await toggle(
       page,
       text("genotypeEditor.xOnly", "en", { locus: locusLabel("O", "en") }),
     ).boundingBox();
     for (const locus of ["B", "A", "L"]) {
-      const first = await menu(
+      const first = await toggle(
         page,
         text("genotypeEditor.allele1", "en", {
           locus: locusLabel(locus, "en"),
         }),
       ).boundingBox();
       expect(
-        Math.abs((oMenu?.x ?? 0) - (first?.x ?? 1000)),
+        Math.abs((oToggle?.x ?? 0) - (first?.x ?? 1000)),
         `${String(width)} px, ${locus}`,
       ).toBeLessThanOrEqual(1);
     }
   }
+});
+
+test.describe("on a touch screen, at any width", () => {
+  test.use({ hasTouch: true });
+
+  test("at 1280 px, the toggles, the info buttons and Why? are 44 px, and the hint says tap", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === "webkit",
+      "Playwright's WebKit does not report a coarse pointer for a touch screen",
+    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openBuilder(page, "en");
+    expect(
+      await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
+    ).toBe(true);
+    for (const target of [
+      alleleToggle(page, "en", "A", 1),
+      page.getByRole("button", {
+        name: text("genes.info", "en", { locus: locusLabel("A", "en") }),
+        exact: true,
+      }),
+      page.getByText(text("builder.reroll.why", "en"), { exact: true }),
+    ]) {
+      const box = await target.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    await expect(
+      page.getByText(text("genes.editorHint.tap", "en"), { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(text("genes.editorHint.click", "en"), { exact: true }),
+    ).toBeHidden();
+  });
 });

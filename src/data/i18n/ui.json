@@ -71,6 +71,18 @@
     "es": "{symbol}, {name}",
     "en": "{symbol}, {name}"
   },
+  "genotypeEditor.toggle": {
+    "es": "{control}: {value}",
+    "en": "{control}: {value}"
+  },
+  "genotypeEditor.pressed.pair": {
+    "es": "{first} · {second}",
+    "en": "{first} · {second}"
+  },
+  "genotypeEditor.pressed.hidden": {
+    "es": "{allele} (oculto)",
+    "en": "{allele} (hidden)"
+  },
   "glossary.wikipedia": {
     "es": "Wikipedia",
     "en": "Wikipedia"

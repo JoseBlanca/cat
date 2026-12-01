@@ -2,19 +2,24 @@
 /**
  * The genotype editor's markup (`docs/specs/ui/genotype-editor.md`,
  * section 5): two editors on one page, as the cross will have them for the
- * mother and the father, have no id in common and no two menus with the
- * same accessible name; a menu's value reads with the allele's name; the
+ * mother and the father, have no id in common and no two toggles with the
+ * same accessible name; a toggle's name reads with the allele's name; a
+ * press, Enter, Space and the arrows move a toggle through the alleles in
+ * order of dominance, both ways, the last going back to the first; the
  * blocks are groups named by their headings, holding their rows in order;
  * no row has a note of an assumed dominance, which waits for the gene
- * pages. The options of the lists repeat by design and are not compared. What the
- * keyboard and the pointer do is tested in the browsers, in the flows of
- * e2e/.
+ * pages. What the keyboard and the pointer do in a real browser is tested
+ * in the flows of e2e/.
  */
-import { act, createElement, type ReactElement } from "react";
+import { act, createElement, type ReactElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ui from "../../data/i18n/ui.json";
-import { type Genotype, wildType } from "../../core/genotype.ts";
+import {
+  type Genotype,
+  wildType,
+  type XChromosome,
+} from "../../core/genotype.ts";
 import type { LocusId } from "../../core/loci.ts";
 import { createAnnouncer } from "../shell/announcer.ts";
 import { AnnouncerContext } from "../shell/announcerContext.ts";
@@ -129,14 +134,14 @@ function accessibleName(element: Element): string {
     : (element.getAttribute("aria-label") ?? "");
 }
 
-/** The menus drawn: the buttons that open a list. */
-function menus(): Element[] {
-  return [...container.querySelectorAll('button[aria-haspopup="listbox"]')];
+/** The toggles drawn: the buttons named by a hidden element, not by an aria-label. */
+function toggles(): Element[] {
+  return [...container.querySelectorAll("button[aria-labelledby]")];
 }
 
-/** The menus whose accessible name starts with `label`. */
-function menusOf(label: string): Element[] {
-  return menus().filter((menu) => accessibleName(menu).startsWith(label));
+/** The toggles whose accessible name starts with `label`. */
+function togglesOf(label: string): Element[] {
+  return toggles().filter((toggle) => accessibleName(toggle).startsWith(label));
 }
 
 describe("two genotype editors on one page", () => {
@@ -150,13 +155,13 @@ describe("two genotype editors on one page", () => {
   });
 
   test.each(["en", "es"] as const)(
-    "in %s, no two menus have the same accessible name, and each names its parent",
+    "in %s, no two toggles have the same accessible name, and each names its parent",
     (language) => {
       drawParents(language);
       // The mother: two X at O and two alleles at each of ten loci; the
-      // father: one X; no menu of the complement in either.
-      expect(menus()).toHaveLength(22 + 21);
-      const names = menus().map(accessibleName);
+      // father: one X; no toggle of the complement in either.
+      expect(toggles()).toHaveLength(22 + 21);
+      const names = toggles().map(accessibleName);
       expect(new Set(names).size).toBe(names.length);
       const prefix = (parent: string): string =>
         ui["genotypeEditor.prefixed"][language]
@@ -182,11 +187,11 @@ describe("two genotype editors on one page", () => {
     ]);
   });
 
-  test("a fixed complement is shown as text, with no menu", () => {
+  test("a fixed complement is shown as text, with no toggle", () => {
     drawParents("en");
     expect(container.textContent).toContain("XX, female");
     expect(container.textContent).toContain("XY, male");
-    expect(menusOf("Mother: Sex chromosomes")).toHaveLength(0);
+    expect(togglesOf("Mother: Sex chromosomes")).toHaveLength(0);
   });
 });
 
@@ -211,25 +216,25 @@ describe("the builder's editor", () => {
       ["Hair", ["L (long hair)"]],
     ]);
     const [complement] = blocks;
-    expect(complement && menusOf("Sex chromosomes")[0]).toBeDefined();
-    expect(complement?.contains(menusOf("Sex chromosomes")[0] ?? null)).toBe(
+    expect(complement && togglesOf("Sex chromosomes")[0]).toBeDefined();
+    expect(complement?.contains(togglesOf("Sex chromosomes")[0] ?? null)).toBe(
       true,
     );
   });
 
-  test("each menu's name starts with its row's label, and the menus follow the blocks", () => {
+  test("each toggle's name starts with its row's label, and the toggles follow the blocks", () => {
     drawOne(wildType("XY"));
-    expect(menusOf("Sex chromosomes")).toHaveLength(1);
-    expect(menusOf("O (orange), allele on the X")).toHaveLength(1);
-    expect(menusOf("A (agouti), first allele")).toHaveLength(1);
-    expect(menusOf("A (agouti), second allele")).toHaveLength(1);
-    expect(menus()).toHaveLength(1 + 1 + 20);
+    expect(togglesOf("Sex chromosomes")).toHaveLength(1);
+    expect(togglesOf("O (orange), allele on the X")).toHaveLength(1);
+    expect(togglesOf("A (agouti), first allele")).toHaveLength(1);
+    expect(togglesOf("A (agouti), second allele")).toHaveLength(1);
+    expect(toggles()).toHaveLength(1 + 1 + 20);
     expect(
-      menus()
-        .map((menu) => accessibleName(menu).split(" (")[0])
+      toggles()
+        .map((toggle) => accessibleName(toggle).split(" (")[0])
         .filter((_, index) => index % 2 === 0),
     ).toEqual([
-      "Sex chromosomes XY, male",
+      "Sex chromosomes: XY, male",
       "B",
       "C",
       "D",
@@ -243,23 +248,23 @@ describe("the builder's editor", () => {
     ]);
   });
 
-  test("a menu's value reads with the allele's name: a, non-agouti", () => {
+  test("a toggle's name reads with the allele's name: a, non-agouti", () => {
     const genotype = wildType("XY");
     drawOne({
       ...genotype,
       autosomes: { ...genotype.autosomes, A: ["A", "a"], C: ["cs", "C"] },
     });
-    const [second] = menusOf("A (agouti), second allele");
+    const [second] = togglesOf("A (agouti), second allele");
     expect(second && accessibleName(second)).toBe(
-      "A (agouti), second allele a, non-agouti",
+      "A (agouti), second allele: a, non-agouti",
     );
-    const [first] = menusOf("C (colour), first allele");
+    const [first] = togglesOf("C (colour), first allele");
     expect(first && accessibleName(first)).toBe(
-      "C (colour), first allele cs, colourpoint (Siamese)",
+      "C (colour), first allele: cs, colourpoint (Siamese)",
     );
-    const [complement] = menusOf("Sex chromosomes");
+    const [complement] = togglesOf("Sex chromosomes");
     expect(complement && accessibleName(complement)).toBe(
-      "Sex chromosomes XY, male",
+      "Sex chromosomes: XY, male",
     );
   });
 
@@ -274,20 +279,235 @@ describe("the builder's editor", () => {
     ["wg", "S"],
     ["S", "S"],
   ] as const)(
-    "no row has a note of an assumed dominance, and no menu a description, for KIT %s/%s",
+    "no row has a note of an assumed dominance, and no toggle a description, for KIT %s/%s",
     (first, second) => {
       const genotype = wildType("XY");
       drawOne({
         ...genotype,
         autosomes: { ...genotype.autosomes, KIT: [first, second] },
       });
-      for (const menu of menus()) {
-        expect(menu.hasAttribute("aria-describedby")).toBe(false);
+      for (const toggle of toggles()) {
+        expect(toggle.hasAttribute("aria-describedby")).toBe(false);
       }
       expect(container.textContent).not.toContain("assumed");
       expect(container.textContent).not.toContain("gene unknown");
     },
   );
+});
+
+/**
+ * The builder's editor with the page's state: each change is kept and
+ * drawn again, as the builder does.
+ */
+function Stateful({ first }: { readonly first: Genotype }): ReactElement {
+  const [state, setState] = useState<{
+    genotype: Genotype;
+    spare: XChromosome | null;
+  }>({ genotype: first, spare: null });
+  return createElement(GenotypeEditor, {
+    value: state.genotype,
+    spare: state.spare,
+    onChange: (genotype, spare) => {
+      setState({ genotype, spare });
+    },
+    complements: ["XY", "XX", "XXY"],
+    language: "en",
+  });
+}
+
+/** The toggle whose name starts with `label`, as it is now. */
+function toggleOf(label: string): HTMLElement {
+  const [found] = togglesOf(label);
+  if (!(found instanceof HTMLElement)) throw new Error(`no toggle ${label}`);
+  return found;
+}
+
+/** What the toggle whose name starts with `label` shows, as its name reads it after the colon. */
+function shownBy(label: string): string {
+  return accessibleName(toggleOf(label)).slice(`${label}: `.length);
+}
+
+describe("a toggle goes through the alleles in order of dominance", () => {
+  const C1 = "C (colour), first allele";
+
+  test("a press moves it forward, and the last goes back to the first: C, cb, cs, c, C", () => {
+    draw(createElement(Stateful, { first: wildType("XY") }));
+    const seen = [shownBy(C1)];
+    for (let press = 0; press < 4; press += 1) {
+      act(() => {
+        toggleOf(C1).click();
+      });
+      seen.push(shownBy(C1));
+    }
+    expect(seen).toEqual([
+      "C, full colour",
+      "cb, sepia (Burmese)",
+      "cs, colourpoint (Siamese)",
+      "c, albino",
+      "C, full colour",
+    ]);
+    // The second allele is left as it was.
+    expect(shownBy("C (colour), second allele")).toBe("C, full colour");
+  });
+
+  test.each([
+    ["Enter", "a, non-agouti"],
+    [" ", "a, non-agouti"],
+    ["ArrowRight", "a, non-agouti"],
+    ["ArrowDown", "a, non-agouti"],
+    ["ArrowLeft", "a, non-agouti"],
+    ["ArrowUp", "a, non-agouti"],
+  ])("%j on A moves it to a, the only other allele", (key, shown) => {
+    draw(createElement(Stateful, { first: wildType("XY") }));
+    press(toggleOf("A (agouti), first allele"), key);
+    expect(shownBy("A (agouti), first allele")).toBe(shown);
+  });
+
+  test("the right and down arrows go forward, the left and up arrows back, the first going back to the last", () => {
+    draw(createElement(Stateful, { first: wildType("XY") }));
+    const seen: string[] = [];
+    for (const key of ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"]) {
+      press(toggleOf(C1), key);
+      seen.push(shownBy(C1));
+    }
+    expect(seen).toEqual([
+      "c, albino",
+      "cs, colourpoint (Siamese)",
+      "c, albino",
+      "C, full colour",
+    ]);
+  });
+
+  test("the sex chromosomes go in the builder's order, XY, XX, XXY and XY again, and an O/o female made XY and XX again is O/o", () => {
+    draw(createElement(Stateful, { first: wildType("XY") }));
+    const complement = "Sex chromosomes";
+    act(() => {
+      toggleOf(complement).click();
+    });
+    // One press from the first cat gives a female.
+    expect(shownBy(complement)).toBe("XX, female");
+    // O/o, whatever the new X carried.
+    for (const [row, wanted] of [
+      ["O (orange), first X", "O, orange"],
+      ["O (orange), second X", "o, non-orange"],
+    ] as const) {
+      if (shownBy(row) !== wanted) press(toggleOf(row), "ArrowRight");
+      expect(shownBy(row)).toBe(wanted);
+    }
+    const seen = [shownBy(complement)];
+    for (let step = 0; step < 3; step += 1) {
+      act(() => {
+        toggleOf(complement).click();
+      });
+      seen.push(shownBy(complement));
+    }
+    expect(seen).toEqual([
+      "XX, female",
+      "XXY, male with an extra X chromosome",
+      "XY, male",
+      "XX, female",
+    ]);
+    expect(shownBy("O (orange), first X")).toBe("O, orange");
+    expect(shownBy("O (orange), second X")).toBe("o, non-orange");
+    press(toggleOf(complement), "ArrowLeft");
+    expect(shownBy(complement)).toBe("XY, male");
+  });
+
+  test("each press calls onChange once, with the whole genotype and the toggle's new name", () => {
+    const calls: Genotype[] = [];
+    const names: string[] = [];
+    draw(
+      createElement(GenotypeEditor, {
+        value: wildType("XY"),
+        spare: null,
+        onChange: (next, _spare, pressed) => {
+          calls.push(next);
+          names.push(pressed.text);
+        },
+        complements: ["XX", "XY", "XXY"],
+        language: "en",
+      }),
+    );
+    act(() => {
+      toggleOf("KIT (white), second allele").click();
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.autosomes.KIT).toEqual(["wwt", "wg"]);
+    expect(names).toEqual(["KIT (white), second allele: wg, gloves"]);
+  });
+});
+
+describe("after a press, on a narrow screen", () => {
+  /** The line under a row that names its alleles after a press, or null. */
+  function lineOf(row: string): string | null {
+    const found = [...group(row).querySelectorAll(":scope > p")];
+    return found.length === 0 ? null : (found[0]?.textContent ?? null);
+  }
+
+  test("a line under the row names both alleles and marks the hidden one; it goes when another row is pressed", () => {
+    draw(createElement(Stateful, { first: wildType("XY") }));
+    expect(lineOf("C (colour)")).toBeNull();
+    act(() => {
+      toggleOf("C (colour), first allele").click();
+    });
+    expect(lineOf("C (colour)")).toBe(
+      "cb sepia (Burmese) (hidden) · C full colour",
+    );
+    act(() => {
+      toggleOf("A (agouti), second allele").click();
+    });
+    expect(lineOf("C (colour)")).toBeNull();
+    expect(lineOf("A (agouti)")).toBe("A agouti · a non-agouti (hidden)");
+  });
+
+  test("the line goes when the row's summary opens, and the sex chromosomes leave none", () => {
+    draw(createElement(Stateful, { first: wildType("XY") }));
+    act(() => {
+      toggleOf("O (orange), allele on the X").click();
+    });
+    expect(lineOf("O (orange)")).toBe("O orange");
+    const narrow = infoButtons().narrow.find(
+      (button) =>
+        button.getAttribute("aria-label") === "About locus O (orange)",
+    );
+    act(() => {
+      narrow?.click();
+    });
+    expect(lineOf("O (orange)")).toBeNull();
+    act(() => {
+      toggleOf("Sex chromosomes").click();
+    });
+    expect(container.querySelectorAll('[role="group"] > p')).toHaveLength(0);
+  });
+});
+
+describe("a toggle's name and the editor's description", () => {
+  test("the element that names a toggle is hidden, so that reading mode does not read it twice", () => {
+    drawOne(wildType("XY"));
+    for (const toggle of toggles()) {
+      const id = toggle.getAttribute("aria-labelledby") ?? "";
+      expect(document.getElementById(id)?.hidden).toBe(true);
+    }
+  });
+
+  test("the editor's group is described by the text the page names", () => {
+    draw(
+      createElement("p", { id: "hint" }, "Click an allele"),
+      createElement(GenotypeEditor, {
+        value: wildType("XY"),
+        spare: null,
+        onChange: () => undefined,
+        complements: ["XY"],
+        language: "en",
+        describedBy: "hint",
+      }),
+    );
+    const editor = container.querySelector('[role="group"][aria-label]');
+    expect(editor?.getAttribute("aria-describedby")).toBe("hint");
+    for (const toggle of toggles()) {
+      expect(toggle.hasAttribute("aria-describedby")).toBe(false);
+    }
+  });
 });
 
 describe("a value the editor does not offer", () => {
@@ -371,7 +591,7 @@ function wait(ms: number): void {
   });
 }
 
-/** A key pressed on a closed menu. */
+/** A key pressed on a control. */
 function press(element: Element, key: string): void {
   act(() => {
     element.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key }));
@@ -393,10 +613,10 @@ function infoButtons(): { wide: HTMLElement[]; narrow: HTMLElement[] } {
 }
 
 describe("the locus the user moved to (section 7)", () => {
-  test("a change of an allele reports its locus; the focus of a menu alone does not", () => {
+  test("a change of an allele reports its locus; the focus of a toggle alone does not", () => {
     const moves = drawRecording(wildType("XY"));
-    const [first] = menusOf("C (colour), first allele");
-    if (!(first instanceof HTMLElement)) throw new Error("no menu");
+    const [first] = togglesOf("C (colour), first allele");
+    if (!(first instanceof HTMLElement)) throw new Error("no toggle");
     act(() => {
       first.focus();
     });
@@ -407,8 +627,8 @@ describe("the locus the user moved to (section 7)", () => {
 
   test("a change of the complement reports O", () => {
     const moves = drawRecording(wildType("XY"));
-    const [complement] = menusOf("Sex chromosomes");
-    if (complement === undefined) throw new Error("no menu");
+    const [complement] = togglesOf("Sex chromosomes");
+    if (complement === undefined) throw new Error("no toggle");
     press(complement, "ArrowRight");
     expect(moves).toEqual([["O", "change"]]);
   });
@@ -439,8 +659,8 @@ describe("the locus the user moved to (section 7)", () => {
     vi.useFakeTimers();
     try {
       const moves = drawRecording(wildType("XY"));
-      const [first] = menusOf("C (colour), first allele");
-      if (first === undefined) throw new Error("no menu");
+      const [first] = togglesOf("C (colour), first allele");
+      if (first === undefined) throw new Error("no toggle");
       press(first, "ArrowRight");
       expect(moves).toEqual([["C", "change"]]);
       for (const name of ["A (agouti)", "T (tabby)", "Ti (ticked)"]) {

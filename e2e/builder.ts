@@ -1,8 +1,8 @@
 /**
  * What the flows of the builder share: opening the page with the
  * browser's random source fixed, so that the seeds are known; choosing an
- * allele or the sex chromosomes in the editor's menus by the names a user
- * sees, taken from the texts; and reading the cat.
+ * allele or the sex chromosomes with the editor's toggles by the names a
+ * user hears, taken from the texts; and reading the cat.
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 // Node, which runs the flows, imports JSON only with its type named.
@@ -88,16 +88,7 @@ export function symbol(locus: string, allele: string): string {
   return found.symbol.base + (found.symbol.sup ?? "");
 }
 
-/** The accessible name of an allele's option in an open list: its symbol and its short name. */
-export function alleleName(
-  locus: string,
-  allele: string,
-  language: Language,
-): string {
-  return `${symbol(locus, allele)} ${text(`allele.${locus}.${allele}.name`, language)}`;
-}
-
-/** The value of a closed menu, as a screen reader reads it: "a, non-agouti". */
+/** The value of a toggle, as a screen reader reads it: "a, non-agouti". */
 export function alleleValue(
   locus: string,
   allele: string,
@@ -161,27 +152,44 @@ function escaped(words: string): string {
 }
 
 /**
- * The menu of the editor whose accessible name is `label`: its button,
- * named by the label and then the value it shows.
+ * The toggle of the editor whose words are `label`, "A (agouti), first
+ * allele": its button, named by the label and then the value it shows.
  */
-export function menu(page: Page, label: string): Locator {
+export function toggle(page: Page, label: string): Locator {
   return page.getByRole("button", {
-    name: new RegExp(`^${escaped(label)} `),
+    name: new RegExp(`^${escaped(label)}: `),
   });
 }
 
-/** The name of a menu showing `value`: its label, then its value. */
-export function menuName(label: string, value: string): string {
-  return `${label} ${value}`;
+/** The name of a toggle showing `value`: its label, then its value. */
+export function toggleName(label: string, value: string): string {
+  return `${label}: ${value}`;
 }
 
-/** Chooses an option of a menu by its accessible name, with the pointer. */
-export async function choose(menu: Locator, option: string): Promise<void> {
-  const page = menu.page();
-  await menu.click();
-  const listbox = page.getByRole("listbox");
-  await listbox.getByRole("option", { name: option, exact: true }).click();
-  await expect(listbox).toHaveCount(0);
+/** The accessible name of a toggle, as the hidden element that names it holds it. */
+async function nameOf(target: Locator): Promise<string> {
+  const id = (await target.getAttribute("aria-labelledby")) ?? "";
+  return target
+    .page()
+    .evaluate((id) => document.getElementById(id)?.textContent ?? "", id);
+}
+
+/**
+ * Presses a toggle with the pointer until it shows `value`, "a,
+ * non-agouti", one press at a time, each waited for; no press when it
+ * shows it already, so that a flow setting a whole genotype makes no
+ * action that changes nothing.
+ */
+export async function cycleTo(target: Locator, value: string): Promise<void> {
+  // No locus has more than four alleles, nor the toggle of the sex
+  // chromosomes more than three values.
+  for (let press = 0; press <= 4; press += 1) {
+    const name = await nameOf(target);
+    if (name.endsWith(`: ${value}`)) return;
+    await target.click();
+    await expect.poll(() => nameOf(target)).not.toBe(name);
+  }
+  throw new Error(`the toggle never showed ${value}`);
 }
 
 /** The pair of alleles at an autosomal locus, chosen in order. */
@@ -193,14 +201,12 @@ export async function setPair(
   second: string,
 ): Promise<void> {
   const label = locusLabel(locus, language);
-  await chooseIfNot(
-    menu(page, text("genotypeEditor.allele1", language, { locus: label })),
-    alleleName(locus, first, language),
+  await cycleTo(
+    toggle(page, text("genotypeEditor.allele1", language, { locus: label })),
     alleleValue(locus, first, language),
   );
-  await chooseIfNot(
-    menu(page, text("genotypeEditor.allele2", language, { locus: label })),
-    alleleName(locus, second, language),
+  await cycleTo(
+    toggle(page, text("genotypeEditor.allele2", language, { locus: label })),
     alleleValue(locus, second, language),
   );
 }
@@ -211,11 +217,9 @@ export async function setComplement(
   language: Language,
   complement: "XX" | "XY" | "XXY",
 ): Promise<void> {
-  const words = text(`complement.${complement}`, language);
-  await chooseIfNot(
-    menu(page, text("genotypeEditor.complement", language)),
-    words,
-    words,
+  await cycleTo(
+    toggle(page, text("genotypeEditor.complement", language)),
+    text(`complement.${complement}`, language),
   );
 }
 
@@ -232,30 +236,10 @@ export async function setX(
       : ["genotypeEditor.x1", "genotypeEditor.x2"];
   for (const [index, key] of keys.entries()) {
     const allele = alleles[index] ?? "";
-    await chooseIfNot(
-      menu(page, text(key, language, { locus })),
-      alleleName("O", allele, language),
+    await cycleTo(
+      toggle(page, text(key, language, { locus })),
       alleleValue("O", allele, language),
     );
-  }
-}
-
-/**
- * Chooses an option of a menu unless the menu shows it already, so that a
- * flow setting a whole genotype makes no action that changes nothing.
- */
-async function chooseIfNot(
-  target: Locator,
-  option: string,
-  value: string,
-): Promise<void> {
-  const name = (await target.getAttribute("aria-labelledby")) ?? "";
-  const shown = await target.page().evaluate((ids) => {
-    const [, valueId] = ids.split(" ");
-    return document.getElementById(valueId ?? "")?.textContent ?? "";
-  }, name);
-  if (shown !== value) {
-    await choose(target, option);
   }
 }
 

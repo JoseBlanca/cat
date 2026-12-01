@@ -13,7 +13,7 @@ import { expect, test } from "./axe.ts";
 import {
   GLOSSARY,
   locusLabel,
-  menu,
+  toggle,
   openBuilder,
   recordAnnouncements,
   setComplement,
@@ -307,7 +307,7 @@ for (const language of ["en", "es"] as const) {
       await openBuilder(page, language);
       const words = text("genes.editorHint.button", language);
       const read = text(key, language, { info: words });
-      const hint = page.getByText(read);
+      const hint = page.getByText(read, { exact: true });
       await expect(hint).toBeVisible();
       await expect(hint.locator('svg[aria-hidden="true"]')).toHaveCount(1);
       // Seen: the icon in place of the words, which take no room.
@@ -345,7 +345,7 @@ test("the Tab key moving past the rows does not change the panel, and the status
   await page.setViewportSize({ width: 1280, height: 900 });
   await openBuilder(page, "en");
   const said = await recordAnnouncements(page);
-  await menu(page, text("genotypeEditor.complement", "en")).focus();
+  await toggle(page, text("genotypeEditor.complement", "en")).focus();
   for (let step = 0; step < 20; step += 1) {
     await page.keyboard.press("Tab");
   }
@@ -353,7 +353,7 @@ test("the Tab key moving past the rows does not change the panel, and the status
   expect(await said()).toEqual([]);
   // After a change, the focus moving on keeps the locus of the change.
   await setPair(page, "en", "D", "d", "d");
-  await menu(
+  await toggle(
     page,
     text("genotypeEditor.allele1", "en", { locus: locusLabel("L", "en") }),
   ).focus();

@@ -20,8 +20,20 @@
     "en": "Cat coat genetics: home"
   },
   "builder.reroll.about": {
-    "es": "Este botón representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos.",
-    "en": "This button stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model."
+    "es": "Este botón representa el azar y genes que no modelamos.",
+    "en": "This button stands for chance and genes we don't model."
+  },
+  "builder.announce.pressed": {
+    "es": "{toggle}. {cat}",
+    "en": "{toggle}. {cat}"
+  },
+  "builder.reroll.why": {
+    "es": "¿Por qué?",
+    "en": "Why?"
+  },
+  "builder.reroll.whyText": {
+    "es": "Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos.",
+    "en": "The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model."
   },
   "builder.reroll": {
     "es": "Otro gato con este genotipo",

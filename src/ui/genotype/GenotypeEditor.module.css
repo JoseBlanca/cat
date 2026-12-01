@@ -41,10 +41,10 @@
   font-weight: 600;
 }
 
-/* One row: the name of the locus, and its menus beside it; on a narrow
-   screen the name wraps above the menus, and nothing has a fixed width
-   (WCAG 1.4.10). As compact as the target size of the menus allows (the
-   owner's amendment B of 1 December 2026). */
+/* One row: the name of the locus, and its toggles beside it; on a narrow
+   screen the name wraps above the toggles, and nothing has a fixed width
+   (WCAG 1.4.10). As compact as the target size of the toggles allows (the
+   owner's amendments B and D of 1 December 2026). */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -78,16 +78,25 @@
   padding-inline: var(--space-1);
 }
 
-/* The Y of an XY male stands where a second menu stands in the other
-   rows, as wide as a menu at its narrowest, so that his one menu lines
-   up with the first allele of every row. */
+/* The Y of an XY male stands where a second toggle stands in the other
+   rows, as wide as a toggle at its narrowest, so that his one toggle
+   lines up with the first allele of every row. */
 .yInPlace {
-  min-inline-size: var(--menu-min);
+  min-inline-size: var(--toggle-min);
 }
 
 .wideOnly,
 .narrowOnly {
   display: inline-flex;
+}
+
+/* After a press, on a narrow screen, the alleles of the row with their
+   names, the hidden ones marked (amendment D). */
+.pressedLine {
+  flex-basis: 100%;
+  margin-block-end: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 /* The summary of the gene under its row, the whole width of the row. */
@@ -107,10 +116,33 @@
   .wideOnly {
     display: none;
   }
+
+  /* The sticky picture of the cat covers the top of the window on one
+     column. A control of a block's first row keeps, besides the picture's
+     height, the height of the block's heading, so that the focus reaching
+     it brings the heading out from under the picture too (screen.md,
+     section 5). --stage-narrow-block is the page's
+     (BuilderApp.module.css), inherited; with no such page it is 0. */
+  .block > .row:first-of-type *,
+  .block > .row:first-of-type {
+    scroll-margin-block-start: calc(
+      var(--stage-narrow-block, 0rem) + var(--text-sm) * var(--leading-body) +
+        var(--space-2)
+    );
+  }
+}
+
+/* As wide as a toggle on one column and on a touch screen
+   (CycleButton.module.css). */
+@media (width < 52em), (pointer: coarse) {
+  .yInPlace {
+    min-inline-size: var(--target-touch);
+  }
 }
 
 @media (width >= 52em) {
   .narrowOnly,
+  .pressedLine,
   .under {
     display: none;
   }
