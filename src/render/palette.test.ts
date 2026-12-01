@@ -79,7 +79,7 @@ function genotypes(): Genotype[] {
 }
 
 describe("palette.json", () => {
-  test("is read, with the colours of the domain spec and the starting values of the spec", () => {
+  test("is read, with the colours of the domain spec, the starting values of the spec and the patch counts calibrated", () => {
     const read = palette();
     expect(read.version).toBe(1);
     expect(read.eumelanin).toEqual({
@@ -116,12 +116,12 @@ describe("palette.json", () => {
       20, 35, 45, 52, 60, 66, 72, 80, 88, 95,
     ]);
     expect(read.tortiePatches.small).toEqual({
-      count: 16,
+      count: 52,
       minRadius: 18,
       maxRadius: 34,
     });
     expect(read.tortiePatches.large).toEqual({
-      count: 7,
+      count: 13,
       minRadius: 40,
       maxRadius: 70,
     });
@@ -250,7 +250,7 @@ describe("readPalette refuses", () => {
       {
         kind: "invalidField",
         path: "tortiePatches.small",
-        found: '{"count":16,"minRadius":40,"maxRadius":34}',
+        found: '{"count":52,"minRadius":40,"maxRadius":34}',
       },
     ],
     [

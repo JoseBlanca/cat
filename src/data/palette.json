@@ -162,7 +162,7 @@
     "tPercent": [20, 35, 45, 52, 60, 66, 72, 80, 88, 95]
   },
   "tortiePatches": {
-    "source": "plan-cat spec, section 3: starting values, to be calibrated",
+    "source": "plan-cat spec, section 3: the radii are the starting values; the counts are set so that the mean coverage of the field over seeds 0 to 199 is 0.50 (small) and 0.51 (large); to be tuned by eye",
     "field": [
       { "cx": 150, "cy": 134, "rx": 114, "ry": 102 },
       { "cx": 176, "cy": 282, "rx": 80, "ry": 100 },
@@ -172,7 +172,7 @@
       { "cx": 452, "cy": 196, "rx": 62, "ry": 82 },
       { "cx": 476, "cy": 106, "rx": 54, "ry": 58 }
     ],
-    "small": { "count": 16, "minRadius": 18, "maxRadius": 34 },
-    "large": { "count": 7, "minRadius": 40, "maxRadius": 70 }
+    "small": { "count": 52, "minRadius": 18, "maxRadius": 34 },
+    "large": { "count": 13, "minRadius": 40, "maxRadius": 70 }
   }
 }
