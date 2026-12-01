@@ -295,6 +295,30 @@
     "kind": "reference",
     "citation": "Strain GM, LSU deafness pages (summary of Bergsma & Brown 1971 and Mair 1973): https://lsu.edu/vetmed/deafness/catbreeds.php"
   },
+  "R75": {
+    "kind": "reference",
+    "citation": "NCBI Gene and RefSeq records for *Felis catus*, F.catus_Fca126_mat1.0 (GCF_018350175.1), Annotation Release 105, read through E-utilities (esummary, elink, efetch). Gene IDs 101083752, 492297, 554339, 751100, 780791, 101101437, 101099547, 493766, 100136904; transcripts and proteins as listed in section 10.13; reference bases fetched from the NC_ chromosome records. https://www.ncbi.nlm.nih.gov/gene/ and https://www.ncbi.nlm.nih.gov/nuccore/"
+  },
+  "R76": {
+    "kind": "reference",
+    "citation": "Ensembl release 116, *Felis catus* (assembly F.catus_Fca126_mat1.0, GCA_018350175.1), REST API lookup by symbol and by region. https://rest.ensembl.org/ ; https://www.ensembl.org/Felis_catus/"
+  },
+  "R77": {
+    "kind": "reference",
+    "citation": "UniProtKB entries, function comments: cat Q865F0 (ASIP), Q2VPW6 (TYRP1), P55033 (TYR), M3WHG5 (MLPH, unreviewed), M3XFH7 (LVRN), Q28889 (KIT), M3X9S6 (FGF5); human Q6ZRI8 (ARHGAP36), Q9BV36 (MLPH), Q6Q4G3 (LVRN), Q9UBT3 (DKK4). https://www.uniprot.org/"
+  },
+  "R78": {
+    "kind": "reference",
+    "citation": "OMIA variant tables of the cat phene pages 001201, 000201, 001249, 000202, 000031, 001429, 001484, 000209, 001737, 001580 and 000439 (suffix -9685), page versions \"last updated 01 Dec 2026\". https://omia.org/"
+  },
+  "R79": {
+    "kind": "reference",
+    "citation": "OMIA 001438-9685, Coat colour, silver (https://omia.org/OMIA001438/9685/), and OMIA 001584-9685, Coat colour, melanin inhibitor (https://omia.org/OMIA001584/9685/); both \"Key variant known: no\"."
+  },
+  "R80": {
+    "kind": "reference",
+    "citation": "Turner P, Robinson R. 1980. Melanin inhibitor: a dominant gene in the domestic cat. *J Hered* 71:427. PMID 7217657. Cited through OMIA 001584; not read."
+  },
   "research 1": {
     "kind": "section",
     "title": "Locus-by-locus verification"
@@ -434,5 +458,65 @@
   "research 9.12": {
     "kind": "section",
     "title": "Implications for drawing a hair in the app"
+  },
+  "research 10": {
+    "kind": "section",
+    "title": "Molecular data per locus, for the gene pages"
+  },
+  "research 10.1": {
+    "kind": "section",
+    "title": "The two meanings of \"gene\": text for the site"
+  },
+  "research 10.2": {
+    "kind": "section",
+    "title": "O (Orange): ARHGAP36"
+  },
+  "research 10.3": {
+    "kind": "section",
+    "title": "A (Agouti): ASIP"
+  },
+  "research 10.4": {
+    "kind": "section",
+    "title": "B (Brown): TYRP1"
+  },
+  "research 10.5": {
+    "kind": "section",
+    "title": "C (Colour): TYR"
+  },
+  "research 10.6": {
+    "kind": "section",
+    "title": "D (Dilute): MLPH"
+  },
+  "research 10.7": {
+    "kind": "section",
+    "title": "I (Inhibitor, silver): no molecular gene"
+  },
+  "research 10.8": {
+    "kind": "section",
+    "title": "T (Tabby): LVRN (Taqpep)"
+  },
+  "research 10.9": {
+    "kind": "section",
+    "title": "Ti (Ticked): DKK4"
+  },
+  "research 10.10": {
+    "kind": "section",
+    "title": "Sp (Spotted): no molecular gene"
+  },
+  "research 10.11": {
+    "kind": "section",
+    "title": "KIT (W, S, w+, w^g): KIT"
+  },
+  "research 10.12": {
+    "kind": "section",
+    "title": "L (Long hair): FGF5"
+  },
+  "research 10.13": {
+    "kind": "section",
+    "title": "Summary tables for the data file"
+  },
+  "research 10.14": {
+    "kind": "section",
+    "title": "What remained UNVERIFIED"
   }
 }

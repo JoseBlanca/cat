@@ -33,6 +33,7 @@ sections of the research. Keys:
 | `genes.panel.thisCat` | "This cat: {genotype}" |
 | `genes.panel.carried` | the mark of an allele the cat carries |
 | `genes.editorHint.wide`, `.narrow` | the visible line above the editor that says where the explanation is |
+| `genes.panel.locus` | the summary's heading, "Locus {locus}" |
 | `genes.info` | the name of a row's info button, with `{locus}` |
 | `genes.link` | the link to the gene's page (used once the pages exist) |
 | `genes.status.<status>` | what is known of a locus, for each `status` of `loci.json` |
@@ -77,7 +78,8 @@ locus; every entry of that locus carries them.
 | `genes.panel.carried` | en este gato | in this cat |
 | `genes.editorHint.wide` | El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor. | Each row's "About locus…" button explains its gene in the panel beside the editor. |
 | `genes.editorHint.narrow` | El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila. | Each row's "About locus…" button explains its gene under the row. |
-| `genes.info` | Sobre el {locus} | About {locus} |
+| `genes.panel.locus` | Locus {locus} | Locus {locus} |
+| `genes.info` | Sobre el locus {locus} | About locus {locus} |
 | `genes.link` | Más sobre este gen | More about this gene |
 | `genes.status.geneAndVariant` | gen y variante conocidos | gene and variant known |
 | `genes.status.gene` | gen conocido | gene known |
@@ -87,9 +89,13 @@ locus; every entry of that locus carries them.
 | `genes.line.mappedOnly` | Gen desconocido; situado en el cromosoma {chromosome} | Gene unknown; mapped to chromosome {chromosome} |
 | `genes.line.unknown` | Gen desconocido, y sin situar en ningún cromosoma | Gene unknown, and not mapped to any chromosome |
 
-`genes.info` takes the locus's label with a lower-case first letter in
-Spanish, "Sobre el locus A (agutí)"; in English "About locus A
-(agouti)". Source of the intro: research, section 10.1, in the frame the
+`genes.info` and `genes.panel.locus` take the locus's label, which
+since the owner's amendment of 1 December 2026 has no word "Locus",
+"A (agouti)" (`genotype-editor.md`, amendment B); they put the word
+back, "Sobre el locus A (agutí)", "About locus A (agouti)", "Locus A
+(agouti)". The panel's entries that state no fact, its heading and the
+words around the summary, cite research 10.1, the frame of the panel,
+so that every entry of the file names its sources. Source of the intro: research, section 10.1, in the frame the
 owner gave on 1 December 2026.
 
 **O**, *ARHGAP36* (sources: R1, R2, R77, research 10.2, 4.2):

@@ -685,10 +685,11 @@ three are added by this design.
   and the artwork, which is 35 KB gzipped (section 9). The nearest measured figure:
   popnei_web's first script, with the same React and React Aria, was
   113.30 KB gzipped in English alone (`.claude/skills/coding/configs.md`).
-  The budget for the builder's first load is 160 KB gzipped, scripts
-  and artwork together, decided by the owner, who accepted a larger first
-  load on 1 December 2026; it was 150 KB. A page over it comes back to
-  this design. Measured at commit `ac6be44`: the home page loads one
+  The budget for the builder's first load is 200 KB gzipped, scripts
+  and artwork together, decided by the owner on 1 December 2026, after
+  seeing phase 5 of the builder, for the gene panel and its glossary; it
+  was 160 KB earlier the same day, and 150 KB before that. A page over
+  it comes back to this design. Measured at commit `ac6be44`: the home page loads one
   script of 83.80 KB gzipped, mostly react-dom. Measured on 1 December
   2026, once `sources.json` had left the page (it was 8.7 KB of the
   159.8 KB the builder first loaded): the builder loads 150.46 KB

@@ -18,7 +18,11 @@ described as chance and genes we don't model. **Phase 6, revised,
 and approved by the owner**, 1 December 2026, decided by the owner
 the same day and revised after a spec-reviewer and a first-reader: the
 editor's rows grouped in blocks, and a gene panel beside the editor;
-the parts marked "phase 6" await approval. It serves the
+the parts marked "phase 6" await approval. **Amended by the owner on 1
+December 2026**, after seeing phase 5 (`genotype-editor.md`, its
+amendments A and B): the uncertainty marks leave the editor for the
+gene panel, and the editor is smaller, its row labels without the word
+"Locus", "O (orange)", its rows compact and its info buttons small. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
@@ -148,7 +152,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | pointed | c<sup>s</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>b</sup>: a paler body, darker points; eyes forced | |
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
-| uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; in the editor, "gene unknown" in the rows of I and Sp, the note of an assumed dominance under Sp always, and under KIT while S/w<sup>g</sup> is chosen (`genotype-editor.md`) | |
+| uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; in the gene panel on I or Sp, the status line, "gene unknown", and on Sp and KIT the marks of an assumed dominance; none of these in the editor (amendment A of `genotype-editor.md`) | move to I, Sp or KIT to read them |
 | narrow, 320 px | one column: the cat, then the editor, the whole width; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two menus; an opened list or summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |

@@ -624,6 +624,402 @@ Ideas only, not sources: hobbyist pages (for example messybeast.com and sparrows
 
 ---
 
+## 10. Molecular data per locus, for the gene pages
+
+Added 1 December 2026. This section gathers, for each v1 locus, what a gene page of the site needs in order to show two things side by side: the **molecular gene**, a DNA sequence at one place on one chromosome that can be described in a single cat, with the protein it encodes and what that protein does; and the **Mendelian gene**, the variation at that place that segregates between cats, with each allele's molecular change and the phenotype it gives. Every accession, coordinate and variant name below was read on 1 December 2026 from NCBI Gene and RefSeq (E-utilities), Ensembl (REST API, release 116), UniProt (REST API) and the OMIA phene pages [R75–R78]. Where a variant name is written on a reference sequence, I also fetched that sequence and checked that the reference base and amino acid are the ones the name claims; those checks are reported as "checked on the sequence". The frameshift consequences were recomputed by translating the RefSeq coding sequence with the variant applied; where that disagrees with or adds to OMIA, it says "computed here".
+
+Terms used below:
+
+- **Fca126** is the reference assembly F.catus_Fca126_mat1.0 (GCF_018350175.1), the one NCBI annotation release 105 and Ensembl release 116 both use. It is built from one haplotype of one cat, so at some loci it carries a derived allele, not the wild type; this happens at four loci below.
+- **felCat9** is the previous assembly, Felis_catus_9.0 (GCF_000181335.3). It appears below only where a source gives a position on it and no Fca126 position exists: the orange deletion, which Kaelin et al. and OMIA give only on felCat9. The same base has different numbers on the two assemblies.
+- An **isoform** is one of several proteins made from one gene by different transcripts (different first exons, or different exons spliced in). NCBI numbers its predicted ones **X1, X2, …**; the numbers are labels, not a ranking.
+- A **RefSeq** accession is NCBI's curated reference sequence: **NM_/NP_** are an mRNA and its protein that are based on cat cDNA and are marked PROVISIONAL (not yet reviewed by NCBI staff); **XM_/XP_** are mRNA and protein models predicted from the genome by NCBI's annotation pipeline; **NC_** is a chromosome of the assembly. Only five of the nine genes have an NM_ record. For the other four, OMIA names the variants on an XM_ model, and so does this section.
+- **HGVS** names a variant on a reference sequence: **c.** positions count from the A of the start codon of the mRNA, **g.** positions count along the chromosome, **p.** gives the effect on the protein (with parentheses when it is predicted, not measured). "fs\*12" means a frameshift whose new stop codon is the twelfth codon counting the first changed one. **delins** is a deletion and insertion at the same place, bases replaced by other bases (c.1035_1036delinsCA: the two bases at 1035–1036 replaced by CA). **insN[617]** is an insertion of 617 bases whose sequence the name does not spell out. **dup** is a duplication; **=** means the reference already has that base.
+- **In cis** means on the same chromosome copy, so the two changes are inherited together as one haplotype.
+- **FERV1** is a feline endogenous retrovirus: the DNA copy of an old retrovirus, inherited in the cat genome. A full copy is flanked by two identical **long terminal repeats (LTRs)**, a few hundred bases each; a **solo LTR** is a single LTR left when the rest of the copy was lost by recombination between the two.
+- A **phene page** of OMIA is its entry for one trait in one species (for example OMIA 000201-9685, agouti in the cat); a **variant ID** is OMIA's number for one variant in the table of that page.
+- Coordinates are 1-based and inclusive, as OMIA and the NCBI web pages show them; (+) and (−) give the strand the gene is read from.
+
+### 10.1 The two meanings of "gene": text for the site
+
+This is the teaching paragraph, in English, in the frame the spec owner gave on 1 December 2026. The Spanish text will be written natively by the site with the same content, not translated from this paragraph.
+
+> We can talk about two things when we say "gene". The **molecular gene** is a stretch of DNA at one place on one chromosome, a sequence we can read and describe in a single cat: the *ASIP* gene, for example, lies on chromosome A3 and encodes the agouti signalling protein. The **Mendelian gene** is what Mendel called a factor. It exists only as variation between individuals: we see it because some cats differ from others, and because the difference is passed on in predictable proportions. An **allele** is one of those variants. The familiar ratios among the kittens, 3:1, 1:2:1, 9:3:3:1, come from the segregation of that variation, one allele from each parent into each kitten, and not from the gene as a sequence. Two consequences follow. A Mendelian gene can be studied, and its ratios predicted, before anyone knows its molecular gene: the silver (Inhibitor) factor has been bred and predicted for decades, and its DNA is still unknown. And one Mendelian allele can stand for several different changes in the DNA: five different changes in *FGF5* have been found in long-haired cats, and the breeding data treat them all as the single long-hair allele l.
+
+Each locus below has the same two halves. **Molecular gene**: name, chromosome and position, the reference sequences, what the protein does in pigment or hair cells. **Mendelian gene**: the alleles the app offers (and those the research lists but v1 does not offer, marked "not in v1"), each with its DNA change, its effect on the protein, its mode of action and its phenotype; where several molecular variants form one Mendelian allele; and the genotype classes a gene page can draw.
+
+The genotype classes are for drawings in which only that locus varies. The other loci of the drawn cats should be held at one fixed genotype, called the **background** below, for example short-haired, black (B/B, D/D, C/C), mackerel tabby (A/A, T^M/T^M), no white (w+/w+), no silver (i/i); a locus that needs a different background says so.
+
+### 10.2 O (Orange): ARHGAP36
+
+**Molecular gene.** *ARHGAP36*, Rho GTPase activating protein 36. NCBI Gene ID 101083752 (https://www.ncbi.nlm.nih.gov/gene/101083752). Chromosome X, NC_058386.1:107,727,779–107,765,740 (+), 14 exons in the NCBI model; Ensembl ENSFCTG00005002776 spans X:107,674,967–107,765,737, so Ensembl's model starts about 53 kb further upstream than NCBI's. RefSeq has no NM_ for the cat: four predicted transcripts, of which isoform X1 is XM_006944007.5 / XP_006944069.1 (547 amino acids), the same length as the human protein (UniProt Q6ZRI8, 547 aa). No transcript is used for the variant name, because the variant is non-coding.
+
+**What the protein does.** UniProt (human Q6ZRI8) describes ARHGAP36 as a "GTPase activator for the Rho-type GTPases". In the cat, Kaelin et al. 2025 [R2] showed that its expression in melanocytes "leads to reduced levels of the PKA catalytic subunit". PKA is the enzyme that MC1R signalling activates (through cAMP) to switch a melanocyte from red-yellow phaeomelanin to black-brown eumelanin. So when *ARHGAP36* is switched on in melanocytes, they make phaeomelanin whatever MC1R and ASIP say. The gene is normally silent in melanocytes [R2].
+
+**Mendelian gene.** Two alleles, X-linked.
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| o (wild type) | yes | none | normal; not expressed in melanocytes | | no orange | |
+| O | yes | 5,076 bp deletion in the first intron, between alternative transcription start sites, removing an ultra-conserved non-coding element; felCat9 chrX:110,432,079–110,437,154 [R2]. OMIA lists NC_018741.3:g.110432079_110437152del (felCat9) | non-coding / regulatory: protein unchanged; the gene is switched on in melanocytes (skin RNA about 13× higher in orange cats [R2]) | gain of expression (regulatory) | orange (phaeomelanin only); tortoiseshell in O/o females | variant 1752 (phene 001201) |
+
+Notes, checked on 1 December 2026:
+
+- OMIA gives the O variant only on felCat9, with the note that "the cat sequenced for F.catus_Fca126_mat1.0 is orange", so the Fca126 reference itself carries the deletion, with the breakpoint at NC_058386.1:107,721,951_107,721,952. That point lies about 5.8 kb upstream of the start of the NCBI gene model and inside the Ensembl model. On Fca126 the O allele therefore cannot be written as a deletion; the wild-type allele is the one that carries extra sequence. That the Fca126 cat is orange is OMIA's statement; I did not check it on the sequence (UNVERIFIED here).
+- The two coordinate sets disagree by 2 bp at the right end: Kaelin et al. give 110,437,154 and a length of 5,076 bp, while OMIA's g.110432079_110437152del is 5,074 bp long. The reason is UNVERIFIED. The research quotes Kaelin's figure (section 1.1), which this section keeps.
+- OMIA's variant row says "Published by Toh et al. (2024)" but cites PubMed 39605675, which is the bioRxiv preprint of Kaelin et al. (22 November 2024), not Toh et al. [R1].
+- The convention line at the head of this document says that "OMIA has lifted all cat variants to Fca126". The O deletion is the exception: OMIA gives it only on felCat9, for the reason in the first note.
+
+One molecular variant, one Mendelian allele: both 2025 papers found the same deletion in all orange cats they typed, a single origin [R1, R2].
+
+Genotype classes to draw (the locus is X-linked, so males have one allele):
+
+| Genotype | Typical cat |
+| --- | --- |
+| O/Y (male) | red (orange) tabby; markings visible as deeper red (the markings are observed; their cause is a proposal of [R2], section 9.4) |
+| o/Y (male) | non-orange: black tabby on the background above |
+| O/O (female) | red tabby, as O/Y |
+| O/o (female) | tortoiseshell: patches of red and of black (torbie on an A/- background) |
+| o/o (female) | non-orange, as o/Y |
+
+The O page can add the rare tortoiseshell male (XXY or XX/XY chimera, section 4.2).
+
+### 10.3 A (Agouti): ASIP
+
+**Molecular gene.** *ASIP*, agouti signaling protein. NCBI Gene ID 492297 (https://www.ncbi.nlm.nih.gov/gene/492297). Chromosome A3, NC_058370.1:24,826,711–24,990,144 (−); Ensembl ENSFCTG00005028338. Reference for the variant name: NM_001009190.1 (https://www.ncbi.nlm.nih.gov/nuccore/NM_001009190.1), a 408 nt record that holds the coding sequence only (3 exons), and protein NP_001009190.1, 135 amino acids (UniProt Q865F0). The NCBI span of 164 kb includes predicted transcripts with extra upstream exons (13 exons in the gene model).
+
+**What the protein does.** ASIP is a small protein secreted by the dermal papilla of the hair follicle. UniProt (cat Q865F0, by similarity): "The binding of ASP to MC1R precludes alpha-MSH initiated signaling and thus blocks production of cAMP, leading to a down-regulation of eumelanogenesis (brown/black pigment) and thus increasing synthesis of pheomelanin (yellow/red pigment)." A pulse of ASIP during hair growth gives the yellow band of an agouti hair (section 9.1).
+
+**Mendelian gene.**
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| A (wild type) | yes | none | normal | | banded (agouti) hairs; tabby pattern visible | |
+| a | yes | NM_001009190.1:c.123_124del (published c.122_123delCA [R3]); NC_058370.1:g.24831083_24831084del | p.(M42Efs\*59): frameshift; the C-terminal domain is lost | loss of function | a/a: solid colour, tabby hidden ("ghost" markings at most) | variant 493 (phene 000201) |
+| A^Pbe (charcoal) | not in v1 | leopard-cat ASIP haplotype (section 5) | | | Bengal charcoal | phene 002549 |
+
+Checked on the sequence: c.123 and c.124 of NM_001009190.1 are C and A, the codon 42 is M, and the translated mutant gives p.(M42Efs\*59) as OMIA states. The published name c.122_123delCA points at a C and a C; the deleted CA is at c.123_124. The genome positions g.24831083–24831084 read TG on the + strand, which is CA on the gene's strand.
+
+Genotype classes to draw:
+
+| Genotype | Typical cat |
+| --- | --- |
+| A/A | black (brown) mackerel tabby |
+| A/a | the same: A is dominant |
+| a/a | solid black |
+
+A second row on an orange background (O/Y with A/A and with a/a) shows that the red cat keeps its markings in both: orange is epistatic to the agouti locus [R2, R28]. Whether ASIP still has a faint effect in orange agouti hairs is UNVERIFIED (section 9.4).
+
+### 10.4 B (Brown): TYRP1
+
+**Molecular gene.** *TYRP1*, tyrosinase related protein 1. NCBI Gene ID 554339 (https://www.ncbi.nlm.nih.gov/gene/554339). Chromosome D4, NC_058380.1:38,129,829–38,148,710 (+), 7 exons; Ensembl ENSFCTG00005011241. Reference: NM_001042560.2 (https://www.ncbi.nlm.nih.gov/nuccore/NM_001042560.2) / NP_001036025.2, 537 amino acids (UniProt Q2VPW6).
+
+**What the protein does.** TYRP1 is an enzyme of the melanosome, the organelle in which the melanocyte makes pigment. UniProt (cat Q2VPW6, by similarity) says it "catalyzes the oxidation of 5,6-dihydroxyindole-2-carboxylic acid (DHICA)" and "may regulate or influence the type of melanin synthesized". It works on the eumelanin branch only, so its loss turns black pigment brown and leaves phaeomelanin unchanged [R7, R9].
+
+**Mendelian gene.**
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| B (wild type) | yes | none | normal | | black eumelanin | |
+| b | yes | NM_001042560.2:c.1261+5G>A, in cis with c.8C>G | splice: 51–54 nt inserted in the mRNA, p.(A420_D421insX[17^18]) per OMIA after Schmidt-Küntzel [R7]; plus p.(A3G) | reduced function (hypomorph) | chocolate (brown) | variant 379 (phene 001249) |
+| b^l | yes | NM_001042560.2:c.298C>T; NC_058380.1:g.38130163C>T | p.(R100\*): stop codon | loss of function (null) | cinnamon (light brown); b/b^l is chocolate | variant 306 (phene 001249) |
+
+Checked on the sequence: c.298 is C in codon 100 (R), and c.8 is C in codon 3 (A), on NM_001042560.2. **The Fca126 reference carries the b haplotype.** The genome reads A at NC_058380.1:38,142,265 (c.1261+5) and G at 38,129,873 (c.8), both the b bases; OMIA's note says the same for the splice site ("F.catus_Fca126_mat1.0 and NM_001042560.2 represent the A allele"). So OMIA's g. name "NC_058380.1:38142265G>A" is written from wild type to b, although the reference already has the A. The c. names on NM_001042560.2 are unaffected, because that mRNA is from cDNA and carries C at c.8. Conversely, OMIA notes that the older felCat9 reference carried the b^l T at c.298.
+
+Genotype classes to draw (on a solid a/a background, where the eumelanin colour is clearest; a tabby row can follow):
+
+| Genotype | Typical cat |
+| --- | --- |
+| B/B, B/b, B/b^l | black |
+| b/b, b/b^l | chocolate |
+| b^l/b^l | cinnamon |
+
+### 10.5 C (Colour): TYR
+
+**Molecular gene.** *TYR*, tyrosinase. NCBI Gene ID 751100 (https://www.ncbi.nlm.nih.gov/gene/751100). Chromosome D1, NC_058377.1:43,917,548–44,023,716 (−); Ensembl ENSFCTG00005016519. RefSeq has no NM_ for cat *TYR*. OMIA names the variants on the predicted transcript XM_045038634.1 (https://www.ncbi.nlm.nih.gov/nuccore/XM_045038634.1, isoform X2) / XP_044894569.1, 507 amino acids. The other model, XM_003992642.5 / XP_003992691.3, is 530 aa, and the reviewed UniProt entry P55033 is 529 aa. I aligned the three proteins: X1 and X2 are identical up to residue 455 and differ only in the C-terminal part, so every variant below, all before residue 456, has the same number on both transcripts.
+
+**What the protein does.** Tyrosinase is the copper enzyme that starts melanin synthesis in the melanosome. UniProt (cat P55033, by similarity): it "catalyzes the initial and rate limiting step in the cascade of reactions leading to melanin production from tyrosine", hydroxylating tyrosine to DOPA and oxidising DOPA to DOPA-quinone. Both eumelanin and phaeomelanin need it, so less tyrosinase activity pales both pigments (section 2.1), and none gives an albino.
+
+**Mendelian gene.**
+
+| Allele | In v1 | DNA change (XM_045038634.1) | Protein (XP_044894569.1) | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| C (wild type) | yes | none | normal | | full colour | |
+| c^b | yes | c.679G>T; NC_058377.1:g.44022819C>A | p.(G227W) | reduced activity | sepia (Burmese) | variant 121 (phene 000202) |
+| c^s | yes | c.904G>A (published c.940G>A [R6]); g.44013031C>T | p.(G302R) (also published G301R [R7]) | temperature-sensitive loss of activity | Siamese point | variant 122 |
+| c | yes | c.939del (published "c.975delC" [R8]); g.44012999del | p.(S314Pfs\*9) | loss of function (null) | albino | variant 494 |
+| c^2 | not in v1 | c.1204C>T; g.43927287G>A | p.(R402\*) | loss of function (null) | albino | variant 349 |
+| c^m | not in v1 | NC_058377.1:g.44012836_44012998dup, a 163 bp duplication in exon 2 and intron 2, which gives the transcript c.820_936delinsAATCTC | p.(I274_L312delinsNL): 39 residues replaced by 2, in frame | reduced activity, apparently temperature-sensitive [R4] | mocha | variant 1024 |
+
+Checked on the sequence: c.679 is G in codon 227 (G); c.904 is G in codon 302 (G); c.939 is the last C of a CCC run in codon 313–314; c.1204 is C in codon 402 (R); codon 274 is I and codon 312 is L. **The published c.940G>A for c^s cannot be right on either RefSeq transcript:** c.940 is a T, in codon 314 (S), on both XM_045038634.1 and XM_003992642.5. The published c. numbers for c^s (c.940) and c (c.975) are both 36 nt higher than OMIA's, while the published c^b number (c.679) is not; the cause of the offset is UNVERIFIED. The research already uses OMIA's numbers (section 1.1); the sequence check confirms them. The mutant translation of c.939del gives p.(S314Pfs\*9), as OMIA states. The Fca126 reference carries the wild-type base at c^b, c^s and c^2.
+
+Several molecular variants, one Mendelian allele: c and c^2 are two different null mutations with the same phenotype; the research recommends treating c^2 as c (section 1.2), and v1 does so by offering only c.
+
+Genotype classes to draw (on a solid black background, a/a; the dominance is C > c^b ≥ c^s > c, with c^m recessive to C):
+
+| Genotype | Typical cat |
+| --- | --- |
+| C/- | full colour, black; eyes gold, green or copper |
+| c^b/c^b, c^b/c | sepia: dark brown body, slightly darker points; gold eyes ("sable" in CFA, "brown" in FIFe). c^b/c drawn as c^b/c^b: UNVERIFIED (section 2.2) |
+| c^b/c^s | mink: medium contrast between body and points; aqua eyes |
+| c^s/c^s, c^s/c | point: pale body, dark (seal) points on ears, face, paws and tail; blue eyes. c^s/c drawn as c^s/c^s: UNVERIFIED (section 2.2) |
+| c/c | albino: white coat, pale blue eyes |
+
+The table follows section 2.2, which marks the c^b/c and c^s/c classes and all c^m classes as partly UNVERIFIED. A c^m row (not in v1) would draw c^m/c^m as lighter than sepia with aqua eyes [R4]; its exact shade is UNVERIFIED.
+
+### 10.6 D (Dilute): MLPH
+
+**Molecular gene.** *MLPH*, melanophilin. NCBI Gene ID 780791 (https://www.ncbi.nlm.nih.gov/gene/780791). Chromosome C1, NC_058375.1:218,193,106–218,236,641 (+); Ensembl ENSFCTG00005008966. Reference: NM_001079655.1 (https://www.ncbi.nlm.nih.gov/nuccore/NM_001079655.1) / NP_001073123.1, 569 amino acids.
+
+**What the protein does.** UniProt (human Q9BV36; the unreviewed cat entry M3WHG5 has the same text): melanophilin is a "Rab effector protein involved in melanosome transport", which "serves as link between melanosome-bound RAB27A and the motor protein MYO5A". The complex carries pigment granules out to the tips of the melanocyte's dendrites, from where they pass into the growing hair [R69]. Without it, pigment reaches the hair in fewer, larger clumps, and the coat looks paler (section 9.7).
+
+**Mendelian gene.**
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| D (wild type) | yes | none | normal | | dense colour | |
+| d | yes | NM_001079655.1:c.83del (published "c.83delT" [R10]); NC_058375.1:g.218197448del | p.(L28Rfs\*12): frameshift, protein of 38 residues instead of 569 | loss of function | dilute: black → blue, chocolate → lilac, cinnamon → fawn, red → cream | variant 495 (phene 000031) |
+
+Checked on the sequence: c.83 is T, codon 28 is L, and the translated mutant gives p.(L28Rfs\*12).
+
+Genotype classes to draw (on a solid background, then on red):
+
+| Genotype | Typical cat |
+| --- | --- |
+| D/D, D/d | black (or red) |
+| d/d | blue (or cream) |
+
+### 10.7 I (Inhibitor, silver): no molecular gene
+
+**Molecular gene: none known, so the page has no gene to show.** What is known:
+
+- **Mapping.** Menotti-Raymond et al. 2009 [R11] mapped silver by linkage to a 3.3 Mb interval on chromosome D2, 95.87–99.21 Mb on the 2009 assembly, peak LOD 10.5. The interval is syntenic with human chr10:118.58–121.85 Mb. *SILV* (*PMEL*) was excluded. The interval has not been lifted over to Fca126 (section 6).
+- **OMIA.** Silver is phene 001438-9685 [R79], "Key variant known: no", citing only [R11] (page last updated 1 December 2026). OMIA's link to OMIM 155550 is the human *PMEL* gene, which [R11] excluded in the cat. A second phene, 001584-9685 "melanin inhibitor", records the dominant factor described by Turner & Robinson 1980 [R80], also with no known variant [R79].
+- **Commercial tests.** The University of Missouri feline genetics laboratory offers a test for "the DNA variant causing the silver coat coloration" and states that "the gene that is disrupted is not yet determined" and that "the DNA variant acts dominantly" (page read 1 December 2026; it names no variant and cites no paper). The 2026 Siberian review reports that Petgeno announced silver-associated variants and a test in May 2023, and that some silver cats did not carry them [R12]. No peer-reviewed paper describing either test's variant was found (searched 1 December 2026). Candidate genes: none published.
+
+**Mendelian gene.** I > i, autosomal dominant. Dominance is the classical breeding description (OMIA 001584 cites Turner & Robinson 1980 [R80], not read), and the only current statement found is the Missouri laboratory's page, which cites no paper. Its effect: phaeomelanin is removed from the hair more than eumelanin [R11].
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| i (wild type) | yes | unknown | unknown | | normal ground colour | |
+| I | yes | unknown (unpublished variant used by commercial tests) | unknown | unknown | silver tabby (A/-), smoke (a/a), cameo (orange) | phene 001438, no variant |
+
+Genotype classes to draw (on an A/- tabby background, then on a/a, then on orange):
+
+| Genotype | Typical cat |
+| --- | --- |
+| I/I, I/i | silver tabby: black markings on a near-white ground (on a/a: smoke, a solid cat with white hair bases; on orange: cameo) |
+| i/i | brown (black) tabby with a warm ground |
+
+Whether I/I differs from I/i is not established [R12]; draw them alike.
+
+### 10.8 T (Tabby): LVRN (Taqpep)
+
+**Molecular gene.** *LVRN*, laeverin, also called *Taqpep* (transmembrane aminopeptidase Q) and *AQPEP*. NCBI Gene ID 101101437 (https://www.ncbi.nlm.nih.gov/gene/101101437). Chromosome A1, NC_058368.1:94,476,921–94,551,700 (+), 21 exons; Ensembl ENSFCTG00005023510. RefSeq has no NM_ for the cat: OMIA uses two predicted transcripts, XM_045057763.1 / XP_044913698.1 (isoform X1, 992 aa, the same length as UniProt M3XFH7) for T139N and W841\*, and XM_045057766.1 / XP_044913701.1 (isoform X2, 936 aa) for S59\* and D228N.
+
+**What the protein does.** A membrane-bound metalloprotease, an aminopeptidase that removes the first amino acid of peptides (UniProt human Q6Q4G3). In the cat, UniProt M3XFH7 adds from Kaelin et al. 2012 [R13]: "During skin development, may be required to establish the periodicity of tabby markings, initiating a pre-pattern at or before hair follicle development." In the coat it helps set which regions of fetal skin will later make dark hairs, which they do through Edn3 from the dermal papilla (section 9.2).
+
+**Mendelian gene.** OMIA writes the locus Ta.
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| T^M (wild type) | yes | none | normal | | mackerel: narrow, parallel stripes | |
+| t^b (Ta^b2) | yes, as t^b | XM_045057766.1:c.176C>A; NC_058368.1:g.94477275C>A | p.(S59\*) | loss of function | blotched (classic) | variant 307 (phene 001429) |
+| t^b (Ta^b1) | yes, as t^b | XM_045057766.1:c.682G>A; g.94477781G>A | p.(D228N) | loss of function | blotched | variant 124 |
+| t^b (Ta^b3) | yes, as t^b | XM_045057763.1:c.2522G>A; g.94536796G>A | p.(W841\*) | loss of function | blotched | variant 308 |
+| Ta^as | not in v1 | XM_045057763.1:c.416A>C as listed by OMIA; see the note | p.(T139N) as published | unknown; incompletely penetrant | "atypical swirl" | variant 1429 |
+
+Checked on the sequence: c.176 is C in codon 59 (S), c.682 is G in codon 228 (D), c.2522 is G in codon 841 (W). The two transcripts number the first 228 codons identically (I checked codons 59 and 228 on both), so all four variants can be named on the one transcript XM_045057763.1 with the same c. and p. numbers. For a data file, one transcript is simpler than OMIA's two.
+
+**The T139N row is inconsistent in OMIA.** In one line: the Fca126 reference carries A at c.416 (codon AAC, asparagine N139), which is the amino acid of the published variant name T139N; so on the reference the variant allele is already present, and the threonine allele is written c.416A>C p.(N139T). OMIA's row pairs c.416A>C with p.(T139N), which cannot both hold, and its note says the reference "represents the C allele", which the sequence contradicts. That N139 is the derived allele follows only from Kaelin et al.'s naming T139N [R13] and is not checked further here.
+
+Several molecular variants, one Mendelian allele: each of the three loss-of-function variants is associated with blotched [R13], and the site assumes they behave as the one allele t^b. That every combination of two of them gives blotched is what loss of function predicts; I did not find it tested in the sources read here (UNVERIFIED, an assumption of the site).
+
+Genotype classes to draw (A/- background, Ti+/Ti+, sp/sp):
+
+| Genotype | Typical cat |
+| --- | --- |
+| T^M/T^M, T^M/t^b | mackerel tabby |
+| t^b/t^b | blotched (classic) tabby: broad swirls and a "bullseye" on the flank |
+
+### 10.9 Ti (Ticked): DKK4
+
+**Molecular gene.** *DKK4*, dickkopf WNT signaling pathway inhibitor 4. NCBI Gene ID 101099547 (https://www.ncbi.nlm.nih.gov/gene/101099547). Chromosome B1, NC_058371.1:40,428,737–40,431,634 (+), 4 exons; Ensembl ENSFCTG00005021777 (whose model starts 13 kb further upstream, at 40,415,766). RefSeq has no NM_: XM_023252567.2 / XP_023108335.2, 221 amino acids (human DKK4, UniProt Q9UBT3, is 224 aa).
+
+**What the protein does.** DKK4 is a secreted inhibitor of WNT signalling. UniProt (human Q9UBT3): it "antagonizes canonical Wnt signaling by inhibiting LRP5/6 interaction with Wnt". In fetal cat skin, *Dkk4* is expressed in the regions that will become dark markings, and those regions later make dark hair through successive hair cycles [R14]. Like LVRN, it acts on the pattern laid down in fetal skin, before any pigment is made.
+
+**Mendelian gene.**
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ti+ (wild type) | yes | none | normal | | tabby pattern set by T | |
+| Ti^A (OMIA Ti^A) | yes, as Ti^A | XM_023252567.2:c.188G>A; NC_058371.1:g.40429492G>A | p.(C63Y); secretion reduced by about 60% [R14] | loss of function | ticked | variant 1307 (phene 001484) |
+| Ti^A (OMIA Ti^CK) | yes, as Ti^A | XM_023252567.2:c.53C>T; g.40428846C>T | p.(A18V), in the signal peptide; affects its cleavage [R14] | loss of function | ticked | variant 1308 |
+
+Checked on the sequence: c.53 is C in codon 18 (A), c.188 is G in codon 63 (C). The Fca126 reference carries the wild type at both.
+
+Several molecular variants, one Mendelian allele: the app's Ti^A stands for either DKK4 variant. Compound heterozygotes C63Y/A18V are ticked, so the two behave as one semidominant allele [R14, R15].
+
+Genotype classes to draw (A/- background, T^M/T^M):
+
+| Genotype | Typical cat |
+| --- | --- |
+| Ti^A/Ti^A | ticked: body without stripes, every hair banded |
+| Ti^A/Ti+ | ticked body with residual bars on the legs and the tail [R14] |
+| Ti+/Ti+ | mackerel tabby (or blotched, by T) |
+
+### 10.10 Sp (Spotted): no molecular gene
+
+**Molecular gene: none known, so the page has no gene to show.** Eizirik et al. 2010 [R16] showed by pedigree mapping that at least three loci set the tabby pattern, and that "one or more additional loci act as modifiers and create a spotted coat by altering mackerel stripes". They mapped Ticked and Tabby but not the spotting modifier, and gave no interval for it. Kaelin et al. 2024 [R47], with genomes of Bengal cats, found that the leopard-cat segments of the Bengal genome "were not necessary for expression of rosette color patterns", so the spots and rosettes of that breed come from domestic-cat variation; no gene was named. No OMIA phene, no candidate gene and no commercial test for spotting were found (searched 1 December 2026).
+
+**Mendelian gene.** The spec models Sp > sp+ as a dominant modifier of mackerel, and marks that as an assumption; the research found no data on its inheritance and calls it "possibly several" loci (section 1.2).
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| sp+ | yes | unknown | unknown | | stripes stay stripes | none |
+| Sp | yes | unknown | unknown | unknown | mackerel stripes broken into spots | none |
+
+Genotype classes to draw (A/- background, T^M/T^M, Ti+/Ti+); the page should say that the single-locus model is a simplification:
+
+| Genotype | Typical cat |
+| --- | --- |
+| Sp/Sp, Sp/sp+ | spotted tabby |
+| sp+/sp+ | mackerel tabby |
+
+### 10.11 KIT (W, S, w+, w^g): KIT
+
+**Molecular gene.** *KIT*, KIT proto-oncogene, receptor tyrosine kinase. NCBI Gene ID 493766 (https://www.ncbi.nlm.nih.gov/gene/493766). Chromosome B1, NC_058371.1:161,303,938–161,389,917 (−), 21 exons; Ensembl ENSFCTG00005001932, whose canonical transcript has exon 1 at 161,389,782–161,390,172 and exon 2 at 161,348,758–161,349,039. Reference: NM_001009837.3 (https://www.ncbi.nlm.nih.gov/nuccore/NM_001009837.3) / NP_001009837.3, 978 amino acids (UniProt Q28889).
+
+**What the protein does.** KIT is a receptor on the cell surface: when its ligand, stem cell factor (KITLG), binds, its kinase domain switches on signals for survival and proliferation. UniProt (cat Q28889) lists among its roles "cell survival and proliferation, hematopoiesis, stem cell maintenance, gametogenesis, mast cell development ... and in melanogenesis". For the coat, the role that matters is in melanoblasts, the precursors of pigment cells: they need KIT signalling to survive while they migrate from the neural crest to the skin; where they do not arrive, the hair is white [R2, section 9.10].
+
+**Mendelian gene.**
+
+| Allele | In v1 | DNA change | Protein | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| W | yes | NC_058371.1:g.161388687_161388688insN[617]: solo FERV1 LTR in intron 1 (623 bp in David et al. [R17]) | non-coding / regulatory: protein unchanged; the insertion is thought to alter KIT expression in melanoblasts (mechanism UNVERIFIED) | dominant; regulatory | all white; blue eyes and deafness more frequent (section 4.1) | variant 994 (phene 000209) |
+| S | yes | g.161388687_161388688insN[7125]: a full-length FERV1 at the same site in intron 1 | non-coding / regulatory | incompletely dominant; regulatory | white spotting: bicolour in S/w+, van or harlequin in S/S, with wide overlap (section 4.5) | variant 732 (phene 001737) |
+| w+ (wild type) | yes | none | normal | | no white | |
+| w^g | yes | NM_001009837.3:c.1035_1036delinsCA; NC_058371.1:g.161337385_161337386delinsTG | p.(E345_H346delinsDN): two adjacent amino acids changed, in frame | recessive; presumed partial loss of function (UNVERIFIED) | white paws (Birman gloving) | variant 620 (phene 001580) |
+| w^sal | not in v1 | NC_058371.1:g.161142880_161237957del: a deletion about 65 kb downstream of KIT | non-coding / regulatory | recessive | salmiak: white-tipped, roan-like hair | variant 1695 (phene 001737) |
+
+Checked on the sequence and the gene model: the W/S insertion site, g.161,388,687, lies 1.1 kb inside intron 1 (between exon 1, which ends at 161,389,782 on this minus-strand gene, and exon 2), as OMIA and [R17] say. c.1035_1036 of NM_001009837.3 read GC, codons 345 and 346 are E and H, and CA in their place gives D and N; on the genome's + strand the same change is TG, which OMIA writes "deinsTG", a typo for delinsTG. OMIA writes the gloving allele as "g", where the research writes w^g. The salmiak coordinates span 95,078 bp, while OMIA's own description says "a 94 991 bp deletion" and the paper's title says 95 kb [R19]; the 87 bp difference is UNVERIFIED (an insertion at the junction would explain it). The 617 versus 623 bp size of W is discussed in the executive summary (item 10).
+
+Two molecular variants of one locus at one site: W and S are two insertions of the same retrovirus, FERV1, at the same place in intron 1. S is the whole element, 7,125 bp, with an LTR at each end; W is a single LTR alone, about 620 bp. So the S insertion contains a sequence like W's, twice, plus the viral genes between them. That W arose from S by loss of the internal part is a plausible reading, not a finding of [R17] (UNVERIFIED). The two give two different Mendelian alleles. This is the reverse of FGF5: there, different DNA changes give one allele; here, two changes at one site give two alleles with different phenotypes.
+
+Genotype classes to draw (on any coloured background; the dominance is W > S > w+ > w^g):
+
+| Genotype | Typical cat |
+| --- | --- |
+| W/- | all white; eyes blue, odd or gold (genotype-weighted, section 2.1) |
+| S/S | high white: van or harlequin (illustrative; overlaps with S/w+) |
+| S/w+, S/w^g | bicolour: white belly, chest, legs and often face. S/w^g drawn as S/w+ is untested: S has not been crossed with w^g in a published study (UNVERIFIED, executive summary item 12) |
+| w+/w+, w+/w^g | no white |
+| w^g/w^g | white paws only (gloves) |
+
+### 10.12 L (Long hair): FGF5
+
+**Molecular gene.** *FGF5*, fibroblast growth factor 5. NCBI Gene ID 100136904 (https://www.ncbi.nlm.nih.gov/gene/100136904). Chromosome B1, NC_058371.1:139,633,522–139,655,222 (−); Ensembl has a protein-coding gene at this position, ENSFCTG00005026072 (B1:139,632,201–139,657,472), with no gene symbol attached, so a search of Ensembl for "FGF5" in cat returns nothing. Reference: NM_001114546.1 (https://www.ncbi.nlm.nih.gov/nuccore/NM_001114546.1) / NP_001108018.1, 270 amino acids (UniProt M3X9S6), 3 exons.
+
+**What the protein does.** FGF5 is a secreted growth factor that controls the hair cycle. UniProt (cat M3X9S6, by similarity): it "functions as an inhibitor of hair elongation by promoting progression from anagen, the growth phase of the hair follicle, into catagen". A hair grows for as long as anagen lasts; without FGF5, anagen lasts longer and the hair grows longer. It acts on the hair follicle, not on pigment cells.
+
+**Mendelian gene.** All five l variants are recessive and associated with long hair [R21, R22, R23]. What is shown and what is assumed differ by variant. M1 and M3 are frameshifts and M2 a stop codon, so their loss of function is expected from the sequence. M4 and M5 each change one amino acid; that they abolish FGF5 function is inferred from their association with long hair, not measured. The research states that the five are interchangeable in compound heterozygotes (executive summary item 13); I did not read the compound-heterozygote data in the papers here, so the site's single allele l is partly an assumption (UNVERIFIED for combinations other than M3 with M4, which occur together on one haplotype).
+
+| Allele | In v1 | DNA change (NM_001114546.1) | Protein (NP_001108018.1) | Mode | Phenotype | OMIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| L (wild type) | yes | none | normal | | short hair | |
+| l, M1 (l^Rag) | yes, as l | c.356_357insT (published c.ins356T); g.139653676_139653677insA | p.(M119Ifs\*43) computed here; OMIA writes p.(M119Ifs) without the stop | loss of function | long hair | variant 595 (phene 000439) |
+| l, M2 (l^NFC) | yes, as l | c.406C>T; g.139645946G>A | p.(R136\*) | loss of function | long hair | variant 311 |
+| l, M3 (l^MCC1) | yes, as l | c.474del (published c.474delT); g.139634261del | p.(F158Lfs\*104) computed here; OMIA gives none, since on the same haplotype as M4 the effect differs (next note) | loss of function | long hair | variant 498 |
+| l, M4 | yes, as l | c.475A>C; g.139634260= on Fca126 (see note) | p.(T159P) | missense; loss of function inferred | long hair | variant 130 |
+| l, M5 (l^MCC2) | yes, as l | c.577G>A; g.139634158C>T | p.(A193T) | missense; loss of function inferred | long hair | variant 1368 |
+
+Checked on the sequence: c.356–357 lie in codon 119 (M); c.406 is C in codon 136 (R); c.474 is the last T of codon 158 (TTT, F); c.475 is A in codon 159 (T); c.577 is G in codon 193 (A). Translating M1 and M3 with the variant applied gives the frameshifts in the table. M3 and M4 together on one haplotype, c.[474del;475A>C], translate to p.(T159Pfs\*103) (computed here). **The Fca126 reference carries M4:** the genome reads G at NC_058371.1:139,634,260, which is C at c.475 on this minus-strand gene, as OMIA's note says (OMIA corrected its g. name to "g.139634260=" on 31 August 2026). The NM_ record, from cDNA, carries the wild-type A.
+
+Several molecular variants, one Mendelian allele: five different DNA changes in *FGF5* are found in long-haired cats, three of them clearly breaking the protein, and the site treats any two of them together as l/l, a long-haired cat. This is the clearest example in v1 of the difference between the molecular and the Mendelian gene; a teacher can show the five on the gene's diagram and then one l in the Punnett square.
+
+Genotype classes to draw:
+
+| Genotype | Typical cat |
+| --- | --- |
+| L/L, L/l | short hair |
+| l/l (any two of M1–M5) | long hair |
+
+Because *FGF5* and *KIT* lie 22 Mb apart on B1, the two loci are loosely linked (section 6); a gene page that shows a cross with both should say so.
+
+### 10.13 Summary tables for the data file
+
+Per locus. Positions are on Fca126, 1-based. "RefSeq used" is the transcript on which the per-allele table below writes the variant names.
+
+| Locus | Gene | Full name | NCBI Gene ID | Chr | RefSeq chromosome | Start–end (strand) | RefSeq used (mRNA / protein, aa) | RefSeq status | Ensembl gene | UniProt | OMIA phene(s) | Several variants as one allele | Molecular gene known |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| O | ARHGAP36 | Rho GTPase activating protein 36 | 101083752 | X | NC_058386.1 | 107,727,779–107,765,740 (+) | none for the variant (non-coding); isoform X1 XM_006944007.5 / XP_006944069.1, 547 | predicted | ENSFCTG00005002776 | Q6ZRI8 (human) | 001201-9685 | no | yes |
+| A | ASIP | agouti signaling protein | 492297 | A3 | NC_058370.1 | 24,826,711–24,990,144 (−) | NM_001009190.1 / NP_001009190.1, 135 | provisional | ENSFCTG00005028338 | Q865F0 | 000201-9685 | no | yes |
+| B | TYRP1 | tyrosinase related protein 1 | 554339 | D4 | NC_058380.1 | 38,129,829–38,148,710 (+) | NM_001042560.2 / NP_001036025.2, 537 | provisional | ENSFCTG00005011241 | Q2VPW6 | 001249-9685 | no | yes |
+| C | TYR | tyrosinase | 751100 | D1 | NC_058377.1 | 43,917,548–44,023,716 (−) | XM_045038634.1 / XP_044894569.1, 507 | predicted | ENSFCTG00005016519 | P55033 | 000202-9685 | yes: c and c^2 (v1 offers c) | yes |
+| D | MLPH | melanophilin | 780791 | C1 | NC_058375.1 | 218,193,106–218,236,641 (+) | NM_001079655.1 / NP_001073123.1, 569 | provisional | ENSFCTG00005008966 | M3WHG5 (unreviewed) | 000031-9685 | no | yes |
+| I | unknown | | | D2 (old assembly) | | 95.87–99.21 Mb on the 2009 assembly; not lifted to Fca126 | none | | | | 001438-9685; 001584-9685 | | no |
+| T | LVRN | laeverin (Taqpep) | 101101437 | A1 | NC_058368.1 | 94,476,921–94,551,700 (+) | XM_045057763.1 / XP_044913698.1, 992 (OMIA also uses XM_045057766.1 / XP_044913701.1) | predicted | ENSFCTG00005023510 | M3XFH7 | 001429-9685 | yes: three variants as t^b | yes |
+| Ti | DKK4 | dickkopf WNT signaling pathway inhibitor 4 | 101099547 | B1 | NC_058371.1 | 40,428,737–40,431,634 (+) | XM_023252567.2 / XP_023108335.2, 221 | predicted | ENSFCTG00005021777 | Q9UBT3 (human) | 001484-9685 | yes: two variants as Ti^A | yes |
+| Sp | unknown | | | unknown | | not mapped | none | | | | none | | no |
+| KIT | KIT | KIT proto-oncogene, receptor tyrosine kinase | 493766 | B1 | NC_058371.1 | 161,303,938–161,389,917 (−) | NM_001009837.3 / NP_001009837.3, 978 | provisional | ENSFCTG00005001932 | Q28889 | 000209-9685; 001737-9685; 001580-9685 | no (the reverse: two insertions at one site are two alleles) | yes |
+| L | FGF5 | fibroblast growth factor 5 | 100136904 | B1 | NC_058371.1 | 139,633,522–139,655,222 (−) | NM_001114546.1 / NP_001108018.1, 270 | provisional | ENSFCTG00005026072 (no symbol in Ensembl) | M3X9S6 | 000439-9685 | yes: five variants as l | yes |
+
+URLs follow one pattern: NCBI Gene `https://www.ncbi.nlm.nih.gov/gene/<Gene ID>`, RefSeq `https://www.ncbi.nlm.nih.gov/nuccore/<accession>` (and `/protein/<accession>`), Ensembl `https://www.ensembl.org/Felis_catus/Gene/Summary?g=<Ensembl ID>`, UniProt `https://www.uniprot.org/uniprotkb/<accession>`, OMIA `https://omia.org/OMIA<phene>/9685/`.
+
+Per allele. "App allele" is the identifier the site's data file `src/data/loci.json` uses for that allele (for example `bl` for b^l, `wwt` for w+).
+
+| Locus | App allele | Molecular variant | DNA change (HGVS) | Genomic (Fca126) | Protein | Kind | Mode | Phenotype | OMIA variant | Reference carries it |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| O | O | 5 kb intronic deletion | felCat9 NC_018741.3:g.110432079_110437152del (OMIA); chrX:110,432,079–110,437,154, 5,076 bp [R2] | not given; breakpoint NC_058386.1:107721951_107721952 | none (regulatory) | non-coding / regulatory | gain of expression | orange | 1752 | yes (per OMIA) |
+| A | a | a | NM_001009190.1:c.123_124del | NC_058370.1:g.24831083_24831084del | p.(M42Efs\*59) | frameshift | loss of function | solid (non-agouti) | 493 | no |
+| B | b | b | NM_001042560.2:c.[8C>G;1261+5G>A] | NC_058380.1:g.38129873 and g.38142265 | p.(A3G) + splice defect | splice | hypomorph | chocolate | 379 | yes (both bases) |
+| B | bl | b^l | NM_001042560.2:c.298C>T | NC_058380.1:g.38130163C>T | p.(R100\*) | nonsense | loss of function | cinnamon | 306 | no |
+| C | cb | c^b | XM_045038634.1:c.679G>T | NC_058377.1:g.44022819C>A | p.(G227W) | missense | reduced activity | sepia | 121 | no |
+| C | cs | c^s | XM_045038634.1:c.904G>A | NC_058377.1:g.44013031C>T | p.(G302R) | missense | temperature-sensitive | point | 122 | no |
+| C | c | c | XM_045038634.1:c.939del | NC_058377.1:g.44012999del | p.(S314Pfs\*9) | frameshift | loss of function | albino | 494 | no |
+| C | (c; not in v1) | c^2 | XM_045038634.1:c.1204C>T | NC_058377.1:g.43927287G>A | p.(R402\*) | nonsense | loss of function | albino | 349 | no |
+| C | (not in v1) | c^m | XM_045038634.1:c.820_936delinsAATCTC | NC_058377.1:g.44012836_44012998dup | p.(I274_L312delinsNL) | duplication, in-frame | reduced | mocha | 1024 | UNVERIFIED |
+| D | d | d | NM_001079655.1:c.83del | NC_058375.1:g.218197448del | p.(L28Rfs\*12) | frameshift | loss of function | dilute | 495 | no |
+| I | I | unknown | | | | | | silver | none | |
+| T | tb | Ta^b2 | XM_045057763.1:c.176C>A (OMIA: on XM_045057766.1, same number) | NC_058368.1:g.94477275C>A | p.(S59\*) | nonsense | loss of function | blotched | 307 | no |
+| T | tb | Ta^b1 | XM_045057763.1:c.682G>A (OMIA: on XM_045057766.1, same number) | NC_058368.1:g.94477781G>A | p.(D228N) | missense | loss of function | blotched | 124 | no |
+| T | tb | Ta^b3 | XM_045057763.1:c.2522G>A | NC_058368.1:g.94536796G>A | p.(W841\*) | nonsense | loss of function | blotched | 308 | no |
+| T | (not in v1) | Ta^as | relative to the reference: XM_045057763.1:c.416A>C p.(N139T) gives the ancestral T (OMIA row inconsistent) | NC_058368.1:g.94477515 | T139N as published | missense | unknown | atypical swirl | 1429 | yes (N139), by the sequence |
+| Ti | TiA | Ti^A (C63Y) | XM_023252567.2:c.188G>A | NC_058371.1:g.40429492G>A | p.(C63Y) | missense | loss of function | ticked | 1307 | no |
+| Ti | TiA | Ti^CK (A18V) | XM_023252567.2:c.53C>T | NC_058371.1:g.40428846C>T | p.(A18V) | missense | loss of function | ticked | 1308 | no |
+| Sp | Sp | unknown | | | | | | spotted | none | |
+| KIT | W | W | | NC_058371.1:g.161388687_161388688insN[617] | none (regulatory) | FERV1 LTR insertion, intron 1 | dominant, regulatory | white | 994 | no |
+| KIT | S | S | | NC_058371.1:g.161388687_161388688insN[7125] | none (regulatory) | full FERV1 insertion, intron 1 | regulatory | white spotting | 732 | no |
+| KIT | wg | w^g | NM_001009837.3:c.1035_1036delinsCA | NC_058371.1:g.161337385_161337386delinsTG | p.(E345_H346delinsDN) | in-frame delins | recessive | gloving | 620 | no |
+| KIT | (not in v1) | w^sal | | NC_058371.1:g.161142880_161237957del | none (regulatory) | ≈95 kb deletion, ≈65 kb downstream | recessive | salmiak | 1695 | no |
+| L | l | M1 | NM_001114546.1:c.356_357insT | NC_058371.1:g.139653676_139653677insA | p.(M119Ifs\*43) (computed here) | frameshift | loss of function | long hair | 595 | no |
+| L | l | M2 | NM_001114546.1:c.406C>T | NC_058371.1:g.139645946G>A | p.(R136\*) | nonsense | loss of function | long hair | 311 | no |
+| L | l | M3 | NM_001114546.1:c.474del | NC_058371.1:g.139634261del | p.(F158Lfs\*104) alone (computed here) | frameshift | loss of function | long hair | 498 | no |
+| L | l | M4 | NM_001114546.1:c.475A>C | NC_058371.1:g.139634260= | p.(T159P) | missense | loss of function inferred | long hair | 130 | yes |
+| L | l | M5 | NM_001114546.1:c.577G>A | NC_058371.1:g.139634158C>T | p.(A193T) | missense | loss of function inferred | long hair | 1368 | no |
+
+"Reference carries it" was checked by reading the Fca126 base at each SNV position; for the insertions and deletions it rests on the OMIA notation, which writes them as changes from the reference.
+
+### 10.14 What remained UNVERIFIED
+
+- That the Fca126 reference cat is orange and carries the O deletion: OMIA's statement, not checked on the sequence.
+- The 2 bp difference between Kaelin's and OMIA's felCat9 end coordinate of the O deletion (110,437,154 versus 110,437,152).
+- The cause of the 36 nt offset between the published c. numbers of c^s (c.940) and c (c.975) and the RefSeq numbers (c.904, c.939).
+- The phenotypes of c^m/c^m, c^b/c^m and c^s/c^m, and those of c^b/c and c^s/c as distinct from c^b/c^b and c^s/c^s (from section 2.2).
+- That the three LVRN blotched variants give blotched in every compound heterozygote.
+- Whether N139 in LVRN is the derived allele: inferred from Kaelin et al.'s name T139N and the reference sequence, not from a population study read here.
+- The mechanism by which W and S, both in intron 1, alter KIT in melanoblasts; and the mode of action of w^g (presumed partial loss of function).
+- The phenotype of S/w^g and the relation of S to w^g and w^sal (from section 1.2).
+- The 87 bp difference between OMIA's coordinates (95,078 bp) and its stated size (94,991 bp) of the salmiak deletion.
+- The frameshift consequences of FGF5 M1 and M3 (p.(M119Ifs\*43), p.(F158Lfs\*104), and p.(T159Pfs\*103) for the M3–M4 haplotype): computed here from NM_001114546.1, not published in this form.
+- That Ensembl's unnamed gene ENSFCTG00005026072 is *FGF5*: inferred from its position only.
+- For I: the variant of the commercial tests and the gene; whether I/I differs from I/i; a current published source for its dominance.
+- That FGF5 M4 and M5 abolish function, and that all combinations of the five l variants give long hair.
+- That W arose from S by loss of the internal part of FERV1.
+- For Sp: any mapping, gene, mode of inheritance, or the number of loci involved; the dominant single-locus model of the spec is an assumption.
+
+---
+
 ## Open questions for the spec owner
 
 1. **Ti naming.** Use one "Ti^A" allele, or the two molecular alleles (C63Y / A18V) with OMIA's Ti^A / Ti^CK names? This also affects the Burmese preset.
@@ -725,3 +1121,12 @@ Databases, registries and secondary sources:
 - Stanford Medicine news on Kaelin et al. 2025: https://med.stanford.edu/news/all-news/2025/05/orange-cats.html
 - Tools: https://github.com/ls-1N/cage (GPL-3.0); https://ambrosia04.github.io/Cat-Genetic-Checker/; https://github.com/Chinch-Bug/clangen-genemod; https://www.pawprintgenetics.com/products/traits/calculator; https://calculatequick.com/animal/maine-coon-color-calculator/
 - Images: https://www.phylopic.org/ ; https://freesvg.org/ ; https://openverse.org/ ; https://commons.wikimedia.org/
+
+References added with section 10 (all read on 2026-12-01):
+
+- [R75] NCBI Gene and RefSeq records for *Felis catus*, F.catus_Fca126_mat1.0 (GCF_018350175.1), Annotation Release 105, read through E-utilities (esummary, elink, efetch). Gene IDs 101083752, 492297, 554339, 751100, 780791, 101101437, 101099547, 493766, 100136904; transcripts and proteins as listed in section 10.13; reference bases fetched from the NC_ chromosome records. https://www.ncbi.nlm.nih.gov/gene/ and https://www.ncbi.nlm.nih.gov/nuccore/
+- [R76] Ensembl release 116, *Felis catus* (assembly F.catus_Fca126_mat1.0, GCA_018350175.1), REST API lookup by symbol and by region. https://rest.ensembl.org/ ; https://www.ensembl.org/Felis_catus/
+- [R77] UniProtKB entries, function comments: cat Q865F0 (ASIP), Q2VPW6 (TYRP1), P55033 (TYR), M3WHG5 (MLPH, unreviewed), M3XFH7 (LVRN), Q28889 (KIT), M3X9S6 (FGF5); human Q6ZRI8 (ARHGAP36), Q9BV36 (MLPH), Q6Q4G3 (LVRN), Q9UBT3 (DKK4). https://www.uniprot.org/
+- [R78] OMIA variant tables of the cat phene pages 001201, 000201, 001249, 000202, 000031, 001429, 001484, 000209, 001737, 001580 and 000439 (suffix -9685), page versions "last updated 01 Dec 2026". https://omia.org/
+- [R79] OMIA 001438-9685, Coat colour, silver (https://omia.org/OMIA001438/9685/), and OMIA 001584-9685, Coat colour, melanin inhibitor (https://omia.org/OMIA001584/9685/); both "Key variant known: no".
+- [R80] Turner P, Robinson R. 1980. Melanin inhibitor: a dominant gene in the domestic cat. *J Hered* 71:427. PMID 7217657. Cited through OMIA 001584; not read.

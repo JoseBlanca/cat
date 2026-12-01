@@ -12,7 +12,29 @@ owner**, 1 December 2026, for the additions of phase 6 of the
 builder, decided by the owner the same day and revised after a
 spec-reviewer and a first-reader: the rows grouped in blocks (section 1)
 and the gene panel (section 7). The rest was approved by the owner on 1 December
-2026, after the third to fifth revisions. History: approved on 1 December 2026 with
+2026, after the third to fifth revisions.
+
+**Amended by the owner on 1 December 2026**, after seeing phase 5, and
+written into the sections below:
+- **A. The uncertainty marks leave the editor.** The row labels no
+  longer say "gene unknown" or "possibly several", and no note of an
+  assumed dominance shows under a row, nor is announced. The gene panel
+  shows them, in its status line and its marks (section 7), so nothing
+  is lost. The keys `genotypeEditor.dominanceAssumed` and
+  `.pairAssumed` stay, for the panel.
+- **B. The editor is smaller.** The row label drops the word "Locus",
+  "O (orange)" / "O (naranja)", since the blocks' headings group the
+  rows; the rows are as compact as the 24 px target size allows, with
+  tighter spacing; the info button is a small icon button whose
+  accessible name stays "About locus A (agouti)".
+
+Two places that disagreed with the rule of section 7 are made to agree
+with it, in the same amendment: the interface's comment and the jsdom
+test list said that the focus of a menu moves the panel, which section
+7 says it does not. And `onLocusActive` says which event it was, so that
+the page knows when to bring the focus to the panel.
+
+History: approved on 1 December 2026 with
 radio groups; rewritten the same day as a compact editor, one row per
 locus with two menus, after the owner tried the first screen ("the
 widget is huge"), and revised after a spec-reviewer and a first-reader.
@@ -62,11 +84,11 @@ row after the sex chromosomes it depends on. A sits with the pattern,
 since it decides whether the pattern shows. This replaces the order of
 the domain spec's locus table that the approved version used. A row
 holds:
-- the locus's name with a brief description, "Locus A (agouti)" (section
-  4). For I and Sp the description says what is not known, "Locus I
-  (silver; gene unknown)", so that the uncertainty stays in sight until
-  the gene pages exist. In a later piece the name links to the gene page
-  of the locus; for now it is text;
+- the locus's name with a brief description, "A (agouti)" (section
+  4), without the word "Locus", which the blocks' headings make
+  unnecessary (amendment B). What is not known of I and Sp is said in
+  the gene panel, not in the label (amendment A). In a later piece the
+  name links to the gene page of the locus; for now it is text;
 - two menus, one per allele, with a slash between them, so the row reads
   "A/a". Each menu shows its allele as its symbol in its notation
   (c<sup>s</sup>), drawn by `AlleleSymbol`, the one component that draws
@@ -74,12 +96,14 @@ holds:
   in order of dominance (`ALLELES`), each with its symbol and its name,
   "c<sup>s</sup> colourpoint (Siamese)", and the chosen one marked with a
   check mark, not by colour alone (WCAG 1.4.1);
-- under a row whose order of dominance is assumed, a one-line note: for
-  Sp always (`genotypeEditor.dominanceAssumed`; research, section 1.2,
-  Sp); for KIT only while the chosen pair is S/w<sup>g</sup> or
-  w<sup>g</sup>/S (`genotypeEditor.pairAssumed`; research, executive
-  summary, item 12). The note describes its row's menus
-  (`aria-describedby`), so a screen reader reads it with them.
+- after the menus, the row's info button (section 7), a small icon
+  button, 24 × 24 CSS pixels, named "About locus A (agouti)".
+
+The rows are as compact as the target size allows: a menu's button is
+24 CSS pixels high, with little space between the rows (amendment B).
+No note shows under a row: the notes of an assumed dominance, for Sp
+always and for KIT's S over w<sup>g</sup> (research, section 1.2, Sp;
+executive summary, item 12), are the gene panel's marks (amendment A).
 
 **O follows the complement**: one menu and "/Y" for XY; two menus for
 XX; two menus and "/Y" for XXY. Changing the complement changes the row.
@@ -89,8 +113,9 @@ The Y has accessible text, "Y: carries no allele of O"
 **What moved off the editor.** The gene symbol and the status badge of
 what is known of a locus go to the gene pages, a later piece
 (`docs/use-cases.md`, Later). What the uncertainty of a locus changes
-for a reader stays here meanwhile: "gene unknown" in the descriptions of
-I and Sp, and the notes of an assumed dominance.
+for a reader is in the gene panel meanwhile: its status line, "gene and
+location unknown", and its marks of an assumed dominance (section 7;
+amendment A).
 
 **Tabs were considered and rejected**, one tab per locus: they hide the
 other loci, which a student needs in sight to see epistasis, and twelve
@@ -129,8 +154,12 @@ export interface GenotypeEditorProps {
   };
   /** The language of the page. */
   readonly language: Language;
-  /** Phase 6: the user moved to this locus: focus, change, or a mouse entering its row (section 7). */
-  readonly onLocusActive?: (locus: LocusId) => void;
+  /**
+   * Phase 6: the user moved to this locus: a change of an allele (of the
+   * complement, for O), a mouse entering its row, or its info button
+   * (section 7); never the focus alone.
+   */
+  readonly onLocusActive?: (locus: LocusId, by: "change" | "pointer" | "info") => void;
 }
 export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
 ```
@@ -158,9 +187,9 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   heading, "Pigment colour" (phase 6); each row is a group named by its
   locus's name. Each menu's accessible name starts with the visible label of its
   row, so that a user of speech control can say what they see (WCAG
-  2.5.3, label in name): "Locus A (agouti), first allele", "Locus O
-  (orange), second X", "Sex chromosomes", unique in the editor. With an
-  instance it adds the prefix, "Mother: Locus A (agouti), first allele",
+  2.5.3, label in name): "A (agouti), first allele", "O (orange), second
+  X", "Sex chromosomes", unique in the editor. With an instance it adds
+  the prefix, "Mother: A (agouti), first allele",
   so that a screen reader that lists the controls of a page lists no two
   alike.
 - **The value of a menu** is read with its name: the menu shows the
@@ -172,7 +201,7 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   white", so that a user of speech control can say what they see (WCAG
   2.5.3, label in name). The slash between the menus is not read.
 - **The keyboard.** The order is the rows' order, and in a row the first
-  menu then the second. Each menu is one stop of the Tab key. On a closed
+  menu, the second, then the info button (section 7). Each menu is one stop of the Tab key. On a closed
   menu, Enter, Space and the up and down arrows open its list; the left
   and right arrows choose the previous or next allele without opening
   it, and a typed letter chooses the allele that starts with it, also
@@ -182,11 +211,10 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   Authoring Practices, Select-Only Combobox). Every change of an allele,
   from a closed menu or from a list, is one action of the user: one new
   cat and one announcement.
-- **Announcements**: the editor announces one thing, the KIT note of an
-  assumed dominance when it appears, because S/w<sup>g</sup> was chosen;
-  it goes to the page's status region after the page's own announcement
-  of the cat. Otherwise the menu says the allele chosen and the page
-  says whether the cat changed (`react.md`, Announcements).
+- **Announcements**: the editor announces nothing of its own: the menu
+  says the allele chosen and the page says whether the cat changed
+  (`react.md`, Announcements). It announced the KIT note of an assumed
+  dominance until amendment A moved the note to the gene panel.
 - **Target size** (WCAG 2.5.8): each menu's button and each option of
   its list at least 24 × 24 CSS pixels.
 - **At 320 CSS pixels** a row's name may wrap above its menus, nothing
@@ -234,24 +262,29 @@ Spanish text, a breeders' word with no Spanish one in use, drawn with
 | `genotypeEditor.pairAssumed` | Se supone que {dominant} domina sobre {recessive}; no está demostrado. | {dominant} is assumed to be dominant over {recessive}; it has not been demonstrated. |
 
 `{locus}` is the row's label below. The two notes of an assumed
-dominance are kept, under their rows, until the gene pages exist.
+dominance are no longer shown under their rows; the gene panel shows
+them as its marks (amendment A).
 
 **The loci** (`locus.<id>.label`), with the names of the domain spec's
-locus table:
+locus table, without the word "Locus" and without what is not known of
+I and Sp (amendments A and B, 1 December 2026):
 
 | locus | es | en |
 |---|---|---|
-| O | Locus O (naranja) | Locus O (orange) |
-| A | Locus A (agutí) | Locus A (agouti) |
-| B | Locus B (marrón) | Locus B (brown) |
-| C | Locus C (color) | Locus C (colour) |
-| D | Locus D (diluido) | Locus D (dilute) |
-| I | Locus I (plateado; gen desconocido) | Locus I (silver; gene unknown) |
-| T | Locus T (atigrado) | Locus T (tabby) |
-| Ti | Locus Ti (<en>ticked</en>) | Locus Ti (ticked) |
-| Sp | Locus Sp (moteado; gen desconocido, quizá varios) | Locus Sp (spotted; gene unknown, possibly several) |
-| KIT | Locus KIT (blanco) | Locus KIT (white) |
-| L | Locus L (pelo largo) | Locus L (long hair) |
+| O | O (naranja) | O (orange) |
+| A | A (agutí) | A (agouti) |
+| B | B (marrón) | B (brown) |
+| C | C (color) | C (colour) |
+| D | D (diluido) | D (dilute) |
+| I | I (plateado) | I (silver) |
+| T | T (atigrado) | T (tabby) |
+| Ti | Ti (<en>ticked</en>) | Ti (ticked) |
+| Sp | Sp (moteado) | Sp (spotted) |
+| KIT | KIT (blanco) | KIT (white) |
+| L | L (pelo largo) | L (long hair) |
+
+The gene panel's heading and the info button put "Locus" / "locus"
+back, "Locus A (agouti)", "About locus A (agouti)" (`genes.md`).
 
 **The alleles** (`allele.<locus>.<id>.name`), after the symbol in the opened list:
 
@@ -286,8 +319,7 @@ classic among them.
   and the father, have no id in common and no two menus with the same
   accessible name. The options of the lists repeat by design and are not
   compared. A menu's value reads with the allele's name, "a, non-agouti";
-  the Sp note, and the KIT note for S/w<sup>g</sup>, are attached to
-  their row's menus by `aria-describedby`.
+  no row has a note, and no menu a description (amendment A).
   Each block is a group named by its heading, and holds the rows of the
   table of section 1, in that order (phase 6).
   This is the second test of a component in jsdom, beside the cat's, and
@@ -298,8 +330,9 @@ classic among them.
   keyboard alone; choosing b in the first menu and B in the second keeps
   b/B; a typed letter on a closed menu changes the allele and gives one
   announcement; O/o XX to XY to XX gives O/o again; the O row changes
-  from two menus to one with the complement; the Sp note always shows,
-  and the KIT note only for S/w<sup>g</sup>; at 320 px nothing scrolls
+  from two menus to one with the complement; no note of an assumed
+  dominance shows in the editor, and choosing S/w<sup>g</sup> announces
+  the cat alone (amendment A); at 320 px nothing scrolls
   sideways, with a list open too.
 - **The texts**: every locus and allele has its entry in both languages
   (`i18n.md`).
@@ -350,7 +383,8 @@ when there are two editors.
 ### What a summary shows
 
 For one locus, in this order:
-- the locus's name as the editor writes it, "Locus A (agouti)";
+- the locus's name with the word "Locus" before the editor's label,
+  "Locus A (agouti)" (`genes.panel.locus`);
 - the gene line: "Gene *ASIP*, chromosome A3", from `loci.json`; for I,
   "Gene unknown; mapped to chromosome D2"; for Sp, "Gene unknown, and
   not mapped to any chromosome";
@@ -373,7 +407,10 @@ For one locus, in this order:
   carries is marked in words, "in this cat", also when another locus
   hides it, W or c/c;
 - the marks of uncertainty: the assumed dominance of Sp, and of S over
-  w<sup>g</sup>, in the words of the editor's notes; for I, the
+  w<sup>g</sup>, in the words of the editor's former notes
+  (`genotypeEditor.dominanceAssumed`, `.pairAssumed`), shown whenever
+  the panel is on Sp or KIT, whatever pair the cat has (amendment A);
+  for I, the
   dominance "described in the classical literature and by a commercial
   laboratory, not confirmed in a current paper"; for c<sup>b</sup> and
   c<sup>s</sup> over c, that the heterozygote looks like the homozygote
@@ -439,8 +476,9 @@ export interface GenePanelProps {
 export function GenePanel(props: GenePanelProps): ReactElement;
 ```
 
-The editor gains `onLocusActive?: (locus: LocusId) => void`, called on
-each event of the list above, the info button's press included, and
+The editor gains `onLocusActive?: (locus: LocusId, by: "change" |
+"pointer" | "info") => void`, called on each event of the list above,
+the info button's press included, with the event that it was, and
 renders the info buttons and the narrow summaries itself from its
 `value`; which summaries are open is the editor's own state of the
 screen. The panel takes a request to focus its heading from the page
@@ -490,14 +528,16 @@ gives the editor.
 
 - **In Vitest**: `genes.json` and `glossary.json` as their specs say.
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
-  their headings; `onLocusActive` is called on the focus of a menu, on a
-  change of an allele, on a change of the complement (with O), and on a
-  mouse pointer entering a row, and not for a touch pointer, the block
-  headings, or the menu of the sex chromosomes; each info button has its
-  locus's name, unique across two editors, and `aria-expanded`;
-  `GeneSummary` shows "This cat: O/Y" for an XY cat with O, marks the
-  carried alleles, and marks S under W/S, hidden by W; what a width does
-  not use has `display: none`.
+  their headings; `onLocusActive` is called on a change of an allele, on
+  a change of the complement (with O), on a mouse pointer entering a
+  row and on an info button, and not on the focus of a menu, for a touch
+  pointer, the block headings, or the row of the sex chromosomes; each
+  info button has its locus's name, unique across two editors, and the
+  narrow one `aria-expanded`; `GeneSummary` shows "This cat: O/Y" for an
+  XY cat with O, marks the carried alleles, and marks S under W/S,
+  hidden by W. That what a width does not use has `display: none` is
+  checked in Playwright, where the CSS is the built site's (jsdom does
+  not apply the CSS Modules).
 - **In Playwright, in the builder**, in both languages, with axe: at
   first the panel shows its introduction; the Tab key moving past the
   rows does not change it; a change of an allele shows its locus, a
