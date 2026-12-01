@@ -414,7 +414,7 @@ core, by a function added to `src/core/reactionNorm.ts` with this
 piece, `allelesInView(norm, locus)`, which reads the reaction norm and
 its steps and never the genotype (`docs/architecture.md`, invariant 10).
 It gives, for the alleles of the cat at that locus, which show and
-which are hidden, for three causes:
+which are hidden, for four causes:
 - **dominance**: in a pair x/y, x is hidden when the class of x/y in the
   locus's class table (`loci.ts`) equals the class of y/y, or when x is
   not the wild type and the class of x/y equals the class of y with the
@@ -429,11 +429,25 @@ which are hidden, for three causes:
   steps are hidden (O, B, D, Ti, T, Sp, A, I) is hidden, and so is C's
   unless the eyes step says TYR forces the eyes;
 - **c/c**: the same, when the albino step stops the coat; c itself
-  shows.
+  shows. Under c/c alone, without W, KIT's alleles are hidden too, since
+  an albino coat shows no white spotting and its eyes are forced by TYR;
+  so S and w<sup>+</sup> are both hidden in a c/c S/w<sup>+</sup> cat;
+- **epistasis within the pattern**, read from the steps of the pattern
+  and of its visibility: on a coat with no orange area, a/a hides every
+  allele of T, Ti and Sp; Ti<sup>A</sup>/Ti<sup>A</sup> hides T and Sp;
+  and Sp is hidden when the T class is blotched, since Sp acts on
+  mackerel alone (research, section 2.1, rows 5 and 6). Where the coat
+  has an orange area, a red cat or a tortoiseshell, the pattern shows
+  there whatever A holds, and a/a hides none of them.
 
-Other epistasis, a/a hiding the pattern or Ti<sup>A</sup>/Ti<sup>A</sup>
-hiding T, is not marked here: it is what the steps of the explanation
-say, in piece 2.
+Why an allele is hidden, beyond these marks, is what the steps of the
+explanation say, in piece 2.
+
+The c/c rule for KIT and the epistasis within the pattern were decided
+by the session after the reviews of the live builder, 1 December 2026,
+when an all-white albino was found marking S "in this cat", and a solid
+a/a cat its tabby alleles; until then other epistasis was not marked
+here.
 
 Left out of the summary, for the gene pages (`genes.md`, section 4):
 the chromosome and the location of the gene, the status of what is
@@ -578,7 +592,12 @@ gives the editor.
   c/c with A/a: at A both hidden; W/w<sup>+</sup> with
   c<sup>s</sup>/c<sup>s</sup>: at C c<sup>s</sup> shows (it forces the
   eyes); XX O/o: both show; S/w<sup>g</sup>: w<sup>g</sup> hidden (added
-  1 December 2026).
+  1 December 2026); c/c S/w<sup>+</sup>: at KIT both hidden; a/a on a
+  non-orange coat: T, Ti and Sp hidden, and a/a Sp/sp both hidden; an
+  orange a/a male: T shows; Ti<sup>A</sup>/Ti<sup>A</sup>
+  t<sup>b</sup>/t<sup>b</sup>: t<sup>b</sup> hidden; a blotched T class:
+  Sp hidden (added after the reviews of the live builder, 1 December
+  2026).
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
   their headings; `onLocusActive` is called on a change of an allele, on
   a change of the complement (with O), on a mouse pointer entering a

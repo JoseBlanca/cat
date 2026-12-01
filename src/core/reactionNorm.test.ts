@@ -992,6 +992,71 @@ describe("which carried alleles show, allelesInView", () => {
     expect(inView(genotype, "C")).toEqual(["c:shows"]);
   });
 
+  test("c/c with S/w+: at KIT both hidden, since an albino shows no white spotting", () => {
+    const genotype = cat({ C: ["c", "c"], KIT: ["wwt", "S"] });
+    expect(inView(genotype, "KIT")).toEqual(["S:hidden", "wwt:hidden"]);
+    expect(inView(genotype, "C")).toEqual(["c:shows"]);
+  });
+
+  test("a/a with no orange area hides T, Ti and Sp, and shows a", () => {
+    const genotype = cat({
+      A: ["a", "a"],
+      T: ["tb", "TM"],
+      Ti: ["Tiwt", "TiA"],
+      Sp: ["sp", "Sp"],
+    });
+    expect(inView(genotype, "A")).toEqual(["a:shows"]);
+    expect(inView(genotype, "T")).toEqual(["TM:hidden", "tb:hidden"]);
+    expect(inView(genotype, "Ti")).toEqual(["TiA:hidden", "Tiwt:hidden"]);
+    expect(inView(genotype, "Sp")).toEqual(["Sp:hidden", "sp:hidden"]);
+  });
+
+  test("a/a with Sp/sp: both hidden", () => {
+    expect(inView(cat({ A: ["a", "a"], Sp: ["Sp", "sp"] }), "Sp")).toEqual([
+      "Sp:hidden",
+      "sp:hidden",
+    ]);
+  });
+
+  test("a/a with an orange area hides nothing of the pattern: a red male and a tortoiseshell", () => {
+    expect(
+      inView(cat({ A: ["a", "a"], T: ["tb", "tb"] }, MALE_ORANGE), "T"),
+    ).toEqual(["tb:shows"]);
+    const tortie = cat(
+      { A: ["a", "a"], Ti: ["TiA", "Tiwt"], Sp: ["Sp", "sp"] },
+      FEMALE_TORTIE,
+    );
+    expect(inView(tortie, "Ti")).toEqual(["TiA:shows", "Tiwt:shows"]);
+    expect(inView(tortie, "Sp")).toEqual(["Sp:shows", "sp:hidden"]);
+  });
+
+  test("Ti^A/Ti^A hides T and Sp: t^b hidden in Ti^A/Ti^A t^b/t^b", () => {
+    const genotype = cat({
+      Ti: ["TiA", "TiA"],
+      T: ["tb", "tb"],
+      Sp: ["Sp", "Sp"],
+    });
+    expect(inView(genotype, "Ti")).toEqual(["TiA:shows"]);
+    expect(inView(genotype, "T")).toEqual(["tb:hidden"]);
+    expect(inView(genotype, "Sp")).toEqual(["Sp:hidden"]);
+  });
+
+  test("Ti^A/Ti+ hides neither T nor Sp", () => {
+    const genotype = cat({ Ti: ["TiA", "Tiwt"], Sp: ["sp", "sp"] });
+    expect(inView(genotype, "T")).toEqual(["TM:shows"]);
+    expect(inView(genotype, "Sp")).toEqual(["sp:shows"]);
+  });
+
+  test("a blotched T class hides Sp, which acts on mackerel only", () => {
+    expect(inView(cat({ T: ["tb", "tb"], Sp: ["Sp", "sp"] }), "Sp")).toEqual([
+      "Sp:hidden",
+      "sp:hidden",
+    ]);
+    const mackerel = cat({ T: ["TM", "tb"], Sp: ["Sp", "sp"] });
+    expect(inView(mackerel, "Sp")).toEqual(["Sp:shows", "sp:hidden"]);
+    expect(inView(mackerel, "T")).toEqual(["TM:shows", "tb:hidden"]);
+  });
+
   test("under W, C is hidden unless TYR forces the eyes", () => {
     expect(inView(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), "C")).toEqual([
       "cs:shows",

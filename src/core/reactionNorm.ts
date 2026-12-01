@@ -651,17 +651,22 @@ export interface AlleleInView<L extends LocusId> {
  *   and C's too unless TYR forces the eyes (research, section 2.1, rows 1
  *   and 2);
  * - c/c: the same when the albino step makes the coat white; c itself
- *   shows.
+ *   shows, and so does KIT's pair under W, but under c/c alone KIT's
+ *   alleles are hidden too, since an albino coat shows no white spotting;
+ * - epistasis within the pattern: on a coat with no orange area, a/a
+ *   hides T, Ti and Sp; Ti^A/Ti^A hides T and Sp; and a blotched T class
+ *   hides Sp, which acts on mackerel alone (research, section 2.1, rows
+ *   5 and 6). An orange area shows the pattern whatever A holds, so a/a
+ *   hides none of them there.
  *
- * Other epistasis, a/a hiding the pattern, is left to the steps of the
- * explanation. Never throws for a norm made by `reactionNorm`.
+ * Never throws for a norm made by `reactionNorm`.
  */
 export function allelesInView<L extends LocusId>(
   norm: ReactionNorm,
   locus: L,
 ): readonly AlleleInView<L>[] {
   const { carried, hiddenByDominance } = pairAt(norm, locus);
-  const masked = maskedByWhite(norm, locus);
+  const masked = maskedByWhite(norm, locus) || maskedByPattern(norm, locus);
   return ALLELES[locus]
     .filter((allele) => carried.includes(allele))
     .map((allele) => ({
@@ -802,7 +807,52 @@ function maskedByWhite(norm: ReactionNorm, locus: LocusId): boolean {
   if (stepsOfLocus.every((step) => step.hidden)) {
     return true;
   }
-  return (
-    locus === "C" && !byAlbino && stepOf(norm, "eyes").eyes.kind !== "forced"
-  );
+  switch (locus) {
+    case "C":
+      return !byAlbino && stepOf(norm, "eyes").eyes.kind !== "forced";
+    case "KIT":
+      // An albino coat shows no white spotting, and its eyes are forced by
+      // TYR; under W the KIT pair is what makes the coat white.
+      return !byKit;
+    case "O":
+    case "A":
+    case "B":
+    case "D":
+    case "I":
+    case "T":
+    case "Ti":
+    case "Sp":
+    case "L":
+      return false;
+  }
+}
+
+/**
+ * Whether the pattern's epistasis hides every allele of `locus`, read
+ * from the steps of the pattern and of its visibility: with no orange
+ * area, a/a hides T, Ti and Sp; Ti^A/Ti^A (the class `ticked`) hides T
+ * and Sp; and a blotched T class hides Sp, which turns mackerel alone
+ * into spotted (research, section 2.1, rows 5 and 6).
+ */
+function maskedByPattern(norm: ReactionNorm, locus: LocusId): boolean {
+  const { ti, t } = stepOf(norm, "pattern");
+  const { agouti, hasOrangeArea } = stepOf(norm, "patternVisibility");
+  const solid = !agouti && !hasOrangeArea;
+  switch (locus) {
+    case "Ti":
+      return solid;
+    case "T":
+      return solid || ti === "ticked";
+    case "Sp":
+      return solid || ti === "ticked" || t === "blotched";
+    case "O":
+    case "A":
+    case "B":
+    case "C":
+    case "D":
+    case "I":
+    case "KIT":
+    case "L":
+      return false;
+  }
 }
