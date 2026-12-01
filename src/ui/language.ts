@@ -91,10 +91,15 @@ export function chooseLanguage(
  * What the browser's storage holds under `LANGUAGE_STORAGE_KEY`, or `null`.
  * Reading the storage can throw, in some private windows among others, and
  * the page then goes on to the browser's languages.
+ *
+ * @param storage gives the storage, `window.localStorage` unless a test
+ *   passes another; reaching the storage can throw as well as reading it.
  */
-function readStoredLanguage(): string | null {
+export function readStoredLanguage(
+  storage: () => Pick<Storage, "getItem"> = () => window.localStorage,
+): string | null {
   try {
-    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return storage().getItem(LANGUAGE_STORAGE_KEY);
   } catch {
     return null;
   }

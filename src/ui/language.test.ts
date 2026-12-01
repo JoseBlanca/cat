@@ -1,5 +1,38 @@
 import { describe, expect, test } from "vitest";
-import { chooseLanguage } from "./language.ts";
+import {
+  chooseLanguage,
+  LANGUAGE_STORAGE_KEY,
+  readStoredLanguage,
+} from "./language.ts";
+
+describe("readStoredLanguage", () => {
+  test("gives what the storage holds under the key", () => {
+    const storage = new Map([[LANGUAGE_STORAGE_KEY, "es"]]);
+    expect(
+      readStoredLanguage(() => ({
+        getItem: (key: string) => storage.get(key) ?? null,
+      })),
+    ).toBe("es");
+  });
+
+  test("gives null when reaching the storage throws, as a private window may", () => {
+    expect(
+      readStoredLanguage(() => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      }),
+    ).toBeNull();
+  });
+
+  test("gives null when reading the storage throws", () => {
+    expect(
+      readStoredLanguage(() => ({
+        getItem: () => {
+          throw new DOMException("The operation is insecure.", "SecurityError");
+        },
+      })),
+    ).toBeNull();
+  });
+});
 
 describe("chooseLanguage", () => {
   test("the address's lang wins over the storage and the browser", () => {

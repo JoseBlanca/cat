@@ -1,5 +1,6 @@
 // Node, which runs the flows, imports JSON only with its type named.
 import shell from "../src/data/i18n/shell.json" with { type: "json" };
+import { LANGUAGE_STORAGE_KEY } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
 
 // The page is opened by a path relative to the base, "./", so that it is
@@ -34,4 +35,47 @@ test("with ?lang=es the home page is in Spanish", async ({
     page.getByRole("heading", { level: 1, name: shell["site.name"].es }),
   ).toBeVisible();
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+});
+
+test("with a choice stored and an English browser, the home page is in Spanish", async ({
+  page,
+}) => {
+  await page.addInitScript((key) => {
+    window.localStorage.setItem(key, "es");
+  }, LANGUAGE_STORAGE_KEY);
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expect(
+    page.getByRole("heading", { level: 1, name: shell["site.name"].es }),
+  ).toBeVisible();
+});
+
+test.describe("with a Spanish browser", () => {
+  test.use({ locale: "es-ES" });
+
+  test("and no lang in the address, the home page is in Spanish", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    await expect(page).toHaveTitle(shell["site.name"].es);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  });
+
+  test("and a storage that cannot be read, the home page opens in Spanish", async ({
+    page,
+  }) => {
+    // As in some private windows: reaching localStorage throws.
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new DOMException("The operation is insecure.", "SecurityError");
+        },
+      });
+    });
+    await page.goto("./");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(
+      page.getByRole("heading", { level: 1, name: shell["site.name"].es }),
+    ).toBeVisible();
+  });
 });
