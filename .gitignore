@@ -11,3 +11,4 @@ playwright-report/
 test-results/
 screens/
 e2e/scratch.spec.ts
+__pycache__/
