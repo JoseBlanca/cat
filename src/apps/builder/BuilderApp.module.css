@@ -24,9 +24,7 @@
 }
 
 /* One column on a phone, the cat above the controls; the cat beside the
-   editor once both fit. The cat is not kept in view while the editor
-   scrolls, so nothing ever covers the control with the focus (WCAG
-   2.4.11). */
+   editor once both fit. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -37,6 +35,44 @@
 @media (width >= 52em) {
   .layout {
     grid-template-columns: minmax(0, var(--cat-column)) minmax(0, 1fr);
+  }
+}
+
+/* Beside the editor, and when the window is tall enough to show the cat
+   and a control under it, the picture of the cat stays in view while the
+   editor scrolls. Only the picture: the seed, the eye colour and the
+   notes below it scroll with the page, since the whole column can be
+   taller than the window. The column stretches to the height of the
+   editor, so that the picture has room to stay. The picture never covers
+   a control of the editor, which is in the other column; a control of
+   its own column that scrolls under it keeps a scroll margin the height
+   of the picture, so that the browser, when it moves the focus there,
+   scrolls it out from under the picture (WCAG 2.4.11). On one column
+   nothing is kept in view. */
+@media (width >= 52em) and (height >= 34em) {
+  .catColumn {
+    /* The picture's height at the column's widest: the cat's width, the
+       column less the stage's padding, times 420 / 520, the viewBox,
+       plus the padding, plus the gap below it, plus room for what lies
+       around the element that takes the focus: a radio's label around
+       its hidden input, and the focus ring. */
+    --stage-block: calc(
+      (var(--cat-column) - 2 * var(--space-2)) * 420 / 520 + 2 *
+        var(--space-2) + var(--space-3) + var(--space-6)
+    );
+
+    align-self: stretch;
+  }
+
+  .stage {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+
+  .catColumn > :not(.stage),
+  .catColumn > :not(.stage) * {
+    scroll-margin-block-start: var(--stage-block);
   }
 }
 

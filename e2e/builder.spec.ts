@@ -5,7 +5,7 @@
  * so that the seeds are known. The names of the controls come from the
  * texts, as a user sees them.
  */
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import palette from "../src/data/palette.json" with { type: "json" };
 import phenotypeData from "../src/data/phenotype.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
@@ -437,3 +437,168 @@ test("each grade of white draws its share within 2 points", async ({
     .info()
     .annotations.push({ type: "shares", description: shares.join(", ") });
 });
+
+/**
+ * Whether nothing of the page is drawn over the control with the focus:
+ * at its centre and near its four corners, those of the points that are
+ * in the window, the topmost element is the control or inside it. The
+ * control is the label of a radio, whose input is hidden under it. With
+ * `whole`, the control must also be wholly in the window; without it, its
+ * centre must be. WebKit scrolls a radio's hidden input, not its label,
+ * into view, so a label can end a few pixels below the window there.
+ */
+async function focusUncovered(page: Page, whole: boolean): Promise<string> {
+  return page.evaluate((whole) => {
+    const active = document.activeElement;
+    if (active === null || active === document.body) return "no focus";
+    const target = active.closest("label") ?? active;
+    const box = target.getBoundingClientRect();
+    const name = target.textContent;
+    const inWindow = (x: number, y: number): boolean =>
+      x >= 0 && y >= 0 && x <= window.innerWidth && y <= window.innerHeight;
+    const centre = [
+      (box.left + box.right) / 2,
+      (box.top + box.bottom) / 2,
+    ] as const;
+    if (
+      whole
+        ? !inWindow(box.left, box.top) || !inWindow(box.right, box.bottom)
+        : !inWindow(...centre)
+    ) {
+      return `${name}: outside the window, ${JSON.stringify(box)}`;
+    }
+    const inset = 2;
+    const points = [
+      centre,
+      [box.left + inset, box.top + inset],
+      [box.right - inset, box.top + inset],
+      [box.left + inset, box.bottom - inset],
+      [box.right - inset, box.bottom - inset],
+    ] as const;
+    for (const [x, y] of points) {
+      if (!inWindow(x, y)) continue;
+      const top = document.elementFromPoint(x, y);
+      if (top === null || !(target === top || target.contains(top))) {
+        return `${name}: covered at ${String(x)},${String(y)}`;
+      }
+    }
+    return "ok";
+  }, whole);
+}
+
+/** The checked radio of the sex chromosomes, the first control of the editor. */
+function checkedComplement(page: Page, language: Language): Locator {
+  return group(page, text("genotypeEditor.complement", language)).getByRole(
+    "radio",
+    { checked: true },
+  );
+}
+
+/** A calico with S: S/w+, XX, O/o, whose notes make the cat's column long. */
+async function setCalico(page: Page, language: Language): Promise<void> {
+  await setPair(page, language, "KIT", "S", "wwt");
+  await setComplement(page, language, "XX");
+  await setX(page, language, ["O", "o"]);
+  await expect(
+    page.getByText(text("builder.note.patchSize", language)),
+  ).toBeVisible();
+}
+
+test("in es, at 900 × 600, the cat's picture stays in view beside the editor and covers no control that takes the focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 600 });
+  await openBuilder(page, "es", [1]);
+  await setCalico(page, "es");
+  const reroll = page.getByRole("button", {
+    name: text("builder.reroll", "es"),
+  });
+
+  // From the top, Tab from the re-roll reaches the eye colour, in full view.
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await reroll.focus();
+  expect(await focusUncovered(page, true)).toBe("ok");
+  await page.keyboard.press("Tab");
+  await expect(
+    group(page, text("builder.eyes.label", "es")).getByRole("radio", {
+      checked: true,
+    }),
+  ).toBeFocused();
+  expect(await focusUncovered(page, true)).toBe("ok");
+
+  // Scrolled to the L locus, the cat's picture is still in the window.
+  const lLocus = group(
+    page,
+    text("genotypeEditor.allele2", "es", { locus: "L" }),
+  );
+  await lLocus.scrollIntoViewIfNeeded();
+  await expect(lLocus).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  const box = await catImage(page, "es").boundingBox();
+  expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+  expect((box?.y ?? 0) + (box?.height ?? 1000)).toBeLessThanOrEqual(600);
+
+  // With the page scrolled so that the eye colour is under the picture,
+  // the focus reaching it, by Tab from the re-roll or by Shift+Tab from
+  // the editor's first control, brings it out from under the picture.
+  const eyes = group(page, text("builder.eyes.label", "es"));
+  const underPicture = async (): Promise<void> => {
+    await eyes.evaluate((element) => {
+      window.scrollBy(0, element.getBoundingClientRect().top - 120);
+    });
+    const picture = await catImage(page, "es").boundingBox();
+    const group = await eyes.boundingBox();
+    expect(group?.y ?? 0).toBeLessThan(
+      (picture?.y ?? 0) + (picture?.height ?? 0),
+    );
+  };
+  await reroll.focus();
+  await underPicture();
+  await page.keyboard.press("Tab");
+  await expect(eyes.getByRole("radio", { checked: true })).toBeFocused();
+  expect(await focusUncovered(page, true)).toBe("ok");
+  await checkedComplement(page, "es").focus();
+  await underPicture();
+  await page.keyboard.press("Shift+Tab");
+  await expect(eyes.getByRole("radio", { checked: true })).toBeFocused();
+  expect(await focusUncovered(page, true)).toBe("ok");
+});
+
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, at 320 px nothing is kept in view and nothing covers a control with the focus`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openBuilder(page, language, [1]);
+    await setCalico(page, language);
+    const kept = await page.evaluate(() =>
+      [...document.querySelectorAll("main *")]
+        .map((element) => getComputedStyle(element).position)
+        .filter((position) => position === "sticky" || position === "fixed"),
+    );
+    expect(kept).toEqual([]);
+    await page
+      .getByRole("button", { name: text("builder.reroll", language) })
+      .focus();
+    for (let step = 0; step < 12; step += 1) {
+      expect(await focusUncovered(page, false), `Tab ${String(step)}`).toBe(
+        "ok",
+      );
+      await page.keyboard.press("Tab");
+    }
+    await group(
+      page,
+      text("genotypeEditor.allele2", language, { locus: "L" }),
+    ).scrollIntoViewIfNeeded();
+    await checkedComplement(page, language).focus();
+    for (let step = 0; step < 3; step += 1) {
+      expect(
+        await focusUncovered(page, false),
+        `Shift+Tab ${String(step)}`,
+      ).toBe("ok");
+      await page.keyboard.press("Shift+Tab");
+    }
+  });
+}

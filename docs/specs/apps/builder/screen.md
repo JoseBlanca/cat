@@ -281,10 +281,17 @@ standard is WCAG 2.2 at level AA.
   the shell of every page in `src/ui/shell/` (WCAG 4.1.3). After a change
   of the genotype or the eyes: "The cat changed." or "The cat looks the
   same." After a re-roll: "Seed {seed}." and one of the two.
-- **Focus not hidden** (WCAG 2.4.11): if the cat is kept in view while
-  the editor scrolls, the control with the focus is never under it: each
-  control keeps a scroll margin the height of the cat, or the cat is not
-  kept in view at narrow widths.
+- **Focus not hidden** (WCAG 2.4.11): on wide screens, where the cat and
+  the editor are in two columns and the window is at least 34em tall,
+  the cat's picture stays in view (`position: sticky`) while the editor
+  scrolls; the seed, the eye colour and the notes below it scroll with
+  the page, since the whole column can be taller than the window. The
+  picture cannot cover a control of the editor, which is in the other
+  column, and each control of its own column keeps a scroll margin the
+  height of the picture, so that the focus reaching one brings it out
+  from under the picture. On one column nothing is kept in view. Decided
+  on 1 December 2026, after the accessibility review measured the cat's
+  column at 765 px in a window of 600.
 - **The background line**, `builder.eyes.background`, describes the eye
   colour's radio group (`aria-describedby`), so a screen reader reads it
   with the group.
