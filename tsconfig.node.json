@@ -9,6 +9,7 @@
     "vite.config.ts",
     "playwright.config.ts",
     "eslint.config.test.ts",
-    "e2e"
+    "e2e",
+    "scripts"
   ]
 }

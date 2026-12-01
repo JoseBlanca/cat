@@ -319,6 +319,11 @@ export default defineConfig(
     },
   },
   {
+    // The scripts run in Node and report on the terminal.
+    files: ["scripts/**/*.ts"],
+    rules: { "no-console": "off" },
+  },
+  {
     // The tools read their configuration from a default export.
     files: ["*.config.ts", "*.config.js"],
     rules: { "no-restricted-exports": "off" },
