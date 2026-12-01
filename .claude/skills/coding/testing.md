@@ -373,6 +373,10 @@ A workflow, `.github/workflows/ci.yml`, written with the scaffold. On
 every push and pull request:
 
 - **check**: `npm ci`, the format, the types, the lint, and `npm test`.
+- **full**: `npm ci` and `npm run test:full`, `resolve` on every
+  genotype of the v1 loci with the properties of the chain's spec
+  (`scripts/full-run.ts`), with a time limit of 15 minutes; a few
+  minutes on a runner, too long for `npm test`, which samples them.
 - **e2e**: one job for each engine, each installing its browser alone
   with `npx playwright install --with-deps <engine>`, building the site
   and running its flows; the HTML report and `test-results/` uploaded as
@@ -380,7 +384,7 @@ every push and pull request:
   traces can be read. When an engine's job grows past its time limit,
   its tests are split with `--shard`, as popnei_web's were.
 
-On a push to `main`, when both passed:
+On a push to `main`, when all of them passed:
 
 - **deploy**: `npm ci`, `npm run build`, then `actions/configure-pages`,
   `actions/upload-pages-artifact` with `dist/`, and
@@ -413,7 +417,7 @@ The workflow has one `concurrency` group for each branch, with
 `cancel-in-progress: false`, as GitHub's starter workflow for Pages: the
 runs of a branch go one at a time in the order of the pushes, so an older
 run whose e2e finishes later cannot publish over a newer one. Each job
-has a `timeout-minutes`, 20 for e2e and 10 for the others, so that a
+has a `timeout-minutes`, 20 for e2e, 15 for full and 10 for the others, so that a
 browser that hangs stops the run instead of holding a runner for six
 hours.
 

@@ -1,7 +1,8 @@
 # The continuous integration of the site, as .claude/skills/coding/testing.md
 # gives it: every push and pull request runs the checks of the coding skill,
-# the flows in the three engines among them. A push to main, once both
-# passed, also publishes dist/ to GitHub Pages, which serves it at
+# the flows in the three engines and the full run of the chain among them.
+# A push to main, once all passed, also publishes dist/ to GitHub Pages,
+# which serves it at
 # https://jblanca.net/cat_coat/ (docs/architecture.md, section 7). So a push
 # to main is a release, made only on the owner's order.
 #
@@ -39,6 +40,21 @@ jobs:
       - run: npm run lint
       - run: npm test
 
+  # resolve on every genotype of the v1 loci, 10,497,600 of them, with the
+  # properties of the chain's spec, section 4: too long for npm test, which
+  # samples 100,000 (testing.md).
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:full
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -75,7 +91,7 @@ jobs:
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, e2e]
+    needs: [check, full, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
