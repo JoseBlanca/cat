@@ -11,11 +11,18 @@ import styles from "./ScreenReaderOnly.module.css";
 export interface ScreenReaderOnlyProps {
   /** The words, already in the page's language. */
   readonly children: ReactNode;
+  /** An id, for an element whose name or description these words are. */
+  readonly id?: string;
 }
 
 /** Words that a screen reader reads and the screen does not show. */
 export function ScreenReaderOnly({
   children,
+  id,
 }: ScreenReaderOnlyProps): ReactElement {
-  return <span className={classOf(styles, "hidden")}>{children}</span>;
+  return (
+    <span id={id} className={classOf(styles, "hidden")}>
+      {children}
+    </span>
+  );
 }

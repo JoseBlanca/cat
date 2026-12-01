@@ -29,12 +29,24 @@ export interface Announcer {
   readonly subscribe: (listener: () => void) => () => void;
   /** Says `text`, words already in the page's language. */
   announce(text: string): void;
+  /**
+   * Adds `text` after the words of the last announcement, made by the same
+   * action of the user, so that the action is still one announcement: the
+   * genotype editor's note after the page's "The cat changed.". Before any
+   * announcement, says `text` alone.
+   */
+  append(text: string): void;
 }
 
 /** Makes the announcer of a page, with nothing said yet. */
 export function createAnnouncer(): Announcer {
   let state: Announcement = { text: "", count: 0 };
   const listeners = new Set<() => void>();
+  function tell(): void {
+    for (const listener of [...listeners]) {
+      listener();
+    }
+  }
   return {
     getState: () => state,
     subscribe: (listener) => {
@@ -45,9 +57,14 @@ export function createAnnouncer(): Announcer {
     },
     announce(text) {
       state = { text, count: state.count + 1 };
-      for (const listener of [...listeners]) {
-        listener();
-      }
+      tell();
+    },
+    append(text) {
+      state =
+        state.count === 0
+          ? { text, count: 1 }
+          : { text: `${state.text} ${text}`, count: state.count };
+      tell();
     },
   };
 }

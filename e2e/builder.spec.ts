@@ -12,11 +12,14 @@ import type { Language } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
 import {
   alleleName,
+  alleleValue,
   catImage,
   choose,
   description,
-  group,
+  locusLabel,
   measureWhite,
+  menu,
+  menuName,
   openBuilder,
   recordAnnouncements,
   setComplement,
@@ -65,21 +68,10 @@ for (const language of ["en", "es"] as const) {
     await expect(
       page.getByText(text("builder.nothingDrawn", language)),
     ).toBeVisible();
-    await expect(
-      group(page, text("builder.eyes.label", language)).getByRole("radio", {
-        name: text("eyes.gold", language),
-        exact: true,
-      }),
-    ).toBeChecked();
-    await expect(
-      group(page, text("genotypeEditor.complement", language)).getByRole(
-        "radio",
-        {
-          name: text("complement.XY", language),
-          exact: true,
-        },
-      ),
-    ).toBeChecked();
+    const complement = text("genotypeEditor.complement", language);
+    await expect(menu(page, complement)).toHaveAccessibleName(
+      menuName(complement, text("complement.XY", language)),
+    );
     await expect(
       page.getByRole("link", { name: text("builder.home", language) }),
     ).toBeVisible();
@@ -158,53 +150,53 @@ test("the editor keeps the order of a pair: b then B is b/B", async ({
 }) => {
   await openBuilder(page, "en");
   await setPair(page, "en", "B", "b", "B");
-  await expect(
-    group(page, text("genotypeEditor.allele1", "en", { locus: "B" })).getByRole(
-      "radio",
-      {
-        name: alleleName("B", "b", "en"),
-      },
-    ),
-  ).toBeChecked();
-  await expect(
-    group(page, text("genotypeEditor.allele2", "en", { locus: "B" })).getByRole(
-      "radio",
-      {
-        name: alleleName("B", "B", "en"),
-      },
-    ),
-  ).toBeChecked();
+  const locus = locusLabel("B", "en");
+  for (const [key, allele] of [
+    ["genotypeEditor.allele1", "b"],
+    ["genotypeEditor.allele2", "B"],
+  ] as const) {
+    const label = text(key, "en", { locus });
+    await expect(menu(page, label)).toHaveAccessibleName(
+      menuName(label, alleleValue("B", allele, "en")),
+    );
+  }
 });
 
-test("O follows the complement: O/o XX to XY to XX is O/o again, with one control while XY", async ({
+test("O follows the complement: O/o XX to XY to XX is O/o again, with one menu while XY", async ({
   page,
 }) => {
   await openBuilder(page, "en");
+  const locus = locusLabel("O", "en");
+  const x1 = text("genotypeEditor.x1", "en", { locus });
+  const x2 = text("genotypeEditor.x2", "en", { locus });
+  const xOnly = text("genotypeEditor.xOnly", "en", { locus });
+  const y = page.getByText(text("genotypeEditor.y", "en"));
+  await expect(y).toHaveCount(1);
   await setComplement(page, "en", "XX");
+  await expect(y).toHaveCount(0);
   await setX(page, "en", ["O", "o"]);
-  await expect(group(page, text("genotypeEditor.x2", "en"))).toBeVisible();
+  await expect(menu(page, x2)).toBeVisible();
   await setComplement(page, "en", "XY");
-  await expect(group(page, text("genotypeEditor.x1", "en"))).toHaveCount(0);
-  await expect(group(page, text("genotypeEditor.xOnly", "en"))).toBeVisible();
-  await expect(page.getByText(text("genotypeEditor.y", "en"))).toBeVisible();
+  await expect(menu(page, x1)).toHaveCount(0);
+  await expect(menu(page, xOnly)).toBeVisible();
+  await expect(y).toHaveCount(1);
   await setComplement(page, "en", "XX");
-  await expect(
-    group(page, text("genotypeEditor.x1", "en")).getByRole("radio", {
-      name: alleleName("O", "O", "en"),
-    }),
-  ).toBeChecked();
-  await expect(
-    group(page, text("genotypeEditor.x2", "en")).getByRole("radio", {
-      name: alleleName("O", "o", "en"),
-    }),
-  ).toBeChecked();
+  await expect(menu(page, x1)).toHaveAccessibleName(
+    menuName(x1, alleleValue("O", "O", "en")),
+  );
+  await expect(menu(page, x2)).toHaveAccessibleName(
+    menuName(x2, alleleValue("O", "o", "en")),
+  );
+  await setComplement(page, "en", "XXY");
+  await expect(menu(page, x2)).toBeVisible();
+  await expect(y).toHaveCount(1);
 });
 
 test("the line of S over wg shows for that pair only, in either order", async ({
   page,
 }) => {
   await openBuilder(page, "en");
-  const line = page.getByText(
+  const line = page.getByRole("main").getByText(
     text("genotypeEditor.pairAssumed", "en", {
       dominant: "S",
       recessive: "wg",
@@ -222,7 +214,7 @@ test("the line of S over wg shows for that pair only, in either order", async ({
   ).toBeVisible();
 });
 
-test("the Tab key reaches the home link, the re-roll, the eye colour, then the editor in its order", async ({
+test("the Tab key reaches the home link, the re-roll, then the editor's menus in its order", async ({
   page,
   browserName,
 }) => {
@@ -235,15 +227,15 @@ test("the Tab key reaches the home link, the re-roll, the eye colour, then the e
   await openBuilder(page, "en");
   await page.locator("body").focus();
   const order: string[] = [];
-  for (let step = 0; step < 6; step += 1) {
+  for (let step = 0; step < 7; step += 1) {
     await page.keyboard.press("Tab");
     order.push(
       await page.evaluate(() => {
         const active = document.activeElement;
         if (active === null) return "";
-        const radiogroup = active.closest("[role=radiogroup]");
-        const labelledBy = radiogroup?.getAttribute("aria-labelledby");
-        if (labelledBy !== null && labelledBy !== undefined) {
+        // A menu: the first part of its name, its label.
+        const labelledBy = active.getAttribute("aria-labelledby");
+        if (labelledBy !== null) {
           return (
             document.getElementById(labelledBy.split(" ")[0] ?? "")
               ?.textContent ?? ""
@@ -253,13 +245,17 @@ test("the Tab key reaches the home link, the re-roll, the eye colour, then the e
       }),
     );
   }
+  const locus = (id: string): Record<string, string> => ({
+    locus: locusLabel(id, "en"),
+  });
   expect(order).toEqual([
     text("builder.home", "en"),
     text("builder.reroll", "en"),
-    text("builder.eyes.label", "en"),
     text("genotypeEditor.complement", "en"),
-    text("genotypeEditor.xOnly", "en"),
-    text("genotypeEditor.allele1", "en", { locus: "A" }),
+    text("genotypeEditor.xOnly", "en", locus("O")),
+    text("genotypeEditor.allele1", "en", locus("A")),
+    text("genotypeEditor.allele2", "en", locus("A")),
+    text("genotypeEditor.allele1", "en", locus("B")),
   ]);
 });
 
@@ -274,18 +270,24 @@ test("each action is announced once: changed, the same, and the seed after a re-
 
   await setPair(page, "en", "A", "a", "A");
   await expect(status(page)).toHaveText(same);
-  // The second allele was A already, so choosing it is no action.
+  // The second allele was A already, so the flow made one action.
   expect(await said()).toEqual([same]);
 
   await choose(
-    group(page, text("genotypeEditor.allele2", "en", { locus: "A" })),
+    menu(
+      page,
+      text("genotypeEditor.allele2", "en", { locus: locusLabel("A", "en") }),
+    ),
     alleleName("A", "a", "en"),
   );
   await expect(status(page)).toHaveText(changed);
   expect(await said()).toEqual([same, changed]);
 
   await choose(
-    group(page, text("genotypeEditor.allele1", "en", { locus: "T" })),
+    menu(
+      page,
+      text("genotypeEditor.allele1", "en", { locus: locusLabel("T", "en") }),
+    ),
     alleleName("T", "tb", "en"),
   );
   await expect(status(page)).toHaveText(same);
@@ -323,23 +325,17 @@ test("in Spanish, the eyes and the points put 'de color' before a colour and not
   );
 });
 
-test("forced eyes replace the choice with a sentence, and the choice is kept for later", async ({
+test("the page offers no choice of eye colour, and forced eyes have their sentence", async ({
   page,
 }) => {
   await openBuilder(page, "en");
-  const eyes = group(page, text("builder.eyes.label", "en"));
-  await choose(eyes, text("eyes.green", "en"));
+  await expect(page.getByRole("radiogroup")).toHaveCount(0);
   await setPair(page, "en", "C", "cs", "cs");
-  await expect(eyes).toHaveCount(0);
   await expect(
     page.getByText(
       text("builder.eyes.forced", "en", { colour: "blue", genotype: "cs/cs" }),
     ),
   ).toBeVisible();
-  await setPair(page, "en", "C", "C", "C");
-  await expect(
-    eyes.getByRole("radio", { name: text("eyes.green", "en") }),
-  ).toBeChecked();
 });
 
 for (const language of ["en", "es"] as const) {
@@ -375,13 +371,14 @@ for (const language of ["en", "es"] as const) {
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openBuilder(page, language);
-    const option = await page
-      .locator("label")
-      .filter({ hasText: text("eyes.gold", language) })
-      .first()
-      .boundingBox();
-    expect(option?.height ?? 0).toBeGreaterThanOrEqual(24);
-    expect(option?.width ?? 0).toBeGreaterThanOrEqual(24);
+    const first = await menu(
+      page,
+      text("genotypeEditor.allele1", language, {
+        locus: locusLabel("A", language),
+      }),
+    ).boundingBox();
+    expect(first?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect(first?.width ?? 0).toBeGreaterThanOrEqual(24);
     await setPair(page, language, "KIT", "S", "wg");
     await setPair(page, language, "C", "cb", "cs");
     const overflow = await page.evaluate(
@@ -481,11 +478,9 @@ test("each grade of white draws its share of near-white within 2 points, and alm
 /**
  * Whether nothing of the page is drawn over the control with the focus:
  * at its centre and near its four corners, those of the points that are
- * in the window, the topmost element is the control or inside it. The
- * control is the label of a radio, whose input is hidden under it. With
+ * in the window, the topmost element is the control or inside it. With
  * `whole`, the control must also be wholly in the window; without it, its
- * centre must be. WebKit scrolls a radio's hidden input, not its label,
- * into view, so a label can end a few pixels below the window there.
+ * centre must be.
  */
 async function focusUncovered(page: Page, whole: boolean): Promise<string> {
   return page.evaluate((whole) => {
@@ -526,12 +521,9 @@ async function focusUncovered(page: Page, whole: boolean): Promise<string> {
   }, whole);
 }
 
-/** The checked radio of the sex chromosomes, the first control of the editor. */
-function checkedComplement(page: Page, language: Language): Locator {
-  return group(page, text("genotypeEditor.complement", language)).getByRole(
-    "radio",
-    { checked: true },
-  );
+/** The menu of the sex chromosomes, the first control of the editor. */
+function complementMenu(page: Page, language: Language): Locator {
+  return menu(page, text("genotypeEditor.complement", language));
 }
 
 /** A calico with S: S/w+, XX, O/o, whose notes make the cat's column long. */
@@ -554,55 +546,43 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
     name: text("builder.reroll", "es"),
   });
 
-  // From the top, Tab from the re-roll reaches the eye colour, in full view.
+  // From the top, Tab from the re-roll reaches the sex chromosomes, in
+  // full view.
   await page.evaluate(() => {
     window.scrollTo(0, 0);
   });
   await reroll.focus();
   expect(await focusUncovered(page, true)).toBe("ok");
   await page.keyboard.press("Tab");
-  await expect(
-    group(page, text("builder.eyes.label", "es")).getByRole("radio", {
-      checked: true,
-    }),
-  ).toBeFocused();
+  await expect(complementMenu(page, "es")).toBeFocused();
   expect(await focusUncovered(page, true)).toBe("ok");
 
   // Scrolled to the L locus, the cat's picture is still in the window.
-  const lLocus = group(
+  const lLocus = menu(
     page,
-    text("genotypeEditor.allele2", "es", { locus: "L" }),
+    text("genotypeEditor.allele2", "es", { locus: locusLabel("L", "es") }),
   );
   await lLocus.scrollIntoViewIfNeeded();
   await expect(lLocus).toBeInViewport();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
   const box = await catImage(page, "es").boundingBox();
   expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
   expect((box?.y ?? 0) + (box?.height ?? 1000)).toBeLessThanOrEqual(600);
 
-  // With the page scrolled so that the eye colour is under the picture,
-  // the focus reaching it, by Tab from the re-roll or by Shift+Tab from
-  // the editor's first control, brings it out from under the picture.
-  const eyes = group(page, text("builder.eyes.label", "es"));
-  const underPicture = async (): Promise<void> => {
-    await eyes.evaluate((element) => {
-      window.scrollBy(0, element.getBoundingClientRect().top - 120);
-    });
-    const picture = await catImage(page, "es").boundingBox();
-    const group = await eyes.boundingBox();
-    expect(group?.y ?? 0).toBeLessThan(
-      (picture?.y ?? 0) + (picture?.height ?? 0),
-    );
-  };
-  await reroll.focus();
-  await underPicture();
-  await page.keyboard.press("Tab");
-  await expect(eyes.getByRole("radio", { checked: true })).toBeFocused();
-  expect(await focusUncovered(page, true)).toBe("ok");
-  await checkedComplement(page, "es").focus();
-  await underPicture();
+  // With the page scrolled so that the re-roll is under the picture, the
+  // focus reaching it by Shift+Tab from the editor's first control brings
+  // it out from under the picture.
+  await complementMenu(page, "es").focus();
+  await reroll.evaluate((element) => {
+    window.scrollBy(0, element.getBoundingClientRect().top - 120);
+  });
+  const picture = await catImage(page, "es").boundingBox();
+  const under = await reroll.boundingBox();
+  expect(under?.y ?? 0).toBeLessThan(
+    (picture?.y ?? 0) + (picture?.height ?? 0),
+  );
   await page.keyboard.press("Shift+Tab");
-  await expect(eyes.getByRole("radio", { checked: true })).toBeFocused();
+  await expect(reroll).toBeFocused();
   expect(await focusUncovered(page, true)).toBe("ok");
 });
 
@@ -614,7 +594,10 @@ for (const language of ["en", "es"] as const) {
     await openBuilder(page, language, [1]);
     await setCalico(page, language);
     const kept = await page.evaluate(() =>
+      // What is kept in view and seen: a menu's hidden native select, one
+      // pixel wide, is neither.
       [...document.querySelectorAll("main *")]
+        .filter((element) => element.getBoundingClientRect().width > 1)
         .map((element) => getComputedStyle(element).position)
         .filter((position) => position === "sticky" || position === "fixed"),
     );
@@ -628,12 +611,16 @@ for (const language of ["en", "es"] as const) {
       );
       await page.keyboard.press("Tab");
     }
-    await group(
+    await menu(
       page,
-      text("genotypeEditor.allele2", language, { locus: "L" }),
+      text("genotypeEditor.allele2", language, {
+        locus: locusLabel("L", language),
+      }),
     ).scrollIntoViewIfNeeded();
-    await checkedComplement(page, language).focus();
-    for (let step = 0; step < 3; step += 1) {
+    // Shift+Tab from the editor's first menu reaches the re-roll; the home
+    // link before it is not in WebKit's order (see the Tab flow above).
+    await complementMenu(page, language).focus();
+    for (let step = 0; step < 2; step += 1) {
       expect(
         await focusUncovered(page, false),
         `Shift+Tab ${String(step)}`,

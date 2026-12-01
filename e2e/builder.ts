@@ -1,8 +1,8 @@
 /**
  * What the flows of the builder share: opening the page with the
  * browser's random source fixed, so that the seeds are known; choosing an
- * allele, the sex chromosomes or the eyes by the names a user sees,
- * taken from the texts; and reading the cat.
+ * allele or the sex chromosomes in the editor's menus by the names a user
+ * sees, taken from the texts; and reading the cat.
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 // Node, which runs the flows, imports JSON only with its type named.
@@ -65,13 +65,30 @@ export function symbol(locus: string, allele: string): string {
   return found.symbol.base + (found.symbol.sup ?? "");
 }
 
-/** The accessible name of an allele's radio: its symbol and its short name. */
+/** The accessible name of an allele's option in an open list: its symbol and its short name. */
 export function alleleName(
   locus: string,
   allele: string,
   language: Language,
 ): string {
   return `${symbol(locus, allele)} ${text(`allele.${locus}.${allele}.name`, language)}`;
+}
+
+/** The value of a closed menu, as a screen reader reads it: "a, non-agouti". */
+export function alleleValue(
+  locus: string,
+  allele: string,
+  language: Language,
+): string {
+  return text("genotypeEditor.value", language, {
+    symbol: symbol(locus, allele),
+    name: text(`allele.${locus}.${allele}.name`, language),
+  });
+}
+
+/** The visible label of a locus's row, "Locus A (agouti)". */
+export function locusLabel(locus: string, language: Language): string {
+  return text(`locus.${locus}.label`, language);
 }
 
 /**
@@ -115,21 +132,33 @@ export async function openBuilder(
     .waitFor();
 }
 
-/** The radio group of the editor with the visible label `label`. */
-export function group(page: Page, label: string): Locator {
-  return page.getByRole("radiogroup", { name: label, exact: true });
+/** The escape of a text for a regular expression. */
+function escaped(words: string): string {
+  return words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Chooses an option of a radio group by its accessible name. */
-export async function choose(group: Locator, option: string): Promise<void> {
-  // The radio's input is hidden under its label, which takes the click, as
-  // a user's pointer does.
-  const named = { name: option, exact: true };
-  const radio = group.getByRole("radio", named);
-  await group
-    .locator("label", { has: group.page().getByRole("radio", named) })
-    .click();
-  await expect(radio).toBeChecked();
+/**
+ * The menu of the editor whose accessible name is `label`: its button,
+ * named by the label and then the value it shows.
+ */
+export function menu(page: Page, label: string): Locator {
+  return page.getByRole("button", {
+    name: new RegExp(`^${escaped(label)} `),
+  });
+}
+
+/** The name of a menu showing `value`: its label, then its value. */
+export function menuName(label: string, value: string): string {
+  return `${label} ${value}`;
+}
+
+/** Chooses an option of a menu by its accessible name, with the pointer. */
+export async function choose(menu: Locator, option: string): Promise<void> {
+  const page = menu.page();
+  await menu.click();
+  const listbox = page.getByRole("listbox");
+  await listbox.getByRole("option", { name: option, exact: true }).click();
+  await expect(listbox).toHaveCount(0);
 }
 
 /** The pair of alleles at an autosomal locus, chosen in order. */
@@ -140,13 +169,16 @@ export async function setPair(
   first: string,
   second: string,
 ): Promise<void> {
-  await choose(
-    group(page, text("genotypeEditor.allele1", language, { locus })),
+  const label = locusLabel(locus, language);
+  await chooseIfNot(
+    menu(page, text("genotypeEditor.allele1", language, { locus: label })),
     alleleName(locus, first, language),
+    alleleValue(locus, first, language),
   );
-  await choose(
-    group(page, text("genotypeEditor.allele2", language, { locus })),
+  await chooseIfNot(
+    menu(page, text("genotypeEditor.allele2", language, { locus: label })),
     alleleName(locus, second, language),
+    alleleValue(locus, second, language),
   );
 }
 
@@ -156,9 +188,11 @@ export async function setComplement(
   language: Language,
   complement: "XX" | "XY" | "XXY",
 ): Promise<void> {
-  await choose(
-    group(page, text("genotypeEditor.complement", language)),
-    text(`complement.${complement}`, language),
+  const words = text(`complement.${complement}`, language);
+  await chooseIfNot(
+    menu(page, text("genotypeEditor.complement", language)),
+    words,
+    words,
   );
 }
 
@@ -168,21 +202,38 @@ export async function setX(
   language: Language,
   alleles: readonly string[],
 ): Promise<void> {
-  if (alleles.length === 1) {
-    await choose(
-      group(page, text("genotypeEditor.xOnly", language)),
-      alleleName("O", alleles[0] ?? "", language),
+  const locus = locusLabel("O", language);
+  const keys =
+    alleles.length === 1
+      ? ["genotypeEditor.xOnly"]
+      : ["genotypeEditor.x1", "genotypeEditor.x2"];
+  for (const [index, key] of keys.entries()) {
+    const allele = alleles[index] ?? "";
+    await chooseIfNot(
+      menu(page, text(key, language, { locus })),
+      alleleName("O", allele, language),
+      alleleValue("O", allele, language),
     );
-    return;
   }
-  await choose(
-    group(page, text("genotypeEditor.x1", language)),
-    alleleName("O", alleles[0] ?? "", language),
-  );
-  await choose(
-    group(page, text("genotypeEditor.x2", language)),
-    alleleName("O", alleles[1] ?? "", language),
-  );
+}
+
+/**
+ * Chooses an option of a menu unless the menu shows it already, so that a
+ * flow setting a whole genotype makes no action that changes nothing.
+ */
+async function chooseIfNot(
+  target: Locator,
+  option: string,
+  value: string,
+): Promise<void> {
+  const name = (await target.getAttribute("aria-labelledby")) ?? "";
+  const shown = await target.page().evaluate((ids) => {
+    const [, valueId] = ids.split(" ");
+    return document.getElementById(valueId ?? "")?.textContent ?? "";
+  }, name);
+  if (shown !== value) {
+    await choose(target, option);
+  }
 }
 
 /** The cat, the picture with its short name. */

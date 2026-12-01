@@ -29,6 +29,7 @@ import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
 import { type Language, LOCALES } from "../../ui/language.ts";
 import { randomSeed } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
+import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
@@ -107,7 +108,7 @@ export function BuilderApp({
   const reroll = say(builder["builder.reroll"]);
 
   return (
-    <>
+    <AnnouncerContext value={announcer}>
       <header className={classOf(styles, "header")}>
         <nav className={classOf(styles, "nav")}>
           <a href={`${import.meta.env.BASE_URL}?lang=${language}`}>
@@ -192,7 +193,7 @@ export function BuilderApp({
           </section>
         </div>
       </main>
-    </>
+    </AnnouncerContext>
   );
 }
 

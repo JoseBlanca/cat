@@ -61,6 +61,9 @@
   --focus-offset: 2px;
   --target-min: 1.5rem;
   --indicator-size: 1rem;
+  --icon-size: 0.75rem;
+  --menu-min: 3rem;
+  --row-label-min: 12rem;
   --measure: 40rem;
   --page-max: 75rem;
   --cat-column: 26rem;

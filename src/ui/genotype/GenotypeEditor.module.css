@@ -1,66 +1,48 @@
 .editor {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
   min-inline-size: 0;
 }
 
-.locus {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  min-inline-size: 0;
-}
-
-.head {
+/* One row: the name of the locus, and its menus beside it; on a narrow
+   screen the name wraps above the menus, and nothing has a fixed width
+   (WCAG 1.4.10). The notes take the whole width under them. */
+.row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  min-inline-size: 0;
 }
 
-.heading {
-  font-size: var(--text-base);
+.label {
+  flex: 1 1 var(--row-label-min);
+  min-inline-size: 0;
 }
 
-.pair {
+.controls {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.assumed {
+.slash {
+  color: var(--color-text-muted);
+}
+
+.y {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-1);
+}
+
+.note {
+  flex-basis: 100%;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-}
-
-/* The status badge: words, with a ground of its own as a second sign. */
-.badgeGeneAndVariant,
-.badgeGene,
-.badgeMappedOnly,
-.badgeUnknown {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-}
-
-.badgeGeneAndVariant {
-  background: var(--color-badge-variant);
-}
-
-.badgeGene {
-  background: var(--color-badge-gene);
-}
-
-.badgeMappedOnly {
-  background: var(--color-badge-mapped);
-}
-
-.badgeUnknown {
-  background: var(--color-badge-unknown);
 }

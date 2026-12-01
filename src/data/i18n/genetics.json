@@ -1,57 +1,57 @@
 {
   "locus.O.label": {
-    "es": "Locus O (<gene>ARHGAP36</gene>), en el cromosoma X: naranja",
-    "en": "O locus (<gene>ARHGAP36</gene>), on the X chromosome: orange",
+    "es": "Locus O (naranja)",
+    "en": "Locus O (orange)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.A.label": {
-    "es": "Locus A (<gene>ASIP</gene>): agutí, pelos con bandas",
-    "en": "A locus (<gene>ASIP</gene>): agouti, banded hairs",
+    "es": "Locus A (agutí)",
+    "en": "Locus A (agouti)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.B.label": {
-    "es": "Locus B (<gene>TYRP1</gene>): color de la eumelanina",
-    "en": "B locus (<gene>TYRP1</gene>): colour of the eumelanin",
+    "es": "Locus B (marrón)",
+    "en": "Locus B (brown)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.C.label": {
-    "es": "Locus C (<gene>TYR</gene>): restricción del color y albinismo",
-    "en": "C locus (<gene>TYR</gene>): colour restriction and albinism",
+    "es": "Locus C (color)",
+    "en": "Locus C (colour)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.D.label": {
-    "es": "Locus D (<gene>MLPH</gene>): dilución",
-    "en": "D locus (<gene>MLPH</gene>): dilution",
+    "es": "Locus D (diluido)",
+    "en": "Locus D (dilute)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.I.label": {
-    "es": "Locus I (gen desconocido): inhibidor, plateado",
-    "en": "I locus (gene unknown): inhibitor, silver",
+    "es": "Locus I (plateado; gen desconocido)",
+    "en": "Locus I (silver; gene unknown)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.T.label": {
-    "es": "Locus T (<gene>LVRN</gene>): dibujo atigrado",
-    "en": "T locus (<gene>LVRN</gene>): tabby pattern",
+    "es": "Locus T (atigrado)",
+    "en": "Locus T (tabby)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.Ti.label": {
-    "es": "Locus Ti (<gene>DKK4</gene>): agutí abisinio (<en>ticked</en>)",
-    "en": "Ti locus (<gene>DKK4</gene>): ticked",
+    "es": "Locus Ti (<en>ticked</en>)",
+    "en": "Locus Ti (ticked)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.Sp.label": {
-    "es": "Locus Sp (gen desconocido, quizá varios): manchas",
-    "en": "Sp locus (gene unknown, possibly several): spots",
+    "es": "Locus Sp (moteado; gen desconocido, quizá varios)",
+    "en": "Locus Sp (spotted; gene unknown, possibly several)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.KIT.label": {
-    "es": "Locus KIT (<gene>KIT</gene>): blanco y manchas blancas",
-    "en": "KIT locus (<gene>KIT</gene>): white and white spotting",
+    "es": "Locus KIT (blanco)",
+    "en": "Locus KIT (white)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "locus.L.label": {
-    "es": "Locus L (<gene>FGF5</gene>): longitud del pelo",
-    "en": "L locus (<gene>FGF5</gene>): hair length",
+    "es": "Locus L (pelo largo)",
+    "en": "Locus L (long hair)",
     "sources": ["research 1.1", "research 1.2"]
   },
   "allele.O.O.name": {
@@ -120,13 +120,13 @@
     "sources": ["research 1.1", "research 1.2"]
   },
   "allele.I.I.name": {
-    "es": "inhibidor",
-    "en": "inhibitor",
+    "es": "plateado",
+    "en": "silver",
     "sources": ["research 1.1", "research 1.2"]
   },
   "allele.I.i.name": {
-    "es": "sin inhibidor",
-    "en": "no inhibitor",
+    "es": "no plateado",
+    "en": "non-silver",
     "sources": ["research 1.1", "research 1.2"]
   },
   "allele.T.TM.name": {

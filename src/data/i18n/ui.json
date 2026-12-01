@@ -32,20 +32,24 @@
     "en": "{locus}, second allele"
   },
   "genotypeEditor.xOnly": {
-    "es": "O, alelo en el X",
-    "en": "O, allele on the X"
+    "es": "{locus}, alelo en el X",
+    "en": "{locus}, allele on the X"
   },
   "genotypeEditor.x1": {
-    "es": "O, primer X",
-    "en": "O, first X"
+    "es": "{locus}, primer X",
+    "en": "{locus}, first X"
   },
   "genotypeEditor.x2": {
-    "es": "O, segundo X",
-    "en": "O, second X"
+    "es": "{locus}, segundo X",
+    "en": "{locus}, second X"
   },
   "genotypeEditor.y": {
     "es": "Y: no lleva ningún alelo de O",
     "en": "Y: carries no allele of O"
+  },
+  "genotypeEditor.value": {
+    "es": "{symbol}, {name}",
+    "en": "{symbol}, {name}"
   },
   "genotypeEditor.dominanceAssumed": {
     "es": "El orden de dominancia de este locus se supone; no está demostrado.",
