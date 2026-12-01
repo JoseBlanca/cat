@@ -475,8 +475,16 @@ own, and covers no control of the editor.
 **Which locus it shows.** The last of these events wins:
 - an allele of a locus changes; a change of the complement counts as a
   change at O;
-- a mouse pointer enters a locus's row (`event.pointerType ===
-  "mouse"`; a touch or a pen never moves the panel by hovering);
+- a mouse pointer rests in a locus's row for 250 ms
+  (`event.pointerType === "mouse"`; a touch or a pen never moves the
+  panel by hovering). The rest starts with the mouse moving in the row,
+  and leaving the row or a change of an allele cancels it, so that a
+  pointer crossing the rows on its way to the panel, a diagonal from
+  the changed row, leaves the panel on the locus of the change. Changes
+  and info buttons stay immediate. Decided by the session after the
+  reviews of the live builder, 1 December 2026, when a pointer that
+  crossed rows toward the panel was found to replace the locus just
+  changed;
 - a row's info button is pressed: the panel shows that locus and the
   focus moves to the panel's locus heading, so a keyboard or
   screen-reader user lands on what they asked for.
@@ -600,8 +608,9 @@ gives the editor.
   2026).
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
   their headings; `onLocusActive` is called on a change of an allele, on
-  a change of the complement (with O), on a mouse pointer entering a
-  row and on an info button, and not on the focus of a menu, for a touch
+  a change of the complement (with O), on a mouse pointer resting
+  250 ms in a row and on an info button, and not on a mouse crossing
+  rows without resting, and not on the focus of a menu, for a touch
   pointer, the block headings, or the row of the sex chromosomes; each
   info button has its locus's name, unique across two editors, and the
   narrow one `aria-expanded`; `GeneSummary` shows "This cat: O/Y" for an
@@ -614,8 +623,9 @@ gives the editor.
   first the panel shows its introduction; the Tab key moving past the
   rows does not change it; a change of an allele shows its locus, a
   change of the complement shows O; with a mouse, it follows the row
-  entered and keeps it when the pointer leaves the rows or enters the
-  panel; a row's info button shows its locus and puts the focus on the
+  rested in and keeps it when the pointer leaves the rows or enters the
+  panel, and a diagonal move across the rows to the panel keeps the
+  locus of the last change; a row's info button shows its locus and puts the focus on the
   panel's heading; a glossary term opens its popover by a click and by
   Enter or Space, and Escape closes it and returns the focus to the
   term; the popover's Wikipedia link has `target="_blank"`, an icon,

@@ -359,6 +359,33 @@ test("with a mouse, the panel follows the row entered and keeps it when the poin
   await expect(locusHeading(page, "en", "L")).toBeVisible();
 });
 
+test("a mouse crossing the rows diagonally on its way to the panel keeps the locus of the last change", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openBuilder(page, "en");
+  await setPair(page, "en", "A", "a", "A");
+  await expect(locusHeading(page, "en", "A")).toBeVisible();
+  const from = await row(page, "en", "A").boundingBox();
+  const to = await row(page, "en", "L").boundingBox();
+  const target = await panel(page, "en").boundingBox();
+  if (from === null || to === null || target === null) {
+    throw new Error("no box");
+  }
+  // From the row of A, down across T, Ti, Sp and KIT, into the panel at
+  // the height of L, without resting in any row.
+  await page.mouse.move(from.x + 10, from.y + from.height / 2);
+  await page.clock.runFor(1000);
+  await page.mouse.move(target.x + 20, to.y + to.height / 2, { steps: 25 });
+  await page.clock.runFor(1000);
+  await expect(locusHeading(page, "en", "A")).toBeVisible();
+  // Resting in a row still shows it.
+  await row(page, "en", "KIT").hover();
+  await page.clock.runFor(300);
+  await expect(locusHeading(page, "en", "KIT")).toBeVisible();
+});
+
 test("a panel taller than the window scrolls on its own, takes the focus, passes axe's scrollable-region-focusable, and stays in view while the page scrolls", async ({
   page,
   makeAxeBuilder,

@@ -117,7 +117,8 @@ this screen writes an allele by hand.
 - **The gene panel** (phase 6), after the editor, on a wide screen
   (52em and more): at first the two meanings of "gene" and how to fill
   the panel; then the locus of the last of these: a change of an allele
-  or of the complement (O), a mouse pointer entering a row, or a row's
+  or of the complement (O), a mouse pointer resting in a row for 250 ms
+  (genotype-editor.md, section 7), or a row's
   info button, "About locus A (agouti)", which also brings the focus to
   the panel. Keyboard focus moving past the rows does not change it. It
   shows the cat's genotype at that locus and marks the alleles the cat
