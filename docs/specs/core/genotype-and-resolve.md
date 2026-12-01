@@ -637,3 +637,34 @@ December 2026, so "done meanwhile" below is the decision.
 - **Colours, seal and sable, where the patches of a tortoiseshell fall**:
   `src/render` and `src/data/palette.json`.
 - **The words of the steps**: the screen spec of the builder.
+
+## 7. Added by piece 1: changing the karyotype
+
+Added on 1 December 2026 by the builder's first piece
+(`docs/specs/ui/genotype-editor.md`); not part of the approval of the
+rest of this spec. A user who changes the sex chromosomes in the builder
+must not lose the allele of an X: an O/o female made XY and then XX
+again is O/o again. So a male carries, outside the genotype, the second
+X he would have, the **spare X**, which the page holds, and one function
+of `genotype.ts` makes the change:
+
+```ts
+/** The genotype with karyotype `k`, and the spare X to keep. */
+export function withKaryotype(
+  g: Genotype, k: Karyotype, spare: XChromosome | null,
+): { readonly genotype: Genotype; readonly spare: XChromosome | null };
+```
+
+- to the same karyotype: `g` and `spare` unchanged;
+- from XX or XXY to XY: the first X is kept, and the second becomes the
+  spare;
+- from XY to XX or XXY: the second X is the spare, or a copy of the first
+  when there is none, so a red male becomes a red female and not a
+  tortoiseshell; the spare becomes null;
+- between XX and XXY: both X are kept; the spare is unchanged;
+- the autosomes are never touched.
+
+Verified in Vitest with literal genotypes: XX O/o to XY gives O/Y with
+the spare o; that, back to XX, gives O/o and the spare null; XY O/Y with
+no spare to XX gives O/O; XX O/o to XXY gives O/o/Y; the autosomes of
+each result equal those of the input.

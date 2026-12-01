@@ -6,91 +6,119 @@ drawn at once, with the seed that names it, a button that draws another
 cat of the same genotype, and the colour of the eyes as a choice where no
 locus forces it.
 
-Written on 1 December 2026. State: **draft**. No code yet. It serves the
+Written on 1 December 2026. State: **revised** on 1 December 2026, after
+the spec-reviewer and first-reader passes. No code yet. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B4 of
-[`docs/use-cases.md`](../../../use-cases.md). It reads
-[`docs/specs/core/genotype-and-resolve.md`](../../core/genotype-and-resolve.md)
-(approved), [`docs/specs/core/realize.md`](../../core/realize.md),
-[`docs/specs/render/plan-cat.md`](../../render/plan-cat.md) and
-[`docs/specs/ui/genotype-editor.md`](../../ui/genotype-editor.md). The
-page is `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
+[`docs/use-cases.md`](../../../use-cases.md). The page is
+`builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
 section 7), at `jblanca.net/cat_coat/builder/`.
+
+## The parts it is made of
+
+The screen calls four parts, each with its spec. It holds no rule of
+genetics itself: what it shows is read from what they give
+(`docs/architecture.md`, invariant 10: names, steps and drawings are
+made from the phenotype or the individual, never from the genotype).
+
+- **`resolve`**, the core's function that turns a genotype into a
+  **phenotype**, everything the genotype decides
+  ([`genotype-and-resolve.md`](../../core/genotype-and-resolve.md),
+  approved). Its eyes are `forced` (TYR sets the colour), `kitWhite`
+  (white by W, eyes to be drawn) or `free` (nothing decides).
+- **`realize`**, which turns the phenotype, the seed and the eye choice
+  into an **individual**, one cat with the grade of white and the eyes
+  drawn; its eyes are `forced`, `chosen` or `drawnUnderW`
+  ([`realize.md`](../../core/realize.md)).
+- **`planCat`**, which turns the individual and the seed into a **plan**
+  of the drawing, with `seeded`, the list of what the seed changed in
+  this cat, empty when nothing ([`plan-cat.md`](../../render/plan-cat.md));
+  the component **`Cat`** draws the plan.
+- **The genotype editor**, the controls of the alleles
+  ([`genotype-editor.md`](../../ui/genotype-editor.md)).
+
+**`AlleleSymbol`** is the one component that draws an allele in its
+notation, c<sup>s</sup> (`.claude/skills/coding/i18n.md`); no text of
+this screen writes an allele by hand.
 
 ## 1. What it shows
 
-- **The cat**, drawn by `Cat` from `planCat(realize(resolve(genotype),
-  seed, choices), seed, palette)`, with its title and its description in
-  words (section 4).
-- **The seed**, as "Seed: 2840193", a whole number without separators of
-  thousands, since it is a name and not a quantity.
-- **The re-roll button**, "Another cat with this genotype", which draws a
-  new seed from the browser's random source (`crypto.getRandomValues`,
-  in one function of `src/ui`, so a test can fix it). The genotype and
-  the eye choice stay. When the plan's `seeded` is empty, a line under
-  the button says that nothing in this cat is left to chance.
-- **The notes on what is uncertain**, under the cat, each shown only when
-  it applies (section 3, uncertain).
-- **The note on a white coat** (section 3, masked).
+- **The cat**, drawn by `Cat` from the plan, with a short name and a
+  description in words (section 4).
+- **The seed**, as "Seed: 2840193", a whole number without separators
+  of thousands, since it is a name and not a quantity.
+- **The re-roll button**, "Another cat with this genotype", which takes
+  a new seed from the browser's random source (`crypto.getRandomValues`,
+  in one function of `src/ui`, so that a test can fix it). The genotype
+  and the eye choice stay. When `seeded` is empty, a line under the
+  button says that nothing in this cat is left to chance.
+- **The notes** under the cat, each shown only when it applies: why a
+  white cat is white, and what is illustrative (section 3).
 - **The eye colour**, a radio group of copper, gold, green and hazel,
-  default gold (`realize.md`), when the phenotype's eyes are `free` or
-  `kitWhite` (**Open 1**). When TYR forces the colour, the radio group is
-  replaced by a sentence that names the colour and the locus, and the
-  choice is kept for when the user leaves that genotype.
-- **The genotype editor** with the karyotypes XX, XY and XXY
-  (`genotype-editor.md`).
-- **The header** with a link to the home page; the home page gets a link
-  to the builder.
+  default gold, when the phenotype's eyes are `free`, and also when they
+  are `kitWhite`, where it colours an eye with pigment (**Open 1**). When
+  they are `forced`, the radio group is replaced by a sentence that names
+  the colour and the locus: blue for c<sup>s</sup>/c<sup>s</sup> and
+  c<sup>s</sup>/c, aqua for c<sup>b</sup>/c<sup>s</sup>, gold for
+  c<sup>b</sup>/c<sup>b</sup> and c<sup>b</sup>/c in a coloured cat, pale
+  blue for c/c (research, table 2.2). The choice is kept for when the
+  user leaves that genotype.
+- **The genotype editor**, offering XX, XY and XXY.
+- **The header**, with a link to the home page; the home page gets a
+  link to the builder.
 
-**First open**: `wildType("XY")`, every locus wild type, a brown
+**First open**: the wild type, XY: every locus wild type, a brown
 mackerel tabby male with short hair, gold eyes, and a new seed.
 
 ## 2. What it reads and keeps
 
-The page holds, once, at its root: the genotype (with its karyotype), the
-seed and the eye choice (`docs/architecture.md`, invariant 3). The
-phenotype, the individual, the plan, the description and the notes are
-computed on each render and never stored. Each control's handler makes
-its whole change as one update, so one action gives one new cat and one
+The page holds, once, at its root: the genotype with its karyotype, the
+spare X (the second X a male keeps while XY, `genotype-editor.md`), the
+seed, and the eye choice (`docs/architecture.md`, invariant 3: what the
+user chose is held once). The phenotype, the individual, the plan, the
+description and the notes are computed again on each change and never
+stored, so that they cannot disagree with the choice. Each action of the
+user changes the state once, so it gives one new cat and one
 announcement (`react.md`). Nothing is kept when the tab closes: the link
 that keeps the cat is piece 3.
-
-The screen holds no rule of genetics: whether to show the eye choice,
-the notes and the description are read from the phenotype, the
-individual and the plan (`docs/architecture.md`, invariant 10).
 
 ## 3. The states
 
 | state | what the user sees | what they can do |
 |---|---|---|
-| first open | the brown mackerel tabby male of the wild type, gold eyes, the seed, the button, the line "nothing left to chance", the editor at the wild type | change any allele, the sex chromosomes, the eyes |
-| masked, W | a white cat, eyes drawn (blue, odd or not blue); the white-coat note; the other loci still editable | change alleles that do not show; re-roll to see other eyes |
-| masked, c/c | a white cat with pale blue eyes, forced; the white-coat note; the eye choice replaced by its sentence | as above |
-| masked, other | a/a on a non-orange coat: no stripes; Ti<sup>A</sup>/Ti<sup>A</sup>: no body stripes, whatever T says; nothing on the screen says why yet (piece 2) | |
-| tortoiseshell | O/o in XX or XXY: orange and non-orange patches; re-roll moves them; an XXY male can be one | re-roll |
-| calico | tortoiseshell with S: larger patches, white; the patch-size note and the grade note | re-roll |
+| first open | the wild-type brown mackerel tabby male, gold eyes, the seed, the button, the line "nothing left to chance", the editor at the wild type | change any allele, the sex chromosomes, the eyes |
+| masked, W | a white cat, eyes drawn (both blue, odd, or neither blue); the white-coat note and the eyes note; the other loci still editable | change alleles that do not show; re-roll to see other eyes |
+| masked, W with c<sup>s</sup>/c<sup>s</sup> | white, eyes blue, forced, with the sentence in place of the choice | re-roll changes nothing; the line says so |
+| masked, W with c<sup>b</sup>/c<sup>s</sup> | white, eyes aqua, forced | as above |
+| masked, W with c<sup>b</sup>/c<sup>b</sup> | white, eyes drawn as under W, not gold (approved spec, decided point 4) | re-roll |
+| masked, c/c | a white cat with pale blue eyes, forced; the white-coat note | change alleles that do not show |
+| masked, other | a/a on a non-orange coat: no stripes; Ti<sup>A</sup>/Ti<sup>A</sup>: no body stripes, whatever T holds. The cat does not change, and the announcement says it looks the same; why is piece 2 | change A back to A to see the stripes appear, or T while ticked to see that nothing changes |
+| tortoiseshell | O/o in XX or XXY: orange and non-orange patches; an XXY male can be one | re-roll: the patches move |
+| calico | O/o with S/w<sup>+</sup>, S/w<sup>g</sup> or S/S: larger patches and white; the patch-size note and the grade note | re-roll |
 | spotted with white | S/w<sup>+</sup> or S/S: the white grows from the paws and belly; the grade note with its grade | re-roll: another grade |
-| gloves | w<sup>g</sup>/w<sup>g</sup>: white paws only, the same for every seed | |
-| pointed | c<sup>s</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>b</sup>: a paler body, the points darker; eyes blue, aqua or gold, forced, with the sentence in place of the choice | |
+| gloves | w<sup>g</sup>/w<sup>g</sup>: white paws, the same for every seed | re-roll changes nothing |
+| pointed | c<sup>s</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>s</sup>, c<sup>b</sup>/c<sup>b</sup>: a paler body, darker points; eyes forced | |
 | silver or smoke | I with A: pale ground, dark pattern; I with a/a: a pale undercoat under solid colour | |
 | long hair | l/l: the long silhouette | |
-| uncertain | the grade note, under S; the eyes note, under W with eyes drawn; the patch-size note, on a calico | |
+| uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting | |
 | narrow, 320 px | the cat above the controls, the whole width; nothing scrolls sideways; the Spanish allele names wrap | |
-| the other language | `?lang=es` or `?lang=en`, or the browser's language (`docs/architecture.md`, section 8); the switch on the page is piece 3 | |
-| error | no link is read yet, so no genotype from outside can be wrong. A defect of the application shows the shell's error bar, and the error boundary keeps the header | reload |
+| the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
+| error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
 
 ## 4. Its words
 
-`<gene>…</gene>` is a gene in italics; `{…}` is filled by the screen; an
-allele or genotype is drawn with its notation by `AlleleSymbol`.
+`<gene>…</gene>` is a gene in italics; `<en>…</en>` a term kept in
+English on a Spanish page (`genotype-editor.md`, section 4); `{…}` is
+filled by the screen, and an allele or a genotype in it is drawn by
+`AlleleSymbol`.
 
 **The page:**
 
 | key | es | en |
 |---|---|---|
-| `builder.title` (the `<title>`) | Constructor de pelajes · Genética del pelaje del gato | Coat builder · Cat coat genetics |
-| `builder.heading` (h1) | Constructor de pelajes | Coat builder |
-| `builder.cat.heading` (h2) | El gato | The cat |
-| `builder.genotype.heading` (h2) | El genotipo | The genotype |
+| `builder.title` (the tab's title) | Constructor de pelajes · Genética del pelaje del gato | Coat builder · Cat coat genetics |
+| `builder.heading` | Constructor de pelajes | Coat builder |
+| `builder.cat.heading` | El gato | The cat |
+| `builder.genotype.heading` | El genotipo | The genotype |
 | `builder.home` | Genética del pelaje del gato: inicio | Cat coat genetics: home |
 | `home.builder.link` | Constructor de pelajes | Coat builder |
 | `home.builder.about` | Elige los alelos de cada locus y mira el gato que dan. | Choose the alleles at each locus and see the cat they give. |
@@ -102,77 +130,140 @@ allele or genotype is drawn with its notation by `AlleleSymbol`.
 | `builder.eyes.forced` | Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}. | The eyes are {colour}: the C locus (<gene>TYR</gene>), {genotype}, sets them. |
 | `eyes.blue`, `.aqua`, `.paleBlue` | azul, aguamarina, azul pálido | blue, aqua, pale blue |
 
-**The notes** (sources: research, sections 1.2 KIT, 2.1 rows 1 and 2,
-4.5, executive summary items 15 and 18):
+**The announcements**, said after each action without moving the focus:
 
 | key | es | en |
 |---|---|---|
-| `builder.note.whiteKit` | Este gato es blanco por W en el locus <gene>KIT</gene>: ninguna célula de pigmento llega a la piel. Los alelos de los demás loci siguen ahí y pasan a sus crías, pero no se ven. | This cat is white because of W at the <gene>KIT</gene> locus: no pigment cells reach the skin. The alleles of the other loci are still there and pass to its kittens, but they do not show. |
-| `builder.note.whiteAlbino` | Este gato es blanco por c/c en el locus C (<gene>TYR</gene>): las células de pigmento están, pero sin una enzima que funcione. Los alelos de los demás loci siguen ahí y pasan a sus crías. | This cat is white because of c/c at the C locus (<gene>TYR</gene>): the pigment cells are there, but without a working enzyme. The alleles of the other loci are still there and pass to its kittens. |
-| `builder.note.whiteBoth` | Este gato es blanco por dos causas: W en <gene>KIT</gene> y c/c en <gene>TYR</gene>. | This cat is white for two reasons: W at <gene>KIT</gene> and c/c at <gene>TYR</gene>. |
-| `builder.note.grade` | Blanco de grado {grade} de 10, sorteado. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de S/w<sup>+</sup> y S/S se solapan. | White of grade {grade} of 10, drawn at random. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of S/w<sup>+</sup> and S/S overlap. |
-| `builder.note.eyesUnderW` | Los ojos se sortean: con W puede faltar pigmento en el iris, y los ojos azules son más frecuentes en W/W que en W/w<sup>+</sup>. Las proporciones son ilustrativas. | The eyes are drawn at random: with W the iris may lack pigment, and blue eyes are more frequent in W/W than in W/w<sup>+</sup> cats. The proportions are illustrative. |
-| `builder.note.patchSize` | Las manchas de una gata tricolor se dibujan más grandes que las de una carey, como describen los criadores; ningún estudio lo ha medido. | The patches of a calico are drawn larger than those of a tortoiseshell, as breeders describe; no study has measured it. |
+| `builder.announce.changed` | El gato ha cambiado. | The cat changed. |
+| `builder.announce.same` | El gato se ve igual. | The cat looks the same. |
+| `builder.announce.seed` | Semilla {seed}. | Seed {seed}. |
 
-**The cat as an image.** The title is `builder.cat.title`, "El gato de
-este genotipo" / "The cat of this genotype"; the registry name replaces
-it in piece 2. The description is a plain gloss made from the individual
-and the plan, a field for each part that applies, in this order:
+"Looks the same" is said when the new plan equals the old one: a masked
+allele changed, or a re-roll of a cat with nothing left to chance.
 
-| field | es | en | values |
+**The notes** (sources: research, sections 1.2 KIT, 2.1 rows 1 and 2,
+4.2, 4.5; executive summary, items 15 and 18). `{W}`, `{cc}`, `{Sw}`,
+`{SS}`, `{WW}` and `{Ww}` are W, c/c, S/w<sup>+</sup>, S/S, W/W and
+W/w<sup>+</sup>, drawn by `AlleleSymbol`.
+
+| key | es | en |
+|---|---|---|
+| `builder.note.whiteKit` | Este gato es blanco por {W} en el locus <gene>KIT</gene>: ninguna célula de pigmento llega a la piel. Los alelos de los demás loci siguen ahí aunque no se vean, y puede transmitirlos a sus crías. | This cat is white because of {W} at the <gene>KIT</gene> locus: no pigment cells reach the skin. The alleles of the other loci are still there, though they do not show, and it can pass them to its kittens. |
+| `builder.note.whiteAlbino` | Este gato es blanco por {cc} en el locus C (<gene>TYR</gene>): las células de pigmento están, pero sin una enzima que funcione. Los alelos de los demás loci siguen ahí aunque no se vean, y puede transmitirlos a sus crías. | This cat is white because of {cc} at the C locus (<gene>TYR</gene>): the pigment cells are there, but without a working enzyme. The alleles of the other loci are still there, though they do not show, and it can pass them to its kittens. |
+| `builder.note.whiteBoth` | Este gato es blanco por dos causas: {W} en <gene>KIT</gene> y {cc} en <gene>TYR</gene>. Los alelos de los demás loci siguen ahí aunque no se vean, y puede transmitirlos a sus crías. | This cat is white for two reasons: {W} at <gene>KIT</gene> and {cc} at <gene>TYR</gene>. The alleles of the other loci are still there, though they do not show, and it can pass them to its kittens. |
+| `builder.note.white*.xxy` (one per cause) | the same first sentence, then: Los alelos de los demás loci siguen ahí aunque no se vean; pero un macho XXY suele ser estéril, así que es raro que los transmita. | the same first sentence, then: The alleles of the other loci are still there, though they do not show; but an XXY male is usually sterile, so he is unlikely to pass them on. |
+| `builder.note.grade` | Blanco de grado {grade} de 10, sorteado. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan. | White of grade {grade} of 10, drawn at random. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap. |
+| `builder.note.eyesUnderW` | Los ojos se sortean: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}. Las proporciones son ilustrativas. | The eyes are drawn at random: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats. The proportions are illustrative. |
+| `builder.note.patchSize` | Con manchas blancas, las manchas de color de una gata carey se dibujan más grandes, como describen los criadores; ningún estudio lo ha medido. | With white spotting, the colour patches of a tortoiseshell are drawn larger, as breeders describe; no study has measured it. |
+
+**The cat as an image.** Its short name is `builder.cat.name`, "El gato
+de este genotipo" / "The cat of this genotype"; the registry name
+replaces it in piece 2. Its description says what is drawn, in plain
+words, field by field in this order, each field only when the condition
+holds:
+
+| field | when | es | en |
 |---|---|---|---|
-| coat | Pelaje: {v}. | Coat: {v}. | the colour; "carey de {eu} y {phaeo}" / "tortoiseshell of {eu} and {phaeo}"; "blanco" / "white" |
-| pattern | Dibujo: {v}. | Pattern: {v}. | rayas / stripes; manchas clásicas / classic blotches; motas / spots; ticked, sin rayas / ticked, no stripes; ticked, con barras en patas y cola / ticked, with bars on legs and tail; no se ve / not showing |
-| silver | {v}. | {v}. | Plateado / Silver; Humo / Smoke |
-| points | Puntas: {v}. | Points: {v}. | oscuras sobre un cuerpo pálido / dark on a pale body (point); más oscuras que el cuerpo / darker than the body (mink); algo más oscuras que el cuerpo / a little darker than the body (sepia) |
-| white | Blanco: {v}. | White: {v}. | las patas / the paws; grado {grade} de 10 / grade {grade} of 10 |
-| hair | Pelo {v}. | {v} hair. | corto, largo / short, long |
-| eyes | Ojos: {v}. | Eyes: {v}. | the colour; "uno azul y otro {colour}" / "one blue and one {colour}" |
+| coat | always | Pelaje: {v}. | Coat: {v}. |
+| points | a coloured coat with TYR `point`, `mink` or `sepia` | Puntas: orejas, cara, patas y cola más oscuras que el cuerpo, {mucho / bastante / algo}. | Points: ears, face, legs and tail darker than the body, {much / clearly / slightly}. |
+| white | a coloured coat with white `gloves` or `graded` | Blanco: las patas. / Blanco: desde el vientre y las patas hacia arriba, grado {grade} de 10. | White: the paws. / White: from the belly and paws up, grade {grade} of 10. |
+| hair | always | Pelo: corto. / Pelo: largo. | Hair: short. / Hair: long. |
+| eyes | always | Ojos: {colour}. / Ojos: uno azul y otro {colour}. | Eyes: {colour}. / Eyes: one blue, one {colour}. |
 
-Colours: negro, chocolate, canela, azul, lila, beis; rojo, crema /
-black, chocolate, cinnamon, blue, lilac, fawn; red, cream. The first open
-cat reads "Coat: black. Pattern: stripes. Short hair. Eyes: gold." The
-agouti ground is not named "brown" here: that is a registry's word, in
-piece 2's name.
+The coat, {v}: for a white coat, "todo blanco" / "all white", and no
+points or white field. For one area, the area's phrase; for a
+tortoiseshell, "manchas de dos clases: {area}; y {area}" / "patches of
+two kinds: {area}; and {area}", the orange area first. An area's phrase:
+
+| area | es | en |
+|---|---|---|
+| non-orange, pattern showing | fondo {ground} de pelos con bandas, con {pattern} de color {e} | a {ground} ground of banded hairs, with {e} {pattern} |
+| non-orange, ticked (Ti<sup>A</sup>/Ti<sup>A</sup>) | fondo {ground} de pelos con bandas, sin rayas | a {ground} ground of banded hairs, with no stripes |
+| non-orange, pattern hidden (a/a) | {e} liso, sin rayas | solid {e}, with no stripes |
+| orange | {p}, con {pattern} de un {p} más oscuro | {p}, with darker {p} {pattern} |
+| orange, cameo (silver with A) | casi blanco, con {pattern} de color {p} | near-white, with {p} {pattern} |
+| orange, ticked | {p}, sin rayas | {p}, with no stripes |
+
+A smoke area (silver with a/a) adds ", sobre una capa interna blanca" /
+", over a white undercoat". The values:
+- {pattern}: rayas / stripes; manchas clásicas / classic blotches; motas
+  / spots; barras solo en patas y cola / bars on the legs and tail only
+  (Ti<sup>A</sup>/Ti<sup>+</sup>).
+- {e}, the eumelanin as drawn: negro, marrón chocolate, canela, gris
+  azulado, gris rosado pálido, beis rosado / black, chocolate brown,
+  cinnamon, bluish grey, pale pinkish grey, pinkish beige (black, chocolate,
+  cinnamon, blue, lilac, fawn); black under a restriction is drawn seal
+  and named marrón oscuro / dark brown.
+- {ground}: marrón, marrón claro, arena, beis grisáceo, beis grisáceo
+  pálido, arena pálido / brown, light brown, sandy, greyish beige, pale
+  greyish beige, pale sandy, by the same six; with silver, blanco
+  plateado / silvery white.
+- {p}: naranja, crema / orange, cream.
+
+The Spanish phrases put the colour after "de color", so that no colour
+word has to agree with the noun of the pattern.
+
+So the wild type reads "Coat: a brown ground of banded hairs, with black
+stripes. Hair: short. Eyes: gold.", and an a/a tortoiseshell "Coat:
+patches of two kinds: orange, with darker orange stripes; and solid
+black, with no stripes." The words "brown tabby" or "seal" as names are
+a registry's, in piece 2.
 
 ## 5. Accessibility
 
-- **Headings**: one h1; h2 for the cat and the genotype, so a screen
-  reader moves between them.
-- **Keyboard order**: the header link, the re-roll button, the eye
-  colour, then the genotype editor in its own order. The cat is an image
-  and takes no focus.
-- **The cat** is `role="img"` with its title and description (WCAG
-  1.1.1); a student who cannot see it reads the same in the description.
-- **Announcements** go to one status region of the shell, present and
-  empty from the first render, added by this piece to `src/ui/shell/`
-  (`react.md`, Announcements), without moving the focus (WCAG 4.1.3).
-  After a change of the genotype or the eyes: the new description. After
-  a re-roll: "Semilla {seed}." / "Seed {seed}." and the description, or
-  the `nothingDrawn` line. Notes are read where they stand, not
-  announced.
-- **Colour** never carries information alone: the eye colour, the coat
-  and the white are all in the description (WCAG 1.4.1).
+What this screen asks beyond the widgets of React Aria, the library of
+controls that already work with the keyboard and screen readers. The
+standard is WCAG 2.2 at level AA.
+
+- **Headings**: one first-level heading, and one each for the cat and
+  the genotype, so that a screen reader moves between them.
+- **Keyboard order**: the link to the home page, the re-roll button, the
+  eye colour, then the genotype editor in its own order. The cat is a
+  picture and takes no focus.
+- **The cat** is read as one picture with its short name, and its
+  description is read on demand (WCAG 1.1.1, text alternatives); the
+  description holds what a seeing user gets from the drawing.
+- **Announcements** go to one **status region**, a part of the page
+  whose changes a screen reader reads aloud without moving the focus,
+  present and empty from the first moment and added by this piece to
+  the shell of every page in `src/ui/shell/` (WCAG 4.1.3). After a change
+  of the genotype or the eyes: "The cat changed." or "The cat looks the
+  same." After a re-roll: "Seed {seed}." and one of the two.
+- **Focus not hidden** (WCAG 2.4.11): if the cat is kept in view while
+  the editor scrolls, the control with the focus is never under it: each
+  control keeps a scroll margin the height of the cat, or the cat is not
+  kept in view at narrow widths.
+- **Target size** (WCAG 2.5.8): the re-roll button and each eye colour
+  at least 24 × 24 CSS pixels.
+- **Colour** never carries information alone: the coat, the white and
+  the eyes are all in the description (WCAG 1.4.1).
 
 ## 6. Left for the running application
 
 The layout, the cat beside the editor or above it, whether the cat stays
-in view while the editor scrolls on a phone, the sizes and the grouping,
+in view on a phone (with section 5's rule), the sizes and the grouping,
 decided by trying the page in both languages and both themes.
 
 ## 7. Open points
 
-1. **The eye choice under W.** It follows Open 1 of `realize.md`:
-   recommended, and done meanwhile, the choice stays on the screen under
-   W and colours an eye with pigment; when both eyes come out blue it
-   changes nothing, and the eyes note says the eyes were drawn. With the
-   other answer, the choice is replaced under W by the eyes note.
+Both come from `realize.md`, section 6, and are listed there too.
+
+1. **The colour of a non-blue eye under W.** Recommended, and done
+   meanwhile: the user's choice; the eye colour stays on the screen
+   under W and colours an eye with pigment, and changes nothing when both
+   eyes come out blue, which the eyes note explains. With the other
+   answer, a second draw, the choice is replaced under W by the eyes
+   note.
+2. **The eyes of W/S and W/w<sup>g</sup> cats**, drawn with the weights
+   of W/w<sup>+</sup> meanwhile. The eyes note names only W/W and
+   W/w<sup>+</sup>, which is where the data are; the other answer
+   changes the proportions, not the screen.
 
 ## 8. Not in this spec
 
-- **Piece 2**: the registry name and EMS code of the cat, in its title
-  and its announcement; the steps of the explanation, which say why a
-  masked allele does not show; the help of each locus; the deafness card.
+- **Piece 2**: the registry name and EMS code of the cat; the steps of
+  the explanation, which say why a masked allele does not show; the help
+  of each locus; the deafness card.
 - **Piece 3**: the link that keeps the genotype, the seed, the eye choice
   and the language, its errors, and the language switch on the page.
 - The export as SVG and PNG; presets; the cross and the problems.

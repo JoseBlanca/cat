@@ -107,8 +107,13 @@ gives, as data:
 - the seeded parts: the path data of the patches of a tortoiseshell for
   `#tortie-blobs`, and the threshold and the seed of the turbulence of
   the white, for `#white-threshold-func` and `#white-noise`;
-- the keys of the texts that name the cat as an image, which the
-  component turns into the page's language (`i18n.md`).
+- the list of what the seed changed in this cat, so that a screen can
+  say when another seed would change nothing.
+
+The texts that name and describe the cat as an image are made by the
+screen from the individual and the plan, in the page's language, and
+given to the component with the plan (`docs/specs/render/plan-cat.md`,
+section 6; revised on 1 December 2026 by the builder's first piece).
 
 The component of `src/ui` that draws the cat takes the plan and nothing
 else, and holds no rule of its own about what a phenotype shows; it sets
@@ -195,7 +200,8 @@ of the site.
   it.
 - **The cat is an image to a screen reader**: `role="img"` on the root
   SVG, with `aria-labelledby` naming a `<title>`, the name of the cat,
-  and a `<desc>`, its gloss in plain words, both in the page's language;
+  and `aria-describedby` naming a `<desc>`, what is drawn in plain words,
+  both in the page's language;
   the groups inside are not announced. The steps of the explanation,
   beside it, are what a user who cannot see the cat reads to learn the
   same.

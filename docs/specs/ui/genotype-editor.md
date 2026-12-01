@@ -4,17 +4,24 @@ The genotype editor is the set of controls with which a user chooses the
 sex chromosomes and the two alleles at each locus of one cat. It is a
 part of `src/ui` shared by the applications: the coat builder uses one
 now (`docs/specs/apps/builder/screen.md`), and the cross simulator will
-use two, one per parent. Decided by the owner on 1 December 2026, after
-the draft of the builder's screen, so that the cross does not build a
-second one.
+use two, one per parent. Decided by the owner on 1 December 2026, so
+that the cross does not build a second one.
 
-Written on 1 December 2026. State: **draft**. No code yet. It serves use
+Written on 1 December 2026. State: **revised** on 1 December 2026, after
+the spec-reviewer and first-reader passes. No code yet. It serves use
 case B1 of [`docs/use-cases.md`](../../use-cases.md). It reads the types
 of [`docs/specs/core/genotype-and-resolve.md`](../core/genotype-and-resolve.md)
-(`Genotype`, `Karyotype`, `ALLELES`) and `src/data/loci.json` through
+(`Genotype`, `Karyotype`, `XChromosome`, `ALLELES`, and `withKaryotype`,
+added by this piece in its section 7) and `src/data/loci.json` through
 `readLociData`. Files: `src/ui/genotype/GenotypeEditor.tsx` with its CSS
 Module; texts in `src/data/i18n/genetics.json` (loci, alleles, badges)
 and `src/data/i18n/ui.json` (the editor's own words).
+
+Words of the web used here: a **radio group** is a set of options of
+which one is chosen, moved through with the arrow keys; a **screen
+reader** reads the page aloud, and announces each control by its
+**accessible name**; **WCAG 2.2** is the W3C's accessibility standard,
+met at level AA (`docs/architecture.md`).
 
 ## 1. What it shows
 
@@ -24,36 +31,37 @@ karyotype, there is no control: the karyotype is shown as text ("XY,
 male").
 
 **Then one group per locus**, in the order of the domain spec's locus
-table: O, A, B, C, D, I, T, Ti, Sp, KIT, L. O comes first, beside the sex
-chromosomes it depends on. Each group shows:
-- its heading: the locus symbol, the gene in italics, or "gene unknown",
-  and what the locus does (section 4);
+table: O, A, B, C, D, I, T, Ti, Sp, KIT, L. O comes first, beside the
+sex chromosomes it depends on. Each group shows:
+- its heading: the locus, its gene in italics, or "gene unknown", and
+  what the locus does (section 4);
 - the status badge, in words, from the locus's `status` in `loci.json`;
-  and, when the order of dominance is assumed for the locus (Sp) or for
-  a pair (S/w<sup>g</sup>), a line that says so (the approved spec,
-  section 1, Notes on the table, Sp);
+- for Sp, whose dominance is assumed for the whole locus, a line that
+  says so, always; for KIT, whose S over w<sup>g</sup> is assumed
+  (approved spec, section 1, Notes), the line for that pair only while
+  the chosen pair is S/w<sup>g</sup> or w<sup>g</sup>/S;
 - two radio groups, one per allele, each listing every allele of the
   locus in order of dominance (`ALLELES`), each allele as its symbol in
-  its notation, drawn by `AlleleSymbol` (c<sup>s</sup>), and its short
-  name. Every allele in sight teaches that a locus has several
-  (`react.md`, Widgets).
+  its notation (c<sup>s</sup>, drawn by `AlleleSymbol`, the one
+  component that draws an allele, `i18n.md`) followed by its short name.
+  Every allele in sight teaches that a locus has several (`react.md`,
+  Widgets).
 
-**O follows the karyotype**: one radio group, "Allele on the X", for XY;
-two, "First X" and "Second X", for XX and XXY. The Y is shown as text,
-"Y: carries no allele of O".
+**O follows the karyotype**: one radio group, "O, allele on the X", for
+XY; two, "O, first X" and "O, second X", for XX and XXY. The Y is shown
+as text: "Y: carries no allele of O".
 
 **The order of a pair is the user's.** The first radio group is the
-first allele of the pair and the second the second, and nothing is
-re-sorted under the user: choosing b then B keeps b/B. A pair is ordered
-by parent of origin in the genotype (`docs/architecture.md`, section 2);
-the builder has no phase, and keeps the order chosen.
+first allele of the pair, and nothing is re-sorted under the user:
+choosing b then B keeps b/B. A pair is ordered by parent of origin in the
+genotype (`docs/architecture.md`, section 2); the builder has no phase,
+and keeps the order chosen.
 
-**A change of karyotype** is one change of the genotype, made in the
-handler of the control:
-- from XY to XX or XXY: the second X gets the allele of the first, so a
-  red male becomes a red female and not a tortoiseshell;
-- between XX and XXY: both X are kept;
-- from XX or XXY to XY: the first X is kept.
+**A change of karyotype** is made by `withKaryotype` of the core
+(`genotype-and-resolve.md`, section 7), so the rule is tested there and
+not in the screen. A male keeps the second X he would lose as a **spare
+X**, which the page holds with the genotype: an O/o female made XY and
+then XX again is O/o again, not O/O.
 
 ## 2. The interface
 
@@ -61,8 +69,10 @@ handler of the control:
 export interface GenotypeEditorProps {
   /** The genotype shown. The page holds it; the editor holds no copy. */
   readonly value: Genotype;
-  /** Called once per action of the user with the whole new genotype. */
-  readonly onChange: (next: Genotype) => void;
+  /** The second X kept while the karyotype is XY; null otherwise or when none. */
+  readonly spareX: XChromosome | null;
+  /** Called once per action of the user, with the whole new genotype and spare X. */
+  readonly onChange: (next: Genotype, spareX: XChromosome | null) => void;
   /** The karyotypes offered, in order; one means fixed, and no control is shown. */
   readonly karyotypes: readonly [Karyotype, ...Karyotype[]];
   /** The name of this editor among several on a page, "Mother"; none when it is alone. */
@@ -73,47 +83,56 @@ export interface GenotypeEditorProps {
 export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
 ```
 
-- **One source of truth.** Every radio group is controlled, its value
-  from `value` and its change sent to `onChange`; the editor keeps no
-  state (`docs/architecture.md`, invariant 3).
+- **One source of truth.** Every radio group is controlled: its value
+  comes from `value` and its change goes to `onChange`. The editor keeps
+  no state (`docs/architecture.md`, invariant 3: what the user chose is
+  held once, by the page).
 - **The karyotypes offered.** The builder passes `["XX", "XY", "XXY"]`.
   The cross will pass `["XX"]` for the mother and `["XY"]` for the
-  father: an XXY cat is sterile and cannot be a parent (domain spec,
-  Edge cases). A `value` whose karyotype is not offered is a defect, and
-  the editor throws.
-- **The label** of an instance names its outer group, "Mother's
-  genotype", so that two editors on one page have distinct names for a
-  screen reader. React Aria gives each radio group its own ids, so two
-  editors share none.
+  father: an XXY cat is sterile and cannot be a parent (domain spec, Edge
+  cases; research, section 4.2). A `value` whose karyotype is not
+  offered is a defect, and the editor throws.
+- **The label** names the editor and prefixes the name of each of its
+  groups, so that two editors on a page share no name and no id.
 
 ## 3. Accessibility
 
-- **The keyboard order** is the order of section 1: the sex chromosomes,
-  then each locus, its first allele then its second. Each radio group is
-  one stop of the Tab key, and the arrow keys move between its alleles
-  (ARIA Authoring Practices, Radio Group).
-- **Groups.** The editor is a group named by its label, or "Genotype"
-  when alone. Each locus is a group named by its heading, so that a
-  screen reader says "B locus, TYRP1, colour of the eumelanin; first
-  allele; b, chocolate, 2 of 3" on entering. Each allele's accessible
-  name is its symbol in plain letters and its short name, "b l,
-  cinnamon", since a superscript alone is read inconsistently; its
-  visible text is the notation and the short name.
-- **The badge** is text, read with the locus, never a colour alone (WCAG
-  1.4.1).
-- **Announcements**: the editor announces nothing. The selected allele
-  is said by the radio group itself; the page announces the new cat, so
-  one action gives one announcement (`react.md`, Announcements).
-- **At 320 CSS pixels** the alleles of a radio group wrap onto as many
+- **The keyboard order** is the order of section 1: the sex
+  chromosomes, then each locus, its first allele then its second. Each
+  radio group is one stop of the Tab key; the arrow keys move between its
+  alleles (ARIA Authoring Practices, Radio Group).
+- **Names.** The editor is a group named "Genotype", or "Mother's
+  genotype" with a label. Each locus is a group named by its heading.
+  Each radio group has a visible label that names its locus, "B, first
+  allele", unique in the editor; with a label, its accessible name adds
+  the instance, "Mother: B, first allele", so that a screen reader that
+  lists the controls of a page lists no two alike.
+- **Label in name** (WCAG 2.5.3). An allele's accessible name is its
+  visible text as the page holds it, the symbol's letters run together
+  and the short name: "cs colourpoint (Siamese)", "w+ no white". A user
+  of speech control says what they see; no `aria-label` replaces it.
+- **The badge and the dominance lines** are text, read with the locus,
+  never a colour alone (WCAG 1.4.1).
+- **Announcements**: the editor announces nothing. The radio group says
+  the allele chosen; the page says whether the cat changed, so one action
+  gives one announcement (`react.md`, Announcements).
+- **Target size** (WCAG 2.5.8): each allele's whole label, symbol and
+  name, is the target of its option, at least 24 × 24 CSS pixels.
+- **At 320 CSS pixels** the options of a radio group wrap onto as many
   lines as they need, nothing has a fixed width, and nothing scrolls
-  sideways (WCAG 1.4.10). The four alleles of C and KIT with their
-  Spanish names, the longest case, are checked there.
+  sideways (WCAG 1.4.10). C and KIT, four alleles with their Spanish
+  names, the longest case, are checked there.
 
 ## 4. Its words
 
 The genetics in these words is the approved spec's, section 1, and the
-research's, section 1.1. A gene symbol is in italics, written
-`<gene>…</gene>`.
+research's, section 1.1. `<gene>…</gene>` is a gene in italics;
+`<en>…</en>` is a term kept in English in a Spanish text, a breeders'
+word with no Spanish one in use, drawn with `lang="en"` so that a screen
+reader says it in English. This tag is new; `i18n.md`'s list of tags is
+updated with it in the same branch. `{…}` is filled by the screen; an
+allele in a placeholder is drawn by `AlleleSymbol`, never written by
+hand.
 
 **The editor:**
 
@@ -121,15 +140,16 @@ research's, section 1.1. A gene symbol is in italics, written
 |---|---|---|
 | `genotypeEditor.name` | Genotipo | Genotype |
 | `genotypeEditor.named` | Genotipo de {label} | {label}'s genotype |
+| `genotypeEditor.prefix` | {label}: {name} | {label}: {name} |
 | `genotypeEditor.karyotype` | Cromosomas sexuales | Sex chromosomes |
 | `karyotype.XX` | XX, hembra | XX, female |
 | `karyotype.XY` | XY, macho | XY, male |
 | `karyotype.XXY` | XXY, macho con un cromosoma X de más | XXY, male with an extra X chromosome |
-| `genotypeEditor.allele1` | Primer alelo | First allele |
-| `genotypeEditor.allele2` | Segundo alelo | Second allele |
-| `genotypeEditor.xOnly` | Alelo en el X | Allele on the X |
-| `genotypeEditor.x1` | Primer X | First X |
-| `genotypeEditor.x2` | Segundo X | Second X |
+| `genotypeEditor.allele1` | {locus}, primer alelo | {locus}, first allele |
+| `genotypeEditor.allele2` | {locus}, segundo alelo | {locus}, second allele |
+| `genotypeEditor.xOnly` | O, alelo en el X | O, allele on the X |
+| `genotypeEditor.x1` | O, primer X | O, first X |
+| `genotypeEditor.x2` | O, segundo X | O, second X |
 | `genotypeEditor.y` | Y: no lleva ningún alelo de O | Y: carries no allele of O |
 | `genotypeEditor.dominanceAssumed` | El orden de dominancia de este locus se supone; no está demostrado. | The order of dominance of this locus is assumed, not shown. |
 | `genotypeEditor.pairAssumed` | Se supone que {dominant} domina sobre {recessive}; no está demostrado. | {dominant} is assumed to be dominant over {recessive}; it has not been shown. |
@@ -154,48 +174,57 @@ research's, section 1.1. A gene symbol is in italics, written
 | D | Locus D (<gene>MLPH</gene>): dilución | D locus (<gene>MLPH</gene>): dilution |
 | I | Locus I (gen desconocido): inhibidor, plateado | I locus (gene unknown): inhibitor, silver |
 | T | Locus T (<gene>LVRN</gene>): dibujo atigrado | T locus (<gene>LVRN</gene>): tabby pattern |
-| Ti | Locus Ti (<gene>DKK4</gene>): ticked | Ti locus (<gene>DKK4</gene>): ticked |
-| Sp | Locus Sp (gen desconocido): manchas | Sp locus (gene unknown): spots |
+| Ti | Locus Ti (<gene>DKK4</gene>): agutí abisinio (<en>ticked</en>) | Ti locus (<gene>DKK4</gene>): ticked |
+| Sp | Locus Sp (gen desconocido, quizá varios): manchas | Sp locus (gene unknown, possibly several): spots |
 | KIT | Locus KIT (<gene>KIT</gene>): blanco y manchas blancas | KIT locus (<gene>KIT</gene>): white and white spotting |
 | L | Locus L (<gene>FGF5</gene>): longitud del pelo | L locus (<gene>FGF5</gene>): hair length |
 
+The Sp label follows the research, section 1.1: "unknown gene, possibly
+several".
+
 **The alleles** (`allele.<locus>.<id>.name`), after the symbol:
 
-| allele | es | en |
+| locus | es | en |
 |---|---|---|
-| O, o | naranja; no naranja | orange; non-orange |
-| A, a | agutí; no agutí | agouti; non-agouti |
-| B, b, b<sup>l</sup> | negro; chocolate; canela | black; chocolate; cinnamon |
-| C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (birmano); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
-| D, d | denso; diluido | dense; dilute |
-| I, i | inhibidor; sin inhibidor | inhibitor; no inhibitor |
-| T<sup>M</sup>, t<sup>b</sup> | atigrado (mackerel); clásico (blotched) | mackerel; classic (blotched) |
-| Ti<sup>A</sup>, Ti<sup>+</sup> | ticked; sin ticked | ticked; not ticked |
-| Sp, sp | moteado; sin moteado | spotted; not spotted |
-| W, S, w<sup>+</sup>, w<sup>g</sup> | blanco dominante; manchas blancas; sin blanco; guantes | dominant white; white spotting; no white; gloves |
-| L, l | pelo corto; pelo largo | short hair; long hair |
+| O: O, o | naranja; no naranja | orange; non-orange |
+| A: A, a | agutí; no agutí | agouti; non-agouti |
+| B: B, b, b<sup>l</sup> | negro; chocolate; canela | black; chocolate; cinnamon |
+| C: C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (birmano); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
+| D: D, d | denso; diluido | dense; dilute |
+| I: I, i | inhibidor; sin inhibidor | inhibitor; no inhibitor |
+| T: T<sup>M</sup>, t<sup>b</sup> | atigrado (<en>mackerel</en>); clásico (<en>blotched</en>) | mackerel; classic (blotched) |
+| Ti: Ti<sup>A</sup>, Ti<sup>+</sup> | abisinio (<en>ticked</en>); sin <en>ticked</en> | ticked; not ticked |
+| Sp: Sp, sp | moteado; sin moteado | spotted; not spotted |
+| KIT: W, S, w<sup>+</sup>, w<sup>g</sup> | blanco dominante; manchas blancas; sin blanco; guantes | dominant white; white spotting; no white; gloves |
+| L: L, l | pelo corto; pelo largo | short hair; long hair |
 
+"Colorpoint" is the word Spanish breeders use, and is kept as Spanish.
 Sources: research, sections 1.1 and 1.2; approved spec, section 1.
 
 ## 5. How it is verified
 
-In Playwright, in the builder, in both languages, with axe on each
-state: every control reached by the Tab key in the order of section 3;
-choosing b in the first allele and B in the second keeps b/B; XY to XX
-with O gives O/O and a red female; XX to XY keeps the first X; the O
-controls change from one to two with the karyotype; no allele group lacks
-a name. A test of the texts checks that every locus, allele and status
-has its entry in both languages (`i18n.md`).
+- **In Vitest, under jsdom**: two editors on one page, labelled
+  "Mother" and "Father", have no id in common and no two controls with
+  the same accessible name.
+- **In Playwright, in the builder**, in both languages, with axe, the
+  automatic accessibility checker, on each state: every control reached
+  by the Tab key in the order of section 3; choosing b in the first
+  allele and B in the second keeps b/B; O/o XX to XY to XX gives O/o
+  again; the O controls change from two to one with the karyotype; the
+  S/w<sup>g</sup> line shows only for that pair; at 320 px nothing
+  scrolls sideways.
+- **The texts**: every locus, allele and status has its entry in both
+  languages (`i18n.md`).
 
 ## 6. Not in this spec
 
 What the cross will need, which this interface leaves room for without
 building:
 - **a partial genotype**, "black, carrier of chocolate", or an unknown
-  allele, which would need a type other than `Genotype` for `value`, so
-  a new prop, not a change of this one;
-- **presets**, a breed or a phenotype to start from: a control beside the
-  editor, which sets `value`;
+  allele, which needs a type other than `Genotype`, and so a new prop,
+  not a change of `value`;
+- **presets**, a breed or a phenotype to start from: a control beside
+  the editor, which sets `value`;
 - **the phase** of a parent for linkage (approved spec, section 6): a
   marked genotype type of the cross spec;
 - **extra controls per locus**, help buttons or a "more genes" panel.

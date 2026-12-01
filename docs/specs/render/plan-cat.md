@@ -8,15 +8,17 @@ student sees stripes on a solid black, a white cat with a pattern under
 its white in the exported file, or a calico whose patches fall
 differently in Safari than in Chrome.
 
-Written on 1 December 2026. State: **draft**. No code yet. It develops
+Written on 1 December 2026. State: **revised** on 1 December 2026, after
+the spec-reviewer and first-reader passes. No code yet. It develops
 section 1 ("CatPlan") and section 9 of
 [`docs/architecture.md`](../../architecture.md) and
 `.claude/skills/coding/render.md`, against the contract of the artwork,
 [`assets/cat/README.md`](../../../assets/cat/README.md) (three-quarter
 pose, `viewBox` `0 0 520 420`), whose ids and custom properties it does
-not repeat. A **custom property** is a named colour value set on the
-cat's root `<svg>`, such as `--ground`, that the layers read. It depends
-on [`docs/specs/core/realize.md`](../core/realize.md) and the approved
+not repeat, and to which it adds one mask (section 3). A **custom
+property** is a named colour value set on the cat's root `<svg>`, such
+as `--ground`, that the layers read. It depends on
+[`docs/specs/core/realize.md`](../core/realize.md) and the approved
 [`docs/specs/core/genotype-and-resolve.md`](../core/genotype-and-resolve.md).
 Modules: `src/render/planCat.ts`, `src/render/palette.ts`,
 `src/ui/cat/Cat.tsx`; data: `src/data/palette.json`.
@@ -24,8 +26,10 @@ Modules: `src/render/planCat.ts`, `src/render/palette.ts`,
 ## 1. What the plan shows
 
 The plan reads the coat and the areas of the phenotype (`areas(coat)`,
-one area or two for a tortoiseshell, the orange one first) and holds no
-rule of genetics of its own (`docs/architecture.md`, invariant 10).
+one area, or two for a tortoiseshell with the orange one first) and the
+individual's white and eyes. It holds no rule of genetics of its own
+(`docs/architecture.md`, invariant 10: names, steps and drawing are made
+from the phenotype or the individual, never from the genotype).
 
 | part of the artwork | shown when |
 |---|---|
@@ -35,15 +39,19 @@ rule of genetics of its own (`docs/architecture.md`, invariant 10).
 | `#layer-tortie`, `#use-tortie-pattern` | orange `tortie`; its pattern hidden for `ticked` |
 | `#layer-smoke` | silver `smoke` |
 | `#layer-point`, `--point-k` 0.85 / 0.55 / 0.25 | `tyr` `point` / `mink` / `sepia` (domain spec, Colour palette) |
-| `#layer-white` | white `gloves` or `graded` |
+| `#layer-white`, masked by `#mask-white` | white `graded` |
+| `#layer-white`, masked by `#mask-gloves` | white `gloves` |
 
 - **A full orange coat** is drawn in the base stack with the orange
   colours, not in `#layer-tortie`.
-- **The pattern group**: `mackerel`, `blotched`, `spotted` name their
-  groups; `tickedResidual` names `#pattern-ticked-residual`; `ticked`
-  shows none (README). `#pattern-ghost` is never used: ghost markings in
-  smokes are a breeders' observation marked UNVERIFIED (research, section
-  2.1, row 6).
+- **The pattern group**: `mackerel`, `blotched` and `spotted` name their
+  groups. `tickedResidual`, a cat with one Ti<sup>A</sup>
+  (Ti<sup>A</sup>/Ti<sup>+</sup>), ticked on the body with thin bars left
+  on the legs and tail, names `#pattern-ticked-residual`. `ticked`
+  (Ti<sup>A</sup>/Ti<sup>A</sup>) shows no group (README).
+  `#pattern-ghost` is never used: ghost markings in smokes are a
+  breeders' observation marked UNVERIFIED (research, section 2.1, row
+  6).
 - **A red a/a cat** shows its pattern at full contrast. The domain
   spec's halved contrast is breeders' lore, left out by the approved
   spec (decided point 5).
@@ -57,43 +65,46 @@ rule of genetics of its own (`docs/architecture.md`, invariant 10).
 
 Every colour is written out, `#4b2e22`, never `color-mix()` or `var()`
 inside a value: the export and the tests need the value (`render.md`).
-Colours are mixed per channel in sRGB with integer arithmetic, so that
-no value falls on a rounding edge: with the share *s* written as a whole
+Colours are mixed per channel in sRGB with integer arithmetic, so that no
+value falls on a rounding edge: with the share *s* written as a whole
 percentage, `mix(a, b, s)` is ⌊(*s*·*a* + (100 − *s*)·*b* + 50) / 100⌋
-for each channel. Below, 0.35 means 35.
+for each channel. **Lightened** by *s* is mix(white `#FFFFFF`, *p*, *s*);
+**darkened** by *s* is mix(black `#000000`, *p*, *s*).
 
 **The base colours** are the domain spec's (Colour palette): eumelanin
 black, chocolate, cinnamon, dense and dilute; phaeomelanin red and
 cream.
 
 **The seal or sable shift.** Under every restriction, `sepia`, `mink` and
-`point`, eumelanin is drawn as if the enzyme were weaker even in the cool
-points (domain spec, Colour palette, Seal; research, section 2.1, row
-11). The domain spec gives one value, black → seal `#3A2920`. This spec
-extends it to the other five eumelanins by adding the same difference to
-each channel, (+27, +14, +6), clamped at 255: blue `#6F7A86` becomes
-`#8A888C`. Phaeomelanin is not shifted. The words, seal, sable, natural,
-are the names' (piece 2). This extension is the session's, a rendering
-heuristic to be tuned by eye, and lives in the palette as the shift.
+`point`, eumelanin is drawn as if the enzyme were weaker even in the
+cool points (domain spec, Colour palette, Seal; research, section 2.1,
+row 11). The domain spec gives one value, black → seal `#3A2920`. This
+spec extends it to the other five eumelanins by adding the same
+difference to each channel, (+27, +14, +6), clamped at 255: blue
+`#6F7A86` becomes `#8A888C`. Phaeomelanin is not shifted. The words,
+seal, sable, natural, are the names' (piece 2). This extension is the
+session's, a heuristic of drawing to be tuned by eye, and lives in the
+palette as the shift.
 
 **The derived colours of an area**, with *e* the (shifted) eumelanin and
-*p* the phaeomelanin. The proportions are named constants of the palette,
+*p* the phaeomelanin. The shares are named constants of the palette,
 each with its source:
 
 | area | `--ground` (or `--tortie-ground`) | `--pattern` (or `--tortie-pattern`) | source |
 |---|---|---|---|
-| non-orange, agouti | mix(*e*, tan `#C9A06A`, 0.35) | *e* | domain spec, Tabby ground |
-| non-orange, agouti, silver | mix(*e*, near-white `#E4E4E1`, 0.35) | *e* | domain spec, Silver ground |
+| non-orange, agouti | mix(*e*, tan `#C9A06A`, 35) | *e* | domain spec, Tabby ground |
+| non-orange, agouti, silver | mix(*e*, near-white `#E4E4E1`, 35) | *e* | domain spec, Silver ground |
 | non-orange, a/a (smoke too) | *e* | — | domain spec, Rendering, layer 2 |
-| orange | *p* lightened 15% | *p* darkened 25% | domain spec, Orange tabby |
-| orange, silver with A (cameo tabby) | mix(*p*, near-white, 0.2) | *p* | domain spec, Cameo; research 2.1, row 7 |
+| orange | *p* lightened 15 | *p* darkened 25 | domain spec, Orange tabby |
+| orange, silver with A (cameo tabby) | mix(*p*, near-white, 20) | *p* | domain spec, Cameo; research 2.1, row 7 |
 | orange, smoke (red smoke) | as orange | as orange | research 2.1, row 7 |
 
-Lightened by *s* is mix(white `#FFFFFF`, *p*, *s*); darkened by *s* is
-mix(black `#000000`, *p*, *s*). With smoke, `--smoke-undercoat` is white
-and `#layer-smoke` shows. The silver share 0.35 is the domain spec's text
-read literally ("replace the warm tan"); if it draws a silver tabby too
-dark, the share is tuned in the palette, not the code.
+Worked by hand: red `#D9822B` gives the ground `#DF954B` and the pattern
+`#A36220`; cream `#EFCF9E` gives `#F1D6AD` and `#B39B77`. With smoke,
+`--smoke-undercoat` is white and `#layer-smoke` shows. The silver share
+35 is the domain spec's text read literally ("replace the warm tan"); if
+it draws a silver tabby too dark, the share is tuned in the palette, not
+in the code.
 
 **The other properties.** `--eye-left` and `--eye-right` from the
 individual's eyes. `--nose`, `--face-line` and `--whisker` from a small
@@ -111,21 +122,24 @@ one value; copper `#B8692E`, hazel `#9A8A45` and pale blue `#B9D3E6` are
 new, chosen by the session to be told apart at the size of the eye, and
 tuned by eye.
 
-**Not the theme's.** A black cat is black in the dark theme too; only the
-stage behind the cat follows the theme, and `--outline` keeps 3:1
+**Not the theme's.** A black cat is black in the dark theme too; only
+the stage behind the cat follows the theme, and `--outline` keeps 3:1
 contrast against the stage in both (`css.md`).
 
-## 3. The seeded parts
+## 3. The parts drawn from the seed, and the white
 
 **The tortoiseshell patches**, from the stream `"tortiePatches"`
 (`realize.md`, section 2), when the orange state is `tortie`. The patch
 size comes from the phenotype, `small` or `large` (larger with white
-spotting, a claim marked UNVERIFIED, research, executive summary, item
-18), and `planCat` only reads it. Each blob:
-- a centre drawn uniformly in the **patch field**, a few ellipses over
-  the head, the body, the legs and the tail laid on the README's
-  landmarks, by rejection (point-in-ellipse uses `+`, `*` and
-  comparisons only);
+spotting, S/w<sup>+</sup>, S/w<sup>g</sup> or S/S, a claim marked
+UNVERIFIED, research, executive summary, item 18), and `planCat` only
+reads it.
+
+The **patch field** is a few ellipses laid on the README's landmarks
+that together cover the long-hair silhouette, the locks and the plume of
+the tail included, and so the short one too. Each blob has:
+- a centre drawn uniformly in the field, by rejection (a point is inside
+  an ellipse by `+`, `*` and comparisons only);
 - a radius drawn uniformly between the size's minimum and maximum;
 - eight vertices at fixed angles 45° apart, whose unit vectors are
   written as literals (no `Math.cos`), each at the radius times a factor
@@ -133,46 +147,57 @@ spotting, a claim marked UNVERIFIED, research, executive summary, item
 - a closed path of quadratic Béziers through the midpoints of the
   vertices, numbers rounded to 0.1.
 
-| size | blobs | radius (viewBox units) |
-|---|---|---|
-| `small` | 16 | 18 to 34 |
-| `large` | 7 | 40 to 70 |
-
-These starting values are meant to cover about half of the field
-(domain spec, Stochastic traits) and are tuned by eye. Under a white
+The **coverage** of a set of blobs is the share of the points of a grid
+of 4 units, inside the field, that fall in a blob; what spills past the
+field counts for nothing. The counts and radii are set, in the palette,
+so that the mean coverage over seeds 0 to 199 is between 0.45 and 0.55
+for both sizes, about half of the body (domain spec, Stochastic traits),
+with each `large` blob over three times the mean area of a `small` one.
+The starting values, before that calibration, are 16 blobs of radius 18
+to 34 for `small` and 7 of radius 40 to 70 for `large`. Under a white
 coat no patches are made.
 
-**The white.** For `graded`, the threshold *t* comes from the grade by a
-table of the palette; for `gloves`, from its own entry, small enough
-that only the paws, which the map holds at 0, turn white. The starting
-values follow the README (low grades 0.1–0.2, mitted and bicolour
-0.35–0.5, harlequin 0.6–0.7, van 0.9–0.95):
+**The white of a graded cat**, with `#mask-white`: the threshold *t*
+comes from the grade by a table of the palette, and the plan gives
+`intercept` = 25 × *t* with two decimals, for `#white-threshold-func`,
+and the noise seed, `nextBelow(stream(seed, "whiteEdge"), 10000)`, for
+`#white-noise` (README, Masks and maps). The table is **calibrated** so
+that each grade draws its target share of white (`realize.md`, section
+1), measured on the artwork: the share is the white pixels over the coat
+pixels of the short-haired cat, drawn at a fixed size with every other
+layer hidden. The starting values, before calibration, follow the
+README:
 
-| grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | gloves |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| *t* | 0.12 | 0.18 | 0.30 | 0.38 | 0.45 | 0.55 | 0.65 | 0.75 | 0.88 | 0.95 | 0.04 |
+| grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| *t* | 0.12 | 0.18 | 0.30 | 0.38 | 0.45 | 0.55 | 0.65 | 0.75 | 0.88 | 0.95 |
 
-The plan gives `intercept` = 25 × *t* with two decimals, for
-`#white-threshold-func`, and the noise seed, an integer in [0, 9999]
-from the stream `"whiteEdge"`, for `#white-noise`.
+**Gloves**, with `#mask-gloves`, a new mask of the artwork: white shapes
+over the four paws, up to the top of the paw, fixed, for both
+silhouettes. It is an addition to the contract of `assets/cat/README.md`,
+made by the generator in `tools/cat-art/`, and listed in the README's
+table of masks. Gloves use no threshold and no stream: the same paws for
+every seed.
 
-Like the tables of `realize.json`, the patch parameters and the
-thresholds give another cat for a seed already shared when they change,
-which raises the version of the link (`docs/architecture.md`, section
-13).
+The patch parameters, the threshold table and the gloves' mask give
+another cat for a seed already shared when they change, so
+`palette.json` has a `version`, raised with each such change, which the
+link of piece 3 ties to its own version `v` (`docs/architecture.md`,
+section 13).
 
 ## 4. The palette file, `src/data/palette.json`
 
-Everything `src/render` tunes by eye, in one file: the base colours, the
-shift, the mixing constants, the eyes, the details table, the constants
-of the artwork, the threshold table and the patch parameters. Each
-colour from the domain spec names it as source; each value chosen here
-says `"source": "plan-cat spec, tuned by eye"`. It is read once by
-`readPalette(json): Result<Palette, PaletteError>`, which refuses a
-colour that is not `#rrggbb`, a share that is not a whole number from 0 to 100, a threshold table
-that is not increasing, and a missing key. The data test checks that
-every eumelanin, phaeomelanin, eye colour (`EyeColour` of `realize.md`)
-and restriction the core can give has its value.
+Everything `src/render` tunes by eye, in one file: its `version`, the
+base colours, the shift, the mixing shares, the eyes, the table of the
+details, the constants of the artwork, the threshold table and the
+patch parameters. Each colour from the domain spec names it as its
+source; each value chosen here says `"source": "plan-cat spec, tuned by
+eye"`. It is read once by `readPalette(json): Result<Palette,
+PaletteError>`, which refuses a colour that is not `#rrggbb`, a share
+that is not a whole number from 0 to 100, a threshold table that does
+not rise from grade to grade, and a missing key. The data test checks
+that every eumelanin, phaeomelanin, eye colour (`EyeColour` of
+`realize.md`) and restriction the core can give has its value.
 
 ## 5. The interface
 
@@ -193,6 +218,11 @@ export type CatProperty = "--ground" | "--pattern" | "--tortie-ground" | "--tort
 /** What a seed changed in this cat: empty when the seed changes nothing. */
 export type SeededPart = "whiteGrade" | "whiteEdge" | "eyes" | "tortiePatches";
 
+/** The white layer: its mask, and for a graded cat the filter's values. */
+export type WhitePlan =
+  | { readonly kind: "graded"; readonly intercept: string; readonly noiseSeed: number }
+  | { readonly kind: "gloves" };
+
 export interface CatPlan {
   readonly hair: "short" | "long";
   readonly shown: { readonly [L in ToggledLayer]: boolean };
@@ -201,8 +231,8 @@ export interface CatPlan {
   readonly properties: { readonly [P in CatProperty]: string };
   /** Path data of the blobs of #tortie-blobs; empty unless tortie. */
   readonly tortieBlobs: readonly string[];
-  /** The white map's threshold and noise seed; null when #layer-white is hidden. */
-  readonly white: { readonly intercept: string; readonly noiseSeed: number } | null;
+  /** Null when #layer-white is hidden. */
+  readonly white: WhitePlan | null;
   readonly seeded: readonly SeededPart[];
 }
 
@@ -211,32 +241,43 @@ export function planCat(individual: Individual, seed: Seed, palette: Palette): C
 ```
 
 `seeded` lets the screen say when a re-roll can change nothing: the wild
-type gives `[]`, a calico `["whiteGrade", "whiteEdge", "tortiePatches"]`,
-a W/w<sup>+</sup> white `["eyes"]`.
+type and a gloved cat give `[]`, a calico `["whiteGrade", "whiteEdge",
+"tortiePatches"]`, a W/w<sup>+</sup> white `["eyes"]`. The ids in the
+plan, `#pattern-mackerel` and the others, are the artwork's own; the
+component gives them the cat's suffix wherever it writes them.
 
 ## 6. On the page: `Cat` in `src/ui/cat/`
 
-`<Cat plan={plan} title={…} description={…} />`, where the title and the
-description are messages already in the page's language.
+`<Cat plan={plan} name={…} description={…} />`, where the name and the
+description are texts already in the page's language, made by the
+screen (`render.md` is aligned with this in the same branch).
 
 - **The artwork** is imported as text (`cat.svg?raw`) and parsed once per
   page into a template.
-- **Each mounted cat** makes one copy, gives every id and every
-  `url(#…)` and `href="#…"` a suffix from a counter in `src/render/`
-  (`-c1`, `-c2`; not React's `useId`, whose characters a `url(#…)` must
-  escape), so that a second cat on the page is not cut by the first
-  one's masks (`docs/architecture.md`, section 9). The copy is inserted
-  by an effect, the one synchronizing with something outside React, and
-  removed by its cleanup.
+- **Each mounted cat** makes one copy and gives every id, and every
+  `url(#…)` and `href="#…"` that names one, a suffix from a counter in
+  `src/render/` (`-c1`, `-c2`; not React's `useId`, whose characters a
+  `url(#…)` must escape), so that a second cat on the page is not cut by
+  the first one's masks (`docs/architecture.md`, section 9). Every id
+  the component writes later, the `href` of a pattern, a `mask`, a
+  `clip-path`, gets the same suffix. The copy is inserted by an effect,
+  the code React runs to keep something outside it in step, and removed
+  by the effect's cleanup.
 - **A new plan changes attributes on the same copy**: `style.setProperty`
   for each property; `display` of each toggled layer; `href` of the two
   `<use>`; the `clip-path` of `#coat` and the outline shown; the children
-  of `#tortie-blobs`, replaced; `intercept` and `seed` of the white's
-  filter. The artwork is never parsed again, and nothing from outside is
-  written into its markup.
-- **For a screen reader** the root `<svg>` has `role="img"` and
-  `aria-labelledby` naming its `<title>` and `<desc>`, filled with the
-  title and the description; the groups inside are not announced.
+  of `#tortie-blobs`, replaced; the `mask` of `#layer-white`; the
+  `intercept` and `seed` of the white's filter. After a change of the
+  filter, the component removes the `mask` attribute of `#layer-white`
+  and sets it again: WebKit 26.6 (Safari's engine, in Playwright 1.63)
+  keeps drawing the old mask otherwise, found by the spec review on 1
+  December 2026. The artwork is never parsed again, and nothing from
+  outside is written into its markup.
+- **For a screen reader** the component adds to the root `<svg>` a
+  `<title>` and a `<desc>` with ids of their own, and gives the `<svg>`
+  `role="img"` (it is read as one picture), `aria-labelledby` naming the
+  title (the short name) and `aria-describedby` naming the description,
+  which a user reads on demand. The groups inside are not announced.
 - **Size** comes from CSS: the container's width and `aspect-ratio:
   520 / 420`, the `viewBox`.
 
@@ -247,53 +288,62 @@ description are messages already in the page's language.
   `#pattern-mackerel`, only `layer-pattern` shown among the toggled
   layers, `--ground` mix(black, tan, 35) = `#8E714E` worked by hand,
   `--pattern` `#1F1B1A`, eyes gold `#C9962E` on both, `seeded` `[]`;
-- one test per row of the table of section 1, and per row of the table
-  of derived colours, with values worked by hand: c<sup>s</sup>/c<sup>s</sup>
-  black gives `--pattern` `#3A2920` and `--point-k` 0.85; a/a black hides
-  `layer-pattern`; O/Y red shows the pattern with `--pattern` = red
-  darkened 25%;
+- one test per row of the table of section 1 and of the table of derived
+  colours, with the values worked by hand: c<sup>s</sup>/c<sup>s</sup>
+  black gives `--pattern` `#3A2920` and `--point-k` 0.85; a/a black
+  hides `layer-pattern`; O/Y red shows the pattern, `--ground`
+  `#DF954B`, `--pattern` `#A36220`;
 - a white coat (W/w<sup>+</sup>; c/c; both, with S/S and O/o under the
   white) shows no toggled layer, no blobs, `white` null, `--ground` the
   white;
+- w<sup>g</sup>/w<sup>g</sup> gives `white` `{ kind: "gloves" }` and
+  `seeded` `[]` for seeds 0 to 99;
 - a calico with seed 1: its blobs and noise seed written as literals once
   the code runs, and pinned; seed 2 gives other blobs; the same
   phenotype from O/o and from o/O gives equal plans;
-- the patch sizes: over seeds 0 to 199, the mean area of a `large` blob
-  is over three times that of a `small` one, and the mean covered share
-  of the field, sampled on a grid of 4 units, is between 0.35 and 0.65
-  for both sizes;
-- `gloves` gives intercept `1.00` for every seed; grade 10 gives `23.75`.
+- the patch sizes: over seeds 0 to 199, the coverage and the ratio of
+  areas of section 3;
+- grade 10 gives the intercept of its calibrated *t*.
 
-**In Vitest, under jsdom, at `Cat`**: two cats in one document have no
-id in common and every reference resolves inside its own cat; a second
-plan changes attributes without replacing the root `<svg>`; the title
-and description are in place.
+**In Vitest, under jsdom, at `Cat`**: two cats in one document have no id
+in common, and every `url(#…)` and `href="#…"` resolves inside its own
+cat, after the first plan and again after a second one; a second plan
+changes attributes without replacing the root `<svg>`; the title and
+description are in place and named by `aria-labelledby` and
+`aria-describedby`.
 
 **In Vitest, at the artwork**: every id the plan names exists in
-`cat.svg` (`render.md`).
+`cat.svg`, `mask-gloves` among them (`render.md`).
 
 **In Playwright, in Chromium and WebKit** on the owner's Mac, and in
-Firefox too on GitHub (`.claude/skills/coding/testing.md`): screenshots
-of named cats, opened in the builder with a fixed seed (the flow fixes
-the browser's random source with an init script, so the builder's first
-seed is known): the wild type; black a/a; chocolate; lilac; red O/Y;
-tortoiseshell XX O/o a/a; calico O/o a/a S/w<sup>+</sup>; van S/S;
-gloves; seal point; blue mink; sepia; silver tabby; black smoke;
-long-haired blotched; spotted; ticked; ticked residual; white
-W/w<sup>+</sup>; albino; XXY O/o. The session and the owner look at
-them; the masks must line up with both silhouettes, and nothing must
-show past the outline. For the calico, a flow also reads the path data
-of the blobs and the white's `intercept` and `seed` from the page and
-compares them with the literals of the node test: the same seed gives
-the same cat in every engine. The pixels of the white's edge may differ
-by one between engines (`docs/architecture.md`, invariant 4); they are
-compared by eye, each engine with itself.
+Firefox too on GitHub (`.claude/skills/coding/testing.md`). The flows
+open the builder with the browser's random source fixed by an init
+script, so the seed is known.
+- **Screenshots of named cats**: the wild type; black a/a; chocolate;
+  lilac; red O/Y; tortoiseshell XX O/o a/a; calico O/o a/a
+  S/w<sup>+</sup>; van S/S; gloves; seal point; blue mink; sepia; silver
+  tabby; black smoke; long-haired blotched; spotted; ticked;
+  Ti<sup>A</sup>/Ti<sup>+</sup>; white W/w<sup>+</sup>; albino; XXY O/o.
+  The session and the owner look at them: the masks line up with both
+  silhouettes, nothing shows past the outline.
+- **The same seed, the same cat**: for the calico, the path data of the
+  blobs and the white's `intercept` and `seed` read from the page equal
+  the literals of the node test, in every engine. The pixels of the
+  white's edge may differ by one between engines (`docs/architecture.md`,
+  invariant 4); they are compared by eye, each engine with itself.
+- **The calibration of the white**: for each grade, with a fixed noise
+  seed, the drawn share of white, measured as in section 3, is within 5
+  points of its target share.
+- **A re-roll redraws the white**: on one page, an S/S cat is re-rolled
+  to a seed of another grade, and its share of white equals, within 1
+  point, that of a page opened directly at that seed. In WebKit this
+  fails without the re-setting of the mask.
 
 ## 8. Not in this spec
 
 - The export as SVG and PNG: a later piece.
-- The words of the title and the description: the screen spec; the
-  registry name in the title: piece 2.
+- The words of the name and the description: the screen spec; the
+  registry name: piece 2.
 - The lower contrast of red a/a cats, and ghost markings: left out
   (section 1).
 - The temperature of the colourpoint (`docs/architecture.md`, section

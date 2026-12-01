@@ -361,7 +361,7 @@ here:
 | folder | what it holds | may import |
 |---|---|---|
 | `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `resolve.ts` (the chain), `realize.ts` (the individual), `naming.ts` (names and FIFe's EMS codes), `cross.ts`, `fraction.ts`, `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
-| `src/data` | JSON only: `loci.json`, `palette.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `sources.json`, `i18n/*.json` | nothing |
+| `src/data` | JSON only: `loci.json`, `palette.json`, `realize.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `sources.json`, `i18n/*.json` | nothing |
 | `src/render` | `planCat`, the colours mixed from the palette, the patches of a tortoiseshell, the export as SVG and PNG | `src/core`, `src/data`, `assets/cat/` |
 | `src/ui` | the React shared by the applications: the shell of a page, the language switch, the widgets, the text of a message with its notation, the component that draws a cat | all of the above, React, React Aria |
 | `src/apps/<app>/` | the screens of one application and its page | all of the above, never another application |
@@ -380,7 +380,8 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | `sources.json` | the references of the research, `R1` onwards, and its numbered sections | the cards and help of the screens; a test that every source named exists |
 | `naming/<registry>.json` | the words of each part of a name in one registry; CFA first | `naming.ts` |
 | `ems.json` | the letters and numbers of FIFe's EMS codes (research, section 3.2) | `naming.ts` |
-| `palette.json` | the colours of the fur, the eyes, the nose and the pads (domain spec, Colour palette) | `src/render` only |
+| `palette.json` | what the drawing tunes by eye, with a `version`: the colours of the fur, the eyes, the nose and the pads (domain spec, Colour palette), the seal shift and the shares of the derived colours, the table from grade of white to the threshold of the white map, and the size and number of the tortoiseshell patches (`docs/specs/render/plan-cat.md`) | `src/render` only |
+| `realize.json` | the illustrative tables of `realize`, with a `version`: the weights of the grade of white for one and two copies of S, each grade's target share of white and class for names, and the weights of the eyes under W by KIT pair (`docs/specs/core/realize.md`) | `realize.ts` |
 | `presets.json` | named genotypes: the breeds and the teaching cases of the domain spec | the applications, through the core's reader of genotypes |
 | `i18n/*.json` | every text a user reads, both languages in each entry, with its sources | `src/ui`, `src/apps` |
 

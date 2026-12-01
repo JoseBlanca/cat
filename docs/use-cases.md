@@ -36,8 +36,10 @@ cat. Built by piece 1.
 
 **B3. See one locus hide another.** The user changes an allele and the
 cat does not change, or turns white whatever else is chosen: a/a hides
-the stripes, W hides everything. The cat shows it in piece 1; why it
-happens, the steps of the explanation, come in piece 2.
+the stripes; W hides the colour of the coat, though TYR can still set
+the colour of the eyes and L still shows in the length of the hair.
+Piece 1 shows it, and says when the cat looks the same; why it happens,
+the steps of the explanation, comes in piece 2.
 
 **B4. Choose what no locus decides.** The colour of the eyes of most cats
 is polygenic, so the user chooses it, copper, gold, green or hazel,
