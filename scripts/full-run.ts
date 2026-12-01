@@ -153,7 +153,7 @@ function reversedOf({ autosomes, sexChromosomes }: Genotype): Genotype {
 function stepsAgreeWithTheCoat(genotype: Genotype, phenotype: Phenotype): void {
   const { coat, eyes, karyotype, steps } = phenotype;
   const colour = coat.kind === "white" ? coat.hidden : coat;
-  const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.restriction;
+  const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.tyr;
   const isCC =
     genotype.autosomes.C[0] === "c" && genotype.autosomes.C[1] === "c";
   if (coat.kind === "white") {

@@ -49,7 +49,7 @@ export type Silver = "none" | "silver" | "smoke";
 /**
  * Orange, from the X chromosomes at O: `none`, `full`, or `tortie` for a
  * cat with two clones, one orange and one not. A tortoiseshell's patches
- * are `calico`, larger, when the coat has white spotting, and `tortie`
+ * are `large` when the coat has white spotting, low or high, and `small`
  * otherwise; the research marks the size UNVERIFIED (executive summary,
  * item 18), and `patchSizeCertainty` carries the mark.
  */
@@ -58,7 +58,7 @@ export type Orange =
   | { readonly kind: "full" }
   | {
       readonly kind: "tortie";
-      readonly patchSize: "tortie" | "calico";
+      readonly patchSize: "small" | "large";
       readonly patchSizeCertainty: "unverified";
     };
 
@@ -78,12 +78,12 @@ export interface CoatColour {
   readonly silver: Silver;
 }
 
-/** A coat with pigment: its colour, the restriction, the white spotting and the hair. */
+/** A coat with pigment: its colour, the TYR class, the white spotting and the hair. */
 export type ColouredCoat = CoatColour & {
   /** A coat with pigment. */
   readonly kind: "coloured";
   /** The TYR class, which a coloured coat never has as albino. */
-  readonly restriction: Restriction;
+  readonly tyr: Restriction;
   /** The KIT class of white spotting; the grade is drawn by `realize`. */
   readonly whiteSpotting: WhiteSpotting;
   /** Whether L is long, l/l. */
@@ -309,8 +309,8 @@ function orangeOf(sexChromosomes: SexChromosomes): Orange["kind"] {
 }
 
 /**
- * The orange state with a tortoiseshell's patch size: `calico` with
- * white spotting, low or high, and `tortie` otherwise, gloves and W
+ * The orange state with a tortoiseshell's patch size: `large` with
+ * white spotting, low or high, and `small` otherwise, gloves and W
  * included (domain spec, Stochastic traits; UNVERIFIED in the research,
  * executive summary, item 18).
  */
@@ -327,8 +327,8 @@ function withPatchSize(
         kind,
         patchSize:
           whiteSpotting === "spottingLow" || whiteSpotting === "spottingHigh"
-            ? "calico"
-            : "tortie",
+            ? "large"
+            : "small",
         patchSizeCertainty: "unverified",
       };
   }
@@ -388,7 +388,7 @@ function coatOf(
   return {
     kind: "coloured",
     ...colour,
-    restriction: tyr,
+    tyr,
     whiteSpotting,
     longHair,
   };

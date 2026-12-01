@@ -108,7 +108,7 @@ describe("the first test", () => {
         agouti: true,
         pattern: "mackerel",
         silver: "none",
-        restriction: "full",
+        tyr: "full",
         whiteSpotting: "none",
         longHair: false,
       },
@@ -223,22 +223,22 @@ const CLASS_ROWS: readonly ClassRow[] = [
       { C: ["C", "cs"] },
       { C: ["C", "c"] },
     ],
-    coat: { kind: "coloured", restriction: "full" },
+    coat: { kind: "coloured", tyr: "full" },
   },
   {
     row: "C cb/cb, cb/c sepia",
     genotypes: [{ C: ["cb", "cb"] }, { C: ["cb", "c"] }],
-    coat: { kind: "coloured", restriction: "sepia" },
+    coat: { kind: "coloured", tyr: "sepia" },
   },
   {
     row: "C cb/cs mink",
     genotypes: [{ C: ["cb", "cs"] }],
-    coat: { kind: "coloured", restriction: "mink" },
+    coat: { kind: "coloured", tyr: "mink" },
   },
   {
     row: "C cs/cs, cs/c point",
     genotypes: [{ C: ["cs", "cs"] }, { C: ["cs", "c"] }],
-    coat: { kind: "coloured", restriction: "point" },
+    coat: { kind: "coloured", tyr: "point" },
   },
   {
     row: "C c/c albino",
@@ -457,7 +457,7 @@ describe("the research's rows, section 2.1", () => {
     const p = resolve(cat({ C: ["cs", "cs"] }, MALE_ORANGE));
     const coat = colouredCoat(p);
     expect(coat.orange).toEqual({ kind: "full" });
-    expect(coat.restriction).toBe("point");
+    expect(coat.tyr).toBe("point");
     expect(p.eyes).toEqual({ kind: "forced", colour: "blue", by: "TYR" });
   });
 });
@@ -474,7 +474,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
       agouti: true,
       pattern: "mackerel",
       silver: "none",
-      restriction: "full",
+      tyr: "full",
       whiteSpotting: "none",
     });
   });
@@ -488,7 +488,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
     expect(coat).toMatchObject({
       orange: {
         kind: "tortie",
-        patchSize: "tortie",
+        patchSize: "small",
         patchSizeCertainty: "unverified",
       },
       eumelanin: "black",
@@ -505,7 +505,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
     expect(coat).toMatchObject({
       orange: {
         kind: "tortie",
-        patchSize: "calico",
+        patchSize: "large",
         patchSizeCertainty: "unverified",
       },
       eumelanin: "black",
@@ -522,7 +522,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
     expect(coat).toMatchObject({
       orange: {
         kind: "tortie",
-        patchSize: "calico",
+        patchSize: "large",
         patchSizeCertainty: "unverified",
       },
       whiteSpotting: "spottingHigh",
@@ -565,7 +565,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
       dilute: true,
       agouti: true,
       pattern: "mackerel",
-      restriction: "point",
+      tyr: "point",
     });
     expect(areas(coat)).toEqual([{ orange: false, patternVisible: true }]);
   });
@@ -575,7 +575,7 @@ describe("the domain spec's naming table, at the phenotype", () => {
     expect(coat).toMatchObject({
       eumelanin: "black",
       agouti: false,
-      restriction: "mink",
+      tyr: "mink",
     });
   });
 
@@ -707,23 +707,23 @@ describe("cases a reader might not expect", () => {
     expect(p.steps[5]).toMatchObject({ agouti: false, hasOrangeArea: true });
   });
 
-  test("a tortoiseshell under W has tortie patches and its spotting masked by W", () => {
+  test("a tortoiseshell under W has small patches and its spotting masked by W", () => {
     const coat = whiteCoat(resolve(cat({ KIT: ["W", "S"] }, FEMALE_TORTIE)));
     expect(coat.hidden.whiteSpotting).toBe("maskedByW");
     expect(coat.hidden.orange).toEqual({
       kind: "tortie",
-      patchSize: "tortie",
+      patchSize: "small",
       patchSizeCertainty: "unverified",
     });
   });
 
-  test("a gloved tortoiseshell has tortie patches", () => {
+  test("a gloved tortoiseshell has small patches", () => {
     const coat = colouredCoat(
       resolve(cat({ KIT: ["wg", "wg"] }, FEMALE_TORTIE)),
     );
     expect(coat.orange).toEqual({
       kind: "tortie",
-      patchSize: "tortie",
+      patchSize: "small",
       patchSizeCertainty: "unverified",
     });
   });
@@ -782,7 +782,7 @@ describe("what a white coat hides", () => {
     expect(coat.hidden).toEqual({
       orange: {
         kind: "tortie",
-        patchSize: "tortie",
+        patchSize: "small",
         patchSizeCertainty: "unverified",
       },
       eumelanin: "cinnamon",
@@ -815,7 +815,7 @@ describe("what a white coat hides", () => {
     expect(coat.hidden).toEqual({
       orange: {
         kind: "tortie",
-        patchSize: "calico",
+        patchSize: "large",
         patchSizeCertainty: "unverified",
       },
       eumelanin: "cinnamon",
@@ -864,7 +864,7 @@ function holdsTheProperties(g: Genotype): void {
 function stepsAgreeWithTheCoat(g: Genotype, phenotype: Phenotype): void {
   const { coat, eyes, karyotype, steps } = phenotype;
   const colour = coat.kind === "white" ? coat.hidden : coat;
-  const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.restriction;
+  const tyr = coat.kind === "white" ? coat.hidden.tyr : coat.tyr;
   const isCC = g.autosomes.C[0] === "c" && g.autosomes.C[1] === "c";
   if (coat.kind === "white") {
     const causes = [
