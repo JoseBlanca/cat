@@ -254,22 +254,22 @@ describe("withComplement", () => {
     });
   });
 
-  test("XX O/o to XXY gives O/o/Y, and the spare is unchanged", () => {
+  test("XX O/o to XXY gives O/o/Y, and the spare null whatever was given", () => {
     expect(withComplement(TORTIE_FEMALE, "XXY", { O: "o" })).toEqual({
       genotype: withPairs(MIXED, {
         complement: "XXY",
         x: [{ O: "O" }, { O: "o" }],
       }),
-      spare: { O: "o" },
+      spare: null,
     });
   });
 
-  test("XXY to XX keeps both X, and the spare is unchanged", () => {
+  test("XXY to XX keeps both X, and the spare null whatever was given", () => {
     const xxy = withPairs(MIXED, {
       complement: "XXY",
       x: [{ O: "o" }, { O: "O" }],
     });
-    expect(withComplement(xxy, "XX", null)).toEqual({
+    expect(withComplement(xxy, "XX", { O: "O" })).toEqual({
       genotype: withPairs(MIXED, {
         complement: "XX",
         x: [{ O: "o" }, { O: "O" }],
@@ -294,14 +294,90 @@ describe("withComplement", () => {
     });
   });
 
-  test("to the same complement, the genotype and the spare are unchanged", () => {
+  test("to the same complement, the genotype is unchanged, and the spare kept only when XY", () => {
     fc.assert(
       fc.property(genotypeArbitrary, anySpare, (g, spare) => {
-        expect(withComplement(g, g.sexChromosomes.complement, spare)).toEqual({
+        const { complement } = g.sexChromosomes;
+        expect(withComplement(g, complement, spare)).toEqual({
           genotype: g,
-          spare,
+          spare: complement === "XY" ? spare : null,
         });
       }),
+      PROPERTY_RUNS,
+    );
+  });
+
+  test("XY o/Y with no spare to XX gives o/o, and to XXY gives o/o/Y", () => {
+    const male = withPairs(MIXED, { complement: "XY", x: [{ O: "o" }] });
+    expect(withComplement(male, "XX", null)).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XX",
+        x: [{ O: "o" }, { O: "o" }],
+      }),
+      spare: null,
+    });
+    expect(withComplement(male, "XXY", null)).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XXY",
+        x: [{ O: "o" }, { O: "o" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XY O/Y with no spare to XXY gives O/O/Y and the spare null", () => {
+    const redMale = withPairs(MIXED, { complement: "XY", x: [{ O: "O" }] });
+    expect(withComplement(redMale, "XXY", null)).toEqual({
+      genotype: withPairs(MIXED, {
+        complement: "XXY",
+        x: [{ O: "O" }, { O: "O" }],
+      }),
+      spare: null,
+    });
+  });
+
+  test("XX o/O to XY gives o/Y with the spare O", () => {
+    const female = withPairs(MIXED, {
+      complement: "XX",
+      x: [{ O: "o" }, { O: "O" }],
+    });
+    expect(withComplement(female, "XY", null)).toEqual({
+      genotype: withPairs(MIXED, { complement: "XY", x: [{ O: "o" }] }),
+      spare: { O: "O" },
+    });
+  });
+
+  test("an XX or XXY cat made XY and back, with the spare it gave, is the same cat", () => {
+    const femaleOrXxy = genotypeArbitrary.filter(
+      (g) => g.sexChromosomes.complement !== "XY",
+    );
+    fc.assert(
+      fc.property(femaleOrXxy, anySpare, (g, spare) => {
+        const male = withComplement(g, "XY", spare);
+        const back = withComplement(
+          male.genotype,
+          g.sexChromosomes.complement,
+          male.spare,
+        );
+        expect(back.genotype).toEqual(g);
+      }),
+      PROPERTY_RUNS,
+    );
+  });
+
+  test("the result is never a female or an XXY cat with a spare", () => {
+    fc.assert(
+      fc.property(
+        genotypeArbitrary,
+        fc.constantFrom("XX" as const, "XY" as const, "XXY" as const),
+        anySpare,
+        (g, complement, spare) => {
+          const result = withComplement(g, complement, spare);
+          if (result.genotype.sexChromosomes.complement !== "XY") {
+            expect(result.spare).toBeNull();
+          }
+        },
+      ),
       PROPERTY_RUNS,
     );
   });

@@ -156,16 +156,18 @@ export interface WithComplement {
  * an O/o female made XY and then XX again is O/o again
  * (`docs/specs/core/genotype-and-reaction-norm.md`, section 7).
  *
- * - To the same complement: the genotype and the spare unchanged.
+ * - To the same complement: the genotype unchanged, and the spare kept
+ *   only when the complement is XY.
  * - From XX or XXY to XY: the first X is kept, and the second becomes
  *   the spare.
  * - From XY to XX or XXY: the second X is the spare, or a copy of the
  *   first when there is none, so a red male becomes a red female and not
- *   a tortoiseshell; the spare becomes null.
- * - Between XX and XXY: both X are kept, in order; the spare is
- *   unchanged.
+ *   a tortoiseshell.
+ * - Between XX and XXY: both X are kept, in order.
  *
- * The autosomes are never touched.
+ * The spare of the result is null whenever the result is not XY, so a
+ * female or an XXY cat never carries one. The autosomes are never
+ * touched.
  */
 export function withComplement(
   genotype: Genotype,
@@ -174,7 +176,7 @@ export function withComplement(
 ): WithComplement {
   const { autosomes, sexChromosomes } = genotype;
   if (sexChromosomes.complement === complement) {
-    return { genotype, spare };
+    return { genotype, spare: complement === "XY" ? spare : null };
   }
   switch (sexChromosomes.complement) {
     case "XY": {
@@ -196,7 +198,7 @@ export function withComplement(
           autosomes,
           sexChromosomes: sexChromosomesFrom(complement, first, second),
         },
-        spare: complement === "XY" ? second : spare,
+        spare: complement === "XY" ? second : null,
       };
     }
   }
