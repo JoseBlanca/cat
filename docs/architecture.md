@@ -538,7 +538,7 @@ new one (`.claude/skills/coding/render.md`, "On the screen").
 `cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
 side-on, so that the flank shows the classic bullseye, the mackerel
 stripes and the spots, and the head is turned to face the viewer. Its
-`viewBox` is `0 0 520 420`. It is 128,189 bytes, 34,908 bytes when
+`viewBox` is `0 0 520 420`. It is 128,191 bytes, 34,910 bytes when
 gzipped at level 9, measured on 1 December 2026 on the file whose map
 of the white became smooth and grew over the long coat; it was 127,741
 and 32,415 bytes with the gloves mask of commit `3dad63e`. It replaced a cat sitting face

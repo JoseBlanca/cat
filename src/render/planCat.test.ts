@@ -343,16 +343,16 @@ describe("planCat, the white", () => {
 
   test("a graded cat's intercept is 25 t of its grade, with two decimals", () => {
     const expected = [
-      "3.00",
-      "6.00",
+      "3.25",
+      "5.75",
       "8.00",
-      "10.50",
-      "14.25",
-      "17.25",
-      "19.00",
-      "20.50",
-      "21.50",
-      "23.25",
+      "10.75",
+      "14.00",
+      "15.75",
+      "17.00",
+      "18.00",
+      "20.00",
+      "23.00",
     ];
     const seen = new Set<number>();
     for (let seed = 0; seed < 2000 && seen.size < 10; seed += 1) {
@@ -369,14 +369,14 @@ describe("planCat, the white", () => {
     expect(seen.size).toBe(10);
   });
 
-  test("grade 10 gives the intercept of its calibrated t, 0.93: 23.25", () => {
+  test("grade 10 gives the intercept of its calibrated t, 0.92: 23.00", () => {
     let found = false;
     for (let seed = 0; seed < 1000 && !found; seed += 1) {
       const van = cat({ KIT: ["S", "S"] }, MALE_O, seed);
       if (van.white.kind === "graded" && van.white.grade === 10) {
         expect(planCat(van, PALETTE).white).toMatchObject({
           kind: "graded",
-          intercept: "23.25",
+          intercept: "23.00",
         });
         found = true;
       }

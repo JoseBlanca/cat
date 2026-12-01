@@ -228,18 +228,27 @@ export async function recordAnnouncements(
   return () => handle.evaluate((said) => [...said]);
 }
 
+/** The white of a cat as drawn, in percent of the coat. */
+export interface WhiteShares {
+  /** The near-white pixels, grey 224 and over. */
+  readonly white: number;
+  /** The half-white pixels, grey 32 to 223: a translucent white over the coat. */
+  readonly partial: number;
+}
+
 /**
- * The share of white of the cat as drawn on the page, in percent of the
- * coat: the cat's svg, at the size the window of the flow gives it, is
- * screenshot with the coat in black, its white in
- * white and everything else hidden, on a magenta ground, and the pixels
- * counted in a canvas of a blank page. It changes the cat on the page, so
- * it is the last thing a flow does with it.
+ * The shares of white of the cat as drawn on the page: the cat's svg, at
+ * the size the window of the flow gives it, is screenshot with the coat in
+ * black, its white in white and everything else hidden, on a magenta
+ * ground, and the pixels counted in a canvas of a blank page. A pixel
+ * counts as white only when near-white, so that a grey veil of white over
+ * the coat counts as partial, not as white. It changes the cat on the
+ * page, so it is the last thing a flow does with it.
  */
 export async function measureWhite(
   page: Page,
   language: Language,
-): Promise<number> {
+): Promise<WhiteShares> {
   const cat = catImage(page, language);
   await cat.evaluate((svg) => {
     const suffix = svg.id.slice("cat".length);
@@ -279,6 +288,7 @@ export async function measureWhite(
       const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
       let coat = 0;
       let white = 0;
+      let partial = 0;
       for (let index = 0; index < data.length; index += 4) {
         const r = data[index] ?? 0;
         const g = data[index + 1] ?? 0;
@@ -286,9 +296,14 @@ export async function measureWhite(
         // The magenta ground, and the edge pixels mixed with it, are not coat.
         if (r - g > 96 && b - g > 96) continue;
         coat += 1;
-        if (g > 127) white += 1;
+        if (g >= 224) white += 1;
+        // A grey, not a pixel of the outline mixed with the magenta.
+        else if (g >= 32 && r - g <= 24 && b - g <= 24) partial += 1;
       }
-      return (100 * white) / coat;
+      return {
+        white: (100 * white) / coat,
+        partial: (100 * partial) / coat,
+      };
     }, png.toString("base64"));
   } finally {
     await blank.close();

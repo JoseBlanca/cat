@@ -131,6 +131,8 @@
     </filter>
     <!--
       White-spotting threshold. Paints white where map-white < t.
+      alpha = clamp(25 * (t - L)), then steepened about 0.5 by {{EDGE_SLOPE}}, so that the edge
+      is about a pixel wide and the white is opaque, never a grey veil.
       Code sets: #white-threshold-func intercept = 25 * t   (t = 0 none … 1.05 all white)
                  #white-noise seed = integer from the cat's seed (edge irregularity)
     -->
@@ -141,15 +143,14 @@
       <feComponentTransfer in="lum" result="thr">
         <feFuncA id="white-threshold-func" type="linear" slope="-25" intercept="0"/>
       </feComponentTransfer>
+      <feComponentTransfer in="thr" result="edge">
+        <feFuncA type="linear" slope="{{EDGE_SLOPE}}" intercept="{{EDGE_INTERCEPT}}"/>
+      </feComponentTransfer>
       <feFlood flood-color="#fff"/>
-      <feComposite operator="in" in2="thr"/>
+      <feComposite operator="in" in2="edge"/>
     </filter>
 
     <!-- ==================================================== gradients -->
-    <linearGradient id="g-white-legs" gradientUnits="userSpaceOnUse" x1="0" y1="{{WHITE_LEGS_Y0}}" x2="0" y2="{{WHITE_LEGS_Y1}}">
-      <stop offset="0" stop-color="#555"/>
-      <stop offset="1" stop-color="#111"/>
-    </linearGradient>
     <linearGradient id="g-point-legs" gradientUnits="userSpaceOnUse" x1="0" y1="{{POINT_LEGS_Y0}}" x2="0" y2="{{POINT_LEGS_Y1}}">
       <stop offset="0" stop-color="#222"/>
       <stop offset="1" stop-color="#fff"/>

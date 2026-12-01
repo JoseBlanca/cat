@@ -441,18 +441,18 @@ test("a re-roll on the same page redraws the white as a page opened at the new s
       text("builder.note.grade", "en", { grade: "8", Sw: "S/w+", SS: "S/S" }),
     ),
   ).toBeVisible();
-  const rerolled = await measureWhite(page, "en");
+  const rerolled = (await measureWhite(page, "en")).white;
 
   const direct = await context.newPage();
   await openVan(direct, "en", [GRADE_8_SEED]);
-  const opened = await measureWhite(direct, "en");
+  const opened = (await measureWhite(direct, "en")).white;
 
   expect(Math.abs(rerolled - opened)).toBeLessThanOrEqual(1);
   // Grade 4's share is 37% and grade 8's 67%: a stale mask would show it.
   expect(rerolled).toBeGreaterThan(55);
 });
 
-test("each grade of white draws its share within 2 points", async ({
+test("each grade of white draws its share of near-white within 2 points, and almost no half-white", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -460,12 +460,18 @@ test("each grade of white draws its share within 2 points", async ({
   const shares: number[] = [];
   for (const [index, t] of palette.whiteThreshold.tPercent.entries()) {
     await setWhiteFilter(page, "en", (0.25 * t).toFixed(2), 1);
-    const share = await measureWhite(page, "en");
-    shares.push(Math.round(share * 10) / 10);
+    const { white, partial } = await measureWhite(page, "en");
+    const grade = `grade ${String(index + 1)}`;
+    shares.push(Math.round(white * 10) / 10);
     expect(
-      Math.abs(share - (phenotypeData.whiteGrade.share[index] ?? 0)),
-      `grade ${String(index + 1)}: drawn ${share.toFixed(1)}%`,
+      Math.abs(white - (phenotypeData.whiteGrade.share[index] ?? 0)),
+      `${grade}: drawn ${white.toFixed(1)}%`,
     ).toBeLessThanOrEqual(2);
+    // A white drawn as a translucent veil over the coat, where the map is
+    // flat near the threshold, would show here.
+    expect(partial, `${grade}: half-white ${partial.toFixed(2)}%`).toBeLessThan(
+      2,
+    );
   }
   test
     .info()
