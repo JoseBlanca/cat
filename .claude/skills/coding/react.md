@@ -203,7 +203,11 @@ region.
 - **One status region in the shell**, `<div role="status">`, present from
   the first render and empty; what is announced is written into it. A
   region added at the moment of the change is not announced by every
-  screen reader, which is why it exists before.
+  screen reader, which is why it exists before. Everything a page
+  announces goes through it, the error bar's "Copied" too; no component
+  draws a `role="status"` of its own: the error bar had one beside the
+  page's, and the builder's flows had to step around it (the review of
+  the builder, 1 December 2026).
 - **A change of the cat announces its new name**, "Chocolate silver
   classic tabby", in the page's language, and not the steps of the
   explanation, which would talk over the control the user is on; the

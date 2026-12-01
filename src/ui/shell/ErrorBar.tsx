@@ -8,9 +8,11 @@
  * React empties the application's root after an error outside every
  * boundary.
  *
- * Its alert and its status region are drawn empty from the start, since
- * a screen reader announces what changes in a live region that was
- * already on the page, and may miss one added with its text. An error
+ * Its alert is drawn empty from the start, since a screen reader
+ * announces what changes in a live region that was already on the page,
+ * and may miss one added with its text. Whether the details were copied
+ * is shown under the buttons and said through the page's announcer, in
+ * the page's one status region (react.md, "Announcements"). An error
  * reported before the bar is first drawn, in the first render of the
  * page, would give the alert its text in the same commit as the alert
  * itself; so the bar shows nothing on its first commit, and its words
@@ -28,6 +30,7 @@ import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
 import { plainMessage } from "../text/formatMessage.tsx";
 import { Button } from "../widgets/Button.tsx";
+import type { Announcer } from "./announcer.ts";
 import type { Defects } from "./defects.ts";
 import styles from "./ErrorBar.module.css";
 
@@ -38,6 +41,8 @@ export const ISSUES_URL = "https://github.com/JoseBlanca/cat_coat/issues";
 export interface ErrorBarProps {
   /** The log of the errors, which the bar reads. */
   readonly defects: Defects;
+  /** The page's announcements, which say whether the details were copied. */
+  readonly announcer: Announcer;
   /** The language of the page. */
   readonly language: Language;
 }
@@ -52,7 +57,11 @@ interface CopyOutcome {
 }
 
 /** The error bar: empty regions until the first error, then its words and buttons. */
-export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
+export function ErrorBar({
+  defects,
+  announcer,
+  language,
+}: ErrorBarProps): ReactElement {
   const { first, count } = useSyncExternalStore(defects.subscribe, () =>
     defects.getState(),
   );
@@ -83,10 +92,12 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
       await navigator.clipboard.writeText(text);
       if (copy === copies.current) {
         setOutcome({ copied: true, count: countCopied });
+        announcer.announce(shell["errorBar.copied"][language]);
       }
     } catch {
       if (copy === copies.current) {
         setOutcome({ copied: false, count: countCopied });
+        announcer.announce(shell["errorBar.notCopied"][language]);
       }
     }
   }
@@ -121,10 +132,13 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
           />
         </div>
       )}
-      <p role="status">
-        {copied && shell["errorBar.copied"][language]}
-        {notCopied && shell["errorBar.notCopied"][language]}
-      </p>
+      {shown && (copied || notCopied) && (
+        <p>
+          {copied
+            ? shell["errorBar.copied"][language]
+            : shell["errorBar.notCopied"][language]}
+        </p>
+      )}
       {shown && notCopied && (
         <label className={classOf(styles, "details")}>
           {shell["errorBar.details.label"][language]}

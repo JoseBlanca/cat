@@ -201,9 +201,9 @@ export async function description(
   });
 }
 
-/** The status region of the shell, the one with no button beside it. */
+/** The page's one status region, in the shell. */
 export function status(page: Page): Locator {
-  return page.locator("#errors [role=status]").last();
+  return page.getByRole("status");
 }
 
 /**

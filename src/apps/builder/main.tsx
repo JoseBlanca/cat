@@ -48,7 +48,11 @@ createRoot(shellElement).render(
     <PageLanguage store={languages}>
       {(language) => (
         <>
-          <ErrorBar defects={defects} language={language} />
+          <ErrorBar
+            defects={defects}
+            announcer={announcer}
+            language={language}
+          />
           <StatusRegion announcer={announcer} />
         </>
       )}

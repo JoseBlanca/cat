@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import shell from "../data/i18n/shell.json";
 import { LANGUAGE_STORAGE_KEY, type Language } from "./language.ts";
 import { createLanguageStore, type LanguageStore } from "./languageStore.ts";
+import { createAnnouncer } from "./shell/announcer.ts";
 import { createDefects, type Defects } from "./shell/defects.ts";
 import { ErrorBar } from "./shell/ErrorBar.tsx";
 import { PageLanguage } from "./shell/PageLanguage.tsx";
@@ -77,7 +78,11 @@ async function drawRoots(store: LanguageStore): Promise<void> {
       createElement(PageLanguage, {
         store,
         children: (language: Language) =>
-          createElement(ErrorBar, { defects, language }),
+          createElement(ErrorBar, {
+            defects,
+            announcer: createAnnouncer(),
+            language,
+          }),
       }),
     );
     screenRoot.render(

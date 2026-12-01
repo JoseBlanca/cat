@@ -42,8 +42,8 @@ function pageElement(id: string): HTMLElement {
 const defects = createDefects();
 listenForDefects(defects, window);
 const errorsElement = pageElement("errors");
-// The status region of the shell, empty: the home page announces nothing
-// yet, and has the region as every page does.
+// The status region of the shell, empty: on the home page only the error
+// bar announces, whether the details were copied.
 const announcer = createAnnouncer();
 const languages = createLanguageStore(pageLanguage(), shell["site.name"]);
 createRoot(errorsElement).render(
@@ -51,7 +51,11 @@ createRoot(errorsElement).render(
     <PageLanguage store={languages}>
       {(language) => (
         <>
-          <ErrorBar defects={defects} language={language} />
+          <ErrorBar
+            defects={defects}
+            announcer={announcer}
+            language={language}
+          />
           <StatusRegion announcer={announcer} />
         </>
       )}

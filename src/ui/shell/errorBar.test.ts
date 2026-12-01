@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
- * The error bar drawn by React in jsdom: what its status region says after
- * a copy of the details, and the box of the details when the copy fails.
+ * The error bar drawn by React in jsdom: what it says, on the bar and
+ * through the page's announcer, after a copy of the details, and the box
+ * of the details when the copy fails.
  * The flows of e2e/errors.spec.ts test it in the browsers; these are the
  * states a flow reaches only by timing.
  */
@@ -10,6 +11,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import shell from "../../data/i18n/shell.json";
 import type { Language } from "../language.ts";
+import { type Announcer, createAnnouncer } from "./announcer.ts";
 import { createDefects, type Defects } from "./defects.ts";
 import { ErrorBar } from "./ErrorBar.tsx";
 
@@ -27,12 +29,14 @@ declare global {
 }
 
 let defects: Defects;
+let announcer: Announcer;
 let container: HTMLElement;
 let root: Root;
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   defects = createDefects();
+  announcer = createAnnouncer();
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -59,7 +63,7 @@ function giveClipboard(write: (text: string) => Promise<void>): void {
 /** Draws the bar, and lets its words in after the first task. */
 async function drawBar(language: Language = "en"): Promise<void> {
   act(() => {
-    root.render(createElement(ErrorBar, { defects, language }));
+    root.render(createElement(ErrorBar, { defects, announcer, language }));
   });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -85,9 +89,18 @@ async function pressCopy(): Promise<void> {
   });
 }
 
-/** The text of the status region of the bar. */
-function statusText(): string | null | undefined {
-  return container.querySelector('[role="status"]')?.textContent;
+/** What the bar says of the copy, under its buttons. */
+function outcomeText(): string | null | undefined {
+  return container.firstElementChild?.querySelector(":scope > p")?.textContent;
+}
+
+/** The announcements made so far, in order. */
+function recordAnnouncements(): string[] {
+  const said: string[] = [];
+  announcer.subscribe(() => {
+    said.push(announcer.getState().text);
+  });
+  return said;
 }
 
 describe("the message", () => {
@@ -115,7 +128,9 @@ describe("an error reported before the bar is drawn", () => {
     defects.report(new Error("cat_coat defect: one."), "drawing", null);
 
     act(() => {
-      root.render(createElement(ErrorBar, { defects, language: "en" }));
+      root.render(
+        createElement(ErrorBar, { defects, announcer, language: "en" }),
+      );
     });
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.textContent).toBe("");
@@ -129,19 +144,52 @@ describe("an error reported before the bar is drawn", () => {
 });
 
 describe("Copy the details", () => {
-  test("says the details were copied until a later error, which the copy did not hold", async () => {
+  test("has no status region of its own: the page's announcer says the outcome", async () => {
     giveClipboard(() => Promise.resolve());
+    const said = recordAnnouncements();
     await drawBar();
     reportDefect("cat_coat defect: one.");
 
     await pressCopy();
-    expect(statusText()).toBe(shell["errorBar.copied"].en);
 
-    reportDefect("cat_coat defect: two.");
-    expect(statusText()).toBe("");
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    expect(said).toEqual([shell["errorBar.copied"].en]);
+  });
+
+  test("announces in the page's language", async () => {
+    giveClipboard(() => Promise.reject(new Error("refused")));
+    const said = recordAnnouncements();
+    await drawBar("es");
+    reportDefect("cat_coat defect: one.");
+    const copy = [...container.querySelectorAll("button")].find(
+      (button) => button.textContent === shell["errorBar.copy.label"].es,
+    );
+    await act(async () => {
+      copy?.click();
+      await Promise.resolve();
+    });
+
+    expect(said).toEqual([shell["errorBar.notCopied"].es]);
+  });
+
+  test("shows the details were copied until a later error, which the copy did not hold", async () => {
+    giveClipboard(() => Promise.resolve());
+    const said = recordAnnouncements();
+    await drawBar();
+    reportDefect("cat_coat defect: one.");
 
     await pressCopy();
-    expect(statusText()).toBe(shell["errorBar.copied"].en);
+    expect(outcomeText()).toBe(shell["errorBar.copied"].en);
+
+    reportDefect("cat_coat defect: two.");
+    expect(outcomeText()).not.toBe(shell["errorBar.copied"].en);
+
+    await pressCopy();
+    expect(outcomeText()).toBe(shell["errorBar.copied"].en);
+    expect(said).toEqual([
+      shell["errorBar.copied"].en,
+      shell["errorBar.copied"].en,
+    ]);
   });
 
   test("when the copy fails, shows the details in a box marked as English", async () => {
@@ -149,9 +197,11 @@ describe("Copy the details", () => {
     await drawBar();
     reportDefect("cat_coat defect: one.");
 
+    const said = recordAnnouncements();
     await pressCopy();
 
-    expect(statusText()).toBe(shell["errorBar.notCopied"].en);
+    expect(said).toEqual([shell["errorBar.notCopied"].en]);
+    expect(outcomeText()).toBe(shell["errorBar.notCopied"].en);
     const box = container.querySelector("textarea");
     expect(box?.value).toContain("cat_coat defect: one.");
     expect(box?.lang).toBe("en");
