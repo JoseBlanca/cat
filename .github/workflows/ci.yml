@@ -57,7 +57,9 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 30 since 1 December 2026 (20 before), decided after the reviews of
+    # the live builder, whose flows grew with them.
+    timeout-minutes: 30
     strategy:
       # An engine that fails does not stop the others, whose results are
       # still wanted.
@@ -72,9 +74,22 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The browsers are kept between runs, keyed on the installed
+      # Playwright's version, since each version wants its own build of
+      # each engine: a download of a few hundred MB saved per job.
+      - id: playwright-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ matrix.project }}-${{ steps.playwright-version.outputs.version }}
       # The browser of the installed Playwright for this engine, and the
-      # system libraries it needs on Ubuntu.
-      - run: npx playwright install --with-deps ${{ matrix.project }}
+      # system libraries it needs on Ubuntu, which the cache does not hold.
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.project }}
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.project }}
       - run: npm run build
       - run: npx playwright test --project=${{ matrix.project }}
       # The report and the traces, to read what the browser did, kept after

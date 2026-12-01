@@ -26,6 +26,7 @@ import {
   type PointerEvent,
   type ReactElement,
   type ReactNode,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -104,10 +105,21 @@ interface RowShared {
   /** The accessible name of a control: its words, after the instance's prefix. */
   readonly prefixed: (words: Message) => Message;
   readonly onLocusActive: (locus: LocusId, by: LocusEvent) => void;
+  /** The number of changes made so far, which cancels a mouse's rest begun before one. */
+  readonly changes: { readonly current: number };
   /** The loci whose summary is open under their row, on a narrow screen. */
   readonly open: ReadonlySet<LocusId>;
   readonly toggle: (locus: LocusId) => void;
 }
+
+/**
+ * How long a mouse rests in a row before the gene panel shows its locus,
+ * in milliseconds: long enough that a pointer crossing the rows on its
+ * way to the panel moves it nowhere, short enough to feel immediate to a
+ * user who stops on a row (decided by the session after the reviews of
+ * the live builder, 1 December 2026; `genotype-editor.md`, section 7).
+ */
+const HOVER_REST_MS = 250;
 
 /** The chromosome that carries no allele of O, as the notation writes it. */
 const Y_CHROMOSOME = "Y";
@@ -147,7 +159,14 @@ export function GenotypeEditor({
         });
   }
 
+  // The number of changes made so far: a mouse's rest that began before
+  // a change does not move the panel after it.
+  const changes = useRef(0);
+
   function moveTo(locus: LocusId, by: LocusEvent): void {
+    if (by === "change") {
+      changes.current += 1;
+    }
     onLocusActive?.(locus, by);
   }
 
@@ -182,6 +201,7 @@ export function GenotypeEditor({
     language,
     prefixed,
     onLocusActive: moveTo,
+    changes,
     open,
     toggle(locus) {
       const next = new Set(open);
@@ -336,7 +356,15 @@ function ORow({ sex, shared, onChange }: ORowProps): ReactElement {
       {sex.complement !== "XX" && (
         <>
           <Slash />
-          <span className={classOf(styles, "y")}>
+          {/* A male's one X: the Y takes the place of a second menu, so
+              that the menu lines up with the first allele of every row. */}
+          <span
+            className={
+              xs.length === 1
+                ? `${classOf(styles, "y")} ${classOf(styles, "yInPlace")}`
+                : classOf(styles, "y")
+            }
+          >
             <span aria-hidden="true">{Y_CHROMOSOME}</span>
             <ScreenReaderOnly>
               {say(ui["genotypeEditor.y"]).node}
@@ -414,16 +442,21 @@ interface RowProps {
 /**
  * One row: a group named by its label, its menus, and its info button,
  * then, on a narrow screen, the summary of its gene when it is open. A
- * mouse entering the row moves the user to its locus; a touch or a pen
- * does not (section 7). The entry is seen as the mouse moving in the row,
- * not as `pointerenter`, which a browser also sends when a list that
- * covered the row closes under a still pointer: choosing an allele of Sp
- * from a list over the row of KIT would then show KIT.
+ * mouse that rests in the row for `HOVER_REST_MS` moves the user to its
+ * locus, so that a pointer crossing the rows toward the panel does not;
+ * a touch or a pen never does (section 7). The rest starts with the
+ * mouse moving in the row, not with `pointerenter`, which a browser also
+ * sends when a list that covered the row closes under a still pointer:
+ * choosing an allele of Sp from a list over the row of KIT would then
+ * show KIT. Leaving the row cancels it, and so does a change of an
+ * allele, which shows its own locus; a move over a menu's open list,
+ * which React passes up to the row, does not start it.
  */
 function Row({ locus, label, shared, children }: RowProps): ReactElement {
   const labelId = useId();
   const summaryId = useId();
-  const { genotype, language, prefixed, onLocusActive, open, toggle } = shared;
+  const { genotype, language, prefixed, onLocusActive, changes, open, toggle } =
+    shared;
   const isOpen = open.has(locus);
   // A popover open in the summary when it closes goes with it, and the
   // focus to the info button that closed it (section 7).
@@ -432,17 +465,61 @@ function Row({ locus, label, shared, children }: RowProps): ReactElement {
   const info = prefixed(
     formatMessage(genes["genes.info"], language, { locus: label }),
   );
-  function enter(event: PointerEvent): void {
-    if (event.pointerType === "mouse") {
-      onLocusActive(locus, "pointer");
+  // The rest of the mouse in the row: the timer while it is pending, and
+  // whether it has already reported, until the mouse leaves.
+  const rest = useRef<{
+    timer: ReturnType<typeof setTimeout> | null;
+    reported: boolean;
+  }>({ timer: null, reported: false });
+  useEffect(() => {
+    const current = rest.current;
+    return () => {
+      if (current.timer !== null) {
+        clearTimeout(current.timer);
+        current.timer = null;
+      }
+    };
+  }, []);
+  function move(event: PointerEvent): void {
+    const current = rest.current;
+    // A move over a menu's open list, drawn elsewhere in the page, reaches
+    // the row through React and is not a move in the row.
+    const inRow =
+      event.target instanceof Node &&
+      event.currentTarget.contains(event.target);
+    if (
+      event.pointerType !== "mouse" ||
+      !inRow ||
+      current.reported ||
+      current.timer !== null
+    ) {
+      return;
     }
+    const before = changes.current;
+    current.timer = setTimeout(() => {
+      current.timer = null;
+      if (changes.current !== before) {
+        return;
+      }
+      current.reported = true;
+      onLocusActive(locus, "pointer");
+    }, HOVER_REST_MS);
+  }
+  function leave(): void {
+    const current = rest.current;
+    if (current.timer !== null) {
+      clearTimeout(current.timer);
+    }
+    current.timer = null;
+    current.reported = false;
   }
   return (
     <div
       role="group"
       aria-labelledby={labelId}
       className={classOf(styles, "row")}
-      onPointerMove={enter}
+      onPointerMove={move}
+      onPointerLeave={leave}
     >
       <span id={labelId} className={classOf(styles, "label")}>
         {label.node}

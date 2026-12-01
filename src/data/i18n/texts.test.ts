@@ -124,6 +124,32 @@ describe("the texts of src/data/i18n", () => {
     },
   );
 
+  test("every Spanish text quotes with « », never with straight or English quotation marks", () => {
+    /** The Spanish texts of a parsed file, at any depth, with their paths. */
+    function spanish(value: unknown, path: string): [string, string][] {
+      if (typeof value !== "object" || value === null) return [];
+      return Object.entries(value).flatMap(([key, inner]) =>
+        key === "es" && typeof inner === "string"
+          ? [[`${path}.es`, inner] as [string, string]]
+          : spanish(inner, `${path}.${key}`),
+      );
+    }
+    const files = readdirSync(import.meta.dirname).filter((file) =>
+      file.endsWith(".json"),
+    );
+    const found = files.flatMap((file) =>
+      spanish(
+        JSON.parse(
+          readFileSync(new URL(file, import.meta.url), { encoding: "utf8" }),
+        ),
+        file,
+      )
+        .filter(([, text]) => /["“”]/.test(text))
+        .map(([path]) => path),
+    );
+    expect(found).toEqual([]);
+  });
+
   test("the marks of a message are its placeholders and its three tags", () => {
     expect(
       marksOf(
@@ -233,5 +259,14 @@ describe("the texts of src/data/i18n", () => {
     });
     expect(html).toContain(`<title>${shell["site.name"].en}</title>`);
     expect(html).toContain('<html lang="en">');
+  });
+
+  test("both pages name an empty icon, so that no browser asks the server for /favicon.ico", () => {
+    for (const page of ["../../../index.html", "../../../builder/index.html"]) {
+      const html = readFileSync(new URL(page, import.meta.url), {
+        encoding: "utf8",
+      });
+      expect(html, page).toContain('<link rel="icon" href="data:," />');
+    }
   });
 });

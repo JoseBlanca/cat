@@ -34,8 +34,21 @@ import { glossaryTerms } from "../text/glossary.tsx";
 import { entryOf, locusLabelEntry } from "../text/texts.ts";
 import styles from "./GeneSummary.module.css";
 
-/** The entries of `genes.json`, by key. */
-const GENES: Readonly<Record<string, Entry>> = genes;
+/** The key of a gene's one line, built from the locus's id: `genes.A.molecular`. */
+type MolecularKey = `genes.${LocusId}.molecular`;
+
+/** The key of an allele's short line, built from the ids: `genes.C.allele.cs.looks`. */
+type LooksKey = {
+  [L in LocusId]: `genes.${L}.allele.${AlleleOf[L]}.looks`;
+}[LocusId];
+
+/**
+ * The entries of `genes.json`, by key. Typed with every key the summary
+ * builds from the ids of the model, so that a locus or an allele whose
+ * text is missing from the file fails the type check here
+ * (`docs/specs/data/genes.md`, section 1).
+ */
+const GENES: Readonly<Record<MolecularKey | LooksKey, Entry>> = genes;
 
 /** What a summary is drawn with (`genotype-editor.md`, section 7). */
 export interface GeneSummaryProps {

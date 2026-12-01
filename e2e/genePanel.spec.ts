@@ -295,6 +295,28 @@ for (const language of ["en", "es"] as const) {
   });
 }
 
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, the line above the editor draws the info buttons' icon, and reads it as the words of their names`, async ({
+    page,
+  }) => {
+    for (const [width, key] of [
+      [1280, "genes.editorHint.wide"],
+      [375, "genes.editorHint.narrow"],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await openBuilder(page, language);
+      const words = text("genes.editorHint.button", language);
+      const read = text(key, language, { info: words });
+      const hint = page.getByText(read);
+      await expect(hint).toBeVisible();
+      await expect(hint.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+      // Seen: the icon in place of the words, which take no room.
+      const hidden = await hint.getByText(words).boundingBox();
+      expect(hidden?.width ?? 0).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
 test("the term of a popover reaches its link by the Tab key", async ({
   page,
   browserName,
@@ -357,6 +379,33 @@ test("with a mouse, the panel follows the row entered and keeps it when the poin
     .getByRole("heading", { name: text("genotypeEditor.block.pattern", "en") })
     .hover();
   await expect(locusHeading(page, "en", "L")).toBeVisible();
+});
+
+test("a mouse crossing the rows diagonally on its way to the panel keeps the locus of the last change", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openBuilder(page, "en");
+  await setPair(page, "en", "A", "a", "A");
+  await expect(locusHeading(page, "en", "A")).toBeVisible();
+  const from = await row(page, "en", "A").boundingBox();
+  const to = await row(page, "en", "L").boundingBox();
+  const target = await panel(page, "en").boundingBox();
+  if (from === null || to === null || target === null) {
+    throw new Error("no box");
+  }
+  // From the row of A, down across T, Ti, Sp and KIT, into the panel at
+  // the height of L, without resting in any row.
+  await page.mouse.move(from.x + 10, from.y + from.height / 2);
+  await page.clock.runFor(1000);
+  await page.mouse.move(target.x + 20, to.y + to.height / 2, { steps: 25 });
+  await page.clock.runFor(1000);
+  await expect(locusHeading(page, "en", "A")).toBeVisible();
+  // Resting in a row still shows it.
+  await row(page, "en", "KIT").hover();
+  await page.clock.runFor(300);
+  await expect(locusHeading(page, "en", "KIT")).toBeVisible();
 });
 
 test("a panel taller than the window scrolls on its own, takes the focus, passes axe's scrollable-region-focusable, and stays in view while the page scrolls", async ({

@@ -5,7 +5,7 @@
     "sources": ["research 10.1"]
   },
   "genes.panel.intro": {
-    "es": "\"Gen\" quiere decir dos cosas. El gen molecular es un trozo de ADN en un sitio de un cromosoma, que se puede leer en un solo gato. El gen mendeliano es la {term:mendelianVariation}: lo vemos porque unos gatos difieren de otros y la diferencia se hereda en proporciones previsibles.",
+    "es": "«Gen» quiere decir dos cosas. El gen molecular es un trozo de ADN en un sitio de un cromosoma, que se puede leer en un solo gato. El gen mendeliano es la {term:mendelianVariation}: lo vemos porque unos gatos difieren de otros y la diferencia se hereda en proporciones previsibles.",
     "en": "\"Gene\" means two things. The molecular gene is a stretch of DNA at one place on one chromosome, which can be read in a single cat. The Mendelian gene is {term:mendelianVariation}: we see it because some cats differ from others, and the difference is inherited in predictable proportions.",
     "sources": ["research 10.1"]
   },
@@ -30,13 +30,18 @@
     "sources": ["research 10.1"]
   },
   "genes.editorHint.wide": {
-    "es": "El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor.",
-    "en": "Each row's \"About locus…\" button explains its gene in the panel beside the editor.",
+    "es": "El botón {info} de cada fila explica su gen en el panel junto al editor.",
+    "en": "The {info} button of each row explains its gene in the panel beside the editor.",
+    "sources": ["research 10.1"]
+  },
+  "genes.editorHint.button": {
+    "es": "«Sobre el locus…»",
+    "en": "“About locus…”",
     "sources": ["research 10.1"]
   },
   "genes.editorHint.narrow": {
-    "es": "El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila.",
-    "en": "Each row's \"About locus…\" button explains its gene under the row.",
+    "es": "El botón {info} de cada fila explica su gen debajo de la fila.",
+    "en": "The {info} button of each row explains its gene under the row.",
     "sources": ["research 10.1"]
   },
   "genes.panel.locus": {

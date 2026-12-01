@@ -16,7 +16,11 @@ December 2026; **revised and approved by the owner** on 1 December 2026, after t
 (`docs/architecture.md`, section 1): what this spec called the
 individual is the phenotype, and what it called the phenotype is the
 reaction norm, which the phenotype carries; `planCat` now takes the
-phenotype alone, and reads the seed from its environment. No code yet.
+phenotype alone, and reads the seed from its environment. Built by the
+builder's first piece and published on 1 December 2026, in
+`src/render/planCat.ts`, `src/render/palette.ts` and `src/ui/cat/Cat.tsx`
+(corrected by the session after the reviews of the live builder, 1
+December 2026, where this line said "No code yet").
 It develops section 1 ("CatPlan") and section 9 of
 [`docs/architecture.md`](../../architecture.md) and
 `.claude/skills/coding/render.md`, against the contract of the artwork,

@@ -43,7 +43,8 @@ sections of the research. Keys:
 | `genes.panel.howTo` | how to fill the panel |
 | `genes.panel.thisCat` | "This cat: {genotype}" |
 | `genes.panel.carried`, `.carriedHidden` | the mark of an allele the cat carries, when it shows and when it is hidden |
-| `genes.editorHint.wide`, `.narrow` | the visible line above the editor that says where the explanation is |
+| `genes.editorHint.wide`, `.narrow` | the visible line above the editor that says where the explanation is; `{info}` is the info buttons' ⓘ icon, drawn in the line (since 1 December 2026, after the reviews of the live builder) |
+| `genes.editorHint.button` | the words a screen reader reads for that icon, the beginning of the buttons' names |
 | `genes.panel.locus` | the summary's heading, "Locus {locus}" |
 | `genes.info` | the name of a row's info button, with `{locus}` |
 | `genes.<locus>.molecular` | the summary's one line on what the gene does |
@@ -55,7 +56,13 @@ sections of the research. Keys:
 
 `<id>` is the allele's id in `loci.ts`, `bl`, `wwt`. A key built from an
 id is typed from the union of the ids, so a locus or an allele added
-without its text fails the type check and the data test. An allele line
+without its text fails the type check and the data test: the records
+of `genes.json` and `genetics.json` that the summary and the editor
+read are typed with every key built from the ids, in `GeneSummary.tsx`
+and `src/ui/text/texts.ts`, and deleting one text, `genes.Sp.allele.sp.looks`
+or `allele.C.cs.name`, was seen to fail `tsc` (checked by the session
+after the reviews of the live builder, 1 December 2026, when the claim
+had held for the data test alone). An allele line
 does not begin with its own symbol: the summary draws it by
 `AlleleSymbol` first. Another allele named in a line is a placeholder,
 `{cs}`, drawn the same way, never written by hand.
@@ -89,13 +96,14 @@ locus; every entry of that locus carries them.
 | key | es | en |
 |---|---|---|
 | `genes.panel.heading` | Sobre el gen | About the gene |
-| `genes.panel.intro` | "Gen" quiere decir dos cosas. El gen molecular es un trozo de ADN en un sitio de un cromosoma, que se puede leer en un solo gato. El gen mendeliano es la {term:mendelianVariation}: lo vemos porque unos gatos difieren de otros y la diferencia se hereda en proporciones previsibles. | "Gene" means two things. The molecular gene is a stretch of DNA at one place on one chromosome, which can be read in a single cat. The Mendelian gene is {term:mendelianVariation}: we see it because some cats differ from others, and the difference is inherited in predictable proportions. |
+| `genes.panel.intro` | «Gen» quiere decir dos cosas. El gen molecular es un trozo de ADN en un sitio de un cromosoma, que se puede leer en un solo gato. El gen mendeliano es la {term:mendelianVariation}: lo vemos porque unos gatos difieren de otros y la diferencia se hereda en proporciones previsibles. | "Gene" means two things. The molecular gene is a stretch of DNA at one place on one chromosome, which can be read in a single cat. The Mendelian gene is {term:mendelianVariation}: we see it because some cats differ from others, and the difference is inherited in predictable proportions. |
 | `genes.panel.howTo` | Elige un alelo, o ve a un {term:locus} del editor, para leer aquí sobre su gen. | Choose an allele, or move to a {term:locus} in the editor, to read about its gene here. |
 | `genes.panel.thisCat` | Este gato: {genotype} | This cat: {genotype} |
 | `genes.panel.carried` | en este gato | in this cat |
 | `genes.panel.carriedHidden` | en este gato, oculto | in this cat, hidden |
-| `genes.editorHint.wide` | El botón «Sobre el locus…» de cada fila explica su gen en el panel junto al editor. | Each row's "About locus…" button explains its gene in the panel beside the editor. |
-| `genes.editorHint.narrow` | El botón «Sobre el locus…» de cada fila explica su gen debajo de la fila. | Each row's "About locus…" button explains its gene under the row. |
+| `genes.editorHint.wide` | El botón {info} de cada fila explica su gen en el panel junto al editor. | The {info} button of each row explains its gene in the panel beside the editor. |
+| `genes.editorHint.narrow` | El botón {info} de cada fila explica su gen debajo de la fila. | The {info} button of each row explains its gene under the row. |
+| `genes.editorHint.button` | «Sobre el locus…» | “About locus…” |
 | `genes.panel.locus` | Locus {locus} | Locus {locus} |
 | `genes.info` | Sobre el locus {locus} | About locus {locus} |
 | `genes.status.geneAndVariant` | gen y variante conocidos | gene and variant known |

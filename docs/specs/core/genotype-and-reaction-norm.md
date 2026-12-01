@@ -20,8 +20,9 @@ subagents. On 1 December 2026 the owner renamed the concepts
 (`docs/architecture.md`, section 1): what this spec called the
 phenotype, made by `resolve` in `resolve.ts`, is the reaction norm, made
 by `reactionNorm` in `reactionNorm.ts`, and the karyotype is the
-sex-chromosome complement. The code is renamed to match in a later
-change.
+sex-chromosome complement. The code was renamed to match the same day
+(`src/core/reactionNorm.ts`, `reactionNorm`; commit `9eee39a`), as the session after the
+reviews of the live builder recorded on 1 December 2026.
 It is built on the branch `core-chain`
 (`docs/plans/core-chain.md`). It develops sections 1 to 4 of
 [`docs/architecture.md`](../../architecture.md), approved the same day, and depends on no other spec.

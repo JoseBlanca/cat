@@ -719,12 +719,19 @@ three are added by this design.
   every click. The cross is the only computation whose cost grows with
   its input (section 12).
 - **The browsers**: section 10. The artwork sets its colours with
-  `fill="var(--ground, …)"`, a custom property inside an SVG attribute,
-  which engines have not always handled alike. Playwright runs only the
-  current engines, so the floor is checked once by hand in Safari 16.4
-  and Firefox 115 when the first cat is drawn. If either fails, the
-  generator in `tools/cat-art/` writes `style="fill: var(…)"` instead,
-  which every engine of the floor reads.
+  `style="fill: var(--ground, …)"`, a custom property in a CSS
+  declaration, which every engine of the floor reads. Until 1 December
+  2026 it wrote them as `fill="var(--ground, …)"`, a custom property
+  inside an SVG presentation attribute, which SVG 1.1 does not allow and
+  engines have not always handled alike; since Playwright runs only the
+  current engines, the floor was to be checked once by hand in Safari
+  16.4 and Firefox 115. The generator in `tools/cat-art/` now writes
+  every such colour as a style declaration and refuses a `var()` in a
+  presentation attribute, which removes the need for that hand check
+  (decided by the session after the reviews of the live builder, 1
+  December 2026). The change drew the same pixels, byte for byte, for
+  seven cats in Chromium 153 and WebKit 26.6 (`assets/cat/README.md`,
+  Notes), and added 14 bytes to the gzipped artwork.
 - **What GitHub Pages does not allow**: code on the server, custom HTTP
   headers, and fetching from another origin. The design needs none of
   them.

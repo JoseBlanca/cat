@@ -12,7 +12,7 @@
  */
 import { act, createElement, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ui from "../../data/i18n/ui.json";
 import { type Genotype, wildType } from "../../core/genotype.ts";
 import type { LocusId } from "../../core/loci.ts";
@@ -290,6 +290,25 @@ describe("the builder's editor", () => {
   );
 });
 
+describe("a value the editor does not offer", () => {
+  test("an XXY cat given to an editor that offers XX alone throws a defect", () => {
+    // act passes on what the render threw.
+    expect(() => {
+      draw(
+        createElement(GenotypeEditor, {
+          value: wildType("XXY"),
+          spare: null,
+          onChange: () => undefined,
+          complements: ["XX"],
+          language: "en",
+        }),
+      );
+    }).toThrow(
+      /^cat_coat defect: the editor was given an XXY cat, and offers XX\.$/,
+    );
+  });
+});
+
 /** What the editor reported: each locus the user moved to, and by what. */
 type Moves = [LocusId, LocusEvent][];
 
@@ -326,6 +345,29 @@ function pointerEnter(element: Element, pointerType: string): void {
     element.dispatchEvent(
       new PointerEvent("pointermove", { bubbles: true, pointerType }),
     );
+  });
+}
+
+/** A pointer leaving an element, as the browser sends it. */
+function pointerLeave(element: Element, pointerType: string): void {
+  act(() => {
+    element.dispatchEvent(
+      new PointerEvent("pointerout", {
+        bubbles: true,
+        pointerType,
+        relatedTarget: document.body,
+      }),
+    );
+    element.dispatchEvent(
+      new PointerEvent("pointerleave", { bubbles: false, pointerType }),
+    );
+  });
+}
+
+/** The time passing, by `ms` milliseconds, on the fake clock. */
+function wait(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
   });
 }
 
@@ -371,17 +413,46 @@ describe("the locus the user moved to (section 7)", () => {
     expect(moves).toEqual([["O", "change"]]);
   });
 
-  test("a mouse entering a row reports its locus; a touch, a pen, a block's heading and the sex chromosomes do not", () => {
-    const moves = drawRecording(wildType("XY"));
-    pointerEnter(group("KIT (white)"), "touch");
-    pointerEnter(group("KIT (white)"), "pen");
-    pointerEnter(group("Sex chromosomes"), "mouse");
-    const heading = group("Pattern").querySelector("h3");
-    if (heading === null) throw new Error("no heading");
-    pointerEnter(heading, "mouse");
-    expect(moves).toEqual([]);
-    pointerEnter(group("KIT (white)"), "mouse");
-    expect(moves).toEqual([["KIT", "pointer"]]);
+  test("a mouse resting in a row reports its locus; a touch, a pen, a block's heading and the sex chromosomes do not", () => {
+    vi.useFakeTimers();
+    try {
+      const moves = drawRecording(wildType("XY"));
+      pointerEnter(group("KIT (white)"), "touch");
+      pointerEnter(group("KIT (white)"), "pen");
+      pointerEnter(group("Sex chromosomes"), "mouse");
+      const heading = group("Pattern").querySelector("h3");
+      if (heading === null) throw new Error("no heading");
+      pointerEnter(heading, "mouse");
+      wait(1000);
+      expect(moves).toEqual([]);
+      pointerEnter(group("KIT (white)"), "mouse");
+      wait(249);
+      expect(moves).toEqual([]);
+      wait(1);
+      expect(moves).toEqual([["KIT", "pointer"]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a mouse crossing rows without resting reports none of them; a change stays immediate", () => {
+    vi.useFakeTimers();
+    try {
+      const moves = drawRecording(wildType("XY"));
+      const [first] = menusOf("C (colour), first allele");
+      if (first === undefined) throw new Error("no menu");
+      press(first, "ArrowRight");
+      expect(moves).toEqual([["C", "change"]]);
+      for (const name of ["A (agouti)", "T (tabby)", "Ti (ticked)"]) {
+        pointerEnter(group(name), "mouse");
+        wait(100);
+        pointerLeave(group(name), "mouse");
+      }
+      wait(1000);
+      expect(moves).toEqual([["C", "change"]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("the wide info button reports its locus by the button; the narrow one opens the summary under its row", () => {

@@ -10,6 +10,7 @@ viewBox 0 0 520 420, floor y = 400.
 import math
 import os
 import random
+import re
 import sys
 
 import kawaii_head as K
@@ -346,7 +347,7 @@ def main(out):
         MACKEREL=g(*MACKEREL), BLOTCHED=g(*BLOTCHED), SPOTTED=g(*SPOTTED),
         MAP_WHITE=MAP_WHITE, GLOVES=D(GLOVES), MAP_POINT=MAP_POINT, EXTRA_DEFS=WHITE_DEFS,
         POINT_LEGS_Y0=300, POINT_LEGS_Y1=372, EDGE_SLOPE=EDGE_SLOPE, EDGE_INTERCEPT=fmt(0.5 - EDGE_SLOPE / 2),
-        SHADOW=f'<ellipse id="shadow" cx="290" cy="{FLOOR}" rx="190" ry="11" fill="var(--shadow, #000)" opacity="0.1"/>',
+        SHADOW=f'<ellipse id="shadow" cx="290" cy="{FLOOR}" rx="190" ry="11" opacity="0.1" style="fill: var(--shadow, #000)"/>',
         SHADE=D(U(SH_CHIN, SH_LEGS, SH_HAUNCH)), SHADE_FEET=D(SH_FAR),
         INNER_EAR_L=D(SUB(P(K.INNER_EAR_L_D), dilate(K.HEAD, 1))), INNER_EAR_R=D(SUB(P(K.INNER_EAR_R_D), dilate(K.HEAD, 1))),
         HEAD_D=K.HEAD_D, RUFF=ruff_line(),
@@ -356,6 +357,11 @@ def main(out):
     for k, v in s.items():
         t = t.replace('{{' + k + '}}', str(v))
     assert '{{' not in t, t[t.index('{{'):t.index('{{') + 40]
+    # A colour from a custom property goes in a style attribute, which every
+    # engine of the browser floor reads; a var() in a presentation attribute,
+    # fill="var(--ground)", is not valid SVG 1.1 and was left to each engine.
+    bad = re.search(r'\s(?:fill|stroke|stop-color|flood-color|lighting-color)="var\(', t)
+    assert bad is None, t[bad.start():bad.start() + 60]
     open(out, 'w').write(t)
     print('wrote', out, len(t))
 

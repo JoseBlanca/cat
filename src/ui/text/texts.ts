@@ -8,8 +8,21 @@ import genetics from "../../data/i18n/genetics.json";
 import type { AlleleOf, LocusId } from "../../core/loci.ts";
 import type { Entry } from "./formatMessage.tsx";
 
-/** The entries of `genetics.json`, by key. */
-const GENETICS: Readonly<Record<string, Entry>> = genetics;
+/** The key of the label of a locus, built from its id: `locus.A.label`. */
+type LocusLabelKey = `locus.${LocusId}.label`;
+
+/** The key of the name of an allele, built from the ids: `allele.C.cs.name`. */
+type AlleleNameKey = {
+  [L in LocusId]: `allele.${L}.${AlleleOf[L]}.name`;
+}[LocusId];
+
+/**
+ * The entries of `genetics.json`, by key. Typed with every key the code
+ * builds from the ids of the model, so that a locus or an allele whose
+ * text is missing from the file fails the type check here.
+ */
+const GENETICS: Readonly<Record<LocusLabelKey | AlleleNameKey, Entry>> =
+  genetics;
 
 /** The entry of a key of a file; a defect when the file lacks it. */
 export function entryOf(

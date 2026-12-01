@@ -167,7 +167,11 @@ gold for `sepia` on a coloured cat (approved spec, section 3, step 11).
 
 ## 2. The seeded generator (`rng.ts`)
 
-- **A seed** is an integer from 0 to 2³² − 1, shown on the page. It is
+- **A seed** is an integer from 0 to 2³² − 1. It is not shown on the
+  page since the owner's decision after phase 6 of the builder, 1
+  December 2026: the re-roll button stands for it, and the link of the
+  builder's piece 3 will carry it (corrected by the session after the
+  reviews of the live builder, 1 December 2026). It is
   the whole environment, `Environment = { seed }`: what the model leaves
   to the seed, developmental noise and the genes it does not model.
 - **The generator** is mulberry32 (domain spec, Stochastic traits),

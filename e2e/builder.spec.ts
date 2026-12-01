@@ -231,54 +231,58 @@ test("no note of an assumed dominance shows in the editor, for any pair of KIT",
   }
 });
 
-test("the Tab key reaches the home link, the re-roll, then every menu of the editor in its order, each row's info button after its menus", async ({
-  page,
-  browserName,
-}) => {
-  // WebKit on macOS leaves links out of the Tab order unless the system
-  // setting says otherwise; Playwright's WebKit follows that setting.
-  test.skip(
-    browserName === "webkit",
-    "links are not tabbable in WebKit by default",
-  );
-  await openBuilder(page, "en");
-  await page.locator("body").focus();
-  const order: string[] = [];
-  for (let step = 0; step < 35; step += 1) {
-    await page.keyboard.press("Tab");
-    order.push(
-      await page.evaluate(() => {
-        const active = document.activeElement;
-        if (active === null) return "";
-        // A menu: the first part of its name, its label.
-        const labelledBy = active.getAttribute("aria-labelledby");
-        if (labelledBy !== null) {
-          return (
-            document.getElementById(labelledBy.split(" ")[0] ?? "")
-              ?.textContent ?? ""
-          );
-        }
-        // An info button: its name, read and not shown.
-        return active.getAttribute("aria-label") ?? active.textContent;
-      }),
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, the Tab key reaches the home link, the re-roll, then every menu of the editor in its order, each row's info button after its menus`, async ({
+    page,
+    browserName,
+  }) => {
+    // WebKit on macOS leaves links out of the Tab order unless the system
+    // setting says otherwise; Playwright's WebKit follows that setting.
+    test.skip(
+      browserName === "webkit",
+      "links are not tabbable in WebKit by default",
     );
-  }
-  const locus = (id: string): Record<string, string> => ({
-    locus: locusLabel(id, "en"),
+    await openBuilder(page, language);
+    await page.locator("body").focus();
+    const order: string[] = [];
+    for (let step = 0; step < 35; step += 1) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(() => {
+          const active = document.activeElement;
+          if (active === null) return "";
+          // A menu: the first part of its name, its label.
+          const labelledBy = active.getAttribute("aria-labelledby");
+          if (labelledBy !== null) {
+            return (
+              document.getElementById(labelledBy.split(" ")[0] ?? "")
+                ?.textContent ?? ""
+            );
+          }
+          // An info button: its name, read and not shown.
+          return active.getAttribute("aria-label") ?? active.textContent;
+        }),
+      );
+    }
+    const locus = (id: string): Record<string, string> => ({
+      locus: locusLabel(id, language),
+    });
+    expect(order).toEqual([
+      text("builder.home", language),
+      text("builder.reroll", language),
+      text("genotypeEditor.complement", language),
+      text("genotypeEditor.xOnly", language, locus("O")),
+      text("genes.info", language, locus("O")),
+      ...["B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"].flatMap(
+        (id) => [
+          text("genotypeEditor.allele1", language, locus(id)),
+          text("genotypeEditor.allele2", language, locus(id)),
+          text("genes.info", language, locus(id)),
+        ],
+      ),
+    ]);
   });
-  expect(order).toEqual([
-    text("builder.home", "en"),
-    text("builder.reroll", "en"),
-    text("genotypeEditor.complement", "en"),
-    text("genotypeEditor.xOnly", "en", locus("O")),
-    text("genes.info", "en", locus("O")),
-    ...["B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"].flatMap((id) => [
-      text("genotypeEditor.allele1", "en", locus(id)),
-      text("genotypeEditor.allele2", "en", locus(id)),
-      text("genes.info", "en", locus(id)),
-    ]),
-  ]);
-});
+}
 
 /** The menu of an allele of a locus: the first or the second. */
 function alleleMenu(
@@ -886,7 +890,7 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
 });
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, at 320 px nothing is kept in view and nothing covers a control with the focus`, async ({
+  test(`in ${language}, at 320 px only the cat's picture is kept in view, and nothing covers a control with the focus`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
@@ -897,10 +901,12 @@ for (const language of ["en", "es"] as const) {
       // pixel wide, is neither.
       [...document.querySelectorAll("main *")]
         .filter((element) => element.getBoundingClientRect().width > 1)
-        .map((element) => getComputedStyle(element).position)
-        .filter((position) => position === "sticky" || position === "fixed"),
+        .filter((element) =>
+          ["sticky", "fixed"].includes(getComputedStyle(element).position),
+        )
+        .map((element) => element.querySelector('[role="img"]') !== null),
     );
-    expect(kept).toEqual([]);
+    expect(kept).toEqual([true]);
     await page
       .getByRole("button", { name: text("builder.reroll", language) })
       .focus();
@@ -928,3 +934,63 @@ for (const language of ["en", "es"] as const) {
     }
   });
 }
+
+for (const [width, height] of [
+  [375, 667],
+  [768, 1024],
+] as const) {
+  test(`at ${String(width)} × ${String(height)}, one column, choosing W at KIT keeps the cat's picture in the window, over no control with the focus`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openBuilder(page, "en", [1]);
+    const kit = menu(
+      page,
+      text("genotypeEditor.allele1", "en", {
+        locus: locusLabel("KIT", "en"),
+      }),
+    );
+    await choose(kit, alleleName("KIT", "W", "en"));
+    await expect(kit).toBeFocused();
+    const picture = catImage(page, "en");
+    await expect(picture).toBeInViewport({ ratio: 1 });
+    const box = await picture.boundingBox();
+    // About 30% of the window's height, the picture's own.
+    expect(box?.height ?? 0).toBeLessThanOrEqual(height * 0.31);
+    expect(await focusUncovered(page, true)).toBe("ok");
+    // The editor is scrolled under the picture, which stays in view, as
+    // the Tab key goes on to the last row.
+    for (let step = 0; step < 4; step += 1) {
+      await page.keyboard.press("Tab");
+      expect(await focusUncovered(page, true), `Tab ${String(step)}`).toBe(
+        "ok",
+      );
+    }
+    await expect(picture).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("the O row's one menu of an XY cat lines up with the first-allele menus, wide and narrow", async ({
+  page,
+}) => {
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openBuilder(page, "en");
+    const oMenu = await menu(
+      page,
+      text("genotypeEditor.xOnly", "en", { locus: locusLabel("O", "en") }),
+    ).boundingBox();
+    for (const locus of ["B", "A", "L"]) {
+      const first = await menu(
+        page,
+        text("genotypeEditor.allele1", "en", {
+          locus: locusLabel(locus, "en"),
+        }),
+      ).boundingBox();
+      expect(
+        Math.abs((oMenu?.x ?? 0) - (first?.x ?? 1000)),
+        `${String(width)} px, ${locus}`,
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});

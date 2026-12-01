@@ -26,37 +26,9 @@
   outline-offset: var(--focus-offset);
 }
 
-.icon {
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.ring {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-.stroke {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-}
-
-.dot {
-  fill: currentColor;
-}
-
-/* Open: the ring filled with the accent, the i in the colour drawn on it. */
-.button[aria-expanded="true"] .ring {
-  fill: currentColor;
-}
-
-.button[aria-expanded="true"] .stroke {
-  stroke: var(--color-on-accent);
-}
-
-.button[aria-expanded="true"] .dot {
-  fill: var(--color-on-accent);
+/* Open: the ring filled with the accent, the i in the colour drawn on it
+   (InfoIcon.module.css). */
+.button[aria-expanded="true"] {
+  --info-ring-fill: currentColor;
+  --info-mark: var(--color-on-accent);
 }

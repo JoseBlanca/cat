@@ -118,6 +118,10 @@ C).
 
 **O follows the complement**: one menu and "/Y" for XY; two menus for
 XX; two menus and "/Y" for XXY. Changing the complement changes the row.
+For XY the Y stands where a second menu stands in the other rows, as
+wide as a menu, so that the one menu lines up with the first-allele
+menus of the rows below (decided by the session after the reviews of
+the live builder, 1 December 2026).
 The Y has accessible text, "Y: carries no allele of O"
 (`genotypeEditor.y`).
 
@@ -414,7 +418,7 @@ core, by a function added to `src/core/reactionNorm.ts` with this
 piece, `allelesInView(norm, locus)`, which reads the reaction norm and
 its steps and never the genotype (`docs/architecture.md`, invariant 10).
 It gives, for the alleles of the cat at that locus, which show and
-which are hidden, for three causes:
+which are hidden, for four causes:
 - **dominance**: in a pair x/y, x is hidden when the class of x/y in the
   locus's class table (`loci.ts`) equals the class of y/y, or when x is
   not the wild type and the class of x/y equals the class of y with the
@@ -429,11 +433,25 @@ which are hidden, for three causes:
   steps are hidden (O, B, D, Ti, T, Sp, A, I) is hidden, and so is C's
   unless the eyes step says TYR forces the eyes;
 - **c/c**: the same, when the albino step stops the coat; c itself
-  shows.
+  shows. Under c/c alone, without W, KIT's alleles are hidden too, since
+  an albino coat shows no white spotting and its eyes are forced by TYR;
+  so S and w<sup>+</sup> are both hidden in a c/c S/w<sup>+</sup> cat;
+- **epistasis within the pattern**, read from the steps of the pattern
+  and of its visibility: on a coat with no orange area, a/a hides every
+  allele of T, Ti and Sp; Ti<sup>A</sup>/Ti<sup>A</sup> hides T and Sp;
+  and Sp is hidden when the T class is blotched, since Sp acts on
+  mackerel alone (research, section 2.1, rows 5 and 6). Where the coat
+  has an orange area, a red cat or a tortoiseshell, the pattern shows
+  there whatever A holds, and a/a hides none of them.
 
-Other epistasis, a/a hiding the pattern or Ti<sup>A</sup>/Ti<sup>A</sup>
-hiding T, is not marked here: it is what the steps of the explanation
-say, in piece 2.
+Why an allele is hidden, beyond these marks, is what the steps of the
+explanation say, in piece 2.
+
+The c/c rule for KIT and the epistasis within the pattern were decided
+by the session after the reviews of the live builder, 1 December 2026,
+when an all-white albino was found marking S "in this cat", and a solid
+a/a cat its tabby alleles; until then other epistasis was not marked
+here.
 
 Left out of the summary, for the gene pages (`genes.md`, section 4):
 the chromosome and the location of the gene, the status of what is
@@ -461,8 +479,16 @@ own, and covers no control of the editor.
 **Which locus it shows.** The last of these events wins:
 - an allele of a locus changes; a change of the complement counts as a
   change at O;
-- a mouse pointer enters a locus's row (`event.pointerType ===
-  "mouse"`; a touch or a pen never moves the panel by hovering);
+- a mouse pointer rests in a locus's row for 250 ms
+  (`event.pointerType === "mouse"`; a touch or a pen never moves the
+  panel by hovering). The rest starts with the mouse moving in the row,
+  and leaving the row or a change of an allele cancels it, so that a
+  pointer crossing the rows on its way to the panel, a diagonal from
+  the changed row, leaves the panel on the locus of the change. Changes
+  and info buttons stay immediate. Decided by the session after the
+  reviews of the live builder, 1 December 2026, when a pointer that
+  crossed rows toward the panel was found to replace the locus just
+  changed;
 - a row's info button is pressed: the panel shows that locus and the
   focus moves to the panel's locus heading, so a keyboard or
   screen-reader user lands on what they asked for.
@@ -533,7 +559,12 @@ gives the editor.
   (`genes.editorHint.wide`, `.narrow`), in the words of the buttons'
   names, so that a user of speech control can say them (WCAG 2.5.3).
   It is text everyone sees, not a description only a screen reader
-  reads.
+  reads. The line draws the buttons' ⓘ icon in place of their name,
+  "The ⓘ button of each row explains its gene…" / "El botón ⓘ de cada
+  fila…", and the icon is read as the words that begin the buttons'
+  names, “About locus…” / «Sobre el locus…» (`genes.editorHint.button`),
+  so that a screen reader and speech control still have them (decided by
+  the session after the reviews of the live builder, 1 December 2026).
 - **Its changes are not announced.** A message on every move of the
   focus would talk over the menu's own name and value, and an action of
   the user already gives one announcement, the cat's (`react.md`,
@@ -578,11 +609,17 @@ gives the editor.
   c/c with A/a: at A both hidden; W/w<sup>+</sup> with
   c<sup>s</sup>/c<sup>s</sup>: at C c<sup>s</sup> shows (it forces the
   eyes); XX O/o: both show; S/w<sup>g</sup>: w<sup>g</sup> hidden (added
-  1 December 2026).
+  1 December 2026); c/c S/w<sup>+</sup>: at KIT both hidden; a/a on a
+  non-orange coat: T, Ti and Sp hidden, and a/a Sp/sp both hidden; an
+  orange a/a male: T shows; Ti<sup>A</sup>/Ti<sup>A</sup>
+  t<sup>b</sup>/t<sup>b</sup>: t<sup>b</sup> hidden; a blotched T class:
+  Sp hidden (added after the reviews of the live builder, 1 December
+  2026).
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
   their headings; `onLocusActive` is called on a change of an allele, on
-  a change of the complement (with O), on a mouse pointer entering a
-  row and on an info button, and not on the focus of a menu, for a touch
+  a change of the complement (with O), on a mouse pointer resting
+  250 ms in a row and on an info button, and not on a mouse crossing
+  rows without resting, and not on the focus of a menu, for a touch
   pointer, the block headings, or the row of the sex chromosomes; each
   info button has its locus's name, unique across two editors, and the
   narrow one `aria-expanded`; `GeneSummary` shows "This cat: O/Y" for an
@@ -595,8 +632,9 @@ gives the editor.
   first the panel shows its introduction; the Tab key moving past the
   rows does not change it; a change of an allele shows its locus, a
   change of the complement shows O; with a mouse, it follows the row
-  entered and keeps it when the pointer leaves the rows or enters the
-  panel; a row's info button shows its locus and puts the focus on the
+  rested in and keeps it when the pointer leaves the rows or enters the
+  panel, and a diagonal move across the rows to the panel keeps the
+  locus of the last change; a row's info button shows its locus and puts the focus on the
   panel's heading; a glossary term opens its popover by a click and by
   Enter or Space, and Escape closes it and returns the focus to the
   term; the popover's Wikipedia link has `target="_blank"`, an icon,
