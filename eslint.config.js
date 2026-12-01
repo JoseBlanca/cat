@@ -1,0 +1,210 @@
+// @ts-check
+import js from "@eslint/js";
+import { defineConfig, globalIgnores } from "eslint/config";
+import reactHooks from "eslint-plugin-react-hooks";
+import tseslint from "typescript-eslint";
+
+// What a layer must not import, from the table of SKILL.md.
+const render = {
+  group: ["**/render/**"],
+  message: "src/core does not import the drawing.",
+};
+const ui = { group: ["**/ui/**"], message: "Only src/apps imports src/ui." };
+const apps = {
+  group: ["**/apps/**"],
+  message: "Nothing imports an application.",
+};
+const react = {
+  group: ["react", "react-dom", "react-dom/*", "react-aria-components"],
+  message: "React belongs to src/ui and src/apps.",
+};
+// The core imports nothing but its own files and the JSON of src/data:
+// any path that is not relative is a library.
+const library = {
+  regex: "^[^.]",
+  message: "src/core imports no library (core.md).",
+};
+// What the tests share, fast-check and Vitest belong to the tests.
+const testOnly = {
+  group: ["**/testSupport*", "fast-check", "vitest", "vitest/*"],
+  message: "Only the tests import testSupport.ts, fast-check and Vitest.",
+};
+
+// No text in the code (i18n.md): a word in JSX, or a literal string
+// given to an attribute a user reads or hears.
+const noTextInCode = [
+  {
+    selector: "JSXText[value=/\\p{L}/u]",
+    message: "A text a user reads comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector:
+      "JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] > Literal",
+    message: "A text a user reads or hears comes from src/data/i18n (i18n.md).",
+  },
+  {
+    selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+    message: "Messages are parsed into elements by formatMessage (i18n.md).",
+  },
+  {
+    selector:
+      "AssignmentExpression > MemberExpression[property.name=/^(innerHTML|outerHTML)$/]",
+    message: "No markup is written as text into the page.",
+  },
+];
+
+// What is random comes from the seeded streams, and nothing that decides
+// an outcome goes through a function engines may round differently
+// (core.md, "The seeded generator").
+const noUnseeded = [
+  {
+    object: "Math",
+    property: "random",
+    message: "Use a stream of src/core/rng.ts.",
+  },
+  {
+    object: "Date",
+    property: "now",
+    message: "The core and the drawing read no clock.",
+  },
+  ...["sin", "cos", "tan", "exp", "log", "pow", "atan2"].map((property) => ({
+    object: "Math",
+    property,
+    message:
+      "Engines may round it differently; see core.md, 'The seeded generator'.",
+  })),
+];
+
+export default defineConfig(
+  globalIgnores([
+    "dist/",
+    "playwright-report/",
+    "test-results/",
+    "screens/",
+    ".claude/",
+  ]),
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+    ],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    rules: {
+      eqeqeq: "error",
+      "prefer-const": "error",
+      "no-console": ["error", { allow: ["warn", "error"] }],
+      "no-param-reassign": ["error", { props: true }],
+      "no-restricted-exports": [
+        "error",
+        {
+          restrictDefaultExports: {
+            direct: true,
+            named: true,
+            defaultFrom: true,
+            namedFrom: true,
+            namespaceFrom: true,
+          },
+        },
+      ],
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-import-type-side-effects": "error",
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "@typescript-eslint/switch-exhaustiveness-check": [
+        "error",
+        {
+          considerDefaultExhaustiveForUnions: false,
+          requireDefaultForNonUnion: true,
+        },
+      ],
+      "@typescript-eslint/strict-boolean-expressions": [
+        "error",
+        { allowString: false, allowNumber: false, allowNullableObject: true },
+      ],
+    },
+  },
+  {
+    files: ["src/core/**/*.{ts,tsx}"],
+    ignores: ["src/core/**/*.test.ts", "src/core/testSupport.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        { patterns: [render, ui, apps, react, library, testOnly] },
+      ],
+      "no-restricted-properties": ["error", ...noUnseeded],
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "never" },
+      ],
+    },
+  },
+  {
+    files: ["src/render/**/*.{ts,tsx}"],
+    ignores: ["src/render/**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        { patterns: [ui, apps, react, testOnly] },
+      ],
+      "no-restricted-properties": ["error", ...noUnseeded],
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "never" },
+      ],
+    },
+  },
+  {
+    files: ["src/ui/**/*.{ts,tsx}", "src/apps/**/*.{ts,tsx}"],
+    extends: [reactHooks.configs.flat.recommended],
+    rules: {
+      "no-restricted-syntax": ["error", ...noTextInCode],
+    },
+  },
+  {
+    files: ["src/ui/**/*.{ts,tsx}"],
+    ignores: ["src/ui/**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        { patterns: [apps, testOnly] },
+      ],
+    },
+  },
+  {
+    files: ["src/apps/**/*.{ts,tsx}"],
+    ignores: ["src/apps/**/*.test.ts"],
+    rules: {
+      // With a second application, each block refuses the folders of the
+      // others, "**/apps/<other>/**", since an application imports its own
+      // files as "./x.ts".
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        { patterns: [testOnly] },
+      ],
+    },
+  },
+  {
+    // The tools read their configuration from a default export.
+    files: ["*.config.ts", "*.config.js"],
+    rules: { "no-restricted-exports": "off" },
+  },
+  {
+    // This file and any other JavaScript is not in a tsconfig: the rules
+    // that need no types.
+    files: ["**/*.{js,mjs}"],
+    extends: [js.configs.recommended, tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { console: "readonly" } },
+    rules: {
+      eqeqeq: "error",
+      "prefer-const": "error",
+      "no-param-reassign": ["error", { props: true }],
+    },
+  },
+);

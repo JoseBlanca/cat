@@ -1,0 +1,8 @@
+# The documents are prose wrapped by hand (the writing skill).
+*.md
+
+# The preview of the artwork is written by the command of
+# tools/cat-art/README.md from its template, and kept as that command
+# writes it.
+assets/cat/preview.html
+tools/cat-art/preview.tmpl.html
