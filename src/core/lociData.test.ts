@@ -223,13 +223,22 @@ describe("readLociData refuses", () => {
   });
 
   test.each([
-    ["A on the X", "A", { chromosome: "X" }, "A.chromosome", "X"],
-    ["O on an autosome", "O", { chromosome: "A1" }, "O.chromosome", "A1"],
+    [
+      "a status mapped only for a locus with a gene",
+      "B",
+      { status: "mappedOnly" },
+      "B.gene",
+      "B.status",
+      "TYRP1",
+    ],
+    ["A on the X", "A", { chromosome: "X" }, "A.chromosome", "A", "X"],
+    ["O on an autosome", "O", { chromosome: "A1" }, "O.chromosome", "O", "A1"],
     [
       "a gene unknown for a locus whose gene and variant are known",
       "B",
       { gene: null },
       "B.gene",
+      "B.status",
       null,
     ],
     [
@@ -237,14 +246,23 @@ describe("readLociData refuses", () => {
       "I",
       { status: "geneAndVariant" },
       "I.gene",
+      "I.status",
       null,
     ],
-    ["a gene for a locus mapped only", "I", { gene: "PMEL" }, "I.gene", "PMEL"],
+    [
+      "a gene for a locus mapped only",
+      "I",
+      { gene: "PMEL" },
+      "I.gene",
+      "I.status",
+      "PMEL",
+    ],
     [
       "no chromosome for a locus mapped",
       "I",
       { chromosome: null, position: null },
       "I.chromosome",
+      "I.status",
       null,
     ],
     [
@@ -252,6 +270,7 @@ describe("readLociData refuses", () => {
       "Sp",
       { chromosome: "A1" },
       "Sp.chromosome",
+      "Sp.status",
       "A1",
     ],
     [
@@ -259,29 +278,47 @@ describe("readLociData refuses", () => {
       "Sp",
       { position: lociJson.A.position },
       "Sp.position",
+      "Sp.chromosome",
       lociJson.A.position,
     ],
-  ] as const)("%s", (_, locus, fields, path, found) => {
-    expect(readLociData(withLocus(locus, fields))).toEqual({
-      ok: false,
-      error: { kind: "invalidField", path, found: JSON.stringify(found) },
-    });
-  });
-
-  test("a position that ends before it starts", () => {
-    const json = withLocus("A", {
-      position: {
-        assembly: "Fca126",
-        startMb: 25,
-        endMb: 24,
-        certainty: "confirmed",
-      },
-    });
-    expect(readLociData(json)).toEqual({
-      ok: false,
-      error: { kind: "invalidField", path: "A.position.endMb", found: "24" },
-    });
-  });
+    [
+      "a position on the 2009 assembly marked confirmed",
+      "I",
+      { position: { ...lociJson.I.position, certainty: "confirmed" } },
+      "I.position.certainty",
+      "I.position.assembly",
+      "confirmed",
+    ],
+    [
+      "a position on Fca126 marked not lifted over",
+      "A",
+      { position: { ...lociJson.A.position, certainty: "notLiftedOver" } },
+      "A.position.certainty",
+      "A.position.assembly",
+      "notLiftedOver",
+    ],
+    [
+      "a position that ends before it starts",
+      "A",
+      { position: { ...lociJson.A.position, startMb: 25, endMb: 24 } },
+      "A.position.endMb",
+      "A.position.startMb",
+      24,
+    ],
+  ] as const)(
+    "%s, a contradiction that names both fields",
+    (_, locus, fields, path, other, found) => {
+      expect(readLociData(withLocus(locus, fields))).toEqual({
+        ok: false,
+        error: {
+          kind: "contradiction",
+          path,
+          with: other,
+          found: JSON.stringify(found),
+        },
+      });
+    },
+  );
 
   test.each([
     ["a pair out of the order of dominance", ["wg/S"]],
@@ -306,23 +343,6 @@ describe("readLociData refuses", () => {
     expect(readLociData(json)).toEqual({
       ok: false,
       error: { kind: "unknownField", path: "KIT.dominance.assumedPair" },
-    });
-  });
-
-  test.each([
-    ["Fca126", "notLiftedOver"],
-    ["2009", "confirmed"],
-  ])("a position on the assembly %s marked %s", (assembly, certainty) => {
-    const json = withLocus("A", {
-      position: { assembly, startMb: 24.83, endMb: 24.99, certainty },
-    });
-    expect(readLociData(json)).toEqual({
-      ok: false,
-      error: {
-        kind: "invalidField",
-        path: "A.position.certainty",
-        found: JSON.stringify(certainty),
-      },
     });
   });
 

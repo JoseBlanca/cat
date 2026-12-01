@@ -126,7 +126,11 @@ export type LociData = { readonly [L in LocusId]: LocusData<L> };
 
 /**
  * Why `loci.json` was refused. `path` names the place, `"B.alleles.2.symbol"`;
- * `found` is the value there, as JSON.
+ * `found` is the value there, as JSON. A `contradiction` is a value valid
+ * alone that another field refuses: `with` names that field, `"B.status"`
+ * for a gene on a locus whose status says no gene is known, or the
+ * locus, `"A"`, when its id is what refuses the value, as for the
+ * chromosome X on any locus other than O.
  */
 export type LociDataError =
   | { readonly kind: "notAnObject"; readonly path: string }
@@ -135,6 +139,12 @@ export type LociDataError =
   | {
       readonly kind: "invalidField";
       readonly path: string;
+      readonly found: string;
+    }
+  | {
+      readonly kind: "contradiction";
+      readonly path: string;
+      readonly with: string;
       readonly found: string;
     }
   | {
@@ -159,10 +169,12 @@ export type LociDataError =
 /**
  * Reads the content of `loci.json` and checks it against `loci.ts`.
  * Fails with the first problem found: a field missing, unknown or of the
- * wrong type; a gene, chromosome or position that its status or its
- * locus contradicts; a locus missing or unknown; alleles that are not those of
- * `loci.ts` in its order; an id that is not its symbol run together; a
- * wild type other than that of `loci.ts`.
+ * wrong type; a contradiction between two fields, a gene or chromosome
+ * that the status refuses, a chromosome that the locus refuses, a
+ * position with no chromosome, a certainty that the assembly refuses, an
+ * end before the start; a locus missing or unknown; alleles that are not
+ * those of `loci.ts` in its order; an id that is not its symbol run
+ * together; a wild type other than that of `loci.ts`.
  */
 export function readLociData(json: unknown): Result<LociData, LociDataError> {
   if (!isObject(json)) return fail({ kind: "notAnObject", path: "" });
@@ -249,7 +261,9 @@ function readLocus<L extends LocusId>(
   // The status says whether a gene and a chromosome are known.
   const geneKnown = status === "geneAndVariant" || status === "gene";
   if (gene !== null && !isText(gene)) return invalid(at("gene"), gene);
-  if ((gene !== null) !== geneKnown) return invalid(at("gene"), gene);
+  if ((gene !== null) !== geneKnown) {
+    return contradiction(at("gene"), at("status"), gene);
+  }
   if (
     chromosome !== null &&
     !(isText(chromosome) && CHROMOSOME.test(chromosome))
@@ -257,16 +271,16 @@ function readLocus<L extends LocusId>(
     return invalid(at("chromosome"), chromosome);
   }
   if ((chromosome !== null) !== (status !== "unknown")) {
-    return invalid(at("chromosome"), chromosome);
+    return contradiction(at("chromosome"), at("status"), chromosome);
   }
   // O is the only locus on the X (loci.ts).
   if ((chromosome === "X") !== (locus === "O")) {
-    return invalid(at("chromosome"), chromosome);
+    return contradiction(at("chromosome"), locus, chromosome);
   }
   const position = readPosition(raw["position"], at("position"));
   if (!position.ok) return position;
   if (position.value !== null && chromosome === null) {
-    return invalid(at("position"), position.value);
+    return contradiction(at("position"), at("chromosome"), position.value);
   }
   const readDominance = readDominanceOf(locus, dominance, at("dominance"));
   if (!readDominance.ok) return readDominance;
@@ -340,15 +354,18 @@ function readPosition(
   ) {
     return invalid(`${path}.startMb`, startMb);
   }
-  if (typeof endMb !== "number" || !Number.isFinite(endMb) || endMb < startMb) {
+  if (typeof endMb !== "number" || !Number.isFinite(endMb)) {
     return invalid(`${path}.endMb`, endMb);
   }
-  // Only the 2009 assembly is not lifted over to Fca126.
-  if (
-    !isOneOf(CERTAINTIES, certainty) ||
-    (certainty === "notLiftedOver") !== (assembly === "2009")
-  ) {
+  if (endMb < startMb) {
+    return contradiction(`${path}.endMb`, `${path}.startMb`, endMb);
+  }
+  if (!isOneOf(CERTAINTIES, certainty)) {
     return invalid(`${path}.certainty`, certainty);
+  }
+  // Only the 2009 assembly is not lifted over to Fca126.
+  if ((certainty === "notLiftedOver") !== (assembly === "2009")) {
+    return contradiction(`${path}.certainty`, `${path}.assembly`, certainty);
   }
   return ok({ assembly, startMb, endMb, certainty });
 }
@@ -455,6 +472,23 @@ function invalid(
   return fail({
     kind: "invalidField",
     path,
+    found: stringify(found) ?? String(found),
+  });
+}
+
+/**
+ * The value at `path`, valid alone, contradicts the field at `other`, or
+ * the locus whose id `other` is.
+ */
+function contradiction(
+  path: string,
+  other: string,
+  found: unknown,
+): { readonly ok: false; readonly error: LociDataError } {
+  return fail({
+    kind: "contradiction",
+    path,
+    with: other,
     found: stringify(found) ?? String(found),
   });
 }
