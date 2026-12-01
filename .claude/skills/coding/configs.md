@@ -43,10 +43,10 @@ worth taking, and writes here the versions it set.
 | `@types/react`, `@types/react-dom` | 19.3.0 | to be set when scaffolding |
 | `@types/node` | 24.13.6 | to be set when scaffolding |
 | `react-aria-components` | 1.21.1 | to be set when scaffolding |
-| `@react-aria/optimize-locales-plugin` | 2.0.2 | proposed, the owner's decision |
-| `fast-check` | 4.10.2 | proposed, the owner's decision |
-| `jsdom` | 30.1.1 | proposed, the owner's decision |
-| `@axe-core/playwright` | 4.13.0 | proposed, the owner's decision |
+| `@react-aria/optimize-locales-plugin` | 2.0.2 | decided by the owner, 1 December 2026 |
+| `fast-check` | 4.10.2 | decided by the owner, 1 December 2026 |
+| `jsdom` | 30.1.1 | decided by the owner, 1 December 2026 |
+| `@axe-core/playwright` | 4.13.0 | decided by the owner, 1 December 2026 |
 
 ## `.npmrc`
 

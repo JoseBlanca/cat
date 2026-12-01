@@ -490,7 +490,7 @@ Vitest, Playwright, ESLint with `@eslint/js`, typescript-eslint and
 The versions are exact, set when the project is scaffolded
 (`.claude/skills/coding/configs.md`).
 
-Proposed, not yet taken (Open 5):
+Decided by the owner on 1 December 2026 (section 15, point 5):
 - `fast-check`: property tests of the core, for example that every
   genotype gets exactly one name;
 - `jsdom`: tests of the component that draws the cat;
@@ -595,7 +595,9 @@ three are added by this design.
   113.30 KB gzipped in English alone (`.claude/skills/coding/configs.md`).
   The budget for the builder's first load is 150 KB gzipped, scripts
   and artwork together. It is measured on the first build and written
-  here, and a page over it comes back to this design. A class of
+  here, and a page over it comes back to this design. Measured at
+  commit `ac6be44`: the home page loads one script of 83.80 KB gzipped,
+  mostly react-dom; the builder adds the artwork and its screens. A class of
   thirty on one school network loads it thirty times. The shared chunks
   are cached once for the whole site.
 - **A frozen page.** `resolve` is one pass over twelve loci and runs on
