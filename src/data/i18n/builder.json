@@ -23,13 +23,21 @@
     "es": "Semilla: {seed}",
     "en": "Seed: {seed}"
   },
+  "builder.seed.about": {
+    "es": "La semilla representa el azar y genes que no modelamos. Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos.",
+    "en": "The seed stands for chance and genes we don't model. The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model."
+  },
   "builder.reroll": {
     "es": "Otro gato con este genotipo",
     "en": "Another cat with this genotype"
   },
   "builder.nothingDrawn": {
-    "es": "En este gato nada queda al azar: otra semilla da el mismo gato.",
-    "en": "Nothing in this cat is left to chance: another seed gives the same cat."
+    "es": "En este gato la semilla no cambia nada: otra semilla da el mismo gato.",
+    "en": "The seed changes nothing in this cat: another seed gives the same cat."
+  },
+  "builder.eyes.fixed": {
+    "es": "Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color y lo deja fuera de la semilla.",
+    "en": "The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them and leaves them out of the seed."
   },
   "builder.eyes.forced": {
     "es": "Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}.",
@@ -76,12 +84,12 @@
     "en": "This cat is white for two reasons: {W} at <gene>KIT</gene> and {cc} at <gene>TYR</gene>. The alleles of the other loci are still there, though they do not show; but an XXY male is usually sterile, so he is unlikely to pass them on."
   },
   "builder.note.grade": {
-    "es": "Blanco de grado {grade} de 10, al azar. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan.",
-    "en": "White of grade {grade} of 10, drawn at random. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap."
+    "es": "Blanco de grado {grade} de 10, según la semilla: el azar y genes que no modelamos. Ilustrativo: la cantidad de blanco de un genotipo varía de un gato a otro, y los intervalos de {Sw} y {SS} se solapan.",
+    "en": "White of grade {grade} of 10, set by the seed: chance and genes we don't model. Illustrative: the amount of white of a genotype varies from cat to cat, and the ranges of {Sw} and {SS} overlap."
   },
   "builder.note.eyesUnderW": {
-    "es": "El color de los ojos sale al azar: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}. Las proporciones son ilustrativas.",
-    "en": "The eyes are drawn at random: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats. The proportions are illustrative."
+    "es": "Los ojos salen de la semilla: con {W} puede faltar pigmento en el iris, y los ojos azules son más frecuentes en {WW} que en {Ww}; un ojo que no es azul se dibuja dorado. Las proporciones son ilustrativas.",
+    "en": "The eyes come from the seed: with {W} the iris may lack pigment, and blue eyes are more frequent in {WW} than in {Ww} cats; an eye that is not blue is drawn gold. The proportions are illustrative."
   },
   "builder.note.patchSize": {
     "es": "Con manchas blancas, las manchas de color de un pelaje carey se dibujan más grandes, como describen los criadores; ningún estudio lo ha medido.",

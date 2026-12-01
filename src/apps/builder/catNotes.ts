@@ -1,15 +1,18 @@
 /**
  * The notes under the cat, each shown only when it applies
- * (`docs/specs/apps/builder/screen.md`, sections 3 and 4): why a white
- * cat is white, and what is illustrative, the grade of white, the eyes
- * drawn under W, and the larger patches of a tortoiseshell with white.
+ * (`docs/specs/apps/builder/screen.md`, sections 1, 3 and 4): why a white
+ * cat is white; what sets the eyes, the C locus or nothing the builder
+ * models; and what is illustrative, the grade of white, the eyes drawn
+ * under W, and the larger patches of a tortoiseshell with white.
  * They are read from the phenotype alone (`docs/architecture.md`,
  * invariant 10); the alleles they name are fixed notation, drawn by
  * `AlleleSymbol`.
  */
 import builder from "../../data/i18n/builder.json";
 import type { Phenotype } from "../../core/phenotype.ts";
+import { stepOf } from "../../core/reactionNorm.ts";
 import type { Language } from "../../ui/language.ts";
+import { eyeColourName } from "./describeCat.ts";
 import { alleleMessage, genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import {
   type Entry,
@@ -90,6 +93,28 @@ export function catNotes(cat: Phenotype, language: Language): CatNote[] {
       key: white.key,
       message: formatMessage(white.entry, language, values),
     });
+  }
+  switch (cat.eyes.kind) {
+    case "fixed":
+      notes.push({
+        key: "builder.eyes.fixed",
+        message: formatMessage(builder["builder.eyes.fixed"], language),
+      });
+      break;
+    case "forced":
+      notes.push({
+        key: "builder.eyes.forced",
+        message: formatMessage(builder["builder.eyes.forced"], language, {
+          colour: eyeColourName(cat.eyes.colour, language),
+          genotype: genotypeMessage(
+            "C",
+            stepOf(cat.norm, "eyes").alleles.C ?? [],
+          ),
+        }),
+      });
+      break;
+    case "drawnUnderW":
+      break;
   }
   if (cat.white.kind === "graded") {
     notes.push({

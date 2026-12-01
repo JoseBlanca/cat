@@ -19,7 +19,7 @@ import {
   type XChromosome,
 } from "../../core/genotype.ts";
 import { type Phenotype, phenotype } from "../../core/phenotype.ts";
-import { reactionNorm, stepOf } from "../../core/reactionNorm.ts";
+import { reactionNorm } from "../../core/reactionNorm.ts";
 import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
@@ -30,12 +30,12 @@ import { type Language, LOCALES } from "../../ui/language.ts";
 import { randomSeed } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
 import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
-import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
+import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
-import { describeCat, eyeColourName } from "./describeCat.ts";
+import { describeCat } from "./describeCat.ts";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {
@@ -77,6 +77,7 @@ export function BuilderApp({
   const [choice, setChoice] = useState(firstChoice);
   const catHeading = useId();
   const genotypeHeading = useId();
+  const seedAbout = useId();
   const { cat, plan } = catOf(choice);
   const say = formatMessageIn(language);
   const seedText = new Intl.NumberFormat(LOCALES[language], {
@@ -103,7 +104,6 @@ export function BuilderApp({
     announcer.announce(words.join(" "));
   }
 
-  const { eyes } = cat.norm;
   const notes = catNotes(cat, language);
   const reroll = say(builder["builder.reroll"]);
 
@@ -143,24 +143,19 @@ export function BuilderApp({
                 onPress={() => {
                   change({ ...choice, seed: randomSeed() }, true);
                 }}
+                describedBy={seedAbout}
               />
             </div>
+            <p id={seedAbout} className={classOf(styles, "aside")}>
+              {
+                say(builder["builder.seed.about"], {
+                  W: alleleMessage("KIT", "W"),
+                }).node
+              }
+            </p>
             {plan.seeded.length === 0 && (
               <p className={classOf(styles, "aside")}>
                 {say(builder["builder.nothingDrawn"]).node}
-              </p>
-            )}
-            {eyes.kind === "forced" && (
-              <p>
-                {
-                  say(builder["builder.eyes.forced"], {
-                    colour: eyeColourName(eyes.colour, language),
-                    genotype: genotypeMessage(
-                      "C",
-                      stepOf(cat.norm, "eyes").alleles.C ?? [],
-                    ),
-                  }).node
-                }
               </p>
             )}
             {notes.length > 0 && (

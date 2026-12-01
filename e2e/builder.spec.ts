@@ -68,6 +68,16 @@ for (const language of ["en", "es"] as const) {
     await expect(
       page.getByText(text("builder.nothingDrawn", language)),
     ).toBeVisible();
+    await expect(
+      page.getByText(text("builder.eyes.fixed", language)),
+    ).toBeVisible();
+    // The seed's line describes the re-roll, so it is read with it.
+    const about = text("builder.seed.about", language, { W: "W" });
+    await expect(page.getByText(about)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: text("builder.reroll", language) }),
+    ).toHaveAccessibleDescription(about);
+    await expect(page.getByRole("radiogroup")).toHaveCount(0);
     const complement = text("genotypeEditor.complement", language);
     await expect(menu(page, complement)).toHaveAccessibleName(
       menuName(complement, text("complement.XY", language)),
@@ -325,17 +335,24 @@ test("in Spanish, the eyes and the points put 'de color' before a colour and not
   );
 });
 
-test("the page offers no choice of eye colour, and forced eyes have their sentence", async ({
+test("forced eyes have their sentence in place of the note of the fixed gold", async ({
   page,
 }) => {
   await openBuilder(page, "en");
-  await expect(page.getByRole("radiogroup")).toHaveCount(0);
+  const fixed = page.getByText(text("builder.eyes.fixed", "en"));
   await setPair(page, "en", "C", "cs", "cs");
   await expect(
     page.getByText(
       text("builder.eyes.forced", "en", { colour: "blue", genotype: "cs/cs" }),
     ),
   ).toBeVisible();
+  await expect(fixed).toHaveCount(0);
+  await setPair(page, "en", "KIT", "W", "wwt");
+  await setPair(page, "en", "C", "C", "C");
+  // Under W the eyes are drawn, and their note says so; no fixed gold.
+  await expect(fixed).toHaveCount(0);
+  await setPair(page, "en", "KIT", "wwt", "wwt");
+  await expect(fixed).toBeVisible();
 });
 
 for (const language of ["en", "es"] as const) {

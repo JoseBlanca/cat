@@ -8,7 +8,7 @@
 import type { Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
 import { test } from "./axe.ts";
-import { openBuilder, setPair } from "./builder.ts";
+import { locusLabel, menu, openBuilder, setPair, text } from "./builder.ts";
 import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
 
 /** The cats of the states, by name. */
@@ -29,6 +29,8 @@ interface State {
   readonly width?: number;
   /** The whole page rather than the window. */
   readonly fullPage?: boolean;
+  /** The page as the state left it: not scrolled back, the pointer where it is. */
+  readonly asLeft?: boolean;
   readonly reach: (page: Page, language: Language) => Promise<void>;
 }
 
@@ -64,6 +66,7 @@ const STATES: readonly State[] = [
   { name: "smoke-black", reach: viaCat("black-smoke") },
   { name: "smoke-tortie", reach: viaCat("smoke-tortie") },
   { name: "long-hair", reach: viaCat("long-blotched") },
+  { name: "long-hair-van", reach: viaCat("long-van") },
   { name: "spotted", reach: viaCat("spotted") },
   { name: "ticked-residual", reach: viaCat("ticked-residual") },
   { name: "red", reach: viaCat("red") },
@@ -75,6 +78,27 @@ const STATES: readonly State[] = [
     reach: async (page, language) => {
       await setPair(page, language, "KIT", "S", "wg");
       await setPair(page, language, "C", "cb", "cs");
+    },
+  },
+  {
+    name: "uncertain",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "wg"),
+  },
+  {
+    name: "narrow-320-list-open",
+    width: 320,
+    asLeft: true,
+    reach: async (page, language) => {
+      // The longest names of an open list, C's in Spanish (genotype-editor.md, section 3).
+      const first = menu(
+        page,
+        text("genotypeEditor.allele1", language, {
+          locus: locusLabel("C", language),
+        }),
+      );
+      await first.scrollIntoViewIfNeeded();
+      await first.click();
+      await page.getByRole("listbox").waitFor();
     },
   },
   {
@@ -103,10 +127,12 @@ for (const state of STATES) {
         await state.reach(page, language);
         // The picture starts at the top of the page, with no hover left
         // by the last control the script chose.
-        await page.mouse.move(0, 0);
-        await page.evaluate(() => {
-          window.scrollTo(0, 0);
-        });
+        if (state.asLeft !== true) {
+          await page.mouse.move(0, 0);
+          await page.evaluate(() => {
+            window.scrollTo(0, 0);
+          });
+        }
         await page.screenshot({
           path: `screens/builder-${state.name}-${language}-${theme}.png`,
           fullPage: state.fullPage ?? false,

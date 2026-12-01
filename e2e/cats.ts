@@ -93,6 +93,7 @@ export const STATE_CATS: readonly NamedCat[] = [
     pairs: { KIT: ["S", "S"], L: ["l", "l"] },
   },
   { name: "smoke-tortie", ...TORTIE, pairs: { A: ["a", "a"], I: ["I", "I"] } },
+  { name: "long-van", ...MALE, pairs: { KIT: ["S", "S"], L: ["l", "l"] } },
 ];
 
 /** Sets a genotype through the editor: the complement, the X, then each pair. */

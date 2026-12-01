@@ -15,12 +15,24 @@ export interface ButtonProps {
   readonly label: Message;
   /** What a press does. */
   readonly onPress: () => void;
+  /** The id of a text that describes the button, read with it; none when it has none. */
+  readonly describedBy?: string;
 }
 
 /** A button. */
-export function Button({ label, onPress }: ButtonProps): ReactElement {
+export function Button({
+  label,
+  onPress,
+  describedBy,
+}: ButtonProps): ReactElement {
   return (
-    <AriaButton className={classOf(styles, "button")} onPress={onPress}>
+    <AriaButton
+      className={classOf(styles, "button")}
+      onPress={onPress}
+      {...(describedBy === undefined
+        ? {}
+        : { "aria-describedby": describedBy })}
+    >
       {label.node}
     </AriaButton>
   );
