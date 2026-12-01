@@ -472,14 +472,22 @@ tortoiseshell patches. Then it sets the attributes and colours that the `CatPlan
 A new phenotype changes attributes on the same copy. It does not make a
 new one (`.claude/skills/coding/render.md`, "On the screen").
 
-`cat.svg` is 90,942 bytes, 26,424 bytes when gzipped at level 9. Both
-were measured on 1 December 2026 on the file of commit `5b44e9b`. Its
-contract, the ids, the custom properties and the order of the layers, is
-`assets/cat/README.md`. The white of a spotted cat is drawn with SVG
+`cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
+side-on, so that the flank shows the classic bullseye, the mackerel
+stripes and the spots, and the head is turned to face the viewer. Its
+`viewBox` is `0 0 520 420`. It is 126,994 bytes, 32,114 bytes when
+gzipped at level 9. Both were measured on 1 December 2026 on the file of
+commit `c663388`, which replaced a cat sitting face on, 440 × 460, of
+90,942 and 26,424 bytes. Its contract, the ids, the custom properties
+and the order of the layers, is `assets/cat/README.md`. The white of a spotted cat is drawn with SVG
 filters, a blurred map cut at a threshold, and so may differ by a pixel
 between browser engines (`.claude/skills/coding/render.md`). The owner
 was asked whether to keep this or move to fixed vector shapes, one set
 per grade (Open 4).
+
+A realistic cat with the same contract and `viewBox` is kept in
+`assets/cat-alternatives/realistic/`, 102,892 bytes gzipped. The app
+does not use it.
 
 ## 10. Dependencies and browsers
 
@@ -590,7 +598,7 @@ three are added by this design.
 
 - **Download.** The builder's first load is React and react-dom, the
   React Aria components it uses, the core, the texts of both languages
-  and the artwork, which is 26 KB gzipped. The nearest measured figure:
+  and the artwork, which is 32 KB gzipped (section 9). The nearest measured figure:
   popnei_web's first script, with the same React and React Aria, was
   113.30 KB gzipped in English alone (`.claude/skills/coding/configs.md`).
   The budget for the builder's first load is 150 KB gzipped, scripts
@@ -626,7 +634,8 @@ three are added by this design.
 These were open in the draft. The owner took every recommendation on 1
 December 2026, so each recommendation below is now the decision, and
 "meanwhile" means "from now on". The owner also approved the artwork of
-`assets/cat/` the same day.
+`assets/cat/` the same day, and later that day chose the three-quarter
+version of it that section 9 describes.
 
 1. **The alleles offered in v1** (research, open questions 1, 3 and 4).
    Recommended, and done meanwhile:

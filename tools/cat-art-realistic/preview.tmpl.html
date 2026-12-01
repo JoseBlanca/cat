@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realistic alternative cat: preview</title>
+<style>
+  :root { --bg: #FBF7F2; --card: #FFFFFF; --ink: #2E2622; --muted: #7A6E66; --rule: #EADFD4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header, section { max-width: 1400px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 8px 0 2px; }
+  p { margin: 0; color: var(--muted); max-width: 80ch; }
+  .row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: 10px; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 12px; color: var(--muted); }
+  body.single section { padding: 0; }
+  body.single .row { display: block; margin: 0; }
+  body.single figure { border: 0; border-radius: 0; padding: 0; width: 880px; }
+  body.single header, body.single h2, body.single p, body.single figcaption { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Realistic alternative cat</h1>
+  <p>The realistic alternative to <code>assets/cat/cat.svg</code>, not used by the app, recoloured
+     as ten phenotypes with CSS custom properties and the layer switches of the contract. Tortie and
+     calico patches are hand-placed blobs for this preview only. Add <code>?cat=2</code> to see one cat
+     large, or <code>?maps</code> for the two grayscale maps.</p>
+</header>
+<div id="rows"></div>
+
+<!--EMBED-->
+
+<script>
+'use strict';
+function instantiate(svgText, sfx) {
+  return svgText
+    .replace(/<\?xml[^>]*>/, '')
+    .replace(/\bid="([^"]+)"/g, (m, id) => `id="${id}${sfx}"`)
+    .replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${id}${sfx})`)
+    .replace(/href="#([^"]+)"/g, (m, id) => `href="#${id}${sfx}"`);
+}
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function blobPath(cx, cy, r, seed, n = 7) {
+  const rand = rng(seed), pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, rr = r * (0.7 + 0.55 * rand());
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1.map(v => v.toFixed(1))} ${c2.map(v => v.toFixed(1))} ${p2.map(v => v.toFixed(1))}`;
+  }
+  return d + ' Z';
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function applyCat(root, sfx, cfg, blobs) {
+  const $ = id => root.querySelector('#' + id + sfx);
+  for (const [k, v] of Object.entries(cfg.vars || {})) root.style.setProperty(k, v);
+  if (cfg.pattern) $('use-pattern').setAttribute('href', `#pattern-${cfg.pattern}${sfx}`);
+  else $('layer-pattern').setAttribute('display', 'none');
+  if (cfg.tortie) {
+    const g = $('tortie-blobs');
+    blobs[cfg.tortie.set].forEach(([x, y, r, s]) => {
+      const p = document.createElementNS(SVGNS, 'path');
+      p.setAttribute('d', blobPath(x, y, r, s));
+      g.appendChild(p);
+    });
+    if (cfg.tortie.pattern) $('use-tortie-pattern').setAttribute('href', `#pattern-${cfg.tortie.pattern}${sfx}`);
+    else $('use-tortie-pattern').setAttribute('display', 'none');
+  }
+  if (cfg.smoke) $('layer-smoke').removeAttribute('display');
+  if (cfg.point) $('layer-point').removeAttribute('display');
+  if (cfg.white) {
+    $('layer-white').removeAttribute('display');
+    $('white-threshold-func').setAttribute('intercept', (25 * cfg.white).toFixed(2));
+    $('white-noise').setAttribute('seed', cfg.seed || 1);
+  }
+  if (cfg.long) {
+    $('coat').setAttribute('clip-path', `url(#silhouette-long${sfx})`);
+    $('outline-short').setAttribute('display', 'none');
+    $('outline-long').removeAttribute('display');
+  }
+  if (cfg.debugMap) {
+    $('coat').setAttribute('display', 'none');
+    $('details').setAttribute('display', 'none');
+    $('outline').setAttribute('display', 'none');
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('clip-path', `url(#silhouette-long${sfx})`);
+    const u = document.createElementNS(SVGNS, 'use');
+    u.setAttribute('href', `#${cfg.debugMap}${sfx}`);
+    g.appendChild(u);
+    $('coat').after(g);
+  }
+}
+
+// The same eight phenotypes as assets/cat/preview.html.
+const EYE = { copper: '#D0862A', gold: '#C9962E', green: '#7FA65A', hazel: '#A7A84A', blue: '#6FA8DC', amber: '#D39A2C' };
+const BLACK = '#1F1B1A';
+const CATS = [
+  { name: 'Brown mackerel tabby', pattern: 'mackerel',
+    vars: { '--ground': '#9A7A55', '--pattern': '#2E2420', '--eye-left': EYE.amber, '--eye-right': EYE.amber,
+            '--nose': '#B65A4C', '--pads': '#3A2C28' } },
+  { name: 'Black (solid)', pattern: null,
+    vars: { '--ground': BLACK, '--outline': '#120D0C', '--face-line': '#8C7B75', '--whisker': '#D9D2CC',
+            '--eye-left': EYE.copper, '--eye-right': EYE.copper, '--nose': '#3D3331', '--pads': '#3D3331',
+            '--inner-ear': '#7A5A58', '--blush': '#C46F6F', '--shade': '#000' } },
+  { name: 'Red classic tabby', pattern: 'blotched',
+    vars: { '--ground': '#E39D58', '--pattern': '#A85F1C', '--eye-left': EYE.copper, '--eye-right': EYE.copper,
+            '--nose': '#E68C86', '--pads': '#E68C86' } },
+  { name: 'Blue spotted tabby', pattern: 'spotted',
+    vars: { '--ground': '#B9A68C', '--pattern': '#64707D', '--eye-left': EYE.gold, '--eye-right': EYE.gold,
+            '--nose': '#8C7A84', '--pads': '#6E6A76' } },
+  { name: 'Seal point', pattern: null, point: true,
+    vars: { '--ground': '#3A2920', '--point-body': '#F1E6D3', '--point-k': '0.88', '--outline': '#2A1D17',
+            '--face-line': '#B8A493', '--whisker': '#E9DFD2',
+            '--eye-left': EYE.blue, '--eye-right': EYE.blue, '--nose': '#4A3830', '--pads': '#4A3830',
+            '--inner-ear': '#5A4236', '--blush': '#C78B7E' } },
+  { name: 'Ticked tabby (Ti^A/+)', pattern: 'ticked-residual',
+    vars: { '--ground': '#B07A47', '--pattern': '#3A2A22', '--eye-left': EYE.green, '--eye-right': EYE.green,
+            '--nose': '#B65A4C', '--pads': '#3A2C28' } },
+  { name: 'Tortoiseshell', pattern: null, tortie: { pattern: 'mackerel', set: 'tortie' },
+    vars: { '--ground': BLACK, '--tortie-ground': '#D27A2A', '--tortie-pattern': '#BC6A22', '--outline': '#140F0E',
+            '--face-line': '#8C7B75', '--whisker': '#D9D2CC', '--eye-left': EYE.copper, '--eye-right': EYE.copper,
+            '--nose': '#4A3B38', '--pads': '#4A3B38', '--inner-ear': '#8A6260' } },
+  { name: 'Calico', pattern: null, white: 0.6, seed: 7, tortie: { pattern: 'mackerel', set: 'calico' },
+    vars: { '--ground': BLACK, '--tortie-ground': '#D9822B', '--tortie-pattern': '#C06F24', '--outline': '#2A1F1B',
+            '--face-line': '#3A2A26', '--eye-left': EYE.gold, '--eye-right': EYE.gold,
+            '--nose': '#E58F8F', '--pads': '#E58F8F' } },
+  { name: 'Silver classic tabby, long hair', pattern: 'blotched', long: true,
+    vars: { '--ground': '#E4E4E1', '--pattern': '#2A2626', '--eye-left': EYE.green, '--eye-right': EYE.green,
+            '--nose': '#B65A4C', '--pads': '#2E2828', '--outline': '#3A3333' } },
+  { name: 'Brown tabby van', pattern: 'mackerel', white: 0.93, seed: 3,
+    vars: { '--ground': '#9A7A55', '--pattern': '#2E2420', '--eye-left': EYE.blue, '--eye-right': EYE.copper,
+            '--nose': '#E58F8F', '--pads': '#E58F8F' } },
+  { name: 'Map: whiteness priority', debugMap: 'map-white', extra: true, vars: {} },
+  { name: 'Map: colourpoint', debugMap: 'map-point', extra: true, vars: {} },
+];
+// Hand-placed patch blobs per pose: [x, y, r, seed].
+const BLOBS = {
+  side2: { tortie: [[132, 120, 22, 3], [176, 150, 14, 7], [246, 214, 26, 11], [318, 258, 22, 5], [380, 222, 22, 9],
+                    [190, 262, 18, 21], [170, 360, 14, 4], [390, 352, 14, 12], [448, 140, 14, 8], [292, 210, 14, 2]],
+           calico: [[120, 116, 36, 2], [270, 210, 46, 6], [380, 230, 36, 1], [446, 110, 30, 8]] },
+};
+const ART = [
+  { key: 'realistic', label: 'Realistic alternative (cat.svg)', pose: 'side2' },
+];
+
+const q = new URLSearchParams(location.search);
+const only = q.get('only'), catIdx = q.get('cat'), maps = q.has('maps');
+if (catIdx !== null) document.body.classList.add('single');
+let n = 0;
+for (const art of ART) {
+  const src = document.getElementById('svg-' + art.key);
+  if (!src) continue;
+  const text = src.textContent.trim();
+  const sec = document.createElement('section');
+  sec.innerHTML = '<div class="row"></div>';
+  document.getElementById('rows').appendChild(sec);
+  CATS.forEach((cfg, i) => {
+    if (catIdx !== null && +catIdx !== i) return;
+    if (cfg.debugMap && !maps && catIdx === null) return;
+    const sfx = '-c' + (n++);
+    const fig = document.createElement('figure');
+    fig.innerHTML = instantiate(text, sfx) + `<figcaption>${cfg.name}</figcaption>`;
+    const root = fig.querySelector('svg');
+    root.removeAttribute('width'); root.removeAttribute('height');
+    sec.querySelector('.row').appendChild(fig);
+    applyCat(root, sfx, cfg, BLOBS[art.pose]);
+  });
+}
+</script>
+</body>
+</html>
