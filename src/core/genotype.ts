@@ -139,6 +139,87 @@ export function sameGenotype(a: Genotype, b: Genotype): boolean {
   );
 }
 
+/** A genotype after a change of complement, and the spare X to keep. */
+export interface WithComplement {
+  /** The genotype with the new complement and the same autosomes. */
+  readonly genotype: Genotype;
+  /**
+   * The second X a male would have, which the page holds outside the
+   * genotype; null when there is none.
+   */
+  readonly spare: XChromosome | null;
+}
+
+/**
+ * The genotype with the complement `complement`, and the spare X to
+ * keep, so that a change of the sex chromosomes loses no allele of an X:
+ * an O/o female made XY and then XX again is O/o again
+ * (`docs/specs/core/genotype-and-reaction-norm.md`, section 7).
+ *
+ * - To the same complement: the genotype and the spare unchanged.
+ * - From XX or XXY to XY: the first X is kept, and the second becomes
+ *   the spare.
+ * - From XY to XX or XXY: the second X is the spare, or a copy of the
+ *   first when there is none, so a red male becomes a red female and not
+ *   a tortoiseshell; the spare becomes null.
+ * - Between XX and XXY: both X are kept, in order; the spare is
+ *   unchanged.
+ *
+ * The autosomes are never touched.
+ */
+export function withComplement(
+  genotype: Genotype,
+  complement: Complement,
+  spare: XChromosome | null,
+): WithComplement {
+  const { autosomes, sexChromosomes } = genotype;
+  if (sexChromosomes.complement === complement) {
+    return { genotype, spare };
+  }
+  switch (sexChromosomes.complement) {
+    case "XY": {
+      const [first] = sexChromosomes.x;
+      const second = spare ?? first;
+      return {
+        genotype: {
+          autosomes,
+          sexChromosomes: sexChromosomesFrom(complement, first, second),
+        },
+        spare: null,
+      };
+    }
+    case "XX":
+    case "XXY": {
+      const [first, second] = sexChromosomes.x;
+      return {
+        genotype: {
+          autosomes,
+          sexChromosomes: sexChromosomesFrom(complement, first, second),
+        },
+        spare: complement === "XY" ? second : spare,
+      };
+    }
+  }
+}
+
+/**
+ * The sex chromosomes of a complement made from two X: both for XX and
+ * XXY, the first alone for XY.
+ */
+function sexChromosomesFrom(
+  complement: Complement,
+  first: XChromosome,
+  second: XChromosome,
+): SexChromosomes {
+  switch (complement) {
+    case "XY":
+      return { complement, x: [first] };
+    case "XX":
+    case "XXY":
+      return { complement, x: [first, second] };
+  }
+}
+
 /** The X chromosomes of a female or an XXY cat in order of dominance at O. */
 function canonicalSexChromosomes(sex: SexChromosomes): SexChromosomes {
   switch (sex.complement) {
