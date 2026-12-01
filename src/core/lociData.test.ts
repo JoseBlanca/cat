@@ -146,22 +146,22 @@ describe("loci.json", () => {
     if (!read.ok) throw new Error(read.error.kind);
     const rows = Object.fromEntries(
       LOCI.map((locus) => {
-        const { gene, chromosome, inheritance, status } = read.value[locus];
-        return [locus, [gene, chromosome, inheritance, status]];
+        const { gene, chromosome, status } = read.value[locus];
+        return [locus, [gene, chromosome, status]];
       }),
     );
     expect(rows).toEqual({
-      O: ["ARHGAP36", "X", "xLinked", "geneAndVariant"],
-      A: ["ASIP", "A3", "autosomal", "geneAndVariant"],
-      B: ["TYRP1", "D4", "autosomal", "geneAndVariant"],
-      C: ["TYR", "D1", "autosomal", "geneAndVariant"],
-      D: ["MLPH", "C1", "autosomal", "geneAndVariant"],
-      I: [null, "D2", "autosomal", "mappedOnly"],
-      T: ["LVRN", "A1", "autosomal", "geneAndVariant"],
-      Ti: ["DKK4", "B1", "autosomal", "geneAndVariant"],
-      Sp: [null, null, "autosomal", "mappedOnly"],
-      KIT: ["KIT", "B1", "autosomal", "geneAndVariant"],
-      L: ["FGF5", "B1", "autosomal", "geneAndVariant"],
+      O: ["ARHGAP36", "X", "geneAndVariant"],
+      A: ["ASIP", "A3", "geneAndVariant"],
+      B: ["TYRP1", "D4", "geneAndVariant"],
+      C: ["TYR", "D1", "geneAndVariant"],
+      D: ["MLPH", "C1", "geneAndVariant"],
+      I: [null, "D2", "mappedOnly"],
+      T: ["LVRN", "A1", "geneAndVariant"],
+      Ti: ["DKK4", "B1", "geneAndVariant"],
+      Sp: [null, null, "unknown"],
+      KIT: ["KIT", "B1", "geneAndVariant"],
+      L: ["FGF5", "B1", "geneAndVariant"],
     });
   });
 });
@@ -199,7 +199,7 @@ describe("readLociData refuses", () => {
     });
   });
 
-  test("a status that is not one of the three", () => {
+  test("a status that is not one of the four", () => {
     const json = withLocus("D", { status: "known" });
     expect(readLociData(json)).toEqual({
       ok: false,
@@ -207,15 +207,57 @@ describe("readLociData refuses", () => {
     });
   });
 
-  test("an autosomal O", () => {
-    const json = withLocus("O", { inheritance: "autosomal" });
+  test("the field inheritance, which the locus id fixes", () => {
+    const json = withLocus("O", { inheritance: "xLinked" });
     expect(readLociData(json)).toEqual({
       ok: false,
-      error: {
-        kind: "invalidField",
-        path: "O.inheritance",
-        found: '"autosomal"',
-      },
+      error: { kind: "unknownField", path: "O.inheritance" },
+    });
+  });
+
+  test.each([
+    ["A on the X", "A", { chromosome: "X" }, "A.chromosome", "X"],
+    ["O on an autosome", "O", { chromosome: "A1" }, "O.chromosome", "A1"],
+    [
+      "a gene unknown for a locus whose gene and variant are known",
+      "B",
+      { gene: null },
+      "B.gene",
+      null,
+    ],
+    [
+      "a gene unknown for a locus said to have one",
+      "I",
+      { status: "geneAndVariant" },
+      "I.gene",
+      null,
+    ],
+    ["a gene for a locus mapped only", "I", { gene: "PMEL" }, "I.gene", "PMEL"],
+    [
+      "no chromosome for a locus mapped",
+      "I",
+      { chromosome: null, position: null },
+      "I.chromosome",
+      null,
+    ],
+    [
+      "a chromosome for a locus unknown",
+      "Sp",
+      { chromosome: "A1" },
+      "Sp.chromosome",
+      "A1",
+    ],
+    [
+      "a position with no chromosome",
+      "Sp",
+      { position: lociJson.A.position },
+      "Sp.position",
+      lociJson.A.position,
+    ],
+  ] as const)("%s", (_, locus, fields, path, found) => {
+    expect(readLociData(withLocus(locus, fields))).toEqual({
+      ok: false,
+      error: { kind: "invalidField", path, found: JSON.stringify(found) },
     });
   });
 

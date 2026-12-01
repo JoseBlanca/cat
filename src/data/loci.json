@@ -8,7 +8,6 @@
       "endMb": 107.77,
       "certainty": "confirmed"
     },
-    "inheritance": "xLinked",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": ["R1", "R2", "research 1.1", "research 1.2", "research 6"],
@@ -40,7 +39,6 @@
       "endMb": 24.99,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": ["R3", "research 1.1", "research 1.2", "research 6"],
@@ -72,7 +70,6 @@
       "endMb": 38.15,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": ["R7", "R9", "research 1.1", "research 1.2", "research 6"],
@@ -112,7 +109,6 @@
       "endMb": 44.02,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": [
@@ -170,7 +166,6 @@
       "endMb": 218.24,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": ["R10", "research 1.1", "research 1.2", "research 6"],
@@ -202,7 +197,6 @@
       "endMb": 99.21,
       "certainty": "notLiftedOver"
     },
-    "inheritance": "autosomal",
     "status": "mappedOnly",
     "dominance": "established",
     "sources": ["R11", "R12", "research 1.1", "research 1.2", "research 6"],
@@ -234,7 +228,6 @@
       "endMb": 94.55,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": ["R13", "R16", "research 1.1", "research 1.2", "research 6"],
@@ -266,7 +259,6 @@
       "endMb": 40.43,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": ["R14", "R15", "research 1.1", "research 1.2", "research 6"],
@@ -293,8 +285,7 @@
     "gene": null,
     "chromosome": null,
     "position": null,
-    "inheritance": "autosomal",
-    "status": "mappedOnly",
+    "status": "unknown",
     "dominance": "assumed",
     "sources": ["R16", "research 1.1", "research 1.2"],
     "alleles": [
@@ -325,7 +316,6 @@
       "endMb": 161.39,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": { "assumedPairs": ["S/wg"] },
     "sources": [
@@ -381,7 +371,6 @@
       "endMb": 139.66,
       "certainty": "confirmed"
     },
-    "inheritance": "autosomal",
     "status": "geneAndVariant",
     "dominance": "established",
     "sources": [

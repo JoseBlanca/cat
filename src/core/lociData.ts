@@ -7,22 +7,24 @@
  * locus of `loci.ts` and no other. Each locus holds these fields, all
  * required:
  *
- * - `gene`: the gene symbol, `"TYRP1"`, or `null` when no gene is known
- *   (I and Sp).
- * - `chromosome`: the cat chromosome, `"D4"`, `"X"`, or `null` when the
- *   locus is not mapped to one (Sp).
+ * - `gene`: the gene symbol, `"TYRP1"`, or `null` when no gene is known,
+ *   exactly when the status is `"mappedOnly"` or `"unknown"` (I and Sp).
+ * - `chromosome`: the cat chromosome, `"D4"`, or `null` when the locus is
+ *   not mapped to one, exactly when the status is `"unknown"` (Sp). It is
+ *   `"X"` for O and for no other locus.
  * - `position`: `null`, or `{ assembly, startMb, endMb, certainty }`, the
- *   interval in megabases (research, section 6). `assembly` is
+ *   interval in megabases (research, section 6); set only when the
+ *   chromosome is. `assembly` is
  *   `"Fca126"`, F.catus_Fca126_mat1.0, the current one, or `"2009"`, the
  *   assembly of the 2009 mapping of I (research, section 1.2 I; R11).
  *   `certainty` is `"confirmed"` for a position on Fca126, and
  *   `"notLiftedOver"` for one on the 2009 assembly: the interval there is
  *   published, but where it falls on Fca126 is not known, which the
  *   research marks UNVERIFIED (section 6).
- * - `inheritance`: `"xLinked"` for O, `"autosomal"` for the others
- *   (research, section 1.1).
  * - `status`: what is known of the locus (research, section 1.1):
- *   `"geneAndVariant"`, `"gene"` or `"mappedOnly"`.
+ *   `"geneAndVariant"`, `"gene"`, `"mappedOnly"`, or `"unknown"` for a
+ *   locus with no gene and no chromosome (`docs/architecture.md`, section
+ *   3).
  * - `dominance`: `"established"`; `"assumed"` when the order of the
  *   alleles in `loci.ts` is not known from the literature at all (Sp);
  *   or `{ "assumedPairs": [...] }` when it is established but for some
@@ -39,7 +41,10 @@
  *   written `wt`. `wildType` is true for one allele, the wild type of
  *   `loci.ts`.
  *
- * No other field is allowed, so that a misspelt one is found.
+ * No other field is allowed, so that a misspelt one is found. How a locus
+ * is inherited is not a field: the locus id fixes it, O on the X and the
+ * others on autosomes (`loci.ts`). Sp, whose chromosome is unknown, is
+ * taken as autosomal by assumption (`docs/architecture.md`, section 3).
  */
 
 import {
@@ -92,6 +97,12 @@ export interface Position {
 export type Dominance =
   "established" | "assumed" | { readonly assumedPairs: readonly string[] };
 
+/**
+ * What is known of a locus: its gene and variant, its gene alone, only
+ * its place on a chromosome, or neither gene nor chromosome.
+ */
+export type Status = (typeof STATUSES)[number];
+
 /** What is known of one locus (research, sections 1.1, 1.2 and 6). */
 export interface LocusData<L extends LocusId> {
   /** The gene symbol, or `null` when the gene is unknown. */
@@ -100,10 +111,8 @@ export interface LocusData<L extends LocusId> {
   readonly chromosome: string | null;
   /** The interval, or `null` when the locus has no known position. */
   readonly position: Position | null;
-  /** `"xLinked"` for O, `"autosomal"` for every other locus. */
-  readonly inheritance: "xLinked" | "autosomal";
-  /** Gene and variant known, gene known, or mapped only (research, section 1.1). */
-  readonly status: "geneAndVariant" | "gene" | "mappedOnly";
+  /** Gene and variant known, gene known, mapped only, or unknown (research, section 1.1). */
+  readonly status: Status;
   /** Whether the order of dominance is established, assumed, or assumed for some pairs. */
   readonly dominance: Dominance;
   /** The ids of `sources.json` it rests on. */
@@ -150,7 +159,8 @@ export type LociDataError =
 /**
  * Reads the content of `loci.json` and checks it against `loci.ts`.
  * Fails with the first problem found: a field missing, unknown or of the
- * wrong type; a locus missing or unknown; alleles that are not those of
+ * wrong type; a gene, chromosome or position that its status or its
+ * locus contradicts; a locus missing or unknown; alleles that are not those of
  * `loci.ts` in its order; an id that is not its symbol run together; a
  * wild type other than that of `loci.ts`.
  */
@@ -195,6 +205,8 @@ export function readLociData(json: unknown): Result<LociData, LociDataError> {
   });
 }
 
+const STATUSES = ["geneAndVariant", "gene", "mappedOnly", "unknown"] as const;
+
 /** A JSON object, read field by field. */
 type JsonObject = Readonly<Partial<Record<string, unknown>>>;
 
@@ -202,7 +214,6 @@ const LOCUS_FIELDS = [
   "gene",
   "chromosome",
   "position",
-  "inheritance",
   "status",
   "dominance",
   "sources",
@@ -215,8 +226,6 @@ const DOMINANCE_FIELDS = ["assumedPairs"] as const;
 
 const ASSEMBLIES = ["Fca126", "2009"] as const;
 const CERTAINTIES = ["confirmed", "notLiftedOver"] as const;
-const INHERITANCES = ["xLinked", "autosomal"] as const;
-const STATUSES = ["geneAndVariant", "gene", "mappedOnly"] as const;
 const DOMINANCES = ["established", "assumed"] as const;
 
 /** A cat chromosome: A1–A3, B1–B4, C1–C2, D1–D4, E1–E3, or X. */
@@ -231,23 +240,30 @@ function readLocus<L extends LocusId>(
   if (problem !== null) return fail(problem);
   const at = (field: string): string => `${locus}.${field}`;
 
-  const { gene, chromosome, inheritance, status, dominance, sources } = raw;
+  const { gene, chromosome, status, dominance, sources } = raw;
+  if (!isOneOf(STATUSES, status)) return invalid(at("status"), status);
+  // The status says whether a gene and a chromosome are known.
+  const geneKnown = status === "geneAndVariant" || status === "gene";
   if (gene !== null && !isText(gene)) return invalid(at("gene"), gene);
+  if ((gene !== null) !== geneKnown) return invalid(at("gene"), gene);
   if (
     chromosome !== null &&
     !(isText(chromosome) && CHROMOSOME.test(chromosome))
   ) {
     return invalid(at("chromosome"), chromosome);
   }
+  if ((chromosome !== null) !== (status !== "unknown")) {
+    return invalid(at("chromosome"), chromosome);
+  }
+  // O is the only locus on the X (loci.ts).
+  if ((chromosome === "X") !== (locus === "O")) {
+    return invalid(at("chromosome"), chromosome);
+  }
   const position = readPosition(raw["position"], at("position"));
   if (!position.ok) return position;
-  if (
-    !isOneOf(INHERITANCES, inheritance) ||
-    (inheritance === "xLinked") !== (locus === "O")
-  ) {
-    return invalid(at("inheritance"), inheritance);
+  if (position.value !== null && chromosome === null) {
+    return invalid(at("position"), position.value);
   }
-  if (!isOneOf(STATUSES, status)) return invalid(at("status"), status);
   const readDominance = readDominanceOf(locus, dominance, at("dominance"));
   if (!readDominance.ok) return readDominance;
   if (
@@ -264,7 +280,6 @@ function readLocus<L extends LocusId>(
     gene,
     chromosome,
     position: position.value,
-    inheritance,
     status,
     dominance: readDominance.value,
     sources,
