@@ -146,6 +146,36 @@ model". The patches come from early pigment cells and their descendants.
 **Tests:** all those the revised specs list. Screenshots of the states
 again, in both languages and both themes.
 
+### Phase 6: the editor's blocks, the gene panel and the glossary
+
+Decided by the owner on 1 December 2026. The specs were approved the
+same day, after two rounds of spec review and a first-reader:
+- `docs/specs/ui/genotype-editor.md`: the blocks, and section 7, the
+  gene panel;
+- `docs/specs/data/genes.md`, the panel's texts;
+- `docs/specs/data/glossary.md`, the terms with their glosses and
+  Wikipedia links;
+- `docs/specs/apps/builder/screen.md`, the layout and the "on a locus"
+  state.
+
+**The blocks:** the rows in five groups, sex chromosomes, pigment
+colour, pattern, white and hair, each with a background and a heading.
+
+**The gene panel:**
+- it follows an allele or complement change, the mouse entering a row,
+  and each row's info button;
+- it shows the cat's genotype at the locus, what the molecular gene
+  does, and a plain line per allele with a shorter DNA line;
+- on narrow screens, the info button opens the same summary under its
+  row instead.
+
+**The glossary:** `src/data/i18n/glossary.json`, read through
+`{term:id}`. Each term's first use gets its gloss and a Wikipedia link
+that opens in a new tab.
+
+**Tests:** all those the specs list. Screenshots of the states again,
+in both languages and both themes.
+
 ## Left out
 
 - **Names, EMS codes and the words of the steps:** piece 2.
