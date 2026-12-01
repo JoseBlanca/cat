@@ -30,15 +30,21 @@ export interface ErrorBarProps {
   readonly language: Language;
 }
 
-/** What the status region of the bar says after a copy of the details. */
-type CopyOutcome = "none" | "copied" | "notCopied";
+/**
+ * How the last copy of the details went, and how many errors the log
+ * counted when it was made, or `null` before a copy and after Close.
+ */
+interface CopyOutcome {
+  readonly copied: boolean;
+  readonly count: number;
+}
 
 /** The error bar: empty regions until the first error, then its words and buttons. */
 export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
-  const { first } = useSyncExternalStore(defects.subscribe, () =>
+  const { first, count } = useSyncExternalStore(defects.subscribe, () =>
     defects.getState(),
   );
-  const [outcome, setOutcome] = useState<CopyOutcome>("none");
+  const [outcome, setOutcome] = useState<CopyOutcome | null>(null);
   // The number of the last copy, raised by Close, so that a copy that
   // settles after it, or after a later copy, says nothing.
   const copies = useRef(0);
@@ -47,24 +53,34 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
     copies.current += 1;
     const copy = copies.current;
     const text = defects.details();
+    const countCopied = defects.getState().count;
     try {
       // navigator.clipboard is missing on a page served over plain HTTP
       // from another machine, and the call then throws.
       await navigator.clipboard.writeText(text);
-      if (copy === copies.current) setOutcome("copied");
+      if (copy === copies.current) {
+        setOutcome({ copied: true, count: countCopied });
+      }
     } catch {
-      if (copy === copies.current) setOutcome("notCopied");
+      if (copy === copies.current) {
+        setOutcome({ copied: false, count: countCopied });
+      }
     }
   }
 
   function close(): void {
     copies.current += 1;
-    setOutcome("none");
+    setOutcome(null);
     defects.dismiss();
     moveFocusAfterClose();
   }
 
   const shown = first !== null;
+  // "Copied" holds only while no error has come after the copy, which
+  // the clipboard then lacks. A copy that failed keeps its box, which
+  // always shows the details of every error kept.
+  const copied = outcome?.copied === true && outcome.count === count;
+  const notCopied = outcome?.copied === false;
   return (
     <div>
       <div role="alert">
@@ -85,10 +101,10 @@ export function ErrorBar({ defects, language }: ErrorBarProps): ReactElement {
         </div>
       )}
       <p role="status">
-        {outcome === "copied" && shell["errorBar.copied"][language]}
-        {outcome === "notCopied" && shell["errorBar.notCopied"][language]}
+        {copied && shell["errorBar.copied"][language]}
+        {notCopied && shell["errorBar.notCopied"][language]}
       </p>
-      {shown && outcome === "notCopied" && (
+      {shown && notCopied && (
         <label>
           {shell["errorBar.details.label"][language]}
           {/* The details are in English, the language of the code, on a

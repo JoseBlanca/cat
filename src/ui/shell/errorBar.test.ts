@@ -82,6 +82,21 @@ function statusText(): string | null | undefined {
 }
 
 describe("Copy the details", () => {
+  test("says the details were copied until a later error, which the copy did not hold", async () => {
+    giveClipboard(() => Promise.resolve());
+    await drawBar();
+    reportDefect("cat_coat defect: one.");
+
+    await pressCopy();
+    expect(statusText()).toBe(shell["errorBar.copied"].en);
+
+    reportDefect("cat_coat defect: two.");
+    expect(statusText()).toBe("");
+
+    await pressCopy();
+    expect(statusText()).toBe(shell["errorBar.copied"].en);
+  });
+
   test("when the copy fails, shows the details in a box marked as English", async () => {
     giveClipboard(() => Promise.reject(new Error("refused")));
     await drawBar();
