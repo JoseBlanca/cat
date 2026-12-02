@@ -574,6 +574,64 @@ function gradeNote(page: Page, language: Language, grade: number): Locator {
   );
 }
 
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, with the row the notes are inside the closed "Why?", after its text; with no row they show under the cat`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await openBuilder(page, language, [1, 2, 3, 4, 5]);
+    // An S/S calico: the gold eyes, its grade and the larger patches.
+    await setPair(page, language, "KIT", "S", "S");
+    await setComplement(page, language, "XX");
+    await setX(page, language, ["O", "o"]);
+    const notes = [
+      text("builder.eyes.fixed", language),
+      text("builder.note.grade", language, {
+        grade: "7",
+        Sw: "S/w+",
+        SS: "S/S",
+      }),
+      text("builder.note.patchSize", language),
+    ];
+    const why = page.locator("details");
+    const paragraphs = (): Promise<string[]> =>
+      why
+        .locator("p")
+        .evaluateAll((elements) =>
+          elements.map((element) => element.textContent),
+        );
+    expect(await paragraphs()).toEqual([
+      text("builder.others.whyText", language, { W: "W" }),
+      ...notes,
+    ]);
+    for (const note of notes) {
+      await expect(page.getByText(note, { exact: true })).toBeHidden();
+    }
+    await page
+      .getByText(text("builder.others.why", language), { exact: true })
+      .click();
+    for (const note of notes) {
+      await expect(page.getByText(note, { exact: true })).toBeVisible();
+    }
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+
+    // cs/cs with w+/w+ and O/O leaves nothing to chance: no "Why?", and
+    // its note of forced eyes under the cat.
+    await setPair(page, language, "KIT", "wwt", "wwt");
+    await setX(page, language, ["O", "O"]);
+    await setPair(page, language, "C", "cs", "cs");
+    await expect(why).toHaveCount(0);
+    await expect(
+      page.getByText(
+        text("builder.eyes.forced", language, {
+          colour: text("eyes.blue", language),
+          genotype: "cs/cs",
+        }),
+      ),
+    ).toBeVisible();
+  });
+}
+
 /** The names of four small S/S cats of the grades given. */
 function gradeNames(language: Language, grades: readonly number[]): string[] {
   return grades.map((grade, index) =>
@@ -590,7 +648,7 @@ for (const language of ["en", "es"] as const) {
     // 11, 12 and 2 give 4, 7, 9, 4 (screen.md, section 9).
     await openBuilder(page, language, [1, 2, 3, 4, 5, 10, 11, 12, 2]);
     await setPair(page, language, "KIT", "S", "S");
-    await expect(gradeNote(page, language, 7)).toBeVisible();
+    await expect(gradeNote(page, language, 7)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
       gradeNames(language, [4, 6, 8, 9]),
     );
@@ -599,7 +657,7 @@ for (const language of ["en", "es"] as const) {
     const said = await recordAnnouncements(page);
     const second = otherCats(page, language).nth(1);
     await second.click();
-    await expect(gradeNote(page, language, 6)).toBeVisible();
+    await expect(gradeNote(page, language, 6)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
       gradeNames(language, [4, 7, 8, 9]),
     );
@@ -610,7 +668,7 @@ for (const language of ["en", "es"] as const) {
     await expect.poll(said).toEqual([swappedSaid]);
     await expect(second).toBeFocused();
     await second.click();
-    await expect(gradeNote(page, language, 7)).toBeVisible();
+    await expect(gradeNote(page, language, 7)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
       gradeNames(language, [4, 6, 8, 9]),
     );
@@ -624,7 +682,7 @@ for (const language of ["en", "es"] as const) {
     await expect
       .poll(() => otherNames(page, language))
       .toEqual(gradeNames(language, [4, 7, 9, 4]));
-    await expect(gradeNote(page, language, 7)).toBeVisible();
+    await expect(gradeNote(page, language, 7)).toBeAttached();
     await expect(others).toBeFocused();
     await expect
       .poll(said)
@@ -660,7 +718,7 @@ test("a change of the genotype keeps the five seeds: B to b leaves the five grad
   await openBuilder(page, "en", [1, 2, 3, 4, 5]);
   await setPair(page, "en", "KIT", "S", "S");
   await setPair(page, "en", "B", "b", "B");
-  await expect(gradeNote(page, "en", 7)).toBeVisible();
+  await expect(gradeNote(page, "en", 7)).toBeAttached();
   expect(await otherNames(page, "en")).toEqual(gradeNames("en", [4, 6, 8, 9]));
 });
 
@@ -724,10 +782,10 @@ for (const language of ["en", "es"] as const) {
     const first = otherCats(page, language).first();
     await first.focus();
     await page.keyboard.press("Enter");
-    await expect(gradeNote(page, language, 4)).toBeVisible();
+    await expect(gradeNote(page, language, 4)).toBeAttached();
     await expect(first).toBeFocused();
     await page.keyboard.press(" ");
-    await expect(gradeNote(page, language, 7)).toBeVisible();
+    await expect(gradeNote(page, language, 7)).toBeAttached();
     await expect(first).toBeFocused();
   });
 
@@ -829,14 +887,14 @@ for (const language of ["en", "es"] as const) {
           Ww: "W/w+",
         }),
       ),
-    ).toBeVisible();
+    ).toBeAttached();
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
     await setPair(page, language, "KIT", "S", "wwt");
     await setComplement(page, language, "XX");
     await setX(page, language, ["O", "o"]);
     await expect(
       page.getByText(text("builder.note.patchSize", language)),
-    ).toBeVisible();
+    ).toBeAttached();
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
     await setPair(page, language, "C", "cs", "cs");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
@@ -999,9 +1057,9 @@ test("a swap on the same page redraws the main cat's white as a page opened at i
   // The main cat is of grade 4; the first small cat, of grade 8, takes
   // its place.
   await openVan(page, "en", [GRADE_4_SEED, GRADE_8_SEED, 3, 5, 6]);
-  await expect(gradeNote(page, "en", 4)).toBeVisible();
+  await expect(gradeNote(page, "en", 4)).toBeAttached();
   await otherCats(page, "en").first().click();
-  await expect(gradeNote(page, "en", 8)).toBeVisible();
+  await expect(gradeNote(page, "en", 8)).toBeAttached();
   const direct = await context.newPage();
   await openVan(direct, "en", [GRADE_8_SEED]);
 
@@ -1220,14 +1278,14 @@ function complementToggle(page: Page, language: Language): Locator {
   return toggle(page, text("genotypeEditor.complement", language));
 }
 
-/** A calico with S: S/w+, XX, O/o, whose notes make the cat's column long. */
+/** A calico with S: S/w+, XX, O/o, with its row and its notes inside "Why?". */
 async function setCalico(page: Page, language: Language): Promise<void> {
   await setPair(page, language, "KIT", "S", "wwt");
   await setComplement(page, language, "XX");
   await setX(page, language, ["O", "o"]);
   await expect(
     page.getByText(text("builder.note.patchSize", language)),
-  ).toBeVisible();
+  ).toBeAttached();
 }
 
 test("in es, at 900 × 600, the cat's picture stays in view beside the editor and covers no control that takes the focus", async ({
@@ -1266,6 +1324,11 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   // With the page scrolled so that Four other cats is under the picture,
   // the focus reaching it by Shift+Tab from the editor's first control,
   // past the "Why?" of its line, brings it out from under the picture.
+  // "Why?" is opened first: the notes inside it make the column long
+  // enough to scroll that far.
+  await page
+    .getByText(text("builder.others.why", "es"), { exact: true })
+    .click();
   await complementToggle(page, "es").focus();
   await fourOthers.evaluate((element) => {
     window.scrollBy(0, element.getBoundingClientRect().top - 120);

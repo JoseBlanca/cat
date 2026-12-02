@@ -318,11 +318,17 @@ export function BuilderApp({
                         }).node
                       }
                     </p>
+                    {/* With the row, the notes are here, after the text
+                        of "Why?", each its own paragraph (section 9,
+                        "The notes inside Why?"). */}
+                    {notes.map((note) => (
+                      <p key={note.key}>{note.message.node}</p>
+                    ))}
                   </details>
                 </div>
               </div>
             )}
-            {notes.length > 0 && (
+            {!showsOthers && notes.length > 0 && (
               <div className={classOf(styles, "notes")}>
                 {notes.map((note) => (
                   <p key={note.key}>{note.message.node}</p>
