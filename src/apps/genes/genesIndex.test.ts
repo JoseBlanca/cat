@@ -196,8 +196,8 @@ describe("the index, first open", () => {
       expect(headings).toEqual([
         [1, genePages["genePages.index.heading"][language]],
         [2, text("geneDiagram.caption", language)],
-        [3, text("geneDiagram.lane.pattern", language)],
         [3, text("geneDiagram.lane.pigment", language)],
+        [3, text("geneDiagram.lane.pattern", language)],
         [3, text("geneDiagram.outside.heading", language)],
       ]);
       const ends = [...container.querySelectorAll("main > *")].slice(-3);
@@ -310,7 +310,7 @@ describe("the index, first open", () => {
     (language) => {
       drawIndex(language);
       expect(boxes().map((box) => linkOf(box).getAttribute("href"))).toEqual(
-        ["KIT", "Ti", "T", "Sp", "A", "O", "C", "B", "D", "I", "L"].map(
+        ["KIT", "A", "O", "C", "B", "D", "Ti", "T", "Sp", "I", "L"].map(
           (locus) => `/cat_coat/gene/${locus}/?lang=${language}`,
         ),
       );
@@ -358,7 +358,7 @@ describe("after a press", () => {
     expect(showsLine("geneDiagram.eyesUnderW")).toBe(true);
     expect(showsLine("geneDiagram.twoReasons")).toBe(false);
     expect(announcer.getState().text).toBe(
-      "KIT (white), first allele: W, dominant white. Hidden in this cat: Ti (ticked), T (tabby), Sp (spotted), A (agouti), O (orange), B (brown), D (dilute) and I (silver).",
+      "KIT (white), first allele: W, dominant white. Hidden in this cat: A (agouti), O (orange), B (brown), D (dilute), Ti (ticked), T (tabby), Sp (spotted) and I (silver).",
     );
   });
 

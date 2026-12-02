@@ -2,9 +2,9 @@
    laid out"). Narrow: one column, time downward, every box the full
    width, a single arrow down the side. Wide, from 40em of its own width:
    five columns, one per stage, and two rows, the lanes; KIT in column 1
-   across both rows; the pattern lane's stage in column 2 of the top row,
-   its arrow running on to the end of the row; the pigment lane's stages
-   in columns 3 to 5 of the bottom row; the loci outside the order in a
+   across both rows; the pigment lane's stages in columns 3 to 5 of the
+   top row; the pattern lane's stage in column 2 of the bottom row, its
+   arrow running on to the end of the row; the loci outside the order in a
    last row across the five. So the order seen is the order of the HTML
    at every width (WCAG 1.3.2). */
 .figure {
@@ -234,11 +234,13 @@
     grid-column: 2 / -1;
   }
 
-  .patternLane {
+  /* The pigment lane on top, the pattern lane under it (the owner, 2
+     December 2026), in the order of the HTML. */
+  .pigmentLane {
     grid-row: 1;
   }
 
-  .pigmentLane {
+  .patternLane {
     grid-row: 2;
   }
 

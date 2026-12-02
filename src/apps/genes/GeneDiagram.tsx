@@ -260,14 +260,16 @@ export function GeneDiagram({
             <Boxes loci={stage.loci} shared={shared} />
           </div>
         ))}
-        <LaneSection
-          lane="pattern"
-          stages={inLane("pattern")}
-          shared={shared}
-        />
+        {/* The pigment lane on top, the pattern lane under it (the owner,
+            2 December 2026): the order of the HTML is the order seen. */}
         <LaneSection
           lane="pigment"
           stages={inLane("pigment")}
+          shared={shared}
+        />
+        <LaneSection
+          lane="pattern"
+          stages={inLane("pattern")}
           shared={shared}
         />
         <section className={classOf(styles, "outside")}>

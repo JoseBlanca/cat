@@ -22,7 +22,7 @@ import { locusLabel, setComplement, setPair, setX, status } from "./builder.ts";
 test.use({ locale: "en-US" });
 
 /** The loci in the order of action, the order of the boxes. */
-const ORDER = ["KIT", "Ti", "T", "Sp", "A", "O", "C", "B", "D", "I", "L"];
+const ORDER = ["KIT", "A", "O", "C", "B", "D", "Ti", "T", "Sp", "I", "L"];
 
 /** A word of the diagram, plain. */
 function word(key: keyof typeof geneDiagram, language: Language): string {

@@ -56,16 +56,18 @@ describe("the data of the diagram", () => {
       "enzymes",
       "transport",
     ]);
+    // The order read: KIT, the pigment lane on top, the pattern lane
+    // under it (the owner, 2 December 2026).
     expect(diagramOrder()).toEqual([
       "KIT",
-      "Ti",
-      "T",
-      "Sp",
       "A",
       "O",
       "C",
       "B",
       "D",
+      "Ti",
+      "T",
+      "Sp",
       "I",
       "L",
     ]);
@@ -163,7 +165,7 @@ describe("the loci greyed in each state of section 5", () => {
     [
       "c/c",
       cat({ C: ["c", "c"] }),
-      ["KIT", "Ti", "T", "Sp", "A", "O [inferred]", "B", "D", "I"],
+      ["KIT", "A", "O [inferred]", "B", "D", "Ti", "T", "Sp", "I"],
     ],
     [
       "W/w+ c/c",
@@ -180,11 +182,11 @@ describe("the loci greyed in each state of section 5", () => {
       "XX O/o a/a",
       cat({ A: ["a", "a"] }, Oo),
       [
+        "A in orange",
+        "B in orange [inferred]",
         "Ti in nonOrange",
         "T in nonOrange",
         "Sp in nonOrange",
-        "A in orange",
-        "B in orange [inferred]",
       ],
     ],
     ["XXY O/o/Y", cat({}, OoY), ["A in orange", "B in orange [inferred]"]],

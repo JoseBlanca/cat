@@ -121,8 +121,23 @@ export function diagram(): Diagram {
   return cached;
 }
 
-/** The loci in the order of the diagram: the stages, then those outside the order. */
+/**
+ * The lanes in the order the diagram draws and reads them: KIT's stage,
+ * then the pigment lane on top, then the pattern lane under it (the
+ * owner, 2 December 2026; diagram.md, amendment).
+ */
+export const LANE_ORDER: readonly Lane[] = ["both", "pigment", "pattern"];
+
+/**
+ * The loci in the order of the diagram, the order of reading: the stages
+ * lane by lane in `LANE_ORDER`, then those outside the order.
+ */
 export function diagramOrder(): readonly LocusId[] {
   const { stages, outside } = diagram();
-  return [...stages.flatMap((stage) => stage.loci), ...outside];
+  return [
+    ...LANE_ORDER.flatMap((lane) =>
+      stages.filter((stage) => stage.lane === lane).flatMap((s) => s.loci),
+    ),
+    ...outside,
+  ];
 }
