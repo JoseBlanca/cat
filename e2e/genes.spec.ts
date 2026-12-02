@@ -1,19 +1,26 @@
 /**
- * The flows of the gene pages as they stand before their content
- * (`docs/specs/apps/genes/page.md`, sections 1, 3, 4 and 8), on the built
- * site, in both languages, with axe: the index and the page of a locus
- * open at their addresses with the locus's capitals; the home page links
- * to the index; the builder's summary heading opens the locus's page in a
- * new tab, in the builder's language, and leaves the builder's cat as it
- * was.
+ * The flows of the gene pages (`docs/specs/apps/genes/page.md`, sections
+ * 1 to 4 and 8), on the built site, in both languages, with axe: the
+ * index lists the loci in its blocks, each a link to its page; the pages
+ * of C, I, Sp, KIT and O load with no error, their headings in order;
+ * scrolling the C page draws its seventeen cats, each an image with a
+ * name; a term opens its popover; a link to NCBI opens a new tab and
+ * says so to a screen reader alone; at 320 px nothing on the KIT page
+ * scrolls sideways; the home page links to the index; the builder's
+ * summary heading opens the locus's page in a new tab, in the builder's
+ * language, and leaves the builder's cat as it was.
  */
 // Node, which runs the flows, imports JSON only with its type named.
+import genePages from "../src/data/i18n/genePages.json" with { type: "json" };
 import home from "../src/data/i18n/home.json" with { type: "json" };
+import ui from "../src/data/i18n/ui.json" with { type: "json" };
+import type { Page } from "@playwright/test";
 import { LOCI } from "../src/core/loci.ts";
 import type { Language } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
 import {
   description,
+  GLOSSARY,
   locusLabel,
   openBuilder,
   setPair,
@@ -21,6 +28,44 @@ import {
 } from "./builder.ts";
 
 test.use({ locale: "en-US" });
+
+/** The loci in the index's order, the blocks of the builder's editor. */
+const INDEX_ORDER = ["O", "B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"];
+
+/** The errors the page throws or writes to its console, as they come. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => {
+    errors.push(String(error));
+  });
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  return errors;
+}
+
+/**
+ * Scrolls the page to its end a window at a time, so that every cat comes
+ * near the window and is drawn, and waits until none is left undrawn.
+ */
+async function drawAll(page: Page): Promise<void> {
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  const step = page.viewportSize()?.height ?? 600;
+  for (let top = 0; top <= height; top += step) {
+    await page.evaluate((y) => {
+      window.scrollTo(0, y);
+    }, top);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        }),
+    );
+  }
+  await expect(page.locator("main figure div[role='img']")).toHaveCount(0);
+}
 
 /** The heading of a locus's page and of its summary, "Locus C (colour)". */
 function locusHeading(locus: string, language: Language): string {
@@ -30,7 +75,7 @@ function locusHeading(locus: string, language: Language): string {
 }
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the index lists the eleven loci, each a link to its page with the language`, async ({
+  test(`in ${language}, the index lists the eleven loci in four blocks, each a link to its page with the language`, async ({
     page,
     makeAxeBuilder,
   }) => {
@@ -40,12 +85,20 @@ for (const language of ["en", "es"] as const) {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: home["home.genes.link"][language],
+        name: genePages["genePages.index.heading"][language],
       }),
     ).toBeVisible();
+    await expect(page).toHaveTitle(
+      genePages["genePages.index.title"][language],
+    );
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+      (["pigment", "pattern", "white", "hair"] as const).map(
+        (block) => ui[`genotypeEditor.block.${block}`][language],
+      ),
+    );
     const links = page.getByRole("main").getByRole("link");
     await expect(links).toHaveCount(LOCI.length);
-    for (const [index, locus] of LOCI.entries()) {
+    for (const [index, locus] of INDEX_ORDER.entries()) {
       const link = links.nth(index);
       await expect(link).toHaveText(locusHeading(locus, language));
       await expect(link).toHaveAttribute(
@@ -56,11 +109,12 @@ for (const language of ["en", "es"] as const) {
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   });
 
-  for (const locus of ["C", "KIT", "O", "Ti"]) {
-    test(`in ${language}, the page of ${locus} opens at its address with the locus as its heading`, async ({
+  for (const locus of ["C", "I", "Sp", "KIT", "O"]) {
+    test(`in ${language}, the page of ${locus} loads with no error, its headings in order`, async ({
       page,
       makeAxeBuilder,
     }) => {
+      const errors = collectErrors(page);
       const response = await page.goto(`gene/${locus}/?lang=${language}`);
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", language);
@@ -70,14 +124,106 @@ for (const language of ["en", "es"] as const) {
           name: locusHeading(locus, language),
         }),
       ).toBeVisible();
-      await expect(
-        page.getByRole("navigation").getByRole("link", {
-          name: home["home.genes.link"][language],
+      await expect(page).toHaveTitle(
+        text("genePages.page.title", language, {
+          locus: locusLabel(locus, language),
         }),
+      );
+      await expect(
+        page
+          .getByRole("navigation", {
+            name: genePages["genePages.nav.label"][language],
+          })
+          .getByRole("link", {
+            name: genePages["genePages.nav.index"][language],
+          }),
       ).toHaveAttribute("href", `/cat_coat/genes/?lang=${language}`);
+      // No level skipped: each heading at most one deeper than the last.
+      const levels = await page
+        .locator("main")
+        .locator("h1, h2, h3, h4")
+        .evaluateAll((headings) =>
+          headings.map((heading) => Number(heading.tagName.slice(1))),
+        );
+      expect(levels[0]).toBe(1);
+      for (const [index, level] of levels.entries()) {
+        expect(level).toBeLessThanOrEqual((levels[index - 1] ?? 0) + 1);
+      }
       expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+      await drawAll(page);
+      expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+      expect(errors).toEqual([]);
     });
   }
+
+  test(`in ${language}, scrolling the C page draws its seventeen cats, each an image with a name`, async ({
+    page,
+  }) => {
+    await page.goto(`gene/C/?lang=${language}`);
+    const drawing = text("genePages.drawings.image", language, {
+      n: "NUMBER",
+      total: "TOTAL",
+    })
+      .replace("NUMBER", "\\d+")
+      .replace("TOTAL", "\\d+");
+    const cats = page.locator("main figure").getByRole("img", {
+      name: new RegExp(`^${drawing}$`),
+    });
+    await expect(cats).toHaveCount(17);
+    await drawAll(page);
+    await expect(page.locator("main figure svg[role='img']")).toHaveCount(17);
+    await expect(page.locator("main figure div[role='img']")).toHaveCount(0);
+    await expect(cats).toHaveCount(17);
+  });
+
+  test(`in ${language}, a term of the C page opens its popover`, async ({
+    page,
+  }) => {
+    await page.goto(`gene/C/?lang=${language}`);
+    const word = GLOSSARY["referenceGenome"]?.word[language] ?? "";
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: word, exact: true })
+      .first()
+      .click();
+    await expect(page.getByRole("dialog", { name: word })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test(`in ${language}, the link to NCBI Gene opens a new tab and says so to a screen reader alone`, async ({
+    page,
+  }) => {
+    await page.goto(`gene/C/?lang=${language}`);
+    const newTab = ui["glossary.newTab"][language];
+    const name = `${text("genePages.links.gene", language, { gene: "TYR" })} ${newTab}`;
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://www.ncbi.nlm.nih.gov/gene/751100",
+    );
+    await expect(link.locator("svg[aria-hidden='true']")).toHaveCount(1);
+    // The words of the new tab are there for a screen reader, clipped to
+    // one pixel on the screen.
+    const words = await link.getByText(newTab).boundingBox();
+    expect(words?.width).toBeLessThanOrEqual(1);
+    expect(words?.height).toBeLessThanOrEqual(1);
+  });
+
+  test(`in ${language}, at 320 px nothing on the KIT page scrolls sideways`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`gene/KIT/?lang=${language}`);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    await drawAll(page);
+    const widths = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(widths.scroll).toBeLessThanOrEqual(widths.client);
+  });
 
   test(`in ${language}, the home page links to the index`, async ({ page }) => {
     await page.goto(`./?lang=${language}`);
