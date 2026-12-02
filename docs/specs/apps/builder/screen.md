@@ -449,24 +449,12 @@ colour of a non-blue eye under W, open before, is settled: gold.
 2. **Whether to rename the type `Environment` `Residual`.** It changes
    the code's names, not the screen, which says "chance and genes we
    don't model" either way. Meanwhile: `Environment`.
-3. **Whether the first cat shows the row** (section 9), a choice for
-   the owner. The first cat is the wild type, which leaves nothing to
-   chance, so a visitor sees the row only after choosing S, W or a
-   tortoiseshell; the greyed button had at least shown, from the first
-   moment, that chance had a place.
-   - Keep the wild type, XY, as approved. Nothing else changes; the row
-     appears, and is announced, with the first allele that brings it.
-   - Open on a calico female, S/w<sup>+</sup> O/o, XX, whose row shows
-     grades and patches from the first moment. The code changes in one
-     line, the first choice; the flows of the first open, which expect
-     the wild-type brown mackerel tabby male, are rewritten; section 1's
-     "First open", the states table and the description of the first cat
-     change; the editor no longer reads wild type at every locus at
-     first, and the sex chromosomes' toggle, ordered XY, XX, XXY so that
-     one press from the first cat gives a female, would be ordered
-     again.
-   Recommended, and built meanwhile: the wild type, the cat a student
-   changes one allele at a time.
+Decided on 2 December 2026, **whether the first cat shows the row**
+(section 9): the owner chose the wild type, "male or female", so the
+first cat stays the wild type, XY, as approved, and shows no row; the
+row appears, and is announced, with the first allele that brings it.
+Not taken: opening on a calico female, S/w<sup>+</sup> O/o, XX.
+
 Decided: whether the inactive button also says why in visible text,
 open in the revision after phase 6. The owner decided on 1 December
 2026: colour only, with `aria-disabled`, the button focusable and the
@@ -626,7 +614,7 @@ which this amendment adds to).
 
 ### The size of the small cats
 
-A small cat is at least 64 px wide, so that it is at least 52 px high,
+A small cat is at least 64 px wide, so that it is at least 51 px high,
 above the 44 px of a finger's target, and at most 96 px. The row is
 centred under the main cat and as wide as it where four fit; where the
 cat's column is too narrow for four cats of 64 px, the row wraps to two
@@ -649,8 +637,8 @@ It is checked at 1200, 832 and 320 px, and at 768 px.
 
 | state | what the user sees | what they can do |
 |---|---|---|
-| first open | the wild type, XY; it leaves nothing to chance, so no row, no line and no "Why?" (**Open 3**) | change an allele: the row appears with S, W or a tortoiseshell |
-| nothing to chance | the wild type; w<sup>g</sup>/w<sup>g</sup>; a white cat by W with forced eyes, c<sup>s</sup>/c<sup>s</sup>, c<sup>s</sup>/c or c<sup>b</sup>/c<sup>s</sup>; c/c, with or without W, S or O/o; a pointed cat without S and without O/o: the main cat alone | change alleles |
+| first open | the wild type, XY; it leaves nothing to chance, so no row, no line and no "Why?" (decided by the owner, section 7) | change an allele: the row appears with S, W or a tortoiseshell |
+| nothing to chance | the wild type; w<sup>g</sup>/w<sup>g</sup> without O/o; a white cat by W with forced eyes, c<sup>s</sup>/c<sup>s</sup>, c<sup>s</sup>/c or c<sup>b</sup>/c<sup>s</sup>; c/c, with or without W, S or O/o; a pointed cat without S and without O/o: the main cat alone | change alleles |
 | tortoiseshell | O/o in XX or XXY, coloured: four small cats whose patches fall elsewhere | press one; draw four others |
 | S white | S/w<sup>+</sup>, S/w<sup>g</sup>, S/S on a coloured cat: four small cats with their grades; the grade note speaks of the main cat | press one to read its grade in the note |
 | calico | both of the above | as above |
@@ -749,7 +737,7 @@ owner decided that nothing says so.
   shows the focus ring of the site; when the focus reaches a control of
   the row, the browser scrolls it out from under the picture of the cat
   kept in view, as for every other control of that column (section 5).
-- **Target size** (WCAG 2.5.8): a small cat is at least 52 px high;
+- **Target size** (WCAG 2.5.8): a small cat is at least 51 px high;
   "Four other cats" at least 24 px high, and 44 on a narrow or a touch
   screen, as "Why?".
 - **Colour**: no state of the row is shown by colour, since none of the
@@ -784,7 +772,10 @@ machine and the versions.
 Over 50 ms, the main cat is drawn first, with the announcement, and the
 small cats in the next frame. Until they are drawn for the new
 genotype, their places stay empty rather than show cats of the genotype
-before, which the editor no longer shows. If it is still over, the
+before, which the editor no longer shows. The four buttons stay in the
+page and keep the focus; a press on one before its cat is drawn does
+nothing, and the buttons say so to a screen reader by being marked
+inactive, as the re-roll button was, for that frame. If it is still over, the
 remedy changes how the small cats are drawn, and comes back to the
 owner.
 
@@ -847,7 +838,7 @@ row. The flows of the re-roll button are removed.
   node, as "The same cat in every engine" does for one cat
   (`.claude/skills/coding/testing.md`), so no small cat's shapes cut it.
 - **The size**: at 1200 and 320 px the row is one line of four, at 832
-  px two lines of two; every small cat at least 52 px high; nothing
+  px two lines of two; every small cat at least 51 px high; nothing
   scrolls sideways; in both languages.
 
 And it is seen in a running browser, as CLAUDE.md asks: a tortoiseshell,
