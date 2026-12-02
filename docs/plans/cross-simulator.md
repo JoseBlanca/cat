@@ -1,0 +1,145 @@
+# Plan: the cross simulator
+
+This piece builds the cross simulator, the site's second application, at
+`/cat_coat/cross/`: the student sets the genotype of a mother and of a
+father with the builder's editor and breed menu, chooses the loci to
+group the kittens by, and sees the classes of kittens, each drawn once,
+with their exact proportions, or a random sample of up to 10,000
+kittens counted beside the counts expected, with the χ² test behind a
+button. KIT and L are linked, r = 27/100, and the phase of a parent
+heterozygous at both is shown and can be swapped. It serves the use
+cases C1 to C4 of [`docs/use-cases.md`](../use-cases.md). Its specs are
+the module spec [`docs/specs/core/cross.md`](../specs/core/cross.md) and
+the screen spec
+[`docs/specs/apps/cross/screen.md`](../specs/apps/cross/screen.md), and
+its design
+[`docs/designs/cross-simulator.md`](../designs/cross-simulator.md), all
+approved by the owner on 2 December 2026 with the revisions of
+`docs/architecture.md` they call for. Written on 2 December 2026, on the
+branch `crosses`, in the worktree `.claude/worktrees/crosses`, rebased on
+`main` at `88927e7`, which has the gene diagram with its toggles, the
+shared `LocusToggles` module and the breed menu without its way back.
+
+The building skill calls a piece large when a mistake in it would give a
+wrong ratio in many cases no screen shows, and the cross of all the loci
+is its example. The plan keeps three phases all the same, as the short
+plan allows, because the first phase is the whole of that risk and is
+built and reviewed alone, against every cross the module spec works by
+hand, before any screen rests on it.
+
+## What it stands on
+
+Read on `crosses` at `9069290`:
+
+- **Used as they are**: in `src/core`, `Genotype`, `canonical`,
+  `withComplement` and `sexOf` of `genotype.ts`; `ALLELES`, `WILD_TYPE`,
+  `classOf`, `dominanceRank` and `inDominanceOrder` of `loci.ts`;
+  `stream` and `nextBelow` of `rng.ts`, whose purpose `"litter"` already
+  exists; `Result` of `result.ts`; `reactionNorm` and `phenotype` for the
+  drawings. In `src/render`, `planCat`. In `src/ui`, the genotype editor
+  and its `LocusToggles`, the breed menu and its loader, `LazyCat` and
+  the loader of the code that draws a cat, `describeCat`, the status
+  region's announcer, `AlleleSymbol` and the texts, `randomSeeds`, the
+  shell of a page and its 404.
+- **Changed**: `src/data/loci.json` and its reader `src/core/lociData.ts`,
+  which gain I's `dosage: "unshown"` (module spec, Marks); the genotype
+  editor, whose info buttons show only when the page opens a gene panel,
+  and the breed menu, which gains a name per instance and the line for
+  the mother (screen spec, section 8); `src/data/i18n/glossary.json`,
+  seven entries; the home page, a link; `vite.config.ts`, the page;
+  `.claude/skills/coding/core.md`, whose section "The cross" still
+  describes the domain spec's cross of 10⁵ classes.
+- **Added**: `src/core/fraction.ts` and `src/core/cross.ts`;
+  `cross/index.html` and `src/apps/cross/`; `src/data/i18n/cross.json`.
+- **The research**: section 6 (KIT and *FGF5* on B1, r ≈ 0.27, the range
+  of the map; *DKK4* far from both), section 7 (problems 1 to 4, and
+  Cochran's rule, R94), sections 1.2 (Sp, I) and the executive summary,
+  item 12 (S over w<sup>g</sup>), sections 2.1 and 4.2 (XXY sterile).
+
+## The design
+
+The design and the module spec hold it; what this plan adds is where
+they leave a choice to the code.
+
+- **The marks come from `loci.json`**, read once in `cross.ts` as
+  `phenotype.ts` reads `phenotype.json`: `dominanceAssumed` for a class
+  holding a heterozygote at a locus whose dominance is `"assumed"` (Sp);
+  `pairAssumed` for a class holding a pair named in `assumedPairs`
+  (KIT's S/w<sup>g</sup>); `dosageUnshown` for a class holding a
+  heterozygote at a locus with `dosage: "unshown"` (I); and
+  `independenceAssumed` for every label of a locus whose chromosome is
+  `null` (Sp). So a mark follows the data, and a locus that gains a
+  chromosome loses its mark without a change of code. `dosage` is an
+  optional field of a locus, present on I alone.
+- **O in focus stands for the sex.** `offspring` drops `"sex"` from its
+  focus when O is in it: no label "female" beside O/o, no summary of the
+  sex; `Offspring.focus` holds O alone.
+- **The units in the order of the items**, the sex with O first, then B,
+  C, D, I, A, T, Ti, Sp, and KIT with L last, so the product of each
+  unit's sorted classes comes out in the order of the classes, and the
+  sample finds a kitten's class by arithmetic on its units' indices.
+- **The labels are typed by locus**: a `pair` label of B holds two
+  `BAllele`, not two strings, as the module spec lets the implementer
+  do.
+
+The types that cross into `src/apps` are those of the module spec,
+section 2. The screen holds the two genotypes, each breed menu's entry,
+the focus, the grouping, the view, the last valid sample size, the seed
+and whether the test is open, once (invariant 3).
+
+## The phases
+
+1. **The core.** `fraction.ts` and `cross.ts`, test first, with every
+   case of the module spec's section 4 as literals: the exact fractions
+   of the first table; the linked unit, the test cross at 73/200 and
+   27/200, its other phase, the double heterozygote at 5,329/40,000; the
+   X-linked crosses and their reciprocals; the classes by dominance and
+   by genotype, with the labels B/–, c<sup>s</sup>/–, c<sup>b</sup>/c<sup>b</sup>
+   or c<sup>b</sup>/c, S/w⁺ or S/w<sup>g</sup>, and their marks;
+   `linkageMatters`, true and false in each row of its table; the
+   representatives; `wholePercent` on its eight values; `chiSquare` on its
+   four cases; the sample, its 22 draws per kitten from the stream
+   `"litter"` checked against draws made by hand in the test, its counts
+   fixed for one seed, a smaller sample the start of a larger one, the
+   test cross within four standard deviations; the properties of the
+   module spec with fast-check. `loci.json` and its reader gain I's
+   `dosage`; `core.md`'s section on the cross is rewritten from the
+   module spec. Timed in node: the largest allowed cross, 256 classes,
+   and a sample of 10,000 kittens.
+2. **The screen.** The page `cross/index.html` and `src/apps/cross/`:
+   the two parents, each with the editor, fixed to XX or XY, and its
+   breed menu, the mother's line, the phase lines and their buttons;
+   the focus, with O checking and disabling the sex; the grouping; the
+   expected proportions or the sample, its size and "New sample"; the
+   table with its caption, its named box that takes the focus, its
+   bars, its note marks and notes; the drawings, one per class with one
+   seed, made near the window one per frame; the other loci; the note on
+   linkage; χ² behind its button with the warning of small counts; the
+   help; the announcements; the texts of `cross.json` and the glossary's
+   seven entries; the changes to the editor and the breed menu; the
+   link from the home page; the 404's knowledge of `/cross/`. The flows
+   of the screen spec's section 6 in Playwright, with axe.
+
+   Screens: the first open; by genotype; O in focus with a red father
+   and its reciprocal; the test cross by genotype and its phase swapped;
+   w⁺/w<sup>g</sup> L/l by dominance; Sp in focus; a sample of 200 with
+   the test open; a sample of 8; too many classes; nothing in focus; at
+   1280 and 320 px; in both languages and both themes.
+3. **The measures and the documents.** On the built site: the page's
+   first load gzipped against 200 KB and the design's estimate of 155 to
+   185 KB; 10,000 kittens with four loci in focus, a table of 256 rows
+   before its drawings, and that table scrolled from end to end, in
+   WebKit and in Chromium slowed six times, against 50 ms (design,
+   section 4); `docs/architecture.md`, section 14, with the measured
+   download; the use cases C1 to C4 marked built.
+
+## What is left out
+
+A cross in a link, which comes with the builder's link (design, section
+8, decision 8). The teaching crosses as a menu, a kitten used as a
+parent, linkage switched off, and a gene panel beside the editors
+(screen spec, section 10). Firefox: on the owner's Mac Playwright has
+not launched it (`docs/plans/gene-diagram.md`), so its flows may run on
+GitHub alone.
+
+## What was done
