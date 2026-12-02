@@ -14,7 +14,9 @@ else of genetics
 Written on 2 December 2026. State: approved by the owner on 2 December
 2026, after revision the same day by an architecture-reviewer, a
 spec-reviewer and a first-reader; **amended on 2 December 2026 after the
-owner tried the page** (section 5, decisions 1 to 4), a draft. The code
+owner tried the page** (section 5, decisions 1 to 4), revised 2 December
+2026 by a spec-reviewer, an architecture-reviewer and a first-reader,
+awaiting the owner's approval. The code
 of the approved version exists, `src/core/cross.ts` and
 `src/core/fraction.ts`; the amendment changes `cross.ts` and adds
 `src/core/phenotypeClass.ts`. It develops the design
@@ -39,6 +41,19 @@ cross works on chromosomes"). It depends on the approved
   integer arithmetic only, so every engine gives the same;
 - `readLociData`: the reader of `src/data/loci.json`, whose field
   `dominance` says where an order of dominance is assumed.
+
+Three terms, used throughout:
+- a **unit** is a part of the genotype whose inheritance is computed on
+  its own: each autosomal locus but KIT and L; the pair KIT and L,
+  which are linked; and the sex chromosomes with O. Units are inherited
+  independently of each other (design, Terms);
+- the **chain** is the core's path from a genotype to its reaction norm,
+  one step per locus or rule, each of which can hide the loci after it:
+  W stops the colour, a/a hides the pattern (`genotype-and-reaction-norm.md`);
+- a **class of dominance** of a pair is what `classOf` gives for it: B/B,
+  B/b and B/b<sup>l</sup> are all "black", b/b and b/b<sup>l</sup>
+  "chocolate"; c<sup>b</sup>/c<sup>s</sup> is "mink"; the classes of
+  each locus are in `src/core/loci.ts`.
 
 What a reader of the domain spec would not expect:
 - **KIT and L are linked**, r = 27/100 (research, section 6). The domain
@@ -149,13 +164,14 @@ nothing), and so the same for every seed. A genotype's class is
 `phenotypeClass(reactionNorm(g))`.
 
 **Where the line is drawn.** A part of the reaction norm splits the
-classes when it changes the look of the cat and the research shows the
-change, as the chain draws it. Two values of the reaction norm are one
-class when the looks that chance draws within them overlap, so that a
-person scoring a kitten by its look could not put it in one or the
-other: that is what a class of phenotype is in a cross. That rule joins
-S/S and S/w⁺, below, and leaves alone every value the chain does not
-draw by chance.
+classes when the chain gives it different values that the drawing shows
+differently; what chance draws within one value, the grade of white,
+the eyes of a cat white by W, the warmth, the patches of a
+tortoiseshell, splits nothing. A part the chain hides in a cat is left
+out of that cat's class. Two rules are open, where the owner's words or
+the research point the other way: the white kittens (**Open 1**) and
+the red silver against the red smoke (**Open 2**); a third, S/S against
+S/w⁺, is **Open 3**.
 
 | part | what the class holds | when it is left out | source |
 |---|---|---|---|
@@ -163,11 +179,11 @@ draw by chance.
 | orange | none, full, or tortoiseshell; the size of a tortoiseshell's patches follows the white spotting, so it splits nothing of its own | — | research, sections 1.2 O and 2.1, row 3 |
 | eumelanin | black, chocolate or cinnamon | when the coat is orange all over: orange hides B (cat, inferred) | research, section 11.3, O and B |
 | dilute | dense or dilute | never: D acts on both pigments | research, section 11.3, D |
-| agouti | agouti or not | when the coat is orange all over and has no silver: orange hides A. With silver it stays, red silver tabby against red smoke (**Open 2**) | research, section 11.3, O and A; section 2.1, row 7 |
-| pattern | mackerel, blotched, spotted, ticked, ticked with bars on the legs and tail, as `reactionNorm` combines Ti, T and Sp | when no area of the coat shows it: a non-orange coat that is a/a, smoke among them. A tortoiseshell a/a shows it in its orange patches | research, section 2.1, rows 5 and 6; section 11.3, A, T, Ti, Sp |
-| silver | none, silver or smoke | — | research, section 2.1, row 7; section 11.3, A and I |
+| agouti | agouti or not | when the coat is orange all over: orange hides A; with silver too, meanwhile, since the red silver tabby and the red smoke "look alike" (**Open 2**) | research, section 11.3, O and A; executive summary, item 16 |
+| pattern | mackerel, blotched, spotted, ticked, ticked with bars on the legs and tail, as `reactionNorm` combines Ti, T and Sp; and where it shows, the whole coat or, on a tortoiseshell a/a, its orange patches alone, read from `areas` | when no area of the coat shows it: a non-orange coat that is a/a, smoke among them | research, section 2.1, rows 5 and 6; section 11.3, A, T, Ti, Sp |
+| silver | none, silver or smoke; on a coat orange all over, silver and smoke are one value, written "silver or smoke", meanwhile (**Open 2**) | — | research, section 2.1, row 7; section 11.3, A and I |
 | restriction | full colour, sepia, mink or point | — | research, table 2.2 |
-| white spotting | none, gloves, or white spotting: S/S and S/w⁺ (and S/w<sup>g</sup>) are **one class** | — | research, section 4.5 and section 7, problem 12: the amount of white is "a noisy, overlapping function of genotype"; the chain draws the grade by chance from two distributions that share grades 3 to 7 (`phenotype.md`, "The grade of white") |
+| white spotting | none; gloves; white spotting of one copy of S, S/w⁺ and S/w<sup>g</sup>, `spottingLow`; white spotting of two, S/S, `spottingHigh` (**Open 3**). The two of S overlap: the chain draws the grade by chance from two distributions that share grades 3 to 7 (`phenotype.md`, "The grade of white"), and a class of S carries the mark `whiteOverlaps` | — | research, sections 11.2 and 11.4 (S incompletely dominant), 4.5 ("a noisy, overlapping function of genotype") and 7, problem 12 |
 | hair | short or long | never: the length shows on a white cat too | research, section 11.3, L |
 
 Three consequences, each worked in section 4:
@@ -178,27 +194,30 @@ Three consequences, each worked in section 4:
   black, chocolate and albino in 9:3:4, and A/a T<sup>M</sup>/t<sup>b</sup>
   × A/a T<sup>M</sup>/t<sup>b</sup> mackerel tabby, classic tabby and
   solid in 9:3:4 (research, section 7, problem 7);
-- **S/w⁺ × S/w⁺ gives 3:1** by phenotype, white spotting against none,
-  and 1:2:1 by genotype. The research calls S semidominant (section
-  11.4), and an S/S cat is on average whiter, but a kitten cannot be
-  scored S/S or S/w⁺ by its white (section 4.5).
+- **S/w⁺ × S/w⁺ gives 1:2:1** by phenotype as by genotype, much white,
+  some white and none, meanwhile (**Open 3**): S is incompletely
+  dominant (research, sections 11.2 and 11.4), though a kitten cannot
+  always be scored S/S or S/w⁺ by its white (section 4.5), which the
+  mark `whiteOverlaps` says.
 
-The eyes split no class. Where a coloured coat's eyes are forced, the
-restriction already decides them (blue for point, aqua for mink, gold
-for sepia); where nothing decides them they are gold. Under W they are
-drawn by chance from the KIT pair, or forced by TYR: a W c<sup>s</sup>/c<sup>s</sup>
-kitten always has blue eyes, which a W C/C kitten can also have by
-chance, and a W c<sup>b</sup>/c<sup>s</sup> kitten aqua ones, which no
-W C/– kitten has (research, section 11.3, C; `phenotype.md`, "The eyes
-of a white cat by W"). Whether the forced eyes split the white class is
-**Open 1**; meanwhile they do not, as the owner put it, "every W kitten
-is one class, white".
+The eyes split no class meanwhile. Where a coloured coat's eyes are
+forced, the restriction already decides them (blue for point, aqua for
+mink, gold for sepia); where nothing decides them they are gold. Under
+W they are drawn by chance from the KIT pair, or forced by TYR: a W
+c<sup>s</sup>/c<sup>s</sup> kitten always has blue eyes, which a W C/C
+kitten can also have by chance, and a W c<sup>b</sup>/c<sup>s</sup>
+kitten aqua ones, which no W C/– kitten has (research, section 11.3, C;
+`phenotype.md`, "The eyes of a white cat by W"). Whether the forced eyes
+split the white class is **Open 1**; meanwhile they do not, as the
+owner put it, "every W kitten is one class, white".
 
 **The marks of a hiding.** A phenotype class that joins kittens which
 differ at a locus in the table, because the chain hides that locus in
 them by a rule the research does not show in cats, carries a mark for
-that locus with the rule's marks, as `allelesInView` gives them in its
-`hiddenMarks` for that locus in any kitten of the class
+that locus: the union of the `hiddenMarks` that `allelesInView` gives
+for that locus in each kitten of the class where its alleles do not
+show (`shows` false), when that union is not empty. A locus hidden in one
+kind of patch of a tortoiseshell alone shows, and marks nothing
 (`genotype-and-reaction-norm.md`; `docs/specs/apps/genes/diagram.md`,
 section 3, "The marks of a hiding"). The hidings that can mark a class:
 - B hidden by an orange coat: `inferred` (research, section 11.3, O);
@@ -225,7 +244,10 @@ holds uncertain is shown as uncertain):
   `assumedPairs: ["S/wg"]`; research, executive summary, item 12);
 - `dosageUnshown`: by genotype, a class holding I/i; by phenotype, a
   silver or smoke class holding I/i kittens, drawn as I/I: no difference
-  between them "has been substantiated" (research, section 1.2, I).
+  between them "has been substantiated" (research, section 1.2, I);
+- `whiteOverlaps`: by phenotype, a class with white spotting of one or
+  two copies of S: the amounts of white of S/w⁺ and S/S overlap, and the
+  grade drawn is illustrative (research, section 4.5).
 
 And of the whole offspring: `independenceAssumed` lists the loci in the
 table whose chromosome is unknown, today Sp, `chromosome: null` in
@@ -246,7 +268,11 @@ table, is the class it falls in; a class's probability is the sum over
 the combinations that fall in it. The class depends on a genotype only
 through `classOf` at each autosomal locus and the alleles of the X, so
 the combinations can be taken over the units' classes of dominance,
-which are fewer; this is a property the tests check.
+which are fewer; this is a property the tests check. A **combination**
+is one class of dominance per unit in the table, O by its genotype and
+KIT with L as their pair of classes; the combinations are taken in the
+order of the genotype view below, each unit's classes in order of
+dominance.
 
 The classes come in a fixed order, which does not depend on the
 probabilities, so that a row keeps its place when a sample changes:
@@ -256,15 +282,21 @@ probabilities, so that a row keeps its place when a sample changes:
 - **by phenotype**, each class at the place of the first combination
   that falls in it, the combinations taken in the order above. B/b D/d
   × B/b D/d gives black, blue, chocolate, lilac; W/w⁺ B/b × W/w⁺ B/b
-  gives white, black, chocolate.
+  gives white, black, chocolate; C/c B/b × C/c B/b, B before C in the
+  editor, gives black, albino, chocolate.
 
-**The count.** `classCount(p)` is the number of classes by genotype,
-the product of the number of genotypes of each unit in the table, known
-before any class is made; the number of classes by phenotype is never
-larger. Over `MAX_CLASSES` the cross gives an error with that count, in
-either view, and makes no class.
+**The count.** `classCount(p, view)` is what the view computes, known
+before any class is made: by genotype, the number of classes, the
+product of the number of genotypes of each unit in the table; by
+phenotype, the number of combinations, the product of the number of
+classes of dominance of each unit in the table, which bounds the number
+of classes. Over `MAX_CLASSES` the cross gives an error with that count
+and makes no class. A cross can so pass the cap by genotype and not by
+phenotype: seven loci heterozygous in both parents give 2,187 genotypes
+and 192 combinations, two classes at six of them and three at Ti, whose
+heterozygote is ticked with bars.
 
-`MAX_CLASSES` is **2,048** until phase 4 of the plan measures it in the
+`MAX_CLASSES` is **1,024** until phase 4 of the plan measures it in the
 browser (decided in this amendment; it was 256, the most rows a class
 would read, and the table now shows at most 16, section 1 of the screen
 spec). It now bounds the time of the computation and the size of the
@@ -276,18 +308,30 @@ Apple M5 Pro, three runs, in a throwaway script:
 | what | classes | time | file |
 |---|---|---|---|
 | the largest cross, by genotype | 559,872 | 1,200 to 1,255 ms | 59 MB as CSV |
-| the same cross grouped by dominance, the combinations the phenotype view would take | 9,216 | 27 to 30 ms, and 13 ms more for one reaction norm each; 1,240 classes by phenotype | — |
-| seven loci of three genotypes, by genotype | 4,374 | 8.7 to 14.8 ms | 0.4 MB, built in under 1 ms |
+| that cross grouped by dominance as the approved code groups it, close to the combinations the phenotype view would take; the most combinations of any cross is 27,648, for another cross | 9,216 | 27 to 30 ms, and 13 ms more for one reaction norm each; 1,240 classes by phenotype | — |
+| seven loci of three genotypes, and the sex, by genotype | 4,374 | 8.7 to 14.8 ms | 0.4 MB, built in under 1 ms |
 | 2,048 combinations by dominance, with a reaction norm each | 2,048 | 7.5 to 13 ms | — |
 
-The architecture tests with Chromium slowed four to six times
-(section 9). Slowed four times, 2,048 classes by phenotype would take
-about 30 to 52 ms, at the limit of 50 ms that keeps the page answering;
-4,096 would pass it. So 2,048 meanwhile. Phase 4 measures the built
-site; if a cross of 2,048 classes passes 50 ms in Chromium slowed four
-times, the cap goes down, and if the owner wants larger crosses, the
-work is split over frames as the sample already is, and the cap rises
-with the measurement. The largest cross, 59 MB of a file, is not
+A school laptop is slower than the M5 Pro by a factor not measured.
+Work that holds the page for more than 50 ms delays its answer to a
+click, and the browser itself counts such work as too long. The cross's
+test of that, set by the design (section 4) and `docs/architecture.md`
+(section 12), is the built site in WebKit on the owner's Mac and in
+Chromium, the engine of Chrome, slowed six times. Six times the times
+above gives 45 to 78 ms for 2,048 combinations by phenotype, over the
+limit, and 23 to 39 ms for 1,024. These leave out part of a click's
+work, the phenotype classes, their marks and representatives, and the
+drawing of the screen, and come from a warm loop in Node, where the
+first click after the page loads runs code not yet optimised. So 1,024
+meanwhile, which takes every cross with up to six loci heterozygous in
+both parents by genotype (729 classes) and every cross by phenotype
+with ten loci of two classes each. 256, the approved cap, would refuse
+those six loci; computing the classes only when the download is pressed
+would add a state, "computing", to the page. Phase 4 times the whole
+click, cold and with a sample, to the screen painted, in WebKit and in
+Chromium slowed six times; the cap goes down if it passes 50 ms, and up
+only by splitting the work over frames, as the sample is, if the owner
+wants larger crosses. The largest cross, 59 MB of a file, is not
 offered at any cap.
 
 ### The kitten that draws a class
@@ -297,9 +341,11 @@ the kittens of the class, at every locus. A tie goes to the one with
 more wild-type alleles, which hides the fewest loci (a Y counts as
 none), then to the first in order of dominance. By genotype, the units
 are independent, so it is chosen unit by unit, as in the approved
-version. By phenotype, a class is not a product of units: among its
-combinations, each with the commonest genotype of each unit's class,
-the one of highest probability, with the same ties. Within KIT and L
+version. By phenotype, a class is not a product of units: for each of
+its combinations, the genotype made of the commonest genotype of each
+unit within that unit's class of dominance, with the probability of
+that genotype; of these, the genotype of highest probability, with the
+same ties. Within KIT and L
 the choice is joint, so it follows the linkage.
 
 The representative is a `Genotype` in order of dominance, without
@@ -355,7 +401,7 @@ export function wholePercent(f: Fraction): number;
 section 1; the types of each part are those of `reactionNorm.ts`.
 
 ```ts
-export type WhiteOfClass = "none" | "gloves" | "spotting";
+export type WhiteOfClass = "none" | "gloves" | "spottingLow" | "spottingHigh";
 
 export type PhenotypeClass =
   | { readonly kind: "white"; readonly longHair: boolean }
@@ -365,9 +411,11 @@ export type PhenotypeClass =
       readonly orange: Orange["kind"];          // "none" | "full" | "tortie"
       readonly eumelanin: Eumelanin | null;     // null when orange is "full"
       readonly dilute: boolean;
-      readonly agouti: boolean | null;          // null when orange is "full" and silver is "none"
+      readonly agouti: boolean | null;          // null when orange is "full" (Open 2)
       readonly pattern: Pattern | null;         // null when no area shows the pattern
-      readonly silver: Silver;
+      /** Where it shows: the whole coat, or the orange patches alone of an a/a tortoiseshell; null with `pattern`. */
+      readonly patternIn: "coat" | "orangePatches" | null;
+      readonly silver: Silver;                  // never "smoke" when orange is "full" (Open 2)
       readonly tyr: Restriction;
       readonly white: WhiteOfClass;
       readonly longHair: boolean;
@@ -383,7 +431,7 @@ export function phenotypeClassKey(c: PhenotypeClass): string;
 
 ```ts
 export const KIT_L_RECOMBINATION: Fraction;   // 27/100
-export const MAX_CLASSES = 2_048;
+export const MAX_CLASSES = 1_024;
 export const MAX_SAMPLE = 10_000;
 ```
 
@@ -407,7 +455,7 @@ The label of a locus by genotype, with its marks; the kinds "sex",
 "dash" and "either" go with the grouping by dominance.
 
 ```ts
-export type Mark = "dominanceAssumed" | "pairAssumed" | "dosageUnshown";
+export type Mark = "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "whiteOverlaps";
 
 export type Label = { readonly marks: readonly Mark[] } & (
   | { readonly kind: "x"; readonly alleles: readonly [OAllele, OAllele] | readonly [OAllele] } // O/o, O/Y
@@ -470,10 +518,16 @@ export interface Offspring {
   readonly linkageMatters: boolean;
   /** The loci in the table whose chromosome is unknown: Sp. */
   readonly independenceAssumed: readonly LocusId[];
+  /**
+   * By phenotype, the index in `classes` of each combination, in the order
+   * of the combinations, so that the sampler counts a kitten without a
+   * reaction norm; by genotype, null.
+   */
+  readonly classOfCombination: readonly number[] | null;
 }
 
-/** The number of classes by genotype; by phenotype there are never more. */
-export function classCount(p: Parents): number;
+/** What `view` computes: classes by genotype, combinations by phenotype. */
+export function classCount(p: Parents, view: View): number;
 
 export interface CrossError { readonly kind: "tooManyClasses"; readonly count: number }
 export function offspring(p: Parents, view: View): Result<Offspring, CrossError>;
@@ -525,8 +579,8 @@ CFA's, research, section 3.1), short-haired.
 |---|---|---|
 | B/b D/d × B/b D/d | B, D | O (o/o daughters, o/Y sons), C, I, A, T, Ti, Sp, KIT, L |
 | B/B × b/b | none | B: every kitten B/b |
-| B/b × b/b | B | — |
-| o/o × O/Y | O | — |
+| B/b × b/b | B | the other ten loci |
+| o/o × O/Y | O | the ten autosomal loci |
 | O/O × O/Y | none | O: O/O daughters, O/Y sons |
 
 **By genotype**, as in the approved version, the classes of the loci in
@@ -555,11 +609,11 @@ tabby, since orange shows the pattern even on a/a; research, section
 | a/a B/b D/d × a/a B/b D/d, the first open | black 9/16, blue 3/16, chocolate 3/16, lilac 1/16 | B/– 3/4, b/b 1/4; D/– 3/4, d/d 1/4; independent: 3/4 × 3/4 = 9/16, 3/4 × 1/4 = 3/16, 1/4 × 3/4 = 3/16, 1/4 × 1/4 = 1/16. a/a hides the pattern: every class solid |
 | W/w⁺ × w⁺/w⁺ | white 1/2, black mackerel tabby 1/2 | W/w⁺ 1/2, w⁺/w⁺ 1/2 (research 7, problem 6) |
 | a/a W/w⁺ B/b × a/a W/w⁺ B/b, dominant epistasis | white 12/16 = 3/4, black 3/16, chocolate 1/16 | W/– 3/4 is white whatever B; w⁺/w⁺ 1/4 splits by B: 1/4 × 3/4 = 3/16 black, 1/4 × 1/4 = 1/16 chocolate. 12:3:1 |
-| a/a C/c B/b × a/a C/c B/b, recessive epistasis | black 9/16, chocolate 3/16, albino 4/16 = 1/4 | C/– 3/4 splits by B: 9/16, 3/16; c/c 1/4 is albino whatever B. 9:3:4 |
+| a/a C/c B/b × a/a C/c B/b, recessive epistasis | black 9/16, albino 4/16 = 1/4, chocolate 3/16 | C/– 3/4 splits by B: 9/16, 3/16; c/c 1/4 is albino whatever B. 9:3:4 |
 | A/a T<sup>M</sup>/t<sup>b</sup> × A/a T<sup>M</sup>/t<sup>b</sup>, recessive epistasis | black mackerel tabby 9/16, black classic tabby 3/16, black 4/16 | A/– 3/4 splits by T: 3/4 × 3/4, 3/4 × 1/4; a/a 1/4 is solid whatever T. 9:3:4 |
 | a/a W/w⁺ C/c × a/a W/w⁺ C/c | white 9/16, black 3/16, albino 4/16 (meanwhile, **Open 1**; 12/16 white, 3/16 black, 1/16 albino if W c/c is white) | W/– C/– 3/4 × 3/4 = 9/16; w⁺/w⁺ C/– 1/4 × 3/4 = 3/16; c/c 1/4, with W or not. Under the other answer: W/– 3/4 white, w⁺/w⁺ C/– 3/16, w⁺/w⁺ c/c 1/16 |
 | a/a W/w⁺ c<sup>s</sup>/c<sup>s</sup> × a/a w⁺/w⁺ c<sup>s</sup>/c<sup>s</sup> | white 1/2, black, colourpoint 1/2 | W/w⁺ 1/2, every kitten c<sup>s</sup>/c<sup>s</sup>; the white kittens' eyes are blue by TYR, and they stay in the class white (**Open 1**) |
-| S/w⁺ × S/w⁺ | black mackerel tabby, with white spotting 3/4; black mackerel tabby 1/4 | S/S 1/4 + S/w⁺ 1/2 joined |
+| S/w⁺ × S/w⁺ | black mackerel tabby, with much white 1/4; black mackerel tabby, with some white 1/2; black mackerel tabby 1/4; both white classes marked `whiteOverlaps` | S/S 1/4, S/w⁺ 1/2, w⁺/w⁺ 1/4; under Open 3 (b), 3/4 and 1/4 |
 | a/a O/o × a/a o/Y | female: tortoiseshell, black and red, mackerel tabby in the red patches only 1/4; female: black 1/4; male: red mackerel tabby 1/4; male: black 1/4 | daughters O/o, o/o; sons O/Y, o/Y; each 1/4 (research 7, problem 4). The tortoiseshell a/a shows its pattern in its orange patches |
 | a/a o/o × a/a O/Y | female: tortoiseshell, black and red, mackerel tabby in the red patches only 1/2; male: black 1/2 | o/o × O/Y: every daughter O/o, every son o/Y |
 | O/O B/b × O/Y B/b | red mackerel tabby 1, with a hidden mark on B `inferred` | O is fixed; B is in the table and hidden by orange in every kitten |
@@ -576,20 +630,44 @@ hair and "short" for its absence:
 
 | cross | classes | `linkageMatters` |
 |---|---|---|
-| S/w⁺ L/l × w⁺/w⁺ l/l | with white spotting, short 73/200; with white spotting, long 27/200; short 27/200; long 73/200; each `independent` 1/4 | true |
+| S/w⁺ L/l × w⁺/w⁺ l/l | with some white, short 73/200; with some white, long 27/200; short 27/200; long 73/200; each `independent` 1/4 | true |
 | S/w⁺ l/L × w⁺/w⁺ l/l, the other phase | the same classes with 27/200 and 73/200 exchanged | true |
-| S/w⁺ L/l × S/w⁺ L/l, both S L \| w⁺ l | with white spotting, short 25,329/40,000 (independent 9/16); with white spotting, long 4,671/40,000 (3/16); short 4,671/40,000 (3/16); long 5,329/40,000 (1/16) | true |
-| S/w⁺ L/l × w⁺/w⁺ L/L | with white spotting 1/2, none 1/2, all short | false |
+| S/w⁺ L/l × S/w⁺ L/l, both S L \| w⁺ l | with much white, short 9,271/40,000 (independent 3/16); with much white, long 729/40,000 (1/16); with some white, short 16,058/40,000 (3/8); with some white, long 3,942/40,000 (1/8); short 4,671/40,000 (3/16); long 5,329/40,000 (1/16) | true |
+| S/w⁺ L/l × w⁺/w⁺ L/L | with some white 1/2, none 1/2, all short | false |
 
-The double heterozygote, worked: each parent gives S L or w⁺ l with
-73/200 each, S l or w⁺ L with 27/200 each. A kitten is long, l/l, when
-both gametes carry l, (73 + 27)/200 = 1/2 each, so 1/4; it is long
-without white when both gametes are w⁺ l, (73/200)² = 5,329/40,000; so
-long with white is 10,000/40,000 − 5,329/40,000 = 4,671/40,000. Short
-without white is both gametes w⁺, 1/4, less both w⁺ l: the same
-4,671/40,000. Short with white is the rest, 40,000 − 4,671 − 4,671 −
-5,329 = 25,329, over 40,000. Under independent assortment, 9/16, 3/16,
-3/16 and 1/16. As whole percentages, 63, 12, 12 and 13.
+The double heterozygote, worked over 40,000: each parent gives S L or
+w⁺ l with 73/200 each, S l or w⁺ L with 27/200 each.
+- S/S, both gametes S, 100/200 each, so 10,000; long when both are S l,
+  27² = 729; short 10,000 − 729 = 9,271.
+- w⁺/w⁺, both gametes w⁺, 10,000; long when both are w⁺ l, 73² =
+  5,329; short 4,671.
+- S/w⁺, the rest, 20,000; long when one gamete is S l and the other
+  w⁺ l, in either order, 2 × 27 × 73 = 3,942; short 16,058.
+
+The six sum to 40,000. Under independent assortment, KIT 1/4, 1/2, 1/4
+times L 3/4, 1/4. As whole percentages, 23, 2, 40, 10, 12 and 13. Under
+Open 3 (b) the two classes of white join: short 25,329/40,000, long
+4,671/40,000.
+
+**At `phenotypeClass`**, the first test, one row per genotype, wild
+type at every locus not named, an XY male:
+
+| genotype | class |
+|---|---|
+| wild type | coloured: orange none, black, dense, agouti, mackerel, no silver, full colour, no white, short |
+| W/w⁺ | white, short |
+| W/w⁺ c/c | albino, short (**Open 1** (a)) |
+| c/c | albino, short |
+| a/a | coloured, black, not agouti, pattern null |
+| O/Y b/b | coloured, orange full, eumelanin null, agouti null, mackerel |
+| O/Y I/i | as O/Y, silver "silver", agouti null (**Open 2** (b)); the screen writes it "silver or smoke" |
+| O/Y a/a I/i | the same class as O/Y I/i: on a coat orange all over, smoke is silver (**Open 2** (b)) |
+| O/o a/a (XX) | tortie, not agouti, mackerel |
+| Ti<sup>A</sup>/Ti<sup>A</sup> t<sup>b</sup>/t<sup>b</sup> | ticked, the same class as Ti<sup>A</sup>/Ti<sup>A</sup> |
+| t<sup>b</sup>/t<sup>b</sup> Sp/sp | blotched |
+| S/S; S/w⁺; S/w<sup>g</sup>; w<sup>g</sup>/w<sup>g</sup> | spottingHigh; spottingLow; spottingLow; gloves |
+| c<sup>s</sup>/c<sup>s</sup>; c<sup>b</sup>/c<sup>s</sup> | point; mink |
+| l/l | as wild type, long |
 
 **Representatives**: W/w⁺ B/b × w⁺/w⁺ b/b by genotype draws W/w⁺ classes
 with their own B; by phenotype, the class white of a/a W/w⁺ B/b × a/a
@@ -605,11 +683,13 @@ B/b 1/8 and W/w⁺ B/B 1/8).
 - `phenotypeClass(reactionNorm(g))` depends on g only through `classOf`
   at each autosomal locus and the alleles of the X: two genotypes equal
   in these give the same class;
-- two genotypes that differ at one locus, where `allelesInView` hides
-  every allele of that locus in both, have the same phenotype class;
-  and two that differ at one locus where an allele shows in one of
-  them have different classes, but for KIT with S/S against S/w⁺ or
-  S/w<sup>g</sup>, and C under W where TYR forces the eyes (**Open 1**);
+- two genotypes that differ at one locus only, where `allelesInView`
+  gives `shows` false for every allele of that locus in both, have the
+  same phenotype class; and two that differ at one locus only, with a
+  different class of dominance there and some allele of that locus
+  shown in both, have different classes, but for C under W where TYR
+  forces the eyes (**Open 1**) and A on a silver coat orange all over
+  (**Open 2**);
 - each class's `independent` equals the probability under r = 1/2;
   `linkageMatters` is true exactly when some class's `probability`
   differs from its `independent`;
@@ -633,9 +713,11 @@ counts by genotype of the genotypes that fall in it.
 
 At `chiSquare`, the four cases of the approved version, unchanged.
 
-**Timed** in phase 4 of the plan, on the built site in Chromium slowed
-four times: `offspring` of a cross of 2,048 classes in each view, and
-the file of section 6 of the screen spec built from it, against 50 ms.
+**Timed** in phase 4 of the plan, on the built site in WebKit and in
+Chromium slowed six times, cold and with a sample, from the click to
+the screen painted: a cross at the cap in each view, 1,024 classes by
+genotype and 1,024 combinations by phenotype, and the file of section 5
+of the screen spec built from it, against 50 ms.
 
 ## 5. Decided points
 
@@ -654,7 +736,7 @@ section 9):
 3. **The χ² test leaves the page**, "at least for now"; `chiSquare`
    stays in the core with its tests, for the problems for class.
 4. **A table of more than 16 rows is offered as a file** (the screen
-   spec). Here it moves the cap: 2,048, for the computation and the
+   spec). Here it moves the cap: 1,024, for the computation and the
    file, until measured.
 
 ## 6. Open points
@@ -677,10 +759,14 @@ has blue, odd or gold eyes by chance.
   "white with aqua eyes" for W c<sup>b</sup>/c<sup>s</sup>. Blue eyes
   would not split, since a W C/– kitten can have them by chance.
 
-Recommended: (a). It sorts kittens by what can be seen, a white cat
-against an albino one, and keeps the white class whole, as the owner
-asked; (c) adds a class for one rare genotype; (b) puts in one class two
-kittens a person tells apart by their eyes. Meanwhile (a); the answer
+Recommended: (a). It keeps the white class whole, as the owner asked,
+and puts W c/c with the albino it looks like; but it also joins the
+aqua-eyed W c<sup>b</sup>/c<sup>s</sup> to the white kittens, which (c)
+would not, at the cost of a class for one rare genotype. (b) puts in
+one class kittens a person tells apart by their eyes, the albino's pale
+blue against the white cat's blue, odd or gold. What a student sees:
+under (a) and (c) one row of albinos with pale eyes; under (b) albinos
+born of W parents among the white. Meanwhile (a); the answer
 changes one rule of `phenotypeClass` and the rows of section 4 marked
 Open 1.
 
@@ -689,15 +775,38 @@ over, A is hidden; with I it decides silver against smoke, and the
 chain and the drawing tell them apart (the smoke over a white
 undercoat). The research says of O with I: A/– is a red silver tabby,
 a/a a red smoke, and "they look alike, but registries name them
-differently" (section 2.1, row 7). Whether a person could tell the two
-kittens apart is not settled there.
-- (a) Two classes, as the chain and the drawing have them;
-- (b) one class, "red silver", with A hidden as without I.
+differently" (executive summary, item 16; section 2.1, row 7).
+- (a) Two classes, as the chain and the drawing have them: a student
+  sees "red mackerel tabby, silver" and "red mackerel tabby, smoke" as
+  two rows of two drawings;
+- (b) one class, "red mackerel tabby, silver or smoke", with A hidden
+  as without I: one row, drawn as its commonest kitten, which may be
+  either.
 
-Recommended: (a), so that each class's drawing shows every kitten of
-the class and the class agrees with the gene diagram, which shows A on
-an orange silver cat. Meanwhile (a); it changes one condition of the
-part "agouti".
+Recommended: (b), since the research says the two look alike, and a
+class of phenotype is what can be told apart by looking; the gene
+diagram, which shows A on an orange silver cat, is not changed by it.
+Meanwhile (b); the answer changes one condition of the part "agouti"
+and the exceptions of the property of section 4.
+
+**Open 3. White spotting of one copy of S and of two.** The reaction
+norm separates S/w⁺ and S/S, and the research calls S incompletely
+dominant (sections 11.2, 11.4), as the domain spec and the gene page of
+KIT teach; but their amounts of white overlap widely, so a person
+cannot always score a kitten by its white (section 4.5; section 7,
+problem 12).
+- (a) Two classes, "with much white" for S/S and "with some white" for
+  S/w⁺ and S/w<sup>g</sup>, marked `whiteOverlaps`: S/w⁺ × S/w⁺ gives
+  1:2:1 by phenotype, as the gene page teaches;
+- (b) one class, "with white spotting": 3:1, which agrees with scoring
+  kittens by look and disagrees with the gene page's incomplete
+  dominance.
+
+Recommended: (a), so that the cross and the gene page teach the same
+dominance, and the mark tells the student that the two overlap. The
+owner's own rule, classes made by the reaction norm, points to it too.
+Meanwhile (a); the answer changes one row of the table of parts, two
+words of the screen and the rows of section 4 marked Open 3.
 
 ## 7. Not in this spec
 

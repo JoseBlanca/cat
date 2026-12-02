@@ -141,7 +141,8 @@ download. The cases C1 to C4 were approved by the owner on 2 December
 [`docs/specs/apps/cross/screen.md`](specs/apps/cross/screen.md)), and
 built the same day on the branch `crosses`, at `/cat_coat/cross/`
 ([`docs/plans/cross-simulator.md`](plans/cross-simulator.md)); amended
-the same day after the owner tried the page, a draft.
+the same day after the owner tried the page, revised 2 December 2026,
+awaiting the owner's approval.
 
 **C1. See the proportions of a cross.** A teacher projects B/b D/d ×
 B/b D/d and shows black, blue, chocolate and lilac in 9:3:3:1, then the

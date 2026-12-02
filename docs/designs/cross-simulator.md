@@ -15,8 +15,9 @@ button, no cross in a link until the builder's link has its format, and
 the address `/cat_coat/cross/`. It revises sections 1, 2, 5, 6, 7, 12,
 14 and 15 of [`docs/architecture.md`](../architecture.md), listed in
 section 6 below; those revisions were made there on approval.
-**Amended on 2 December 2026, after the owner tried the page**, a
-draft: section 9 replaces the loci in focus of D1 and its cap, D6, the
+**Amended on 2 December 2026, after the owner tried the page**,
+revised 2 December 2026 by an architecture-reviewer, a spec-reviewer
+and a first-reader, awaiting the owner's approval: section 9 replaces the loci in focus of D1 and its cap, D6, the
 table of any size of D8, D9 and the state of D10, and adds a download
 and a module of the core; read it before those sections. The
 module spec is
@@ -564,9 +565,10 @@ split classes by the seed. A function of the reaction norm reads the
 chain once and is pure; it is chosen. It lives in its own module
 because the problems for class will ask the same question of a
 genotype without a cross. Where the line is drawn, part by part, is in
-the module spec, section 1, with the research it rests on; two rules
+the module spec, section 1, with the research it rests on; three rules
 are open there (Open 1, white kittens with c/c or with eyes TYR forces;
-Open 2, red silver tabby against red smoke).
+Open 2, red silver tabby against red smoke; Open 3, one copy of S
+against two).
 
 A class by phenotype is not a product of the units, so the cross makes
 it from the combinations of the units' classes of dominance, a kitten's
@@ -574,25 +576,45 @@ class depending on its genotype only through them, and sums their
 probabilities. The linkage, the representative and the sample follow
 unchanged: a kitten is counted in the class its genotype falls in.
 
-### D12. The cap: 2,048 classes, for time and for the file
+### D12. The cap: 1,024, for time and for the file
 
 The cap of 256 classes was set for what a class reads (D1). The table
 now shows 16 rows at most, and a larger cross becomes a file, so the cap
 now bounds the computation on the page's one thread and the size of
-the file. Measured on 2 December 2026 with the approved code, in Node
-26.13.1 on the owner's Mac, an Apple M5 Pro: the largest cross the
-model allows, 559,872 classes by genotype, took 1.2 s and made a file
-of 59 MB, offered at no cap; 4,374 classes by genotype took 8.7 to 14.8
-ms and their file under 1 ms; 2,048 combinations by dominance with one
-reaction norm each, the work of the phenotype view, 7.5 to 13 ms.
-Slowed four times, as the architecture tests (section 9), 2,048 classes
-by phenotype take about 30 to 52 ms, at the limit of 50 ms. So the cap
-is 2,048 classes by genotype, in either view, until phase 4 of the plan
-measures the built site: it goes down if the browser passes 50 ms, and
-up only by splitting the work over frames, as the sample is, if the
-owner wants larger crosses. The other option, no cap and the work split
-over frames from the start, buys crosses no exercise uses at the cost
-of a state of the screen, "computing", for every cross.
+the file. It counts what each view computes: classes by genotype, and
+by phenotype the combinations of classes of dominance it evaluates.
+Measured on 2 December 2026 with the approved code, in Node 26.13.1 on
+the owner's Mac, an Apple M5 Pro: the largest cross the model allows,
+559,872 classes by genotype, took 1.2 s and made a file of 59 MB,
+offered at no cap; 4,374 classes by genotype took 8.7 to 14.8 ms and
+their file under 1 ms; 2,048 combinations by dominance with one reaction
+norm each, the work of the phenotype view, 7.5 to 13 ms.
+
+The cross's trigger stays the one of section 4: WebKit on the owner's
+Mac, and Chromium slowed six times. Six times, 2,048 combinations take
+45 to 78 ms, over 50 ms, and 1,024 take 23 to 39 ms, before the work
+the measurement left out (the classes, their marks, the
+representatives, the painting) and on code a warm loop had optimised.
+The options, by what they take and what they cost:
+
+| cap | the largest cross it takes | estimate at six times |
+|---|---|---|
+| 256, the approved one | five loci heterozygous in both, by genotype (243) | under 10 ms |
+| 1,024 | six loci heterozygous in both, by genotype (729); ten loci of two classes by phenotype | 23 to 39 ms, and the rest unmeasured |
+| 2,048 | eleven loci of two classes by phenotype (2,048 combinations) | 45 to 78 ms |
+| none, the work over frames | any, to 559,872 | a state "computing" for every cross |
+
+1,024 is taken meanwhile: it admits the exercises with up to six loci
+segregating, refuses no cross a class works by hand, and keeps the
+estimate under the limit. The other way to avoid the cost, computing
+the classes only when the download is pressed, would still freeze the
+page on that press and add a state. Phase 4 times the whole click,
+cold and with a sample, to the screen painted, in WebKit and in
+Chromium slowed six times; the cap goes down if it passes 50 ms, and up
+only by splitting the work over frames, if the owner wants larger
+crosses. The offspring by phenotype carries, for each combination, the
+index of its class, so that the sample counts a kitten without a
+reaction norm and the click costs one pass, not two.
 
 ### D13. The download: a file made in the browser
 
@@ -619,16 +641,22 @@ file to keep.
 - **The invariants** stay as they are: 1 (the phenotype class is plain
   data with no seed), 3 (the page keeps the view, no longer the focus
   and the grouping), 10 (the screen makes words and the file from the
-  core's classes, never a rule of genetics).
+  core's classes, never a rule of genetics: where the pattern of a
+  tortoiseshell shows, its whole coat or its orange patches alone, is
+  in the class, so the words need no rule of their own).
 - **`docs/architecture.md`, on approval**: section 1, the paragraph on
   the cross, which groups by phenotype class of the reaction norm or by
-  genotype at the loci the kittens differ at, and S/w⁺ × S/w⁺ gives 3:1
-  by phenotype and 1:2:1 by genotype; section 2, the cap of 2,048 for
+  genotype at the loci the kittens differ at, S/w⁺ × S/w⁺ giving 1:2:1
+  in both views while Open 3 of the module spec stands; section 2, the cap of 1,024 for
   time and file; section 5, `phenotypeClass.ts`, and `cross.ts` without
   "its χ² test" on the page; section 10, the download as a capability
   the floor has; section 14, the cross's first load measured again,
   since the χ² code of the page and the checkboxes go and the download
-  and the words of the classes come.
+  and the words of the classes come, and its item "A frozen page …
+  bounded by 256 classes"; section 12, the cross's item of performance,
+  which still speaks of four loci in focus and a table of 256 rows. In
+  this design, section 4's trigger now times a cross at the cap, not a
+  table of 256 rows.
 - **The costs of the web.** Download: the χ² texts and the checkboxes
   out, about 70 words of classes and the file's code in; phase 4
   measures it against 200 KB gzipped. The page frozen: 16 rows at most
