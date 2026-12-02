@@ -462,8 +462,8 @@
     "sources": ["research 9.12", "research 10", "research 11"]
   },
   "genePages.certainty.intro": {
-    "es": "Cada dato de esta página lleva entre corchetes lo seguro que es, con las palabras de la investigación en que se basa. Un dato sin marca viene de una base de datos, NCBI, OMIA o UniProt, leída el 1 de diciembre de 2026.",
-    "en": "Each statement on this page carries, in brackets, how sure it is, in the words of the research it rests on. A statement with no mark comes from a database, NCBI, OMIA or UniProt, read on 1 December 2026.",
+    "es": "Cada dato de las páginas de los genes lleva entre corchetes lo seguro que es, con las palabras de la investigación en que se basa. Un dato sin marca viene de una base de datos, NCBI, OMIA o UniProt, leída el 1 de diciembre de 2026.",
+    "en": "Each statement on the gene pages carries, in brackets, how sure it is, in the words of the research it rests on. A statement with no mark comes from a database, NCBI, OMIA or UniProt, read on 1 December 2026.",
     "sources": ["research 9.12", "research 10", "research 11"]
   },
   "genePages.kind.regulatoryDeletion": {

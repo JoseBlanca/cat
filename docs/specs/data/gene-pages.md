@@ -302,11 +302,11 @@ UniProt, on 1 December 2026, or a definition.
 `abstractOnly` adds to the marks "del resumen del artículo" / "from the
 paper's abstract", explained as "El artículo se leyó solo en su
 resumen." / "The paper was read in its abstract only." The legend's
-introduction, `genePages.certainty.intro`: "Cada dato de esta página
+introduction, `genePages.certainty.intro`: "Cada dato de las páginas de los genes
 lleva entre corchetes lo seguro que es, con las palabras de la
 investigación en que se basa. Un dato sin marca viene de una base de
 datos, NCBI, OMIA o UniProt, leída el 1 de diciembre de 2026." / "Each
-statement on this page carries, in brackets, how sure it is, in the
+statement on the gene pages carries, in brackets, how sure it is, in the
 words of the research it rests on. A statement with no mark comes from
 a database, NCBI, OMIA or UniProt, read on 1 December 2026." Sources of
 the marks and the legend: research 9.12, 10, 11.
