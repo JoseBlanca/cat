@@ -594,6 +594,9 @@ describe("planCat, the patch sizes", () => {
       expect(mean).toBeGreaterThanOrEqual(0.45);
       expect(mean).toBeLessThanOrEqual(0.55);
     },
+    // 200 cats each: about 5 s on GitHub's runners on 2 December 2026, at
+    // the default limit of 5 s.
+    30_000,
   );
 
   test("a large blob is over three times the mean area of a small one", () => {

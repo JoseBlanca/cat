@@ -67,3 +67,11 @@ shareable link.
 ## What was done
 
 (Added as the work goes.)
+
+**Known issue, 2 December 2026.** With Linux's wider fonts, on GitHub's
+runners, the longest breed and colour names overflow the closed select
+at 320 px by 8 to 25 px (WebKit measured 266.6 and 282.7 px against
+258); on macOS they fit. The full name is always in the line under the
+menu. The check of cut names is skipped at 320 px on Linux until a fix:
+shorter variety names, a narrower arrow area, or the select's text
+wrapping.
