@@ -1,9 +1,10 @@
 /**
  * The breed menu under the genotype editor (`docs/specs/ui/breed-menu.md`,
  * section 4, as the owner amended it on 2 December 2026): two of the
- * browser's own selects side by side, Breed and then Colour, the button
- * "Back to the cat before" while there is a cat before, and the line that
- * says how sure the entry's genotype is, which describes both selects.
+ * browser's own selects side by side, Breed and then Colour, and the
+ * line that says how sure the entry's genotype is, which describes both
+ * selects. There is no way back to the cat a choice replaced (decision
+ * 10 of the spec).
  *
  * Breed lists "No breed" and the breeds, sorted by their names in the
  * page's language; choosing a breed chooses its first entry, the
@@ -17,11 +18,10 @@
  * widget, and React Aria's would cost the builder's download what it has
  * left (decision 6 of the spec).
  */
-import { type ReactElement, useId, useRef } from "react";
+import { type ReactElement, useId } from "react";
 import type { BreedListing, Preset } from "../../core/presets.ts";
 import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
-import { Button } from "../widgets/Button.tsx";
 import styles from "./BreedMenu.module.css";
 import type { BreedData } from "./breedData.ts";
 import { breedLine, breedName, menuWord, varietyName } from "./breedLine.ts";
@@ -41,14 +41,10 @@ export interface BreedMenuProps {
   readonly data: BreedData | null;
   /** Whether the last download of the breed data failed. */
   readonly failed: boolean;
-  /** Whether there is a cat before, which shows the way back. */
-  readonly canGoBack: boolean;
   /** The first focus or press of a select: time to load the breed data. */
   readonly onWarm: () => void;
   /** An entry chosen by its full id, or "No breed" when null; once per action. */
   readonly onChoose: (entry: string | null) => void;
-  /** "Back to the cat before" pressed. */
-  readonly onBack: () => void;
   /** The language of the page. */
   readonly language: Language;
 }
@@ -63,17 +59,14 @@ export function BreedMenu({
   applied,
   data,
   failed,
-  canGoBack,
   onWarm,
   onChoose,
-  onBack,
   language,
 }: BreedMenuProps): ReactElement {
   const breedId = useId();
   const colourId = useId();
   const lineId = useId();
   const headingId = useId();
-  const breedSelect = useRef<HTMLSelectElement>(null);
 
   // The breeds sorted by name in the page's language, for the screen alone.
   const collator = new Intl.Collator(language);
@@ -109,7 +102,6 @@ export function BreedMenu({
           </label>
           <span className={classOf(styles, "selectBox")}>
             <select
-              ref={breedSelect}
               id={breedId}
               className={classOf(styles, "select")}
               value={shownBreed?.id ?? NO_BREED}
@@ -164,20 +156,6 @@ export function BreedMenu({
           </span>
         </div>
       </div>
-      {canGoBack && (
-        <div>
-          <Button
-            label={menuWord("breeds.back", language)}
-            variant="secondary"
-            onPress={() => {
-              // The button goes once pressed, so the focus moves to Breed
-              // rather than being lost to the top of the page.
-              breedSelect.current?.focus();
-              onBack();
-            }}
-          />
-        </div>
-      )}
       <div id={lineId} className={classOf(styles, "line")}>
         {failed ? (
           <p>{menuWord("breeds.loadFailed", language).node}</p>

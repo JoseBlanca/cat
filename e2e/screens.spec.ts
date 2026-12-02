@@ -289,7 +289,7 @@ const STATES: readonly State[] = [
   },
   // The breed menu (docs/specs/ui/breed-menu.md, section 7): the whole
   // page at 1200 px and at 320 px, for a pointed, a white and an S entry,
-  // and after the way back. Breed and Colour are chosen by their values,
+  // and after "No breed". Breed and Colour are chosen by their values,
   // the ids of presets.json.
   ...breedStates(1200),
   ...breedStates(320),
@@ -315,13 +315,11 @@ function breedStates(width: number): State[] {
     ["turkish-van", choose("turkishVan")],
     ["norwegian-forest", choose("norwegianForestCat")],
     [
-      "back",
+      "no-breed",
       async (page, language) => {
         await setPair(page, language, "B", "b", "b");
         await choose("siamese")(page, language);
-        await page
-          .getByRole("button", { name: plain(breeds["breeds.back"], language) })
-          .click();
+        await choose("")(page, language);
       },
     ],
   ];

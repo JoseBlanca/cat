@@ -32,7 +32,6 @@ export type MenuWord =
   | "breeds.colourLabel"
   | "breeds.none"
   | "breeds.hint"
-  | "breeds.back"
   | "breeds.heading"
   | "breeds.colourFirst"
   | "breeds.loading"

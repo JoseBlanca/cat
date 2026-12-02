@@ -4,7 +4,8 @@ This piece adds a breed menu at the foot of the coat builder's genotype
 editor: choosing one of 69 entries, breeds and their varieties from
 research section 12, sets every locus and the sex chromosomes, and a
 line under the menu says how much of that genotype was measured in cats
-of the breed. A "Back to the cat before" button undoes a choice. It
+of the breed. A "Back to the cat before" button undid a choice until
+the owner took it out on 2 December 2026 (below). It
 serves the use case B8 of [`docs/use-cases.md`](../use-cases.md). Its
 spec is [`docs/specs/ui/breed-menu.md`](../specs/ui/breed-menu.md),
 approved by the owner on 2 December 2026, who will judge the look and
@@ -75,3 +76,19 @@ at 320 px by 8 to 25 px (WebKit measured 266.6 and 282.7 px against
 menu. The check of cut names is skipped at 320 px on Linux until a fix:
 shorter variety names, a narrower arrow area, or the select's text
 wrapping.
+
+**The way back removed, 2 December 2026.** The owner decided, reviewing
+the breed widgets, that the button "Back to the cat before" / "Volver al
+gato de antes" goes (spec, decision 10). Gone with it: the copy of the
+genotype a choice replaced, which the page held beside the chosen
+entry; the two texts of the button and of its announcement, in both
+languages; the outlined variant of the site's button, which only it
+used; and their tests. A choice by mistake now loses the genotype it
+replaced: "No breed" keeps the breed's alleles, and the user sets their
+own again with the toggles. Kept: the reset to "No breed" on any change
+of an allele or of the sex chromosomes, the announcement said half a
+second after the last choice, the genotypes and the notes loaded when
+the menu is first used, the line and "What does this mean?". The flow
+that tested the way back now tests that "No breed" after the Siamese
+keeps the Siamese's genotype, and the screens' state "back" is now
+"no-breed".

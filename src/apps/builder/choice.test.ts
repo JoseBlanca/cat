@@ -1,7 +1,7 @@
 /**
  * The page's choice (`docs/specs/apps/builder/screen.md`, section 9;
  * `docs/specs/ui/breed-menu.md`, sections 4 and 7): the seeds, choosing
- * an entry, "No breed", a change of the editor, and the way back.
+ * an entry, "No breed" and a change of the editor.
  */
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
@@ -19,7 +19,6 @@ import {
   chooseEntry,
   chooseNone,
   firstChoice,
-  goBack,
   OTHER_PLACES,
   otherSeeds,
   swapped,
@@ -44,7 +43,6 @@ describe("the choice of the builder", () => {
       seed: 1,
       others: [2, 3, 4, 5],
       entry: null,
-      before: null,
     });
   });
 
@@ -142,79 +140,41 @@ describe("choosing an entry", () => {
     expect(next.others).toEqual([8, 9, 10, 11]);
   });
 
-  test("from first open keeps the wild type as the cat before", () => {
-    const next = chooseEntry(WILD, presetOf("burmese.sable"));
-    expect(next.before).toEqual({ genotype: wildType("XY"), spare: null });
-  });
-
-  test("No breed leaves the genotype, and keeps the cat before", () => {
+  test("No breed leaves the genotype the entry set", () => {
     const chosen = chooseEntry(WILD, presetOf("burmese.sable"));
     const none = chooseNone(chosen);
     expect(none.genotype).toBe(chosen.genotype);
+    expect(none.spare).toBeNull();
     expect(none.entry).toBeNull();
-    expect(none.before).toEqual(chosen.before);
-  });
-});
-
-describe("a change of the editor", () => {
-  test("sets the entry to none and ends the cat before", () => {
-    const chosen = chooseEntry(WILD, presetOf("siamese.sealPoint"));
-    const next = withGenotype(chosen, TORTIE_CHOCOLATE, null);
-    expect(next.entry).toBeNull();
-    expect(next.before).toBeNull();
-    expect(next.seed).toBe(7);
-  });
-});
-
-describe("the way back", () => {
-  test("an XY cat with a spare X, a choice, then back gives the spare X again", () => {
-    const male: Choice = { ...WILD, spare: { O: "O" } };
-    const back = goBack(chooseEntry(male, presetOf("siamese.sealPoint")));
-    expect(back.spare).toEqual({ O: "O" });
-    expect(back.genotype).toEqual(wildType("XY"));
   });
 
-  test("an XX O/o cat, three choices, then back gives the XX O/o cat, No breed and the same seed", () => {
-    const built: Choice = { ...WILD, genotype: TORTIE_CHOCOLATE };
-    const third = [
-      presetOf("siamese.sealPoint"),
-      presetOf("burmese.sable"),
-      presetOf("korat.silverTippedBlue"),
-    ].reduce(chooseEntry, built);
-    const back = goBack(chooseNone(third));
-    expect(back).toEqual({
-      genotype: TORTIE_CHOCOLATE,
-      spare: null,
-      seed: 7,
-      others: [8, 9, 10, 11],
-      entry: null,
-      before: null,
-    });
-  });
-
-  test("a press of a small cat, and Four other cats, keep the entry and the cat before", () => {
+  test("a press of a small cat, and Four other cats, keep the entry", () => {
     const chosen = chooseEntry(WILD, presetOf("turkishVan.redVan"));
     const next = withOthers(swapped(chosen, 2), [20, 21, 22, 23]);
     expect(next.seed).toBe(10);
     expect(next.entry).toBe("turkishVan.redVan");
-    expect(next.before).toEqual(chosen.before);
+  });
+});
+
+describe("a change of the editor", () => {
+  test("sets the entry to none and keeps the seeds", () => {
+    const chosen = chooseEntry(WILD, presetOf("siamese.sealPoint"));
+    const next = withGenotype(chosen, TORTIE_CHOCOLATE, null);
+    expect(next.entry).toBeNull();
+    expect(next.seed).toBe(7);
   });
 });
 
 describe("whatever the user does", () => {
   test("whenever an entry is chosen, its genotype is the page's", () => {
     type Action =
-      | { kind: "choose"; index: number }
-      | { kind: "none" }
-      | { kind: "edit" }
-      | { kind: "back" };
+      { kind: "choose"; index: number } | { kind: "none" } | { kind: "edit" };
     const action: fc.Arbitrary<Action> = fc.oneof(
       fc
         .integer({ min: 0, max: PRESETS.length - 1 })
         .map((index) => ({ kind: "choose" as const, index })),
       fc.constant({ kind: "none" as const }),
       fc.constant({ kind: "edit" as const }),
-      fc.constant({ kind: "back" as const }),
     );
     fc.assert(
       fc.property(
@@ -223,8 +183,6 @@ describe("whatever the user does", () => {
         (spare, actions) => {
           const first: Choice = { ...WILD, spare };
           let choice = first;
-          // The spare X the cat before keeps, which the way back restores.
-          let keptSpare: XChromosome | null = spare;
           for (const step of actions) {
             switch (step.kind) {
               case "choose": {
@@ -237,19 +195,11 @@ describe("whatever the user does", () => {
                 break;
               case "edit":
                 choice = withGenotype(choice, TORTIE_CHOCOLATE, null);
-                keptSpare = null;
-                break;
-              case "back":
-                if (choice.before !== null) {
-                  choice = goBack(choice);
-                  expect(choice.spare).toEqual(keptSpare);
-                }
                 break;
             }
             if (choice.entry !== null) {
               const shown = presetOf(choice.entry);
               expect(sameGenotype(shown.genotype, choice.genotype)).toBe(true);
-              expect(choice.before).not.toBeNull();
             }
           }
         },

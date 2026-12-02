@@ -29,13 +29,6 @@
   outline-offset: var(--focus-offset);
 }
 
-/* Secondary: outlined in the accent on the surface, its text in the
-   accent, 4.5:1 on the surface in both themes (tokens.test.ts). */
-.secondary {
-  background: var(--color-surface);
-  color: var(--color-accent);
-}
-
 /* Inactive: told by its colours alone, as the owner decided; its reason
    is read by screen readers. No change on hover or press. */
 .button[aria-disabled="true"] {

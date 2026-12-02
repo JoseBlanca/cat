@@ -7,8 +7,8 @@
  *
  * The page holds, once, what the user chose (`choice.ts`): the genotype
  * with its complement, the spare X, five seeds, the environments of the
- * main cat and of the four small ones, the entry of the breed menu under
- * the editor and the cat that menu replaced. The builder offers no choice
+ * main cat and of the four small ones, and the entry of the breed menu
+ * under the editor. The builder offers no choice
  * of what its loci do not decide, so the eyes no locus decides are a
  * fixed gold. The reaction norms, the phenotypes, the plans, the
  * description, the names of the small cats and the notes are made from
@@ -60,7 +60,6 @@ import {
   chooseEntry,
   chooseNone,
   firstChoice,
-  goBack,
   OTHER_PLACES,
   type OtherPlace,
   swapped,
@@ -336,21 +335,6 @@ export function BuilderApp({
     applyEntry(preset, choice);
   }
 
-  /** "Back to the cat before": one change, one announcement. */
-  function back(): void {
-    const next = goBack(choice);
-    const nextPlan = mainPlan(next);
-    holdFocused();
-    setChoice(next);
-    laterAnnouncer.cancel();
-    announcer.announce(
-      [
-        say(breeds["breeds.announce.back"], { cat: catChange(nextPlan) }).text,
-        ...othersShown(plan, nextPlan),
-      ].join(" "),
-    );
-  }
-
   /** A press of the small cat at `place`: it and the main cat swap. */
   function swap(place: OtherPlace): void {
     const next = swapped(choice, place);
@@ -544,10 +528,8 @@ export function BuilderApp({
               }
               data={breedData}
               failed={loadFailed}
-              canGoBack={choice.before !== null}
               onWarm={warm}
               onChoose={choose}
-              onBack={back}
               language={language}
             />
           </section>
