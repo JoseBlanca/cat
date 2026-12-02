@@ -49,22 +49,22 @@
     "sources": ["research 12"]
   },
   "breeds.line.measured": {
-    "es": "{entry}. {rating}. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: {groups}. Elegido por el constructor, sin medir: {chosen}. El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
-    "en": "{entry}. {rating}. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: {groups}. Chosen by the builder, not measured: {chosen}. The rest follows the breed's standard, the rules cat clubs write for it.",
+    "es": "{entry}. {rating}. Lo que se midió en el ADN de gatos de la raza: {groups}. Lo que eligió el constructor, sin medir: {chosen}.",
+    "en": "{entry}. {rating}. Measured in the DNA of cats of the breed: {groups}. Chosen by the builder, not measured: {chosen}.",
     "sources": ["research 12"]
   },
   "breeds.line.model": {
-    "es": "{entry}. {rating}. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: {groups}. Elegido por el constructor, sin medir: {chosen}. KIT (blanco) sigue lo que creen los criadores. El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
-    "en": "{entry}. {rating}. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: {groups}. Chosen by the builder, not measured: {chosen}. KIT (white) follows what breeders believe. The rest follows the breed's standard, the rules cat clubs write for it.",
+    "es": "{entry}. {rating}. Lo que se midió en el ADN de gatos de la raza: {groups}. Lo que eligió el constructor, sin medir: {chosen}. KIT (blanco) sigue lo que creen los criadores.",
+    "en": "{entry}. {rating}. Measured in the DNA of cats of the breed: {groups}. Chosen by the builder, not measured: {chosen}. KIT (white) follows what breeders believe.",
     "sources": ["research 12", "research 12.2", "research 12.11"]
   },
   "breeds.line.standard": {
-    "es": "{entry}. {rating}: ningún estudio del ADN midió este aspecto en gatos suficientes de la raza. Elegido por el constructor, sin medir: {chosen}. El resto sigue el estándar, las reglas que los clubes felinos escriben para la raza.",
-    "en": "{entry}. {rating}: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: {chosen}. The rest follows the standard, the rules cat clubs write for the breed.",
+    "es": "{entry}. {rating}: ningún estudio del ADN midió este color en gatos suficientes de la raza. Lo que eligió el constructor, sin medir: {chosen}.",
+    "en": "{entry}. {rating}: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: {chosen}.",
     "sources": ["research 12"]
   },
   "breeds.line.example": {
-    "es": "{entry}. {rating}: la raza admite muchos colores, y este es uno de ellos. Elegido por el constructor: {chosen}.",
+    "es": "{entry}. {rating}: la raza admite muchos colores, y este es uno de ellos. Lo que eligió el constructor: {chosen}.",
     "en": "{entry}. {rating}: the breed allows many colours, and this is one of them. Chosen by the builder: {chosen}.",
     "sources": ["research 12", "research 12.8"]
   },
@@ -114,7 +114,7 @@
     "sources": ["R87", "research 12.7", "research 12.11", "research 4.5"]
   },
   "breeds.note.ragdollModel": {
-    "es": "Que el <en>mitted</en> sea {Sw} y el bicolor {SS} es lo que creen los criadores, no una medida: el 83 % de 1115 ragdolls analizados llevan S o W en <gene>KIT</gene>, pero el estudio no los separa por dibujo.",
+    "es": "Que el <en>mitted</en> sea {Sw} y el bicolor {SS} es lo que creen los criadores, no una medida: el 83 % de 1115 ragdolls analizados llevan S o W en <gene>KIT</gene>, pero el estudio no los separa por dibujo.",
     "en": "That the mitted is {Sw} and the bicolour {SS} is what breeders believe, not a measurement: 83% of 1,115 Ragdolls tested carry S or W at <gene>KIT</gene>, but the study does not sort them by pattern.",
     "sources": ["R87", "research 12.2", "research 12.11"]
   },
@@ -211,7 +211,7 @@
     "en": "Chartreux"
   },
   "breeds.breed.colorpointShorthair": {
-    "es": "Colorpoint Shorthair",
+    "es": "<en>Colorpoint Shorthair</en>",
     "en": "Colorpoint Shorthair"
   },
   "breeds.breed.egyptianMau": {
@@ -235,7 +235,7 @@
     "en": "Korat"
   },
   "breeds.breed.maineCoon": {
-    "es": "Maine Coon",
+    "es": "<en>Maine Coon</en>",
     "en": "Maine Coon"
   },
   "breeds.breed.nebelung": {
@@ -243,7 +243,7 @@
     "en": "Nebelung"
   },
   "breeds.breed.nevaMasquerade": {
-    "es": "Neva Masquerade",
+    "es": "<en>Neva Masquerade</en>",
     "en": "Neva Masquerade"
   },
   "breeds.breed.norwegianForestCat": {
@@ -323,27 +323,27 @@
     "en": "cream point"
   },
   "breeds.variety.sealColourpoint": {
-    "es": "colorpoint <en>seal</en>",
+    "es": "<en>seal</en> colorpoint",
     "en": "seal colourpoint"
   },
   "breeds.variety.chocolateColourpoint": {
-    "es": "colorpoint <en>chocolate</en>",
+    "es": "<en>chocolate</en> colorpoint",
     "en": "chocolate colourpoint"
   },
   "breeds.variety.blueColourpoint": {
-    "es": "colorpoint <en>blue</en>",
+    "es": "<en>blue</en> colorpoint",
     "en": "blue colourpoint"
   },
   "breeds.variety.lilacColourpoint": {
-    "es": "colorpoint <en>lilac</en>",
+    "es": "<en>lilac</en> colorpoint",
     "en": "lilac colourpoint"
   },
   "breeds.variety.sealMitted": {
-    "es": "<en>mitted</en> <en>seal</en>",
+    "es": "<en>seal mitted</en>",
     "en": "seal mitted"
   },
   "breeds.variety.sealBicolour": {
-    "es": "bicolor <en>seal</en>",
+    "es": "<en>seal</en> bicolor",
     "en": "seal bicolour"
   },
   "breeds.variety.sealTabbyPoint": {
@@ -371,7 +371,7 @@
     "en": "platinum"
   },
   "breeds.variety.naturalMink": {
-    "es": "<en>mink</en> natural",
+    "es": "<en>natural mink</en>",
     "en": "natural mink"
   },
   "breeds.variety.naturalSolid": {
@@ -379,7 +379,7 @@
     "en": "natural solid"
   },
   "breeds.variety.naturalPoint": {
-    "es": "<en>point</en> natural",
+    "es": "<en>natural point</en>",
     "en": "natural point"
   },
   "breeds.variety.sepiaAgouti": {
@@ -407,7 +407,7 @@
     "en": "lilac (TICA)"
   },
   "breeds.variety.britishBlue": {
-    "es": "azul (British Blue)",
+    "es": "azul (<en>British Blue</en>)",
     "en": "blue (British Blue)"
   },
   "breeds.variety.ruddy": {
@@ -489,5 +489,22 @@
   "breeds.announce.none": {
     "es": "Ninguna raza. El genotipo no ha cambiado.",
     "en": "No breed. The genotype is unchanged."
+  },
+  "breeds.heading": {
+    "es": "Un gato de raza",
+    "en": "A breed's cat"
+  },
+  "breeds.colourFirst": {
+    "es": "Elige antes una raza",
+    "en": "Choose a breed first"
+  },
+  "breeds.meaning.summary": {
+    "es": "¿Qué significa?",
+    "en": "What does this mean?"
+  },
+  "breeds.meaning.text": {
+    "es": "Medido: en el ADN de gatos de la raza, 9 de cada 10 o más llevan los alelos de este color. Elegido por el constructor: un alelo que el constructor escogió, no una medida. Los loci que la línea no nombra siguen el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
+    "en": "Measured: in the DNA of cats of the breed, 9 in 10 or more carry this look's alleles. Chosen by the builder: an allele the builder picked, not a measurement. The loci the line does not name follow the breed's standard, the rules cat clubs write for it.",
+    "sources": ["research 12"]
   }
 }

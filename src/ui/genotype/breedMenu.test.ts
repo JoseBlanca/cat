@@ -108,11 +108,23 @@ describe("the breed menu", () => {
     ]);
   });
 
-  test("with No breed, Colour is empty and disabled", () => {
+  test("with No breed, Colour is disabled, with Choose a breed first alone", () => {
     draw(null, "en");
     const colour = selectNamed("Colour");
-    expect(colour.options).toHaveLength(0);
+    expect(optionTexts(colour)).toEqual(["Choose a breed first"]);
     expect(colour.disabled).toBe(true);
+  });
+
+  test("the menu has its heading, and the meaning of the line closed with an entry", () => {
+    draw(null, "es");
+    expect(container.querySelector("h3")?.textContent).toBe("Un gato de raza");
+    expect(container.querySelector("details")).toBeNull();
+    draw("siamese.sealPoint", "en");
+    const details = container.querySelector("details");
+    expect(details?.open).toBe(false);
+    expect(details?.querySelector("summary")?.textContent).toBe(
+      "What does this mean?",
+    );
   });
 
   test("with the Siamese, Colour lists its four varieties and shows the chosen one", () => {

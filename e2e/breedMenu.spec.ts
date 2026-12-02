@@ -86,14 +86,14 @@ async function expectAllele(
 
 /** The line of the Siamese chocolate point, as section 5 writes it. */
 const CHOCOLATE_LINE: Readonly<Record<Language, string>> = {
-  en: "Siamese, chocolate point. Partly established: some loci were measured. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: D (dilute), T (tabby) and Ti (ticked). The rest follows the breed's standard, the rules cat clubs write for it.",
-  es: "Siamés, chocolate point. Establecido en parte: se midieron algunos loci. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: C (color) y KIT (blanco), en 146 gatos. Elegido por el constructor, sin medir: D (diluido), T (atigrado) y Ti (ticked). El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
+  en: "Siamese, chocolate point. Partly established: some loci were measured. Measured in the DNA of cats of the breed: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: D (dilute), T (tabby) and Ti (ticked).",
+  es: "Siamés, chocolate point. Establecido en parte: se midieron algunos loci. Lo que se midió en el ADN de gatos de la raza: C (color) y KIT (blanco), en 146 gatos. Lo que eligió el constructor, sin medir: D (diluido), T (atigrado) y Ti (ticked).",
 };
 
 /** The line of the Siamese seal point, as section 5 writes it. */
 const SIAMESE_LINE: Readonly<Record<Language, string>> = {
-  en: "Siamese, seal point. Partly established: some loci were measured. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: B (brown), D (dilute), T (tabby) and Ti (ticked). The rest follows the breed's standard, the rules cat clubs write for it.",
-  es: "Siamés, seal point. Establecido en parte: se midieron algunos loci. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: C (color) y KIT (blanco), en 146 gatos. Elegido por el constructor, sin medir: B (marrón), D (diluido), T (atigrado) y Ti (ticked). El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
+  en: "Siamese, seal point. Partly established: some loci were measured. Measured in the DNA of cats of the breed: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: B (brown), D (dilute), T (tabby) and Ti (ticked).",
+  es: "Siamés, seal point. Establecido en parte: se midieron algunos loci. Lo que se midió en el ADN de gatos de la raza: C (color) y KIT (blanco), en 146 gatos. Lo que eligió el constructor, sin medir: B (marrón), D (diluido), T (atigrado) y Ti (ticked).",
 };
 
 for (const language of ["en", "es"] as const) {

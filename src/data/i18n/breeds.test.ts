@@ -43,4 +43,10 @@ describe("breeds.json", () => {
       }
     }
   });
+
+  test("no Spanish text has an ordinary space before a per cent sign", () => {
+    for (const [key, entry] of Object.entries(TEXTS)) {
+      expect(entry.es, key).not.toMatch(/ %/);
+    }
+  });
 });

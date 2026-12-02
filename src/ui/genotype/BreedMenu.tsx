@@ -59,6 +59,7 @@ export function BreedMenu({
   const breedId = useId();
   const colourId = useId();
   const lineId = useId();
+  const headingId = useId();
   const breedSelect = useRef<HTMLSelectElement>(null);
 
   // The breeds in the file's order, each with its entries, then sorted by
@@ -83,7 +84,10 @@ export function BreedMenu({
   const colourOff = varieties.length <= 1;
 
   return (
-    <div className={classOf(styles, "menu")}>
+    <section aria-labelledby={headingId} className={classOf(styles, "menu")}>
+      <h3 id={headingId} className={classOf(styles, "heading")}>
+        {menuWord("breeds.heading", language).node}
+      </h3>
       <div className={classOf(styles, "selects")}>
         <div className={classOf(styles, "field")}>
           <label htmlFor={breedId} className={classOf(styles, "label")}>
@@ -131,6 +135,11 @@ export function BreedMenu({
                 if (preset !== undefined) onChoose(preset);
               }}
             >
+              {chosen === null && (
+                <option value="">
+                  {menuWord("breeds.colourFirst", language).text}
+                </option>
+              )}
               {varieties.map((preset) => (
                 <option key={preset.id} value={preset.id}>
                   {varietyName(preset.variety, language).text}
@@ -144,6 +153,7 @@ export function BreedMenu({
         <div>
           <Button
             label={menuWord("breeds.back", language)}
+            variant="secondary"
             onPress={() => {
               // The button goes once pressed, so the focus moves to Breed
               // rather than being lost to the top of the page.
@@ -165,6 +175,14 @@ export function BreedMenu({
           </>
         )}
       </div>
-    </div>
+      {chosen !== null && (
+        <details className={classOf(styles, "meaning")}>
+          <summary className={classOf(styles, "meaningSummary")}>
+            {menuWord("breeds.meaning.summary", language).node}
+          </summary>
+          <p>{menuWord("breeds.meaning.text", language).node}</p>
+        </details>
+      )}
+    </section>
   );
 }

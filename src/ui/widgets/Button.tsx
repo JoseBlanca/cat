@@ -29,6 +29,11 @@ export interface ButtonProps {
   readonly describedBy?: string;
   /** Whether it is inactive: shown so, read so, and pressing it does nothing. */
   readonly inactive?: boolean;
+  /**
+   * `"primary"`, filled, the default; `"secondary"`, outlined, for an
+   * action that should not draw the eye, "Back to the cat before".
+   */
+  readonly variant?: "primary" | "secondary";
 }
 
 /** A button. */
@@ -37,10 +42,15 @@ export function Button({
   onPress,
   describedBy,
   inactive = false,
+  variant = "primary",
 }: ButtonProps): ReactElement {
   return (
     <AriaButton
-      className={classOf(styles, "button")}
+      className={
+        variant === "primary"
+          ? classOf(styles, "button")
+          : `${classOf(styles, "button")} ${classOf(styles, "secondary")}`
+      }
       onPress={() => {
         if (!inactive) {
           onPress();

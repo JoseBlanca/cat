@@ -26,6 +26,43 @@
   min-inline-size: 0;
 }
 
+.heading {
+  font-size: var(--text-base);
+}
+
+/* "What does this mean?": the browser's own disclosure, closed at first,
+   its summary a target of 24 CSS px, 44 on one column and on a touch
+   screen, underlined in the accent as the builder's "Why?". */
+.meaning {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.meaningSummary {
+  display: list-item;
+  inline-size: fit-content;
+  min-block-size: var(--target-min);
+  line-height: var(--target-min);
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.meaningSummary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (width < 52em), (pointer: coarse) {
+  .meaningSummary {
+    min-block-size: var(--target-touch);
+    line-height: var(--target-touch);
+  }
+}
+
 .label {
   font-weight: 600;
 }

@@ -32,7 +32,11 @@ export type MenuWord =
   | "breeds.colourLabel"
   | "breeds.none"
   | "breeds.hint"
-  | "breeds.back";
+  | "breeds.back"
+  | "breeds.heading"
+  | "breeds.colourFirst"
+  | "breeds.meaning.summary"
+  | "breeds.meaning.text";
 
 /** A word of the menu in a language. */
 export function menuWord(word: MenuWord, language: Language): Message {

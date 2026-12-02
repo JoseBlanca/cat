@@ -21,20 +21,20 @@ describe("the line of an entry", () => {
   test("Siamese, seal point, in English and in Spanish", () => {
     const preset = presetOf("siamese.sealPoint");
     expect(breedLine(preset, "en").text).toBe(
-      "Siamese, seal point. Partly established: some loci were measured. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: B (brown), D (dilute), T (tabby) and Ti (ticked). The rest follows the breed's standard, the rules cat clubs write for it.",
+      "Siamese, seal point. Partly established: some loci were measured. Measured in the DNA of cats of the breed: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: B (brown), D (dilute), T (tabby) and Ti (ticked).",
     );
     expect(breedLine(preset, "es").text).toBe(
-      "Siamés, seal point. Establecido en parte: se midieron algunos loci. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: C (color) y KIT (blanco), en 146 gatos. Elegido por el constructor, sin medir: B (marrón), D (diluido), T (atigrado) y Ti (ticked). El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
+      "Siamés, seal point. Establecido en parte: se midieron algunos loci. Lo que se midió en el ADN de gatos de la raza: C (color) y KIT (blanco), en 146 gatos. Lo que eligió el constructor, sin medir: B (marrón), D (diluido), T (atigrado) y Ti (ticked).",
     );
   });
 
   test("Siamese, chocolate point: B follows the standard, so it is not among the chosen loci", () => {
     const preset = presetOf("siamese.chocolatePoint");
     expect(breedLine(preset, "en").text).toBe(
-      "Siamese, chocolate point. Partly established: some loci were measured. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: D (dilute), T (tabby) and Ti (ticked). The rest follows the breed's standard, the rules cat clubs write for it.",
+      "Siamese, chocolate point. Partly established: some loci were measured. Measured in the DNA of cats of the breed: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: D (dilute), T (tabby) and Ti (ticked).",
     );
     expect(breedLine(preset, "es").text).toBe(
-      "Siamés, chocolate point. Establecido en parte: se midieron algunos loci. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: C (color) y KIT (blanco), en 146 gatos. Elegido por el constructor, sin medir: D (diluido), T (atigrado) y Ti (ticked). El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
+      "Siamés, chocolate point. Establecido en parte: se midieron algunos loci. Lo que se midió en el ADN de gatos de la raza: C (color) y KIT (blanco), en 146 gatos. Lo que eligió el constructor, sin medir: D (diluido), T (atigrado) y Ti (ticked).",
     );
   });
 
@@ -44,7 +44,7 @@ describe("the line of an entry", () => {
       "Persian, black. An example: the breed allows many colours, and this is one of them. Chosen by the builder: O (orange), B (brown), C (colour), D (dilute), I (silver), A (agouti), T (tabby), Ti (ticked), Sp (spotted) and KIT (white).",
     );
     expect(breedLine(preset, "es").text).toBe(
-      "Persa, negro. Un ejemplo: la raza admite muchos colores, y este es uno de ellos. Elegido por el constructor: O (naranja), B (marrón), C (color), D (diluido), I (plateado), A (agutí), T (atigrado), Ti (ticked), Sp (moteado) y KIT (blanco).",
+      "Persa, negro. Un ejemplo: la raza admite muchos colores, y este es uno de ellos. Lo que eligió el constructor: O (naranja), B (marrón), C (color), D (diluido), I (plateado), A (agutí), T (atigrado), Ti (ticked), Sp (moteado) y KIT (blanco).",
     );
   });
 
@@ -83,7 +83,7 @@ describe("the line of an entry", () => {
   test("the Himalayan takes the line of the standard, then the note on its hidden T", () => {
     const preset = presetOf("himalayan.sealPoint");
     expect(breedLine(preset, "en").text).toBe(
-      "Himalayan, seal point. Set by the breed's standard alone: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: B (brown), D (dilute), A (agouti), T (tabby) and Ti (ticked). The rest follows the standard, the rules cat clubs write for the breed.",
+      "Himalayan, seal point. Set by the breed's standard alone: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: B (brown), D (dilute), A (agouti), T (tabby) and Ti (ticked).",
     );
     expect(breedNotes(preset, "en").map((note) => note.message.text)).toEqual([
       "T (tabby) does not show in this cat, because a/a hides the stripes. Its tb/tb, classic tabby, comes from how common that allele is in the breed; we have not checked how many cats that figure rests on.",
