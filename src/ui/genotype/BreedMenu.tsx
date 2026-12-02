@@ -56,6 +56,8 @@ export interface BreedMenuProps {
   readonly heading?: Message;
   /** A line of the page's own under the menu's, the cross's for the mother; none otherwise. */
   readonly note?: Message;
+  /** The line before any choice, when the page's differs: the cross keeps the sex chromosomes. */
+  readonly hint?: Message;
 }
 
 /** The value of "No breed" in Breed, which no breed id can be. */
@@ -73,6 +75,7 @@ export function BreedMenu({
   language,
   heading,
   note,
+  hint,
 }: BreedMenuProps): ReactElement {
   const breedId = useId();
   const colourId = useId();
@@ -198,7 +201,7 @@ export function BreedMenu({
         ) : shown !== null ? (
           <p>{menuWord("breeds.loading", language).node}</p>
         ) : (
-          <p>{menuWord("breeds.hint", language).node}</p>
+          <p>{(hint ?? menuWord("breeds.hint", language)).node}</p>
         )}
         {note !== undefined && <p>{note.node}</p>}
       </div>

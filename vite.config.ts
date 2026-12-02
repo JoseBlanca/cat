@@ -42,6 +42,7 @@ export default defineConfig({
   input: {
     index: page("index"),
     builder: page("builder"),
+    cross: page("cross"),
     genes: page("genes"),
     guide: page("guide"),
     ...genePages,

@@ -1,0 +1,330 @@
+{
+  "cross.title": {
+    "es": "Simulador de cruces · Genética del pelaje del gato",
+    "en": "Cross simulator · Cat coat genetics"
+  },
+  "cross.heading": {
+    "es": "Simulador de cruces",
+    "en": "Cross simulator"
+  },
+  "cross.home": {
+    "es": "Inicio",
+    "en": "Home"
+  },
+  "cross.intro": {
+    "es": "Elige el genotipo de una madre y de un padre, y los {term:locus:plural} por los que agrupar a sus crías: verás qué crías pueden tener y en qué proporción.",
+    "en": "Choose the genotypes of a mother and a father, and the {term:locus:plural} to group their kittens by: you will see which kittens they can have, and in what proportions."
+  },
+  "cross.mother.heading": {
+    "es": "La madre (XX)",
+    "en": "The mother (XX)"
+  },
+  "cross.father.heading": {
+    "es": "El padre (XY)",
+    "en": "The father (XY)"
+  },
+  "cross.mother.editor": {
+    "es": "Genotipo de la madre",
+    "en": "Mother's genotype"
+  },
+  "cross.mother.prefix": {
+    "es": "Madre",
+    "en": "Mother"
+  },
+  "cross.father.editor": {
+    "es": "Genotipo del padre",
+    "en": "Father's genotype"
+  },
+  "cross.father.prefix": {
+    "es": "Padre",
+    "en": "Father"
+  },
+  "cross.mother.breed": {
+    "es": "Raza de la madre",
+    "en": "Mother's breed"
+  },
+  "cross.father.breed": {
+    "es": "Raza del padre",
+    "en": "Father's breed"
+  },
+  "cross.parents.note": {
+    "es": "La madre es XX y el padre XY. Un macho XXY no puede ser progenitor aquí, porque suele ser estéril. Las crías son XX o XY: una cría XXY nace de un error en la {term:meiosis}, que este simulador no modela.",
+    "en": "The mother is XX and the father XY. An XXY male cannot be a parent here, because such males are usually sterile. The kittens are XX or XY: an XXY kitten comes from an error in {term:meiosis}, which this simulator does not model.",
+    "sources": ["research 2.1", "research 4.2"]
+  },
+  "cross.breed.mother": {
+    "es": "Las variedades de raza están descritas como machos: la madre recibe el cromosoma X del macho dos veces, así que tiene el mismo alelo en sus dos X y su genotipo en O es {term:homozygous}. Cambia uno de sus alelos de O si quieres otra cosa.",
+    "en": "Breed varieties are described as males: the mother takes the male's X chromosome twice, so she has the same allele on both her X, {term:homozygous} at O. Change one of her O alleles for anything else."
+  },
+  "cross.phase.mother": {
+    "es": "Los dos cromosomas B1 de la madre",
+    "en": "The mother's two chromosomes B1",
+    "sources": ["research 6"]
+  },
+  "cross.phase.father": {
+    "es": "Los dos cromosomas B1 del padre",
+    "en": "The father's two chromosomes B1",
+    "sources": ["research 6"]
+  },
+  "cross.phase.value": {
+    "es": "{kit1} y {l1} en un cromosoma; {kit2} y {l2} en el otro.",
+    "en": "{kit1} and {l1} on one chromosome; {kit2} and {l2} on the other.",
+    "sources": ["research 6"]
+  },
+  "cross.phase.swap.mother": {
+    "es": "Intercambiar los alelos de L entre los dos cromosomas de la madre",
+    "en": "Swap the alleles of L between the mother's two chromosomes",
+    "sources": ["research 6"]
+  },
+  "cross.phase.swap.father": {
+    "es": "Intercambiar los alelos de L entre los dos cromosomas del padre",
+    "en": "Swap the alleles of L between the father's two chromosomes",
+    "sources": ["research 6"]
+  },
+  "cross.phase.why": {
+    "es": "KIT y L (<gene>FGF5</gene>) están en el mismo cromosoma, el B1. En un gato {term:heterozygous} en los dos, qué alelos van juntos en cada cromosoma, la {term:phase}, cambia las proporciones de las crías.",
+    "en": "KIT and L (<gene>FGF5</gene>) lie on the same chromosome, B1. In a cat {term:heterozygous} at both, which alleles sit together on each chromosome, the {term:phase}, changes the proportions among the kittens.",
+    "sources": ["research 6"]
+  },
+  "cross.focus.heading": {
+    "es": "Agrupar las crías por",
+    "en": "Group the kittens by"
+  },
+  "cross.focus.sex": {
+    "es": "Sexo",
+    "en": "Sex"
+  },
+  "cross.focus.oHasSex": {
+    "es": "O está en el cromosoma X, así que sus genotipos ya dicen el sexo: una cría O/Y tiene un solo X, con O, y un Y, y es macho.",
+    "en": "O is on the X chromosome, so its genotypes already give the sex: an O/Y kitten has one X, carrying O, and a Y, and is male.",
+    "sources": ["research 1.1"]
+  },
+  "cross.focus.none": {
+    "es": "No has elegido ningún locus, así que todas las crías van en una fila. Elige loci arriba para agruparlas.",
+    "en": "No locus is chosen, so every kitten is in one row. Choose loci above to group them."
+  },
+  "cross.grouping.heading": {
+    "es": "Clases",
+    "en": "Classes"
+  },
+  "cross.grouping.dominance": {
+    "es": "Por dominancia",
+    "en": "By dominance"
+  },
+  "cross.grouping.genotype": {
+    "es": "Por genotipo",
+    "en": "By genotype"
+  },
+  "cross.grouping.dash": {
+    "es": "B/– quiere decir B con cualquier alelo al que domine: B/B, B/b o B/b<sup>l</sup>, que dan el mismo gato.",
+    "en": "B/– means B with any allele it dominates: B/B, B/b or B/b<sup>l</sup>, which give the same cat.",
+    "sources": ["research 1.2"]
+  },
+  "cross.view.heading": {
+    "es": "Mostrar",
+    "en": "Show"
+  },
+  "cross.view.expected": {
+    "es": "Las proporciones esperadas",
+    "en": "The expected proportions"
+  },
+  "cross.view.sample": {
+    "es": "Una muestra al azar",
+    "en": "A random sample"
+  },
+  "cross.sample.size": {
+    "es": "Número de crías",
+    "en": "Number of kittens"
+  },
+  "cross.sample.size.range": {
+    "es": "Escribe un número entero de 1 a 10 000.",
+    "en": "Type a whole number from 1 to 10,000."
+  },
+  "cross.sample.new": {
+    "es": "Otra muestra",
+    "en": "New sample"
+  },
+  "cross.sample.note": {
+    "es": "Cada muestra es un reparto al azar distinto, como lo serían las crías de otros cruces iguales; las proporciones esperadas no cambian.",
+    "en": "Each sample is a different chance outcome, as the kittens of another, identical cross would be; the expected proportions do not change."
+  },
+  "cross.tooMany": {
+    "es": "Agrupar por estos loci da {count} clases, y la tabla muestra 256 como mucho. Desmarca algún locus.",
+    "en": "Grouping by these loci gives {count} classes, and the table shows at most 256. Uncheck a locus."
+  },
+  "cross.tooManyGenotype": {
+    "es": "Agrupar por estos loci da {count} clases, y la tabla muestra 256 como mucho. Desmarca algún locus o elige «Por dominancia».",
+    "en": "Grouping by these loci gives {count} classes, and the table shows at most 256. Uncheck a locus, or choose \"By dominance\"."
+  },
+  "cross.results.heading": {
+    "es": "Las crías",
+    "en": "The kittens"
+  },
+  "cross.table.caption": {
+    "es": "Las crías, agrupadas por {items}",
+    "en": "The kittens, grouped by {items}"
+  },
+  "cross.table.captionAll": {
+    "es": "Todas las crías, sin agrupar",
+    "en": "All the kittens, not grouped"
+  },
+  "cross.table.region": {
+    "es": "Tabla de las crías",
+    "en": "Table of the kittens"
+  },
+  "cross.col.cat": {
+    "es": "Cría",
+    "en": "Kitten"
+  },
+  "cross.col.class": {
+    "es": "Clase",
+    "en": "Class"
+  },
+  "cross.col.proportion": {
+    "es": "Proporción esperada",
+    "en": "Expected proportion"
+  },
+  "cross.col.observed": {
+    "es": "Crías en la muestra",
+    "en": "Kittens in the sample"
+  },
+  "cross.col.expected": {
+    "es": "Crías esperadas",
+    "en": "Kittens expected"
+  },
+  "cross.col.independent": {
+    "es": "Esperadas si KIT y L se heredaran por separado",
+    "en": "Expected if KIT and L were inherited independently",
+    "sources": ["research 6"]
+  },
+  "cross.class.all": {
+    "es": "Todas las crías",
+    "en": "All kittens"
+  },
+  "cross.class.female": {
+    "es": "hembra",
+    "en": "female"
+  },
+  "cross.class.male": {
+    "es": "macho",
+    "en": "male"
+  },
+  "cross.class.either": {
+    "es": "{a} o {b}",
+    "en": "{a} or {b}"
+  },
+  "cross.exact": {
+    "es": "{fraction} ({percent})",
+    "en": "{fraction} ({percent})"
+  },
+  "cross.approx": {
+    "es": "≈ {percent} (aprox.)",
+    "en": "≈ {percent} (approx.)",
+    "sources": ["research 6"]
+  },
+  "cross.drawing.name": {
+    "es": "Una cría de esta clase: {description}",
+    "en": "One kitten of this class: {description}"
+  },
+  "cross.drawing.note": {
+    "es": "Cada dibujo muestra el genotipo más frecuente entre las crías de su clase, también en los loci por los que no se agrupa; por el ligamiento entre KIT y L, puede que esos loci no sean los mismos en todas las clases. Todos se dibujan con el mismo azar y genes que no modelamos, así que dos dibujos solo se diferencian por su genotipo.",
+    "en": "Each drawing shows the commonest genotype among the kittens of its class, at the loci not grouped by too; because KIT and L are linked, those loci may differ between classes. All are drawn with the same chance and genes we don't model, so two drawings differ only by their genotypes.",
+    "sources": ["research 6"]
+  },
+  "cross.mark.dominanceAssumed": {
+    "es": "Que Sp domine sobre sp se supone; no está demostrado.",
+    "en": "That Sp is dominant over sp is assumed; it has not been demonstrated.",
+    "sources": ["research 1.2"]
+  },
+  "cross.mark.pairAssumed": {
+    "es": "Que S domine sobre w<sup>g</sup> se supone; no está demostrado.",
+    "en": "That S is dominant over w<sup>g</sup> is assumed; it has not been demonstrated.",
+    "sources": ["research 1.2"]
+  },
+  "cross.mark.dosageUnshown": {
+    "es": "I/I e I/i se dibujan iguales: no se ha demostrado ninguna diferencia entre ellos.",
+    "en": "I/I and I/i are drawn alike: no difference between them has been demonstrated.",
+    "sources": ["R12", "research 1.2"]
+  },
+  "cross.mark.independenceAssumed": {
+    "es": "No se conocen ni el gen ni el cromosoma de Sp. Aquí se modela como un solo locus que se hereda con independencia de los demás, aunque el moteado puede depender de más de un locus.",
+    "en": "Neither the gene nor the chromosome of Sp is known. It is modelled here as one locus, inherited independently of the others, though spotting may depend on more than one locus.",
+    "sources": ["R16", "research 1.2"]
+  },
+  "cross.mark.link": {
+    "es": "Nota {number}",
+    "en": "Note {number}"
+  },
+  "cross.others.heading": {
+    "es": "Los demás loci",
+    "en": "The other loci"
+  },
+  "cross.others.same": {
+    "es": "{locus}: todas las crías {genotype}",
+    "en": "{locus}: every kitten {genotype}"
+  },
+  "cross.others.parts": {
+    "es": "{locus}: {parts}",
+    "en": "{locus}: {parts}"
+  },
+  "cross.others.sex": {
+    "es": "Sexo: 1/2 hembras, 1/2 machos",
+    "en": "Sex: 1/2 female, 1/2 male"
+  },
+  "cross.linkage.note": {
+    "es": "Las proporciones «aprox.» dependen del {term:linkage} entre KIT y L (<gene>FGF5</gene>), que están en el mismo cromosoma, el B1. Un progenitor transmite un cromosoma {term:recombinant}, con el alelo de KIT de uno de sus cromosomas y el de L del otro, con una probabilidad estimada de 0,27, que podría estar entre 0,14 y 0,38: se ha calculado a partir de la distancia entre los dos genes, no se ha medido en cruces de gatos. Como están redondeados, estos porcentajes pueden no sumar 100.",
+    "en": "The proportions marked \"approx.\" depend on the {term:linkage} of KIT and L (<gene>FGF5</gene>), which lie on the same chromosome, B1. A parent passes on a {term:recombinant} chromosome, with the KIT allele of one of its chromosomes and the L allele of the other, with an estimated probability of 0.27, which could be anywhere from 0.14 to 0.38: it was worked out from the distance between the two genes, not measured in crosses of cats. Being rounded, these percentages need not add up to 100.",
+    "sources": ["research 6"]
+  },
+  "cross.chi.show": {
+    "es": "Ver la prueba de χ²",
+    "en": "Show the χ² test"
+  },
+  "cross.chi.model": {
+    "es": "Frente a las proporciones esperadas: χ² = {statistic}, con {df} grados de libertad; p = {p}.",
+    "en": "Against the expected proportions: χ² = {statistic}, with {df} degrees of freedom; p = {p}."
+  },
+  "cross.chi.independent": {
+    "es": "Frente a la herencia por separado de KIT y L: χ² = {statistic}, con {df} grados de libertad; p = {p}.",
+    "en": "Against independent inheritance of KIT and L: χ² = {statistic}, with {df} degrees of freedom; p = {p}.",
+    "sources": ["research 6"]
+  },
+  "cross.chi.meaning": {
+    "es": "{term:chiSquare} mide cuánto se apartan las crías contadas de las esperadas. {term:pValue} es la probabilidad de obtener una diferencia al menos tan grande entre lo observado y lo esperado si las crías siguieran esas proporciones.",
+    "en": "{term:chiSquare} measures how far the kittens counted are from those expected. {term:pValue} is the probability of a difference between observed and expected at least this large if the kittens followed those proportions."
+  },
+  "cross.chi.small": {
+    "es": "Alguna clase espera menos de 5 crías, y con recuentos esperados tan pequeños la prueba se considera poco fiable. Prueba con una muestra mayor.",
+    "en": "Some class expects fewer than 5 kittens, and with expected counts that small the test is considered unreliable. Try a larger sample.",
+    "sources": ["R94", "research 7"]
+  },
+  "cross.help.heading": {
+    "es": "Cómo funciona un cruce",
+    "en": "How a cross works"
+  },
+  "cross.help.body": {
+    "es": "Cada progenitor da a cada cría un alelo de cada locus, al azar. Los loci de cromosomas distintos se heredan por separado; KIT y L, que están en el mismo cromosoma, no del todo. Ti (<gene>DKK4</gene>) también está en el cromosoma B1, pero tan lejos de L que se hereda como si estuviera en otro. O está en el cromosoma X: un hijo recibe el X de su madre y el Y de su padre, y una hija un X de cada uno. Por eso un padre rojo y una madre negra tienen hijas carey e hijos negros.",
+    "en": "Each parent gives each kitten one allele of each locus, at random. Loci on different chromosomes are inherited independently; KIT and L, on the same chromosome, not quite. Ti (<gene>DKK4</gene>) is on chromosome B1 too, but so far from L that it is inherited as if it were on another. O is on the X chromosome: a son gets his mother's X and his father's Y, a daughter one X from each. So a red father and a black mother have tortoiseshell daughters and black sons.",
+    "sources": ["research 6", "research 7"]
+  },
+  "cross.announce.classes": {
+    "es": "{count} clases de crías.",
+    "en": "{count} classes of kittens."
+  },
+  "cross.announce.one": {
+    "es": "Una sola clase de crías.",
+    "en": "One class of kittens."
+  },
+  "cross.announce.sample": {
+    "es": "Nueva muestra de {n} crías.",
+    "en": "New sample of {n} kittens."
+  },
+  "cross.announce.tooMany": {
+    "es": "Demasiadas clases para la tabla: {count}.",
+    "en": "Too many classes for the table: {count}."
+  },
+  "cross.breed.hint": {
+    "es": "Si eliges una raza, cambian todos sus alelos; la madre sigue siendo XX y el padre XY.",
+    "en": "Choosing a breed replaces every allele; the mother stays XX and the father XY."
+  }
+}

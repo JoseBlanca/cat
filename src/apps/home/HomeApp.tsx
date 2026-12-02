@@ -3,7 +3,7 @@ import home from "../../data/i18n/home.json";
 import shell from "../../data/i18n/shell.json";
 import { classOf } from "../../ui/classOf.ts";
 import type { Language } from "../../ui/language.ts";
-import { builderHref, genesIndexHref } from "../../ui/siteLinks.ts";
+import { builderHref, crossHref, genesIndexHref } from "../../ui/siteLinks.ts";
 import styles from "./HomeApp.module.css";
 
 /** The props of the home page. */
@@ -28,6 +28,10 @@ export function HomeApp({ language }: HomeAppProps): ReactElement {
             {home["home.builder.link"][language]}
           </a>
           <p>{home["home.builder.about"][language]}</p>
+        </li>
+        <li>
+          <a href={crossHref(language)}>{home["home.cross.link"][language]}</a>
+          <p>{home["home.cross.about"][language]}</p>
         </li>
         <li>
           <a href={genesIndexHref(language)}>

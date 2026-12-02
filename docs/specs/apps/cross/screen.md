@@ -187,7 +187,23 @@ are at the end of this section. The sources are named after each group.
 | `cross.parents.note` | La madre es XX y el padre XY. Un macho XXY no puede ser progenitor aquí, porque suele ser estéril. Las crías son XX o XY: una cría XXY nace de un error en la <term>meiosis</term>, que este simulador no modela. | The mother is XX and the father XY. An XXY male cannot be a parent here, because such males are usually sterile. The kittens are XX or XY: an XXY kitten comes from an error in <term>meiosis</term>, which this simulator does not model. |
 | `cross.breed.mother` | Las variedades de raza están descritas como machos: la madre recibe el cromosoma X del macho dos veces, así que tiene el mismo alelo en sus dos X, es <term>homocigota</term> en O. Cambia uno de sus alelos de O si quieres otra cosa. | Breed varieties are described as males: the mother takes the male's X chromosome twice, so she has the same allele on both her X, <term>homozygous</term> at O. Change one of her O alleles for anything else. |
 
+| `cross.breed.hint` | Si eliges una raza, cambian todos sus alelos; la madre sigue siendo XX y el padre XY. | Choosing a breed replaces every allele; the mother stays XX and the father XY. |
+| `cross.home` | Inicio | Home |
+
 Sources: XXY usually sterile, research, sections 2.1 (row 14) and 4.2.
+
+Added in phase 2 of the plan, 2 December 2026: `cross.breed.hint`,
+since the breed menu's own line says a breed changes the sex
+chromosomes, which a parent of the cross keeps; and `cross.home`, the
+link to the home page. The term χ² moved from the button that opens the
+test, where a term's own button inside the summary of a disclosure is a
+control inside a control (axe, nested-interactive), to the first
+sentence of `cross.chi.meaning`. The page adds `cross.results.heading`,
+"Las crías" / "The kittens", the heading of the table's section;
+`cross.table.captionAll`, the caption with nothing in focus; and
+`cross.mark.link`, "Nota {number}" / "Note {number}", the name of a note
+mark. The Spanish of `cross.breed.mother` ends "y su genotipo en O es
+<term>homocigoto</term>", so that the glossary's word agrees.
 
 ### The phase
 
@@ -289,10 +305,10 @@ to 0.38 by Kosambi (decided by the owner, 2 December 2026).
 
 | key | es | en |
 |---|---|---|
-| `cross.chi.show` | Ver la prueba de <term>χ²</term> | Show the <term>χ²</term> test |
+| `cross.chi.show` | Ver la prueba de χ² | Show the χ² test |
 | `cross.chi.model` | Frente a las proporciones esperadas: χ² = {statistic}, con {df} grados de libertad; p = {p}. | Against the expected proportions: χ² = {statistic}, with {df} degrees of freedom; p = {p}. |
 | `cross.chi.independent` | Frente a la herencia por separado de KIT y L: χ² = {statistic}, con {df} grados de libertad; p = {p}. | Against independent inheritance of KIT and L: χ² = {statistic}, with {df} degrees of freedom; p = {p}. |
-| `cross.chi.meaning` | <term>p</term> es la probabilidad de obtener una diferencia al menos tan grande entre lo observado y lo esperado si las crías siguieran esas proporciones. | <term>p</term> is the probability of a difference between observed and expected at least this large if the kittens followed those proportions. |
+| `cross.chi.meaning` | <term>χ²</term> mide cuánto se apartan las crías contadas de las esperadas. <term>p</term> es la probabilidad de obtener una diferencia al menos tan grande entre lo observado y lo esperado si las crías siguieran esas proporciones. | <term>χ²</term> measures how far the kittens counted are from those expected. <term>p</term> is the probability of a difference between observed and expected at least this large if the kittens followed those proportions. |
 | `cross.chi.small` | Alguna clase espera menos de 5 crías, y con recuentos esperados tan pequeños la prueba se considera poco fiable. Prueba con una muestra mayor. | Some class expects fewer than 5 kittens, and with expected counts that small the test is considered unreliable. Try a larger sample. |
 
 χ² to two decimals, p to three, or "< 0,001" / "< 0.001". Source of
