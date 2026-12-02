@@ -14,7 +14,9 @@ of [`docs/use-cases.md`](../../use-cases.md), added with the draft.
 State: draft, 2 December 2026; revised, 2 December 2026, after a
 spec-reviewer; **revised again, 2 December 2026, after a first-reader**,
 who read it as the owner and, for the texts of the screen, as a
-secondary-school student. No code exists.
+secondary-school student; **approved by the owner on 2 December
+2026**, who will judge the look and the use of the menu on the built
+page. No code exists.
 
 It reads:
 - the research, [`docs/research/cat-coat-genetics-research.md`](../../research/cat-coat-genetics-research.md),
