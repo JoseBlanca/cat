@@ -412,7 +412,10 @@ of section 7 stops the build first (`docs/architecture.md`, section 6).
 
 ## 4. What the screen shows
 
-Under the last block of the editor, Hair, in the genotype's column:
+Under the last block of the editor, Hair, in the genotype's column,
+under its own heading, "A breed's cat" / "Un gato de raza", a heading of
+the third level, as the editor's blocks have (after the review of 2
+December 2026):
 
 - **The menu, two native selects side by side, "Breed" then "Colour"**
   ("Raza", "Color"), each with its visible label; decided by the owner
@@ -424,7 +427,9 @@ Under the last block of the editor, Hair, in the genotype's column:
     English and "Abisinio" in Spanish.
   - **Colour** lists the varieties of the chosen breed, the entries of
     that breed in the order of the file, each by its variety name, "seal
-    point". With "No breed" it is empty and disabled. For a breed with
+    point". With "No breed" it is disabled and holds one option, "Choose
+    a breed first" / "Elige antes una raza" (after the review of 2
+    December 2026). For a breed with
     one variety it is disabled and shows that variety, its text kept
     readable; a screen reader reads it as unavailable.
   - **Choosing a breed** sets its base entry, the first of the breed in
@@ -433,12 +438,18 @@ Under the last block of the editor, Hair, in the genotype's column:
   The entry chosen is the pair of the two; its full name, "Siamese, seal
   point", starts the line.
 - **The way back**, a button "Back to the cat before", while there is a
-  cat before (below).
+  cat before (below); a secondary button, outlined, not filled, so that
+  it does not draw the eye from the cat (after the review of 2 December
+  2026).
 - **The line** under them: with "No breed", that a breed replaces every
   allele; with an entry, the entry's full name, then how sure its
   genotype is, then its notes (section 5). The full name comes first
   because the line is the one place where the breed and the colour are
-  read together.
+  read together. With an entry, a disclosure closed by default, "What
+  does this mean?" / "¿Qué significa?", follows the line and its notes,
+  and holds once what the line's words mean, "measured", "chosen by the
+  builder" and the loci the line does not name, which every line
+  repeated before the review of 2 December 2026.
 
 **What the page holds.** Beside the genotype, the spare X and the seeds,
 the page holds the chosen entry's full id, or none, from which both
@@ -458,7 +469,7 @@ stays on the menu.
 
 **Any other change of the genotype**, a toggle of an allele or of the
 sex chromosomes, sets the chosen entry to none, so Breed shows "No
-breed" and Colour is empty and disabled. Choosing the same entry again loads its genotype again, which
+breed" and Colour is disabled, with "Choose a breed first". Choosing the same entry again loads its genotype again, which
 undoes those changes. Choosing "No breed" changes nothing but the
 two selects and the line.
 
@@ -484,7 +495,7 @@ the first breed chosen there keeps the wild type as its cat before.
 
 | state | what the user sees | what they can do |
 |---|---|---|
-| first open | Breed at "No breed", Colour empty and disabled, and the line "Choosing a breed replaces every allele and the sex chromosomes." | choose a breed |
+| first open | Breed at "No breed", Colour disabled with "Choose a breed first", and the line "Choosing a breed replaces every allele and the sex chromosomes." | choose a breed |
 | an entry chosen | Breed at the breed, Colour at the variety, disabled when the breed has one; the editor at the entry's genotype, every row; the cat; "Back to the cat before"; the line, starting with the entry's name, with its notes | change an allele; choose another breed or colour; go back |
 | an entry that leaves something to chance | the Ragdoll's mitted and bicolour, the Turkish Van and the Norwegian Forest Cat (S), the Turkish Angora (W, eyes not forced): the row of four other cats, or the active re-roll button before that branch is merged; the note on the grade of white | compare the cats: a Van with less white than a show Van, as its note says |
 | masked | the loci chosen by the builder that another locus hides: T under a/a or Ti<sup>A</sup>/Ti<sup>A</sup>; every colour locus under the Angora's W. The line lists them among the chosen ones, and the notes on T and on the Angora say why they do not show | |
@@ -534,15 +545,19 @@ which starts with the same name, marks them.
 | `breeds.list.last` | {list} y {last} | {list} and {last} |
 | `breeds.hint` | Si eliges una raza, cambian todos los alelos y los cromosomas sexuales. | Choosing a breed replaces every allele and the sex chromosomes. |
 | `breeds.back` | Volver al gato de antes | Back to the cat before |
+| `breeds.heading` | Un gato de raza | A breed's cat |
+| `breeds.colourFirst` | Elige antes una raza | Choose a breed first |
+| `breeds.meaning.summary` | ¿Qué significa? | What does this mean? |
+| `breeds.meaning.text` | Medido: en el ADN de gatos de la raza, 9 de cada 10 o más llevan los alelos de este color. Elegido por el constructor: un alelo que el constructor escogió, no una medida. Los loci que la línea no nombra siguen el estándar de la raza, las reglas que los clubes felinos escriben para ella. | Measured: in the DNA of cats of the breed, 9 in 10 or more carry this look's alleles. Chosen by the builder: an allele the builder picked, not a measurement. The loci the line does not name follow the breed's standard, the rules cat clubs write for it. |
 | `breeds.rating.established` | Establecido: se midió cada locus que fija la raza | Established: every locus the breed fixes was measured |
 | `breeds.rating.partly` | Establecido en parte: se midieron algunos loci | Partly established: some loci were measured |
 | `breeds.rating.standard` | Fijado solo por el estándar de la raza | Set by the breed's standard alone |
 | `breeds.rating.example` | Un ejemplo | An example |
 | `breeds.rating.model` | Un modelo de los criadores | A breeders' model |
-| `breeds.line.measured` | {entry}. {rating}. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: {groups}. Elegido por el constructor, sin medir: {chosen}. El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella. | {entry}. {rating}. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: {groups}. Chosen by the builder, not measured: {chosen}. The rest follows the breed's standard, the rules cat clubs write for it. |
-| `breeds.line.model` | {entry}. {rating}. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: {groups}. Elegido por el constructor, sin medir: {chosen}. KIT (blanco) sigue lo que creen los criadores. El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella. | {entry}. {rating}. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: {groups}. Chosen by the builder, not measured: {chosen}. KIT (white) follows what breeders believe. The rest follows the breed's standard, the rules cat clubs write for it. |
-| `breeds.line.standard` | {entry}. {rating}: ningún estudio del ADN midió este aspecto en gatos suficientes de la raza. Elegido por el constructor, sin medir: {chosen}. El resto sigue el estándar, las reglas que los clubes felinos escriben para la raza. | {entry}. {rating}: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: {chosen}. The rest follows the standard, the rules cat clubs write for the breed. |
-| `breeds.line.example` | {entry}. {rating}: la raza admite muchos colores, y este es uno de ellos. Elegido por el constructor: {chosen}. | {entry}. {rating}: the breed allows many colours, and this is one of them. Chosen by the builder: {chosen}. |
+| `breeds.line.measured` | {entry}. {rating}. Lo que se midió en el ADN de gatos de la raza: {groups}. Lo que eligió el constructor, sin medir: {chosen}. | {entry}. {rating}. Measured in the DNA of cats of the breed: {groups}. Chosen by the builder, not measured: {chosen}. |
+| `breeds.line.model` | {entry}. {rating}. Lo que se midió en el ADN de gatos de la raza: {groups}. Lo que eligió el constructor, sin medir: {chosen}. KIT (blanco) sigue lo que creen los criadores. | {entry}. {rating}. Measured in the DNA of cats of the breed: {groups}. Chosen by the builder, not measured: {chosen}. KIT (white) follows what breeders believe. |
+| `breeds.line.standard` | {entry}. {rating}: ningún estudio del ADN midió este color en gatos suficientes de la raza. Lo que eligió el constructor, sin medir: {chosen}. | {entry}. {rating}: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: {chosen}. |
+| `breeds.line.example` | {entry}. {rating}: la raza admite muchos colores, y este es uno de ellos. Lo que eligió el constructor: {chosen}. | {entry}. {rating}: the breed allows many colours, and this is one of them. Chosen by the builder: {chosen}. |
 | `breeds.line.group` | {loci}, en {n} gatos | {loci}, in {n} cats |
 | `breeds.announce.chosen` | {entry}: genotipo cargado. {rating}. {cat} | {entry}: genotype loaded. {rating}. {cat} |
 | `breeds.announce.left` | El genotipo ya no es el de la raza elegida. | The genotype is no longer the breed's. |
@@ -572,30 +587,31 @@ How the placeholders are filled:
 lines in full, without their notes:
 
 - **Siamese, seal point**: "Siamese, seal point. Partly established:
-  some loci were measured. Measured in the DNA of cats of the breed,
-  where 9 in 10 or more carry this look's alleles: C (colour) and KIT
-  (white), in 146 cats. Chosen by the builder, not measured: B (brown),
-  D (dilute), T (tabby) and Ti (ticked). The rest follows the breed's
-  standard, the rules cat clubs write for it." / "Siamés, <en>seal
-  point</en>. Establecido en parte: se midieron algunos loci. Medido en
-  el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos
-  de este aspecto: C (color) y KIT (blanco), en 146 gatos. Elegido por
-  el constructor, sin medir: B (marrón), D (diluido), T (atigrado) y Ti
-  (<en>ticked</en>). El resto sigue el estándar de la raza, las reglas
-  que los clubes felinos escriben para ella."
+  some loci were measured. Measured in the DNA of cats of the breed: C
+  (colour) and KIT (white), in 146 cats. Chosen by the builder, not
+  measured: B (brown), D (dilute), T (tabby) and Ti (ticked)." /
+  "Siamés, <en>seal point</en>. Establecido en parte: se midieron
+  algunos loci. Lo que se midió en el ADN de gatos de la raza: C (color)
+  y KIT (blanco), en 146 gatos. Lo que eligió el constructor, sin
+  medir: B (marrón), D (diluido), T (atigrado) y Ti (<en>ticked</en>)."
 - **Siamese, chocolate point**: the same, but for its name, and "Chosen
   by the builder, not measured: D (dilute), T (tabby) and Ti (ticked)." /
-  "Elegido por el constructor, sin medir: D (diluido), T (atigrado) y Ti
-  (<en>ticked</en>).": b/b at B is what the name of the variety asks,
+  "Lo que eligió el constructor, sin medir: D (diluido), T (atigrado) y
+  Ti (<en>ticked</en>).": b/b at B is what the name of the variety asks,
   so B follows the standard.
 - **Persian, black**: "Persian, black. An example: the breed allows many
   colours, and this is one of them. Chosen by the builder: O (orange),
   B (brown), C (colour), D (dilute), I (silver), A (agouti), T (tabby),
   Ti (ticked), Sp (spotted) and KIT (white)." / "Persa, negro. Un
-  ejemplo: la raza admite muchos colores, y este es uno de ellos.
-  Elegido por el constructor: O (naranja), B (marrón), C (color), D
+  ejemplo: la raza admite muchos colores, y este es uno de ellos. Lo que
+  eligió el constructor: O (naranja), B (marrón), C (color), D
   (diluido), I (plateado), A (agutí), T (atigrado), Ti
   (<en>ticked</en>), Sp (moteado) y KIT (blanco)."
+
+The Spanish line writes "Lo que se midió…:" and "Lo que eligió el
+constructor…:" rather than a bare participle before a list, and every
+"N %" in Spanish has a no-break space before the sign (after the review
+of 2 December 2026).
 
 **The notes**, added after the line, a sentence or two each, with their
 sources. The first six say what the research marks uncertain in the
@@ -610,7 +626,7 @@ draw.
 | `breeds.note.tabbyHiddenSomali` | Somali (4) | T (atigrado) no se ve en este gato, porque {TiATiA} oculta las rayas del cuerpo. Su {tbtb}, atigrado clásico, sale de lo frecuente que es ese alelo en el abisinio; no hemos comprobado en cuántos gatos se basa esa cifra. | T (tabby) does not show in this cat, because {TiATiA} hides the stripes of the body. Its {tbtb}, classic tabby, comes from how common that allele is in the Abyssinian; we have not checked how many cats that figure rests on. | R13, research 11.3, 12.5, 12.11 |
 | `breeds.note.chartreux` | Chartreux | Ninguno de 84 cartujos analizados llevaba W ni S, los alelos de KIT que dan un gato blanco o con manchas blancas. Pero 18 llevaban dos copias de {wg}, que en el sagrado de Birmania da las patas blancas (guantes), y no tenían guantes. El constructor los dibujaría, así que este cartujo lleva {ww}. No se sabe por qué no los tienen. | None of 84 Chartreux tested carried W or S, the KIT alleles that make a cat white or white-spotted. But 18 carried two copies of {wg}, which gives white paws (gloves) in the Birman, and had no gloves. The builder would draw them, so this Chartreux carries {ww}. Why they have none is not known. | R87, research 12.4, 12.11 |
 | `breeds.note.van` | Turkish Van (2) | Los 40 van turcos analizados llevaban dos copias de S o de W; la prueba no distingue una de otra, y que sean {SS} es lo que los investigadores deducen de su aspecto. Cuánto blanco tiene un gato depende también del azar y de genes que no modelamos, así que este puede tener menos que un van de exposición. | All 40 Turkish Vans tested carried two copies of S or W; the test cannot tell them apart, and that they are {SS} is what the researchers read from their look. How much white a cat has also depends on chance and on genes we don't model, so this one may have less than a show Van. | R87, research 12.7, 12.11, 4.5 |
-| `breeds.note.ragdollModel` | Ragdoll mitted, bicolour | Que el <en>mitted</en> sea {Sw} y el bicolor {SS} es lo que creen los criadores, no una medida: el 83 % de 1115 ragdolls analizados llevan S o W en <gene>KIT</gene>, pero el estudio no los separa por dibujo. | That the mitted is {Sw} and the bicolour {SS} is what breeders believe, not a measurement: 83% of 1,115 Ragdolls tested carry S or W at <gene>KIT</gene>, but the study does not sort them by pattern. | R87, research 12.2, 12.11 |
+| `breeds.note.ragdollModel` | Ragdoll mitted, bicolour | Que el <en>mitted</en> sea {Sw} y el bicolor {SS} es lo que creen los criadores, no una medida: el 83 % de 1115 ragdolls analizados llevan S o W en <gene>KIT</gene>, pero el estudio no los separa por dibujo. | That the mitted is {Sw} and the bicolour {SS} is what breeders believe, not a measurement: 83% of 1,115 Ragdolls tested carry S or W at <gene>KIT</gene>, but the study does not sort them by pattern. | R87, research 12.2, 12.11 |
 | `breeds.note.burmese` | Burmese (4) | Ningún estándar fija Ti (<en>ticked</en>): el constructor pone {TiATiA}, lo que llevaban 11 de 13 burmeses analizados, el genotipo más probable, y en un pelaje liso el <en>ticked</en> no se ve en ningún caso. | No standard sets Ti (ticked): the builder puts {TiATiA}, what 11 of 13 Burmese tested carried, the likelier genotype, and on a solid coat ticking does not show either way. | R14, research 11.3, 12.3 |
 | `breeds.note.spots` | Egyptian Mau silver and bronze spotted, Ocicat (4), Bengal | El constructor dibuja las motas con el locus Sp, cuyo gen no se conoce, así que cómo funciona aquí es una suposición. | The builder draws the spots with the Sp locus, whose gene is not known, so how it works here is an assumption. | research 10.10, 12.1 |
 | `breeds.note.bengal` | Bengal | No se dibujan las rosetas ni el dibujo marmóreo: vienen de variación cuyo gen no se conoce, así que este bengalí parece un atigrado moteado. Tampoco el <en>charcoal</en>, de un alelo del agutí, A<sup>Pbe</sup>, que el constructor no ofrece, ni el brillo (<en>glitter</en>), ligado al gen <gene>FGFR2</gene>. | Rosettes and the marble pattern are not drawn: they come from variation whose gene is not known, so this Bengal looks like a spotted tabby. Nor are charcoal, from an allele of agouti, A<sup>Pbe</sup>, that the builder does not offer, and glitter, tied to the <gene>FGFR2</gene> gene. | R46, R47, research 12.6, 12.9 |
@@ -635,18 +651,24 @@ its own note.
 
 **The breeds** (`breeds.breed.<id>`) and **the varieties**
 (`breeds.variety.<id>`), names only, which need no source; in Spanish,
-the breeders' English terms carry `<en>`:
+the breeders' English terms and the breed names kept in English carry
+`<en>`, and a variety keeps the English order of its words, as "seal
+point" does (after the review of 2 December 2026):
 
 | breeds, en / es |
 |---|
-| Abyssinian / Abisinio; Balinese / Balinés; Bengal / Bengalí; Birman / Sagrado de Birmania; Bombay / Bombay; British Shorthair / Británico de pelo corto; Burmese / Burmés; Chartreux / Cartujo; Colorpoint Shorthair / Colorpoint Shorthair; Egyptian Mau / Mau egipcio; Exotic Shorthair / Exótico de pelo corto; Havana / Havana; Himalayan / Himalayo; Korat / Korat; Maine Coon / Maine Coon; Nebelung / Nebelung; Neva Masquerade / Neva Masquerade; Norwegian Forest Cat / Bosque de Noruega; Ocicat / Ocicat; Oriental Shorthair / Oriental de pelo corto; Persian / Persa; Ragdoll / Ragdoll; Russian / Ruso; Siamese / Siamés; Siberian / Siberiano; Singapura / Singapura; Somali / Somalí; Tonkinese / Tonkinés; Turkish Angora / Angora turco; Turkish Van / Van turco |
+| Abyssinian / Abisinio; Balinese / Balinés; Bengal / Bengalí; Birman / Sagrado de Birmania; Bombay / Bombay; British Shorthair / Británico de pelo corto; Burmese / Burmés; Chartreux / Cartujo; Colorpoint Shorthair / `<en>Colorpoint Shorthair</en>`; Egyptian Mau / Mau egipcio; Exotic Shorthair / Exótico de pelo corto; Havana / Havana; Himalayan / Himalayo; Korat / Korat; Maine Coon / `<en>Maine Coon</en>`; Nebelung / Nebelung; Neva Masquerade / `<en>Neva Masquerade</en>`; Norwegian Forest Cat / Bosque de Noruega; Ocicat / Ocicat; Oriental Shorthair / Oriental de pelo corto; Persian / Persa; Ragdoll / Ragdoll; Russian / Ruso; Siamese / Siamés; Siberian / Siberiano; Singapura / Singapura; Somali / Somalí; Tonkinese / Tonkinés; Turkish Angora / Angora turco; Turkish Van / Van turco |
 
 | varieties, en / es |
 |---|
-| seal, chocolate, blue, lilac point / `<en>seal point</en>`, `<en>chocolate point</en>`, `<en>blue point</en>`, `<en>lilac point</en>`; red, cream point / `<en>red point</en>`, `<en>cream point</en>`; seal, chocolate, blue, lilac colourpoint / colorpoint `<en>seal</en>`, `<en>chocolate</en>`, `<en>blue</en>`, `<en>lilac</en>`; seal mitted / `<en>mitted</en>` `<en>seal</en>`; seal bicolour / bicolor `<en>seal</en>`; seal, blue tabby point / `<en>seal tabby point</en>`, `<en>blue tabby point</en>`; sable, champagne, blue, platinum / `<en>sable</en>`, `<en>champagne</en>`, azul, platino; natural mink, solid, point / `<en>mink</en>` natural, sólido natural, `<en>point</en>` natural; sepia agouti / sepia agutí; black / negro; blue / azul; black (GCCF) / negro (GCCF); silver-tipped blue / azul con puntas plateadas; chocolate / chocolate; lilac (TICA) / lila (TICA); blue (British Blue) / azul (British Blue); ruddy, sorrel, blue, fawn / `<en>ruddy</en>`, `<en>sorrel</en>`, azul, `<en>fawn</en>`; silver spotted, bronze spotted, smoke / plateado moteado, bronce moteado, `<en>smoke</en>`; tawny, chocolate, blue, lavender spotted / `<en>tawny</en>` moteado, chocolate moteado, azul moteado, `<en>lavender</en>` moteado; brown spotted / marrón moteado; red, cream van / van rojo, van crema; white / blanco; ebony, havana / ébano, `<en>havana</en>`; brown classic tabby / atigrado clásico marrón; brown mackerel tabby with white (Norwegian Forest Cat), brown mackerel tabby (Siberian) / atigrado rayado marrón con blanco, atigrado rayado marrón |
+| seal, chocolate, blue, lilac point / `<en>seal point</en>`, `<en>chocolate point</en>`, `<en>blue point</en>`, `<en>lilac point</en>`; red, cream point / `<en>red point</en>`, `<en>cream point</en>`; seal, chocolate, blue, lilac colourpoint / `<en>seal</en>` colorpoint, `<en>chocolate</en>` colorpoint, `<en>blue</en>` colorpoint, `<en>lilac</en>` colorpoint; seal mitted / `<en>seal mitted</en>`; seal bicolour / `<en>seal</en>` bicolor; seal, blue tabby point / `<en>seal tabby point</en>`, `<en>blue tabby point</en>`; sable, champagne, blue, platinum / `<en>sable</en>`, `<en>champagne</en>`, azul, platino; natural mink, solid, point / `<en>natural mink</en>`, sólido natural, `<en>natural point</en>`; sepia agouti / sepia agutí; black / negro; blue / azul; black (GCCF) / negro (GCCF); silver-tipped blue / azul con puntas plateadas; chocolate / chocolate; lilac (TICA) / lila (TICA); blue (British Blue) / azul (`<en>British Blue</en>`); ruddy, sorrel, blue, fawn / `<en>ruddy</en>`, `<en>sorrel</en>`, azul, `<en>fawn</en>`; silver spotted, bronze spotted, smoke / plateado moteado, bronce moteado, `<en>smoke</en>`; tawny, chocolate, blue, lavender spotted / `<en>tawny</en>` moteado, chocolate moteado, azul moteado, `<en>lavender</en>` moteado; brown spotted / marrón moteado; red, cream van / van rojo, van crema; white / blanco; ebony, havana / ébano, `<en>havana</en>`; brown classic tabby / atigrado clásico marrón; brown mackerel tabby with white (Norwegian Forest Cat), brown mackerel tabby (Siberian) / atigrado rayado marrón con blanco, atigrado rayado marrón |
 
 ## 6. Accessibility
 
+- **Heading.** The menu's heading, "A breed's cat", is of the third
+  level, under the genotype's, so a screen reader can move to it by
+  headings. The disclosure "What does this mean?" is the browser's own,
+  in the order of the Tab key after the way back, closed at first.
 - **Names.** Each select is named by its visible label, joined to it in
   the HTML, and both are described by the line through
   `aria-describedby`, so a screen reader reads how sure the entry is
@@ -742,7 +764,7 @@ the spacing of the button and the line.
 **In Vitest, under jsdom**, the menu: each label names its select; both
 are described by the line; Breed's first option is "No breed", then the
 30 breeds, "Abyssinian" first in English and "Abisinio" first in
-Spanish; Colour is empty and disabled with "No breed", lists the
+Spanish; Colour is disabled with "Choose a breed first" alone with "No breed", lists the
 Siamese's four varieties with the Siamese, and is disabled showing its
 one variety with the Bombay; the button shows only with a cat before,
 and after its press the focus is on Breed. (Decided by the owner on 2
