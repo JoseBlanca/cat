@@ -132,36 +132,45 @@ the breed standard and which are assumed. Specified on 2 December 2026
 ## The cross simulator
 
 A mother and a father, each with a genotype at every locus, and their
-kittens grouped by the loci the user chooses, each class drawn, with its
-exact proportion and, on request, a random sample counted beside it.
-The cases C1 to C4 were approved by the owner on 2 December 2026
-([`docs/designs/cross-simulator.md`](designs/cross-simulator.md),
+kittens, one class per row, by phenotype, how the kitten looks as its
+genes decide it, or by genotype, at the loci the kittens can differ at;
+each class drawn, with its exact proportion and, on request, a random
+sample counted beside it; a cross of more than 16 classes as a file to
+download. The cases C1 to C4 were approved by the owner on 2 December
+2026 ([`docs/designs/cross-simulator.md`](designs/cross-simulator.md),
 [`docs/specs/apps/cross/screen.md`](specs/apps/cross/screen.md)), and
 built the same day on the branch `crosses`, at `/cat_coat/cross/`
-([`docs/plans/cross-simulator.md`](plans/cross-simulator.md)).
+([`docs/plans/cross-simulator.md`](plans/cross-simulator.md)); amended
+the same day after the owner tried the page, a draft.
 
 **C1. See the proportions of a cross.** A teacher projects B/b D/d ×
-B/b D/d grouped by B and D and shows 9:3:3:1, then the same cross by
-genotype, 1:2:1:2:4:2:1:2:1, to show what dominance hides; or a red
-father and a black mother, grouped by O, for tortoiseshell daughters and
+B/b D/d and shows black, blue, chocolate and lilac in 9:3:3:1, then the
+same cross by genotype, 1:2:1:2:4:2:1:2:1, to show what dominance hides;
+or a red father and a black mother, for tortoiseshell daughters and
 black sons, and the reciprocal cross. A student checks the fraction of
-their own Punnett square against the table.
+their own Punnett square against the table. A larger cross, more than
+16 classes, the teacher downloads and opens in a spreadsheet.
 
-**C2. Test a sample against what is expected.** A teacher asks each
+**C2. Compare a sample with what is expected.** A teacher asks each
 student for a random sample of 100 or 200 kittens of a cross; each
 student gets a different one, compares the kittens counted in each class
-with those expected, and computes χ². The sample can be made larger to
-see the counts come closer to the proportions.
+with those expected, and computes χ² by hand or in a spreadsheet from
+the downloaded file. The sample can be made larger to see the counts
+come closer to the proportions. The page does not compute the test
+(decided by the owner, 2 December 2026).
 
 **C3. See two linked genes.** A student crosses a cat heterozygous at
 KIT and L with one w⁺/w⁺ l/l, sees four classes that are not 1:1:1:1,
 swaps the phase of the heterozygous parent and sees the proportions
-exchange; with a sample, tests it against independent inheritance.
+exchange; with a sample, compares the counts with those expected under
+independent inheritance.
 
-**C4. Find what a parent hides.** A white parent, W/w⁺, crossed with a
-coloured one: half the kittens white, and among the coloured half the
-colours the white parent carried, drawn. Two classes drawn alike, both
-white, show an epistasis.
+**C4. See one locus hide another.** A white parent, W/w⁺ B/b, crossed
+with a coloured one: by phenotype, half the kittens white in one row,
+and among the coloured half the colours the white parent carried,
+drawn; by genotype, the white kittens split into rows drawn alike. W/w⁺
+B/b × W/w⁺ B/b gives 12:3:1, a dominant epistasis; C/c B/b × C/c B/b
+gives 9:3:4, black, chocolate and albino, a recessive one.
 
 ## Later
 

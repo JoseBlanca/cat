@@ -304,3 +304,41 @@ Before the pieces, Chromium ×6 gave 75 to 111 ms for a new sample and
 fewer tries of the table at ×6, and on scrolling, a frame that draws a
 cat; the cap of the sample stays 10,000, since no piece of it passes 50
 ms at ×4.
+
+## Changes after the owner tried the page, 2 December 2026
+
+The owner tried the built page, not deployed, and decided four changes
+before it is: the loci in the table found by the core, the views by
+phenotype and by genotype, no χ² test on the page, and a download of the
+table, which replaces the table past 16 rows (design, section 9; module
+spec and screen spec, amended the same day). The specs are amended
+first and approved before this work starts. The work, as phase 4:
+
+- **The core.** `src/core/phenotypeClass.ts`, new, test first: the
+  table of parts of the module spec, section 1, with its properties.
+  `cross.ts`: the loci in the table and the fixed loci; `offspring(p,
+  view)` in place of the focus and the grouping; the classes by
+  phenotype from the combinations of the units' classes, with their
+  order, representative, sample and marks of a hiding;
+  `independenceAssumed` for the offspring; `MAX_CLASSES` 2,048. Every
+  cross of the module spec's section 4 as a literal test; the tests of
+  the focus and of the grouping by dominance go, those of `chiSquare`
+  stay. `core.md`'s section on the cross rewritten.
+- **The screen.** The checkboxes and the radio buttons "By dominance /
+  By genotype" out, "By phenotype / By genotype" in; the χ² button, its
+  texts and its warning out; the descriptions of the phenotype classes;
+  the notes of a hiding; the sentence of the fixed loci; past 16 rows,
+  `cross.many` instead of the table; the download, its file and its
+  announcement; the glossary's χ² and p out, phenotype and genotype in;
+  the texts of `cross.json` as the screen spec's section 4. The flows of
+  the screen spec's section 7 in Playwright, with axe, and the file
+  opened by hand in Excel and in LibreOffice Calc in both languages.
+- **The measures.** On the built site, in Chromium slowed four times: a
+  cross of 2,048 classes in each view, and its file, against 50 ms; the
+  cap goes down if it passes. The first load gzipped against 200 KB.
+  `docs/architecture.md`, sections 1, 2, 5, 10 and 14, as the design's
+  section 9 lists.
+
+Then the code review of the building skill, and the screen seen in a
+browser in both languages and both themes, before the owner is asked
+again to deploy.

@@ -14,7 +14,11 @@ of small expected counts, the χ² test computed by the page behind a
 button, no cross in a link until the builder's link has its format, and
 the address `/cat_coat/cross/`. It revises sections 1, 2, 5, 6, 7, 12,
 14 and 15 of [`docs/architecture.md`](../architecture.md), listed in
-section 6 below; those revisions were made there on approval. The
+section 6 below; those revisions were made there on approval.
+**Amended on 2 December 2026, after the owner tried the page**, a
+draft: section 9 replaces the loci in focus of D1 and its cap, D6, the
+table of any size of D8, D9 and the state of D10, and adds a download
+and a module of the core; read it before those sections. The
 module spec is
 [`docs/specs/core/cross.md`](../specs/core/cross.md) and the screen
 spec [`docs/specs/apps/cross/screen.md`](../specs/apps/cross/screen.md).
@@ -511,3 +515,125 @@ each as recommended; these were the open points of the revised draft:
   foresaw and in English like `/builder/` and `/genes/`. Not taken:
   `/cruce/` and `/crosses/`. It is hard to undo once teachers link to
   it.
+
+## 9. Amendment of 2 December 2026, after the owner tried the page
+
+The owner used the built page, not yet deployed, and decided four
+changes the same day. This section is the argument for how they fit;
+the module spec and the screen spec, amended the same day, hold the
+details. Where it disagrees with sections 1 to 8, it holds.
+
+**What the owner decided**, each with the option not taken:
+1. **The loci in the table are found, not chosen.** A locus is left
+   out, **fixed**, when every kitten has the same genotype at it: both
+   parents homozygous, B/B × b/b giving only B/b; at O, the mother
+   homozygous and the father's X carrying her allele. The fixed loci are
+   listed under the table. The sex is in a class only through O. Not
+   taken: the checkboxes of the loci in focus (D1, D6), whose purpose
+   the owner did not see; with this rule there is nothing to choose.
+2. **Two views: by phenotype and by genotype.** By phenotype is the coat
+   as the kitten looks, with the epistasis applied: every W kitten one
+   class, white; every c/c kitten one class, albino; a/a hiding the
+   pattern. Not taken: "by dominance", a class of dominance per locus,
+   B/– d/d (D6).
+3. **No χ² test on the page**, "at least for now". `chiSquare` stays in
+   the core with its tests, for the problems for class. Not taken: the
+   test behind its button (D9, section 8, decision 7).
+4. **More than 16 rows: a download instead of the table**, and the
+   download offered with the table too; the owner suggested CSV. Not
+   taken: a table of up to 256 rows (D8).
+
+### D11. The phenotype class: a function of the reaction norm, in a module of its own
+
+A class by phenotype is what the kitten's reaction norm decides of its
+look, with every part the chain hides left out: `phenotypeClass(norm)`
+in a new module of the core, `src/core/phenotypeClass.ts`, beside
+`reactionNorm.ts`, whose types it reads. It takes no seed, so what
+chance draws never splits a class, the rule the architecture stated
+before the approved version replaced it (`docs/architecture.md`,
+section 1, "What was revised": the class name of the reaction norm,
+never built). This brings it back, as a class and not as a name of a
+registry: its words are made by the screen.
+
+The options were three. A class made by the cross from the classes of
+dominance of each locus, with rules of epistasis written in `cross.ts`:
+a second copy of the chain's rules, which could disagree with the
+drawing (invariant 10). A class read from the drawing's plan,
+`planCat`: the plan holds colours and what chance drew, so it would
+split classes by the seed. A function of the reaction norm reads the
+chain once and is pure; it is chosen. It lives in its own module
+because the problems for class will ask the same question of a
+genotype without a cross. Where the line is drawn, part by part, is in
+the module spec, section 1, with the research it rests on; two rules
+are open there (Open 1, white kittens with c/c or with eyes TYR forces;
+Open 2, red silver tabby against red smoke).
+
+A class by phenotype is not a product of the units, so the cross makes
+it from the combinations of the units' classes of dominance, a kitten's
+class depending on its genotype only through them, and sums their
+probabilities. The linkage, the representative and the sample follow
+unchanged: a kitten is counted in the class its genotype falls in.
+
+### D12. The cap: 2,048 classes, for time and for the file
+
+The cap of 256 classes was set for what a class reads (D1). The table
+now shows 16 rows at most, and a larger cross becomes a file, so the cap
+now bounds the computation on the page's one thread and the size of
+the file. Measured on 2 December 2026 with the approved code, in Node
+26.13.1 on the owner's Mac, an Apple M5 Pro: the largest cross the
+model allows, 559,872 classes by genotype, took 1.2 s and made a file
+of 59 MB, offered at no cap; 4,374 classes by genotype took 8.7 to 14.8
+ms and their file under 1 ms; 2,048 combinations by dominance with one
+reaction norm each, the work of the phenotype view, 7.5 to 13 ms.
+Slowed four times, as the architecture tests (section 9), 2,048 classes
+by phenotype take about 30 to 52 ms, at the limit of 50 ms. So the cap
+is 2,048 classes by genotype, in either view, until phase 4 of the plan
+measures the built site: it goes down if the browser passes 50 ms, and
+up only by splitting the work over frames, as the sample is, if the
+owner wants larger crosses. The other option, no cap and the work split
+over frames from the start, buys crosses no exercise uses at the cost
+of a state of the screen, "computing", for every cross.
+
+### D13. The download: a file made in the browser
+
+The file is made when the button is pressed, from the offspring the page
+already has: its text in a **Blob**, a block of data the browser holds;
+a temporary address for it from `URL.createObjectURL`; a link to that
+address with the `download` attribute, which makes the browser save the
+file under its name; the address released after. It is a **new
+capability for the site**, which has downloaded nothing before; it needs
+no dependency and no server, nothing leaves the browser, and every
+browser of the floor has it: the `download` attribute since Chrome 14,
+Edge 18, Firefox 20, Safari 10.1 and Safari on iOS 13, Blob and
+`createObjectURL` earlier (MDN's browser compatibility data, read on 2
+December 2026). The format, CSV in the page's language, UTF-8 with its
+byte-order mark, the fraction as two integer columns so that a
+spreadsheet does not read 3/16 as a date, is in the screen spec, section
+5. The other options: an .xlsx file, which needs a library of some
+hundreds of KB or code of our own to write a zipped format; a table to
+copy and paste, which loses the fraction to the same dates and gives no
+file to keep.
+
+### What changes elsewhere
+
+- **The invariants** stay as they are: 1 (the phenotype class is plain
+  data with no seed), 3 (the page keeps the view, no longer the focus
+  and the grouping), 10 (the screen makes words and the file from the
+  core's classes, never a rule of genetics).
+- **`docs/architecture.md`, on approval**: section 1, the paragraph on
+  the cross, which groups by phenotype class of the reaction norm or by
+  genotype at the loci the kittens differ at, and S/w⁺ × S/w⁺ gives 3:1
+  by phenotype and 1:2:1 by genotype; section 2, the cap of 2,048 for
+  time and file; section 5, `phenotypeClass.ts`, and `cross.ts` without
+  "its χ² test" on the page; section 10, the download as a capability
+  the floor has; section 14, the cross's first load measured again,
+  since the χ² code of the page and the checkboxes go and the download
+  and the words of the classes come.
+- **The costs of the web.** Download: the χ² texts and the checkboxes
+  out, about 70 words of classes and the file's code in; phase 4
+  measures it against 200 KB gzipped. The page frozen: 16 rows at most
+  are drawn, and the computation is bounded by D12. Accessibility: the
+  download is a button with a name that says the format, and a line of
+  status (screen spec, section 6).
+- **What is hard to undo**: nothing new. The file's columns are read by
+  people, not by programs of others.

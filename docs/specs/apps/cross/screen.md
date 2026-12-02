@@ -1,25 +1,34 @@
 # Screen spec: the cross simulator
 
 The cross simulator is a page where the user chooses the genotype of a
-mother and of a father, chooses the loci to group their kittens by, and
-sees the classes of kittens with a drawing of each, their expected
-proportions and, on request, a random sample of kittens counted by
-class beside the counts expected, for an exercise of chi-square.
+mother and of a father and sees the kittens they can have: one class of
+kittens per row, by **phenotype**, how the kitten looks as its genes
+decide it, or by **genotype**, each class drawn, with its exact
+proportion and, on request, a random sample of kittens counted by class.
+The table holds only the loci at which the kittens can differ; the
+others are listed under it. A cross of more than 16 classes is not
+shown as a table: the page gives the number of classes and a file to
+download.
 
-Written on 2 December 2026. State: **approved by the owner on 2
-December 2026**, after revision the same day by an
-architecture-reviewer, a spec-reviewer and a first-reader; the rounding
-of linked results, the mark of small expected counts, the χ² test behind
-its button, no cross in a link, and the address decided by the owner the
-same day (design, section 8, decisions 5 to 9). The page is
+Written on 2 December 2026. State: approved by the owner on 2 December
+2026, after revision the same day by an architecture-reviewer, a
+spec-reviewer and a first-reader; **amended on 2 December 2026 after the
+owner tried the page**, a draft: the loci found and not chosen, the
+views by phenotype and by genotype, the χ² test off the page, and the
+download (section 10, decisions 10 to 13). The page exists,
 `cross/index.html` with `src/apps/cross/`, at
-`jblanca.net/cat_coat/cross/`. It serves the cases
-C1 to C4 of [`docs/use-cases.md`](../../../use-cases.md). The argument for
-its choices is the design
+`jblanca.net/cat_coat/cross/`, and is not deployed. It serves the cases
+C1 to C4 of [`docs/use-cases.md`](../../../use-cases.md). The argument
+for its choices is the design
 [`docs/designs/cross-simulator.md`](../../../designs/cross-simulator.md),
-whose terms it uses: the **loci in focus**, a **class**, the **phase**,
-a **summary**, chromosome **B1**, **r**. The genetics it shows comes
-from the module spec [`docs/specs/core/cross.md`](../../core/cross.md).
+whose section 9 records the amendment and whose terms it uses: a
+**class**, the **phase**, chromosome **B1**, **r**. The genetics it
+shows comes from the module spec
+[`docs/specs/core/cross.md`](../../core/cross.md), whose terms it uses
+too: the **loci in the table**, those the kittens can differ at; the
+**fixed loci**, at which every kitten has the same genotype; a
+**phenotype class**; and the core's **Open 1 and Open 2**, which decide
+two rules of the phenotype classes.
 
 It reuses parts the builder already has: the **genotype editor**, the
 rows of toggles with which a user sets the two alleles of each locus
@@ -30,12 +39,12 @@ breed ([`docs/specs/ui/breed-menu.md`](../../ui/breed-menu.md)); and the
 **drawing of a cat** with its **description in words**, which a screen
 reader says in its place. One editor and one breed menu per parent.
 
-The screen holds no rule of genetics: the classes, their probabilities
-and marks, the summaries, whether linkage matters, the kitten that draws
-each class, the sample and the test all come from the core module
-`cross.ts` (`docs/architecture.md`, invariant 10: the names and the
-drawings come from the core, so a rule of genetics is never written
-twice).
+The screen holds no rule of genetics: the loci in the table, the
+classes, their probabilities and marks, whether linkage matters, the
+kitten that draws each class and the sample all come from the core
+module `cross.ts` (`docs/architecture.md`, invariant 10: the names and
+the drawings come from the core, so a rule of genetics is never written
+twice). The screen makes the words and the file from them.
 
 ## 1. What it shows
 
@@ -43,129 +52,134 @@ In this order, top to bottom:
 
 1. **The heading and one line** on what the page does
    (`cross.intro`), and a disclosure, "How a cross works", with the help.
-2. **The parents.** "The mother (XX)" and "The father (XY)", each with:
-   - the genotype editor. Its sex chromosomes are fixed, XX for the
-     mother and XY for the father, and shown as text; its name is
-     "Mother's genotype" or "Father's genotype". No gene panel and no
-     info buttons (section 8);
-   - under it, a breed menu of its own. The breed entries are all males
-     (`presets.json`); given to the mother, an entry is made XX by the
-     core's change of sex chromosomes, which copies the X, so she is
-     homozygous at O, and a line says so (`cross.breed.mother`);
-   - when the parent is heterozygous at both KIT and L, the **phase
-     line**: its two chromosomes B1 in a sentence, "S and L on one
-     chromosome; w⁺ and l on the other", and a button that swaps the
-     alleles of L between them. The swap reverses the order of the
-     parent's L pair, which the editor's L row then shows; nothing else
-     holds the phase (design, D4). A line says why the phase matters.
-
-   Under both parents, the line that says they are XX and XY and why an
-   XXY cat is not offered (`cross.parents.note`; design, D3).
-3. **Group the kittens by**: one checkbox for the sex and one per locus,
-   named as the editor names its rows, "B (brown)", in the editor's
-   order. Checking O checks the sex and disables its checkbox, with the
-   line `cross.focus.oHasSex`.
-4. **Classes**: two radio buttons, "By dominance", the default, and "By
-   genotype", with the line that says what B/– means.
-5. **Show**: two radio buttons, "The expected proportions", the
+2. **The parents**, as in the approved version: "The mother (XX)" and
+   "The father (XY)", each with the genotype editor, its sex chromosomes
+   fixed and shown as text; under it, a breed menu of its own, with the
+   line for the mother (`cross.breed.mother`); and, when the parent is
+   heterozygous at both KIT and L, the **phase line**, "S and L on one
+   chromosome; w⁺ and l on the other", with the button that swaps the
+   alleles of L between the two chromosomes (design, D4). Under both
+   parents, `cross.parents.note`.
+3. **Classes of kittens**: two radio buttons, "By phenotype", the
+   default, and "By genotype", each with a line that says what it
+   groups (`cross.view.phenotype.about`, `cross.view.genotype.about`).
+   The checkboxes "Group the kittens by" are gone: the loci in the table
+   are found by the core (decided by the owner, section 10).
+4. **Show**: two radio buttons, "The expected proportions", the
    default, and "A random sample"; with the sample, the number of
    kittens, a whole number from 1 to 10,000, default 100, and the button
-   "New sample". Then a link, "See the kittens", to the table, which on
-   a phone lies far below.
-6. **The table** of the classes, its caption naming the loci in focus,
-   one row per class in the order the core gives:
-   - the drawing of the class's kitten, about 96 CSS pixels wide, named
-     by its description;
-   - the class, its genotypes at the loci in focus; it is the row's
-     header. A class with a mark carries a numbered note mark, "B/–¹",
-     and the notes, in words, are under the table (`cross.mark.*`);
-   - the expected proportion: for an exact fraction, the fraction and
-     the percentage, "3/16 (18.75%)"; where linkage matters, the
-     percentage rounded to a whole number with "≈" and "approx.", "≈ 37%
-     (approx.)", since it rests on an estimated r (decided by the owner
-     on 2 December 2026; design, section 8, decision 5). The whole
-     percentage is rounded from the exact fraction by `wholePercent` of
-     the core, in integer arithmetic, half away from zero, so 73/200
-     shows as 37 % and 27/200 as 14 %; floating point would round 29/200,
-     14.5 %, down to 14;
-   - a bar whose length is the proportion; a bar of a small share is
-     still drawn, the outlined one never narrower than a hollow box of 10
-     CSS pixels and the filled one 3, so that the two kinds stay apart;
-   - with a sample: the observed count and its bar, filled; the expected
-     count n × p to one decimal and its bar, outlined. Each bar is in the
-     column of its number, so the two are told apart by their column and
-     their fill as well as by colour. Where linkage matters, a column of
-     the counts expected if KIT and L were inherited independently
-     (design, section 8, decision 7);
-   - with a sample of two or more classes, under the table, the button
-     "Show the χ² test", which opens χ², its degrees of freedom and p,
-     and the warning when an expected count is under 5 (design, section
-     8, decisions 6 and 7).
-
-   Under the table, the notes of the marks and the line on the drawings
-   (`cross.drawing.note`).
-7. **The other loci**: one line per locus out of focus, and for the sex
-   when out of focus, with its summary: "C (colour): every kitten C/C",
-   "KIT: 1/2 S/w⁺, 1/2 w⁺/w⁺".
-8. **The note on linkage** (`cross.linkage.note`), shown whenever a
+   "New sample". Then the link "See the kittens", to the results, which
+   on a phone lie far below.
+5. **The results**, under the heading "The kittens":
+   - with **16 classes or fewer**, the table of the classes, its caption
+     naming the view, one row per class in the order the core gives:
+     - the drawing of the class's kitten, about 96 CSS pixels wide,
+       named by its description;
+     - the class, the row's header: by phenotype its description in
+       words (section 4, "The phenotype classes"), with the sex first
+       when O is in the table, "female: tortoiseshell, black and red";
+       by genotype its genotypes at the loci in the table, "B/b d/d". A
+       class with a mark carries a numbered note mark, "black¹", and the
+       notes, in words, are under the table;
+     - the expected proportion: for an exact fraction, the fraction and
+       the percentage, "3/16 (18.75%)"; where linkage matters, the whole
+       percentage with "≈" and "approx.", "≈ 37% (approx.)", rounded by
+       `wholePercent` of the core (design, section 8, decision 5);
+     - a bar whose length is the proportion;
+     - with a sample: the observed count and its bar, filled; the
+       expected count n × p to one decimal and its bar, outlined; where
+       linkage matters, the column of the counts expected if KIT and L
+       were inherited independently, kept without the test it was made
+       for, since a student can compare the counts by eye or compute χ²
+       by hand from them;
+   - with **more than 16 classes**, in either view, no table: one
+     sentence with the number of classes (`cross.many`), in place of the
+     table (decided by the owner, section 10). 16 rows fit a projected
+     screen and a Punnett square of two loci; the exercises a teacher
+     sets usually have one to three loci in the table, 3 to 27 classes
+     by genotype and 2 to 8 by phenotype;
+   - in both cases, the button **"Download the table (CSV)"**, with
+     its line on what opens the file (`cross.download.hint`), which
+     saves the classes as a file a spreadsheet reads (section 5);
+   - under the table, or under the sentence that stands for it: the
+     notes of the marks; the line on the drawings (`cross.drawing.note`);
+     in the phenotype view, the line on chance (`cross.view.chance`);
+     the note on Sp when Sp is in the table
+     (`cross.mark.independenceAssumed`).
+6. **The fixed loci**: one sentence that says why they are not in the
+   table, and the genotype every kitten has at each, "Every kitten: C/C,
+   D/D, w⁺/w⁺, …", in the editor's order (`cross.fixed`); fixed O as
+   "o/o in the daughters and o/Y in the sons". Not shown when every
+   locus is in the table.
+7. **The note on linkage** (`cross.linkage.note`), shown whenever a
    proportion is marked "approx.".
+
+The χ² test is no longer on the page, nor its button, its warning of
+small expected counts and its texts (decided by the owner, section 10).
 
 **First open**, so that the first screen shows a result a student
 knows: both parents a/a B/b D/d and wild type at every other locus, o/o
-for the mother and o/Y for the father; B and D in focus, by dominance;
-the expected proportions. The table shows B/– D/– 9/16, B/– d/d 3/16,
-b/b D/– 3/16 and b/b d/d 1/16, solid black, blue, chocolate and lilac
-kittens (research, section 7, problem 2; domain spec, Cross mode, the
-dihybrid preset). a/a in both parents keeps the stripes off every
-kitten, so the four drawings differ only in colour. The seed of the
-sample is drawn when the page loads.
+for the mother and o/Y for the father; by phenotype; the expected
+proportions. B and D are in the table and the other nine loci fixed.
+The table shows black 9/16, blue 3/16, chocolate 3/16 and lilac 1/16,
+solid kittens (research, section 7, problem 2; domain spec, Cross mode,
+the dihybrid preset); by genotype, the nine classes 1:2:1:2:4:2:1:2:1.
+The seed of the sample is drawn when the page loads.
 
 ## 2. The states
 
 | state | what the user sees | what they can do |
 |---|---|---|
 | first open | the cross of section 1, four rows, the kittens drawn as they come near the window | change anything |
-| nothing in focus | one row, "All kittens", 1/1, every locus and the sex in the summary, and `cross.focus.none` | check a locus |
-| one class | one row with 1/1, as c<sup>b</sup>/c<sup>b</sup> × c<sup>s</sup>/c<sup>s</sup> by C: every kitten c<sup>b</sup>/c<sup>s</sup>; with a sample, no χ² button, since a test needs two classes | as any |
-| alike by look | two rows whose drawings look the same, B/– W/– and b/b W/– both white; nothing says so: the drawings show it, the epistasis a teacher asks about (design, D6) | as any |
-| marked | a class of Sp, of KIT with S/w<sup>g</sup>, or of I with I/i: its note mark and the note in words | — |
-| X-linked | O in focus: the classes carry the Y, O/o, o/Y; the sex checkbox checked and disabled | as any |
+| by phenotype | one row per phenotype class; the line on chance | switch to genotype |
+| by genotype | one row per genotype at the loci in the table | switch to phenotype |
+| epistasis | by phenotype, kittens that differ at a locus another hides share a row: with W/w⁺ B/b × W/w⁺ B/b, one row white, 12/16, then black and chocolate; by genotype, the same white kittens are several rows drawn alike, B/B W/w⁺ and b/b W/w⁺ both white (research, section 7, problems 6 and 7) | switch view, see the rows join or part |
+| nothing in the table | both parents homozygous everywhere and O fixed: one row, "All kittens", 1/1; every locus in the sentence of the fixed loci | change an allele |
+| one class | by phenotype, one row with 1/1 although loci are in the table: O/O B/b × O/Y B/b gives red kittens whatever B, and B's hiding is marked (core spec, section 4) | switch to genotype |
+| X-linked | O in the table: by genotype, the classes carry the Y, O/o, o/Y; by phenotype, each class starts with "female" or "male" | — |
+| marked | a class whose kittens differ at a locus hidden by a rule the research does not show in cats, or that holds Sp/sp, S/w<sup>g</sup> or I/i: its note mark and the note in words | — |
+| Sp in the table | the note that Sp is modelled as one locus inherited independently | — |
 | phase | a parent heterozygous at KIT and L: its phase line and button | swap |
-| linked | the core says linkage matters: "≈ … (approx.)" in the rows, the note on linkage; with a sample, the column of independent inheritance. A parent heterozygous at both with a grouping that hides the recombinants, KIT by dominance with w⁺/w<sup>g</sup>, shows exact fractions. Rounded, the rows need not add up to 100 %: the test cross by genotype shows 37, 14, 14 and 37, 102 %, and the note on linkage says why | swap a phase, see the proportions move |
-| uncertain grade | a class with S is drawn with one grade of white of its range; the drawing note says every drawing shares one environment | — |
-| sample | observed and expected counts and bars, "New sample" | change the size, draw a new sample, open the test |
-| counting | a sample of more than 1,000 kittens being drawn, 1,000 a frame: the table has no column of a sample and no χ² test, since the counts of the last sample would stand against the new proportions; `cross.sample.drawing` stands in their place; "New sample" is inactive; the table is busy until its last row has the new counts, and a row not yet reached has empty cells, never the last sample's counts (phase 3 of the plan; amended after the review of the screen, 2 December 2026) | wait |
-| filling | a table of many classes: its first 16 rows at once, then 24 a frame, the table busy meanwhile (phase 3) | scroll |
-| small expected | the test open, an expected count under 5: `cross.chi.small` | a larger sample |
-| sample size not valid | the field empty, 0, over 10,000 or not whole. An empty field keeps the last valid size and says `cross.sample.size.kept`; a number out of range is set to the nearest of 1 and 10,000, and the page says so, `cross.sample.size.set`, under the field and in the status region (amended after the review of the screen, 2 December 2026) | type again |
-| too many classes | over 256 classes: no table, `cross.tooMany` (or `.tooManyGenotype` when grouped by genotype) with the count | uncheck a locus, or group by dominance |
+| linked | the core says linkage matters: "≈ … (approx.)" in the rows, the note on linkage; with a sample, the column of independent inheritance. By phenotype the linkage can vanish: S/w⁺ L/l × w⁺/w⁺ L/L gives only short-haired kittens, so exact halves. Rounded, the rows need not add up to 100 % | swap a phase, see the proportions move |
+| uncertain grade | a class with white spotting is drawn with one grade of white; the drawing note says the kittens of a class can differ in it | — |
+| sample | observed and expected counts and bars, "New sample" | change the size, draw a new sample |
+| counting | a sample of more than 1,000 kittens being drawn, 1,000 a frame: no column of a sample; `cross.sample.drawing` stands in its place; "New sample" is inactive; a row not yet reached has empty cells, never the last sample's counts (phase 3 of the plan) | wait |
+| many classes | more than 16 classes: `cross.many` with the count, the button to download, the notes; no drawings | download; switch to phenotype, which may have 16 or fewer |
+| too many classes | more than 2,048 classes by genotype, the core's cap (core spec, section 1, "The count"): no table and no file, `cross.tooMany` with the count. The largest cross the model allows gives 559,872 | make a parent homozygous at some locus |
+| downloading | the button pressed: the browser saves the file, or asks where; the status region says `cross.announce.download` | open the file |
+| sample size not valid | as in the approved version: an empty field keeps the last valid size and says `cross.sample.size.kept`; a number out of range is set to the nearest of 1 and 10,000, `cross.sample.size.set` | type again |
 | drawing not yet made | the place of the drawing, kept at its size and already named by its description | scroll |
 | XXY parent | cannot happen: the editors offer XX and XY only | — |
-| narrow | at 320 CSS pixels the parents one under the other; the table keeps its columns and scrolls sideways in its own box, which the accessibility standard allows for a data table (WCAG 2.2, 1.4.10, reflow) | scroll the table |
-| the other language | the same in Spanish: "18,75 %", "aprox." | — |
+| narrow | at 320 CSS pixels the parents one under the other; the table keeps its columns and scrolls sideways in its own box (WCAG 2.2, 1.4.10, reflow); a long description wraps in its cell | scroll the table |
+| the other language | the same in Spanish: "18,75 %", "aprox.", the descriptions in Spanish, and the file with `;` and a decimal comma | — |
 | error | none: the page reads no link and no data that can be wrong | — |
+
+The state "filling" of the approved version, the rows of a table of up
+to 256 made in pieces, goes: 16 rows are made at once.
 
 ## 3. What it reads and keeps
 
 From `cross.ts`: `phased`, which marks a held genotype as one whose
-order is its phase; `classCount`, `offspring`, `sampleCounts`,
-`chiSquare`. For each drawing, the chain, `reactionNorm`, `phenotype`
-and `planCat`, with one fixed seed for every class, and `describeCat`,
-the description in words. `withComplement`, the core's change of sex
+order is its phase; `classCount`, `offspring` with the view,
+`sampler`. For each drawing, the chain, `reactionNorm`, `phenotype` and
+`planCat`, with one fixed seed for every class, and `describeCat`, the
+description in words. `withComplement`, the core's change of sex
 chromosomes, for a breed entry given to the mother. `randomSeeds`, the
-site's one reader of the browser's random source, for the seed.
+site's one reader of the browser's random source, for the seed. The
+words of a phenotype class and the file are made in `src/apps/cross/`
+from the class the core gives, never from a genotype.
 
-It keeps, once (`docs/architecture.md`, invariant 3: what the user chose
-is held once and everything shown is computed from it): the two
+It keeps, once (`docs/architecture.md`, invariant 3): the two
 genotypes, in the order that is their phase; the entry of each breed
-menu; the loci in focus; the grouping; the view; the last valid sample
-size; the sample seed; whether the χ² test is open. The offspring, the
-counts, the test, the drawings and their descriptions are computed on
-each change and never stored. A change of a parent, of the focus or of
-the grouping keeps the seed, so the same kittens are counted again; only
-"New sample" draws a new seed. Nothing is in the address but the
-language, and closing the tab loses the cross (design, D10; section 8,
-decision 8).
+menu; the view, phenotype or genotype; what to show, proportions or a
+sample; the last valid sample size; the sample seed. The loci in focus,
+the grouping and whether the χ² test is open are no longer kept. The
+offspring, the counts, the drawings, their descriptions and the file
+are computed from these and never stored; the file is made when the
+button is pressed. A change of a parent or of the view keeps the seed,
+so the same kittens are counted again; only "New sample" draws a new
+seed. Nothing is in the address but the language, and closing the tab
+loses the cross (design, D10).
 
 ## 4. Its words
 
@@ -174,301 +188,382 @@ Every text in `src/data/i18n/cross.json`, both languages in each entry.
 component for alleles, with superscripts, c<sup>s</sup>
 (`.claude/skills/coding/i18n.md`, "The notation"). The names of the loci
 are those of `genetics.json`. A term in `<term>` opens its definition
-from the glossary, `glossary.json`, as in the builder; the new entries
-are at the end of this section. The sources are named after each group.
+from the glossary. The entries of the approved version not listed here
+keep their words: the page, the parents, the phase, the sample size,
+the columns, `cross.exact`, `cross.approx`, the marks of an assumption,
+the note on linkage. These go: `cross.focus.*`, `cross.grouping.*`,
+`cross.tooManyGenotype`, `cross.class.either`, `cross.class.female`,
+`cross.class.male` (replaced below), `cross.others.*`, `cross.chi.*`.
 
-### The page
-
-| key | es | en |
-|---|---|---|
-| `cross.title` | Simulador de cruces · Genética del pelaje del gato | Cross simulator · Cat coat genetics |
-| `cross.heading` | Simulador de cruces | Cross simulator |
-| `cross.intro` | Elige el genotipo de una madre y de un padre, y los <term>loci</term> por los que agrupar a sus crías: verás qué crías pueden tener y en qué proporción. | Choose the genotypes of a mother and a father, and the <term>loci</term> to group their kittens by: you will see which kittens they can have, and in what proportions. |
-| `cross.mother.heading` | La madre (XX) | The mother (XX) |
-| `cross.father.heading` | El padre (XY) | The father (XY) |
-| `cross.mother.editor` / `.prefix` | Genotipo de la madre / Madre | Mother's genotype / Mother |
-| `cross.father.editor` / `.prefix` | Genotipo del padre / Padre | Father's genotype / Father |
-| `cross.mother.breed` / `cross.father.breed` | Raza de la madre / Raza del padre | Mother's breed / Father's breed |
-| `cross.parents.note` | La madre es XX y el padre XY. Un macho XXY no puede ser progenitor aquí, porque suele ser estéril. Las crías son XX o XY: una cría XXY nace de un error en la <term>meiosis</term>, que este simulador no modela. | The mother is XX and the father XY. An XXY male cannot be a parent here, because such males are usually sterile. The kittens are XX or XY: an XXY kitten comes from an error in <term>meiosis</term>, which this simulator does not model. |
-| `cross.breed.mother` | Las variedades de raza están descritas como machos: la madre recibe el cromosoma X del macho dos veces, así que tiene el mismo alelo en sus dos X, es <term>homocigota</term> en O. Cambia uno de sus alelos de O si quieres otra cosa. | Breed varieties are described as males: the mother takes the male's X chromosome twice, so she has the same allele on both her X, <term>homozygous</term> at O. Change one of her O alleles for anything else. |
-
-| `cross.breed.hint` | Si eliges una raza, cambian todos sus alelos; la madre sigue siendo XX y el padre XY. | Choosing a breed replaces every allele; the mother stays XX and the father XY. |
-| `cross.home` | Inicio | Home |
-
-Sources: XXY usually sterile, research, sections 2.1 (row 14) and 4.2.
-
-Added in phase 2 of the plan, 2 December 2026: `cross.breed.hint`,
-since the breed menu's own line says a breed changes the sex
-chromosomes, which a parent of the cross keeps; and `cross.home`, the
-link to the home page. The term χ² moved from the button that opens the
-test, where a term's own button inside the summary of a disclosure is a
-control inside a control (axe, nested-interactive), to the first
-sentence of `cross.chi.meaning`. The page adds `cross.results.heading`,
-"Las crías" / "The kittens", the heading of the table's section;
-`cross.table.captionAll`, the caption with nothing in focus; and
-`cross.mark.link`, "Nota {number}" / "Note {number}", the name of a note
-mark. The Spanish of `cross.breed.mother` ends "y su genotipo en O es
-<term>homocigoto</term>", so that the glossary's word agrees.
-
-### The phase
+### The page and the views
 
 | key | es | en |
 |---|---|---|
-| `cross.phase.mother` | Los dos cromosomas B1 de la madre | The mother's two chromosomes B1 |
-| `cross.phase.father` | Los dos cromosomas B1 del padre | The father's two chromosomes B1 |
-| `cross.phase.value` | {kit1} y {l1} en un cromosoma; {kit2} y {l2} en el otro. | {kit1} and {l1} on one chromosome; {kit2} and {l2} on the other. |
-| `cross.phase.swap.mother` | Intercambiar los alelos de L entre los dos cromosomas de la madre | Swap the alleles of L between the mother's two chromosomes |
-| `cross.phase.swap.father` | Intercambiar los alelos de L entre los dos cromosomas del padre | Swap the alleles of L between the father's two chromosomes |
-| `cross.phase.why` | KIT y L (<gene>FGF5</gene>) están en el mismo cromosoma, el B1. En un gato <term>heterocigoto</term> en los dos, qué alelos van juntos en cada cromosoma, la <term>fase</term>, cambia las proporciones de las crías. | KIT and L (<gene>FGF5</gene>) lie on the same chromosome, B1. In a cat <term>heterozygous</term> at both, which alleles sit together on each chromosome, the <term>phase</term>, changes the proportions among the kittens. |
+| `cross.intro` | Elige el genotipo de una madre y de un padre: verás qué crías pueden tener y en qué proporción. | Choose the genotypes of a mother and a father: you will see which kittens they can have, and in what proportions. |
+| `cross.view.classes` | Clases de crías | Classes of kittens |
+| `cross.view.phenotype` | Por fenotipo | By phenotype |
+| `cross.view.phenotype.about` | Cómo se ve la cría según sus genes: van juntas las crías que se ven iguales, aunque sus genotipos sean distintos. | How the kitten looks, as its genes decide it: kittens that look alike go together, though their genotypes differ. |
+| `cross.view.genotype` | Por genotipo | By genotype |
+| `cross.view.genotype.about` | Sus alelos en cada locus de la tabla. | Its alleles at each locus of the table. |
+| `cross.view.chance` | Lo que decide el azar no separa las clases: la cantidad de blanco, el color de los ojos de un gato blanco cuando no lo decide el locus C, la calidez del color o las manchas de una carey. Dos crías de una clase pueden diferir en eso. | What chance decides does not split the classes: the amount of white, the eye colour of a white cat when the C locus does not decide it, the warmth of the colour, or the patches of a tortoiseshell. Two kittens of one class can differ in these. |
+| `cross.table.caption.phenotype` | Las crías, por fenotipo | The kittens, by phenotype |
+| `cross.table.caption.genotype` | Las crías, por genotipo en {loci} | The kittens, by genotype at {loci} |
+| `cross.table.captionAll` | Todas las crías: todas tienen el mismo genotipo | All the kittens: they all have the same genotype |
 
-Source: research, section 6.
+`{loci}` is the loci in the table, "B y D" / "B and D". Sources of
+`cross.view.chance`: `docs/specs/core/phenotype.md`, section 1, what the
+environment draws; research, sections 4.5, 2.1 (row 1), 7 (problem 12)
+and 11.3 (O, S enlarges the patches).
 
-### The choices
+The terms: "phenotype" and "genotype" in `cross.view.*.about` are
+`<term>`s, with the two new entries of the glossary (below).
+
+### The phenotype classes
+
+A description is made of parts, in this order, joined as the language
+writes them; a part at its usual value is not written, so a solid,
+short-haired, full-coloured cat with no white is its colour alone,
+"black". The colour and the pattern come first, then each other part
+after a comma: "black mackerel tabby, silver, with white spotting, long
+hair" / "negro atigrado rayado, plateado, con manchas blancas, pelo
+largo".
+
+| part | key | es | en |
+|---|---|---|---|
+| a white coat by W | `cross.pheno.white` | blanco | white |
+| an albino | `cross.pheno.albino` | albino | albino |
+| colour, not orange | `cross.pheno.colour.{black,blue,chocolate,lilac,cinnamon,fawn}` | negro, azul, chocolate, lila, canela, <en>fawn</en> | black, blue, chocolate, lilac, cinnamon, fawn |
+| colour, orange all over | `cross.pheno.colour.{red,cream}` | rojo, crema | red, cream |
+| tortoiseshell | `cross.pheno.tortie` | carey {e} y {p} | tortoiseshell, {e} and {p} |
+| pattern | `cross.pheno.pattern.{mackerel,blotched,spotted,ticked,tickedResidual}` | atigrado rayado; atigrado clásico; atigrado moteado; atigrado <en>ticked</en>; atigrado <en>ticked</en> con barras en las patas y la cola | mackerel tabby; classic tabby; spotted tabby; ticked tabby; ticked tabby with bars on the legs and tail |
+| colour and pattern | `cross.pheno.patterned` | {colour} {pattern} | {colour} {pattern} |
+| tortoiseshell with pattern | `cross.pheno.tortiePatterned` | {tortie}, {pattern} | {tortie}, {pattern} |
+| tortoiseshell a/a | `cross.pheno.tortieOrangeOnly` | {tortie}, {pattern} solo en las manchas de color {p} | {tortie}, {pattern} in the {p} patches only |
+| silver | `cross.pheno.silver` / `.smoke` | plateado / humo | silver / smoke |
+| restriction | `cross.pheno.tyr.{sepia,mink,point}` | sepia; <en>mink</en>; colorpoint | sepia; mink; colourpoint |
+| white spotting | `cross.pheno.white.{spotting,gloves}` | con manchas blancas; con guantes | with white spotting; with gloves |
+| hair | `cross.pheno.longHair` | pelo largo | long hair |
+| the sex, with O in the table | `cross.pheno.sex.{female,male}` | hembra: {d} / macho: {d} | female: {d} / male: {d} |
+| the parts joined | `cross.pheno.join` | {a}, {b} | {a}, {b} |
+
+`{e}` is the colour of the dark pigment, `{p}` red or cream: a dilute
+tortoiseshell is "carey azul y crema" / "tortoiseshell, blue and
+cream". A white or albino class adds only the hair, "white, long hair".
+Examples, each a class of section 4 of the core spec: black; white;
+albino; black mackerel tabby, with white spotting; red mackerel tabby;
+female: tortoiseshell, black and red, mackerel tabby in the red patches
+only; black ticked tabby with bars on the legs and tail; black,
+colourpoint.
+
+Sources: the colours, research, section 3.2 (the colour letters of
+FIFe's EMS: black, blue, chocolate, lilac, cinnamon, fawn, red, cream)
+and 3.1 (tortoiseshell, blue-cream), section 10.6 and section 7,
+problem 2 (b/b d/d lilac); the tabby patterns, section 3.2 (blotched,
+mackerel, spotted, ticked), "classic" being the allele name of
+t<sup>b</sup> in `genetics.json`, and Ti<sup>A</sup>/Ti⁺ "obscures
+tabby markings except on the legs and the tail" (section 1.2, Ti);
+the tortoiseshell a/a with "solid black patches, striped red patches"
+(section 11.3, A); silver and smoke, section 2.1, row 7, and 11.3, A;
+sepia, mink and point, table 2.2, and the allele names of
+`genetics.json`; white spotting and gloves, the allele names of S and
+w<sup>g</sup> in `genetics.json` (research, section 1.2, KIT); albino,
+section 11.3, C.
+
+### The notes of a hiding
+
+Each is a note under the table, numbered with the notes of an
+assumption, when a class carries the hidden mark of the core
+(core spec, section 1, "The marks of a hiding").
 
 | key | es | en |
 |---|---|---|
-| `cross.focus.heading` | Agrupar las crías por | Group the kittens by |
-| `cross.focus.sex` | Sexo | Sex |
-| `cross.focus.oHasSex` | O está en el cromosoma X, así que sus genotipos ya dicen el sexo: una cría O/Y tiene un solo X, con O, y un Y, y es macho. | O is on the X chromosome, so its genotypes already give the sex: an O/Y kitten has one X, carrying O, and a Y, and is male. |
-| `cross.focus.none` | No has elegido ningún locus, así que todas las crías van en una fila. Elige loci arriba para agruparlas. | No locus is chosen, so every kitten is in one row. Choose loci above to group them. |
-| `cross.grouping.heading` | Clases | Classes |
-| `cross.grouping.dominance` | Por dominancia | By dominance |
-| `cross.grouping.genotype` | Por genotipo | By genotype |
-| `cross.grouping.dash` | B/– quiere decir B con cualquier alelo al que domine: B/B, B/b o B/b<sup>l</sup>, que dan el mismo gato. | B/– means B with any allele it dominates: B/B, B/b or B/b<sup>l</sup>, which give the same cat. |
-| `cross.view.heading` | Mostrar | Show |
-| `cross.view.expected` | Las proporciones esperadas | The expected proportions |
-| `cross.view.sample` | Una muestra al azar | A random sample |
-| `cross.sample.size` | Número de crías | Number of kittens |
-| `cross.sample.size.range` | Escribe un número entero de 1 a {max}. | Type a whole number from 1 to {max}. |
-| `cross.sample.size.set` | El número de crías tiene que estar entre 1 y {max}: se ha puesto en {size}. | The number of kittens must be from 1 to {max}: it was set to {size}. |
-| `cross.sample.size.kept` | Sin un número, la muestra sigue siendo de {size} crías. | With no number, the sample stays at {size} kittens. |
-| `cross.results.link` | Ver las crías | See the kittens |
-| `cross.sample.new` | Otra muestra | New sample |
-| `cross.sample.drawing` | Contando las crías de la muestra… | Counting the kittens of the sample… |
-| `cross.sample.note` | Cada muestra es un reparto al azar distinto, como lo serían las crías de otros cruces iguales; las proporciones esperadas no cambian. | Each sample is a different chance outcome, as the kittens of another, identical cross would be; the expected proportions do not change. |
-| `cross.tooMany` | Agrupar por estos loci da {count} clases, y la tabla muestra 256 como mucho. Desmarca algún locus. | Grouping by these loci gives {count} classes, and the table shows at most 256. Uncheck a locus. |
-| `cross.tooManyGenotype` | Agrupar por estos loci da {count} clases, y la tabla muestra 256 como mucho. Desmarca algún locus o elige «Por dominancia». | Grouping by these loci gives {count} classes, and the table shows at most 256. Uncheck a locus, or choose "By dominance". |
+| `cross.hidden.B.inferred` | En estas crías el naranja oculta B: B solo cambia el pigmento oscuro, y un gato todo naranja no lo fabrica. Se deduce de lo que se sabe de la enzima; nadie ha comparado gatos rojos b/b con gatos rojos B/B. | In these kittens orange hides B: B changes only the dark pigment, which a cat orange all over does not make. This is inferred from what is known of the enzyme; nobody has compared red b/b cats with red B/B ones. |
+| `cross.hidden.O.inferred` | En estas crías c/c oculta O: sin tirosinasa no se fabrica ni el pigmento oscuro ni el rojo. Se deduce del papel de la enzima; no se ha comparado en gatos. | In these kittens c/c hides O: without tyrosinase neither the dark nor the red pigment is made. This is inferred from the enzyme's role; it has not been compared in cats. |
+| `cross.hidden.T.stated` | En estas crías Ti<sup>A</sup>/Ti<sup>A</sup> oculta T: el atigrado rayado o clásico solo se ve en un gato sin <en>ticked</en>. Lo afirman Kaelin y colaboradores a partir de razas y pedigríes, sin contar las crías de un cruce. | In these kittens Ti<sup>A</sup>/Ti<sup>A</sup> hides T: mackerel or classic tabby shows only on a cat that is not ticked. Kaelin and colleagues state it from breeds and pedigrees, without counting the kittens of a cross. |
+| `cross.hidden.T.assumed` | En estas crías Ti<sup>A</sup>/Ti⁺ oculta T: solo quedan barras en las patas y la cola, y este sitio las dibuja iguales sea cual sea T. Es una suposición de este sitio para dibujar el gato. | In these kittens Ti<sup>A</sup>/Ti⁺ hides T: only bars on the legs and tail are left, and this site draws them alike whatever T is. This is an assumption of this site, made to draw the cat. |
+| `cross.hidden.Sp.assumed` | En estas crías no se ve Sp: este sitio supone que Sp solo convierte en motas las rayas del atigrado rayado, así que no actúa sobre el clásico ni sobre un <en>ticked</en>. No hay datos que lo apoyen ni que lo contradigan. | In these kittens Sp does not show: this site assumes that Sp only breaks the stripes of a mackerel tabby into spots, so it does not act on a classic tabby or a ticked one. No data support or contradict it. |
+| `cross.hidden.Sp.classical` | En estas crías Ti<sup>A</sup>/Ti<sup>A</sup> oculta Sp. Viene de estudios de cría clásicos, en los que el abisinio dominaba al moteado; no se ha comprobado con los loci que se conocen hoy. | In these kittens Ti<sup>A</sup>/Ti<sup>A</sup> hides Sp. This comes from classical breeding studies, in which Abyssinian was dominant over spotted; it has not been tested with the loci known today. |
 
-### The classes
+Sources: research, section 11.3 (O, "cat, inferred"; C, "cat,
+inferred"; T, "cat, stated by [R14]"; Ti, "classical; not tested with
+mapped loci (UNVERIFIED)"), section 2.1, row 5, and section 11.4, Sp
+("on T^M only: UNVERIFIED"); the wording of the marks, `genePages.json`,
+`genePages.mark.*.about`. The notes of an assumption,
+`cross.mark.dominanceAssumed`, `.pairAssumed` and `.dosageUnshown`,
+keep their words, and `cross.mark.independenceAssumed` becomes the
+note on Sp of the table.
+
+### The results, the fixed loci and the download
 
 | key | es | en |
 |---|---|---|
-| `cross.table.caption` | Las crías, agrupadas por {items} | The kittens, grouped by {items} |
-| `cross.table.region` | Tabla de las crías | Table of the kittens |
-| `cross.col.cat` | Cría | Kitten |
-| `cross.col.class` | Clase | Class |
-| `cross.col.proportion` | Proporción esperada | Expected proportion |
-| `cross.col.observed` | Crías en la muestra | Kittens in the sample |
-| `cross.col.expected` | Crías esperadas | Kittens expected |
-| `cross.col.independent` | Esperadas si KIT y L se heredaran por separado | Expected if KIT and L were inherited independently |
 | `cross.class.all` | Todas las crías | All kittens |
-| `cross.class.female` / `.male` | hembra / macho | female / male |
-| `cross.class.either` | {a} o {b} | {a} or {b} |
-| `cross.exact` | {fraction} ({percent}) | {fraction} ({percent}) |
-| `cross.approx` | ≈ {percent} (aprox.) | ≈ {percent} (approx.) |
-| `cross.drawing.name` | Una cría de esta clase: {description} | One kitten of this class: {description} |
-| `cross.drawing.note` | Cada dibujo muestra el genotipo más frecuente entre las crías de su clase, también en los loci por los que no se agrupa; por el ligamiento entre KIT y L, puede que esos loci no sean los mismos en todas las clases. Todos se dibujan con el mismo azar y genes que no modelamos, así que dos dibujos solo se diferencian por su genotipo. | Each drawing shows the commonest genotype among the kittens of its class, at the loci not grouped by too; because KIT and L are linked, those loci may differ between classes. All are drawn with the same chance and genes we don't model, so two drawings differ only by their genotypes. |
+| `cross.many` | Este cruce da {count} clases de crías, demasiadas para una tabla en la página. Descarga la tabla para abrirla en una hoja de cálculo. | This cross gives {count} classes of kittens, too many for a table on the page. Download the table to open it in a spreadsheet. |
+| `cross.tooMany` | Estos progenitores pueden tener crías de {count} genotipos distintos, demasiados para calcularlos aquí. Haz que un progenitor sea <term>homocigoto</term> en algún locus para sacarlo de la tabla. | These parents can have kittens of {count} different genotypes, too many to work out here. Make a parent <term>homozygous</term> at some locus to take it out of the table. |
+| `cross.download` | Descargar la tabla (CSV) | Download the table (CSV) |
+| `cross.download.hint` | Un archivo CSV, que se abre con Excel, LibreOffice Calc o Google Sheets. | A CSV file, which opens in Excel, LibreOffice Calc or Google Sheets. |
+| `cross.fixed` | En estos loci los dos progenitores son <term>homocigotos</term>, así que todas las crías tienen el mismo genotipo y no se muestran en la tabla. Todas las crías: {list}. | At these loci both parents are <term>homozygous</term>, so every kitten has the same genotype and they are not shown in the table. Every kitten: {list}. |
+| `cross.fixed.o` | En O, la madre es homocigota y el X del padre lleva el mismo alelo: {daughters} en las hembras y {sons} en los machos. | At O, the mother is homozygous and the father's X carries the same allele: {daughters} in the daughters and {sons} in the sons. |
+| `cross.drawing.note` | Cada dibujo muestra el genotipo más frecuente entre las crías de su clase. Todos se dibujan con el mismo azar y genes que no modelamos, así que dos dibujos solo se diferencian por su genotipo. | Each drawing shows the commonest genotype among the kittens of its class. All are drawn with the same chance and genes we don't model, so two drawings differ only by their genotypes. |
+| `cross.help.views` | Por fenotipo, la tabla junta las crías que se ven iguales. Un gato con W es blanco tenga los alelos que tenga en B: W oculta B, una <term>epistasia</term>, y por eso W/w⁺ B/b × W/w⁺ B/b da blanco, negro y chocolate en 12:3:1. Por genotipo, cada combinación de alelos tiene su fila, aunque dos se vean iguales. | By phenotype, the table puts together the kittens that look alike. A cat with W is white whatever its alleles at B: W hides B, an <term>epistasis</term>, and so W/w⁺ B/b × W/w⁺ B/b gives white, black and chocolate in 12:3:1. By genotype, each combination of alleles has its row, even when two look alike. |
 
-A class is its labels, one per item in focus, in order, separated by a
-space: "B/– d/d". With O in focus the sex is not written apart, since
-O/o and O/Y carry it. A percentage follows the writing skill: "18,75 %"
-in Spanish, "18.75%" in English; for an exact fraction, to two decimals
-at most; for an approximate one, a whole number.
-
-### The marks
-
-| key | es | en |
-|---|---|---|
-| `cross.mark.dominanceAssumed` | Que Sp domine sobre sp se supone; no está demostrado. | That Sp is dominant over sp is assumed; it has not been demonstrated. |
-| `cross.mark.pairAssumed` | Que S domine sobre w<sup>g</sup> se supone; no está demostrado. | That S is dominant over w<sup>g</sup> is assumed; it has not been demonstrated. |
-| `cross.mark.dosageUnshown` | I/I e I/i se dibujan iguales: no se ha demostrado ninguna diferencia entre ellos. | I/I and I/i are drawn alike: no difference between them has been demonstrated. |
-| `cross.mark.independenceAssumed` | No se conocen ni el gen ni el cromosoma de Sp. Aquí se modela como un solo locus que se hereda con independencia de los demás, aunque el moteado puede depender de más de un locus. | Neither the gene nor the chromosome of Sp is known. It is modelled here as one locus, inherited independently of the others, though spotting may depend on more than one locus. |
-
-Sources: research, sections 1.2 (Sp, "one or more modifier loci"; I)
-and executive summary, items 9 (Sp) and 12 (S over w<sup>g</sup>); `loci.json`, the dominance of Sp and KIT. The
-first two say what the gene pages say (`genotypeEditor.dominanceAssumed`
-and `.pairAssumed`, `genePages.json`).
-
-### The other loci
-
-| key | es | en |
-|---|---|---|
-| `cross.others.heading` | Los demás loci | The other loci |
-| `cross.others.same` | {locus}: todas las crías {genotype} | {locus}: every kitten {genotype} |
-| `cross.others.parts` | {locus}: {parts} | {locus}: {parts} |
-| `cross.others.sex` | Sexo: 1/2 hembras, 1/2 machos | Sex: 1/2 female, 1/2 male |
-
-`{parts}` is "1/2 S/w⁺, 1/2 w⁺/w⁺", the fraction before each genotype.
-
-### Linkage
-
-| key | es | en |
-|---|---|---|
-| `cross.linkage.note` | Las proporciones «aprox.» dependen del <term>ligamiento</term> entre KIT y L (<gene>FGF5</gene>), que están en el mismo cromosoma, el B1. Un progenitor transmite un cromosoma <term>recombinante</term>, con el alelo de KIT de uno de sus cromosomas y el de L del otro, con una probabilidad estimada de 0,27, que podría estar entre 0,14 y 0,38: se ha calculado a partir de la distancia entre los dos genes, no se ha medido en cruces de gatos. Como están redondeados, estos porcentajes pueden no sumar 100. | The proportions marked "approx." depend on the <term>linkage</term> of KIT and L (<gene>FGF5</gene>), which lie on the same chromosome, B1. A parent passes on a <term>recombinant</term> chromosome, with the KIT allele of one of its chromosomes and the L allele of the other, with an estimated probability of 0.27, which could be anywhere from 0.14 to 0.38: it was worked out from the distance between the two genes, not measured in crosses of cats. Being rounded, these percentages need not add up to 100. |
-
-Source: research, section 6: 21.7 Mb at 1.5 cM/Mb on B1, about 33 cM,
-r 0.24 to 0.29; ±50% on the cM, so r 0.14 to 0.31 by Haldane and 0.16
-to 0.38 by Kosambi (decided by the owner, 2 December 2026).
-
-### The test
-
-| key | es | en |
-|---|---|---|
-| `cross.chi.show` | Ver la prueba de χ² | Show the χ² test |
-| `cross.chi.model` | Frente a las proporciones esperadas: χ² = {statistic}, con {df} grados de libertad; p = {p}. | Against the expected proportions: χ² = {statistic}, with {df} degrees of freedom; p = {p}. |
-| `cross.chi.independent` | Frente a la herencia por separado de KIT y L: χ² = {statistic}, con {df} grados de libertad; p = {p}. | Against independent inheritance of KIT and L: χ² = {statistic}, with {df} degrees of freedom; p = {p}. |
-| `cross.chi.meaning` | <term>χ²</term> mide cuánto se apartan las crías contadas de las esperadas. <term>p</term> es la probabilidad de obtener una diferencia al menos tan grande entre lo observado y lo esperado si las crías siguieran esas proporciones. | <term>χ²</term> measures how far the kittens counted are from those expected. <term>p</term> is the probability of a difference between observed and expected at least this large if the kittens followed those proportions. |
-| `cross.chi.small` | Alguna clase espera menos de 5 crías, y con recuentos esperados tan pequeños la prueba se considera poco fiable. Prueba con una muestra mayor. | Some class expects fewer than 5 kittens, and with expected counts that small the test is considered unreliable. Try a larger sample. |
-
-χ² to two decimals, p to three, or "< 0,001" / "< 0.001". Source of
-`cross.chi.small`: research, section 7, and R94, Cochran 1954 (decided
-by the owner, 2 December 2026).
-
-### The help, "How a cross works"
-
-| key | es | en |
-|---|---|---|
-| `cross.help.heading` | Cómo funciona un cruce | How a cross works |
-| `cross.help.body` | Cada progenitor da a cada cría un alelo de cada locus, al azar. Los loci de cromosomas distintos se heredan por separado; KIT y L, que están en el mismo cromosoma, no del todo. Ti (<gene>DKK4</gene>) también está en el cromosoma B1, pero tan lejos de L que se hereda como si estuviera en otro. O está en el cromosoma X: un hijo recibe el X de su madre y el Y de su padre, y una hija un X de cada uno. Por eso un padre rojo y una madre negra tienen hijas carey e hijos negros. | Each parent gives each kitten one allele of each locus, at random. Loci on different chromosomes are inherited independently; KIT and L, on the same chromosome, not quite. Ti (<gene>DKK4</gene>) is on chromosome B1 too, but so far from L that it is inherited as if it were on another. O is on the X chromosome: a son gets his mother's X and his father's Y, a daughter one X from each. So a red father and a black mother have tortoiseshell daughters and black sons. |
-
-Sources: domain spec, Cross mode; research, section 6 (*DKK4* 99 Mb from
-*FGF5*, r ≈ 0.5) and section 7 (problems 2 and 4).
+`{list}` is the fixed autosomal loci, "C/C, D/D, w⁺/w⁺", in the
+editor's order; `cross.fixed.o` follows when O is fixed, and
+`cross.fixed` without its last sentence when only O is. Sources of
+`cross.help.views`: research, section 11.3, KIT ("W hides every coat
+colour locus", shown in cats) and section 7, problem 6; the ratio is
+worked in the core spec, section 4. The help keeps `cross.help.body`.
 
 ### The announcements
 
 | key | es | en |
 |---|---|---|
 | `cross.announce.classes` | {count} clases de crías. | {count} classes of kittens. |
-| `cross.announce.after` | {action}. {result} | {action}. {result} |
 | `cross.announce.one` | Una sola clase de crías. | One class of kittens. |
-| `cross.announce.sample` | Nueva muestra de {n} crías. | New sample of {n} kittens. |
-| `cross.announce.tooMany` | Demasiadas clases para la tabla: {count}. | Too many classes for the table: {count}. |
+| `cross.announce.many` | {count} clases de crías: demasiadas para la tabla; puedes descargarla. | {count} classes of kittens: too many for the table; you can download it. |
+| `cross.announce.tooMany` | Demasiados genotipos para calcularlos: {count}. | Too many genotypes to work out: {count}. |
+| `cross.announce.download` | Descargando la tabla: {file}. | Downloading the table: {file}. |
 
-### New entries of the glossary
+`cross.announce.sample` and `cross.announce.after` keep their words.
+
+### The glossary
+
+The cross's own file of the glossary, `i18n/glossary/cross.json`,
+loses χ² and p, which no text of the page uses now, and gains:
 
 | term | es | en |
 |---|---|---|
-| meiosis / meiosis | La división celular que forma los gametos: cada gameto recibe un solo cromosoma de cada par. | The cell division that makes the gametes: each gamete gets one chromosome of each pair. |
-| homocigoto / homozygous | Con el mismo alelo en los dos cromosomas de un par. | With the same allele on both chromosomes of a pair. |
-| heterocigoto / heterozygous | Con dos alelos distintos en los dos cromosomas de un par. | With two different alleles on the two chromosomes of a pair. |
-| fase / phase | En un individuo heterocigoto en dos loci del mismo cromosoma, qué alelo de uno va en el mismo cromosoma que qué alelo del otro. | In an individual heterozygous at two loci on one chromosome, which allele of one sits on the same chromosome as which allele of the other. |
-| recombinante / recombinant | Un cromosoma que sale de la meiosis con alelos de los dos cromosomas del progenitor, porque se cruzaron entre los dos loci. | A chromosome that leaves meiosis with alleles from both of the parent's chromosomes, because they crossed over between the two loci. |
-| χ² / χ² | Una medida de cuánto se apartan los recuentos observados de los esperados: la suma, en cada clase, de (observado − esperado)² / esperado. | A measure of how far observed counts are from expected ones: the sum, over the classes, of (observed − expected)² / expected. |
-| p / p | La probabilidad de una diferencia al menos tan grande como la observada si la hipótesis fuera cierta; una p pequeña, por convención menor que 0,05, lleva a dudar de ella. | The probability of a difference at least as large as the one observed if the hypothesis were true; a small p, by convention under 0.05, casts doubt on it. |
+| fenotipo / phenotype | Lo que se ve de un individuo, que sale de su genotipo y del ambiente. Aquí, el ambiente es el azar y genes que no modelamos. | What can be seen of an individual, which comes from its genotype and its environment. Here, the environment is chance and genes we don't model. |
+| genotipo / genotype | Los alelos que lleva un individuo en cada locus. | The alleles an individual carries at each locus. |
 
-`linkage` and `locus` exist already. Sources: these are definitions of
-the textbook, not claims of the research; the glossary's own entries
-carry their sources as `glossary.json` does.
+Sources: definitions of the textbook, in the terms of the site
+(`docs/architecture.md`, section 1: phenotype = reaction norm +
+environment). The problems for class, which will use χ² and p, bring
+their entries back.
 
-## 5. Accessibility
+## 5. The download
+
+The button "Download the table (CSV)" saves the classes of the cross
+as they are on the page, in the view and with the sample shown, as a
+**CSV file**, a text file of rows whose fields are separated by a sign,
+which every spreadsheet opens. Offered with any number of classes up
+to the cap, also when the table is shown (decided by the owner,
+section 10; CSV is the owner's suggestion).
+
+**The rows.** The first row holds the names of the columns; then one
+row per class, in the order of the table:
+
+| column | es | en | holds |
+|---|---|---|---|
+| number | N.º | No. | 1, 2, … in the order of the table |
+| phenotype, by phenotype | Fenotipo | Phenotype | the description of section 4, with the sex first when O is in the table |
+| one per locus in the table, by genotype | O, B, C… | O, B, C… | the genotype at that locus, "B/b", "o/Y" |
+| numerator | Numerador | Numerator | of the exact fraction, an integer |
+| denominator | Denominador | Denominator | of the exact fraction, an integer |
+| proportion | Proporción | Proportion | the fraction as a decimal of 1, rounded to 6 places, with no trailing zeros: 0,1875 / 0.1875 |
+| with a sample | Crías en la muestra | Kittens in the sample | the count |
+| with a sample | Crías esperadas | Kittens expected | n × p, to 2 decimals |
+| where linkage matters | Numerador si KIT y L se heredaran por separado; Denominador si…; and with a sample, Esperadas si… | Numerator if KIT and L were inherited independently; Denominator if…; Expected if… | the same for `independent` |
+| notes | Notas | Notes | the numbers of the class's notes, "1 3" |
+
+After the rows, one empty row, then rows of two fields that say what
+the table is: "Madre" / "Mother" and her genotype at every locus;
+"Padre" / "Father" and his; "Todas las crías" / "Every kitten" and the
+fixed loci; with a sample, "Muestra" / "Sample" and its size; then one
+row per note, "Nota 1" / "Note 1" and its text, the note on linkage
+among them when linkage matters.
+
+**The fraction in two columns.** A spreadsheet reads a field "3/16" as
+a date, 16 March in Spanish Excel and an error or a date in English
+Excel, and keeps the date when the file is saved again. Two columns of
+integers are read as numbers by every spreadsheet, keep the exact
+fraction, and let a student compute with it. The other forms were
+weighed: a text form, `'3/16`, shows its apostrophe in LibreOffice and
+Google Sheets; a formula, `="3/16"`, shows as a formula outside Excel,
+and a field that starts with `=` is how a CSV file runs a formula, which
+the file must not do.
+
+**The notation.** A genotype in the file is written in the plain form
+with a caret that `.claude/skills/coding/i18n.md` gives where markup
+cannot go, "c^s/c", made by the one function beside the component for
+alleles. No field starts with `=`, `+`, `-` or `@`, the signs with which
+a spreadsheet starts a formula: a field of the file is a description, a
+genotype, which starts with an allele's letter, or a number not below
+0.
+
+**The language of the file** is the page's:
+- Spanish: fields separated by `;` and a decimal comma, as Excel set to
+  Spanish reads them;
+- English: fields separated by `,` and a decimal point.
+A field that holds the separator, a double quote or a line break is
+enclosed in double quotes, a double quote inside it doubled (RFC 4180):
+an English description with commas, "black mackerel tabby, long hair",
+is quoted. No number has a thousands separator. A reader whose
+spreadsheet expects the other convention switches the page's language,
+or opens the file with the spreadsheet's import, which asks for the
+separator. A first line `sep=;`, which Excel reads as the separator,
+is not written: with it Excel ignores the mark below and shows the
+accents wrongly.
+
+**The encoding.** UTF-8 with the byte-order mark, the three bytes that
+tell Excel the file is UTF-8, without which it shows "crías" as
+"crÃ­as"; lines end in CR LF (RFC 4180).
+
+**The name of the file**, in ASCII, by language, view and sample:
+`cruce-por-fenotipo.csv`, `cruce-por-genotipo.csv`,
+`cruce-por-fenotipo-muestra-200.csv`; `cross-by-phenotype.csv`,
+`cross-by-genotype.csv`, `cross-by-phenotype-sample-200.csv`.
+
+**How it is made.** When the button is pressed, the page builds the text
+from the offspring it already has, wraps it in a **Blob**, a block of
+data the browser holds, gives it a temporary address with
+`URL.createObjectURL`, and follows a link to that address marked with
+the `download` attribute and the file's name, which makes the browser
+save it rather than open it; the address is then released. Nothing
+leaves the browser, no dependency is added, and the three are in every
+browser of the site's floor, Chrome and Edge 111, Firefox 115, Safari
+16.4: the `download` attribute since Chrome 14, Edge 18, Firefox 20,
+Safari 10.1 and Safari on iOS 13 (MDN's browser compatibility data, read
+on 2 December 2026). On an iPhone or an iPad, Safari offers to open the
+file or save it to Files, as it does with any download.
+
+**Its cost.** Built from 4,374 classes the text took under 1 ms in Node
+on the owner's Mac and weighed 0.4 MB; at the cap of 2,048 classes the
+file is under 0.3 MB (core spec, section 1, "The count"). Phase 4 of the
+plan measures it on the built site.
+
+## 6. Accessibility
 
 Beyond what React Aria gives:
 - **The order of the keyboard** follows section 1: the mother's editor,
-  her phase button, her breed menu; the father's; the checkboxes; the
-  two radio groups; the size and "New sample"; the link "See the
-  kittens", which takes a phone's user past the controls to the table;
-  the box of the table; "Show the χ² test". (Corrected on 2 December
-  2026 after the review of the screen: the phase line is drawn under the
-  editor, before the breed menu.)
+  her phase button, her breed menu; the father's; the two radio groups;
+  the size and "New sample"; the link "See the kittens", which takes a
+  phone's user past the controls to the results; the box of the table,
+  when there is one; the button to download.
 - **The box of the table**, which scrolls sideways on a narrow screen,
   is a named region, "Table of the kittens", that takes the focus, so a
   user of the keyboard alone can scroll it with the arrow keys (WCAG 2.2,
-  2.1.1, everything works from the keyboard).
+  2.1.1).
 - **The table** is an HTML table with its caption; each class is the
-  header of its row, so a screen reader says "B/– d/d, expected
-  proportion, 3/16 (18.75%)". The bars are hidden from screen readers,
-  which read the numbers in the cells. "approx." and the note marks are
-  words, not a colour or a sign alone (1.4.1, nothing told by colour
-  alone); a note mark is a link to its note.
+  header of its row, so a screen reader says "black, expected
+  proportion, 9/16 (56.25%)". The bars are hidden from screen readers,
+  which read the numbers. "approx." and the note marks are words, not a
+  colour or a sign alone (1.4.1); a note mark is a link to its note.
 - **A drawing** is an image named by `cross.drawing.name` and its
   description, named before it is drawn.
+- **The download** is a button, reached with Tab and pressed with Enter
+  or Space (2.1.1), whose name says what it saves and in what format,
+  "Download the table (CSV)" (2.4.6, headings and labels), with
+  `cross.download.hint` as its description, so a screen reader says what
+  opens the file. It is at least 24 by 24 CSS pixels (2.5.8, target
+  size). Pressing it moves no focus and changes nothing on the page
+  (3.2.2); the status region then says `cross.announce.download` with
+  the file's name (4.1.3), since the browser's own sign of a download
+  is not always read out. The file is a table with one row of column
+  names, which a screen reader in a spreadsheet reads as headers.
+- **With more than 16 classes**, `cross.many` stands where the table
+  would be, and "See the kittens" leads to it and to the button.
 - **Announcements**: one polite line of status, said without moving the
-  focus (4.1.3, status messages), at most one per action and 300 ms after
-  the last change: the number of classes after a change of a parent, of
-  the focus or of the grouping; the new sample, when it has been
-  counted, not when "New sample" is pressed; too many classes. The
-  table itself is not read out. As the builder does, the line starts
-  with what the user did: after a toggle, the toggle's new name, "Mother:
-  B (brown), first allele: b, chocolate. 4 classes of kittens."; after
-  the swap of a phase, the parent's new phase sentence; after a breed,
-  the breed's name (amended on 2 December 2026 after the review of the
-  screen).
-- **The class stays in sight**: on a narrow screen, where the table
-  scrolls sideways in its box, the column of the classes and its header
-  stay at the box's start, on the page's background, and the caption
-  stays above, so that a count is never seen without its class.
-- **The phase line** is a sentence, so it is read as meant; its
-  button's name names the parent.
-- **Checking O** disables the sex checkbox with `cross.focus.oHasSex`
-  as its description, so a user who cannot see it learns why.
-- **Two editors and two breed menus** on one page share no name: each
-  has its parent's name (section 8).
+  focus (4.1.3), at most one per action and 300 ms after the last
+  change: the number of classes after a change of a parent or of the
+  view, `cross.announce.many` past 16, `cross.announce.tooMany` past the
+  cap; the new sample, when it has been counted; the download. As the
+  builder does, the line starts with what the user did (amended after
+  the review of the screen, 2 December 2026).
+- **The class stays in sight**: on a narrow screen the column of the
+  classes and its header stay at the box's start, and the caption above.
+- **The phase line** is a sentence; its button's name names the parent.
+- **Two editors and two breed menus** share no name: each has its
+  parent's name (section 9).
 
-## 6. How it is verified
+## 7. How it is verified
 
-In Playwright, the site's tests in real browsers, on the built site, in
-Chromium, Firefox and WebKit, in both languages and both themes, with
-axe, which checks the page for accessibility faults:
-- first open: four rows, 9/16, 3/16, 3/16, 1/16;
-- red father × black mother, O in focus: O/o 1/2, o/Y 1/2; the
+In Playwright, on the built site, in Chromium, Firefox and WebKit, in
+both languages and both themes, with axe:
+- first open: by phenotype four rows, black 9/16, blue 3/16, chocolate
+  3/16, lilac 1/16; nine fixed loci in the sentence; by genotype nine
+  rows;
+- W/w⁺ B/b × W/w⁺ B/b, a/a in both: by phenotype white 12/16, black
+  3/16, chocolate 1/16; by genotype nine rows, the six with W drawn
+  white;
+- C/c B/b × C/c B/b, a/a: black 9/16, chocolate 3/16, albino 4/16;
+- red father × black mother, a/a: by phenotype "female: tortoiseshell…"
+  1/2 and "male: black" 1/2; by genotype O/o 1/2, o/Y 1/2; the
   reciprocal: O/o 1/2, O/Y 1/2;
-- the mother S/w⁺ L/l, the father w⁺/w⁺ l/l, KIT and L in focus by
-  genotype: four rows "≈ 37%" and "≈ 14%" marked "approx."; the phase
-  swapped, they exchange;
-- the mother w⁺/w<sup>g</sup> L/l, the father w⁺/w⁺ l/l, KIT and L by
-  dominance: exact fractions, no note on linkage;
-- Sp in focus: its note marks and their notes;
-- six loci of three classes by genotype: "too many classes" with 729;
-- a fixed seed, given to the page's reader of the random source by a
-  script the test runs first, and a size of 200: the same counts in all
-  three engines, written in the test; a size of 8 on 3:1: the warning
-  of small expected counts;
-- the size field emptied: the last size stays and the range is said;
-- the keyboard alone: every control reached, the table's box scrolled;
+- B/B × b/b at B and nothing else differing: "All kittens", 1/1, and B/b
+  in the sentence of the fixed loci;
+- the mother S/w⁺ L/l, the father w⁺/w⁺ l/l: four rows "≈ 37%" and
+  "≈ 14%" marked "approx.", in both views; the phase swapped, they
+  exchange;
+- Ti<sup>A</sup>/Ti⁺ T<sup>M</sup>/t<sup>b</sup> in both: the notes of a
+  hiding on T;
+- a/a B/b D/d L/l in both: by genotype 27 classes, no table,
+  `cross.many`, the button; by phenotype eight rows and the table;
+- A, D, I, T, Ti, Sp and L heterozygous in both: `cross.tooMany` with
+  2,187, three genotypes at each of seven loci, in either view;
+- the download, in each language and view, with and without a sample:
+  the file's name, its first bytes the byte-order mark, its separator
+  and decimal mark, its header row, the fraction in two columns, read
+  back and compared with the table; opened by hand once in Excel and
+  in LibreOffice Calc, in Spanish and in English, before the piece is
+  called done;
+- a fixed seed and a size of 200: the same counts in all three engines;
+- the keyboard alone: every control reached, the table's box scrolled,
+  the download pressed;
 - at 320 CSS pixels, no sideways scroll of the page;
-- timed, as the design's section 4 asks: 10,000 kittens with four loci
-  in focus; a table of 256 rows before its drawings; the same table
-  scrolled from end to end.
+- timed in phase 4: a cross of 2,048 classes in each view, and its file,
+  in Chromium slowed four times, against 50 ms.
 
 The screen is seen in a browser, in both languages and both themes,
 before it is called done (CLAUDE.md).
 
-## 7. Left for the running application
+## 8. Left for the running application
 
 The layout of the parents and the choices on a wide screen, the size of
-the drawings, the look of the bars, and whether the summaries sit beside
-or under the table.
+the drawings, the look of the bars, and where the sentence of the fixed
+loci sits.
 
-## 8. Changes to shared parts
+## 9. Changes to shared parts
 
-- **The genotype editor** shows its info buttons only when the page
-  listens for the locus the user is on, which opens the gene panel; the
-  cross has no gene panel. An addition to `genotype-editor.md`, section
-  2.
-- **The breed menu** gains a name per instance, as the editor has, so
-  two menus on one page have two names, and the line for the mother
-  (`cross.breed.mother`). An addition to `breed-menu.md`, which left the
-  cross open (its section 11).
-- **`loci.json`** gains, for I, the mark that no difference between I/I
-  and I/i has been shown (module spec, Marks).
-- **The glossary** gains the entries of section 4.
-- **The home page** links the cross simulator.
+As in the approved version: the genotype editor's info buttons only
+with a gene panel; a name per instance of the breed menu and the line
+for the mother; `loci.json`'s mark on I; the home page's link. And now:
+the glossary's file of the cross loses χ² and p and gains phenotype and
+genotype (section 4).
 
-## 9. Decided points
+## 10. Decided points
 
-Decided by the owner on 2 December 2026 (design, section 8, decisions 5
-to 9): linked results as whole percentages, with the range of r in the
-note; the warning on small expected counts, from Cochran 1954 (R94); the
-χ² test computed by the page behind its button, with the column of
-independent inheritance where linkage matters, as section 1 says; no
-cross in a link until the builder's link has its format; the address
-`/cat_coat/cross/`.
+Decided by the owner on 2 December 2026, before the code (design,
+section 8, decisions 5 to 9): linked results as whole percentages, with
+the range of r in the note; no cross in a link until the builder's link
+has its format; the address `/cat_coat/cross/`. Decisions 6 and 7, the
+χ² test with its warning on small expected counts, are withdrawn by
+decision 12.
 
-## 10. Not in this spec
+Decided by the owner on 2 December 2026, after trying the page (design,
+section 9):
+10. **The loci in the table are found by the core**: those at which the
+    kittens can differ; the others are listed in a sentence. Not taken:
+    the checkboxes "Group the kittens by", whose purpose the owner did
+    not see.
+11. **By phenotype or by genotype.** By phenotype is the coat as the
+    kitten looks, with the epistasis applied, as the core spec's
+    phenotype class decides. Not taken: "By dominance", labels per
+    locus such as B/– d/d.
+12. **No χ² test on the page**, "at least for now"; the core keeps it
+    for the problems for class. Not taken: the test behind its button.
+13. **More than 16 rows, a download instead of the table**, and the
+    download offered with the table too, as a CSV file. Not taken: a
+    table of up to 256 rows. The file's form, its columns, encoding,
+    separators and the fraction in two columns, decided in this
+    amendment (section 5).
+
+## 11. Not in this spec
 
 - The litter of the domain spec, 4 to 6 kittens each drawn with a seed
   of its own: the sample counts kittens, and each class is drawn once.
-- The teaching crosses of the domain spec as a menu, "Start from a
-  classic cross", a later piece.
+- The teaching crosses of the domain spec as a menu, a later piece.
 - Linkage switched off by the user (design, D2).
 - A gene panel beside the editors.
+- The χ² test and a file of the sample kitten by kitten: the problems
+  for class.
