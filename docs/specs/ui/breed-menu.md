@@ -547,6 +547,7 @@ which starts with the same name, marks them.
 | `breeds.announce.chosen` | {entry}: genotipo cargado. {rating}. {cat} | {entry}: genotype loaded. {rating}. {cat} |
 | `breeds.announce.left` | El genotipo ya no es el de la raza elegida. | The genotype is no longer the breed's. |
 | `breeds.announce.back` | De vuelta al gato de antes. {cat} | Back to the cat before. {cat} |
+| `breeds.announce.none` | Ninguna raza. El genotipo no ha cambiado. | No breed. The genotype is unchanged. |
 
 How the placeholders are filled:
 - {entry} is the entry's full name, `breeds.option`, with its `<en>`
@@ -669,7 +670,10 @@ the breeders' English terms carry `<en>`:
   with the row of four other cats, its "There are now four other cats
   with this genotype." when the row appears; after a press of the way
   back, `breeds.announce.back`, "Back to the cat before. The cat
-  changed.". The line is not announced: the rating in the announcement
+  changed."; after a choice of "No breed", once,
+  `breeds.announce.none`, "No breed. The genotype is unchanged.", so
+  that a user who arrows past it hears that nothing was loaded (added
+  after the review of the tests, 2 December 2026). The line is not announced: the rating in the announcement
   says how sure the entry is, and the line is read with the menu.
 - **Focus after the way back**: the button goes, so the focus moves to
   Breed, rather than being lost to the top of
