@@ -94,8 +94,10 @@ for (const language of ["en", "es"] as const) {
       text("builder.eyes.fixed", language),
       text("builder.note.warmth", language, { level: "4" }),
     ];
+    // The first paragraph names what the seed sets in this cat: the
+    // warmth alone for the wild type (screen.md, section 9).
     expect(await whyParagraphs(page)).toEqual([
-      text("builder.others.whyText", language, { W: "W" }),
+      text("builder.others.whyText.warmth", language),
       ...notes,
     ]);
     for (const note of notes) {
@@ -621,8 +623,13 @@ for (const language of ["en", "es"] as const) {
       text("builder.note.warmth", language, { level: "2" }),
     ];
     const why = page.locator("details");
+    // The grade, the patches and the warmth, in the order of the plan.
     expect(await whyParagraphs(page)).toEqual([
-      text("builder.others.whyText", language, { W: "W" }),
+      [
+        text("builder.others.whyText.grade", language),
+        text("builder.others.whyText.patches", language),
+        text("builder.others.whyText.warmth", language),
+      ].join(" "),
       ...notes,
     ]);
     for (const note of notes) {
