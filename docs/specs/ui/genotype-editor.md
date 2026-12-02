@@ -660,26 +660,18 @@ gives the editor.
   area takes the focus (`tabIndex` 0) and scrolls with the arrow keys,
   so a keyboard user can read all of it (axe's rule
   `scrollable-region-focusable`).
-- **A visible line** above the editor says how to change an allele,
-  by pressing it, since the toggles carry no mark of their own that
-  they cycle (decided by the session within the owner's delegation, 1
-  December 2026, with amendment D): "Tap or click an allele to change
-  it" on a narrow screen and on a touch screen, the query of the 44 px
-  targets, and "Click an allele, or use the arrow keys, to change it"
-  elsewhere, so that a keyboard user learns the arrows (decided by the session within the owner's delegation, 1 December 2026, after the ux and accessibility reviews of the toggles); and where
-  the explanation is:
-  that each row's "About locus …" button explains its gene, beside the
-  editor on a wide screen and under the row on a narrow one
-  (`genes.editorHint`, `.click`, `.tap`, `.wide`, `.narrow`; the part a
-  screen does not use is not drawn), in the words of the buttons'
-  names, so that a user of speech control can say them (WCAG 2.5.3).
-  It is text everyone sees, not a description only a screen reader
-  reads. The line draws the buttons' ⓘ icon in place of their name,
-  "The ⓘ button of each row explains its gene…" / "El botón ⓘ de cada
-  fila…", and the icon is read as the words that begin the buttons'
-  names, “About locus…” / «Sobre el locus…» (`genes.editorHint.button`),
-  so that a screen reader and speech control still have them (decided by
-  the session after the reviews of the live builder, 1 December 2026).
+- **No visible line** above the editor: the owner removed it on 2
+  December 2026, since the ⓘ button of each row is clear enough. Until
+  then a line said how to change an allele and where the explanation is,
+  by the width and the pointer. What it told a keyboard user stays, for
+  screen readers alone, as the description of the editor's group, an
+  element hidden from everyone that `aria-describedby` points to: "Click
+  an allele, or use the arrow keys, to change it; the “About locus…”
+  button explains its gene." / «Pulsa un alelo, o usa las flechas del
+  teclado, para cambiarlo; el botón «Sobre el locus…» explica su gen.»
+  (`genes.editorHint`, `.click`, `.where`, `.button`), so that a
+  screen-reader user still learns the arrows, and the words that begin
+  the buttons' names, for speech control (WCAG 2.5.3).
 - **Its changes are not announced.** A message on every move of the
   focus would talk over the toggle's own name and value, and an action of
   the user already gives one announcement, the cat's (`react.md`,
