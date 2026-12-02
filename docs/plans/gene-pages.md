@@ -187,6 +187,14 @@ review began:
   "Open the coat builder"; the 404 gaining the link to the builder; O's
   deletion in the table naming the assembly its coordinates are on;
   the sepia and mink cats of C checked against their captions;
+- from the i18n review: a glossary term and the punctuation after it
+  kept on one line, which in Spanish broke ": desde ahí…" onto the
+  next line; the Spanish of `T.dominance.1` ("no llevaban ninguna
+  copia… o llevaban una"); Ti's Spanish gene name not ending in a
+  bracket before the official one, and "Dickkopf" marked as German or
+  rephrased; "fase anágena" in `L.dominance.2`; "salmiak" no longer
+  marked as English (it is Finnish); the English of
+  `genes.C.allele.cb.dominance` and `.cs.dominance` made readable;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
