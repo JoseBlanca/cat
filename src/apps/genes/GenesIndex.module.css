@@ -1,0 +1,102 @@
+/* The index of the gene pages with its diagram (diagram.md, sections 1
+   and 2): wider than a gene page, so that the diagram's five columns
+   have room beside the editor. Narrow: the editor, the cat and the
+   diagram in one column, in that order. Wide: the editor on the left,
+   the cat and its lines over the diagram on the right. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+.diagramSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.editor,
+.cat,
+.diagram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.cat {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.stage {
+  flex: 0 1 var(--cat-figure);
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-stage);
+}
+
+.catLines {
+  display: flex;
+  flex: 1 1 var(--cat-figure);
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  font-size: var(--text-sm);
+}
+
+.footNote {
+  max-inline-size: var(--measure);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+/* How to change an allele: by a click, or, on a screen with no hover,
+   a tap; the other is not drawn, and so not read. */
+.hintTap {
+  display: none;
+}
+
+@media (hover: none) {
+  .hintClick {
+    display: none;
+  }
+
+  .hintTap {
+    display: inline;
+  }
+}
+
+@media (width >= 60em) {
+  .workbench {
+    grid-template-areas:
+      "editor cat"
+      "editor diagram";
+    grid-template-columns: var(--editor-min) minmax(0, 1fr);
+  }
+
+  .editor {
+    grid-area: editor;
+  }
+
+  .cat {
+    grid-area: cat;
+  }
+
+  .diagram {
+    grid-area: diagram;
+  }
+}

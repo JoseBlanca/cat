@@ -106,6 +106,12 @@ export interface GenotypeEditorProps {
    * (section 7); never the focus alone.
    */
   readonly onLocusActive?: (locus: LocusId, by: LocusEvent) => void;
+  /**
+   * Whether each row has its info buttons and the summary they open under
+   * it; true unless the page says false, as the index of the gene pages
+   * does (`docs/specs/apps/genes/diagram.md`, section 4).
+   */
+  readonly infoButtons?: boolean;
 }
 
 /** What moved the user to a locus, for the gene panel. */
@@ -125,6 +131,8 @@ interface RowShared {
   /** The locus whose toggle was pressed last, whose line shows under its row on a narrow screen; null when none. */
   readonly pressed: LocusId | null;
   readonly toggle: (locus: LocusId) => void;
+  /** Whether the rows have their info buttons and summaries. */
+  readonly infoButtons: boolean;
 }
 
 /**
@@ -152,6 +160,7 @@ export function GenotypeEditor({
   language,
   onLocusActive,
   describedBy,
+  infoButtons = true,
 }: GenotypeEditorProps): ReactElement {
   // Which summaries are open under their rows, and the row pressed last,
   // are the screen's own state: nothing else needs them (react.md, "What
@@ -237,6 +246,7 @@ export function GenotypeEditor({
     changes,
     open,
     pressed,
+    infoButtons,
     toggle(locus) {
       const next = new Set(open);
       if (!next.delete(locus)) {
@@ -502,9 +512,17 @@ interface RowProps {
 function Row({ locus, label, shared, line, children }: RowProps): ReactElement {
   const labelId = useId();
   const summaryId = useId();
-  const { genotype, language, prefixed, onLocusActive, changes, open, toggle } =
-    shared;
-  const isOpen = open.has(locus);
+  const {
+    genotype,
+    language,
+    prefixed,
+    onLocusActive,
+    changes,
+    open,
+    toggle,
+    infoButtons,
+  } = shared;
+  const isOpen = infoButtons && open.has(locus);
   // A popover open in the summary when it closes goes with it, and the
   // focus to the info button that closed it (section 7).
   const narrowInfo = useRef<HTMLButtonElement>(null);
@@ -574,24 +592,28 @@ function Row({ locus, label, shared, line, children }: RowProps): ReactElement {
       <span className={classOf(styles, "controls")}>
         {children}
         {/* One info button per width; the other is not drawn (section 7). */}
-        <span className={classOf(styles, "wideOnly")}>
-          <InfoButton
-            label={info}
-            onPress={() => {
-              onLocusActive(locus, "info");
-            }}
-          />
-        </span>
-        <span className={classOf(styles, "narrowOnly")}>
-          <InfoButton
-            label={info}
-            onPress={() => {
-              toggle(locus);
-            }}
-            buttonRef={narrowInfo}
-            disclosure={{ expanded: isOpen, controls: summaryId }}
-          />
-        </span>
+        {infoButtons && (
+          <>
+            <span className={classOf(styles, "wideOnly")}>
+              <InfoButton
+                label={info}
+                onPress={() => {
+                  onLocusActive(locus, "info");
+                }}
+              />
+            </span>
+            <span className={classOf(styles, "narrowOnly")}>
+              <InfoButton
+                label={info}
+                onPress={() => {
+                  toggle(locus);
+                }}
+                buttonRef={narrowInfo}
+                disclosure={{ expanded: isOpen, controls: summaryId }}
+              />
+            </span>
+          </>
+        )}
       </span>
       {line !== null && !isOpen && (
         <p className={classOf(styles, "pressedLine")}>{line.node}</p>

@@ -40,6 +40,8 @@
   --color-block-pattern: #e9efe2;
   --color-block-white: #e7eef6;
   --color-block-hair: #f2eaf2;
+  /* the stripes of a locus hidden in the diagram of the gene pages' index */
+  --color-hatch: #e6dfd5;
   /* the error bar, which interrupts */
   --color-alert: #fbe9e7;
   --color-alert-border: #b3261e;
@@ -108,6 +110,7 @@
     --color-block-pattern: #2a3025;
     --color-block-white: #262e38;
     --color-block-hair: #322a33;
+    --color-hatch: #403b36;
     --color-alert: #4a1e1a;
     --color-alert-border: #f2b8b5;
   }
@@ -135,6 +138,7 @@
   --color-block-pattern: #2a3025;
   --color-block-white: #262e38;
   --color-block-hair: #322a33;
+  --color-hatch: #403b36;
   --color-alert: #4a1e1a;
   --color-alert-border: #f2b8b5;
 }

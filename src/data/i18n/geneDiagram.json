@@ -1,0 +1,157 @@
+{
+  "geneDiagram.heading": {
+    "es": "Cómo actúan los genes, en orden",
+    "en": "How the genes act, in order",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.intro": {
+    "es": "Cambia los alelos de este gato y mira en el esquema qué loci se ven en él. El esquema pone cada locus en la etapa en que actúa: primero KIT, que decide si las células de pigmento llegan a la piel {proposal}; después, por un lado, los genes del dibujo y, por otro, los del pigmento. Un locus que no se ve en este gato aparece en un recuadro de borde discontinuo, con las palabras «oculto en este gato». Cada locus es un enlace a su página.",
+    "en": "Change this cat's alleles and see in the diagram which loci show in it. The diagram puts each locus at the stage where it acts: first KIT, which decides whether pigment cells reach the skin {proposal}; then the genes of the pattern on one side, and those of the pigment on the other. A locus that does not show in this cat is drawn in a box with a dashed border, with the words \"hidden in this cat\". Each locus is a link to its page.",
+    "sources": ["research 11.3", "research 11.2", "R17", "R14", "R2"]
+  },
+  "geneDiagram.hint.click": {
+    "es": "Pulsa un alelo, o usa las flechas del teclado, para cambiarlo.",
+    "en": "Click an allele, or use the arrow keys, to change it.",
+    "sources": ["research 10.1"]
+  },
+  "geneDiagram.hint.tap": {
+    "es": "Toca o pulsa un alelo para cambiarlo.",
+    "en": "Tap or click an allele to change it.",
+    "sources": ["research 10.1"]
+  },
+  "geneDiagram.cat": {
+    "es": "Este gato",
+    "en": "This cat",
+    "sources": ["research 10.1"]
+  },
+  "geneDiagram.caption": {
+    "es": "El orden en que actúan los genes del pelaje",
+    "en": "The order in which the coat genes act",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.lane.pattern": {
+    "es": "Dibujo",
+    "en": "Pattern",
+    "sources": ["research 11.3", "R14"]
+  },
+  "geneDiagram.lane.pigment": {
+    "es": "Pigmento",
+    "en": "Pigment",
+    "sources": ["research 11.3", "R2"]
+  },
+  "geneDiagram.stage.cells": {
+    "es": "1. Las células de pigmento llegan a la piel {proposal} {toMarks}",
+    "en": "1. Pigment cells reach the skin {proposal} {toMarks}",
+    "sources": ["research 11.3", "research 11.2", "R17"]
+  },
+  "geneDiagram.stage.pattern": {
+    "es": "2. Se traza el dibujo: qué zonas de la piel harán pelo oscuro",
+    "en": "2. The pattern is laid down: which regions of the skin will make dark hair",
+    "sources": ["research 11.3", "R14"]
+  },
+  "geneDiagram.stage.switch": {
+    "es": "3. Se elige el tipo de pigmento, oscuro o rojo",
+    "en": "3. The kind of pigment is chosen, dark or red",
+    "sources": ["research 11.3", "R2"]
+  },
+  "geneDiagram.stage.enzymes": {
+    "es": "4. Las enzimas fabrican el pigmento",
+    "en": "4. Enzymes make the pigment",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.stage.transport": {
+    "es": "5. El pigmento se lleva al pelo",
+    "en": "5. The pigment is carried into the hair",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.outside.heading": {
+    "es": "Fuera de este orden",
+    "en": "Outside this order",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.outside.I": {
+    "es": "No se conoce su gen, ni su lugar en el orden.",
+    "en": "Its gene is not known, nor its place in the order.",
+    "sources": ["research 10.7", "research 11.3"]
+  },
+  "geneDiagram.outside.L": {
+    "es": "Actúa en el folículo del pelo, no en las células de pigmento.",
+    "en": "It acts in the hair follicle, not in the pigment cells.",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.noGene": {
+    "es": "gen desconocido",
+    "en": "gene unknown",
+    "sources": ["research 10.7", "research 1.1"]
+  },
+  "geneDiagram.hidden": {
+    "es": "oculto en este gato",
+    "en": "hidden in this cat",
+    "sources": ["research 2.1", "research 11.3"]
+  },
+  "geneDiagram.hiddenIn.orange": {
+    "es": "oculto en las manchas naranjas",
+    "en": "hidden in the orange patches",
+    "sources": ["research 1.2", "research 11.3"]
+  },
+  "geneDiagram.hiddenIn.nonOrange": {
+    "es": "oculto en las manchas no naranjas",
+    "en": "hidden in the non-orange patches",
+    "sources": ["research 1.2", "research 11.3"]
+  },
+  "geneDiagram.tortie": {
+    "es": "Este gato es carey: en cada mancha, uno de sus dos cromosomas X se silenció al principio del desarrollo. Las manchas naranjas, rojas o crema, son aquellas en que sigue activo el X con O; las manchas no naranjas, aquellas en que sigue activo el X con o. Por eso un locus puede verse en unas manchas y no en las otras.",
+    "en": "This cat is a tortoiseshell: in each patch, one of its two X chromosomes was silenced early in development. The orange patches, red or cream, are those where the X with O stayed active; the non-orange patches, those where the X with o did. So a locus can show in one kind of patch and not in the other.",
+    "sources": ["research 1.2", "research 11.2"]
+  },
+  "geneDiagram.eyesUnderW": {
+    "es": "Este gato es blanco por {W}, sea cual sea su locus C. C solo se ve en sus ojos cuando los fija: {cs}/{cs} los da azules y {cb}/{cs}, aguamarina. Con los demás genotipos, el azar y genes que no modelamos deciden los ojos; con {cb}/{cb} bajo el blanco no hay datos, y este sitio no los fija. {assumed}",
+    "en": "This cat is white because of {W}, whatever its C locus. C shows in its eyes only when it sets them: {cs}/{cs} makes them blue and {cb}/{cs} aqua. With the other genotypes, chance and genes we don't model decide the eyes; for {cb}/{cb} under white there are no data, and this site does not set them. {assumed}",
+    "sources": ["research 2.1"]
+  },
+  "geneDiagram.twoReasons": {
+    "es": "Este gato es blanco por dos razones, y cada una bastaría sola: no le llegan células de pigmento a la piel, por {W} (KIT) {proposal}, y no tiene una enzima que funcione, por {c}/{c} (TYR). TYR, además, le da los ojos azul pálido.",
+    "en": "This cat is white for two reasons, each enough alone: no pigment cells reach its skin, because of {W} (KIT) {proposal}, and it has no working enzyme, because of {c}/{c} (TYR). TYR also gives it its pale blue eyes.",
+    "sources": ["research 2.1", "research 10.5", "research 11.2"]
+  },
+  "geneDiagram.catFailed": {
+    "es": "No se pudo cargar el dibujo del gato. Recarga la página para verlo.",
+    "en": "The drawing of the cat could not be loaded. Reload the page to see it.",
+    "sources": ["research 10.1"]
+  },
+  "geneDiagram.status.none": {
+    "es": "En este gato se ven todos los loci.",
+    "en": "Every locus shows in this cat.",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.status.hidden": {
+    "es": "Ocultos en este gato: {loci}.",
+    "en": "Hidden in this cat: {loci}.",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.status.hiddenIn.orange": {
+    "es": "Ocultos en las manchas naranjas: {loci}.",
+    "en": "Hidden in the orange patches: {loci}.",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.status.hiddenIn.nonOrange": {
+    "es": "Ocultos en las manchas no naranjas: {loci}.",
+    "en": "Hidden in the non-orange patches: {loci}.",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.status.pressed": {
+    "es": "{toggle}. {status}",
+    "en": "{toggle}. {status}",
+    "sources": ["research 10.1"]
+  },
+  "geneDiagram.list.heading": {
+    "es": "Las once páginas",
+    "en": "The eleven pages",
+    "sources": ["research 10.1"]
+  },
+  "geneDiagram.inferred": {
+    "es": "El orden de este esquema se deduce de cómo unos loci ocultan o cambian a otros; ningún estudio ha seguido estos genes uno tras otro en el gato. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A.",
+    "en": "The order of this diagram is worked out from how some loci hide or change others; no study has followed these genes one after another in the cat. {mark} Within one stage the order of the loci is not known, except that O acts after A.",
+    "sources": ["research 11.3", "R2"]
+  }
+}

@@ -85,6 +85,15 @@ const PAIRS: readonly [string, string, number][] = [
   ["--color-focus-stage", "--color-stage", 3],
   // the disabled text told apart from the text
   ["--color-text-disabled", "--color-text", 3],
+  // a locus hidden in the diagram of the gene pages' index: its label, a
+  // link, its gene and its state on the darkest stripe of its hatching,
+  // and its dashed border on the box (diagram.md, section 7)
+  ["--color-accent", "--color-hatch", 4.5],
+  ["--color-text", "--color-hatch", 4.5],
+  ["--color-text-muted", "--color-hatch", 4.5],
+  ["--color-border", "--color-hatch", 3],
+  // the link "what the marks mean" in KIT's stage of that diagram
+  ["--color-accent", "--color-block-white", 4.5],
 ];
 
 describe("tokens.css", () => {

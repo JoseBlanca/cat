@@ -8,11 +8,21 @@
  * both.
  */
 
-/** The port of vite preview. */
-export const PREVIEW_PORT = 4173;
+/**
+ * A port from the environment variable `name`, or `fallback`: another
+ * worktree's run may hold the usual ports, and a run that took over its
+ * server would test that tree's build (testing.md).
+ */
+function portOf(name: string, fallback: number): number {
+  const given = Number(process.env[name]);
+  return Number.isInteger(given) && given > 0 ? given : fallback;
+}
 
-/** The port of the static server that answers as GitHub Pages does. */
-export const PAGES_PORT = 4174;
+/** The port of vite preview, 4173 unless `PREVIEW_PORT` says another. */
+export const PREVIEW_PORT = portOf("PREVIEW_PORT", 4173);
+
+/** The port of the static server that answers as GitHub Pages does, 4174 unless `PAGES_PORT` says another. */
+export const PAGES_PORT = portOf("PAGES_PORT", 4174);
 
 /** A server already running, `BASE_URL`, or `undefined`. */
 export const RUNNING = process.env["BASE_URL"];
