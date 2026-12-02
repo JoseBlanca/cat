@@ -195,6 +195,11 @@ review began:
   rephrased; "fase anágena" in `L.dominance.2`; "salmiak" no longer
   marked as English (it is Finnish); the English of
   `genes.C.allele.cb.dominance` and `.cs.dominance` made readable;
+- the builder's own data files, read by `lociData.ts`,
+  `catPalette.ts` and `phenotype.ts`, read under its error boundary as
+  the gene pages' are, so a refused file shows the error bar and not a
+  blank page; older than this piece, fixed in it at the owner's word of
+  2 December 2026;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
@@ -226,10 +231,7 @@ calico (seen by the ux review on the O and KIT pages); it is the
 builder's drawing, older than this piece, and goes to the render review
 and, if it holds, to its own fix.
 
-The builder's own data files, `lociData.ts`, `catPalette.ts` and
-`phenotype.ts`, also throw while their modules load, so a refused file
-there gives a blank page with no error bar. It predates this piece; it
-is proposed to the owner as a GitHub issue.
+
 
 What `page.md` and `gene-pages.md` leave out, in their last sections:
 the "more genes" panel, Ensembl and UniProt links, the eye-colour page,
