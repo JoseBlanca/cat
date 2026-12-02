@@ -1,0 +1,42 @@
+{
+  "genePages.A.geneName": {
+    "es": "proteína de señalización agutí",
+    "en": "agouti signaling protein",
+    "sources": ["R75"]
+  },
+  "genePages.A.about.1": {
+    "es": "La proteína de agutí es una señal pequeña que fabrica la base del {term:follicle}. Se une al receptor MC1R de las {term:pigmentCell:plural} y lo bloquea: mientras está presente, la célula fabrica {term:phaeomelanin} en lugar de {term:eumelanin}.",
+    "en": "The agouti protein is a small signal made at the base of the {term:follicle}. It binds the MC1R receptor of {term:pigmentCell:plural} and blocks it: while it is there, the cell makes {term:phaeomelanin} instead of {term:eumelanin}.",
+    "sources": ["R77", "research 10.3"]
+  },
+  "genePages.A.about.2": {
+    "es": "Un pulso de agutí a mitad del crecimiento del pelo le deja una banda amarilla bajo la punta oscura. Así se midió en el ratón; en el gato se ha descrito la misma banda, justo bajo la punta.",
+    "en": "A pulse of agouti halfway through the growth of a hair leaves it a yellow band below its dark tip. This was measured in the mouse; in the cat the same band has been described, just below the tip.",
+    "sources": ["R64", "R66", "R48", "research 9.1"]
+  },
+  "genePages.A.extra.APbe.name": {
+    "es": "<en>charcoal</en>",
+    "en": "charcoal",
+    "sources": ["R46", "research 5", "research 10.3"]
+  },
+  "genePages.A.extra.APbe.dna": {
+    "es": "Una versión del gen que viene del gato leopardo asiático, con el que se cruzó la raza bengalí.",
+    "en": "A version of the gene from the Asian leopard cat, which was crossed into the Bengal breed.",
+    "sources": ["R46", "research 5", "research 10.3"]
+  },
+  "genePages.A.extra.APbe.looks": {
+    "es": "En el bengalí, con {a}: más oscuro que un agutí, aunque no del todo negro.",
+    "en": "In the Bengal, with {a}: darker than an agouti cat, though not fully black.",
+    "sources": ["R46", "research 11.2"]
+  },
+  "genePages.A.dominance.1": {
+    "es": "{A}/{a} se ve como {A}/{A}. El alelo {a} pierde dos {term:base:plural} y la proteína pierde su parte final, así que no funciona; una sola copia de {A} hace bastante señal para la banda amarilla. Es la explicación general, tomada de las enzimas y aplicada con menos rigor a una señal como esta; nadie ha medido cuánta proteína de agutí tiene un gato {A}/{a}.",
+    "en": "{A}/{a} looks like {A}/{A}. The {a} allele loses two {term:base:plural} and the protein loses its last part, so it does not work; one copy of {A} makes enough signal for the yellow band. This is the general explanation, taken from enzymes and applied more loosely to a signal like this one; nobody has measured how much agouti protein an {A}/{a} cat has.",
+    "sources": ["R3", "R81", "R82", "research 11.2"]
+  },
+  "genePages.A.dominance.2": {
+    "es": "En los bengalíes <en>charcoal</en>, 56 de 64 llevaban el alelo del gato leopardo con un {a} doméstico, y su capa es más oscura, aunque no del todo negra. Sus autores lo explican porque el alelo del gato leopardo funciona peor en un gato doméstico: una copia débil no llega a bastar, y una copia de {A} sí.",
+    "en": "Of 64 charcoal Bengals, 56 carried the leopard-cat allele with a domestic {a}, and their coat is darker, though not fully black. The authors explain it by the leopard-cat allele working less well in a domestic cat: one weak copy falls short, where one copy of {A} is enough.",
+    "sources": ["R46", "research 11.2"]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "genePages.B.geneName": {
+    "es": "proteína relacionada con la tirosinasa 1",
+    "en": "tyrosinase related protein 1",
+    "sources": ["R75"]
+  },
+  "genePages.B.about.1": {
+    "es": "Una {term:enzyme} del melanosoma, el orgánulo donde la célula de pigmento fabrica la melanina. Trabaja en la fabricación de la {term:eumelanin}, no en la de la {term:phaeomelanin}.",
+    "en": "An {term:enzyme} of the melanosome, the organelle in which the pigment cell makes melanin. It works in making {term:eumelanin}, not {term:phaeomelanin}.",
+    "sources": ["R77", "research 10.4"]
+  },
+  "genePages.B.about.2": {
+    "es": "Por eso, cuando falta o rinde menos, el negro pasa a marrón y la feomelanina queda como estaba.",
+    "en": "So when it is missing or works less, black turns brown, and phaeomelanin stays as it was.",
+    "sources": ["R7", "R9", "research 9.8", "research 10.4"]
+  },
+  "genePages.B.dominance.1": {
+    "es": "{B}/{b} y {B}/{bl} se ven como {B}/{B}: con una copia buena de la enzima basta. {bl} es un {term:stopCodon} en el aminoácido 100 de 537, así que no da enzima. Es el caso que analizaron Kacser y Burns, una enzima en una cadena de reacciones; en gatos {B}/{bl} nadie ha medido la actividad de TYRP1.",
+    "en": "{B}/{b} and {B}/{bl} look like {B}/{B}: one good copy of the enzyme is enough. {bl} is a {term:stopCodon} at amino acid 100 of 537, so it makes no enzyme. This is the case Kacser and Burns analysed, an enzyme in a chain of reactions; nobody has measured TYRP1 activity in {B}/{bl} cats.",
+    "sources": ["R7", "R9", "R81", "research 11.2"]
+  },
+  "genePages.B.dominance.2": {
+    "es": "{b}/{bl} se ve como {b}/{b}, chocolate, y {bl}/{bl} es más claro, canela. El alelo {b} añade 17 o 18 aminoácidos dentro de la proteína sin romperla, así que debe de conservar algo de actividad, y una copia de {b} da tanto marrón como dos. El orden {B}, {b}, {bl} se comprobó por cómo se heredó en un pedigrí de 60 gatos.",
+    "en": "{b}/{bl} looks like {b}/{b}, chocolate, and {bl}/{bl} is lighter, cinnamon. The {b} allele adds 17 or 18 amino acids inside the protein without breaking it, so it must keep some activity, and one copy of {b} gives as much brown as two. The order {B}, {b}, {bl} was confirmed by its inheritance in a pedigree of 60 cats.",
+    "sources": ["R7", "R9", "research 11.2"]
+  },
+  "genePages.B.dominance.3": {
+    "es": "Que {b}/{bl} sea exactamente tan oscuro como {b}/{b} es la descripción clásica, no una medida: nadie ha medido la actividad de la proteína de {b}.",
+    "en": "That {b}/{bl} is exactly as dark as {b}/{b} is the classical description, not a measurement: nobody has measured the activity of the {b} protein.",
+    "sources": ["research 11.2", "research 11.5"]
+  }
+}

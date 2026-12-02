@@ -1,0 +1,123 @@
+{
+  "gene": {
+    "symbol": "TYRP1",
+    "officialName": "tyrosinase related protein 1",
+    "ncbiGeneId": 554339,
+    "mrna": "NM_001042560.2",
+    "protein": "NP_001036025.2",
+    "length": 537,
+    "record": "NM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "D4",
+    "refseq": "NC_058380.1",
+    "start": 38129829,
+    "end": 38148710,
+    "strand": "+"
+  },
+  "omia": ["001249-9685"],
+  "about": [
+    {
+      "text": "genePages.B.about.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.B.about.2",
+      "marks": ["shown"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "B",
+      "variants": []
+    },
+    {
+      "allele": "b",
+      "variants": [
+        {
+          "name": "b",
+          "c": "NM_001042560.2:c.[8C>G;1261+5G>A]",
+          "g": null,
+          "p": "p.[(A3G);(A420_D421insX[17^18])]",
+          "kind": "splice",
+          "published": null,
+          "omiaVariant": 379,
+          "inReference": true,
+          "marks": ["computed"],
+          "sources": ["R7", "R9", "R75", "R78", "research 10.4"]
+        }
+      ]
+    },
+    {
+      "allele": "bl",
+      "variants": [
+        {
+          "name": "b^l",
+          "c": "NM_001042560.2:c.298C>T",
+          "g": "NC_058380.1:g.38130163C>T",
+          "p": "p.(R100*)",
+          "kind": "nonsense",
+          "published": null,
+          "omiaVariant": 306,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R7", "R9", "R75", "R78", "research 10.4"]
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "dominance": [
+    {
+      "text": "genePages.B.dominance.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.B.dominance.2",
+      "marks": ["inferred"]
+    },
+    {
+      "text": "genePages.B.dominance.3",
+      "marks": ["unverified"]
+    }
+  ],
+  "hiddenByWhite": true,
+  "variation": [
+    {
+      "genotype": {},
+      "also": [
+        {
+          "B": ["B", "b"]
+        },
+        {
+          "B": ["B", "bl"]
+        }
+      ],
+      "look": "genePages.look.tabby"
+    },
+    {
+      "genotype": {
+        "B": ["b", "b"]
+      },
+      "also": [
+        {
+          "B": ["b", "bl"]
+        }
+      ],
+      "look": "genePages.look.chocolateTabby",
+      "notes": [
+        {
+          "text": "genePages.B.dominance.3",
+          "marks": ["unverified"]
+        }
+      ]
+    },
+    {
+      "genotype": {
+        "B": ["bl", "bl"]
+      },
+      "look": "genePages.look.cinnamonTabby"
+    }
+  ]
+}

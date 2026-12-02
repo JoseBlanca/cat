@@ -1,0 +1,11 @@
+{
+  "dominanceIntro": {
+    "text": "genePages.dominance.intro",
+    "marks": ["analogy"],
+    "abstractOnly": true
+  },
+  "interactionsIntro": {
+    "text": "genePages.interactions.intro",
+    "marks": ["inferred"]
+  }
+}

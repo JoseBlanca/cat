@@ -1,0 +1,52 @@
+{
+  "genePages.O.geneName": {
+    "es": "proteína activadora de GTPasa Rho 36",
+    "en": "Rho GTPase activating protein 36",
+    "sources": ["R75"]
+  },
+  "genePages.O.about.1": {
+    "es": "En las {term:pigmentCell:plural} el gen está normalmente apagado. Su proteína rebaja la cantidad de PKA, la {term:enzyme} que hace que la célula fabrique {term:eumelanin} cuando la estimula la señal del receptor MC1R; sin bastante PKA, la célula fabrica {term:phaeomelanin}, diga lo que diga esa señal. Su papel en el pelo del gato se descubrió en 2025.",
+    "en": "In {term:pigmentCell:plural} the gene is normally silent. Its protein lowers the amount of PKA, the {term:enzyme} that makes the cell produce {term:eumelanin} when the signal of the MC1R receptor stimulates it; without enough PKA the cell makes {term:phaeomelanin}, whatever that signal says. Its role in the cat's coat was found in 2025.",
+    "sources": ["R2", "research 10.2"]
+  },
+  "genePages.O.note.deletion": {
+    "es": "La {term:deletion} mide 5076 {term:base:plural}, según Kaelin y colaboradores; Toh y colaboradores dan unas 5100 (5,1 kilobases). Está en el primer {term:intron} del gen, entre dos puntos donde puede empezar su lectura, y quita un tramo que casi no ha cambiado en la evolución de los mamíferos.",
+    "en": "The {term:deletion} is 5,076 {term:base:plural} long according to Kaelin and colleagues; Toh and colleagues give about 5,100 (5.1 kilobases). It lies in the first {term:intron} of the gene, between two points where its reading can start, and removes a stretch that has barely changed in the evolution of mammals.",
+    "sources": ["R1", "R2", "research 1.1", "research 1.2", "research 10.2"]
+  },
+  "genePages.O.note.reference": {
+    "es": "OMIA da su posición solo sobre el ensamblaje anterior del genoma, felCat9: según OMIA, el gato del {term:referenceGenome} actual es naranja, y ese tramo ya le falta.",
+    "en": "OMIA gives its position only on the previous assembly of the genome, felCat9: according to OMIA, the cat of the current {term:referenceGenome} is orange, and already lacks the stretch.",
+    "sources": ["R78", "research 10.2", "research 10.14"]
+  },
+  "genePages.O.note.oneVariant": {
+    "es": "Un solo cambio del ADN, un solo alelo: los dos estudios de 2025 encontraron la misma deleción en todos los gatos naranjas que analizaron, y en 188 gatos de uno de ellos coincidió siempre con el color. Apunta a un único origen, hace más de 900 años.",
+    "en": "One change in the DNA, one allele: both 2025 studies found the same deletion in every orange cat they typed, and in 188 cats of one of them it matched the colour every time. It points to a single origin, more than 900 years ago.",
+    "sources": ["R1", "R2", "research 1.2", "research 10.2"]
+  },
+  "genePages.O.dominance.1": {
+    "es": "{O} enciende el gen donde {o} lo deja apagado: es una ganancia de expresión, no una pérdida. La piel de gatos naranjas tenía 13 veces más ARN del gen que la de gatos no naranjas (4 gatos por grupo), y en las células de pigmento jóvenes con {o} no apareció ese ARN.",
+    "en": "{O} switches the gene on where {o} leaves it off: a gain of expression, not a loss. The skin of orange cats had 13 times as much RNA of the gene as that of non-orange cats (4 cats per group), and young pigment cells with {o} showed none of it.",
+    "sources": ["R2", "research 11.2"]
+  },
+  "genePages.O.dominance.2": {
+    "es": "Cómo lo enciende la deleción no se sabe: los autores proponen que crea un {term:enhancer} nuevo, o que quita un tramo que frenaba el gen.",
+    "en": "How the deletion switches it on is not known: the authors propose that it creates a new {term:enhancer}, or that it removes a stretch that held the gene back.",
+    "sources": ["R2", "research 11.2"]
+  },
+  "genePages.O.dominance.3": {
+    "es": "En una hembra {O}/{o} ningún alelo domina. Al principio del desarrollo, cada línea de células de pigmento silencia al azar uno de sus dos cromosomas X ({term:xInactivation}), así que expresa {O} o expresa {o}, nunca los dos: la carey es un {term:mosaic} de esas líneas. En un feto de gata calicó se vio el gen encendido en una de sus dos poblaciones de células de pigmento y apagado en la otra. Por eso {term:codominance}, la palabra que dan muchos libros para la carey, no es la adecuada.",
+    "en": "In an {O}/{o} female neither allele is dominant. Early in development each line of pigment cells silences one of its two X chromosomes at random ({term:xInactivation}), so it expresses {O} or {o}, never both: a tortoiseshell is a {term:mosaic} of those lines. In one calico fetus the gene was seen switched on in one of its two populations of pigment cells and off in the other. So {term:codominance}, the word many textbooks give for the tortoiseshell, is not the right one.",
+    "sources": ["R2", "research 11.2"]
+  },
+  "genePages.O.dominance.4": {
+    "es": "Si una hembra {O}/{O} es tan roja como un macho {O}/Y no se ha publicado; aquí se dibujan iguales.",
+    "en": "Whether an {O}/{O} female is as red as an {O}/Y male has not been published; they are drawn alike here.",
+    "sources": ["research 11.2", "research 11.5"]
+  },
+  "genePages.O.xxy": {
+    "es": "Un macho carey necesita dos cromosomas X distintos. Puede ser XXY, y entonces casi siempre es estéril, o una {term:chimera} de dos embriones fundidos, que puede ser fértil y es hoy la causa que se considera más frecuente: de 11 machos carey estudiados en el Reino Unido, 6 eran quimeras o mosaicos XX/XY y 2 eran XXY.",
+    "en": "A tortoiseshell male needs two different X chromosomes. He can be XXY, and then is almost always sterile, or a {term:chimera} of two fused embryos, which can be fertile and is now thought the commonest cause: of 11 tortoiseshell males studied in the United Kingdom, 6 were XX/XY chimeras or mosaics and 2 were XXY.",
+    "sources": ["R25", "R26", "R27", "research 4.2"]
+  }
+}

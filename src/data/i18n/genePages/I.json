@@ -1,0 +1,43 @@
+{
+  "genePages.I.location": {
+    "es": "No se conoce el gen. En 2009 se situó por {term:linkage} en un tramo de unos 3,3 millones de bases del cromosoma D2, entre las posiciones 95,87 y 99,21 millones de un ensamblaje anterior del genoma del gato. Ese tramo no se ha trasladado al ensamblaje actual.",
+    "en": "The gene is not known. In 2009 it was mapped by {term:linkage} to a stretch of about 3.3 million bases of chromosome D2, between positions 95.87 and 99.21 million on an earlier assembly of the cat genome. That stretch has not been carried over to the current assembly.",
+    "sources": ["R11", "research 6", "research 10.7"]
+  },
+  "genePages.I.about.1": {
+    "es": "El estudio de 2009 descartó un gen candidato de ese tramo, PMEL, y no encontró el gen.",
+    "en": "The 2009 study ruled out one candidate gene of that stretch, PMEL, and did not find the gene.",
+    "sources": ["R11", "research 10.7"]
+  },
+  "genePages.I.about.2": {
+    "es": "Un laboratorio chino anunció en 2023 variantes del ADN asociadas al plateado, y un test, pero no las ha publicado; según una revisión de 2026, algunos gatos plateados no las llevan.",
+    "en": "A Chinese laboratory announced DNA variants associated with silver in 2023, and a test, but has not published them; according to a 2026 review, some silver cats do not carry them.",
+    "sources": ["R12", "research 1.2", "research 10.7"]
+  },
+  "genePages.I.about.3": {
+    "es": "{I} frena el pigmento del pelo, y más la {term:phaeomelanin} que la {term:eumelanin}: el fondo amarillo de un atigrado se vuelve casi blanco, y las rayas negras quedan. Una revisión de 2026 dice lo contrario del efecto que se ve; aquí se sigue el estudio original.",
+    "en": "{I} holds back the pigment of the hair, {term:phaeomelanin} more than {term:eumelanin}: the yellow ground of a tabby turns near-white, and the black stripes stay. A 2026 review says the opposite of the visible effect; this site follows the original study.",
+    "sources": ["R11", "R12", "research 9.5", "research 11.3"]
+  },
+  "genePages.I.dominance.1": {
+    "es": "{I}/{i} se ve como {I}/{I}, hasta donde se sabe. Los datos clásicos de cría lo dan por {term:dominant}, y una revisión de 2026 dice que no se ha demostrado ninguna diferencia entre una copia y dos.",
+    "en": "{I}/{i} looks like {I}/{I}, as far as is known. The classical breeding data call it {term:dominant}, and a 2026 review says that no difference between one copy and two has been shown.",
+    "sources": [
+      "R80",
+      "R12",
+      "research 10.7",
+      "research 10.14",
+      "research 11.2"
+    ]
+  },
+  "genePages.I.dominance.2": {
+    "es": "Sin gen ni variante, no se puede decir por qué domina.",
+    "en": "With no gene and no variant, why it is dominant cannot be said.",
+    "sources": ["research 11.2"]
+  },
+  "genePages.I.drawnAlike": {
+    "es": "{I}/{I} y {I}/{i} se dibujan iguales: no se ha demostrado que difieran.",
+    "en": "{I}/{I} and {I}/{i} are drawn alike: no difference has been shown.",
+    "sources": ["R12", "research 10.7"]
+  }
+}

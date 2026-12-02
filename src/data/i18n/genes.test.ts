@@ -31,9 +31,14 @@ const SUMMARY: Readonly<Record<string, GeneEntry>> = genes;
 const PAGES: Readonly<Record<string, GeneEntry>> = genePages;
 const ENTRIES: Readonly<Record<string, GeneEntry>> = { ...SUMMARY, ...PAGES };
 
-/** Whether an entry is read by the gene pages alone. */
+/**
+ * Whether an entry is read by the gene pages alone: the builder's former
+ * lines, and the gene pages' own texts, `genePages.*` (`gene-pages.md`,
+ * section 1).
+ */
 function forGenePages(key: string): boolean {
   return (
+    key.startsWith("genePages.") ||
     /\.(dominance|dna)$/.test(key) ||
     /^genes\.(status|line)\./.test(key) ||
     key.startsWith("genotypeEditor.")

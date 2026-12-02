@@ -280,5 +280,935 @@
   "genotypeEditor.pairAssumed": {
     "es": "Se supone que {dominant} domina sobre {recessive}; no está demostrado.",
     "en": "{dominant} is assumed to be dominant over {recessive}; it has not been demonstrated."
+  },
+  "genePages.mendelian.intro": {
+    "es": "El gen mendeliano es la {term:mendelianVariation} de este locus: las diferencias de ADN entre gatos que se separan al formarse los óvulos y los espermatozoides, un alelo de cada padre en cada gatito. De esa {term:segregation} salen las proporciones entre los gatitos. Cada fila de la tabla es un alelo.",
+    "en": "The Mendelian gene is the {term:mendelianVariation} at this locus: the differences in DNA between cats that separate when eggs and sperm are made, one allele from each parent into each kitten. The proportions among the kittens come from that {term:segregation}. Each row of the table is one allele.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.notation": {
+    "es": "Los nombres de los cambios siguen la notación HGVS. «c.» cuenta las bases del ARN mensajero desde la primera de la proteína; «c.1261+5» es la quinta base después de la 1261, ya dentro del {term:intron} que sigue; «g.» cuenta las bases del cromosoma; «p.» da el efecto en la proteína, entre paréntesis cuando es una predicción. «G>A» es una base cambiada por otra; «del», bases que faltan; «ins», bases añadidas, e «insN[617]», 617 bases añadidas cuya secuencia el nombre no escribe; «delins», bases sustituidas por otras; «dup», bases repetidas; «=», que el {term:referenceGenome} ya tiene esa base. «c.[8C>G;1261+5G>A]» son dos cambios en el mismo cromosoma, que se heredan juntos. En la proteína, «*» es un {term:stopCodon}; «fs*12», un {term:frameshift} cuyo nuevo codón de parada es el duodécimo contando el primero cambiado; «insX[17^18]», 17 o 18 aminoácidos añadidos.",
+    "en": "The names of the changes follow the HGVS notation. \"c.\" counts the bases of the mRNA from the first one of the protein; \"c.1261+5\" is the fifth base after base 1261, inside the {term:intron} that follows; \"g.\" counts the bases of the chromosome; \"p.\" gives the effect on the protein, in parentheses when it is predicted. \"G>A\" is one base replaced by another; \"del\", bases missing; \"ins\", bases added, and \"insN[617]\", 617 added bases whose sequence the name does not spell out; \"delins\", bases replaced by others; \"dup\", bases repeated; \"=\", that the {term:referenceGenome} already has that base. \"c.[8C>G;1261+5G>A]\" is two changes on the same chromosome, inherited together. In the protein, \"*\" is a {term:stopCodon}; \"fs*12\", a {term:frameshift} whose new stop codon is the twelfth counting the first one changed; \"insX[17^18]\", 17 or 18 amino acids added.",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.molecular.none": {
+    "es": "No se conoce el gen molecular de este locus. Por eso esta página no tiene secuencia, ni proteína, ni enlaces a NCBI: el locus se conoce solo como variación mendeliana, por cómo se hereda.",
+    "en": "The molecular gene of this locus is not known. So this page has no sequence, no protein and no links to NCBI: the locus is known only as Mendelian variation, by how it is inherited.",
+    "sources": ["research 10", "research 10.1"]
+  },
+  "genePages.refseq.NM": {
+    "es": "RefSeq es la colección de secuencias de referencia de NCBI. La de este gen se leyó de ARN mensajero de gato, por eso su nombre empieza por NM_; NCBI aún no la ha revisado, y la marca como provisional.",
+    "en": "RefSeq is NCBI's collection of reference sequences. This gene's was read from cat mRNA, which is why its name begins with NM_; NCBI has not reviewed it yet, and marks it provisional.",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.refseq.XM": {
+    "es": "RefSeq es la colección de secuencias de referencia de NCBI. Para este gen del gato no tiene ninguna leída de ARN mensajero: la que da es una predicción hecha por un programa a partir del genoma, y por eso su nombre empieza por XM_.",
+    "en": "RefSeq is NCBI's collection of reference sequences. For this cat gene it has none read from mRNA: the one it gives was predicted by a program from the genome, which is why its name begins with XM_.",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.location.known": {
+    "es": "En el cromosoma {chromosome}, de la posición {start} a la {end} del {term:referenceGenome} del gato, F.catus_Fca126_mat1.0. Se lee en la cadena {strand}.",
+    "en": "On chromosome {chromosome}, from position {start} to {end} of the cat's {term:referenceGenome}, F.catus_Fca126_mat1.0. It is read from the {strand} strand.",
+    "sources": ["R75", "research 10.13"]
+  },
+  "genePages.dominance.intro": {
+    "es": "Un alelo que pierde la función suele ser {term:recessive}: con una sola copia buena, la célula tiene bastante proteína y el gato se ve igual. En una cadena de reacciones, la mitad de una enzima apenas cambia el resultado (Kacser y Burns, 1981), y más del 90 % de las mutaciones estudiadas en muchos organismos son recesivas. Un alelo {term:dominant} necesita otra razón: que media proteína no baste, que el gen se encienda donde estaba apagado, o que la proteína alterada estorbe a la normal (Wilkie, 1994).",
+    "en": "An allele that loses function is usually {term:recessive}: with one good copy the cell has enough protein, and the cat looks the same. In a chain of reactions, half of one enzyme barely changes the outcome (Kacser and Burns, 1981), and over 90% of the mutations studied in many organisms are recessive. A {term:dominant} allele needs another reason: half the protein is not enough, the gene is switched on where it was silent, or the altered protein gets in the way of the normal one (Wilkie, 1994).",
+    "sources": ["R81", "R82", "research 11.1"]
+  },
+  "genePages.interactions.intro": {
+    "es": "Cuando el genotipo de un locus oculta o cambia lo que se ve de otro, es {term:epistasis}. Un bloqueo en un paso temprano oculta los pasos que vienen después: sin células de pigmento en la piel, por {W}, no se ve ningún gen del pigmento; sin una enzima que funcione, por {c}/{c}, no se ven ni B ni D. Un interruptor tardío, como el agutí o el naranja, también puede ocultar lo que prepararon genes anteriores: {a}/{a} oculta el dibujo del atigrado, y el naranja oculta B. En el gato, primero actúa KIT, que decide si las células de pigmento llegan a la piel; luego los genes del dibujo; luego la señal que elige el pigmento; luego las enzimas del pigmento, y al final el transporte del pigmento al pelo; un locus puede ocultar a otro tanto si actúa antes como después.",
+    "en": "When the genotype at one locus hides or changes what another locus shows, it is {term:epistasis}. A block at an early step hides the steps after it: with no pigment cells in the skin, because of {W}, no pigment gene shows; with no working enzyme, because of {c}/{c}, neither B nor D shows. A late switch, such as agouti or orange, can also hide what earlier genes set up: {a}/{a} hides the tabby pattern, and orange hides B. In the cat, KIT acts first, deciding whether pigment cells reach the skin; then the pattern genes; then the signal that chooses the pigment; then the enzymes of the pigment, and last the transport of pigment into the hair; a locus can hide another whether it acts before it or after.",
+    "sources": ["R2", "R8", "R14", "R17", "research 11", "research 11.3"]
+  },
+  "genePages.mark.shown": {
+    "es": "demostrado en gatos",
+    "en": "shown in cats",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.shown.about": {
+    "es": "Un estudio con gatos lo midió, o contó gatos de cada genotipo.",
+    "en": "A study of cats measured it, or counted cats of each genotype.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.stated": {
+    "es": "lo afirma la fuente",
+    "en": "stated by the source",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.stated.about": {
+    "es": "La fuente lo afirma sin dar el recuento o la medida que lo prueba.",
+    "en": "The source states it without giving the count or the measurement that shows it.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.review": {
+    "es": "según una revisión",
+    "en": "from a review",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.review.about": {
+    "es": "Lo dice un artículo de revisión, que resume otros trabajos; no se leyó el estudio que lo midió.",
+    "en": "A review says it, summing up other work; the study that measured it was not read.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.inferred": {
+    "es": "deducido",
+    "en": "inferred",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.inferred.about": {
+    "es": "Encaja con los datos de gatos y nadie propone otra explicación, pero nadie lo ha medido en gatos.",
+    "en": "It fits the data on cats and nothing else is proposed, but nobody has measured it in cats.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.analogy": {
+    "es": "por analogía",
+    "en": "by analogy",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.analogy.about": {
+    "es": "Es la explicación general de esta clase de alelo, o se midió en otra especie, el ratón o la persona, y aquí se aplica al gato.",
+    "en": "It is the general explanation for this kind of allele, or it was measured in another species, the mouse or humans, and is applied here to the cat.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.proposal": {
+    "es": "propuesta de los autores",
+    "en": "proposed by the authors",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.proposal.about": {
+    "es": "Los autores lo proponen como explicación; no lo han demostrado.",
+    "en": "The authors put it forward as an explanation; they have not shown it.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.registry": {
+    "es": "según los estándares de raza",
+    "en": "from the breed standards",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.registry.about": {
+    "es": "Lo describen los estándares de las asociaciones felinas; no es un estudio.",
+    "en": "The standards of the cat registries describe it; it is not a study.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.classical": {
+    "es": "datos clásicos de cría",
+    "en": "classical breeding data",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.classical.about": {
+    "es": "Viene de estudios de cría anteriores al ADN; ningún artículo actual lo ha confirmado.",
+    "en": "It comes from breeding studies made before DNA; no current paper has confirmed it.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.assumed": {
+    "es": "suposición de este sitio",
+    "en": "an assumption of this site",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.assumed.about": {
+    "es": "Este sitio lo supone para poder dibujar el gato; no hay datos que lo apoyen ni que lo contradigan.",
+    "en": "This site assumes it in order to draw the cat; no data support or contradict it.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.unverified": {
+    "es": "sin confirmar",
+    "en": "not confirmed",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.unverified.about": {
+    "es": "No se encontró ninguna fuente que lo pruebe.",
+    "en": "No source was found that shows it.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.computed": {
+    "es": "calculado aquí",
+    "en": "worked out here",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.computed.about": {
+    "es": "Se calculó para este sitio sobre la secuencia de referencia; no se ha publicado así.",
+    "en": "It was worked out for this site on the reference sequence; it has not been published in this form.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.abstractOnly": {
+    "es": "del resumen del artículo",
+    "en": "from the paper's abstract",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.abstractOnly.about": {
+    "es": "El artículo se leyó solo en su resumen.",
+    "en": "The paper was read in its abstract only.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.certainty.intro": {
+    "es": "Cada dato de esta página lleva entre corchetes lo seguro que es, con las palabras de la investigación en que se basa. Un dato sin marca viene de una base de datos, NCBI, OMIA o UniProt, leída el 1 de diciembre de 2026.",
+    "en": "Each statement on this page carries, in brackets, how sure it is, in the words of the research it rests on. A statement with no mark comes from a database, NCBI, OMIA or UniProt, read on 1 December 2026.",
+    "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.kind.regulatoryDeletion": {
+    "es": "ninguno: la proteína no cambia; cambia dónde se fabrica",
+    "en": "none: the protein is unchanged; where it is made changes",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.regulatoryInsertion": {
+    "es": "ninguno: la proteína no cambia; el cambio está en un {term:intron}",
+    "en": "none: the protein is unchanged; the change lies in an {term:intron}",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.distantDeletion": {
+    "es": "ninguno: el cambio está fuera del gen",
+    "en": "none: the change lies outside the gene",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.frameshift": {
+    "es": "{term:frameshift}: desde ahí la proteína sale mal y termina antes",
+    "en": "{term:frameshift}: from there on the protein is wrong, and ends early",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.nonsense": {
+    "es": "un {term:stopCodon}: la proteína termina ahí",
+    "en": "a {term:stopCodon}: the protein ends there",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.missense": {
+    "es": "cambia un {term:aminoAcid}",
+    "en": "one {term:aminoAcid} changes",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.splice": {
+    "es": "un cambio en el {term:splicing}: el ARN gana de 51 a 54 bases y la proteína, 17 o 18 aminoácidos",
+    "en": "a change in {term:splicing}: the mRNA gains 51 to 54 bases, and the protein 17 or 18 amino acids",
+    "sources": ["R7", "research 1.2", "research 10", "research 10.4"]
+  },
+  "genePages.kind.inFrame": {
+    "es": "cambian o faltan unos aminoácidos, sin mover el marco de lectura",
+    "en": "a few amino acids change or are missing, and the reading frame is kept",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.haplotype": {
+    "es": "una versión entera del gen, con varios cambios",
+    "en": "a whole version of the gene, with several changes",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.kind.unknown": {
+    "es": "no se conoce",
+    "en": "not known",
+    "sources": ["research 10", "research 10.13"]
+  },
+  "genePages.drawings.chance.white": {
+    "es": "La cantidad de blanco es ilustrativa: la decide el azar, y genes que no modelamos, dentro de lo que permite el genotipo, y los intervalos de una copia de {S} y de dos se solapan.",
+    "en": "The amount of white is illustrative: chance, and genes we don't model, decide it within what the genotype allows, and the ranges of one copy of {S} and of two overlap.",
+    "sources": ["research 4.5"]
+  },
+  "genePages.drawings.chance.eyes": {
+    "es": "Los ojos de un gato blanco por {W} los deciden el azar y genes que no modelamos: pueden ser azules, de dos colores o de otro color.",
+    "en": "The eyes of a cat white by {W} are decided by chance and genes we don't model: they can be blue, odd, or another colour.",
+    "sources": ["research 4.1"]
+  },
+  "genePages.drawings.chance.patches": {
+    "es": "Dónde caen las manchas lo decide el azar: qué cromosoma X se silenció en cada línea de células.",
+    "en": "Where the patches fall is decided by chance: which X chromosome was silenced in each line of cells.",
+    "sources": ["research 1.2"]
+  },
+  "genePages.look.tabby": {
+    "es": "atigrado con rayas negras",
+    "en": "tabby with black stripes",
+    "sources": ["research 9.1", "research 9.2"]
+  },
+  "genePages.look.mackerel": {
+    "es": "rayado (<en>mackerel</en>): rayas estrechas y paralelas",
+    "en": "mackerel: narrow, parallel stripes",
+    "sources": ["R13", "research 1.2", "research 9.2"]
+  },
+  "genePages.look.blotched": {
+    "es": "clásico (<en>blotched</en>): remolinos anchos y una diana en el costado",
+    "en": "classic (blotched): broad swirls and a bullseye on the flank",
+    "sources": ["R13", "research 1.2", "research 9.2"]
+  },
+  "genePages.look.spotted": {
+    "es": "moteado: las rayas, rotas en manchas",
+    "en": "spotted: the stripes broken into spots",
+    "sources": ["R16", "research 1.2"]
+  },
+  "genePages.look.solidBlack": {
+    "es": "negro liso, sin dibujo",
+    "en": "solid black, no pattern",
+    "sources": ["research 9.3"]
+  },
+  "genePages.look.redTabby": {
+    "es": "atigrado rojo: todo naranja, con rayas de un rojo más intenso",
+    "en": "red tabby: all orange, with stripes of a deeper red",
+    "sources": ["research 9.4", "research 11.3"]
+  },
+  "genePages.look.torbie": {
+    "es": "carey atigrado (<en>torbie</en>): manchas rojas y manchas negras, todas con rayas",
+    "en": "tortoiseshell tabby (torbie): red patches and black patches, all striped",
+    "sources": ["research 4.2", "research 11.3"]
+  },
+  "genePages.look.tortie": {
+    "es": "carey: manchas negras lisas y manchas rojas con rayas",
+    "en": "tortoiseshell: solid black patches and striped red patches",
+    "sources": ["research 4.2", "research 11.3"]
+  },
+  "genePages.look.chocolateTortie": {
+    "es": "carey chocolate: manchas marrón oscuro lisas y manchas rojas con rayas",
+    "en": "chocolate tortoiseshell: solid dark brown patches and striped red patches",
+    "sources": ["research 9.8", "research 11.3"]
+  },
+  "genePages.look.creamTabby": {
+    "es": "atigrado crema",
+    "en": "cream tabby",
+    "sources": ["research 9.7", "research 11.3"]
+  },
+  "genePages.look.blueCream": {
+    "es": "azul y crema: manchas gris azulado lisas y manchas crema con rayas",
+    "en": "blue-cream: solid bluish-grey patches and striped cream patches",
+    "sources": ["research 9.7", "research 11.3"]
+  },
+  "genePages.look.calico": {
+    "es": "calicó: carey con blanco, de manchas más grandes",
+    "en": "calico: tortoiseshell with white, with larger patches",
+    "sources": ["R2", "research 11.3"]
+  },
+  "genePages.look.chocolateTabby": {
+    "es": "atigrado chocolate: rayas marrón oscuro",
+    "en": "chocolate tabby: dark brown stripes",
+    "sources": ["research 9.8"]
+  },
+  "genePages.look.cinnamonTabby": {
+    "es": "atigrado canela: rayas marrón claro rojizo",
+    "en": "cinnamon tabby: light reddish-brown stripes",
+    "sources": ["research 9.8"]
+  },
+  "genePages.look.solidChocolate": {
+    "es": "chocolate liso",
+    "en": "solid chocolate",
+    "sources": ["research 3", "research 9.8"]
+  },
+  "genePages.look.solidLilac": {
+    "es": "lila liso: un gris rosado pálido",
+    "en": "solid lilac: a pale pinkish grey",
+    "sources": ["research 3", "research 10.6"]
+  },
+  "genePages.look.blueTabby": {
+    "es": "atigrado azul: rayas gris azulado",
+    "en": "blue tabby: bluish-grey stripes",
+    "sources": ["research 9.7"]
+  },
+  "genePages.look.silverTabby": {
+    "es": "atigrado plateado: rayas negras sobre un fondo casi blanco",
+    "en": "silver tabby: black stripes on a near-white ground",
+    "sources": ["research 9.5"]
+  },
+  "genePages.look.smoke": {
+    "es": "humo: negro liso, con la base del pelo blanca",
+    "en": "smoke: solid black, with white hair bases",
+    "sources": ["research 9.5"]
+  },
+  "genePages.look.cameo": {
+    "es": "<en>cameo</en>: casi blanco, con rayas rojo pálido",
+    "en": "cameo: near-white, with pale red stripes",
+    "sources": ["research 9.5", "research 11.3"]
+  },
+  "genePages.look.sepia": {
+    "es": "sepia: el cuerpo algo más claro que las puntas, ojos dorados",
+    "en": "sepia: body slightly paler than the points, gold eyes",
+    "sources": ["research 2.2", "research 3"]
+  },
+  "genePages.look.mink": {
+    "es": "<en>mink</en>: las puntas claramente más oscuras que el cuerpo, ojos aguamarina",
+    "en": "mink: points clearly darker than the body, aqua eyes",
+    "sources": ["research 2.2", "research 3"]
+  },
+  "genePages.look.tabbyPoint": {
+    "es": "colorpoint atigrado: cuerpo pálido, puntas oscuras con rayas, ojos azules",
+    "en": "tabby point: pale body, dark striped points, blue eyes",
+    "sources": ["research 2.2", "research 3", "research 11.3"]
+  },
+  "genePages.look.sealPoint": {
+    "es": "colorpoint: cuerpo pálido, puntas marrón muy oscuro, ojos azules",
+    "en": "seal point: pale body, very dark brown points, blue eyes",
+    "sources": ["research 2.2", "research 3"]
+  },
+  "genePages.look.chocolatePoint": {
+    "es": "colorpoint chocolate: cuerpo marfil, puntas chocolate, ojos azules",
+    "en": "chocolate point: ivory body, chocolate points, blue eyes",
+    "sources": ["research 2.2", "research 3"]
+  },
+  "genePages.look.sealPointGloves": {
+    "es": "colorpoint con las patas blancas",
+    "en": "seal point with white paws",
+    "sources": ["R87", "research 12.2"]
+  },
+  "genePages.look.redPoint": {
+    "es": "colorpoint rojo: cuerpo crema pálido, puntas rojas, ojos azules",
+    "en": "red point: pale cream body, red points, blue eyes",
+    "sources": ["research 3", "research 11.3"]
+  },
+  "genePages.look.albino": {
+    "es": "albino: blanco, ojos azul pálido",
+    "en": "albino: white, pale blue eyes",
+    "sources": ["R8", "research 2.1", "research 2.2"]
+  },
+  "genePages.look.white": {
+    "es": "todo blanco",
+    "en": "all white",
+    "sources": ["R17", "research 1.2"]
+  },
+  "genePages.look.whiteTwoW": {
+    "es": "todo blanco; con dos copias de {W}, los ojos azules son más frecuentes",
+    "en": "all white; with two copies of {W}, blue eyes are more frequent",
+    "sources": ["R17", "research 4.1"]
+  },
+  "genePages.look.whiteBlueEyes": {
+    "es": "todo blanco, ojos azules",
+    "en": "all white, blue eyes",
+    "sources": ["R6", "research 2.1"]
+  },
+  "genePages.look.highWhite": {
+    "es": "mucho blanco: van o arlequín",
+    "en": "much white: van or harlequin",
+    "sources": ["R17", "research 4.5"]
+  },
+  "genePages.look.bicolour": {
+    "es": "bicolor: blanco en el vientre, el pecho, las patas y a menudo la cara",
+    "en": "bicolour: white belly, chest, legs and often face",
+    "sources": ["R17", "research 4.5"]
+  },
+  "genePages.look.blackAndWhite": {
+    "es": "negro y blanco",
+    "en": "black and white",
+    "sources": ["R17", "research 4.5"]
+  },
+  "genePages.look.gloves": {
+    "es": "solo las patas blancas (guantes)",
+    "en": "white paws only (gloves)",
+    "sources": ["R87", "research 1.2"]
+  },
+  "genePages.look.ticked": {
+    "es": "<en>ticked</en>: pelos con bandas, sin rayas en el cuerpo",
+    "en": "ticked: banded hairs, no stripes on the body",
+    "sources": ["R14", "research 1.2"]
+  },
+  "genePages.look.tickedBars": {
+    "es": "<en>ticked</en>, con barras finas en las patas y la cola",
+    "en": "ticked, with thin bars on the legs and tail",
+    "sources": ["R14", "research 1.2"]
+  },
+  "genePages.look.tickedRed": {
+    "es": "rojo <en>ticked</en>: pelos con bandas, sin rayas en el cuerpo",
+    "en": "ticked red: banded hairs, no stripes on the body",
+    "sources": ["research 2.1", "research 3.2"]
+  },
+  "genePages.look.short": {
+    "es": "pelo corto",
+    "en": "short hair",
+    "sources": ["R21", "research 1.2"]
+  },
+  "genePages.look.long": {
+    "es": "pelo largo",
+    "en": "long hair",
+    "sources": ["R21", "research 1.2"]
+  },
+  "genePages.page.title": {
+    "es": "Locus {locus} · Genes · Genética del pelaje del gato",
+    "en": "Locus {locus} · Genes · Cat coat genetics",
+    "sources": ["research 10.1"]
+  },
+  "genePages.nav.label": {
+    "es": "Navegación del sitio",
+    "en": "Site navigation",
+    "sources": ["research 10.1"]
+  },
+  "genePages.nav.home": {
+    "es": "Inicio",
+    "en": "Home",
+    "sources": ["research 10.1"]
+  },
+  "genePages.nav.index": {
+    "es": "Todos los genes",
+    "en": "All the genes",
+    "sources": ["research 10.1"]
+  },
+  "genePages.nav.builder": {
+    "es": "Constructor de pelajes",
+    "en": "Coat builder",
+    "sources": ["research 10.1"]
+  },
+  "genePages.status": {
+    "es": "Qué se sabe: {status}",
+    "en": "What is known: {status}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.location.heading": {
+    "es": "Dónde está",
+    "en": "Where it is",
+    "sources": ["research 10.1"]
+  },
+  "genePages.molecular.heading": {
+    "es": "El gen molecular",
+    "en": "The molecular gene",
+    "sources": ["research 10.1"]
+  },
+  "genePages.mendelian.heading": {
+    "es": "El gen mendeliano: sus alelos",
+    "en": "The Mendelian gene: its alleles",
+    "sources": ["research 10.1"]
+  },
+  "genePages.drawings.heading": {
+    "es": "El gato de cada genotipo",
+    "en": "The cat of each genotype",
+    "sources": ["research 10.1"]
+  },
+  "genePages.dominance.heading": {
+    "es": "Por qué un alelo domina sobre otro",
+    "en": "Why one allele is dominant over another",
+    "sources": ["research 10.1"]
+  },
+  "genePages.interactions.heading": {
+    "es": "Cómo actúa con otros loci",
+    "en": "How it works with other loci",
+    "sources": ["research 10.1"]
+  },
+  "genePages.certainty.heading": {
+    "es": "Cuán seguro es cada dato",
+    "en": "How sure each statement is",
+    "sources": ["research 10.1"]
+  },
+  "genePages.sources.heading": {
+    "es": "Fuentes",
+    "en": "Sources",
+    "sources": ["research 10.1"]
+  },
+  "genePages.sources.intro": {
+    "es": "Lo que dice esta página viene de estas publicaciones y bases de datos. Los datos moleculares se leyeron el 1 de diciembre de 2026.",
+    "en": "What this page says comes from these papers and databases. The molecular data were read on 1 December 2026.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.builderLink": {
+    "es": "Prueba estos alelos en el constructor de pelajes",
+    "en": "Try these alleles in the coat builder",
+    "sources": ["research 10.1"]
+  },
+  "genePages.molecular.length": {
+    "es": "Su proteína tiene {length} aminoácidos.",
+    "en": "Its protein is {length} amino acids long.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.links.heading": {
+    "es": "En las bases de datos",
+    "en": "In the databases",
+    "sources": ["research 10.1"]
+  },
+  "genePages.links.gene": {
+    "es": "NCBI Gene: ficha del gen {gene}",
+    "en": "NCBI Gene: the record of {gene}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.links.mrna": {
+    "es": "RefSeq: ARN mensajero {accession}",
+    "en": "RefSeq: mRNA {accession}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.links.protein": {
+    "es": "RefSeq: proteína {accession}",
+    "en": "RefSeq: protein {accession}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.links.chromosome": {
+    "es": "RefSeq: cromosoma {chromosome}, {accession}",
+    "en": "RefSeq: chromosome {chromosome}, {accession}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.links.omia": {
+    "es": "OMIA: {phene}",
+    "en": "OMIA: {phene}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.col.allele": {
+    "es": "Alelo",
+    "en": "Allele",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.col.dna": {
+    "es": "Cambio en el ADN",
+    "en": "Change in the DNA",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.col.protein": {
+    "es": "Efecto en la proteína",
+    "en": "Effect on the protein",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.col.looks": {
+    "es": "Cómo es el gato",
+    "en": "What the cat looks like",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.caption": {
+    "es": "Los alelos del locus {locus}",
+    "en": "The alleles of locus {locus}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.notInBuilder": {
+    "es": "no está en el constructor",
+    "en": "not in the builder",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.wildType": {
+    "es": "Ninguno: es el {term:wildType}.",
+    "en": "None: this is the {term:wildType}.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.unknown": {
+    "es": "No se conoce.",
+    "en": "Not known.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.published": {
+    "es": "publicado como {name}",
+    "en": "published as {name}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.omiaVariant": {
+    "es": "variante {number} de OMIA",
+    "en": "OMIA variant {number}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.inReference": {
+    "es": "el {term:referenceGenome}, que es de un solo gato, lleva este alelo",
+    "en": "the {term:referenceGenome}, which comes from one cat, carries this allele",
+    "sources": ["research 10.1"]
+  },
+  "genePages.drawings.cat": {
+    "es": "{genotypes}: {look}",
+    "en": "{genotypes}: {look}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.drawings.image": {
+    "es": "Dibujo {n} de {total}",
+    "en": "Drawing {n} of {total}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.drawings.background": {
+    "es": "Cada gato difiere de los demás solo en este locus. En todos los otros loci lleva el {term:wildType}: es un macho atigrado de pelo corto, con rayas negras.",
+    "en": "Each cat differs from the others at this locus alone. At every other locus it carries the {term:wildType}: a short-haired tabby male with black stripes.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.drawings.backgroundO": {
+    "es": "Cada gato difiere de los demás solo en este locus y en sus cromosomas sexuales. En todos los otros loci lleva el {term:wildType}: un atigrado de pelo corto con rayas negras.",
+    "en": "Each cat differs from the others at this locus and in its sex chromosomes alone. At every other locus it carries the {term:wildType}: a short-haired tabby with black stripes.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.drawings.one": {
+    "es": "Un dibujo vale por todos los genotipos escritos debajo de él: dan el mismo gato.",
+    "en": "One drawing stands for every genotype written under it: they give the same cat.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.interactions.pair": {
+    "es": "Cada gato difiere de los demás de su fila solo en los loci que se nombran; todo lo demás es el {term:wildType}.",
+    "en": "Each cat differs from the others in its row only at the loci named; everything else is the {term:wildType}.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.interactions.alike": {
+    "es": "Estos gatos se ven iguales: la diferencia de genotipo solo se vería en sus crías.",
+    "en": "These cats look the same: the difference in genotype would show only in their kittens.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.interactions.hiddenBy": {
+    "es": "Como todo el color y el dibujo, este locus no se ve en un gato blanco por {W}, ni en un albino, {cc}: lo muestran las páginas de {kitPage} y de {cPage}.",
+    "en": "Like all colour and pattern, this locus does not show in a cat white by {W}, nor in an albino, {cc}: the {kitPage} and {cPage} pages show it.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.index.title": {
+    "es": "Genes · Genética del pelaje del gato",
+    "en": "Genes · Cat coat genetics",
+    "sources": ["research 10.1"]
+  },
+  "genePages.index.heading": {
+    "es": "Los genes del pelaje",
+    "en": "The genes of the coat",
+    "sources": ["research 10.1"]
+  },
+  "genePages.index.intro": {
+    "es": "Una página por locus: dónde está su gen, qué hace su proteína, qué cambio del ADN da cada alelo, cómo es el gato de cada genotipo, por qué un alelo domina sobre otro y cómo actúa con los demás loci.",
+    "en": "One page per locus: where its gene is, what its protein does, which change in the DNA makes each allele, what the cat of each genotype looks like, why one allele is dominant over another, and how it works with the other loci.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.index.item": {
+    "es": "{gene}. {status}.",
+    "en": "{gene}. {status}.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.interaction.orangeAgouti.heading": {
+    "es": "El naranja oculta el locus A",
+    "en": "Orange hides the A locus",
+    "sources": ["R2", "R28", "research 1.2", "research 11.3"]
+  },
+  "genePages.interaction.orangeAgouti.1": {
+    "es": "El naranja actúa después de la señal de agutí, sobre PKA, así que el genotipo de A no cambia una zona naranja: un gato rojo enseña sus rayas aunque sea {a}/{a}. En una carey, {a}/{a} quita las rayas de las manchas negras y deja las de las rojas.",
+    "en": "Orange acts after the agouti signal, on PKA, so the genotype at A does not change an orange area: a red cat shows its stripes even when it is {a}/{a}. In a tortoiseshell, {a}/{a} takes the stripes off the black patches and leaves them on the red ones.",
+    "sources": ["R2", "R28", "research 1.2", "research 11.3"]
+  },
+  "genePages.interaction.orangeHidesBrown.heading": {
+    "es": "En lo naranja no se ve el locus B",
+    "en": "Orange areas do not show the B locus",
+    "sources": ["R2", "R7", "R9", "research 11.3"]
+  },
+  "genePages.interaction.orangeHidesBrown.1": {
+    "es": "TYRP1 solo actúa en la {term:eumelanin}, y las células naranjas apenas la fabrican: un gato rojo puede llevar chocolate sin que se note. Sus hermanas carey lo mostrarían en sus manchas oscuras. Ningún estudio ha comparado gatos rojos {b}/{b} con {B}/{B}.",
+    "en": "TYRP1 acts on {term:eumelanin} only, and orange cells hardly make it: a red cat can carry chocolate without showing it. Its tortoiseshell sisters would show it in their dark patches. No study has compared red {b}/{b} cats with {B}/{B} ones.",
+    "sources": ["R2", "R7", "R9", "research 11.3"]
+  },
+  "genePages.interaction.diluteBothPigments.heading": {
+    "es": "El diluido aclara los dos pigmentos",
+    "en": "Dilute pales both pigments",
+    "sources": ["R10", "research 11.3"]
+  },
+  "genePages.interaction.diluteBothPigments.1": {
+    "es": "La dilución afecta a la {term:eumelanin} y a la {term:phaeomelanin}: el pigmento llega al pelo en grumos, sea negro o rojo. El rojo pasa a crema, y una carey a azul y crema.",
+    "en": "Dilute affects both {term:eumelanin} and {term:phaeomelanin}: the pigment reaches the hair in clumps, black or red alike. Red turns cream, and a tortoiseshell blue-cream.",
+    "sources": ["R10", "research 11.3"]
+  },
+  "genePages.interaction.spottingPatches.heading": {
+    "es": "Las manchas blancas agrandan las de la carey",
+    "en": "White spotting makes a tortoiseshell's patches larger",
+    "sources": ["R2", "research 11.3", "research 11.5"]
+  },
+  "genePages.interaction.spottingPatches.1": {
+    "es": "En una calicó, {S} deja sobrevivir menos líneas de células de pigmento, y las que quedan ocupan más piel, así que las manchas rojas y negras salen más grandes. Es la explicación de los autores; nadie ha medido el tamaño de las manchas.",
+    "en": "In a calico, {S} lets fewer lines of pigment cells survive, and those left cover more skin, so the red and black patches are larger. This is the authors' explanation; nobody has measured the size of the patches.",
+    "sources": ["R2", "research 11.3", "research 11.5"]
+  },
+  "genePages.interaction.silverOnOrange.heading": {
+    "es": "El plateado en un gato rojo: <en>cameo</en>",
+    "en": "Silver on a red cat: cameo",
+    "sources": ["R11", "R12", "research 11.3", "research 9.5"]
+  },
+  "genePages.interaction.silverOnOrange.1": {
+    "es": "{I} frena más la {term:phaeomelanin} que la {term:eumelanin}, así que en un gato rojo deja un pelo casi blanco con la punta roja pálida, el <en>cameo</en>; en un atigrado negro quita el fondo amarillo y deja las rayas negras.",
+    "en": "{I} holds back {term:phaeomelanin} more than {term:eumelanin}, so on a red cat it leaves a near-white hair with a pale red tip, the cameo; on a black tabby it takes away the yellow ground and leaves the black stripes.",
+    "sources": ["R11", "R12", "research 9.5", "research 11.3"]
+  },
+  "genePages.interaction.pointOnOrange.heading": {
+    "es": "Los alelos del colorpoint también aclaran el rojo",
+    "en": "The colourpoint alleles pale red too",
+    "sources": ["research 11.3", "research 3"]
+  },
+  "genePages.interaction.pointOnOrange.1": {
+    "es": "La {term:tyrosinase} hace falta para los dos pigmentos, así que {cs}/{cs} también deja pálido el cuerpo de un gato rojo, con las puntas rojas.",
+    "en": "The enzyme {term:tyrosinase} is needed for both pigments, so {cs}/{cs} also leaves a red cat's body pale, with red points.",
+    "sources": ["research 3", "research 11.3"]
+  },
+  "genePages.interaction.agoutiHidesPattern.heading": {
+    "es": "{a}/{a} oculta el dibujo del atigrado",
+    "en": "{a}/{a} hides the tabby pattern",
+    "sources": ["R13", "research 11.3", "research 9.3"]
+  },
+  "genePages.interaction.agoutiHidesPattern.1": {
+    "es": "Un gato negro también tiene un genotipo de atigrado: las rayas están, pero negras sobre negro, y apenas se ven. Lo mismo pasa con los loci Ti y Sp.",
+    "en": "A black cat has a tabby genotype too: the stripes are there, but black on black, and can hardly be seen. The same holds for the Ti and Sp loci.",
+    "sources": ["R13", "research 9.3", "research 11.3"]
+  },
+  "genePages.interaction.agoutiHidesPattern.2": {
+    "es": "Los autores lo explican porque, sin agutí, los genes de la {term:eumelanin} ya están encendidos en todo el pelo.",
+    "en": "The authors explain it by the genes of {term:eumelanin} being already switched on throughout the hair, without agouti.",
+    "sources": ["R13"]
+  },
+  "genePages.interaction.silverAndSmoke.heading": {
+    "es": "Plateado y humo son el mismo alelo",
+    "en": "Silver and smoke are the same allele",
+    "sources": ["R12", "R67", "research 11.3", "research 9.5"]
+  },
+  "genePages.interaction.silverAndSmoke.1": {
+    "es": "{I} sobre un pelo con bandas da el atigrado plateado; sobre un pelo sin bandas, el de un {a}/{a}, da el humo: un gato de color liso con la base del pelo blanca.",
+    "en": "{I} on a banded hair gives the silver tabby; on an unbanded hair, an {a}/{a} cat's, it gives smoke: a solid-coloured cat with white hair bases.",
+    "sources": ["R12", "R67", "research 9.5", "research 11.3"]
+  },
+  "genePages.interaction.brownEumelaninOnly.heading": {
+    "es": "El marrón cambia solo el pigmento negro",
+    "en": "Brown changes the black pigment only",
+    "sources": ["R7", "R9", "research 11.3", "research 9.8"]
+  },
+  "genePages.interaction.brownEumelaninOnly.1": {
+    "es": "El chocolate y la canela cambian solo la {term:eumelanin}: las partes oscuras del pelo pasan a marrón, y la banda amarilla de cada pelo queda como estaba.",
+    "en": "Chocolate and cinnamon change {term:eumelanin} only: the dark parts of the hair turn brown, and the yellow band of each hair stays as it was.",
+    "sources": ["R7", "R9", "research 9.8", "research 11.3"]
+  },
+  "genePages.interaction.lilac.heading": {
+    "es": "Marrón y diluido juntos: lila",
+    "en": "Brown and dilute together: lilac",
+    "sources": ["R10", "research 10.6", "research 3"]
+  },
+  "genePages.interaction.lilac.1": {
+    "es": "Los dos loci cambian la eumelanina de maneras distintas, y sus efectos se suman: el chocolate diluido es lila.",
+    "en": "The two loci change eumelanin in different ways, and their effects add up: chocolate diluted is lilac.",
+    "sources": ["R10", "research 3", "research 10.6"]
+  },
+  "genePages.interaction.brownOnPoints.heading": {
+    "es": "El marrón se ve en las puntas",
+    "en": "Brown shows on the points",
+    "sources": ["research 11.3", "research 3"]
+  },
+  "genePages.interaction.brownOnPoints.1": {
+    "es": "En un colorpoint, el color de las puntas es el de su locus B: con {B}, marrón muy oscuro; con {b}/{b}, chocolate.",
+    "en": "In a colourpoint, the colour of the points is that of its B locus: with {B}, very dark brown; with {b}/{b}, chocolate.",
+    "sources": ["research 3", "research 11.3"]
+  },
+  "genePages.interaction.albinoHidesAll.heading": {
+    "es": "{c}/{c} oculta todo el color",
+    "en": "{c}/{c} hides every colour",
+    "sources": ["R8", "research 11.3", "research 2.1"]
+  },
+  "genePages.interaction.albinoHidesAll.1": {
+    "es": "Sin tirosinasa no se fabrica ningún pigmento: un gato albino es blanco, con ojos azul pálido, lleve lo que lleve en los demás loci. Estos dos gatos se ven iguales; cruzados con un gato de color, darían gatitos distintos.",
+    "en": "Without tyrosinase no pigment is made: an albino cat is white, with pale blue eyes, whatever it carries at the other loci. These two cats look the same; crossed with a coloured cat, they would give different kittens.",
+    "sources": ["R8", "research 2.1", "research 11.3"]
+  },
+  "genePages.interaction.albinoHidesAll.2": {
+    "es": "Que oculte también el naranja se deduce de que la tirosinasa hace falta para los dos pigmentos.",
+    "en": "That it hides orange too is inferred from tyrosinase being needed for both pigments.",
+    "sources": ["research 11.3"]
+  },
+  "genePages.interaction.patternOnPoints.heading": {
+    "es": "El dibujo se ve en las puntas",
+    "en": "The pattern shows on the points",
+    "sources": ["research 11.3", "research 3"]
+  },
+  "genePages.interaction.patternOnPoints.1": {
+    "es": "Un colorpoint deja ver el dibujo del atigrado en las puntas: un gato {A}/{A} {cs}/{cs} es un colorpoint atigrado, el <en>lynx point</en> o <en>tabby point</en> de los estándares.",
+    "en": "A colourpoint shows the tabby pattern on its points: an {A}/{A} {cs}/{cs} cat is a tabby colourpoint, the lynx point or tabby point of the standards.",
+    "sources": ["research 3", "research 11.3"]
+  },
+  "genePages.interaction.eyesUnderWhite.heading": {
+    "es": "Bajo el blanco, TYR puede decidir los ojos",
+    "en": "Under white, TYR can set the eyes",
+    "sources": ["R6", "R17", "research 2.1", "research 2.2", "research 4.1"]
+  },
+  "genePages.interaction.eyesUnderWhite.1": {
+    "es": "{W} hace más frecuentes los ojos azules, pero no los fija: un gato {W}/{wwt} puede tener ojos de otro color. Que lo haga más con dos copias que con una se vio en un estudio de 270 gatos con solo 6 {W}/{W} y 27 {W}/{wwt}.",
+    "en": "{W} makes blue eyes more frequent, but does not fix them: a {W}/{wwt} cat can have eyes of another colour. That it does so more with two copies than with one was seen in a survey of 270 cats with only 6 {W}/{W} and 27 {W}/{wwt} cats.",
+    "sources": ["R17", "research 2.1", "research 4.1"]
+  },
+  "genePages.interaction.eyesUnderWhite.2": {
+    "es": "{cs}/{cs} da ojos azules a cualquier gato, blanco o no; por eso un gato blanco {cs}/{cs} tiene siempre los ojos azules: el pelo es blanco por KIT, y los ojos, azules por TYR.",
+    "en": "{cs}/{cs} gives any cat blue eyes, white or not; so a white {cs}/{cs} cat always has blue eyes: the coat is white because of KIT, the eyes blue because of TYR.",
+    "sources": ["R6", "research 2.1", "research 2.2"]
+  },
+  "genePages.interaction.tickedHidesTabby.heading": {
+    "es": "<en>Ticked</en> oculta el locus T",
+    "en": "Ticked hides the T locus",
+    "sources": ["R13", "R14", "research 11.3", "research 12.1"]
+  },
+  "genePages.interaction.tickedHidesTabby.1": {
+    "es": "Un gato <en>ticked</en> también tiene un genotipo de atigrado, que solo se ve en sus crías no <en>ticked</en>: rayado y clásico solo se distinguen en un gato sin {TiA}.",
+    "en": "A ticked cat has a tabby genotype too, which shows only in its non-ticked kittens: mackerel and blotched can be told apart only in a cat without {TiA}.",
+    "sources": ["R14", "research 11.3"]
+  },
+  "genePages.interaction.tickedHidesTabby.2": {
+    "es": "Por eso {tb} abunda en razas que lo ocultan: entre los abisinios analizados, W841* tenía una frecuencia de 1.",
+    "en": "That is why {tb} is common in breeds that hide it: among the Abyssinians typed, W841* had a frequency of 1.",
+    "sources": ["R13", "research 12.1"]
+  },
+  "genePages.interaction.tickedOnSolid.heading": {
+    "es": "<en>Ticked</en> en un gato liso",
+    "en": "Ticked on a solid cat",
+    "sources": ["R14", "research 11.3"]
+  },
+  "genePages.interaction.tickedOnSolid.1": {
+    "es": "En el burmés, que es {a}/{a}, se seleccionó <en>ticked</en> porque borra las marcas fantasma de un gato liso, las rayas tenues que a veces se ven en un negro, según los autores. En un gato real, esa sería la única diferencia visible entre los dos gatos lisos. Este sitio no dibuja marcas fantasma, así que aquí se ven iguales: {a}/{a} oculta el <en>ticked</en> como oculta las rayas. Con {A}, en cambio, se distinguen.",
+    "en": "In the Burmese, which is {a}/{a}, ticked was selected because it removes the ghost markings of a solid cat, the faint stripes sometimes seen on a black one, according to the authors. In a real cat that would be the only visible difference between the two solid cats. This site draws no ghost markings, so they look the same here: {a}/{a} hides ticking as it hides stripes. With {A}, they differ.",
+    "sources": ["R14", "research 11.3"]
+  },
+  "genePages.interaction.tickedOnOrange.heading": {
+    "es": "<en>Ticked</en> en un gato rojo",
+    "en": "Ticked on a red cat",
+    "sources": ["research 11.3", "research 2.1", "research 3.2"]
+  },
+  "genePages.interaction.tickedOnOrange.1": {
+    "es": "{TiA}/{TiA} en un gato rojo da un rojo <en>ticked</en>, sin rayas en el cuerpo: el abisinio que FIFe registra con el código ABY d.",
+    "en": "{TiA}/{TiA} on a red cat gives a ticked red, with no stripes on the body: the Abyssinian that FIFe registers with the code ABY d.",
+    "sources": ["research 2.1", "research 3.2", "research 11.3"]
+  },
+  "genePages.interaction.tickedHidesSpotted.heading": {
+    "es": "<en>Ticked</en> oculta el moteado",
+    "en": "Ticked hides spotting",
+    "sources": ["R16", "research 11.3"]
+  },
+  "genePages.interaction.tickedHidesSpotted.1": {
+    "es": "En la serie clásica de un solo locus, el abisinio dominaba sobre el moteado, que es lo que se vería si {TiA} ocultara el moteado. Con los loci ya separados no se ha comprobado; este sitio lo dibuja así.",
+    "en": "In the classical single-locus series, Abyssinian was dominant over spotted, which is what {TiA} hiding spotting would look like. With the loci now apart, it has not been tested; this site draws it so.",
+    "sources": ["R16", "research 11.3"]
+  },
+  "genePages.interaction.spottedNeedsMackerel.heading": {
+    "es": "El moteado rompe las rayas del rayado",
+    "en": "Spotting breaks a mackerel tabby's stripes",
+    "sources": ["R16", "research 1.2", "research 11.3"]
+  },
+  "genePages.interaction.spottedNeedsMackerel.1": {
+    "es": "Las manchas son las rayas de un atigrado rayado, rotas en trozos por otro locus.",
+    "en": "Spots are the stripes of a mackerel tabby, broken into pieces by another locus.",
+    "sources": ["R16", "research 11.3"]
+  },
+  "genePages.interaction.spottedNeedsMackerel.2": {
+    "es": "Los criadores describen también manchas que salen del dibujo clásico, más grandes e irregulares; no hay datos, y este sitio supone que {Sp} no cambia a un gato clásico.",
+    "en": "Breeders also describe spots that come from the blotched pattern, larger and irregular; there are no data, and this site assumes that {Sp} does not change a blotched cat.",
+    "sources": ["research 1.2", "research 11.3"]
+  },
+  "genePages.interaction.whiteHidesAll.heading": {
+    "es": "{W} oculta todo el color",
+    "en": "{W} hides every colour",
+    "sources": ["R12", "R17", "research 11.3"]
+  },
+  "genePages.interaction.whiteHidesAll.1": {
+    "es": "Un gato blanco tiene un genotipo de color completo, pero ninguna célula de pigmento llega a su piel para mostrarlo: los 33 gatos con {W} de un estudio eran blancos. {W} no oculta lo que TYR hace en los ojos.",
+    "en": "A white cat has a full colour genotype, but no pigment cells reach its skin to show it: all 33 cats with {W} in one study were white. {W} does not hide what TYR does to the eyes.",
+    "sources": ["R17", "R12", "research 11.3"]
+  },
+  "genePages.interaction.spottingLocal.heading": {
+    "es": "{S} solo oculta el color donde hay blanco",
+    "en": "{S} hides the colour only where there is white",
+    "sources": ["R17", "research 1.2"]
+  },
+  "genePages.interaction.spottingLocal.1": {
+    "es": "Un gato con {S} tiene color fuera del blanco, y ese color lo deciden los demás loci.",
+    "en": "A cat with {S} has colour outside the white, and the other loci decide that colour.",
+    "sources": ["R17", "research 1.2"]
+  },
+  "genePages.interaction.birman.heading": {
+    "es": "Guantes y colorpoint: el sagrado de Birmania",
+    "en": "Gloves and colourpoint: the Birman",
+    "sources": ["R87", "research 12.2"]
+  },
+  "genePages.interaction.birman.1": {
+    "es": "El sagrado de Birmania es un colorpoint con guantes blancos: de 174 gatos de la raza analizados, 172 eran {cs}/{cs} y 159 {wg}/{wg}.",
+    "en": "The Birman is a colourpoint with white gloves: of 174 cats of the breed typed, 172 were {cs}/{cs} and 159 {wg}/{wg}.",
+    "sources": ["R87", "research 12.2"]
+  },
+  "genePages.interaction.linkage.heading": {
+    "es": "KIT y FGF5 están ligados",
+    "en": "KIT and FGF5 are linked",
+    "sources": ["R24", "R75", "research 6"]
+  },
+  "genePages.interaction.linkage.1": {
+    "es": "KIT y FGF5 están en el cromosoma B1, a unos 22 millones de bases uno de otro. Es {term:linkage}, no epistasia: no cambia cómo es ningún gato, sino cómo se reparten los alelos de los dos loci entre los gatitos de un cruce.",
+    "en": "KIT and FGF5 lie on chromosome B1, about 22 million bases apart. It is {term:linkage}, not epistasis: it changes no cat's look, but how the alleles of the two loci are shared among the kittens of a cross.",
+    "sources": ["R75", "research 6"]
+  },
+  "genePages.interaction.linkage.2": {
+    "es": "Con la tasa media de recombinación de ese cromosoma, se separarían en algo más de una cuarta parte de los gametos. La distancia genética de la que sale esa cifra es solo orientativa, ±50 %.",
+    "en": "At the average recombination rate of that chromosome, they would be separated in a little over a quarter of the gametes. The genetic distance that figure comes from is a rough guide only, ±50%.",
+    "sources": ["R24", "research 6"]
+  },
+  "genePages.interaction.hairLength.heading": {
+    "es": "La longitud del pelo no cambia el color",
+    "en": "Hair length changes no colour",
+    "sources": ["R86", "research 11.3"]
+  },
+  "genePages.interaction.hairLength.1": {
+    "es": "La longitud del pelo la fija otro gen en otra célula, el folículo, no la célula de pigmento: un gato de pelo largo puede llevar cualquier color. Es la explicación general, con datos del ratón; ningún estudio con gatos lo ha comprobado.",
+    "en": "Hair length is set by another gene in another cell, the follicle, not the pigment cell: a long-haired cat can carry any colour. This is the general explanation, with data from the mouse; no study of cats has tested it.",
+    "sources": ["R86", "research 11.3"]
   }
 }

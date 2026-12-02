@@ -1,0 +1,66 @@
+{
+  "gene": null,
+  "location": {
+    "kind": "mappedOnly"
+  },
+  "omia": ["001438-9685", "001584-9685"],
+  "about": [
+    {
+      "text": "genePages.I.about.1",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.I.about.2",
+      "marks": ["review"]
+    },
+    {
+      "text": "genePages.I.about.3",
+      "marks": ["shown"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "I",
+      "variants": []
+    },
+    {
+      "allele": "i",
+      "variants": []
+    }
+  ],
+  "notes": [],
+  "dominance": [
+    {
+      "text": "genePages.I.dominance.1",
+      "marks": ["classical", "review", "unverified"]
+    },
+    {
+      "text": "genePages.I.dominance.2",
+      "marks": ["unverified"]
+    }
+  ],
+  "hiddenByWhite": true,
+  "variation": [
+    {
+      "genotype": {
+        "I": ["I", "I"]
+      },
+      "also": [
+        {
+          "I": ["I", "i"]
+        }
+      ],
+      "look": "genePages.look.silverTabby",
+      "notes": [
+        {
+          "text": "genePages.I.drawnAlike",
+          "marks": ["review"]
+        }
+      ]
+    },
+    {
+      "genotype": {},
+      "look": "genePages.look.tabby"
+    }
+  ]
+}

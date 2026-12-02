@@ -1,0 +1,99 @@
+{
+  "genePages.C.geneName": {
+    "es": "tirosinasa",
+    "en": "tyrosinase",
+    "sources": ["R75"]
+  },
+  "genePages.C.about.1": {
+    "es": "La enzima {term:tyrosinase}, que lleva cobre, da el primer paso de la fabricación de melanina a partir del aminoácido tirosina. Es el paso más lento de la cadena, así que de él depende cuánta melanina se fabrica.",
+    "en": "The enzyme {term:tyrosinase}, which contains copper, takes the first step in making melanin from the amino acid tyrosine. It is the slowest step of the chain, so it sets how much melanin is made.",
+    "sources": ["R77", "research 10.5"]
+  },
+  "genePages.C.about.2": {
+    "es": "La necesitan los dos pigmentos, la {term:eumelanin} y la {term:phaeomelanin}: con menos actividad palidecen los dos, y sin ninguna el gato es albino.",
+    "en": "Both pigments need it, {term:eumelanin} and {term:phaeomelanin}: with less activity both pale, and with none the cat is albino.",
+    "sources": ["R8", "research 10.5", "research 11.3"]
+  },
+  "genePages.C.about.3": {
+    "es": "Algunos alelos dejan una enzima que rinde menos y que solo funciona bien en frío. Entonces el pigmento se fabrica sobre todo en las {term:points}, las partes más frías del cuerpo: orejas, cara, patas y cola. Según cuánto rinda la enzima, el cuerpo queda algo más claro que las puntas (sepia, el color del burmés), claramente más claro ({term:mink}, el del tonkinés) o muy pálido (colorpoint, el del siamés).",
+    "en": "Some alleles leave an enzyme that works less, and works well only in the cold. Then pigment is made mostly on the {term:points}, the coolest parts of the body: ears, face, legs and tail. Depending on how much the enzyme works, the body is slightly paler than the points (sepia, the Burmese colour), clearly paler ({term:mink}, the Tonkinese one) or very pale (colourpoint, the Siamese one).",
+    "sources": ["research 2.2", "research 3", "research 4.4", "research 9.9"]
+  },
+  "genePages.C.extra.c2.name": {
+    "es": "segundo alelo albino",
+    "en": "second albino allele",
+    "sources": ["R5", "research 1.2", "research 10.5"]
+  },
+  "genePages.C.extra.c2.dna": {
+    "es": "Un {term:stopCodon} corta la proteína antes de tiempo: no queda {term:enzyme}.",
+    "en": "A {term:stopCodon} ends the protein early: no {term:enzyme} is left.",
+    "sources": ["R5", "research 10.5"]
+  },
+  "genePages.C.extra.c2.looks": {
+    "es": "Con dos copias, o con {c}: albino. El constructor lo trata como {c}.",
+    "en": "With two copies, or with {c}: albino. The builder treats it as {c}.",
+    "sources": ["R5", "research 1.2"]
+  },
+  "genePages.C.extra.cm.name": {
+    "es": "moca (<en>mocha</en>)",
+    "en": "mocha",
+    "sources": ["R4", "research 1.2"]
+  },
+  "genePages.C.extra.cm.dna": {
+    "es": "Una duplicación de 163 {term:base:plural} hace que el ARN mensajero pierda 111: 39 aminoácidos de la proteína quedan sustituidos por 2, sin mover el marco de lectura.",
+    "en": "A duplication of 163 {term:base:plural} makes the mRNA lose 111: 39 amino acids of the protein are replaced by 2, and the reading frame is kept.",
+    "sources": ["R4", "research 1.2", "research 10.5"]
+  },
+  "genePages.C.extra.cm.looks": {
+    "es": "Con dos copias: moca, más claro que el sepia, con ojos aguamarina; se encontró en burmeses de línea tailandesa. Cómo es con los otros alelos no está claro.",
+    "en": "With two copies: mocha, lighter than sepia, with aqua eyes; found in Thai-line Burmese cats. What it gives with the other alleles is not clear.",
+    "sources": ["R4", "research 1.2", "research 2.2"]
+  },
+  "genePages.C.note.oneAllele": {
+    "es": "Dos cambios distintos, {c} y {c2}, dan el mismo gato albino. Leídos sobre la secuencia, ninguno deja una enzima entera: uno desplaza la lectura del gen y el otro la corta. Para la herencia son un solo alelo, y el constructor ofrece solo {c}.",
+    "en": "Two different changes, {c} and {c2}, give the same albino cat. Read on the sequence, neither leaves a whole enzyme: one shifts the reading of the gene and the other cuts it short. For inheritance they are one allele, and the builder offers {c} alone.",
+    "sources": ["R5", "R8", "research 1.2", "research 10.5", "research 11.2"]
+  },
+  "genePages.C.note.published": {
+    "es": "Los artículos que describieron {cs} y {c} dieron sus posiciones contando 36 bases más que la secuencia de RefSeq que se usa aquí, y en esa secuencia la posición publicada de {cs} no tiene la base que el nombre dice. Aquí se dan las posiciones de RefSeq y de OMIA, que se comprobaron sobre la secuencia, y los nombres publicados al lado. Por qué difieren no se sabe.",
+    "en": "The papers that described {cs} and {c} gave their positions counting 36 bases more than the RefSeq sequence used here, and in that sequence the published position of {cs} does not hold the base its name says. The positions given here are RefSeq's and OMIA's, checked on the sequence, with the published names beside them. Why they differ is not known.",
+    "sources": ["R6", "R8", "R78", "research 10.5", "research 10.14"]
+  },
+  "genePages.C.dominance.1": {
+    "es": "{C} domina sobre los otros tres alelos: con una copia de tirosinasa que funcione, el color es completo. {c} no deja enzima. Que la mitad de la enzima baste es la explicación general para una enzima en una cadena de reacciones, la de Kacser y Burns: cambiar una enzima de la cadena apenas cambia el resultado. Se aplica aquí por analogía; en gatos {C}/{c} nadie ha medido la actividad de la tirosinasa.",
+    "en": "{C} is dominant over the other three alleles: with one working copy of tyrosinase the colour is full. {c} leaves no enzyme. That half the enzyme is enough is the general explanation for an enzyme in a chain of reactions, Kacser and Burns': changing one enzyme of the chain barely changes the outcome. It is applied here by analogy; nobody has measured tyrosinase activity in {C}/{c} cats.",
+    "sources": ["R8", "R81", "R82", "research 11.2"]
+  },
+  "genePages.C.dominance.2": {
+    "es": "{cb} y {cs} cambian cada uno un aminoácido, y su enzima rinde menos que la de {C}. Cuánto rinde depende de la temperatura, y la de {cb}, la del burmés, depende menos de ella que la de {cs}, la del siamés; por eso el burmés tiene menos contraste entre cuerpo y puntas.",
+    "en": "{cb} and {cs} each change one amino acid, and their enzyme works less than {C}'s. How much it works depends on temperature, and {cb}'s, the Burmese allele, depends on it less than {cs}'s, the Siamese one; so a Burmese has less contrast between body and points.",
+    "sources": ["R6", "research 11.2"]
+  },
+  "genePages.C.dominance.3": {
+    "es": "Cómo cambia la enzima del gato no se ha medido. En una forma de albinismo humano, la tirosinasa de un alelo sensible a la temperatura deja de funcionar por encima de 35 a 37 °C, y el pelo sale blanco en la cabeza y más oscuro en las partes frías del cuerpo; el alelo himalayo del ratón es un caso parecido. Si la enzima del gato se comporta igual, explicaría que se oscurezcan las {term:points}, las partes más frías.",
+    "en": "How the cat's enzyme changes has not been measured. In a form of human albinism, the tyrosinase of a temperature-sensitive allele stops working above 35 to 37 °C, and the hair grows white on the scalp and darker on the cooler parts of the body; the mouse Himalayan allele is a similar case. If the cat's enzyme behaves alike, that would explain why the {term:points}, the coolest parts, darken.",
+    "sources": [
+      "R41",
+      "R42",
+      "R84",
+      "research 4.4",
+      "research 9.9",
+      "research 11.2"
+    ]
+  },
+  "genePages.C.dominance.4": {
+    "es": "{cb}/{cs}, el {term:mink}, queda entre los dos: cada alelo hace su propia enzima, que rinde algo, y las dos actividades se suman. Es la explicación general; en gatos nadie ha medido la actividad de ninguna de las dos enzimas.",
+    "en": "{cb}/{cs}, the {term:mink}, falls between the two: each allele makes its own enzyme, which works somewhat, and the two activities add up. This is the general explanation; nobody has measured the activity of either enzyme in cats.",
+    "sources": ["R4", "R8", "research 2.2", "research 11.2"]
+  },
+  "genePages.C.dominance.5": {
+    "es": "Por el mismo razonamiento, {cs}/{c} y {cb}/{c} deberían ser algo más claros que {cs}/{cs} y {cb}/{cb}. Es lo que se espera, no una medida, y aquí se dibujan iguales.",
+    "en": "By the same reasoning, {cs}/{c} and {cb}/{c} should be a little lighter than {cs}/{cs} and {cb}/{cb}. This is the expectation, not a measurement, and they are drawn alike here.",
+    "sources": ["research 2.2", "research 11.2"]
+  },
+  "genePages.C.dominance.6": {
+    "es": "{cm}, que no está en el constructor, es {term:recessive} frente a {C}, según sus autores. Los gatitos {cb}/{cm} salieron más claros que los {cb}/{cb}, y los autores lo leen como un alelo sensible a la temperatura que, junto a {cb}, da un color intermedio entre los dos. Cómo se combina con {cb} y con {cs} no está claro.",
+    "en": "{cm}, which is not in the builder, is {term:recessive} to {C}, according to its authors. {cb}/{cm} kittens were lighter than {cb}/{cb} ones, and the authors read it as a temperature-sensitive allele that, with {cb}, gives a colour between the two. How it combines with {cb} and {cs} is not clear.",
+    "sources": ["R4", "research 2.2", "research 10.14", "research 11.2"]
+  }
+}

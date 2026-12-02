@@ -1,0 +1,134 @@
+{
+  "gene": {
+    "symbol": "ARHGAP36",
+    "officialName": "Rho GTPase activating protein 36",
+    "ncbiGeneId": 101083752,
+    "mrna": "XM_006944007.5",
+    "protein": "XP_006944069.1",
+    "length": 547,
+    "record": "XM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "X",
+    "refseq": "NC_058386.1",
+    "start": 107727779,
+    "end": 107765740,
+    "strand": "+"
+  },
+  "omia": ["001201-9685"],
+  "about": [
+    {
+      "text": "genePages.O.about.1",
+      "marks": ["shown"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "O",
+      "variants": [
+        {
+          "name": "deletion",
+          "c": null,
+          "g": "NC_018741.3:g.110432079_110437152del",
+          "p": null,
+          "kind": "regulatoryDeletion",
+          "published": null,
+          "omiaVariant": 1752,
+          "inReference": true,
+          "marks": ["stated", "unverified"],
+          "sources": ["R1", "R2", "R78", "research 10.2", "research 10.14"]
+        }
+      ]
+    },
+    {
+      "allele": "o",
+      "variants": []
+    }
+  ],
+  "notes": [
+    {
+      "text": "genePages.O.note.deletion",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.O.note.reference",
+      "marks": ["stated", "unverified"]
+    },
+    {
+      "text": "genePages.O.note.oneVariant",
+      "marks": ["shown"]
+    }
+  ],
+  "dominance": [
+    {
+      "text": "genePages.O.dominance.1",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.O.dominance.2",
+      "marks": ["proposal"]
+    },
+    {
+      "text": "genePages.O.dominance.3",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.O.dominance.4",
+      "marks": ["unverified"]
+    }
+  ],
+  "hiddenByWhite": true,
+  "variation": [
+    {
+      "genotype": {
+        "O": ["O"]
+      },
+      "also": [
+        {
+          "complement": "XX",
+          "O": ["O", "O"]
+        }
+      ],
+      "look": "genePages.look.redTabby",
+      "notes": [
+        {
+          "text": "genePages.O.dominance.4",
+          "marks": ["unverified"]
+        }
+      ]
+    },
+    {
+      "genotype": {
+        "complement": "XX",
+        "O": ["O", "o"]
+      },
+      "also": [
+        {
+          "complement": "XXY",
+          "O": ["O", "o"]
+        }
+      ],
+      "look": "genePages.look.torbie",
+      "seed": 1,
+      "notes": [
+        {
+          "text": "genePages.O.xxy",
+          "marks": ["shown"]
+        }
+      ]
+    },
+    {
+      "genotype": {
+        "O": ["o"]
+      },
+      "also": [
+        {
+          "complement": "XX",
+          "O": ["o", "o"]
+        }
+      ],
+      "look": "genePages.look.tabby"
+    }
+  ]
+}

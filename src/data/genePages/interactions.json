@@ -1,0 +1,889 @@
+[
+  {
+    "id": "orangeAgouti",
+    "loci": ["O", "A"],
+    "heading": "genePages.interaction.orangeAgouti.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.orangeAgouti.1",
+        "marks": ["shown"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "O": ["O"],
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.redTabby"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.solidBlack"
+          }
+        ],
+        "alike": false
+      },
+      {
+        "cats": [
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"]
+            },
+            "look": "genePages.look.torbie",
+            "seed": 1
+          },
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.tortie",
+            "seed": 1
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "orangeHidesBrown",
+    "loci": ["O", "B"],
+    "heading": "genePages.interaction.orangeHidesBrown.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.orangeHidesBrown.1",
+        "marks": ["inferred"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "O": ["O"]
+            },
+            "look": "genePages.look.redTabby"
+          },
+          {
+            "genotype": {
+              "O": ["O"],
+              "B": ["b", "b"]
+            },
+            "look": "genePages.look.redTabby"
+          }
+        ],
+        "alike": true
+      },
+      {
+        "cats": [
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.tortie",
+            "seed": 1
+          },
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "A": ["a", "a"],
+              "B": ["b", "b"]
+            },
+            "look": "genePages.look.chocolateTortie",
+            "seed": 1
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "diluteBothPigments",
+    "loci": ["D", "O"],
+    "heading": "genePages.interaction.diluteBothPigments.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.diluteBothPigments.1",
+        "marks": ["shown"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "O": ["O"]
+            },
+            "look": "genePages.look.redTabby"
+          },
+          {
+            "genotype": {
+              "O": ["O"],
+              "D": ["d", "d"]
+            },
+            "look": "genePages.look.creamTabby"
+          }
+        ],
+        "alike": false
+      },
+      {
+        "cats": [
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.tortie",
+            "seed": 1
+          },
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "A": ["a", "a"],
+              "D": ["d", "d"]
+            },
+            "look": "genePages.look.blueCream",
+            "seed": 1
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "spottingPatches",
+    "loci": ["KIT", "O"],
+    "heading": "genePages.interaction.spottingPatches.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.spottingPatches.1",
+        "marks": ["proposal"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.tortie",
+            "seed": 1
+          },
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "A": ["a", "a"],
+              "KIT": ["S", "wwt"]
+            },
+            "look": "genePages.look.calico",
+            "seed": 1,
+            "white": "bicolour"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "silverOnOrange",
+    "loci": ["I", "O"],
+    "heading": "genePages.interaction.silverOnOrange.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.silverOnOrange.1",
+        "marks": ["shown"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "O": ["O"]
+            },
+            "look": "genePages.look.redTabby"
+          },
+          {
+            "genotype": {
+              "O": ["O"],
+              "I": ["I", "i"]
+            },
+            "look": "genePages.look.cameo"
+          },
+          {
+            "genotype": {
+              "I": ["I", "i"]
+            },
+            "look": "genePages.look.silverTabby"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "pointOnOrange",
+    "loci": ["C", "O"],
+    "heading": "genePages.interaction.pointOnOrange.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.pointOnOrange.1",
+        "marks": ["inferred"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "O": ["O"]
+            },
+            "look": "genePages.look.redTabby"
+          },
+          {
+            "genotype": {
+              "O": ["O"],
+              "C": ["cs", "cs"]
+            },
+            "look": "genePages.look.redPoint"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "agoutiHidesPattern",
+    "loci": ["A", "T"],
+    "heading": "genePages.interaction.agoutiHidesPattern.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.agoutiHidesPattern.1",
+        "marks": ["shown"]
+      },
+      {
+        "text": "genePages.interaction.agoutiHidesPattern.2",
+        "marks": ["proposal"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {},
+            "look": "genePages.look.tabby"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.solidBlack"
+          }
+        ],
+        "alike": false
+      },
+      {
+        "cats": [
+          {
+            "genotype": {
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.solidBlack"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "T": ["tb", "tb"]
+            },
+            "look": "genePages.look.solidBlack"
+          }
+        ],
+        "alike": true
+      }
+    ]
+  },
+  {
+    "id": "silverAndSmoke",
+    "loci": ["A", "I"],
+    "heading": "genePages.interaction.silverAndSmoke.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.silverAndSmoke.1",
+        "marks": ["review"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "I": ["I", "i"]
+            },
+            "look": "genePages.look.silverTabby"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "I": ["I", "i"]
+            },
+            "look": "genePages.look.smoke"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "brownEumelaninOnly",
+    "loci": ["B"],
+    "heading": "genePages.interaction.brownEumelaninOnly.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.brownEumelaninOnly.1",
+        "marks": ["shown"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {},
+            "look": "genePages.look.tabby"
+          },
+          {
+            "genotype": {
+              "B": ["bl", "bl"]
+            },
+            "look": "genePages.look.cinnamonTabby"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "lilac",
+    "loci": ["B", "D"],
+    "heading": "genePages.interaction.lilac.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.lilac.1",
+        "marks": ["registry"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "B": ["b", "b"]
+            },
+            "look": "genePages.look.solidChocolate"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "B": ["b", "b"],
+              "D": ["d", "d"]
+            },
+            "look": "genePages.look.solidLilac"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "brownOnPoints",
+    "loci": ["B", "C"],
+    "heading": "genePages.interaction.brownOnPoints.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.brownOnPoints.1",
+        "marks": ["registry"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "C": ["cs", "cs"]
+            },
+            "look": "genePages.look.sealPoint"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "B": ["b", "b"],
+              "C": ["cs", "cs"]
+            },
+            "look": "genePages.look.chocolatePoint"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "albinoHidesAll",
+    "loci": ["C"],
+    "heading": "genePages.interaction.albinoHidesAll.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.albinoHidesAll.1",
+        "marks": ["shown"]
+      },
+      {
+        "text": "genePages.interaction.albinoHidesAll.2",
+        "marks": ["inferred"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "O": ["O"],
+              "C": ["c", "c"]
+            },
+            "look": "genePages.look.albino"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "C": ["c", "c"]
+            },
+            "look": "genePages.look.albino"
+          }
+        ],
+        "alike": true
+      }
+    ]
+  },
+  {
+    "id": "patternOnPoints",
+    "loci": ["C", "A"],
+    "heading": "genePages.interaction.patternOnPoints.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.patternOnPoints.1",
+        "marks": ["registry"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "C": ["cs", "cs"]
+            },
+            "look": "genePages.look.tabbyPoint"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "C": ["cs", "cs"]
+            },
+            "look": "genePages.look.sealPoint"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "eyesUnderWhite",
+    "loci": ["C", "KIT"],
+    "heading": "genePages.interaction.eyesUnderWhite.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.eyesUnderWhite.1",
+        "marks": ["shown"]
+      },
+      {
+        "text": "genePages.interaction.eyesUnderWhite.2",
+        "marks": ["inferred"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "KIT": ["W", "wwt"]
+            },
+            "look": "genePages.look.white",
+            "seed": 1,
+            "eyes": "neitherBlue"
+          },
+          {
+            "genotype": {
+              "C": ["cs", "cs"],
+              "KIT": ["W", "wwt"]
+            },
+            "look": "genePages.look.whiteBlueEyes"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "tickedHidesTabby",
+    "loci": ["Ti", "T"],
+    "heading": "genePages.interaction.tickedHidesTabby.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.tickedHidesTabby.1",
+        "marks": ["stated"]
+      },
+      {
+        "text": "genePages.interaction.tickedHidesTabby.2",
+        "marks": ["stated"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "Ti": ["TiA", "TiA"]
+            },
+            "look": "genePages.look.ticked"
+          },
+          {
+            "genotype": {
+              "T": ["tb", "tb"],
+              "Ti": ["TiA", "TiA"]
+            },
+            "look": "genePages.look.ticked"
+          }
+        ],
+        "alike": true
+      },
+      {
+        "cats": [
+          {
+            "genotype": {},
+            "look": "genePages.look.mackerel"
+          },
+          {
+            "genotype": {
+              "T": ["tb", "tb"]
+            },
+            "look": "genePages.look.blotched"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "tickedOnSolid",
+    "loci": ["Ti", "A"],
+    "heading": "genePages.interaction.tickedOnSolid.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.tickedOnSolid.1",
+        "marks": ["stated"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "Ti": ["TiA", "TiA"]
+            },
+            "look": "genePages.look.solidBlack"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.solidBlack"
+          }
+        ],
+        "alike": true,
+        "withoutAlikeLine": true
+      },
+      {
+        "cats": [
+          {
+            "genotype": {
+              "Ti": ["TiA", "TiA"]
+            },
+            "look": "genePages.look.ticked"
+          },
+          {
+            "genotype": {},
+            "look": "genePages.look.tabby"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "tickedOnOrange",
+    "loci": ["Ti", "O"],
+    "heading": "genePages.interaction.tickedOnOrange.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.tickedOnOrange.1",
+        "marks": ["registry"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "O": ["O"],
+              "Ti": ["TiA", "TiA"]
+            },
+            "look": "genePages.look.tickedRed"
+          },
+          {
+            "genotype": {
+              "O": ["O"]
+            },
+            "look": "genePages.look.redTabby"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "tickedHidesSpotted",
+    "loci": ["Ti", "Sp"],
+    "heading": "genePages.interaction.tickedHidesSpotted.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.tickedHidesSpotted.1",
+        "marks": ["classical", "unverified"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "Ti": ["TiA", "TiA"],
+              "Sp": ["Sp", "sp"]
+            },
+            "look": "genePages.look.ticked"
+          },
+          {
+            "genotype": {
+              "Sp": ["Sp", "sp"]
+            },
+            "look": "genePages.look.spotted"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "spottedNeedsMackerel",
+    "loci": ["Sp", "T"],
+    "heading": "genePages.interaction.spottedNeedsMackerel.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.spottedNeedsMackerel.1",
+        "marks": ["shown"]
+      },
+      {
+        "text": "genePages.interaction.spottedNeedsMackerel.2",
+        "marks": ["assumed"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "Sp": ["Sp", "sp"]
+            },
+            "look": "genePages.look.spotted"
+          },
+          {
+            "genotype": {},
+            "look": "genePages.look.mackerel"
+          }
+        ],
+        "alike": false
+      },
+      {
+        "cats": [
+          {
+            "genotype": {
+              "T": ["tb", "tb"],
+              "Sp": ["Sp", "sp"]
+            },
+            "look": "genePages.look.blotched"
+          },
+          {
+            "genotype": {
+              "T": ["tb", "tb"]
+            },
+            "look": "genePages.look.blotched"
+          }
+        ],
+        "alike": true
+      }
+    ]
+  },
+  {
+    "id": "whiteHidesAll",
+    "loci": ["KIT"],
+    "heading": "genePages.interaction.whiteHidesAll.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.whiteHidesAll.1",
+        "marks": ["shown"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"],
+              "KIT": ["W", "wwt"]
+            },
+            "look": "genePages.look.white",
+            "seed": 1
+          },
+          {
+            "genotype": {
+              "complement": "XX",
+              "O": ["O", "o"]
+            },
+            "look": "genePages.look.torbie",
+            "seed": 1
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "spottingLocal",
+    "loci": ["KIT"],
+    "heading": "genePages.interaction.spottingLocal.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.spottingLocal.1",
+        "marks": ["shown"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "KIT": ["S", "wwt"]
+            },
+            "look": "genePages.look.blackAndWhite",
+            "seed": 1,
+            "white": "bicolour"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"]
+            },
+            "look": "genePages.look.solidBlack"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "birman",
+    "loci": ["KIT", "C"],
+    "heading": "genePages.interaction.birman.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.birman.1",
+        "marks": ["shown"]
+      }
+    ],
+    "rows": [
+      {
+        "cats": [
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "C": ["cs", "cs"]
+            },
+            "look": "genePages.look.sealPoint"
+          },
+          {
+            "genotype": {
+              "A": ["a", "a"],
+              "C": ["cs", "cs"],
+              "KIT": ["wg", "wg"]
+            },
+            "look": "genePages.look.sealPointGloves"
+          }
+        ],
+        "alike": false
+      }
+    ]
+  },
+  {
+    "id": "linkage",
+    "loci": ["KIT", "L"],
+    "heading": "genePages.interaction.linkage.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.linkage.1",
+        "marks": []
+      },
+      {
+        "text": "genePages.interaction.linkage.2",
+        "marks": ["computed"]
+      }
+    ],
+    "rows": []
+  },
+  {
+    "id": "hairLength",
+    "loci": ["L"],
+    "heading": "genePages.interaction.hairLength.heading",
+    "text": [
+      {
+        "text": "genePages.interaction.hairLength.1",
+        "marks": ["analogy"],
+        "abstractOnly": true
+      }
+    ],
+    "rows": []
+  }
+]

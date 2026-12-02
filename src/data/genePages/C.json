@@ -1,0 +1,237 @@
+{
+  "gene": {
+    "symbol": "TYR",
+    "officialName": "tyrosinase",
+    "ncbiGeneId": 751100,
+    "mrna": "XM_045038634.1",
+    "protein": "XP_044894569.1",
+    "length": 507,
+    "record": "XM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "D1",
+    "refseq": "NC_058377.1",
+    "start": 43917548,
+    "end": 44023716,
+    "strand": "-"
+  },
+  "omia": ["000202-9685"],
+  "about": [
+    {
+      "text": "genePages.C.about.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.C.about.2",
+      "marks": ["inferred"]
+    },
+    {
+      "text": "genePages.C.about.3",
+      "marks": ["registry", "analogy"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "C",
+      "variants": []
+    },
+    {
+      "allele": "cb",
+      "variants": [
+        {
+          "name": "c^b",
+          "c": "XM_045038634.1:c.679G>T",
+          "g": "NC_058377.1:g.44022819C>A",
+          "p": "p.(G227W)",
+          "kind": "missense",
+          "published": null,
+          "omiaVariant": 121,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R6", "R75", "R78", "research 10.5"]
+        }
+      ]
+    },
+    {
+      "allele": "cs",
+      "variants": [
+        {
+          "name": "c^s",
+          "c": "XM_045038634.1:c.904G>A",
+          "g": "NC_058377.1:g.44013031C>T",
+          "p": "p.(G302R)",
+          "kind": "missense",
+          "published": "c.940G>A; p.G301R",
+          "omiaVariant": 122,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R6", "R75", "R78", "research 10.5"]
+        }
+      ]
+    },
+    {
+      "allele": "c",
+      "variants": [
+        {
+          "name": "c",
+          "c": "XM_045038634.1:c.939del",
+          "g": "NC_058377.1:g.44012999del",
+          "p": "p.(S314Pfs*9)",
+          "kind": "frameshift",
+          "published": "c.975delC",
+          "omiaVariant": 494,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R8", "R75", "R78", "research 10.5"]
+        }
+      ]
+    },
+    {
+      "allele": null,
+      "key": "c2",
+      "symbol": {
+        "base": "c",
+        "sup": "2"
+      },
+      "variants": [
+        {
+          "name": "c^2",
+          "c": "XM_045038634.1:c.1204C>T",
+          "g": "NC_058377.1:g.43927287G>A",
+          "p": "p.(R402*)",
+          "kind": "nonsense",
+          "published": null,
+          "omiaVariant": 349,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R5", "R75", "R78", "research 10.5"]
+        }
+      ],
+      "marks": ["shown"]
+    },
+    {
+      "allele": null,
+      "key": "cm",
+      "symbol": {
+        "base": "c",
+        "sup": "m"
+      },
+      "variants": [
+        {
+          "name": "c^m",
+          "c": "XM_045038634.1:c.820_936delinsAATCTC",
+          "g": "NC_058377.1:g.44012836_44012998dup",
+          "p": "p.(I274_L312delinsNL)",
+          "kind": "inFrame",
+          "published": null,
+          "omiaVariant": 1024,
+          "inReference": null,
+          "marks": [],
+          "sources": ["R4", "R75", "R78", "research 10.5"]
+        }
+      ],
+      "marks": ["shown", "unverified"]
+    }
+  ],
+  "notes": [
+    {
+      "text": "genePages.C.note.oneAllele",
+      "marks": ["shown", "inferred"]
+    },
+    {
+      "text": "genePages.C.note.published",
+      "marks": ["computed", "unverified"]
+    }
+  ],
+  "dominance": [
+    {
+      "text": "genePages.C.dominance.1",
+      "marks": ["analogy", "unverified"]
+    },
+    {
+      "text": "genePages.C.dominance.2",
+      "marks": ["analogy", "unverified"]
+    },
+    {
+      "text": "genePages.C.dominance.3",
+      "marks": ["analogy", "unverified"]
+    },
+    {
+      "text": "genePages.C.dominance.4",
+      "marks": ["analogy", "unverified"]
+    },
+    {
+      "text": "genePages.C.dominance.5",
+      "marks": ["unverified"]
+    },
+    {
+      "text": "genePages.C.dominance.6",
+      "marks": ["stated", "shown", "unverified"]
+    }
+  ],
+  "hiddenByWhite": false,
+  "variation": [
+    {
+      "genotype": {},
+      "also": [
+        {
+          "C": ["C", "cb"]
+        },
+        {
+          "C": ["C", "cs"]
+        },
+        {
+          "C": ["C", "c"]
+        }
+      ],
+      "look": "genePages.look.tabby"
+    },
+    {
+      "genotype": {
+        "C": ["cb", "cb"]
+      },
+      "also": [
+        {
+          "C": ["cb", "c"]
+        }
+      ],
+      "look": "genePages.look.sepia",
+      "notes": [
+        {
+          "text": "genePages.C.dominance.5",
+          "marks": ["unverified"]
+        }
+      ]
+    },
+    {
+      "genotype": {
+        "C": ["cb", "cs"]
+      },
+      "look": "genePages.look.mink"
+    },
+    {
+      "genotype": {
+        "C": ["cs", "cs"]
+      },
+      "also": [
+        {
+          "C": ["cs", "c"]
+        }
+      ],
+      "look": "genePages.look.tabbyPoint",
+      "notes": [
+        {
+          "text": "genePages.C.dominance.5",
+          "marks": ["unverified"]
+        }
+      ]
+    },
+    {
+      "genotype": {
+        "C": ["c", "c"]
+      },
+      "look": "genePages.look.albino"
+    }
+  ]
+}
