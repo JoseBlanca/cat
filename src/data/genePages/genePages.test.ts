@@ -16,6 +16,7 @@ import {
   type CatGenotype,
   type DrawnCat,
   genotypeOf,
+  GENE_PAGES_WARMTH,
   seedOf,
   type GenePagesCommon,
   type Interaction,
@@ -999,17 +1000,20 @@ describe("every caption against its cat", () => {
     const look = cat.look.slice("genePages.look.".length);
     const expected = LOOKS[look];
     expect(expected, look).toBeDefined();
-    const [facts, plan] = (() => {
-      const [p, q] = drawn(genotypeOf(cat.genotype), seedOf(cat));
-      return [factsOf(p), q];
-    })();
+    const [p, plan] = drawn(genotypeOf(cat.genotype), seedOf(cat));
+    const facts = factsOf(p);
     expect(mismatches(facts, expected ?? {}), look).toEqual([]);
     if (cat.white !== undefined) expect(facts.white).toBe(cat.white);
     if (cat.eyes !== undefined) expect(facts.eyes).toBe(cat.eyes);
-    // A seed is named exactly when the plan has seeded parts.
+    // A seed is named exactly when the plan has seeded parts other than
+    // the warmth, which every cat draws at the middle level (gene-pages.md,
+    // section 1, "The warmth of the coat").
     expect(cat.seed !== undefined, "names its seed").toBe(
-      plan.seeded.length > 0,
+      plan.seeded.some((part) => part !== "warmth"),
     );
+    if (p.warmth.kind === "drawn") {
+      expect(p.warmth.level, "draws the middle warmth").toBe(GENE_PAGES_WARMTH);
+    }
     for (const genotype of cat.also ?? []) {
       const [, other] = drawn(genotypeOf(genotype), seedOf(cat));
       expect(samePlan(plan, other), JSON.stringify(genotype)).toBe(true);

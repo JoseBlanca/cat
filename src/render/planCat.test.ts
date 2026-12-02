@@ -60,11 +60,18 @@ function genotype(
   return { autosomes: { ...WILD, ...changes }, sexChromosomes };
 }
 
+/**
+ * The seed of a cat when the test names none: seed 7 draws the middle
+ * warmth, level 3, whose colours are the domain spec's, so the colours
+ * worked by hand below hold (plan-cat.md, section 2, "The warmth").
+ */
+const MIDDLE_SEED = 7;
+
 /** The phenotype of a genotype for a seed. */
 function cat(
   changes: Partial<Autosomes>,
   sexChromosomes: SexChromosomes = MALE_O,
-  seed = 0,
+  seed = MIDDLE_SEED,
 ): Phenotype {
   return phenotype(reactionNorm(genotype(changes, sexChromosomes)), { seed });
 }
@@ -73,7 +80,7 @@ function cat(
 function plan(
   changes: Partial<Autosomes>,
   sexChromosomes: SexChromosomes = MALE_O,
-  seed = 0,
+  seed = MIDDLE_SEED,
 ): CatPlan {
   return planCat(cat(changes, sexChromosomes, seed), PALETTE);
 }
@@ -143,7 +150,7 @@ function calico(seed: number): CatPlan {
 }
 
 describe("planCat, the first test", () => {
-  test("the wild type is a short-haired brown mackerel tabby with gold eyes and nothing seeded", () => {
+  test("the wild type of warmth 3 is a short-haired brown mackerel tabby with gold eyes and its warmth seeded", () => {
     const wild = plan({});
     expect(wild.hair).toBe("short");
     expect(wild.pattern).toBe("pattern-mackerel");
@@ -157,7 +164,44 @@ describe("planCat, the first test", () => {
     expect(wild.properties["--eye-right"]).toBe("#C9962E");
     expect(wild.tortieBlobs).toEqual([]);
     expect(wild.white).toBeNull();
-    expect(wild.seeded).toEqual([]);
+    expect(wild.seeded).toEqual(["warmth"]);
+  });
+});
+
+describe("planCat, the warmth (spec, section 2)", () => {
+  test("the wild type of warmth 2 (seed 1) mixes its ground with the tan of level 2", () => {
+    const wild = plan({}, MALE_O, 1);
+    expect(PALETTE.warmth.tan[1]).toBe("#BA9C75");
+    // mix(#1F1B1A, #BA9C75, 35): (35·31 + 65·186 + 50) / 100 = 132 = 0x84,
+    // (35·27 + 65·156 + 50) / 100 = 111 = 0x6F, (35·26 + 65·117 + 50) / 100 = 85 = 0x55.
+    expect(wild.properties["--ground"]).toBe("#846F55");
+    expect(wild.properties["--pattern"]).toBe("#1F1B1A");
+    expect(wild.seeded).toEqual(["warmth"]);
+  });
+
+  test("O/Y of warmth 2 (seed 1) takes the red of level 2, lightened 15 and darkened 25", () => {
+    const red = plan({}, MALE_RED, 1);
+    expect(PALETTE.warmth.red[1]).toBe("#DB8F3E");
+    // mix(white, (219, 143, 62), 15) = (224, 160, 91); mix(black, it, 25) = (164, 107, 47).
+    expect(red.properties["--ground"]).toBe("#E0A05B");
+    expect(red.properties["--pattern"]).toBe("#A46B2F");
+  });
+
+  test("a solid black a/a cat leaves nothing to the seed", () => {
+    expect(plan({ A: ["a", "a"] }, MALE_O, 1).seeded).toEqual([]);
+  });
+
+  test("a silver tabby and a cameo have the same colours for every seed", () => {
+    for (const [changes, sex] of [
+      [{ I: ["I", "i"] }, MALE_O],
+      [{ I: ["I", "i"] }, MALE_RED],
+    ] as const) {
+      const first = plan(changes, sex, 0);
+      expect(first.seeded).toEqual([]);
+      for (const seed of [1, 2, 7, 15]) {
+        expect(samePlan(first, plan(changes, sex, seed))).toBe(true);
+      }
+    }
   });
 });
 
@@ -317,7 +361,7 @@ describe("planCat, the layers and the colours", () => {
     expect(tortie.properties["--tortie-pattern"]).toBe("#A36220");
     expect(tortie.properties["--nose"]).toBe(PALETTE.details.black.nose);
     expect(tortie.tortieBlobs).toHaveLength(PALETTE.tortiePatches.small.count);
-    expect(tortie.seeded).toEqual(["tortiePatches"]);
+    expect(tortie.seeded).toEqual(["tortiePatches", "warmth"]);
   });
 
   test("an a/a tortoiseshell hides the pattern of the black area and keeps the orange one's", () => {
@@ -402,15 +446,15 @@ describe("planCat, the white", () => {
 
   test("a graded cat's intercept is 25 t of its grade, with two decimals", () => {
     const expected = [
-      "3.25",
-      "5.75",
-      "8.00",
-      "10.75",
-      "14.00",
-      "15.75",
-      "17.00",
-      "18.00",
-      "20.00",
+      "2.50",
+      "4.50",
+      "5.50",
+      "8.50",
+      "12.50",
+      "14.75",
+      "16.25",
+      "18.25",
+      "21.25",
       "23.00",
     ];
     const seen = new Set<number>();
@@ -460,7 +504,12 @@ describe("planCat, the white", () => {
 describe("planCat, the calico", () => {
   test("seed 1: its seeded parts, blobs and noise seed, pinned", () => {
     const one = calico(1);
-    expect(one.seeded).toEqual(["whiteGrade", "whiteEdge", "tortiePatches"]);
+    expect(one.seeded).toEqual([
+      "whiteGrade",
+      "whiteEdge",
+      "tortiePatches",
+      "warmth",
+    ]);
     expect(shownLayers(one)).toEqual([
       "layer-tortie",
       "use-tortie-pattern",
@@ -496,10 +545,10 @@ const NUMBER = String.raw`-?\d+(?:\.\d)?`;
 const POINT = `${NUMBER},${NUMBER}`;
 const BLOB_PATH = new RegExp(`^M${POINT}(?: Q${POINT} ${POINT}){8} Z$`, "u");
 
-/** The calico of seed 1: grade 3, t 0.32 as calibrated, its noise seed drawn from the stream whiteEdge; pinned when the code first ran. */
+/** The calico of seed 1: grade 3, t 0.22 as calibrated, its noise seed drawn from the stream whiteEdge; pinned when the code first ran. */
 const CALICO_1_WHITE = {
   kind: "graded" as const,
-  intercept: "8.00",
+  intercept: "5.50",
   noiseSeed: 9390,
 };
 /** The 13 large blobs of the calico of seed 1, pinned when the code first ran. */
@@ -696,13 +745,21 @@ describe("samePlan", () => {
     expect(samePlan(plan({}), plan({ B: ["b", "b"] }))).toBe(false);
   });
 
-  test("a gloved cat is the same plan for two seeds", () => {
+  test("a gloved a/a black cat is the same plan for two seeds", () => {
+    const gloved = { KIT: ["wg", "wg"], A: ["a", "a"] } as const;
+    expect(samePlan(plan(gloved, MALE_O, 1), plan(gloved, MALE_O, 2))).toBe(
+      true,
+    );
+  });
+
+  test("two gloved tabbies of different warmths are different plans", () => {
+    // Seed 1 draws warmth 2, seed 7 warmth 3.
     expect(
       samePlan(
         plan({ KIT: ["wg", "wg"] }, MALE_O, 1),
-        plan({ KIT: ["wg", "wg"] }, MALE_O, 2),
+        plan({ KIT: ["wg", "wg"] }, MALE_O, 7),
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 });
 

@@ -34,12 +34,19 @@ as `--ground`, that the layers read. It depends on
 Modules: `src/render/planCat.ts`, `src/render/palette.ts`,
 `src/ui/cat/Cat.tsx`; data: `src/data/palette.json`.
 
+**Amended by the owner's decisions of 2 December 2026**: the warmth of
+the coat, which the phenotype now draws, sets the tan of the tabby
+ground and the orange and cream (section 2, "The warmth"), and is a
+seeded part (section 5); and the map of the white is drawn so that the
+white of S runs from the chest along the belly and down the legs without
+a break (section 3, "The map of the white").
+
 ## 1. What the plan shows
 
 The plan reads, all from the phenotype, the coat and the areas of its
 reaction norm (`areas(coat)`, one area, or two for a tortoiseshell with
-the orange one first), the phenotype's white and eyes, and the seed of
-its environment. It holds no rule of genetics of its own
+the orange one first), the phenotype's white, eyes and warmth, and the
+seed of its environment. It holds no rule of genetics of its own
 (`docs/architecture.md`, invariant 10: names and steps are made from
 the reaction norm or the phenotype, never from the genotype, and so is
 the drawing).
@@ -113,11 +120,29 @@ each with its source:
 | orange, smoke (red smoke) | as orange | as orange | research 2.1, row 7 |
 
 Worked by hand: red `#D9822B` gives the ground `#DF954B` and the pattern
-`#A36220`; cream `#EFCF9E` gives `#F1D6AD` and `#B39B77`. With smoke,
+`#A36220`; cream `#EFCF9E` gives `#F1D6AD` and `#B39B77`. These are the
+colours of warmth 3, below. With smoke,
 `--smoke-undercoat` is white and `#layer-smoke` shows. The silver share
 35 is the domain spec's text read literally ("replace the warm tan"); if
 it draws a silver tabby too dark, the share is tuned in the palette, not
 in the code.
+
+**The warmth** (added on 2 December 2026). The phenotype's warmth, a
+level from 1, cool, to 5, warm (`phenotype.md`, section 1), chooses the
+tan of the non-orange agouti ground and the phaeomelanin of an orange
+area, red or cream, from a row of five colours each in the palette.
+Level 3 is the domain spec's colour, tan `#C9A06A`, red `#D9822B` and
+cream `#EFCF9E`, so a cat of level 3 has the colours worked above. Level
+1 is a cool, greyish tan and a yellowish orange, and level 5 a rufous
+tan and a deep red orange: the ground of level 1 (`#7A6C5C` on black)
+is a cool grey-brown tabby, and that of level 5 (`#9A6A3E`) a warm
+rufous brown one, the two ends the owner chose against two reference
+photographs on 2 December 2026. The ten colours other than
+level 3 are the session's, tuned by eye, and illustrative. A coat whose
+warmth is `none` takes level 3 where it needs a phaeomelanin, a cameo or
+a red smoke, which the inhibitor pales, and needs no tan. The mixing
+rules of the table above are unchanged: they take the tan and *p* of
+the level.
 
 **The other properties.** `--eye-left` and `--eye-right` from the
 phenotype's eyes. `--nose`, `--face-line` and `--whisker` from a small
@@ -177,6 +202,39 @@ The starting values, before that calibration, are 16 blobs of radius 18
 to 34 for `small` and 7 of radius 40 to 70 for `large`. Under a white
 coat no patches are made.
 
+**The map of the white** (amended on 2 December 2026, decided by the
+owner). The white of S runs from the chest along the belly and down the
+legs without a break, like a mackerel tabby with a white chest, belly
+and legs, which the owner chose as the model from a reference
+photograph on 2 December 2026. So the map of the white, `#map-white` of the artwork,
+which a grade cuts at its threshold, grows steadily lighter from the
+underside up, and at every grade:
+- grade 1 is the paws and a spot on the chest, a locket;
+- from grade 2 the white is one region, joined from the paws through
+  the legs to the belly and the chest: no coloured band across the belly
+  between the chest and the belly, and no coloured spot inside the
+  white. The belly between the legs whitens at the same grade as the
+  upper legs, so an S/w<sup>+</sup> cat of grade 2 to 4 shows a white
+  belly between its front and hind legs, as the description "from the
+  belly and paws up" says, and not a thin strip;
+- the flank and the shoulder whiten from below as the grade rises, and
+  the head top and the tail stay coloured to grade 10;
+- no grade leaves a strip of coat thinner than a stripe of the
+  pattern: at grade 9 the back keeps a coloured patch about 30 units
+  deep under its outline, and at grade 10 the back is white whole
+  (amended on 2 December 2026, after the render review found a strip
+  about 19 px deep under the back of an S/S cat of grade 9, filled by
+  the back stripe of the mackerel).
+
+Before this amendment the map drew the belly as a narrow ellipse that
+the gradient of the body, painted after it, covered in part, and a
+lighter ridge lay between the chest and the belly: a calico of grade 3
+(O/o a/a S/w<sup>+</sup>, seed 1) showed a coloured band across its
+belly. The edge of the white is made as smooth as the generator allows,
+with no step a pixel high along it. The map is made by the generator
+(`tools/cat-art/`), not by editing `cat.svg`, so that it can be made
+again.
+
 **The white of a graded cat**, with `#mask-white`: the threshold *t*
 comes from the grade by a table of the palette, and the plan gives
 `intercept` = 25 × *t* with two decimals, for `#white-threshold-func`,
@@ -192,8 +250,15 @@ coloured, doubles the tail's area, so the same *t* draws less white
 there: its drawn share must rise with the grade and stay within 6
 points below the short-haired share at every grade, 6 being the
 smallest gap between two grades (decided by the session on 1 December
-2026; measured that day, 0 to 5 points below). The starting values,
-before calibration, are the README's
+2026; measured that day, 0 to 5 points below). With the map of 2
+December 2026 the table is calibrated again, to the same targets, and
+the long-haired share may also lie up to 2 points above the short one:
+the belly fringe and the chest ruff grow from the belly and the chest
+and whiten with them, so at grade 3 the long coat drew 1.3 to 1.5 points
+more white than the short one, in Chromium 153 and WebKit 26.6 at 352
+px (decided by the session on 2 December 2026; the earlier rule allowed
+half a point above, for the noise of the edge). The
+starting values, before the first calibration, were the README's
 ranges raised to the shares of `phenotype.md`:
 
 | grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -212,8 +277,9 @@ render stack's line for `#layer-white` then reads "mask=#mask-white or
 #mask-gloves", each with the cat's suffix once on the page. Gloves use no threshold and no stream: the same paws for
 every seed.
 
-The patch parameters, the threshold table and the gloves' mask give
-another cat for a seed already shared when they change, so
+The patch parameters, the threshold table, the map of the white, the
+colours of the warmth and the gloves' mask give another cat for a seed
+already shared when they change, so
 `palette.json` has a `version`, raised with each such change, which the
 link of piece 3 ties to its own version `v` (`docs/architecture.md`,
 section 13).
@@ -221,14 +287,16 @@ section 13).
 ## 4. The palette file, `src/data/palette.json`
 
 Everything `src/render` tunes by eye, in one file: its `version`, the
-base colours, the shift, the mixing shares, the eyes, the table of the
-details, the constants of the artwork, the threshold table and the
-patch parameters. Each colour from the domain spec names it as its
+base colours, the shift, the mixing shares, the colours of the five
+levels of warmth, the eyes, the table of the details, the constants of
+the artwork, the threshold table and the patch parameters. Each colour from the domain spec names it as its
 source; each value chosen here says `"source": "plan-cat spec, tuned by
 eye"`. It is read once by `readPalette(json): Result<Palette,
 PaletteError>`, which refuses a colour that is not `#rrggbb`, a share
 that is not a whole number from 0 to 100, a threshold table that does
-not rise from grade to grade, and a missing key. The data test checks
+not rise from grade to grade, a row of warmth that is not five colours
+or whose level 3 is not the tan, red or cream of the palette, and a
+missing key. The data test checks
 that every eumelanin, phaeomelanin, eye colour (`EyeColour` of
 `phenotype.md`) and restriction the core can give has its value.
 
@@ -249,7 +317,7 @@ export type CatProperty = "--ground" | "--pattern" | "--tortie-ground" | "--tort
   | "--outline" | "--face-line" | "--whisker" | "--shadow";
 
 /** What a seed changed in this cat: empty when the seed changes nothing. */
-export type SeededPart = "whiteGrade" | "whiteEdge" | "eyes" | "tortiePatches";
+export type SeededPart = "whiteGrade" | "whiteEdge" | "eyes" | "tortiePatches" | "warmth";
 
 /** The white layer: its mask, and for a graded cat the filter's values. */
 export type WhitePlan =
@@ -281,9 +349,11 @@ the same.
 
 `seeded` lets the screen show the row of four small cats only when
 another seed can change something (the builder's screen spec, section
-9), and name what the seed decided in each: the wild
-type and a gloved cat give `[]`, a calico `["whiteGrade", "whiteEdge",
-"tortiePatches"]`, a W/w<sup>+</sup> white `["eyes"]`. The ids in the
+9), and name what the seed decided in each: the wild type and a gloved
+tabby give `["warmth"]`, a calico `["whiteGrade", "whiteEdge",
+"tortiePatches", "warmth"]`, a W/w<sup>+</sup> white `["eyes"]`, and a
+solid black a/a, a silver tabby and a gloved a/a black `[]` (amended on
+2 December 2026, when the warmth was added). The ids in the
 plan, `#pattern-mackerel` and the others, are the artwork's own; the
 component gives them the cat's suffix wherever it writes them.
 
@@ -334,10 +404,16 @@ has its own copy of the artwork, with its own suffix.
 ## 7. How it is verified
 
 **In Vitest, under node, at `planCat`**, with the palette of the file:
-- the first test: the wild-type phenotype gives the short hair,
-  `#pattern-mackerel`, only `layer-pattern` shown among the toggled
-  layers, `--ground` mix(black, tan, 35) = `#8E714E` worked by hand,
-  `--pattern` `#1F1B1A`, eyes gold `#C9962E` on both, `seeded` `[]`;
+- the first test: the wild-type phenotype of warmth 3 (seed 7) gives
+  the short hair, `#pattern-mackerel`, only `layer-pattern` shown among
+  the toggled layers, `--ground` mix(black, tan, 35) = `#8E714E` worked
+  by hand, `--pattern` `#1F1B1A`, eyes gold `#C9962E` on both, `seeded`
+  `["warmth"]`;
+- the warmth: the wild type of warmth 2 (seed 1) gives `--ground`
+  mix(black, the tan of level 2, 35), and O/Y of warmth 2 the ground and
+  pattern of the red of level 2, worked by hand from the palette; a/a
+  black gives `seeded` `[]`; a silver tabby and a cameo the same colours
+  for every seed;
 - one test per row of the table of section 1 and of the table of derived
   colours, with the values worked by hand: c<sup>s</sup>/c<sup>s</sup>
   black gives `--pattern` `#3A2920` and `--point-k` 0.85; a/a black
@@ -346,8 +422,9 @@ has its own copy of the artwork, with its own suffix.
 - a white coat (W/w<sup>+</sup>; c/c; both, with S/S and O/o under the
   white) shows no toggled layer, no blobs, `white` null, `--ground` the
   white;
-- w<sup>g</sup>/w<sup>g</sup> gives `white` `{ kind: "gloves" }` and
-  `seeded` `[]` for seeds 0 to 99;
+- w<sup>g</sup>/w<sup>g</sup> gives `white` `{ kind: "gloves" }` for
+  seeds 0 to 99, and `seeded` `["warmth"]` on a tabby, `[]` on an a/a
+  black;
 - a calico with seed 1: its blobs and noise seed written as literals once
   the code runs, and pinned; seed 2 gives other blobs; the phenotypes
   from O/o and from o/O, with the same environment, give equal plans;
@@ -382,6 +459,12 @@ script, so the seed is known.
   the literals of the node test, in every engine. The pixels of the
   white's edge may differ by one between engines (`docs/architecture.md`,
   invariant 4); they are compared by eye, each engine with itself.
+- **The map of the white**: screenshots of an S/w<sup>+</sup> tabby at
+  grades 1 to 5, of the calico O/o a/a S/w<sup>+</sup> of seed 1,
+  and of an S/S tabby at grades 8 to 10, looked at by the session and
+  the owner: one white region from the paws to the chest from grade 2,
+  no coloured band across the belly, no strip of coat thinner than a
+  stripe.
 - **The calibration of the white**: for each grade, with a fixed noise
   seed, the drawn share of white, measured as in section 3, is within 2
   points of its target share, less than half the smallest gap between

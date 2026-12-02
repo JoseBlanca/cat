@@ -29,12 +29,17 @@ import { LazyCat } from "./LazyCat.tsx";
 import { marksText, type PageTexts } from "./pageTexts.tsx";
 import { StatementText } from "./StatementText.tsx";
 
-/** The line under a cat for each kind of part its seed drew. */
-export const CHANCE_LINES: Readonly<Record<SeededPart, string>> = {
+/**
+ * The line under a cat for each kind of part its seed drew. The warmth
+ * has none: every cat of the gene pages draws the same, middle warmth
+ * (`gene-pages.md`, section 1, "The warmth of the coat").
+ */
+export const CHANCE_LINES: Readonly<Record<SeededPart, string | null>> = {
   whiteGrade: "genePages.drawings.chance.white",
   whiteEdge: "genePages.drawings.chance.white",
   eyes: "genePages.drawings.chance.eyes",
   tortiePatches: "genePages.drawings.chance.patches",
+  warmth: null,
 };
 
 /**
@@ -93,7 +98,14 @@ export function CatFigure({
     ),
     ", ",
   );
-  const chance = [...new Set(plan.seeded.map((part) => CHANCE_LINES[part]))];
+  const chance = [
+    ...new Set(
+      plan.seeded.flatMap((part) => {
+        const line = CHANCE_LINES[part];
+        return line === null ? [] : [line];
+      }),
+    ),
+  ];
   const lookMarks = marksText(texts, cat.lookMarks ?? []);
   return (
     <figure className={classOf(styles, "figure")}>

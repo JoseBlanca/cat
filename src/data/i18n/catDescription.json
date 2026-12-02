@@ -31,9 +31,17 @@
     "es": "Blanco: las patas.",
     "en": "White: the paws."
   },
+  "builder.describe.white.gradeOne": {
+    "es": "Blanco: las patas y una mancha en el pecho, grado 1 de 10.",
+    "en": "White: the paws and a spot on the chest, grade 1 of 10."
+  },
   "builder.describe.white.graded": {
     "es": "Blanco: desde el vientre y las patas hacia arriba, grado {grade} de 10.",
     "en": "White: from the belly and paws up, grade {grade} of 10."
+  },
+  "builder.describe.warmth": {
+    "es": "Calidez del color: {level} de 5, de fría a cálida.",
+    "en": "Warmth of the colour: {level} of 5, from cool to warm."
   },
   "builder.describe.hair.short": {
     "es": "Pelo: corto.",

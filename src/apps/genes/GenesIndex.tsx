@@ -10,7 +10,7 @@
  * chromosome; and at the foot, that the order is inferred.
  *
  * The page holds the genotype and the spare X, once (`docs/architecture.md`,
- * invariant 3); the reaction norm, the cat with the seed 1, its plan, the
+ * invariant 3); the reaction norm, the cat with the seed of the gene pages, its plan, the
  * states of the loci and the announcement are made from them on each
  * change and never kept. There is no other cat of the same genotype: the
  * index shows what the genes hide, which the seed does not change.
@@ -52,6 +52,7 @@ import {
 } from "../../ui/text/formatMessage.tsx";
 import { drawingFailed, onDrawingFailure } from "./catLoader.ts";
 import { CHANCE_LINES } from "./CatFigure.tsx";
+import { DEFAULT_SEED } from "./data.ts";
 import {
   GeneDiagram,
   locusLabel,
@@ -76,8 +77,13 @@ export interface GenesIndexProps {
 /** The complements the toggles offer, in the builder's order (diagram.md, section 1). */
 const COMPLEMENTS = ["XY", "XX", "XXY"] as const;
 
-/** The seed of the index's cat, the seed of the gene pages' cats (diagram.md, section 1). */
-const SEED: Seed = 1;
+/**
+ * The seed of the index's cat, the seed of the gene pages' cats
+ * (diagram.md, section 1): 7 since the warmth of the coat was drawn, so
+ * that the index's cat has the middle warmth of every cat of the gene
+ * pages (`gene-pages.md`, section 1, "The warmth of the coat").
+ */
+const SEED: Seed = DEFAULT_SEED;
 
 /**
  * The locale whose lists the announcement follows: the site writes
@@ -206,7 +212,14 @@ export function GenesIndex({
   const norm = reactionNorm(choice.genotype);
   const cat = phenotype(norm, { seed: SEED });
   const plan = planCat(cat, catPalette());
-  const chance = [...new Set(plan.seeded.map((part) => CHANCE_LINES[part]))];
+  const chance = [
+    ...new Set(
+      plan.seeded.flatMap((part) => {
+        const line = CHANCE_LINES[part];
+        return line === null ? [] : [line];
+      }),
+    ),
+  ];
 
   /** A press of a toggle: the new genotype, and one announcement. */
   function change(

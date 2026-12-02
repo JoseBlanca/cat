@@ -30,8 +30,9 @@ Built by piece 1.
 
 **B2. See what the genotype leaves to chance and to genes we don't
 model.** The user sees four other cats of the same genotype under the
-cat, and how the white of a spotted cat, the patches of a tortoiseshell
-or the eyes of a white cat differ while the genotype stays; a press on
+cat, and how the white of a spotted cat, the patches of a tortoiseshell,
+the eyes of a white cat or the warmth of the coat differ while the
+genotype stays; a press on
 one brings it large. A teacher uses it to separate
 the genotype from the phenotype, phenotype = reaction norm +
 environment, where the environment is what the builder leaves to
@@ -39,7 +40,9 @@ chance and to the genes it does not model, and the row shows the range
 that environment gives: variable expressivity, X-inactivation. When a
 genotype leaves nothing to chance, there is no row. Built by piece 1 as
 a re-roll button; the row is the amendment of 2 December 2026, a draft
-(`docs/specs/apps/builder/screen.md`, section 9).
+(`docs/specs/apps/builder/screen.md`, section 9). Since the owner's
+decision of 2 December 2026 the seed also draws the warmth of the coat,
+so nearly every cat, the wild type among them, has its row.
 
 **B3. See one locus hide another.** The user changes an allele and the
 cat does not change, or turns white whatever else is chosen: a/a hides

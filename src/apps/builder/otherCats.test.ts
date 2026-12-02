@@ -43,9 +43,9 @@ describe("the traits of a small cat", () => {
   const SS = genotypeOf({ KIT: ["S", "S"] });
   const WW = genotypeOf({ KIT: ["W", "W"] });
 
-  test("S/S with seed 1 is white of grade 7 of 10", () => {
-    expect(traits(SS, 1, "en")).toBe("white of grade 7 of 10");
-    expect(traits(SS, 1, "es")).toBe("blanco de grado 7 de 10");
+  test("S/S with seed 1 is white of grade 7 of 10, and warmth 2 of 5", () => {
+    expect(traits(SS, 1, "en")).toBe("white of grade 7 of 10; warmth 2 of 5");
+    expect(traits(SS, 1, "es")).toBe("blanco de grado 7 de 10; calidez 2 de 5");
   });
 
   test("W/W with seed 4 has odd eyes, one blue and one gold", () => {
@@ -60,20 +60,24 @@ describe("the traits of a small cat", () => {
     expect(traits(WW, 1, "es")).toBe("ojos de color azul");
   });
 
-  test("a calico has its grade and then its patches", () => {
+  test("a calico has its grade, then its patches, then its warmth", () => {
     const calico = genotypeOf({ KIT: ["S", "S"] }, TORTIE_XX);
     expect(traits(calico, 1, "en")).toBe(
-      "white of grade 7 of 10; the patches elsewhere",
+      "white of grade 7 of 10; the patches elsewhere; warmth 2 of 5",
     );
     expect(traits(calico, 1, "es")).toBe(
-      "blanco de grado 7 de 10; las manchas en otro sitio",
+      "blanco de grado 7 de 10; las manchas en otro sitio; calidez 2 de 5",
     );
   });
 
-  test("a tortoiseshell without white has its patches alone", () => {
-    const tortie = genotypeOf({}, TORTIE_XX);
-    expect(traits(tortie, 1, "en")).toBe("the patches elsewhere");
-    expect(traits(tortie, 1, "es")).toBe("las manchas en otro sitio");
+  test("an a/a tortoiseshell without white has its patches and its warmth", () => {
+    const tortie = genotypeOf({ A: ["a", "a"] }, TORTIE_XX);
+    expect(traits(tortie, 1, "en")).toBe(
+      "the patches elsewhere; warmth 2 of 5",
+    );
+    expect(traits(tortie, 1, "es")).toBe(
+      "las manchas en otro sitio; calidez 2 de 5",
+    );
   });
 
   test("O/o under W/w+ has its eyes and no patches, which W does not draw", () => {
@@ -88,8 +92,13 @@ describe("the traits of a small cat", () => {
     }
   });
 
-  test("the wild type has nothing decided by the seed", () => {
-    expect(traits(wildType("XY"), 1, "en")).toBe("");
+  test("the wild type has its warmth decided by the seed: 2 of 5 with seed 1", () => {
+    expect(traits(wildType("XY"), 1, "en")).toBe("warmth 2 of 5");
+    expect(traits(wildType("XY"), 1, "es")).toBe("calidez 2 de 5");
+  });
+
+  test("a solid black a/a cat has nothing decided by the seed", () => {
+    expect(traits(genotypeOf({ A: ["a", "a"] }), 1, "en")).toBe("");
   });
 });
 
@@ -100,10 +109,10 @@ describe("the name of a small cat", () => {
     });
     const plan = planCat(cat, catPalette());
     expect(otherCatName(1, cat, plan, "en").text).toBe(
-      "Other cat 2: white of grade 7 of 10",
+      "Other cat 2: white of grade 7 of 10; warmth 2 of 5",
     );
     expect(otherCatName(2, cat, plan, "es").text).toBe(
-      "Otro gato 3: blanco de grado 7 de 10",
+      "Otro gato 3: blanco de grado 7 de 10; calidez 2 de 5",
     );
   });
 });

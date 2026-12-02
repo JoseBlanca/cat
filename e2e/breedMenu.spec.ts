@@ -230,13 +230,13 @@ for (const language of ["en", "es"] as const) {
     await expect(breed).toHaveValue("");
     await expect(breed).toBeFocused();
     await expect(backButton(page, language)).toHaveCount(0);
-    // The tortoiseshell leaves its patches to chance, so the row of four
-    // other cats appears, and the announcement says so (screen.md,
-    // section 9).
+    // The row of four other cats was shown before and after, since the
+    // warmth of a coloured coat is left to chance, so the announcement
+    // does not say it appeared (screen.md, section 9).
     await expect.poll(announced).toEqual([
-      `${said("breeds.announce.back", language, {
+      said("breeds.announce.back", language, {
         cat: text("builder.announce.changed", language),
-      })} ${text("builder.announce.othersShown", language)}`,
+      }),
     ]);
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   });
@@ -281,20 +281,18 @@ test("an arrow key on the focused, closed Breed chooses the next breed, on Linux
   await expectAllele(page, "en", "Ti", 1, "TiA");
 });
 
-test("the Turkish Van leaves its white to chance, so the row of four other cats shows", async ({
+test("the Turkish Van leaves its white to chance, so each of the four other cats names its grade of white", async ({
   page,
 }) => {
   await openBuilder(page, "en", [1]);
-  await expect(
-    page.getByRole("group", { name: text("builder.others.label", "en") }),
-  ).toHaveCount(0);
   await breedSelect(page, "en").selectOption({
     label: named("breed", "turkishVan", "en"),
   });
+  const grade = text("builder.others.trait.grade", "en").split("{")[0] ?? "";
   await expect(
     page
       .getByRole("group", { name: text("builder.others.label", "en") })
-      .getByRole("button"),
+      .getByRole("button", { name: new RegExp(grade) }),
   ).toHaveCount(4);
 });
 

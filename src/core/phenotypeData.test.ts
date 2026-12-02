@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import phenotypeJson from "../data/phenotype.json";
 import { readPhenotypeData } from "./phenotypeData.ts";
 
-type Section = "whiteGrade" | "eyesUnderW";
+type Section = "whiteGrade" | "eyesUnderW" | "warmth";
 
 /** phenotype.json with some fields of one section replaced. */
 function withSection(
@@ -25,7 +25,7 @@ describe("phenotype.json", () => {
     const read = readPhenotypeData(phenotypeJson);
     if (!read.ok) throw new Error(JSON.stringify(read.error));
     expect(read.value).toEqual({
-      version: 1,
+      version: 2,
       whiteGrade: {
         certainty: "illustrative",
         sources: ["R18", "research 4.5"],
@@ -55,6 +55,11 @@ describe("phenotype.json", () => {
           wg: [18, 12, 70],
         },
       },
+      warmth: {
+        certainty: "illustrative",
+        sources: ["research 7"],
+        weights: [20, 20, 20, 20, 20],
+      },
     });
   });
 
@@ -66,6 +71,7 @@ describe("phenotype.json", () => {
     for (const row of Object.values(phenotypeJson.eyesUnderW.byPartner)) {
       expect(sum(row)).toBe(100);
     }
+    expect(sum(phenotypeJson.warmth.weights)).toBe(100);
   });
 });
 
@@ -111,6 +117,21 @@ describe("readPhenotypeData refuses", () => {
       "a row of eye weights with no positive weight",
       withPartners({ ...phenotypeJson.eyesUnderW.byPartner, S: [0, 0, 0] }),
       { kind: "noPositiveWeight", path: "eyesUnderW.byPartner.S" },
+    ],
+    [
+      "a row of warmth weights that is not five",
+      withSection("warmth", { weights: [25, 25, 25, 25] }),
+      { kind: "invalidField", path: "warmth.weights" },
+    ],
+    [
+      "a row of warmth weights with no positive weight",
+      withSection("warmth", { weights: [0, 0, 0, 0, 0] }),
+      { kind: "noPositiveWeight", path: "warmth.weights" },
+    ],
+    [
+      "a warmth whose certainty is not illustrative",
+      withSection("warmth", { certainty: "measured" }),
+      { kind: "invalidField", path: "warmth.certainty" },
     ],
     [
       "shares that do not rise from grade to grade",

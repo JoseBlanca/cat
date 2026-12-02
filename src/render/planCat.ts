@@ -5,7 +5,8 @@
  * sections 1 and 9; `.claude/skills/coding/render.md`).
  *
  * The plan reads the phenotype alone: the coat and the areas of its
- * reaction norm, its white and its eyes, and the seed of its environment.
+ * reaction norm, its white, its eyes and its warmth, and the seed of its
+ * environment.
  * It holds no rule of genetics of its own. Every colour is written out,
  * mixed per channel with integer arithmetic; every number reached from
  * the seed is reached by integer draws, `+`, `-`, `*` and `/`, so that
@@ -25,6 +26,7 @@ import {
   type Hex,
   type Palette,
   phaeomelaninColour,
+  type WarmthKey,
 } from "./palette.ts";
 import { tortieBlobs } from "./tortieBlobs.ts";
 
@@ -100,7 +102,8 @@ export const CAT_PROPERTIES = [
 ] as const satisfies readonly CatProperty[];
 
 /** What a seed changed in this cat: empty when the seed changes nothing. */
-export type SeededPart = "whiteGrade" | "whiteEdge" | "eyes" | "tortiePatches";
+export type SeededPart =
+  "whiteGrade" | "whiteEdge" | "eyes" | "tortiePatches" | "warmth";
 
 /** The white layer: its mask, and for a graded cat the filter's values. */
 export type WhitePlan =
@@ -192,9 +195,11 @@ export function planCat(phenotype: Phenotype, palette: Palette): CatPlan {
   // The base stack draws the non-orange area, or the only one; the
   // tortie stack the orange area of a tortoiseshell.
   const baseArea = second ?? first;
-  const base = areaColours(baseArea, coat, palette);
+  const level =
+    phenotype.warmth.kind === "drawn" ? phenotype.warmth.level : MIDDLE_WARMTH;
+  const base = areaColours(baseArea, coat, palette, level);
   const orange =
-    second === undefined ? base : areaColours(first, coat, palette);
+    second === undefined ? base : areaColours(first, coat, palette, level);
   const group = PATTERN_GROUPS[coat.pattern];
   const tortie = coat.orange.kind === "tortie";
   const pattern = baseArea.patternVisible ? group : null;
@@ -246,6 +251,7 @@ export function planCat(phenotype: Phenotype, palette: Palette): CatPlan {
         : []),
       ...seededEyes,
       ...(tortieBlobsOfCat.length > 0 ? (["tortiePatches"] as const) : []),
+      ...(phenotype.warmth.kind === "drawn" ? (["warmth"] as const) : []),
     ],
   };
 }
@@ -306,6 +312,13 @@ const PATTERN_GROUPS: Readonly<Record<Pattern, PatternGroup | null>> = {
 /** The number of values `nextBelow` draws the seed of `#white-noise` from (README, Masks and maps). */
 const NOISE_SEEDS = 10_000;
 
+/**
+ * The level of warmth whose colours are the palette's own tan, red and
+ * cream: the colours of a coat that draws no warmth, a cameo or a red
+ * smoke, which the inhibitor pales (spec, section 2, "The warmth").
+ */
+const MIDDLE_WARMTH = 3;
+
 /** The ground and the pattern of an area. */
 interface AreaColours {
   readonly ground: Hex;
@@ -314,20 +327,22 @@ interface AreaColours {
 
 /**
  * The colours of an area (spec, section 2, the table of derived
- * colours): an orange area from the phaeomelanin, near white for a cameo
- * tabby; a non-orange area from the eumelanin, shifted to seal under a
- * restriction, its ground mixed toward the tan, or the near white for a
- * silver, when it is agouti, and solid when a/a.
+ * colours): an orange area from the phaeomelanin of the level of warmth,
+ * near white for a cameo tabby; a non-orange area from the eumelanin,
+ * shifted to seal under a restriction, its ground mixed toward the tan
+ * of the level, or the near white for a silver, when it is agouti, and
+ * solid when a/a.
  */
 function areaColours(
   area: Area,
   coat: ColouredCoat,
   palette: Palette,
+  level: number,
 ): AreaColours {
   const { mixing } = palette;
   if (area.orange) {
     const phaeomelanin = rgb(
-      palette.phaeomelanin[phaeomelaninColour(coat.dilute)],
+      warmthColour(palette, phaeomelaninColour(coat.dilute), level),
     );
     if (coat.silver === "silver") {
       return {
@@ -353,8 +368,23 @@ function areaColours(
   const ground =
     coat.silver === "silver"
       ? mix(eumelanin, rgb(mixing.nearWhite), mixing.silverGround)
-      : mix(eumelanin, rgb(mixing.tan), mixing.tabbyGround);
+      : mix(
+          eumelanin,
+          rgb(warmthColour(palette, "tan", level)),
+          mixing.tabbyGround,
+        );
   return { ground: hex(ground), pattern: hex(eumelanin) };
+}
+
+/** The tan or a phaeomelanin of a level of warmth, 1 to 5. */
+function warmthColour(palette: Palette, key: WarmthKey, level: number): Hex {
+  const colour = palette.warmth[key][level - 1];
+  if (colour === undefined) {
+    throw new Error(
+      `cat_coat defect: no ${key} for the warmth ${String(level)}`,
+    );
+  }
+  return colour;
 }
 
 /** The white layer of a coloured coat, from the phenotype's white. */

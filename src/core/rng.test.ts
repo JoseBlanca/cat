@@ -37,6 +37,7 @@ describe("the generator, pinned (phenotype.md, section 5)", () => {
     ["eyes", [2469920746, 1997741575, 2787710548]],
     ["tortiePatches", [2395068123, 1979679278, 3169222511]],
     ["whiteEdge", [4033141382, 4005074341, 3542595689]],
+    ["warmth", [1665468388, 1957395770, 1264071409]],
     ["litter", [2341493822, 1908160950, 278860851]],
   ])(
     "the stream of seed 1 for %s gives its pinned values",

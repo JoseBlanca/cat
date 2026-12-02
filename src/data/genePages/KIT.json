@@ -189,7 +189,7 @@
         "KIT": ["S", "S"]
       },
       "look": "genePages.look.highWhite",
-      "seed": 1,
+      "seed": 7,
       "white": "high"
     },
     {
@@ -202,7 +202,7 @@
         }
       ],
       "look": "genePages.look.bicolour",
-      "seed": 1,
+      "seed": 14,
       "white": "bicolour",
       "notes": [
         {

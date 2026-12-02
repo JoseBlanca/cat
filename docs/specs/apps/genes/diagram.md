@@ -145,8 +145,10 @@ The first cat is the builder's first: XY and the wild type at every
 locus: o/Y, A/A, B/B, C/C, D/D, i/i, T<sup>M</sup>/T<sup>M</sup>,
 Ti<sup>+</sup>/Ti<sup>+</sup>, sp<sup>+</sup>/sp<sup>+</sup>,
 w<sup>+</sup>/w<sup>+</sup>, L/L (o/Y is a male without orange, the
-wild type at O), with the seed 1, the seed of the gene
-pages' cats. There is no button for another cat with this genotype:
+wild type at O), with the seed of the gene pages' cats, 7 since the
+warmth of the coat was drawn, so that it has their middle warmth
+(`gene-pages.md`, section 1, "The warmth of the coat"; it was 1 before,
+changed when the branches were merged, 2 December 2026). There is no button for another cat with this genotype:
 the index shows what the genes hide, which the seed does not change.
 
 ## 2. The diagram
@@ -419,7 +421,7 @@ section 7, where `allelesInView` is specified, with its tests.
 - The cat is drawn by `LazyCat`, which takes the drawing's code, about
   36 KB, off the index's first load (the design, section 5); its place
   is an image of the same size, named and described from the start. It is drawn from
-  `phenotype` with the seed 1, and redrawn on its copy of the artwork at each change
+  `phenotype` with the seed of the gene pages' cats, and redrawn on its copy of the artwork at each change
   (`docs/architecture.md`, section 9). The index starts loading the
   drawing's code as soon as the page is shown, since its one cat is in
   the first screen.

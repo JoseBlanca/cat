@@ -6,7 +6,8 @@
  * The file holds the weights of the grade of white for one copy of S and
  * for two, each grade's target share of white and its class for the
  * names, and the weights of the eyes of a cat white by W, by the second
- * allele of its KIT pair. They are illustrative numbers to be tuned, so
+ * allele of its KIT pair, and the weights of the five levels of the
+ * warmth of the coat. They are illustrative numbers to be tuned, so
  * they are data. Changing any number gives another cat for a seed
  * already shared, so the file has a `version`, raised with each such
  * change.
@@ -59,6 +60,19 @@ export interface EyesUnderWData {
   >;
 }
 
+/** The number of levels of the warmth of the coat, 1 coolest to 5 warmest. */
+export const WARMTH_LEVELS = 5;
+
+/** The weights of the levels of the warmth of the coat (rufism, polygenic). */
+export interface WarmthData {
+  /** The weights are illustrative: no study measures the distribution of rufism. */
+  readonly certainty: "illustrative";
+  /** The ids of `sources.json` they rest on; the data test checks that each is there. */
+  readonly sources: readonly string[];
+  /** The weight of each level, level 1 first. */
+  readonly weights: readonly number[];
+}
+
 /** What `phenotype.json` holds, checked. */
 export interface PhenotypeData {
   /** The version of the numbers, raised with each change of them. */
@@ -67,6 +81,8 @@ export interface PhenotypeData {
   readonly whiteGrade: WhiteGradeData;
   /** The eyes under W. */
   readonly eyesUnderW: EyesUnderWData;
+  /** The warmth of the coat. */
+  readonly warmth: WarmthData;
 }
 
 /**
@@ -103,7 +119,8 @@ export type PhenotypeDataError =
  * shares that do not rise from grade to grade, or fall outside 0 to 80;
  * a class other than the three; outcomes other than both blue, odd and
  * neither blue in that order; a `byPartner` without exactly the four KIT
- * alleles; a certainty other than `"illustrative"`; a list of sources
+ * alleles; a row of warmth weights that is not five non-negative
+ * integers with one positive; a certainty other than `"illustrative"`; a list of sources
  * that is empty or holds something other than a text. Whether each
  * source is in `sources.json` is checked by the data test,
  * `src/data/sources.test.ts`, as for `loci.json`, so that the page does
@@ -127,17 +144,20 @@ export function readPhenotypeData(
   if (!whiteGrade.ok) return whiteGrade;
   const eyesUnderW = readEyesUnderW(json["eyesUnderW"]);
   if (!eyesUnderW.ok) return eyesUnderW;
+  const warmth = readWarmth(json["warmth"]);
+  if (!warmth.ok) return warmth;
   return ok({
     version,
     whiteGrade: whiteGrade.value,
     eyesUnderW: eyesUnderW.value,
+    warmth: warmth.value,
   });
 }
 
 /** A JSON object, read field by field. */
 type JsonObject = Readonly<Partial<Record<string, unknown>>>;
 
-const TOP_FIELDS = ["version", "whiteGrade", "eyesUnderW"] as const;
+const TOP_FIELDS = ["version", "whiteGrade", "eyesUnderW", "warmth"] as const;
 const WHITE_GRADE_FIELDS = [
   "certainty",
   "sources",
@@ -147,6 +167,8 @@ const WHITE_GRADE_FIELDS = [
   "nameClass",
 ] as const;
 const EYES_FIELDS = ["certainty", "sources", "outcomes", "byPartner"] as const;
+
+const WARMTH_FIELDS = ["certainty", "sources", "weights"] as const;
 
 function readWhiteGrade(
   raw: unknown,
@@ -221,6 +243,22 @@ function readEyesUnderW(
     certainty: "illustrative",
     sources: sourcesRead.value,
     byPartner: { W: W.value, S: S.value, wwt: wwt.value, wg: wg.value },
+  });
+}
+
+function readWarmth(raw: unknown): Result<WarmthData, PhenotypeDataError> {
+  const path = "warmth";
+  if (!isObject(raw)) return fail({ kind: "notAnObject", path });
+  const problem = fieldsProblem(raw, WARMTH_FIELDS, `${path}.`);
+  if (problem !== null) return fail(problem);
+  const sourcesRead = readHeader(raw, path);
+  if (!sourcesRead.ok) return sourcesRead;
+  const weights = readWeights(raw["weights"], `${path}.weights`, WARMTH_LEVELS);
+  if (!weights.ok) return weights;
+  return ok({
+    certainty: "illustrative",
+    sources: sourcesRead.value,
+    weights: weights.value,
   });
 }
 

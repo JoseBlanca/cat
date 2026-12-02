@@ -368,7 +368,9 @@ the content of each part.
    dominance; under each, every genotype of the class and what the cat
    looks like. A class with a genotype drawn alike has a line that says
    so. A cat whose seed drew something has a line that says what chance
-   decided.
+   decided, except the warmth of the coat, which is the same middle
+   level in every cat of the gene pages (`gene-pages.md`, section 1,
+   "The warmth of the coat", 2 December 2026).
 6. **Why one allele is dominant over another.** Heading level 2. A
    paragraph shared by every page, the general principle (research,
    section 11.1), then the locus's statements, one paragraph each, with

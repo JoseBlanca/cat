@@ -172,16 +172,24 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)�
     iris of 0.55 and 0.75 (research, section 4.1);
   - the random inactivation of one X in each line of pigment cells,
     which decides where the patches of a tortoiseshell fall (section
-    1.2, O): chance alone.
+    1.2, O): chance alone;
+  - the warmth of the coat, how red the phaeomelanin of the tabby
+    ground and of orange looks, which is polygenic (section 7, problem
+    12): genes the model leaves out (added by the owner's decision of 2
+    December 2026, `docs/specs/core/phenotype.md`, "The warmth of the
+    coat"). Every cat whose coat shows phaeomelanin, the wild type
+    among them, so leaves something to the seed.
 
   So the patches come from chance; the grade of white and the eyes of a
-  white cat from chance and from genes the model leaves out. The name of
+  white cat from chance and from genes the model leaves out; the warmth
+  from genes the model leaves out. The name of
   the type is open: the owner is asked whether to rename it `Residual`,
   and meanwhile it is `Environment` (`docs/specs/core/phenotype.md`,
   Open 2).
 - **Phenotype**: one cat, the reaction norm with the environment
   applied. `phenotype(norm, environment)` draws from the seed the grade
-  of white and the eyes under W, within the ranges of the norm. Where no
+  of white, the eyes under W and the warmth of the coat, a level from 1
+  to 5 and not a colour, within the ranges of the norm. Where no
   locus decides the eyes, they are gold: iris colour outside the
   modelled loci depends on genes the builder does not model (domain
   spec, Colour palette, Eyes; research, table 2.2), so the builder draws
@@ -574,9 +582,12 @@ new one (`.claude/skills/coding/render.md`, "On the screen").
 `cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
 side-on, so that the flank shows the classic bullseye, the mackerel
 stripes and the spots, and the head is turned to face the viewer. Its
-`viewBox` is `0 0 520 420`. It is 128,260 bytes, 34,954 bytes when
-gzipped at level 9, measured again on 1 December 2026 after phase 5 of
-the builder; it was 128,191 and 34,910 bytes on the file whose map of
+`viewBox` is `0 0 520 420`. It is 140,081 bytes, 35,362 bytes when
+gzipped at level 9, measured on 2 December 2026, once its map of the
+white was redrawn as bands around the underside and the chest, so that
+the white of S runs from the chest along the belly and down the legs
+(`docs/specs/render/plan-cat.md`, section 3); it was 128,260 and 34,954
+bytes after phase 5 of the builder, 1 December 2026; it was 128,191 and 34,910 bytes on the file whose map of
 the white became smooth and grew over the long coat, and 127,741
 and 32,415 bytes with the gloves mask of commit `3dad63e`. It replaced a cat sitting face
 on, 440 × 460, of 90,942 and 26,424 bytes. Its contract, the ids, the custom properties
@@ -795,7 +806,12 @@ owner then decided, the same day, that the genotypes and the notes
 load when the menu is first used: the builder's first load is 190.10
 KB, 9.43 more than before the menu and 9.90 KB under the budget (189.74
 at the highest level of gzip), and the menu fetches two files later,
-`presets.json`, 2.23 KB, and `breedNotes.json`, 3.25 KB gzipped. A class of thirty on one school network loads it thirty
+`presets.json`, 2.23 KB, and `breedNotes.json`, 3.25 KB gzipped.
+Measured on 2 December 2026 on its own branch, before the breed menu
+was merged, with the warmth of the coat and the new map
+of the white (branch `coat-art`): the HTML, the scripts and the style
+sheets the builder loads come to 183.3 KB, each file gzipped at level
+9. A class of thirty on one school network loads it thirty
   times. The shared chunks are cached once for the whole site.
 - **The gene pages' download**: the shared code, cached across the
   site, and a locus's own data; `sources.json`, which they import, is

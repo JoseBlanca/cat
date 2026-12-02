@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "whiteGrade": {
     "certainty": "illustrative",
     "sources": ["R18", "research 4.5"],
@@ -29,5 +29,10 @@
       "wwt": [18, 12, 70],
       "wg": [18, 12, 70]
     }
+  },
+  "warmth": {
+    "certainty": "illustrative",
+    "sources": ["research 7"],
+    "weights": [20, 20, 20, 20, 20]
   }
 }

@@ -25,7 +25,7 @@ export function isSeed(n: number): n is Seed {
 
 /** What a stream is used for; each gives values independent of the others. */
 export type Purpose =
-  "whiteGrade" | "eyes" | "tortiePatches" | "whiteEdge" | "litter";
+  "whiteGrade" | "eyes" | "tortiePatches" | "whiteEdge" | "warmth" | "litter";
 
 /** A generator of 32-bit unsigned integers. Each call advances it. */
 export interface Stream {

@@ -233,11 +233,33 @@ def ell_grad(gid, cx, cy, rx, ry, pairs):
 # the tail. Each gradient runs on past its part, and under the short body each part is
 # drawn again, grown, so that the locks of the long coat (ruff, fringe, britches, plume)
 # take the values of the part they grow from.
-W_BODY = (130, 350, [(130, 0.92), (185, 0.8), (206, 0.74), (262, 0.6), (305, 0.36), (330, 0.09), (350, 0.0)])
-W_LEGS = (270, 410, [(270, 0.42), (300, 0.33), (390, 0.07), (410, 0.01)])
+W_BODY = (130, 350, [(130, 0.93), (196, 0.905), (224, 0.885), (234, 0.74), (242, 0.66), (300, 0.4), (350, 0.0)])
+W_LEGS = (300, 410, [(300, 0.24), (318, 0.19), (390, 0.02), (410, 0.0)])
+VENTRAL_PTS = [(150, 216), (140, 246), (146, 280), (166, 308), (200, 326), (250, 332), (330, 330),
+               (398, 320), (428, 296)]
+VENTRAL_DMAX = 96
+VENTRAL_STEPS = 24
+
+
+# The chest, from the throat to between the front legs, whitens before the flank: a
+# white locket at the lowest grades.
+CHEST_PTS = [(150, 224), (144, 256), (153, 290), (179, 316)]
+CHEST_DMAX = 70
+CHEST_STEPS = 14
+
+
+def ventral_value(d):
+    # The belly, up to 30 from the line, rises slowly, as slowly as the legs, so that
+    # the grade that whitens the legs whitens the whole belly between them; then
+    # the flank rises faster to the back.
+    if d <= 30:
+        return 0.105 + 0.085 * d / 30
+    return 0.19 + 0.47 * (d - 30) / (VENTRAL_DMAX - 30)
+
+
+def chest_value(d):
+    return 0.02 + 0.61 * d / CHEST_DMAX
 W_HEAD = (40, 260, [(40, 1.0), (112, 1.0), (132, 0.9), (160, 0.8), (200, 0.66), (260, 0.56)])
-W_BELLY = (290, 326, 120, 16, [(0, 0.02), (1, 0.14), (1.6, 0.21)])
-W_CHEST = (190, 270, 44, 52, [(0, 0.03), (1, 0.25), (1.8, 0.42)])
 # In the coordinates of the frontal head (see hg).
 W_MUZZLE = (200, 214, 46, 30, [(0, 0.12), (1, 0.29), (1.6, 0.4)])
 W_CHEEKS = [(128, 206, 44, 32, [(0, 0.46), (1, 0.62), (1.4, 0.7)]),
@@ -246,14 +268,11 @@ W_BLAZE = (100, 216, [(100, 0.6), (216, 0.36)])
 BLAZE = P('M200,112 L230,206 L170,206 Z')
 
 PLUME = P('M418,-20 L540,-20 L540,248 L418,248 Z')
-CHEST_LOCKS = AND(E(190, 276, 80, 92), P(f'M0,{HY + 30} L236,{HY + 30} L236,420 L0,420 Z'))
 BELOW_BODY = P('M0,318 L520,318 L520,440 L0,440 Z')
 
 WHITE_DEFS = '\n    '.join([
     lin_grad('g-white-body', *W_BODY),
     lin_grad('g-white-legs', *W_LEGS),
-    ell_grad('g-white-belly', *W_BELLY),
-    ell_grad('g-white-chest', *W_CHEST),
     lin_grad('g-white-head', *W_HEAD),
     ell_grad('g-white-muzzle', *W_MUZZLE),
     *(ell_grad(f'g-white-cheek{i}', *c) for i, c in enumerate(W_CHEEKS)),
@@ -279,26 +298,51 @@ def path(p, fill):
 # (seen on 1 December 2026). A factor of 255 sends 127/255 to 0 and 128/255 to 1, so no
 # step of the ramp is drawn half white.
 EDGE_SLOPE = 255
+# Two ways to draw this edge smoother were measured on 2 December 2026 and dropped. A blur of
+# 0.7 after the threshold: WebKit 26.6 drew it about twice as wide as Chromium 153, and 2.6% to
+# 4.9% of the coat half white at 352 px, over the 2% the calibration allows. A gentler slope,
+# 8 to 32: the legs, whose map rises slowly, drew a grey ring in WebKit, 2.6% half white.
 BODY = U(TORSO, HAUNCH)
+
+# The underside of the body, from the throat down the chest and along the belly to the back
+# of the hind leg: the white of S grows from it. The map is lightest far from it: each band
+# around it, a stroke of the line as wide as twice its distance, is painted with the value of
+# that distance, widest and lightest first, so the iso-lines of the map run parallel to the
+# underside and the white rises up the flank as one region with the belly, the chest and the
+# legs (decided by the owner on 2 December 2026: the white runs from chest to belly unbroken).
+VENTRAL = seg_d(smooth_open(VENTRAL_PTS))
+CHEST_LINE = seg_d(smooth_open(CHEST_PTS))
+
+
+def ventral_bands():
+    """The bands of the two lines, the underside and the chest, painted together from the
+    lightest to the darkest, so that each point of the map takes the lower of the two values."""
+    bands = []
+    for line, dmax, steps, value in ((VENTRAL, VENTRAL_DMAX, VENTRAL_STEPS, ventral_value),
+                                     (CHEST_LINE, CHEST_DMAX, CHEST_STEPS, chest_value)):
+        for i in range(steps + 1):
+            d = dmax * i / steps
+            bands.append((value(d), d, line))
+    bands.sort(key=lambda b: (-b[0], -b[1]))
+    return [f'<path d="{line}" fill="none" stroke="{grey(v)}" stroke-width="{fmt(max(2 * d, 2))}" '
+            'stroke-linecap="round" stroke-linejoin="round"/>' for v, d, line in bands]
+
+
 MAP_WHITE = '\n'.join('      ' + e for e in [
     '<rect x="-20" y="-20" width="560" height="460" fill="#e0e0e0"/>',
-    # grown, for the locks of the long coat
+    # the back and the top of the body, beyond the bands, grown for the locks of the long coat
     path(dilate(BODY, 34), 'url(#g-white-body)'),
-    ell(W_BELLY, 'url(#g-white-belly)', 18),
+    *ventral_bands(),
     path(AND(tail_shape(TAIL_W + 70), PLUME), '#fff'),
     path(dilate(R_HEAD, 26), 'url(#g-white-head)'),
-    path(CHEST_LOCKS, 'url(#g-white-chest)'),
     path(AND(dilate(LEGS, 12), BELOW_BODY), 'url(#g-white-legs)'),
     path(dilate(PAWS, 14), '#000'),
     # the short body
-    path(AND(dilate(BODY, 14), SHORT), 'url(#g-white-body)'),
-    ell(W_BELLY, 'url(#g-white-belly)'),
-    ell(W_CHEST, 'url(#g-white-chest)'),
     path(TAIL, '#fff'),
     path(R_HEAD, 'url(#g-white-head)'),
     hg(''.join(ell(c, f'url(#g-white-cheek{i})') for i, c in enumerate(W_CHEEKS))
        + path(BLAZE, 'url(#g-white-blaze)') + ell(W_MUZZLE, 'url(#g-white-muzzle)')),
-    path(LEGS, 'url(#g-white-legs)'),
+    path(AND(LEGS, BELOW_BODY), 'url(#g-white-legs)'),
     path(dilate(PAWS, 4), '#000'),
 ])
 

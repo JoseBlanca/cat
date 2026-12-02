@@ -76,6 +76,13 @@ export function describeCat(cat: Phenotype, language: Language): string {
         ),
       );
     }
+    if (cat.warmth.kind === "drawn") {
+      fields.push(
+        say(catDescription["builder.describe.warmth"], {
+          level: wholeNumber(cat.warmth.level, language),
+        }),
+      );
+    }
     switch (cat.white.kind) {
       case "none":
         break;
@@ -83,10 +90,20 @@ export function describeCat(cat: Phenotype, language: Language): string {
         fields.push(say(catDescription["builder.describe.white.gloves"]));
         break;
       case "graded":
+        // Grade 1 is the paws and a locket on the chest; from grade 2 the
+        // white runs from the paws up the legs to the belly and the chest
+        // (plan-cat.md, section 3, "The map of the white").
         fields.push(
-          say(catDescription["builder.describe.white.graded"], {
-            grade: wholeNumber(cat.white.grade, language),
-          }),
+          say(
+            catDescription[
+              cat.white.grade === 1
+                ? "builder.describe.white.gradeOne"
+                : "builder.describe.white.graded"
+            ],
+            {
+              grade: wholeNumber(cat.white.grade, language),
+            },
+          ),
         );
         break;
     }

@@ -259,6 +259,96 @@ describe("the shapes of the distributions, over seeds 0 to 9,999", () => {
   });
 });
 
+/** The level of warmth a phenotype drew; the test expects one drawn. */
+function warmthOf(reaction: ReactionNorm, seed: number): number {
+  const { warmth } = of(reaction, seed);
+  if (warmth.kind !== "drawn") {
+    throw new Error(`expected a drawn warmth, found ${warmth.kind}`);
+  }
+  return warmth.level;
+}
+
+/** A genotype wild type but at the pairs given, with the X chromosomes given. */
+function withX(
+  changes: Partial<Autosomes>,
+  sexChromosomes: Genotype["sexChromosomes"],
+): ReactionNorm {
+  return reactionNorm({ ...cat(changes), sexChromosomes });
+}
+
+describe("the warmth of the coat (phenotype.md, section 1)", () => {
+  test("the wild type draws its warmth: level 2 for seed 1 and 3 for seed 7, illustrative", () => {
+    expect(of(norm({}), 1).warmth).toEqual({
+      kind: "drawn",
+      level: 2,
+      certainty: "illustrative",
+    });
+    expect(warmthOf(norm({}), 7)).toBe(3);
+  });
+
+  test("each level is drawn within 0.02 of 0.20, over seeds 0 to 9,999", () => {
+    const n = norm({});
+    const freqs = frequencies(SEEDS.map((seed) => warmthOf(n, seed)));
+    for (const level of [1, 2, 3, 4, 5]) {
+      expect(
+        Math.abs((freqs.get(level) ?? 0) - 0.2),
+        `level ${String(level)}`,
+      ).toBeLessThanOrEqual(0.02);
+    }
+  });
+
+  test("the level is the first value of the stream warmth, drawn alone", () => {
+    const n = kit("S", "wwt");
+    for (const seed of [0, 1, 2, 99]) {
+      const alone =
+        weightedIndex(stream(seed, "warmth"), [20, 20, 20, 20, 20]) + 1;
+      expect(warmthOf(n, seed)).toBe(alone);
+    }
+  });
+
+  test("a non-orange a/a coat shows no phaeomelanin: warmth none", () => {
+    expect(of(norm({ A: ["a", "a"] }), 1).warmth).toEqual({ kind: "none" });
+  });
+
+  test("an orange coat draws its warmth, a/a or not, full or tortie", () => {
+    const orangeMale = withX(
+      { A: ["a", "a"] },
+      { complement: "XY", x: [{ O: "O" }] },
+    );
+    const tortie = withX(
+      { A: ["a", "a"] },
+      { complement: "XX", x: [{ O: "O" }, { O: "o" }] },
+    );
+    expect(of(orangeMale, 1).warmth.kind).toBe("drawn");
+    expect(of(tortie, 1).warmth.kind).toBe("drawn");
+  });
+
+  test("silver and smoke, a cameo among them, draw no warmth", () => {
+    const cameo = withX(
+      { I: ["I", "i"] },
+      { complement: "XY", x: [{ O: "O" }] },
+    );
+    for (const reaction of [
+      norm({ I: ["I", "i"] }),
+      norm({ I: ["I", "I"], A: ["a", "a"] }),
+      cameo,
+    ]) {
+      expect(of(reaction, 1).warmth).toEqual({ kind: "none" });
+    }
+  });
+
+  test("a white coat draws no warmth", () => {
+    expect(of(kit("W", "wwt"), 1).warmth).toEqual({ kind: "none" });
+    expect(of(norm({ C: ["c", "c"] }), 1).warmth).toEqual({ kind: "none" });
+  });
+
+  test("adding the warmth leaves the grade and the eyes of a seed as they were", () => {
+    // The grades of S/w+ for seeds 0 and 1, pinned above before the warmth existed.
+    expect(gradeOf(kit("S", "wwt"), 0)).toBe(2);
+    expect(gradeOf(kit("S", "wwt"), 1)).toBe(3);
+  });
+});
+
 describe("the cases (phenotype.md, section 5)", () => {
   test("the wild type: no white, the fixed gold eyes, its inputs returned unchanged", () => {
     const n = norm({});

@@ -243,6 +243,23 @@ and keeps. A change of `phenotype.json` or
 `palette.json` that changes a cat drawn here is found by the test of
 section 7, which fails until the seed is chosen again.
 
+**The warmth of the coat** (decided by the session on 2 December 2026,
+when the owner's decision of that day made the seed draw it,
+`phenotype.md`, "The warmth of the coat"). A gene page compares cats
+that differ at one locus, so every cat of the gene pages whose coat
+shows phaeomelanin draws the same warmth, the middle level, 3, whose
+colours are the domain spec's (`plan-cat.md`, section 2): two cats side
+by side then differ only in what their captions say. A cat with no seed
+in the data is drawn with the seed 7, the first from 1 upward that
+draws warmth 3, where it was drawn with the seed 1 before; a seed chosen
+for the white, the eyes or the patches is the first from 1 upward that
+draws what the caption says and warmth 3. For these rules the warmth is
+not a seeded part: a cat names its seed in the data when its plan has a
+seeded part other than the warmth, and no line under a cat says that
+chance decided its warmth, since it is the same in every cat of the
+page. The data test checks that every cat whose plan lists the warmth
+draws level 3.
+
 ## 2. The new glossary terms
 
 The terms the texts below use that `glossary.json` does not have. The

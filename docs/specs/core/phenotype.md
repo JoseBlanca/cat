@@ -16,7 +16,12 @@ norm:
 - the eyes of a cat white by W, which the same migration to the iris
   decides, beside polygenic effects: Geigy et al. 2007 found a major gene
   for deafness and blue iris, with heritabilities of deafness and blue
-  iris of 0.55 and 0.75 (research, section 4.1).
+  iris of 0.55 and 0.75 (research, section 4.1);
+- the warmth of the coat, from a cool greyish to a warm reddish tone,
+  in the banded ground of a tabby and in orange, which depends on many
+  genes the model leaves out: rufism is polygenic (research, section 7,
+  problem 12). Added by the owner's decision of 2 December 2026
+  (section 1, "The warmth of the coat").
 
 The patches of a tortoiseshell, drawn by `planCat` from the same seed,
 come from chance alone, the random inactivation of an X.
@@ -36,14 +41,18 @@ was the earlier design).
 The names (piece 2) and the drawing (`docs/specs/render/plan-cat.md`)
 are made from the phenotype. Two cats with the same genotype and
 different seeds can differ, in what the core gives, only in the grade of
-white of a cat with S and in the eyes of a cat made white by W.
+white of a cat with S, in the eyes of a cat made white by W, and in the
+warmth of a coat that shows phaeomelanin.
 
 Written on 1 December 2026. State: **revised** on 1 December 2026, after
 the spec-reviewer and first-reader passes, and **approved** by the owner
 on 1 December 2026; **revised and approved by the owner** on 1 December 2026, after the third to fifth revisions, for the removal of the genetic background. On 1 December 2026 the owner renamed the concepts: what this
 spec called the individual, made by `realize`, is the phenotype, made by
 `phenotype`; what it called the phenotype is the reaction norm; the
-seed is the environment. It develops section 1 of
+seed is the environment. **Amended by the owner's decision of 2
+December 2026**: the environment also draws the warmth of the coat
+(section 1, "The warmth of the coat"; sections 2 to 5), so that nearly
+every cat leaves something to chance. It develops section 1 of
 [`docs/architecture.md`](../../architecture.md) ("Environment" and
 "Phenotype") and section 13 (what turns a seed
 into a cat), and "The seeded generator" of
@@ -158,6 +167,45 @@ does not include those genes, so it shows one colour and says so (the
 builder's screen, its notes). Gold is the domain spec's default
 (Colour palette, Eyes).
 
+### The warmth of the coat
+
+Decided by the owner on 2 December 2026. The warmth of the coat is how
+red its yellow-red pigment, phaeomelanin, looks: from a cool, greyish
+tone to a warm, reddish one. It shows in the two places a coat shows
+phaeomelanin, the banded hairs of the ground of a tabby, and orange
+(and cream). The domain spec calls it rufism, "Warmth of orange and
+tabby ground tones. Polygenic", and proposed to leave it out or give it
+a cosmetic slider (Polygenic and unresolved traits); the research
+confirms that rufism is polygenic (section 7, problem 12). Since its
+genes are not in the model, it belongs to the environment, as the
+grade of white does, and is not a choice of the user, as the colour of
+the eyes is not.
+
+The **warmth** is a level from 1, the coolest, to 5, the warmest, drawn
+with equal weights, 20 each, from the stream `"warmth"`. The five
+levels and their equal weights are **illustrative**: no study measures
+how rufism is distributed, so the levels only span the range, from a
+cool grey-brown tabby to a warm rufous brown one, the two ends the
+owner chose against two reference photographs on 2 December 2026. Level 3 is the colour of the domain
+spec's palette. Which colour each level is belongs to the drawing
+(`plan-cat.md`, section 2).
+
+It is drawn for a coloured coat that shows phaeomelanin and has no
+silver: a coat with an orange area, or a non-orange coat that is
+agouti, its pattern shown or ticked. It is not drawn, and the
+phenotype's warmth is `none`, for:
+- a white coat;
+- a non-orange a/a coat, which shows eumelanin alone;
+- a coat with I, silver or smoke: silver acts more strongly on
+  phaeomelanin, "so the red parts become very pale" (research, section
+  2.1, row 7), and the warm tinge some silvers keep, "tarnish", is left
+  out by the domain spec (Polygenic and unresolved traits).
+
+The draw takes the first value of its own stream, so it leaves every
+other draw as it was: for a seed already drawn, the grade of white, the
+eyes, the patches and the edge of the white are the same as before the
+warmth was added (section 2).
+
 ### Forced eyes
 
 When the reaction norm's eyes are `forced`, both eyes take that colour:
@@ -194,6 +242,7 @@ gold for `sepia` on a coloured cat (approved spec, section 3, step 11).
   | `"eyes"` | 1st value: the outcome; 2nd, for odd eyes: the blue side | here |
   | `"tortiePatches"` | the blobs of a tortoiseshell | `plan-cat.md` |
   | `"whiteEdge"` | 1st value: the noise seed of the edge of the white of a graded cat | `plan-cat.md` |
+  | `"warmth"` | 1st value: the level of warmth (added on 2 December 2026) | here |
   | `"litter"` | the kittens of a cross | the cross, later |
 
 - **A weighted draw** takes integer weights with total *T* and one value
@@ -211,7 +260,7 @@ export type Seed = number;
 export function isSeed(n: number): n is Seed;
 
 /** What a stream is used for; each gives values independent of the others. */
-export type Purpose = "whiteGrade" | "eyes" | "tortiePatches" | "whiteEdge" | "litter";
+export type Purpose = "whiteGrade" | "eyes" | "tortiePatches" | "whiteEdge" | "warmth" | "litter";
 
 /** A generator of 32-bit unsigned integers. Each call advances it. */
 export interface Stream { next(): number }
@@ -243,7 +292,7 @@ to its own version `v` (`docs/architecture.md`, section 13).
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "whiteGrade": {
     "certainty": "illustrative",
     "sources": ["R18", "research 4.5"],
@@ -262,9 +311,16 @@ to its own version `v` (`docs/architecture.md`, section 13).
       "wwt": [18, 12, 70],
       "wg":  [18, 12, 70]
     }
+  },
+  "warmth": {
+    "certainty": "illustrative",
+    "sources": ["research 7"],
+    "weights": [20, 20, 20, 20, 20]
   }
 }
 ```
+
+The `version` was 1 until the warmth was added, on 2 December 2026.
 
 `byPartner` is keyed by the second allele of the canonical KIT pair,
 whose first is W. The file is read once by `readPhenotypeData(json):
@@ -272,7 +328,9 @@ Result<PhenotypeData, PhenotypeDataError>`, which refuses: a `version` that
 is not a positive integer; a row of grades that is not ten non-negative
 integers; a row of weights with no positive weight; shares that do not
 rise from grade to grade, or fall outside 0 to 80; a class other than
-the three; a `byPartner` without exactly the four KIT alleles; a
+the three; a `byPartner` without exactly the four KIT alleles; a row
+of warmth weights that is not five non-negative integers with one
+positive; a
 certainty other than `"illustrative"`; a list of sources that is empty or
 holds something other than a text. A refusal is a defect of the build,
 found by the data test. That each source is in `sources.json` is checked
@@ -311,11 +369,20 @@ export type PhenotypeEyes =
       readonly left: EyeColour; readonly right: EyeColour;
       readonly certainty: "illustrative" };
 
+export type WarmthLevel = 1 | 2 | 3 | 4 | 5;
+
+/** The warmth of the phaeomelanin, 1 coolest to 5 warmest; `none` where the coat shows none. */
+export type PhenotypeWarmth =
+  | { readonly kind: "none" }
+  | { readonly kind: "drawn"; readonly level: WarmthLevel;
+      readonly certainty: "illustrative" };
+
 export interface Phenotype {
   readonly norm: ReactionNorm;
   readonly environment: Environment;
   readonly white: PhenotypeWhite;
   readonly eyes: PhenotypeEyes;
+  readonly warmth: PhenotypeWarmth;
 }
 
 /** One cat of this reaction norm in this environment. Pure; throws only on a seed that is not a Seed. */
@@ -347,6 +414,7 @@ section 2:
   | `eyes` | 2469920746, 1997741575, 2787710548 |
   | `tortiePatches` | 2395068123, 1979679278, 3169222511 |
   | `whiteEdge` | 4033141382, 4005074341, 3542595689 |
+  | `warmth` | 1665468388, 1957395770, 1264071409 |
   | `litter` | 2341493822, 1908160950, 278860851 |
 
 A change to them is the owner's decision (`core.md`).
@@ -372,7 +440,8 @@ so the test is deterministic:
   each frequency within 0.02;
 - under W: each outcome within 0.02 of its weight / 100; the share of
   cats with a blue eye higher for W/W than for W/w<sup>+</sup>; among
-  odd eyes, the left eye blue in 45% to 55%.
+  odd eyes, the left eye blue in 45% to 55%;
+- the warmth of the wild type: each level within 0.02 of 0.20.
 
 The margin of 0.02 is four standard deviations or more of a frequency
 estimated from 10,000 draws (at most 0.005), so a correct draw passes
@@ -382,7 +451,12 @@ and a wrong table or a biased draw does not.
 
 | reaction norm of | expected |
 |---|---|
-| wild type | white `none`; eyes `fixed` gold; the norm and environment returned unchanged |
+| wild type | white `none`; eyes `fixed` gold; warmth drawn, level 2 for seed 1 and 3 for seed 7; the norm and environment returned unchanged |
+| a/a | warmth `none` |
+| a/a O/Y, and a/a O/o in XX | warmth drawn |
+| I/i (silver tabby), and I/i O/Y (cameo) | warmth `none` |
+| W/w<sup>+</sup>, and c/c | warmth `none` |
+| S/w<sup>+</sup>, seed 1 | the same grade with and without the warmth's draw: the warmth's stream leaves it alone |
 | w<sup>g</sup>/w<sup>g</sup> | white `gloves` for seeds 0 to 99 |
 | c<sup>s</sup>/c<sup>s</sup> | eyes `forced` blue |
 | W/w<sup>+</sup>, c<sup>s</sup>/c<sup>s</sup> | eyes `forced` blue; white `none` |

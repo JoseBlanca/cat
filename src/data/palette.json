@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "eumelanin": {
     "black": { "value": "#1F1B1A", "source": "domain spec, Colour palette" },
     "blue": { "value": "#6F7A86", "source": "domain spec, Colour palette" },
@@ -48,6 +48,12 @@
       "value": 20,
       "source": "plan-cat spec, tuned by eye; domain spec, Colour palette, Cameo"
     }
+  },
+  "warmth": {
+    "source": "plan-cat spec, section 2, The warmth: level 3 is the domain spec's tan, red and cream; level 1 a cool grey-brown tabby ground, level 5 a warm rufous brown one, chosen by the owner against two reference photographs on 2 December 2026; tuned by eye, illustrative",
+    "tan": ["#AB987F", "#BA9C75", "#C9A06A", "#D39A5E", "#DC9451"],
+    "red": ["#DD9C52", "#DB8F3E", "#D9822B", "#CF7024", "#C4601E"],
+    "cream": ["#F0DAB6", "#EFD4AA", "#EFCF9E", "#EDC690", "#EBBD82"]
   },
   "pointK": {
     "point": {
@@ -152,8 +158,8 @@
     }
   },
   "whiteThreshold": {
-    "source": "plan-cat spec, section 3: calibrated on the artwork of 1 December 2026 with the smooth map of the white, the short-haired cat at the width of the builder's cat column in a 1280 px window, in Chromium and WebKit of Playwright 1.63, noise seeds 1 and 7, so that each grade draws its target share of near-white pixels within 2 points",
-    "tPercent": [13, 23, 32, 43, 56, 63, 68, 72, 80, 92]
+    "source": "plan-cat spec, section 3: calibrated on the artwork of 2 December 2026, whose map of the white grows from the underside, the short-haired cat at the width of the builder's cat column in a 1280 px window, in Chromium and WebKit of Playwright 1.63, noise seed 1, so that each grade draws its target share of near-white pixels within 2 points",
+    "tPercent": [10, 18, 22, 34, 50, 59, 65, 73, 85, 92]
   },
   "tortiePatches": {
     "source": "plan-cat spec, section 3: the radii are the starting values; the counts are set so that the mean coverage of the field over seeds 0 to 199 is 0.50 (small) and 0.51 (large); to be tuned by eye",
