@@ -1,0 +1,178 @@
+/* The gene pages and their index: a header with the site's links, as the
+   builder's, and the page in one column. Its prose keeps a readable
+   measure; the allele table and the rows of cats take the column's
+   width. */
+.header {
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.nav {
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.navList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-inline-size: var(--gene-page-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+.intro,
+.section,
+.interaction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.interaction {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.text,
+.geneName {
+  max-inline-size: var(--measure);
+}
+
+.marks {
+  color: var(--color-text-muted);
+}
+
+.links,
+.loci {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.locusItem {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The cats: side by side on a wide screen, one under the other below
+   30em (page.md, section 2, "The cats"). */
+.catRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cat-figure), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width < 30em) {
+  .cats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.catItem {
+  display: flex;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  inline-size: 100%;
+  margin: 0;
+}
+
+.stage {
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-stage);
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.chance {
+  color: var(--color-text-muted);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  margin: 0;
+}
+
+.legendItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.legendTerm {
+  font-weight: 600;
+}
+
+.legendAbout {
+  margin: 0;
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* A citation holds a long address with no spaces. */
+.source {
+  overflow-wrap: anywhere;
+}
+
+/* The list of the page's sections, under its heading (page.md, section
+   13): a line of links that wraps. */
+.sectionList ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line that says the drawings could not be downloaded. */
+.failure {
+  max-inline-size: var(--measure);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-alert-border);
+  border-radius: var(--radius-md);
+  background: var(--color-alert);
+}

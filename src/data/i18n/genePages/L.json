@@ -1,0 +1,44 @@
+{
+  "genePages.L.geneName": {
+    "es": "factor de crecimiento de fibroblastos 5",
+    "en": "fibroblast growth factor 5",
+    "sources": ["R75"]
+  },
+  "genePages.L.about.1": {
+    "es": "FGF5 es una señal que suelta el {term:follicle} y que pone fin a la {term:anagen}, la fase en que el pelo crece: mientras dura, el pelo sigue creciendo. Sin FGF5 dura más, y el pelo sale más largo. Actúa en el folículo, no en las células de pigmento.",
+    "en": "FGF5 is a signal released in the {term:follicle} that ends {term:anagen}, the phase in which the hair grows: while it lasts, the hair keeps growing. Without FGF5 it lasts longer, and the hair grows longer. It acts in the follicle, not in the pigment cells.",
+    "sources": ["R77", "R86", "research 10.12"]
+  },
+  "genePages.L.note.oneAllele": {
+    "es": "Cinco cambios distintos de FGF5 se han encontrado en gatos de pelo largo: dos cambios del marco de lectura y un codón de parada, que rompen la proteína, y dos que cambian un aminoácido. M1 se describió en el ragdoll, M2 en el bosque de Noruega y M5 en el maine coon. Este sitio trata dos cualesquiera de ellos como {l}/{l}, un gato de pelo largo: el gen mendeliano es la variación, no la secuencia.",
+    "en": "Five different changes in FGF5 have been found in long-haired cats: two frameshifts and a stop codon, which break the protein, and two that change one amino acid. M1 was described in the Ragdoll, M2 in the Norwegian Forest Cat and M5 in the Maine Coon. This site treats any two of them as {l}/{l}, a long-haired cat: the Mendelian gene is the variation, not the sequence.",
+    "sources": [
+      "R21",
+      "R22",
+      "R23",
+      "research 1.1",
+      "research 1.2",
+      "research 10.12"
+    ]
+  },
+  "genePages.L.note.m3m4": {
+    "es": "M3 y M4 suelen ir juntos en el mismo cromosoma.",
+    "en": "M3 and M4 often lie together on one chromosome.",
+    "sources": ["R22", "R78", "research 1.2", "research 10.12"]
+  },
+  "genePages.L.note.combinations": {
+    "es": "Que M4 y M5 anulen la proteína se deduce de que van con el pelo largo; no se ha medido. Y qué combinaciones de dos cambios se vieron en gatos está en un artículo del que solo se leyó el resumen.",
+    "en": "That M4 and M5 abolish the protein is inferred from their going with long hair; it has not been measured. And which combinations of two changes were seen in cats is in a paper read only in its abstract.",
+    "sources": ["R21", "research 10.12", "research 10.14"]
+  },
+  "genePages.L.dominance.1": {
+    "es": "{L}/{l} se ve como {L}/{L}, pelo corto: {l} es {term:recessive}, también cuando sus dos copias son cambios distintos.",
+    "en": "{L}/{l} looks like {L}/{L}, short hair: {l} is {term:recessive}, also when its two copies are different changes.",
+    "sources": ["R21", "research 11.2"]
+  },
+  "genePages.L.dominance.2": {
+    "es": "Con una copia de FGF5 basta para terminar la fase anágena a tiempo. En el ratón, los que no tienen FGF5 tienen el pelo largo, y un alelo sin función combinado con el alelo <en>angora</en> también lo da.",
+    "en": "One copy of FGF5 is enough to end anagen on time. In the mouse, animals without FGF5 have long hair, and an allele with no function combined with the angora allele gives it too.",
+    "sources": ["R86", "research 11.2"]
+  }
+}

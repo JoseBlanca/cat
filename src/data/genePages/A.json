@@ -1,0 +1,105 @@
+{
+  "gene": {
+    "symbol": "ASIP",
+    "officialName": "agouti signaling protein",
+    "ncbiGeneId": 492297,
+    "mrna": "NM_001009190.1",
+    "protein": "NP_001009190.1",
+    "length": 135,
+    "record": "NM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "A3",
+    "refseq": "NC_058370.1",
+    "start": 24826711,
+    "end": 24990144,
+    "strand": "-"
+  },
+  "omia": ["000201-9685", "002549-9685"],
+  "about": [
+    {
+      "text": "genePages.A.about.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.A.about.2",
+      "marks": ["analogy"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "A",
+      "variants": []
+    },
+    {
+      "allele": "a",
+      "variants": [
+        {
+          "name": "a",
+          "c": "NM_001009190.1:c.123_124del",
+          "g": "NC_058370.1:g.24831083_24831084del",
+          "p": "p.(M42Efs*59)",
+          "kind": "frameshift",
+          "published": "c.122_123delCA",
+          "omiaVariant": 493,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R3", "R75", "R78", "research 10.3"]
+        }
+      ]
+    },
+    {
+      "allele": null,
+      "key": "APbe",
+      "symbol": {
+        "base": "A",
+        "sup": "Pbe"
+      },
+      "variants": [
+        {
+          "name": "leopard-cat haplotype",
+          "c": null,
+          "g": null,
+          "p": null,
+          "kind": "haplotype",
+          "published": null,
+          "omiaVariant": null,
+          "inReference": null,
+          "marks": [],
+          "sources": ["R46", "research 10.3"]
+        }
+      ],
+      "marks": ["inferred"]
+    }
+  ],
+  "notes": [],
+  "dominance": [
+    {
+      "text": "genePages.A.dominance.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.A.dominance.2",
+      "marks": ["inferred"]
+    }
+  ],
+  "background": "genePages.drawings.background",
+  "variation": [
+    {
+      "genotype": {},
+      "also": [
+        {
+          "A": ["A", "a"]
+        }
+      ],
+      "look": "genePages.look.tabby"
+    },
+    {
+      "genotype": {
+        "A": ["a", "a"]
+      },
+      "look": "genePages.look.solidBlack"
+    }
+  ]
+}

@@ -135,7 +135,10 @@ this screen writes an allele by hand.
   shows the cat's genotype at that locus and marks the alleles the cat
   carries, and stays in view while the editor scrolls. On a narrow
   screen there is no panel: the info button opens the same summary
-  under the row. A visible line above the editor names the buttons.
+  under the row. No visible line above the editor names the buttons
+  since 2 December 2026, at the owner's word; the editor's group is
+  described to screen readers by how to change an allele and what the
+  buttons do (`genotype-editor.md`, section 7).
   Technical words are buttons that open a popover with a definition and
   a link to Wikipedia in the page's
   language, in a new tab (`docs/specs/data/glossary.md`). Its link to

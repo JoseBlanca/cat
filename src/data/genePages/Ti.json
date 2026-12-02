@@ -1,0 +1,120 @@
+{
+  "gene": {
+    "symbol": "DKK4",
+    "officialName": "dickkopf WNT signaling pathway inhibitor 4",
+    "ncbiGeneId": 101099547,
+    "mrna": "XM_023252567.2",
+    "protein": "XP_023108335.2",
+    "length": 221,
+    "record": "XM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "B1",
+    "refseq": "NC_058371.1",
+    "start": 40428737,
+    "end": 40431634,
+    "strand": "+"
+  },
+  "omia": ["001484-9685"],
+  "about": [
+    {
+      "text": "genePages.Ti.about.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.Ti.about.2",
+      "marks": ["shown"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "TiA",
+      "variants": [
+        {
+          "name": "C63Y",
+          "c": "XM_023252567.2:c.188G>A",
+          "g": "NC_058371.1:g.40429492G>A",
+          "p": "p.(C63Y)",
+          "kind": "missense",
+          "published": null,
+          "omiaVariant": 1307,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R14", "R75", "R78", "research 10.9"]
+        },
+        {
+          "name": "A18V",
+          "c": "XM_023252567.2:c.53C>T",
+          "g": "NC_058371.1:g.40428846C>T",
+          "p": "p.(A18V)",
+          "kind": "missense",
+          "published": null,
+          "omiaVariant": 1308,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R14", "R75", "R78", "research 10.9"]
+        }
+      ]
+    },
+    {
+      "allele": "Tiwt",
+      "variants": []
+    }
+  ],
+  "notes": [
+    {
+      "text": "genePages.Ti.note.names",
+      "marks": []
+    },
+    {
+      "text": "genePages.Ti.note.oneAllele",
+      "marks": ["shown"]
+    }
+  ],
+  "dominance": [
+    {
+      "text": "genePages.Ti.dominance.1",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.Ti.dominance.2",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.Ti.dominance.3",
+      "marks": ["inferred"]
+    },
+    {
+      "text": "genePages.Ti.dominance.4",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.Ti.dominance.5",
+      "marks": ["proposal", "unverified"]
+    },
+    {
+      "text": "genePages.Ti.dominance.6",
+      "marks": ["unverified"]
+    }
+  ],
+  "background": "genePages.drawings.background",
+  "variation": [
+    {
+      "genotype": {
+        "Ti": ["TiA", "TiA"]
+      },
+      "look": "genePages.look.ticked"
+    },
+    {
+      "genotype": {
+        "Ti": ["TiA", "Tiwt"]
+      },
+      "look": "genePages.look.tickedBars"
+    },
+    {
+      "genotype": {},
+      "look": "genePages.look.tabby"
+    }
+  ]
+}

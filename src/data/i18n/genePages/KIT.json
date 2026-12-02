@@ -1,0 +1,87 @@
+{
+  "genePages.KIT.geneName": {
+    "es": "protooncogén KIT, receptor tirosina cinasa",
+    "en": "KIT proto-oncogene, receptor tyrosine kinase",
+    "sources": ["R75"]
+  },
+  "genePages.KIT.about.1": {
+    "es": "KIT es un receptor de la superficie de la célula. Cuando se le une su señal, la proteína KITLG, da a la célula la orden de sobrevivir y de multiplicarse. Actúa en la sangre, en las células que darán óvulos y espermatozoides, y en las de pigmento.",
+    "en": "KIT is a receptor on the surface of the cell. When its signal, the protein KITLG, binds it, it tells the cell to survive and multiply. It acts in the blood, in the cells that will give eggs and sperm, and in pigment cells.",
+    "sources": ["R77", "research 10.11"]
+  },
+  "genePages.KIT.about.2": {
+    "es": "Las {term:pigmentCell:plural} jóvenes nacen en la {term:neuralCrest} del embrión y viajan hasta la piel, y necesitan KIT para sobrevivir por el camino. Donde no llegan, el pelo crece blanco.",
+    "en": "Young {term:pigmentCell:plural} arise in the {term:neuralCrest} of the embryo and travel to the skin, and need KIT to survive on the way. Where they do not arrive, the hair grows white.",
+    "sources": ["R2", "research 9.10", "research 10.11"]
+  },
+  "genePages.KIT.extra.wsal.name": {
+    "es": "salmiak",
+    "en": "salmiak",
+    "sources": ["R19", "research 1.2", "research 10.11"]
+  },
+  "genePages.KIT.extra.wsal.dna": {
+    "es": "Falta un tramo de unas 95.000 {term:base:plural}, a unas 65.000 bases del gen, fuera de él.",
+    "en": "A stretch of about 95,000 {term:base:plural} is missing, about 65,000 bases from the gene, outside it.",
+    "sources": ["R19", "research 10.11"]
+  },
+  "genePages.KIT.extra.wsal.looks": {
+    "es": "Con dos copias: pelos de punta blanca en el cuerpo y las extremidades blancas; se encontró en gatos de Finlandia.",
+    "en": "With two copies: white-tipped hairs on the body and white extremities; found in cats in Finland.",
+    "sources": ["R19", "research 1.2"]
+  },
+  "genePages.KIT.note.twoAlleles": {
+    "es": "{W} y {S} son dos inserciones del mismo {term:retrovirus} antiguo, FERV1, en el mismo sitio del primer {term:intron} del gen. {S} es el virus entero, 7125 bases, con una {term:ltr} en cada extremo; {W} es una LTR sola, de unas 620 bases. Dos cambios en un mismo sitio dan aquí dos alelos de efectos distintos: lo contrario que en el locus L, donde cinco cambios distintos dan un solo alelo.",
+    "en": "{W} and {S} are two insertions of the same old {term:retrovirus}, FERV1, at the same place in the first {term:intron} of the gene. {S} is the whole virus, 7,125 bases, with an {term:ltr} at each end; {W} is one LTR alone, about 620 bases. Two changes at one place give two alleles with different effects here: the reverse of the L locus, where five different changes give one allele.",
+    "sources": ["R17", "research 10.11"]
+  },
+  "genePages.KIT.dominance.1": {
+    "es": "{W} y {S} no cambian la proteína: interrumpen, en el primer intrón, un tramo que casi no ha cambiado en la evolución de los mamíferos y que en el ratón hace falta para fabricar mucho KIT. Los autores proponen que así las células de pigmento sobreviven o viajan peor; nadie ha medido KIT en estos gatos.",
+    "en": "{W} and {S} do not change the protein: in the first intron they interrupt a stretch that has barely changed in the evolution of mammals, which the mouse needs to make much KIT. The authors propose that pigment cells then survive or travel less well; nobody has measured KIT in these cats.",
+    "sources": ["R17", "research 11.2"]
+  },
+  "genePages.KIT.dominance.2": {
+    "es": "{W} domina del todo sobre el color del pelo: los 33 gatos con {W} de un estudio de 270 gatos eran blancos, 6 {W}/{W} y 27 {W}/{wwt}.",
+    "en": "{W} is fully dominant for the colour of the coat: all 33 cats with {W} in a study of 270 cats were white, 6 {W}/{W} and 27 {W}/{wwt}.",
+    "sources": ["R17", "research 1.2", "research 11.2"]
+  },
+  "genePages.KIT.dominance.3": {
+    "es": "Por qué basta una copia no se sabe. En el ratón, un alelo de Kit que no da receptor deja poco blanco con una sola copia, así que {W} debe de hacer algo más que apagar su propia copia; nadie lo ha estudiado.",
+    "en": "Why one copy is enough is not known. In the mouse, a Kit allele that makes no receptor leaves little white with one copy, so {W} must do more than switch off its own copy; nobody has studied it.",
+    "sources": ["R85", "research 11.2"]
+  },
+  "genePages.KIT.dominance.4": {
+    "es": "Para el oído, en cambio, {W} queda a medias: en un pedigrí, el 73 % de los gatos {W}/{W} eran sordos y ninguno oía bien, y de los {W}/{wwt} era sordo el 20,8 % y oía bien el 58 %. La dominancia depende del rasgo que se mire.",
+    "en": "For hearing, though, {W} falls halfway: in one pedigree 73% of {W}/{W} cats were deaf and none heard normally, while of the {W}/{wwt} cats 20.8% were deaf and 58% heard normally. Dominance depends on the trait scored.",
+    "sources": ["R17", "research 4.1", "research 11.2"]
+  },
+  "genePages.KIT.dominance.4eyes": {
+    "es": "Para los ojos puede que también quede a medias: los ojos azules parecen más frecuentes con dos copias de {W} que con una.",
+    "en": "For the eyes it may fall halfway too: blue eyes seem more frequent with two copies of {W} than with one.",
+    "sources": ["R17", "research 4.1", "research 11.2"]
+  },
+  "genePages.KIT.dominance.5": {
+    "es": "{S} tiene {term:incompleteDominance}: los {S}/{S} suelen tener más blanco que los {S}/{wwt}, pero los dos grupos se solapan mucho. Además, 2 de 42 gatos {S}/{S} y 1 de 54 {S}/{wwt} no tenían nada de blanco: la {term:penetrance} de {S} es incompleta.",
+    "en": "{S} shows {term:incompleteDominance}: {S}/{S} cats usually have more white than {S}/{wwt} cats, but the two groups overlap widely. And 2 of 42 {S}/{S} cats and 1 of 54 {S}/{wwt} had no white at all: the {term:penetrance} of {S} is incomplete.",
+    "sources": ["R17", "R18", "research 4.5", "research 11.2"]
+  },
+  "genePages.KIT.dominance.6": {
+    "es": "Que dos copias de {S} dejen menos células de pigmento que una encaja con un efecto de la dosis de KIT, como en el ratón, donde una sola copia alterada de Kit ya se nota; en gatos no se ha comprobado.",
+    "en": "That two copies of {S} leave fewer pigment cells than one fits a dose effect of KIT, as in the mouse, where one altered copy of Kit already shows; it has not been checked in cats.",
+    "sources": ["R85", "research 11.2"]
+  },
+  "genePages.KIT.dominance.7": {
+    "es": "El orden es {W}, {S}, {wwt}, {wg}: {S} es {term:recessive} frente a {W} y domina sobre {wwt}, y {wg} es recesivo frente a {wwt}.",
+    "en": "The order is {W}, {S}, {wwt}, {wg}: {S} is {term:recessive} to {W} and dominant over {wwt}, and {wg} is recessive to {wwt}.",
+    "sources": ["R17", "R20", "research 1.2", "research 11.2"]
+  },
+  "genePages.KIT.dominance.8": {
+    "es": "{S} no se ha cruzado nunca con {wg} en un estudio publicado: que domine sobre {wg} es una suposición de este sitio.",
+    "en": "{S} has never been crossed with {wg} in a published study: that it is dominant over {wg} is an assumption of this site.",
+    "sources": ["research 1.2", "research 10.14"]
+  },
+  "genePages.KIT.dominance.9": {
+    "es": "{wg} cambia dos aminoácidos contiguos de la parte exterior del receptor; se supone que rinde algo menos y que una copia de {wwt} basta. No se ha estudiado.",
+    "en": "{wg} changes two adjacent amino acids of the outer part of the receptor; it is presumed to work somewhat less, with one copy of {wwt} enough. It has not been studied.",
+    "sources": ["research 10.11", "research 11.2"]
+  }
+}

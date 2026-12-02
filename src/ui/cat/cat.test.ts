@@ -15,7 +15,7 @@ import { phenotype } from "../../core/phenotype.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
 import { type CatPlan, planCat } from "../../render/planCat.ts";
 import { Cat } from "./Cat.tsx";
-import { CAT_PALETTE } from "./catPalette.ts";
+import { catPalette } from "./catPalette.ts";
 
 declare global {
   // React's flag for a test that draws with act.
@@ -46,7 +46,7 @@ function plan(
       reactionNorm({ autosomes: { ...WILD, ...changes }, sexChromosomes }),
       { seed },
     ),
-    CAT_PALETTE,
+    catPalette(),
   );
 }
 

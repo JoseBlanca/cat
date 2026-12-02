@@ -75,6 +75,9 @@
   --measure: 40rem;
   --page-max: 75rem;
   --cat-column: 26rem;
+  /* a gene page: its column, and the width of a cat in a row of them */
+  --gene-page-max: 64rem;
+  --cat-figure: 12rem;
   --editor-min: 19.5rem;
   --duration-fast: 120ms;
   --duration-base: 200ms;

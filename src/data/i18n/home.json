@@ -6,5 +6,13 @@
   "home.builder.about": {
     "es": "Elige los alelos de cada locus y mira el gato que dan.",
     "en": "Choose the alleles at each locus and see the cat they give."
+  },
+  "home.genes.link": {
+    "es": "Los genes del pelaje",
+    "en": "The genes of the coat"
+  },
+  "home.genes.about": {
+    "es": "Una página por gen: su ADN, sus alelos y los gatos que dan.",
+    "en": "A page per gene: its DNA, its alleles and the cats they give."
   }
 }

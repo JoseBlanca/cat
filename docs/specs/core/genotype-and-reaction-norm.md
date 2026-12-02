@@ -352,6 +352,19 @@ on to its kittens. Steps 1, 2, 10 and 11 are never hidden. Step 2 shows
 a second cause of white, step 10 the hair, which a white cat shows,
 and step 11 the eyes.
 
+**Which carried alleles show, `allelesInView(norm, locus)`.** The
+builder's panel and the gene pages ask the reaction norm which alleles
+a cat carries at a locus and whether each shows; the function reads
+the steps alone, never the genotype. Its causes are those of
+`docs/specs/ui/genotype-editor.md`, section 7, "Shows or hidden":
+dominance, W, c/c, the epistasis within the pattern, and orange. Since
+2 December 2026 it also hides B in a coat that is orange all over, A in
+one without silver, and T and Sp in a Ti<sup>A</sup>/Ti<sup>+</sup>
+cat, the three cases in which the chain gave the same plan for the
+pairs and the panel still said "in this cat"; and a cat with W and c/c
+shows both, white for two reasons, each enough alone (research,
+section 2.1, rows 2 and 5; section 11.3, O). Each case has its test.
+
 ### The TypeScript interface
 
 The coat's colour is shared by a coloured coat and by what a white

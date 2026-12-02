@@ -1,0 +1,62 @@
+{
+  "gene": null,
+  "location": {
+    "kind": "unknown",
+    "marks": []
+  },
+  "omia": [],
+  "about": [
+    {
+      "text": "genePages.Sp.about.1",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.Sp.about.2",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.Sp.about.3",
+      "marks": []
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "Sp",
+      "variants": []
+    },
+    {
+      "allele": "sp",
+      "variants": []
+    }
+  ],
+  "notes": [
+    {
+      "text": "genePages.Sp.note.model",
+      "marks": ["assumed"]
+    }
+  ],
+  "dominance": [
+    {
+      "text": "genePages.Sp.dominance.1",
+      "marks": ["assumed", "classical"]
+    }
+  ],
+  "background": "genePages.drawings.background",
+  "variation": [
+    {
+      "genotype": {
+        "Sp": ["Sp", "Sp"]
+      },
+      "also": [
+        {
+          "Sp": ["Sp", "sp"]
+        }
+      ],
+      "look": "genePages.look.spotted"
+    },
+    {
+      "genotype": {},
+      "look": "genePages.look.tabby"
+    }
+  ]
+}

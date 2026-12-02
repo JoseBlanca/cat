@@ -43,10 +43,10 @@ sections of the research. Keys:
 | `genes.panel.howTo` | how to fill the panel |
 | `genes.panel.thisCat` | "This cat: {genotype}" |
 | `genes.panel.carried`, `.carriedHidden` | the mark of an allele the cat carries, when it shows and when it is hidden |
-| `genes.editorHint` | the visible line above the editor, `{change} {where}`; it describes the editor's group |
-| `genes.editorHint.click`, `.tap` | how to change an allele: `.tap` on a narrow screen and on a touch screen, `.click` with the arrow keys elsewhere (decided by the session within the owner's delegation, 1 December 2026, after the ux and accessibility reviews of the toggles) |
-| `genes.editorHint.wide`, `.narrow` | where the explanation is, by the width; `{info}` is the info buttons' ⓘ icon, drawn in the line (since 1 December 2026, after the reviews of the live builder; how to change an allele added on 1 December 2026, decided by the session within the owner's delegation, when the menus became toggles, in place of an icon on each toggle) |
-| `genes.editorHint.button` | the words a screen reader reads for that icon, the beginning of the buttons' names |
+| `genes.editorHint` | the description of the editor's group, for screen readers alone, `{change} {where}`; until 2 December 2026 a visible line above the editor, which the owner removed |
+| `genes.editorHint.click` | how to change an allele, with the arrow keys |
+| `genes.editorHint.where` | where the explanation is; `{info}` is the words that begin the info buttons' names (`.tap`, `.wide` and `.narrow`, the variants of the visible line, went with it on 2 December 2026) |
+| `genes.editorHint.button` | the words that begin the buttons' names |
 | `genes.panel.locus` | the summary's heading, "Locus {locus}" |
 | `genes.info` | the name of a row's info button, with `{locus}` |
 | `genes.<locus>.molecular` | the summary's one line on what the gene does |
@@ -103,11 +103,10 @@ locus; every entry of that locus carries them.
 | `genes.panel.thisCat` | Este gato: {genotype} | This cat: {genotype} |
 | `genes.panel.carried` | en este gato | in this cat |
 | `genes.panel.carriedHidden` | en este gato, oculto | in this cat, hidden |
+| `genes.panel.twoReasons` | Blanco por dos razones: sin células de pigmento (KIT) y sin enzima (TYR). | White for two reasons: no pigment cells (KIT) and no enzyme (TYR). |
 | `genes.editorHint` | {change} {where} | {change} {where} |
 | `genes.editorHint.click` | Pulsa un alelo, o usa las flechas del teclado, para cambiarlo; | Click an allele, or use the arrow keys, to change it; |
-| `genes.editorHint.tap` | Toca o pulsa un alelo para cambiarlo; | Tap or click an allele to change it; |
-| `genes.editorHint.wide` | el botón {info} explica su gen en el panel. | the {info} button explains its gene in the panel. |
-| `genes.editorHint.narrow` | el botón {info} explica su gen debajo de la fila. | the {info} button explains its gene under the row. |
+| `genes.editorHint.where` | el botón {info} explica su gen. | the {info} button explains its gene. |
 | `genes.editorHint.button` | «Sobre el locus…» | “About locus…” |
 | `genes.panel.locus` | Locus {locus} | Locus {locus} |
 | `genes.info` | Sobre el locus {locus} | About locus {locus} |
@@ -125,7 +124,7 @@ since the owner's amendment of 1 December 2026 has no word "Locus",
 back, "Sobre el locus A (agutí)", "About locus A (agouti)", "Locus A
 (agouti)". The panel's entries that state no fact, its heading and the
 words around the summary, cite research 10.1, the frame of the panel,
-so that every entry of the file names its sources. Source of the intro: research, section 10.1, in the frame the
+so that every entry of the file names its sources; `genes.panel.twoReasons` states a fact and cites research 2.1 and 11.3, with R8 and R17. Source of the intro: research, section 10.1, in the frame the
 owner gave on 1 December 2026.
 
 **O**, *ARHGAP36* (sources: R1, R2, R77, research 10.2, 4.2):
@@ -173,15 +172,21 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.C.molecular` | La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el rojo. | The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and red. |
 | `genes.C.allele.C.looks` | Color completo. | Full colour. |
 | `genes.C.allele.C.dominance` | Es {term:dominant} sobre los otros tres. | It is {term:dominant} over the other three. |
-| `genes.C.allele.cb.looks` | Con dos copias, o con {c}, sepia (birmano): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
-| `genes.C.allele.cb.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
+| `genes.C.allele.cb.looks` | Con dos copias, o con {c}, sepia (burmés): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
+| `genes.C.allele.cb.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though nobody has checked that one copy with {c} looks the same as two copies. |
 | `genes.C.allele.cb.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} rinde menos. | One {term:aminoAcid} changes, and the {term:enzyme} works less. |
 | `genes.C.allele.cs.looks` | Con dos copias, o con {c}, siamés: cuerpo pálido, {term:points} oscuras, ojos azules. | With two copies, or with {c}, Siamese: pale body, dark {term:points}, blue eyes. |
-| `genes.C.allele.cs.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
+| `genes.C.allele.cs.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though nobody has checked that one copy with {c} looks the same as two copies. |
 | `genes.C.allele.cs.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} falla a la temperatura del cuerpo; solo se oscurecen las partes más frías. | One {term:aminoAcid} changes, and the {term:enzyme} fails at body temperature; only the cooler parts darken. |
 | `genes.C.allele.c.looks` | Con dos copias: albino, blanco, con ojos azul pálido. | With two copies: albino, white, with pale blue eyes. |
 | `genes.C.allele.c.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.C.allele.c.dna` | Falta una {term:base} y la {term:enzyme} se pierde. | One {term:base} is missing, and the {term:enzyme} is lost. |
+
+In Spanish the Burmese is "burmés"; until 1 December 2026 these lines
+said "sepia (birmano)", which reads as the Birman. Corrected by the
+session within the owner's delegation, with the gene pages
+(`gene-pages.md`, Open 6); `genes.json` and `genetics.json` change with
+the code.
 
 **D**, *MLPH* (sources: R10, R77, research 10.6, 9.7):
 

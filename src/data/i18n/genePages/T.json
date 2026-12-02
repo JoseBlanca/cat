@@ -1,0 +1,62 @@
+{
+  "genePages.T.geneName": {
+    "es": "laeverina",
+    "en": "laeverin",
+    "sources": ["R75"]
+  },
+  "genePages.T.about.1": {
+    "es": "La laeverina, también llamada Taqpep, es una {term:membraneProtein} que corta el primer aminoácido de proteínas pequeñas.",
+    "en": "Laeverin, also called Taqpep, is a {term:membraneProtein} that cuts the first amino acid off small proteins.",
+    "sources": ["R77", "research 10.8"]
+  },
+  "genePages.T.about.2": {
+    "es": "En la piel del feto ayudaría a fijar dónde irán las marcas oscuras del atigrado, antes de que crezca ningún pelo.",
+    "en": "In the skin of the fetus it would help set where the dark tabby markings will be, before any hair grows.",
+    "sources": ["R13", "R77", "research 10.8"]
+  },
+  "genePages.T.about.3": {
+    "es": "Las zonas marcadas fabrican después pelo oscuro: en la piel de gatitos recién nacidos, la señal Edn3 era el doble de alta en las rayas que entre ellas (4 gatos).",
+    "en": "The marked zones later make dark hair: in the skin of newborn kittens, the signal Edn3 was twice as high in the stripes as between them (4 cats).",
+    "sources": ["R13", "research 9.2"]
+  },
+  "genePages.T.extra.Taas.name": {
+    "es": "remolino atípico",
+    "en": "atypical swirl",
+    "sources": ["R13", "research 10.8"]
+  },
+  "genePages.T.extra.Taas.dna": {
+    "es": "Cambia un {term:aminoAcid}. El {term:referenceGenome} ya lleva la forma con asparagina, así que no es seguro cuál de las dos formas es la nueva.",
+    "en": "One {term:aminoAcid} changes. The {term:referenceGenome} already carries the form with asparagine, so which of the two forms is the new one is not certain.",
+    "sources": ["R13", "R78", "research 10.8"]
+  },
+  "genePages.T.extra.Taas.looks": {
+    "es": "Un dibujo de remolinos atípico, que no todos los que lo llevan muestran.",
+    "en": "An atypical swirled pattern, which not every carrier shows.",
+    "sources": ["R13", "research 1.2"]
+  },
+  "genePages.T.note.transcript": {
+    "es": "OMIA da S59* y D228N sobre otro modelo de ARN, XM_045057766.1; los dos modelos numeran igual los primeros 228 codones, así que aquí los tres cambios se dan sobre uno solo. OMIA escribe este locus Ta.",
+    "en": "OMIA gives S59* and D228N on another RNA model, XM_045057766.1; the two models number the first 228 codons alike, so the three changes are given here on one of them. OMIA writes this locus Ta.",
+    "sources": ["R78", "research 10.8"]
+  },
+  "genePages.T.note.oneAllele": {
+    "es": "Tres cambios distintos dan el mismo alelo, {tb}: dos son codones de parada y uno cambia un aminoácido. De los gatos asilvestrados analizados, los 58 clásicos llevaban dos copias de S59* o de W841*, en cualquier combinación, sin diferencia entre ellos.",
+    "en": "Three different changes give the same allele, {tb}: two are stop codons and one changes an amino acid. Of the feral cats typed, all 58 blotched ones carried two copies of S59* or W841*, in any combination, with no difference between them.",
+    "sources": ["R13", "research 11.2"]
+  },
+  "genePages.T.note.d228n": {
+    "es": "D228N no entró en ese recuento: que con los otros dos dé lo mismo es lo que se espera, y no está comprobado.",
+    "en": "D228N was not part of that count: that it gives the same with the other two is expected, and not checked.",
+    "sources": ["research 10.14", "research 11.5"]
+  },
+  "genePages.T.dominance.1": {
+    "es": "{TM}/{tb} se ve como {TM}/{TM}, rayado: de los mismos gatos, los 51 rayados no llevaban ninguna copia de S59* o W841*, o llevaban una.",
+    "en": "{TM}/{tb} looks like {TM}/{TM}, mackerel: of the same cats, all 51 mackerel ones carried no copy or one of S59* or W841*.",
+    "sources": ["R13", "research 11.2"]
+  },
+  "genePages.T.dominance.2": {
+    "es": "Que una copia de laeverina baste es la explicación general; nadie ha medido su actividad en gatos.",
+    "en": "That one copy of laeverin is enough is the general explanation; nobody has measured its activity in cats.",
+    "sources": ["R81", "research 11.2"]
+  }
+}

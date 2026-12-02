@@ -1,0 +1,87 @@
+{
+  "gene": {
+    "symbol": "MLPH",
+    "officialName": "melanophilin",
+    "ncbiGeneId": 780791,
+    "mrna": "NM_001079655.1",
+    "protein": "NP_001073123.1",
+    "length": 569,
+    "record": "NM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "C1",
+    "refseq": "NC_058375.1",
+    "start": 218193106,
+    "end": 218236641,
+    "strand": "+"
+  },
+  "omia": ["000031-9685"],
+  "about": [
+    {
+      "text": "genePages.D.about.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.D.about.2",
+      "marks": ["shown"],
+      "abstractOnly": true
+    },
+    {
+      "text": "genePages.D.about.3",
+      "marks": ["unverified"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "D",
+      "variants": []
+    },
+    {
+      "allele": "d",
+      "variants": [
+        {
+          "name": "d",
+          "c": "NM_001079655.1:c.83del",
+          "g": "NC_058375.1:g.218197448del",
+          "p": "p.(L28Rfs*12)",
+          "kind": "frameshift",
+          "published": "c.83delT",
+          "omiaVariant": 495,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R10", "R75", "R78", "research 10.6"]
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "dominance": [
+    {
+      "text": "genePages.D.dominance.1",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.D.dominance.2",
+      "marks": ["analogy"]
+    }
+  ],
+  "background": "genePages.drawings.background",
+  "variation": [
+    {
+      "genotype": {},
+      "also": [
+        {
+          "D": ["D", "d"]
+        }
+      ],
+      "look": "genePages.look.tabby"
+    },
+    {
+      "genotype": {
+        "D": ["d", "d"]
+      },
+      "look": "genePages.look.blueTabby"
+    }
+  ]
+}

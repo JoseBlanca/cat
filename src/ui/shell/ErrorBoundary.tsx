@@ -16,6 +16,12 @@ export interface ErrorBoundaryProps {
   readonly heading: string;
   /** The screen. */
   readonly children: ReactNode;
+  /**
+   * What is drawn in place of a part of a page that failed, a section
+   * with its heading or a cat's empty place, so that the rest of the
+   * page stays; the screen's `<h1>` in a `<main>` when absent.
+   */
+  readonly fallback?: ReactNode;
 }
 
 /** What the boundary remembers. */
@@ -38,6 +44,9 @@ export class ErrorBoundary extends Component<
 
   /** The screen, or its heading alone once it has failed. */
   override render(): ReactNode {
+    if (this.state.failed && this.props.fallback !== undefined) {
+      return this.props.fallback;
+    }
     if (this.state.failed) {
       // In a <main>, since the screen's own <main> is gone with it and the
       // page keeps its main landmark, which a screen reader jumps to. The

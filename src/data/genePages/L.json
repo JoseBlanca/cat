@@ -1,0 +1,142 @@
+{
+  "gene": {
+    "symbol": "FGF5",
+    "officialName": "fibroblast growth factor 5",
+    "ncbiGeneId": 100136904,
+    "mrna": "NM_001114546.1",
+    "protein": "NP_001108018.1",
+    "length": 270,
+    "record": "NM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "B1",
+    "refseq": "NC_058371.1",
+    "start": 139633522,
+    "end": 139655222,
+    "strand": "-"
+  },
+  "omia": ["000439-9685"],
+  "about": [
+    {
+      "text": "genePages.L.about.1",
+      "marks": ["analogy"],
+      "abstractOnly": true
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "L",
+      "variants": []
+    },
+    {
+      "allele": "l",
+      "variants": [
+        {
+          "name": "M1",
+          "c": "NM_001114546.1:c.356_357insT",
+          "g": "NC_058371.1:g.139653676_139653677insA",
+          "p": "p.(M119Ifs*43)",
+          "kind": "frameshift",
+          "published": "c.ins356T",
+          "omiaVariant": 595,
+          "inReference": false,
+          "marks": ["computed"],
+          "sources": ["R21", "R22", "R23", "R75", "R78", "research 10.12"]
+        },
+        {
+          "name": "M2",
+          "c": "NM_001114546.1:c.406C>T",
+          "g": "NC_058371.1:g.139645946G>A",
+          "p": "p.(R136*)",
+          "kind": "nonsense",
+          "published": null,
+          "omiaVariant": 311,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R21", "R22", "R23", "R75", "R78", "research 10.12"]
+        },
+        {
+          "name": "M3",
+          "c": "NM_001114546.1:c.474del",
+          "g": "NC_058371.1:g.139634261del",
+          "p": "p.(F158Lfs*104)",
+          "kind": "frameshift",
+          "published": "c.474delT",
+          "omiaVariant": 498,
+          "inReference": false,
+          "marks": ["computed"],
+          "sources": ["R21", "R22", "R23", "R75", "R78", "research 10.12"]
+        },
+        {
+          "name": "M4",
+          "c": "NM_001114546.1:c.475A>C",
+          "g": "NC_058371.1:g.139634260=",
+          "p": "p.(T159P)",
+          "kind": "missense",
+          "published": null,
+          "omiaVariant": 130,
+          "inReference": true,
+          "marks": ["computed"],
+          "sources": ["R21", "R22", "R23", "R75", "R78", "research 10.12"]
+        },
+        {
+          "name": "M5",
+          "c": "NM_001114546.1:c.577G>A",
+          "g": "NC_058371.1:g.139634158C>T",
+          "p": "p.(A193T)",
+          "kind": "missense",
+          "published": null,
+          "omiaVariant": 1368,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R21", "R22", "R23", "R75", "R78", "research 10.12"]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "text": "genePages.L.note.oneAllele",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.L.note.m3m4",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.L.note.combinations",
+      "marks": ["inferred", "unverified"]
+    }
+  ],
+  "dominance": [
+    {
+      "text": "genePages.L.dominance.1",
+      "marks": ["shown"],
+      "abstractOnly": true
+    },
+    {
+      "text": "genePages.L.dominance.2",
+      "marks": ["analogy"],
+      "abstractOnly": true
+    }
+  ],
+  "background": "genePages.drawings.background",
+  "variation": [
+    {
+      "genotype": {},
+      "also": [
+        {
+          "L": ["L", "l"]
+        }
+      ],
+      "look": "genePages.look.short"
+    },
+    {
+      "genotype": {
+        "L": ["l", "l"]
+      },
+      "look": "genePages.look.long"
+    }
+  ]
+}

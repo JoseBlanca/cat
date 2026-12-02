@@ -1,0 +1,32 @@
+{
+  "genePages.D.geneName": {
+    "es": "melanofilina",
+    "en": "melanophilin",
+    "sources": ["R75"]
+  },
+  "genePages.D.about.1": {
+    "es": "La melanofilina une los gránulos de pigmento a una proteína motora que los lleva hasta las puntas de las prolongaciones de la {term:pigmentCell}, desde donde pasan al pelo que crece.",
+    "en": "Melanophilin links the pigment granules to a motor protein that carries them to the tips of the {term:pigmentCell}'s branches, from where they pass into the growing hair.",
+    "sources": ["R77", "R69", "research 9.7", "research 10.6"]
+  },
+  "genePages.D.about.2": {
+    "es": "Sin ella, el pigmento llega al pelo en grumos menos numerosos y más grandes, como se ve al microscopio en el pelo de los gatos azules.",
+    "en": "Without it, pigment reaches the hair in fewer, larger clumps, as the microscope shows in the hair of blue cats.",
+    "sources": ["R67", "research 9.7"]
+  },
+  "genePages.D.about.3": {
+    "es": "Que así se vea más claro, gris azulado en lugar de negro y crema en lugar de rojo, tiene una explicación óptica habitual: los grumos, con huecos entre ellos, absorben menos luz. Nadie lo ha medido en pelo de gato.",
+    "en": "That this looks paler, bluish grey instead of black and cream instead of red, has a usual optical explanation: the clumps, with gaps between them, absorb less light. Nobody has measured it in cat hair.",
+    "sources": ["research 9.7"]
+  },
+  "genePages.D.dominance.1": {
+    "es": "La dilución es un rasgo {term:recessive}, y la tienen todos los gatos con dos copias de {d}.",
+    "en": "Dilute is a {term:recessive} trait, and every cat with two copies of {d} has it.",
+    "sources": ["R10", "research 11.2"]
+  },
+  "genePages.D.dominance.2": {
+    "es": "{d} pierde una base, y la proteína se corta a los 38 aminoácidos de sus 569: no queda melanofilina. Con una sola copia de {D} hay bastante para llevar el pigmento a las puntas de la célula. Es la explicación general, la de una enzima, aplicada a una proteína que no cataliza nada sino que une otras dos; en gatos no se ha medido.",
+    "en": "{d} loses one base, and the protein stops at 38 of its 569 amino acids: no melanophilin is left. One copy of {D} makes enough to carry the pigment to the tips of the cell. This is the general explanation, the one of an enzyme, applied to a protein that catalyses nothing but links two others; it has not been measured in cats.",
+    "sources": ["R10", "R81", "research 11.2"]
+  }
+}

@@ -706,23 +706,24 @@ for (const language of ["en", "es"] as const) {
     ).toBeLessThanOrEqual(320);
   });
 
-  test(`in ${language}, the hint above the editor describes its group, and says how to change an allele by the pointer and the width`, async ({
+  test(`in ${language}, the editor's group is described, for screen readers alone, by how to change an allele and what the buttons do`, async ({
     page,
   }) => {
     const words = text("genes.editorHint.button", language);
+    const description = `${text("genes.editorHint.click", language)} ${text("genes.editorHint.where", language, { info: words })}`;
     const editor = page.getByRole("group", {
       name: text("genotypeEditor.name", language),
       exact: true,
     });
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await openBuilder(page, language);
-    await expect(editor).toHaveAccessibleDescription(
-      `${text("genes.editorHint.click", language)} ${text("genes.editorHint.wide", language, { info: words })}`,
-    );
-    await page.setViewportSize({ width: 375, height: 900 });
-    await expect(editor).toHaveAccessibleDescription(
-      `${text("genes.editorHint.tap", language)} ${text("genes.editorHint.narrow", language, { info: words })}`,
-    );
+    for (const width of [1280, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openBuilder(page, language);
+      await expect(editor).toHaveAccessibleDescription(description);
+      // No visible line above the editor (the owner, 2 December 2026).
+      await expect(
+        page.getByText(text("genes.editorHint.click", language)),
+      ).toBeHidden();
+    }
   });
 
   test(`in ${language}, the reading order holds each toggle's name once, as the name of its button`, async ({
@@ -1202,7 +1203,7 @@ test("the O row's one toggle of an XY cat lines up with the first-allele toggles
 test.describe("on a touch screen, at any width", () => {
   test.use({ hasTouch: true });
 
-  test("at 1280 px, the toggles, the info buttons and Why? are 44 px, and the hint says tap", async ({
+  test("at 1280 px, the toggles, the info buttons and Why? are 44 px", async ({
     page,
     browserName,
   }) => {
@@ -1226,11 +1227,5 @@ test.describe("on a touch screen, at any width", () => {
       const box = await target.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
-    await expect(
-      page.getByText(text("genes.editorHint.tap", "en"), { exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(text("genes.editorHint.click", "en"), { exact: true }),
-    ).toBeHidden();
   });
 });

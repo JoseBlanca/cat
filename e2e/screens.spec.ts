@@ -3,7 +3,8 @@
  * of anything, but a script that takes the builder through the states of
  * its screen spec (section 3) and writes a PNG of each into screens/, in
  * Spanish and English, light and dark, for the session and the owner to
- * look at. Run by `npm run screens`.
+ * look at; and the other pages of the site, the gene pages among them.
+ * Run by `npm run screens`.
  */
 import type { Locator, Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
@@ -17,6 +18,8 @@ import {
   text,
 } from "./builder.ts";
 import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
+import { drawAll } from "./genePages.ts";
+import { PAGES_SITE } from "./sites.ts";
 
 /** The cats of the states, by name. */
 const CATS = new Map(
@@ -137,6 +140,18 @@ const STATES: readonly State[] = [
   {
     name: "on-locus-Sp",
     reach: (page, language) => setPair(page, language, "Sp", "Sp", "sp"),
+  },
+  {
+    // The summary's heading, a link to the gene page, with the focus.
+    name: "on-locus-C-heading-link-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "C", "cs", "c");
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "C").focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+    },
   },
   {
     name: "on-locus-KIT-by-info",
@@ -294,10 +309,174 @@ for (const state of STATES) {
   }
 }
 
+/**
+ * The pages other than the builder: the home page and the site's 404,
+ * opened on the server that answers as GitHub Pages does.
+ */
+const PAGES: readonly { readonly name: string; readonly address: string }[] = [
+  { name: "home", address: "./" },
+  { name: "not-found", address: new URL("gene/X/", PAGES_SITE).href },
+];
+
+for (const { name, address } of PAGES) {
+  for (const language of ["es", "en"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`${name}-${language}-${theme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.goto(
+          `${address}${address.includes("?") ? "&" : "?"}lang=${language}`,
+        );
+        await page.getByRole("heading", { level: 1 }).waitFor();
+        await page.screenshot({
+          path: `screens/${name}-${language}-${theme}.png`,
+        });
+      });
+    }
+  }
+}
+
+/**
+ * The gene pages (`docs/specs/apps/genes/page.md`, sections 8 and 12):
+ * the index, the page of explanations and the pages of C, I, KIT and O,
+ * whole, with every cat drawn, wide and at 320 px; and the top of the O
+ * page, its list of the sections in view.
+ */
+const GENE_PAGES: readonly {
+  readonly name: string;
+  readonly address: string;
+}[] = [
+  { name: "genes-index", address: "genes/" },
+  { name: "guide", address: "guide/" },
+  { name: "gene-C", address: "gene/C/" },
+  { name: "gene-I", address: "gene/I/" },
+  { name: "gene-KIT", address: "gene/KIT/" },
+  { name: "gene-O", address: "gene/O/" },
+];
+
+for (const { name, address } of GENE_PAGES) {
+  for (const width of [1280, 320]) {
+    for (const language of ["es", "en"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        test(`${name}-${String(width)}-${language}-${theme}`, async ({
+          page,
+        }) => {
+          await page.emulateMedia({ colorScheme: theme });
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`${address}?lang=${language}`);
+          await page.getByRole("heading", { level: 1 }).waitFor();
+          await drawAll(page);
+          await page.evaluate(() => {
+            window.scrollTo(0, 0);
+          });
+          await page.screenshot({
+            path: `screens/${name}-${String(width)}-${language}-${theme}.png`,
+            fullPage: true,
+          });
+        });
+      }
+    }
+  }
+}
+
 /** The info button of a locus's row, by its name. */
 function infoButton(page: Page, language: Language, locus: string): Locator {
   return page.getByRole("button", {
     name: text("genes.info", language, { locus: locusLabel(locus, language) }),
     exact: true,
   });
+}
+
+/**
+ * The builder's gene panel for the hidings of `allelesInView` decided on
+ * 2 December 2026 (`genotype-editor.md`, section 7): a red male with b/b
+ * (B hidden), with a/a (A hidden), a Ti^A/Ti+ t^b/t^b cat (T hidden) and
+ * a W/w+ c/c cat, white for two reasons (KIT and C both shown); beside
+ * the editor at 1280 px, under the row at 320 px.
+ */
+const PANEL_CASES: readonly {
+  readonly cat: NamedCat;
+  readonly loci: readonly string[];
+}[] = [
+  {
+    cat: {
+      name: "red-bb",
+      complement: "XY",
+      x: ["O"],
+      pairs: { B: ["b", "b"] },
+    },
+    loci: ["B"],
+  },
+  {
+    cat: {
+      name: "red-aa",
+      complement: "XY",
+      x: ["O"],
+      pairs: { A: ["a", "a"] },
+    },
+    loci: ["A"],
+  },
+  {
+    cat: {
+      name: "tiA-tbtb",
+      complement: "XY",
+      x: ["o"],
+      pairs: { Ti: ["TiA", "Tiwt"], T: ["tb", "tb"] },
+    },
+    loci: ["T"],
+  },
+  {
+    cat: {
+      name: "W-cc",
+      complement: "XY",
+      x: ["o"],
+      pairs: { KIT: ["W", "wwt"], C: ["c", "c"] },
+    },
+    loci: ["KIT", "C"],
+  },
+];
+
+for (const { cat: panelCat, loci } of PANEL_CASES) {
+  for (const locus of loci) {
+    for (const width of [1280, 320]) {
+      for (const language of ["es", "en"] as const) {
+        for (const theme of ["light", "dark"] as const) {
+          const name = `builder-panel-${panelCat.name}-${locus}-${String(width)}-${language}-${theme}`;
+          test(name, async ({ page }) => {
+            await page.emulateMedia({ colorScheme: theme });
+            await page.setViewportSize({ width, height: 900 });
+            await openBuilder(page, language, [1]);
+            await setCat(page, language, panelCat);
+            const button = infoButton(page, language, locus);
+            await button.click();
+            await page.mouse.move(0, 0);
+            const summary =
+              width === 1280
+                ? page.getByRole("region", {
+                    name: text("genes.panel.heading", language),
+                  })
+                : page.locator(
+                    `#${(await button.getAttribute("aria-controls")) ?? ""}`,
+                  );
+            await summary.scrollIntoViewIfNeeded();
+            await summary.screenshot({ path: `screens/${name}.png` });
+          });
+        }
+      }
+    }
+  }
+}
+
+for (const language of ["es", "en"] as const) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`gene-O-top-${language}-${theme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`gene/O/?lang=${language}`);
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      await page.screenshot({
+        path: `screens/gene-O-top-${language}-${theme}.png`,
+      });
+    });
+  }
 }

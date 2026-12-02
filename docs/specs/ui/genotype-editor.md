@@ -279,7 +279,7 @@ export function GenotypeEditor(props: GenotypeEditorProps): ReactElement;
   row's alleles with their names, in the row's order, and marks the
   hidden ones, as `allelesInView` of the core decides: "C full colour ·
   c<sup>b</sup> sepia (Burmese) (hidden)" / "C color completo ·
-  c<sup>b</sup> sepia (birmano) (oculto)" (`genotypeEditor.pressed.pair`,
+  c<sup>b</sup> sepia (burmés) (oculto)" (`genotypeEditor.pressed.pair`,
   `.hidden`). It stays until a toggle of another row is pressed, or the
   row's summary opens, which says the same and more; a press of the sex
   chromosomes leaves none. It is not announced: the announcement already
@@ -372,7 +372,7 @@ back, "Locus A (agouti)", "About locus A (agouti)" (`genes.md`).
 | O: O, o | naranja; no naranja | orange; non-orange |
 | A: A, a | agutí; no agutí | agouti; non-agouti |
 | B: B, b, b<sup>l</sup> | negro; chocolate; canela | black; chocolate; cinnamon |
-| C: C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (birmano); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
+| C: C, c<sup>b</sup>, c<sup>s</sup>, c | color completo; sepia (burmés); colorpoint (siamés); albino | full colour; sepia (Burmese); colourpoint (Siamese); albino |
 | D: D, d | denso; diluido | dense; dilute |
 | I: I, i | plateado; no plateado | silver; non-silver |
 | T: T<sup>M</sup>, t<sup>b</sup> | rayado (<en>mackerel</en>); clásico (<en>blotched</en>) | mackerel; classic (blotched) |
@@ -497,7 +497,7 @@ core, by a function added to `src/core/reactionNorm.ts` with this
 piece, `allelesInView(norm, locus)`, which reads the reaction norm and
 its steps and never the genotype (`docs/architecture.md`, invariant 10).
 It gives, for the alleles of the cat at that locus, which show and
-which are hidden, for four causes:
+which are hidden, for five causes:
 - **dominance**: in a pair x/y, x is hidden when the class of x/y in the
   locus's class table (`loci.ts`) equals the class of y/y, or when x is
   not the wild type and the class of x/y equals the class of y with the
@@ -522,6 +522,34 @@ which are hidden, for four causes:
   mackerel alone (research, section 2.1, rows 5 and 6). Where the coat
   has an orange area, a red cat or a tortoiseshell, the pattern shows
   there whatever A holds, and a/a hides none of them.
+  Ti<sup>A</sup>/Ti<sup>+</sup> hides T and Sp too: the chain draws
+  "Ti<sup>A</sup>/+ → residual bars; else T, then Sp" (research,
+  section 2.1, row 5), so T<sup>M</sup>/T<sup>M</sup> and
+  t<sup>b</sup>/t<sup>b</sup>, Sp/Sp and sp<sup>+</sup>/sp<sup>+</sup>,
+  give the same plan in a Ti<sup>A</sup>/Ti<sup>+</sup> cat;
+- **orange**, read from the step of orange and of silver: in a coat that
+  is orange all over, a red male or an O/O female, B is hidden, since
+  TYRP1 acts on eumelanin alone (research, section 11.3, O, inferred);
+  and A is hidden unless the cat has I, since orange acts after the
+  agouti signal (research, section 11.3, O, shown in cats), while silver
+  on an orange coat gives the cameo tabby with A and the red smoke with
+  a/a (research, section 2.1, row 7). A tortoiseshell has areas that are
+  not orange, and its B and A show.
+
+**White for two reasons.** A cat with W and c/c is white because no
+pigment cells reach its skin (KIT) and because it has no working enzyme
+(TYR), each enough alone for the white coat (research, section 2.1, row
+2); C also sets its eyes, pale blue. Neither hides the other: W and c
+both show, and the summaries of KIT and of C say so under "This cat", in
+`genes.panel.twoReasons`: "Blanco por dos razones: sin células de
+pigmento (KIT) y sin enzima (TYR)." / "White for two reasons: no pigment
+cells (KIT) and no enzyme (TYR)." The line is shown when the reaction
+norm's white coat names both causes, `kit` and `albino`. Decided by the
+owner on 2 December 2026, after reading research 2.1, row 2; the three
+hidings of Ti<sup>A</sup>/Ti<sup>+</sup> and of orange were decided the
+same day (`docs/designs/gene-diagram.md`, on the branch `gene-diagram`,
+section 1). The line under a row after a press, on a narrow screen,
+reads the same function, and changes with it.
 
 Why an allele is hidden, beyond these marks, is what the steps of the
 explanation say, in piece 2.
@@ -632,26 +660,18 @@ gives the editor.
   area takes the focus (`tabIndex` 0) and scrolls with the arrow keys,
   so a keyboard user can read all of it (axe's rule
   `scrollable-region-focusable`).
-- **A visible line** above the editor says how to change an allele,
-  by pressing it, since the toggles carry no mark of their own that
-  they cycle (decided by the session within the owner's delegation, 1
-  December 2026, with amendment D): "Tap or click an allele to change
-  it" on a narrow screen and on a touch screen, the query of the 44 px
-  targets, and "Click an allele, or use the arrow keys, to change it"
-  elsewhere, so that a keyboard user learns the arrows (decided by the session within the owner's delegation, 1 December 2026, after the ux and accessibility reviews of the toggles); and where
-  the explanation is:
-  that each row's "About locus …" button explains its gene, beside the
-  editor on a wide screen and under the row on a narrow one
-  (`genes.editorHint`, `.click`, `.tap`, `.wide`, `.narrow`; the part a
-  screen does not use is not drawn), in the words of the buttons'
-  names, so that a user of speech control can say them (WCAG 2.5.3).
-  It is text everyone sees, not a description only a screen reader
-  reads. The line draws the buttons' ⓘ icon in place of their name,
-  "The ⓘ button of each row explains its gene…" / "El botón ⓘ de cada
-  fila…", and the icon is read as the words that begin the buttons'
-  names, “About locus…” / «Sobre el locus…» (`genes.editorHint.button`),
-  so that a screen reader and speech control still have them (decided by
-  the session after the reviews of the live builder, 1 December 2026).
+- **No visible line** above the editor: the owner removed it on 2
+  December 2026, since the ⓘ button of each row is clear enough. Until
+  then a line said how to change an allele and where the explanation is,
+  by the width and the pointer. What it told a keyboard user stays, for
+  screen readers alone, as the description of the editor's group, an
+  element hidden from everyone that `aria-describedby` points to: "Click
+  an allele, or use the arrow keys, to change it; the “About locus…”
+  button explains its gene." / «Pulsa un alelo, o usa las flechas del
+  teclado, para cambiarlo; el botón «Sobre el locus…» explica su gen.»
+  (`genes.editorHint`, `.click`, `.where`, `.button`), so that a
+  screen-reader user still learns the arrows, and the words that begin
+  the buttons' names, for speech control (WCAG 2.5.3).
 - **Its changes are not announced.** A message on every move of the
   focus would talk over the toggle's own name and value, and an action of
   the user already gives one announcement, the cat's (`react.md`,
@@ -702,7 +722,15 @@ gives the editor.
   orange a/a male: T shows; Ti<sup>A</sup>/Ti<sup>A</sup>
   t<sup>b</sup>/t<sup>b</sup>: t<sup>b</sup> hidden; a blotched T class:
   Sp hidden (added after the reviews of the live builder, 1 December
-  2026).
+  2026); an orange male O/Y with b/b: b hidden, and with a/a and no
+  silver: a hidden, but with I/i: a shows; an O/O female with A/a: both
+  hidden; an O/o tortoiseshell with b/b and a/a: both show;
+  Ti<sup>A</sup>/Ti<sup>+</sup> t<sup>b</sup>/t<sup>b</sup> Sp/sp: T
+  and Sp hidden; W/w<sup>+</sup> c/c: at KIT W shows, at C c shows
+  (added 2 December 2026).
+- **In Vitest, under jsdom**: the summary of KIT and of C of a
+  W/w<sup>+</sup> c/c cat shows `genes.panel.twoReasons`, and that of a
+  c/c cat without W does not.
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
   their headings; `onLocusActive` is called on a change of an allele, on
   a change of the complement (with O), on a mouse pointer resting

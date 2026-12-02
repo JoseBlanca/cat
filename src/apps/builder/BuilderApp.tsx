@@ -27,7 +27,8 @@ import { reactionNorm } from "../../core/reactionNorm.ts";
 import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
-import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
+import { describeCat } from "../../ui/cat/describeCat.ts";
+import { catPalette } from "../../ui/cat/catPalette.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
@@ -38,11 +39,10 @@ import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
-import { InfoIcon } from "../../ui/widgets/InfoIcon.tsx";
 import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
+import { homeHref } from "../../ui/siteLinks.ts";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
-import { describeCat } from "./describeCat.ts";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {
@@ -80,7 +80,7 @@ const COMPLEMENTS = ["XY", "XX", "XXY"] as const;
 /** The cat of a choice: its phenotype and the plan of its drawing. */
 function catOf(choice: Choice): { cat: Phenotype; plan: CatPlan } {
   const cat = phenotype(reactionNorm(choice.genotype), { seed: choice.seed });
-  return { cat, plan: planCat(cat, CAT_PALETTE) };
+  return { cat, plan: planCat(cat, catPalette()) };
 }
 
 /** The first choice: the wild type, XY, and a new seed. */
@@ -131,18 +131,16 @@ export function BuilderApp({
     );
   }
 
-  // The info buttons' icon, as the hint above the editor draws it, read
-  // as the words that begin their names, "About locus…".
-  const infoWords = say(genes["genes.editorHint.button"]);
-  const infoIcon: Message = {
-    node: (
-      <>
-        <InfoIcon size="inline" />
-        <ScreenReaderOnly>{infoWords.node}</ScreenReaderOnly>
-      </>
-    ),
-    text: infoWords.text,
-  };
+  // The description of the editor's group, for screen readers alone: how
+  // to change an allele, and what the info buttons do, by the words that
+  // begin their names, "About locus…" (genotype-editor.md, section 7; the
+  // visible line was removed at the owner's word, 2 December 2026).
+  const editorDescription = say(genes["genes.editorHint"], {
+    change: say(genes["genes.editorHint.click"]),
+    where: say(genes["genes.editorHint.where"], {
+      info: say(genes["genes.editorHint.button"]),
+    }),
+  }).text;
   const notes = catNotes(cat, language);
   const reroll = say(builder["builder.reroll"]);
   // When the genotype leaves nothing to chance, the button is inactive,
@@ -153,9 +151,7 @@ export function BuilderApp({
     <AnnouncerContext value={announcer}>
       <header className={classOf(styles, "header")}>
         <nav className={classOf(styles, "nav")}>
-          <a href={`${import.meta.env.BASE_URL}?lang=${language}`}>
-            {say(builder["builder.home"]).node}
-          </a>
+          <a href={homeHref(language)}>{say(builder["builder.home"]).node}</a>
         </nav>
       </header>
       <main className={classOf(styles, "main")}>
@@ -235,53 +231,10 @@ export function BuilderApp({
             >
               {say(builder["builder.genotype.heading"]).node}
             </h2>
-            {/* How to change an allele, by the pointer the device has,
-                and where the explanation is, by the width: the buttons'
-                icon drawn in the line, read as the words of their names.
-                Of each pair, the part the screen does not use is not
-                drawn. The line describes the editor's group. */}
-            <p id={editorHint} className={classOf(styles, "hint")}>
-              {
-                say(genes["genes.editorHint"], {
-                  change: {
-                    node: (
-                      <>
-                        <span className={classOf(styles, "hintClick")}>
-                          {say(genes["genes.editorHint.click"]).node}
-                        </span>
-                        <span className={classOf(styles, "hintTap")}>
-                          {say(genes["genes.editorHint.tap"]).node}
-                        </span>
-                      </>
-                    ),
-                    text: say(genes["genes.editorHint.click"]).text,
-                  },
-                  where: {
-                    node: (
-                      <>
-                        <span className={classOf(styles, "hintWide")}>
-                          {
-                            say(genes["genes.editorHint.wide"], {
-                              info: infoIcon,
-                            }).node
-                          }
-                        </span>
-                        <span className={classOf(styles, "hintNarrow")}>
-                          {
-                            say(genes["genes.editorHint.narrow"], {
-                              info: infoIcon,
-                            }).node
-                          }
-                        </span>
-                      </>
-                    ),
-                    text: say(genes["genes.editorHint.wide"], {
-                      info: infoIcon,
-                    }).text,
-                  },
-                }).node
-              }
-            </p>
+            {/* Hidden from everyone: read only as the group's description. */}
+            <span id={editorHint} hidden>
+              {editorDescription}
+            </span>
             <GenotypeEditor
               value={choice.genotype}
               spare={choice.spare}

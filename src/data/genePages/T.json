@@ -1,0 +1,146 @@
+{
+  "gene": {
+    "symbol": "LVRN",
+    "officialName": "laeverin",
+    "ncbiGeneId": 101101437,
+    "mrna": "XM_045057763.1",
+    "protein": "XP_044913698.1",
+    "length": 992,
+    "record": "XM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "A1",
+    "refseq": "NC_058368.1",
+    "start": 94476921,
+    "end": 94551700,
+    "strand": "+"
+  },
+  "omia": ["001429-9685"],
+  "about": [
+    {
+      "text": "genePages.T.about.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.T.about.2",
+      "marks": ["proposal"]
+    },
+    {
+      "text": "genePages.T.about.3",
+      "marks": ["shown"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "TM",
+      "variants": []
+    },
+    {
+      "allele": "tb",
+      "variants": [
+        {
+          "name": "S59*",
+          "c": "XM_045057763.1:c.176C>A",
+          "g": "NC_058368.1:g.94477275C>A",
+          "p": "p.(S59*)",
+          "kind": "nonsense",
+          "published": null,
+          "omiaVariant": 307,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R13", "R75", "R78", "research 10.8"]
+        },
+        {
+          "name": "D228N",
+          "c": "XM_045057763.1:c.682G>A",
+          "g": "NC_058368.1:g.94477781G>A",
+          "p": "p.(D228N)",
+          "kind": "missense",
+          "published": null,
+          "omiaVariant": 124,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R13", "R75", "R78", "research 10.8"]
+        },
+        {
+          "name": "W841*",
+          "c": "XM_045057763.1:c.2522G>A",
+          "g": "NC_058368.1:g.94536796G>A",
+          "p": "p.(W841*)",
+          "kind": "nonsense",
+          "published": null,
+          "omiaVariant": 308,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R13", "R75", "R78", "research 10.8"]
+        }
+      ]
+    },
+    {
+      "allele": null,
+      "key": "Taas",
+      "symbol": {
+        "base": "Ta",
+        "sup": "as"
+      },
+      "variants": [
+        {
+          "name": "T139N",
+          "c": "XM_045057763.1:c.416=",
+          "g": "NC_058368.1:g.94477515=",
+          "p": "p.(N139=)",
+          "kind": "missense",
+          "published": "p.(T139N)",
+          "omiaVariant": 1429,
+          "inReference": true,
+          "marks": ["computed", "unverified"],
+          "sources": ["R13", "R75", "R78", "research 10.8"]
+        }
+      ],
+      "marks": []
+    }
+  ],
+  "notes": [
+    {
+      "text": "genePages.T.note.transcript",
+      "marks": ["computed"]
+    },
+    {
+      "text": "genePages.T.note.oneAllele",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.T.note.d228n",
+      "marks": ["unverified"]
+    }
+  ],
+  "dominance": [
+    {
+      "text": "genePages.T.dominance.1",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.T.dominance.2",
+      "marks": ["analogy"]
+    }
+  ],
+  "background": "genePages.drawings.background",
+  "variation": [
+    {
+      "genotype": {},
+      "also": [
+        {
+          "T": ["TM", "tb"]
+        }
+      ],
+      "look": "genePages.look.mackerel"
+    },
+    {
+      "genotype": {
+        "T": ["tb", "tb"]
+      },
+      "look": "genePages.look.blotched"
+    }
+  ]
+}

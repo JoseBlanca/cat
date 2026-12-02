@@ -1,0 +1,7 @@
+/* The place of a cat not yet drawn: the size the drawing will have, the
+   whole width and the aspect ratio of the artwork's viewBox, 520 × 420
+   (assets/cat/README.md), as src/ui/cat/Cat.module.css gives the cat. */
+.place {
+  inline-size: 100%;
+  aspect-ratio: 520 / 420;
+}

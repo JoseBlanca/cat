@@ -1,0 +1,26 @@
+{
+  "notFound.title": {
+    "es": "Página no encontrada · Genética del pelaje del gato",
+    "en": "Page not found · Cat coat genetics"
+  },
+  "notFound.heading": {
+    "es": "Página no encontrada",
+    "en": "Page not found"
+  },
+  "notFound.text": {
+    "es": "Esta página no existe. Puedes ir al inicio, a la lista de los genes o al constructor de pelajes.",
+    "en": "This page does not exist. You can go to the home page, to the list of the genes or to the coat builder."
+  },
+  "notFound.home": {
+    "es": "Inicio",
+    "en": "Home"
+  },
+  "notFound.index": {
+    "es": "Todos los genes",
+    "en": "All the genes"
+  },
+  "notFound.builder": {
+    "es": "Constructor de pelajes",
+    "en": "Coat builder"
+  }
+}

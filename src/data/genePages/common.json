@@ -1,0 +1,18 @@
+{
+  "dominanceIntro": {
+    "text": "genePages.dominance.intro",
+    "marks": ["analogy"],
+    "abstractOnly": true
+  },
+  "interactionsIntro": {
+    "text": "genePages.interactions.intro",
+    "marks": ["inferred"]
+  },
+  "hiddenBy": {
+    "text": "genePages.interactions.hiddenBy",
+    "marks": ["shown"],
+    "marksAt": {
+      "O": ["shown", "inferred"]
+    }
+  }
+}

@@ -6,8 +6,18 @@
 import paletteJson from "../../data/palette.json";
 import { type Palette, readPalette } from "../../render/palette.ts";
 
-/** The palette of the file. */
-export const CAT_PALETTE: Palette = readOnce();
+/** The palette read, once it has been asked for. */
+let cached: Palette | null = null;
+
+/**
+ * The palette of the file, read the first time it is asked for: while a
+ * page is drawn, under its error boundary, so that a refused file shows
+ * the error bar and not a blank page.
+ */
+export function catPalette(): Palette {
+  cached ??= readOnce();
+  return cached;
+}
 
 function readOnce(): Palette {
   const read = readPalette(paletteJson);

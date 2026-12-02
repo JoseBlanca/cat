@@ -1,10 +1,12 @@
 /**
  * The summary of the gene of one locus (`docs/specs/ui/genotype-editor.md`,
- * section 7, amendment C): its heading, this cat's genotype there, one
- * line on what the gene does, and one short line per allele on what the
- * cat looks like, the alleles this cat carries marked in words, "in this
+ * section 7, amendment C): its heading, a link to the locus's gene page
+ * in a new tab (`docs/specs/apps/genes/page.md`, section 4), this cat's
+ * genotype there, one line on what the gene does, and one short line per
+ * allele on what the cat looks like, the alleles this cat carries marked in words, "in this
  * cat" when they show and "in this cat, hidden" when they do not, as
- * `allelesInView` of the core decides. The texts are `genes.json`'s; each
+ * `allelesInView` of the core decides; at KIT and C, for a cat with W and
+ * c/c, the line that says it is white for two reasons. The texts are `genes.json`'s; each
  * technical word is a button that opens its definition. The chromosome,
  * what is known of the gene, the dominance and the DNA wait for the gene
  * pages (`genes.md`, section 4).
@@ -14,6 +16,7 @@
  */
 import type { ReactElement, Ref } from "react";
 import genes from "../../data/i18n/genes.json";
+import ui from "../../data/i18n/ui.json";
 import type { Genotype } from "../../core/genotype.ts";
 import { ALLELES, type AlleleOf, type LocusId } from "../../core/loci.ts";
 import { allelesInView, reactionNorm } from "../../core/reactionNorm.ts";
@@ -32,6 +35,8 @@ import {
 } from "../text/formatMessage.tsx";
 import { glossaryTerms } from "../text/glossary.tsx";
 import { entryOf, locusLabelEntry } from "../text/texts.ts";
+import { genePageHref } from "../siteLinks.ts";
+import { ExternalLink } from "../widgets/ExternalLink.tsx";
 import styles from "./GeneSummary.module.css";
 
 /** The key of a gene's one line, built from the locus's id: `genes.A.molecular`. */
@@ -58,7 +63,10 @@ export interface GeneSummaryProps {
   readonly language: Language;
   /** The level of its heading: 3 in the panel, 4 under a row of the editor. */
   readonly headingLevel: 3 | 4;
-  /** Its heading, which the panel gives the focus to. */
+  /**
+   * Its heading, which the panel gives the focus to; the link inside it
+   * is reached by the Tab key from there.
+   */
   readonly headingRef?: Ref<HTMLHeadingElement>;
 }
 
@@ -77,13 +85,20 @@ export function GeneSummary({
   const symbols: MessageValues = Object.fromEntries(
     alleles.map((allele) => [allele, alleleMessage(locus, allele)]),
   );
+  const norm = reactionNorm(genotype);
   const carried = new Map<string, boolean>(
-    allelesInView(reactionNorm(genotype), locus).map(({ allele, shows }) => [
-      allele,
-      shows,
-    ]),
+    allelesInView(norm, locus).map(({ allele, shows }) => [allele, shows]),
   );
+  // W with c/c: white for two reasons, each enough alone, said by KIT and
+  // by C (genotype-editor.md, section 7, "White for two reasons").
+  const twoReasons =
+    (locus === "KIT" || locus === "C") &&
+    norm.coat.kind === "white" &&
+    norm.coat.causes.length === 2;
   const Heading = headingLevel === 3 ? "h3" : "h4";
+  const heading = say("genes.panel.locus", {
+    locus: formatMessage(locusLabelEntry(locus), language),
+  });
 
   return (
     <div className={classOf(styles, "summary")}>
@@ -92,11 +107,13 @@ export function GeneSummary({
         tabIndex={-1}
         className={classOf(styles, "heading")}
       >
-        {
-          say("genes.panel.locus", {
-            locus: formatMessage(locusLabelEntry(locus), language),
-          }).node
-        }
+        <ExternalLink
+          href={genePageHref(locus, language)}
+          label={heading}
+          name={heading}
+          newTab={formatMessage(ui["glossary.newTab"], language)}
+          newTabIn="description"
+        />
       </Heading>
       <p className={classOf(styles, "thisCat")}>
         {
@@ -104,6 +121,7 @@ export function GeneSummary({
             .node
         }
       </p>
+      {twoReasons && <p>{say("genes.panel.twoReasons").node}</p>}
       <p>{say(`genes.${locus}.molecular`).node}</p>
       <ul className={classOf(styles, "alleles")}>
         {alleles.map((allele) => {

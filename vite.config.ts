@@ -3,15 +3,24 @@ import optimizeLocales from "@react-aria/optimize-locales-plugin";
 import babel from "@rolldown/plugin-babel";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { LOCI } from "./src/core/loci.ts";
 
 // Each page is <name>/index.html at the root of the repository, so the
 // build writes it to dist/<name>/ and it is served at /cat_coat/<name>/
-// (docs/architecture.md, section 7). The home page is index.html.
+// (docs/architecture.md, section 7). The home page is index.html, and the
+// site's 404, which GitHub Pages sends for a missing address, 404.html.
 const page = (name: string): string =>
   resolve(
     import.meta.dirname,
-    name === "index" ? "index.html" : `${name}/index.html`,
+    name === "index" || name === "404" ? `${name}.html` : `${name}/index.html`,
   );
+
+// The gene pages: their index, and one page per id of LOCI, with the
+// capitals of the id, so that a locus without its HTML file stops the
+// build (docs/specs/apps/genes/page.md, the design).
+const genePages = Object.fromEntries(
+  LOCI.map((locus) => [`gene/${locus}`, page(`gene/${locus}`)]),
+);
 
 export default defineConfig({
   // GitHub Pages serves the repository cat_coat at /cat_coat/, under the
@@ -33,6 +42,10 @@ export default defineConfig({
   input: {
     index: page("index"),
     builder: page("builder"),
+    genes: page("genes"),
+    guide: page("guide"),
+    ...genePages,
+    404: page("404"),
   },
   // The floor of the browsers (typescript.md). Vite does not read the
   // "browserslist" of package.json, which the lint reads, so the two are
@@ -52,6 +65,7 @@ export default defineConfig({
             "src/data/**/*.test.ts",
             "src/render/**/*.test.ts",
             "src/ui/**/*.test.ts",
+            "src/apps/**/*.test.ts",
             "eslint.config.test.ts",
           ],
           environment: "node",

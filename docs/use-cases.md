@@ -66,7 +66,45 @@ as to choose an allele knowing what it is. On a phone, the same text
 opens under the row. A teacher uses it to show the difference
 between the molecular gene, a stretch of DNA, and the Mendelian gene,
 Mendelian variation between cats. Phase 6 of the builder; the full gene pages
-come later.
+are cases G1 to G3 below.
+
+## The gene pages
+
+One page per locus, at an address of its own, and an index of the
+eleven. A page says where the gene of the locus is, what its protein
+does, which changes in its DNA make each allele, why one allele is
+dominant over another, how the locus works with the other loci, and
+what the cat of each genotype looks like, each statement marked with
+how sure it is. Specified in
+[`docs/specs/apps/genes/page.md`](specs/apps/genes/page.md), a piece
+after the builder's gene panel.
+
+**G1. Read about a gene after using the builder.** A student who has
+just made a cat, or read a gene's summary in the builder, opens the
+locus's page from the summary's heading, and reads more than the
+summary holds: the molecular gene, a stretch of DNA they can follow to
+NCBI, against the Mendelian gene, the variation between cats whose
+segregation gives the ratios among kittens; the change in the DNA behind
+each allele; why c<sup>s</sup> does not show beside C while
+Ti<sup>A</sup> shows in one copy; and the cats drawn side by side. Where the
+literature is not sure, the page says so, in words, at the statement.
+The builder stays open in its own tab, with the student's cat.
+
+**G2. Share a gene page with a class.** A teacher preparing a class on
+dominance, epistasis or the molecular and the Mendelian gene opens the
+page of the locus that shows it, the C locus for an allelic series, the
+L locus for five DNA changes that are one allele, the KIT locus for two
+insertions at one site that are two alleles, decides from its text and
+its marks of certainty that it can be shown, and projects it or sends
+its address, in the class's language, to the students. The address
+names the locus, so the teacher can also say it aloud or write it on
+the board.
+
+**G3. Look up what is not known.** A student or a teacher opens the I
+or the Sp page and reads that no molecular gene is known for it: the
+page says so, says what is known instead, and still shows its alleles,
+their dominance as the breeding data or the site's assumption give it,
+and its cats.
 
 ## Later
 
@@ -76,9 +114,6 @@ come later.
   9:3:3:1 or the tortoiseshell daughters of a red father.
 - **The problems**: genetics exercises for class, which a student solves
   and checks.
-- **The gene pages**: one per locus, reached from the locus's name in the
-  builder, on the molecular gene against the Mendelian gene, with a
-  drawing of each class of the locus's genotypes.
 - **A page on eye colour and the coat genes**: what decides the iris, and
   why the builder draws most eyes gold.
 

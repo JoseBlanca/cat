@@ -1,0 +1,230 @@
+{
+  "gene": {
+    "symbol": "KIT",
+    "officialName": "KIT proto-oncogene, receptor tyrosine kinase",
+    "ncbiGeneId": 493766,
+    "mrna": "NM_001009837.3",
+    "protein": "NP_001009837.3",
+    "length": 978,
+    "record": "NM"
+  },
+  "location": {
+    "kind": "known",
+    "chromosome": "B1",
+    "refseq": "NC_058371.1",
+    "start": 161303938,
+    "end": 161389917,
+    "strand": "-"
+  },
+  "omia": ["000209-9685", "001737-9685", "001580-9685"],
+  "about": [
+    {
+      "text": "genePages.KIT.about.1",
+      "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.KIT.about.2",
+      "marks": ["stated"]
+    }
+  ],
+  "alleles": [
+    {
+      "allele": "W",
+      "variants": [
+        {
+          "name": "W",
+          "c": null,
+          "g": "NC_058371.1:g.161388687_161388688insN[617]",
+          "p": null,
+          "kind": "regulatoryInsertion",
+          "published": null,
+          "omiaVariant": 994,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R17", "R75", "R78", "research 10.11"]
+        }
+      ]
+    },
+    {
+      "allele": "S",
+      "variants": [
+        {
+          "name": "S",
+          "c": null,
+          "g": "NC_058371.1:g.161388687_161388688insN[7125]",
+          "p": null,
+          "kind": "regulatoryInsertion",
+          "published": null,
+          "omiaVariant": 732,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R17", "R75", "R78", "research 10.11"]
+        }
+      ]
+    },
+    {
+      "allele": "wwt",
+      "variants": []
+    },
+    {
+      "allele": "wg",
+      "variants": [
+        {
+          "name": "w^g",
+          "c": "NM_001009837.3:c.1035_1036delinsCA",
+          "g": "NC_058371.1:g.161337385_161337386delinsTG",
+          "p": "p.(E345_H346delinsDN)",
+          "kind": "inFrame",
+          "published": null,
+          "omiaVariant": 620,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R75", "R78", "research 10.11"]
+        }
+      ]
+    },
+    {
+      "allele": null,
+      "key": "wsal",
+      "symbol": {
+        "base": "w",
+        "sup": "sal"
+      },
+      "variants": [
+        {
+          "name": "w^sal",
+          "c": null,
+          "g": "NC_058371.1:g.161142880_161237957del",
+          "p": null,
+          "kind": "distantDeletion",
+          "published": null,
+          "omiaVariant": 1695,
+          "inReference": false,
+          "marks": [],
+          "sources": ["R19", "R75", "R78", "research 10.11"]
+        }
+      ],
+      "marks": ["unverified"]
+    }
+  ],
+  "notes": [
+    {
+      "text": "genePages.KIT.note.twoAlleles",
+      "marks": ["shown"]
+    }
+  ],
+  "dominance": [
+    {
+      "text": "genePages.KIT.dominance.1",
+      "marks": ["proposal"]
+    },
+    {
+      "text": "genePages.KIT.dominance.2",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.KIT.dominance.3",
+      "marks": ["analogy", "unverified"],
+      "abstractOnly": true
+    },
+    {
+      "text": "genePages.KIT.dominance.4",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.KIT.dominance.4eyes",
+      "marks": ["suggested"]
+    },
+    {
+      "text": "genePages.KIT.dominance.5",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.KIT.dominance.6",
+      "marks": ["analogy", "unverified"],
+      "abstractOnly": true
+    },
+    {
+      "text": "genePages.KIT.dominance.7",
+      "marks": ["shown"]
+    },
+    {
+      "text": "genePages.KIT.dominance.8",
+      "marks": ["assumed"]
+    },
+    {
+      "text": "genePages.KIT.dominance.9",
+      "marks": ["analogy", "unverified"]
+    }
+  ],
+  "background": "genePages.drawings.background",
+  "variation": [
+    {
+      "genotype": {
+        "KIT": ["W", "W"]
+      },
+      "look": "genePages.look.whiteTwoW",
+      "lookMarks": ["suggested"],
+      "seed": 1,
+      "eyes": "bothBlue"
+    },
+    {
+      "genotype": {
+        "KIT": ["W", "wwt"]
+      },
+      "also": [
+        {
+          "KIT": ["W", "S"]
+        },
+        {
+          "KIT": ["W", "wg"]
+        }
+      ],
+      "look": "genePages.look.white",
+      "seed": 1,
+      "eyes": "neitherBlue"
+    },
+    {
+      "genotype": {
+        "KIT": ["S", "S"]
+      },
+      "look": "genePages.look.highWhite",
+      "seed": 1,
+      "white": "high"
+    },
+    {
+      "genotype": {
+        "KIT": ["S", "wwt"]
+      },
+      "also": [
+        {
+          "KIT": ["S", "wg"]
+        }
+      ],
+      "look": "genePages.look.bicolour",
+      "seed": 1,
+      "white": "bicolour",
+      "notes": [
+        {
+          "text": "genePages.KIT.dominance.8",
+          "marks": ["assumed"]
+        }
+      ]
+    },
+    {
+      "genotype": {},
+      "also": [
+        {
+          "KIT": ["wwt", "wg"]
+        }
+      ],
+      "look": "genePages.look.tabby"
+    },
+    {
+      "genotype": {
+        "KIT": ["wg", "wg"]
+      },
+      "look": "genePages.look.gloves"
+    }
+  ]
+}

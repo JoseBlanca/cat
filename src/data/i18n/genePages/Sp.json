@@ -1,0 +1,32 @@
+{
+  "genePages.Sp.location": {
+    "es": "Nadie lo ha situado en el genoma: no se sabe en qué cromosoma está, y puede que sean varios loci.",
+    "en": "Nobody has mapped it: its chromosome is not known, and it may be several loci.",
+    "sources": ["R16", "research 1.2", "research 10.10"]
+  },
+  "genePages.Sp.about.1": {
+    "es": "Un estudio de pedigríes de 2010 encontró que al menos tres loci fijan el dibujo del atigrado, y que uno o más loci rompen las rayas del atigrado rayado en manchas. Situó en el genoma los loci Ti y T, pero no el de las manchas.",
+    "en": "A 2010 pedigree study found that at least three loci set the tabby pattern, and that one or more loci break a mackerel tabby's stripes into spots. It mapped the Ti and T loci, but not the one of the spots.",
+    "sources": ["R16", "research 10.10"]
+  },
+  "genePages.Sp.about.2": {
+    "es": "En 2024, con genomas de gatos bengalíes, se vio que sus manchas y rosetas vienen de variación del gato doméstico, no del gato leopardo; no se nombró ningún gen.",
+    "en": "In 2024, genomes of Bengal cats showed that their spots and rosettes come from domestic-cat variation, not from the leopard cat; no gene was named.",
+    "sources": ["R47", "research 10.10"]
+  },
+  "genePages.Sp.about.3": {
+    "es": "Hasta el 1 de diciembre de 2026 no se encontró en OMIA ninguna ficha del moteado, ni un gen candidato, ni un test comercial.",
+    "en": "Up to 1 December 2026, no OMIA page for spotting, no candidate gene and no commercial test were found.",
+    "sources": ["research 10.10"]
+  },
+  "genePages.Sp.note.model": {
+    "es": "Este sitio trata el moteado como un solo locus con un alelo {term:dominant}, {Sp}. Es una suposición, para poder dibujar el gato: no se sabe cómo se hereda ni cuántos loci intervienen.",
+    "en": "This site treats spotting as one locus with a {term:dominant} allele, {Sp}. It is an assumption, made to draw the cat: how it is inherited, and how many loci take part, is not known.",
+    "sources": ["R16", "research 1.2", "research 10.10"]
+  },
+  "genePages.Sp.dominance.1": {
+    "es": "{Sp}/{sp} se dibuja como {Sp}/{Sp} porque este sitio supone {Sp} dominante. La suposición viene de la serie clásica de un solo locus, en la que el abisinio dominaba sobre el moteado, el moteado sobre el rayado y el rayado sobre el clásico, leída como un locus aparte.",
+    "en": "{Sp}/{sp} is drawn like {Sp}/{Sp} because this site assumes {Sp} dominant. The assumption comes from the classical single-locus series, in which Abyssinian was dominant over spotted, spotted over mackerel and mackerel over blotched, read as a separate locus.",
+    "sources": ["R16", "research 11.2"]
+  }
+}

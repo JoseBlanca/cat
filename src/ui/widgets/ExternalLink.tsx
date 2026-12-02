@@ -6,7 +6,7 @@
  * screen readers, and words for screen readers alone say it (decided by
  * the owner on 1 December 2026). It is underlined, as every link.
  */
-import type { ReactElement } from "react";
+import { type ReactElement, useId } from "react";
 import { classOf } from "../classOf.ts";
 import type { Message } from "../text/formatMessage.tsx";
 import styles from "./ExternalLink.module.css";
@@ -25,6 +25,13 @@ export interface ExternalLinkProps {
   readonly name: Message;
   /** The words that say it opens a tab: "(opens in a new tab)". */
   readonly newTab: Message;
+  /**
+   * Where those words go: after the name, the default, or in the link's
+   * description, read after it, so that a heading made of the link is
+   * announced by its name alone (`docs/specs/apps/genes/page.md`,
+   * section 13).
+   */
+  readonly newTabIn?: "name" | "description";
 }
 
 /** A link that opens in a new tab and says so. */
@@ -33,13 +40,17 @@ export function ExternalLink({
   label,
   name,
   newTab,
+  newTabIn = "name",
 }: ExternalLinkProps): ReactElement {
+  const descriptionId = useId();
+  const inName = newTabIn === "name";
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${name.text} ${newTab.text}`}
+      aria-label={inName ? `${name.text} ${newTab.text}` : name.text}
+      aria-describedby={inName ? undefined : descriptionId}
       className={classOf(styles, "link")}
     >
       {label.node}
@@ -51,7 +62,13 @@ export function ExternalLink({
       >
         <path d="M9.5 2.5h4v4M13.5 2.5 7 9M11.5 9.5v4h-9v-9h4" />
       </svg>
-      <ScreenReaderOnly>{newTab.node}</ScreenReaderOnly>
+      {inName ? (
+        <ScreenReaderOnly>{newTab.node}</ScreenReaderOnly>
+      ) : (
+        <span id={descriptionId} hidden>
+          {newTab.node}
+        </span>
+      )}
     </a>
   );
 }

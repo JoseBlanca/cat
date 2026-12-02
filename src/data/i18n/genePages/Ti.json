@@ -1,0 +1,57 @@
+{
+  "genePages.Ti.geneName": {
+    "es": "inhibidor 4 de la vía de señalización WNT",
+    "en": "dickkopf WNT signaling pathway inhibitor 4",
+    "sources": ["R75"]
+  },
+  "genePages.Ti.about.1": {
+    "es": "DKK4 es una proteína que la célula suelta al exterior y que frena la señal WNT, una de las señales con que se organizan las células del embrión.",
+    "en": "DKK4 is a protein the cell releases, which dampens the WNT signal, one of the signals by which the cells of an embryo organise themselves.",
+    "sources": ["R77", "research 10.9"]
+  },
+  "genePages.Ti.about.2": {
+    "es": "En la piel del feto se fabrica en las zonas que serán marcas oscuras, y esas zonas dan pelo oscuro en todas las mudas. Como la laeverina, actúa sobre el dibujo que se fija en el feto, antes de que haya pigmento.",
+    "en": "In the skin of the fetus it is made in the zones that will be dark markings, and those zones grow dark hair through every moult. Like laeverin, it acts on the pattern laid down in the fetus, before there is any pigment.",
+    "sources": ["R14", "research 9.2", "research 10.9"]
+  },
+  "genePages.Ti.note.names": {
+    "es": "OMIA llama Ti<sup>A</sup> a C63Y y Ti<sup>CK</sup> a A18V; este sitio los reúne en un solo alelo, {TiA}.",
+    "en": "OMIA calls C63Y Ti<sup>A</sup> and A18V Ti<sup>CK</sup>; this site joins them in one allele, {TiA}.",
+    "sources": ["R78", "research 1.2", "research 10.9"]
+  },
+  "genePages.Ti.note.oneAllele": {
+    "es": "Los gatos que llevan C63Y en un cromosoma y A18V en el otro son <en>ticked</en>, 7 en un pedigrí de singapuras: los dos cambios se comportan como un solo alelo.",
+    "en": "Cats with C63Y on one chromosome and A18V on the other are ticked, 7 in a Singapura pedigree: the two changes behave as one allele.",
+    "sources": ["R14", "R15", "research 11.2"]
+  },
+  "genePages.Ti.dominance.1": {
+    "es": "{TiA}/{Tiwt} queda entre los dos homocigotos: con una copia, el cuerpo pierde las rayas salvo en las patas y la cola; con dos, las pierde del todo. Es {term:incompleteDominance}.",
+    "en": "{TiA}/{Tiwt} falls between the two homozygotes: with one copy the body loses its stripes but on the legs and tail; with two it loses them all. It is {term:incompleteDominance}.",
+    "sources": ["R14", "research 1.2", "research 11.2"]
+  },
+  "genePages.Ti.dominance.2": {
+    "es": "Los dos cambios dan menos DKK4: en células de cultivo, casi nada de la proteína A18V sale de la célula, y de la C63Y sale un 60 % menos.",
+    "en": "Both changes give less DKK4: in cultured cells, almost none of the A18V protein leaves the cell, and about 60% less of the C63Y one.",
+    "sources": ["R14", "research 11.2"]
+  },
+  "genePages.Ti.dominance.3": {
+    "es": "Un alelo que pierde función y aun así se nota con una copia indica que media proteína no basta: DKK4 tiene {term:haploinsufficiency}.",
+    "en": "An allele that loses function and still shows with one copy means that half the protein is not enough: DKK4 shows {term:haploinsufficiency}.",
+    "sources": ["R14", "R82", "research 11.2"]
+  },
+  "genePages.Ti.dominance.4": {
+    "es": "En un feto con una sola copia de A18V, el mapa de las futuras marcas en la piel ya era distinto, de manchas más pequeñas y numerosas. Es un solo embrión.",
+    "en": "In a fetus with one copy of A18V, the map of the future markings in the skin was already different, with smaller and more numerous spots. It is one embryo.",
+    "sources": ["R14", "research 11.2"]
+  },
+  "genePages.Ti.dominance.5": {
+    "es": "Los autores proponen que las marcas salen de un juego de dos señales: las proteínas WNT activan cerca, DKK4 frena más lejos, y la distancia entre marcas depende de cuánto freno hay. Eso explicaría que la mitad de DKK4 ya cambie el dibujo; ese último paso no lo dice el artículo.",
+    "en": "The authors propose that the markings come from an interplay of two signals: the WNT proteins activate nearby, DKK4 dampens further away, and the spacing of the markings depends on how much dampening there is. That would explain why half the DKK4 already changes the pattern; the paper does not take that last step.",
+    "sources": ["R14", "research 11.2"]
+  },
+  "genePages.Ti.dominance.6": {
+    "es": "Si C63Y y A18V dan lo mismo con una sola copia no se ha publicado.",
+    "en": "Whether C63Y and A18V give the same with one copy has not been published.",
+    "sources": ["research 11.2", "research 11.5"]
+  }
+}
