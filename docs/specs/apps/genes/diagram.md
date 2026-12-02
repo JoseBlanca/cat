@@ -177,31 +177,35 @@ is the mark [inferred]; `{O}`, `{A}`, `{a}` are the alleles in their
 notation.
 
 **The groups** (replaces the steps of the table above inside the two
-lanes; decided by the owner later on 2 December 2026). Inside each lane
-the loci are grouped in labelled boxes, the **groups**, by what they act
-on, in place of the steps' words. Each group has a heading level 4, its
-label, and one sentence; KIT's place keeps its sentence. The pigment
-lane holds three groups and the pattern lane two:
+lanes; decided by the owner later on 2 December 2026, and refined the
+same day). Inside each lane the loci are grouped in labelled boxes, the
+**groups**, by what they act on, in the order of action, in place of
+the steps' words. KIT stays alone across both lanes, with its sentence.
+In the pigment lane each locus is a group of its own, since C, B and D
+act in turn (TYR, then TYRP1, then the transport by MLPH); in the
+pattern lane Ti, T and Sp share one. Each group has a heading level 4,
+its label, and one sentence:
 
 | group (`id`) | loci | label, es / en | sentence, es / en | sources, marks |
 |---|---|---|---|---|
 | `switch` | O | O: elige el pigmento rojo u oscuro / O: chooses red or dark pigment | Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas [deducido], y en ellas el dibujo se ve aunque el gato sea {a}/{a}. / With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas [inferred], and there the pattern shows even in an {a}/{a} cat. | research 11.3, O and A; 2.1; R2, R28 |
-| `both` | C, D | C y D: actúan sobre los dos pigmentos / C and D: act on both pigments | C fabrica el pigmento, rojo u oscuro: con {cs}/{cs}, un gato rojo tiene las puntas rojas, porque la restricción actúa sobre los dos pigmentos [deducido]. D lo diluye: el negro pasa a azul y el rojo a crema. / C makes the pigment, red or dark: with {cs}/{cs}, a red cat has red points, since the restriction acts on both pigments [inferred]. D dilutes it: black turns blue, and red cream. | research 10.5; 11.3, C ("cat, inferred"); 11.3, D, and the gene pages' interaction `diluteBothPigments` (R10, shown in cats) |
+| `make` | C | C: fabrica el pigmento; actúa sobre los dos pigmentos / C: makes the pigment; acts on both pigments | Con {cs}/{cs}, un gato rojo tiene las puntas rojas, porque la restricción actúa sobre los dos pigmentos [deducido]. / With {cs}/{cs}, a red cat has red points, since the restriction acts on both pigments [inferred]. | research 10.5; 11.3, C ("cat, inferred") |
 | `dark` | B | B: actúa solo sobre el pigmento oscuro / B: acts only on the dark pigment | Con {b} o {bl}, el negro pasa a chocolate o a canela; el rojo no cambia. Por eso {O} lo oculta en las zonas rojas [deducido]. / With {b} or {bl}, black turns chocolate or cinnamon; red does not change. That is why {O} hides it in the red areas [inferred]. | research 10.4 (TYRP1 on the eumelanin branch, R7, R9); 11.3, O (the hiding, "cat, inferred") |
+| `transport` | D | D: lleva el pigmento al pelo; actúa sobre los dos pigmentos / D: carries the pigment into the hair; acts on both pigments | Con {d}/{d}, el pigmento llega al pelo en grumos: el negro pasa a azul y el rojo a crema. / With {d}/{d}, the pigment reaches the hair in clumps: black turns blue, and red cream. | 11.3, D, and the gene pages' interaction `diluteBothPigments` (R10, shown in cats) |
 | `pattern` | Ti, T, Sp | Ti, T y Sp: trazan el dibujo / Ti, T and Sp: lay down the pattern | Marcan qué zonas de la piel harán pelo oscuro. / They mark which regions of the skin will make dark hair. | R14, research 11.3 |
 | `banding` | A | A: decide si el dibujo se ve / A: decides whether the pattern shows | Con {A}, los pelos de las zonas claras tienen bandas: son amarillos durante parte de su crecimiento. Con {a}/{a}, todos los pelos son oscuros y el dibujo queda oculto, un «dibujo fantasma». / With {A}, the hairs of the light regions are banded: yellow for part of their growth. With {a}/{a}, every hair is dark and the pattern is hidden, a "ghost pattern". | research 9.1, 9.3, 11.3, A; R13, R48 |
 
 The order read, of the Tab key and of the announcement, is KIT; O, C,
-D, B; Ti, T, Sp, A; I, L. The foot note no longer says that TYR acts
-before TYRP1, since the groups show no order inside the pigment lane:
+B, D; Ti, T, Sp, A; I, L. The foot note:
 
 | key | es | en |
 |---|---|---|
-| `geneDiagram.inferred` | Dentro de cada rama, los recuadros agrupan los loci por aquello sobre lo que actúan. Que KIT actúe primero, y después cada rama, se deduce de cómo unos loci ocultan a otros. {mark} | Within each branch, the boxes group the loci by what they act on. That KIT acts first, and each branch after it, is worked out from how some loci hide others. {mark} |
+| `geneDiagram.inferred` | Dentro de cada rama, los recuadros agrupan los loci por aquello sobre lo que actúan, en el orden en que actúan. Ese orden se deduce de cómo unos loci ocultan a otros. {mark} No se conoce el orden de Ti, T y Sp entre sí; TYR actúa antes que TYRP1. | Within each branch, the boxes group the loci by what they act on, in the order they act. That order is worked out from how some loci hide others. {mark} The order of Ti, T and Sp among themselves is not known; TYR acts before TYRP1. |
 
-The keys of the steps `enzymes` and `transport` go; the groups' labels
-are `geneDiagram.stage.<id>.label`, their sentences
-`geneDiagram.stage.<id>`.
+The key of the step `enzymes` goes; the groups' labels are
+`geneDiagram.stage.<id>.label`, their sentences `geneDiagram.stage.<id>`.
+On a wide screen the pigment lane's four groups take four columns, and
+the grid has five: KIT's and four.
 
 **A box** (replaces the paragraph of section 2 that begins "Each
 **locus** is one box"). The box is no longer a link. It holds, in this

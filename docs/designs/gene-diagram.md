@@ -497,9 +497,9 @@ KIT. The placement is the spec's, section "Amendment of 2 December
 2026", "The lanes and their steps".
 
 Later the same day the owner replaced the steps inside each lane by
-labelled groups of the loci, by what they act on: in the pigment lane
-O alone, then C and D, which act on both pigments, then B, which acts
-on the dark one only; in the pattern lane Ti, T and Sp, then A (the
+labelled groups of the loci, by what they act on, in the order of
+action: in the pigment lane one group per locus, O, C, B, D, since they
+act in turn; in the pattern lane Ti, T and Sp together, then A (the
 spec, amendment, "The groups").
 
 **The first decision on A:** Research 11.3
