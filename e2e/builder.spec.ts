@@ -1203,7 +1203,7 @@ test("the O row's one toggle of an XY cat lines up with the first-allele toggles
 test.describe("on a touch screen, at any width", () => {
   test.use({ hasTouch: true });
 
-  test("at 1280 px, the toggles, the info buttons and Why? are 44 px, and the hint says tap", async ({
+  test("at 1280 px, the toggles, the info buttons and Why? are 44 px", async ({
     page,
     browserName,
   }) => {

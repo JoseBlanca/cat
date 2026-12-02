@@ -57,6 +57,7 @@ for (const language of ["en", "es"] as const) {
     page,
     makeAxeBuilder,
   }) => {
+    const errors = collectErrors(page);
     const response = await page.goto(`genes/?lang=${language}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
@@ -74,8 +75,12 @@ for (const language of ["en", "es"] as const) {
         (block) => ui[`genotypeEditor.block.${block}`][language],
       ),
     );
-    const links = page.getByRole("main").getByRole("link");
+    const links = page.locator("main section").getByRole("link");
     await expect(links).toHaveCount(LOCI.length);
+    // No status on the index (the owner, 2 December 2026).
+    await expect(page.getByRole("main")).not.toContainText(
+      language === "es" ? "Qué se sabe" : "What is known",
+    );
     for (const [index, locus] of INDEX_ORDER.entries()) {
       const link = links.nth(index);
       await expect(link).toHaveText(locusHeading(locus, language));
@@ -85,6 +90,77 @@ for (const language of ["en", "es"] as const) {
       );
     }
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test(`in ${language}, the page of explanations loads with no error, its five sections in order`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    const errors = collectErrors(page);
+    const response = await page.goto(`guide/?lang=${language}`);
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(
+      genePages["genePages.guide.title"][language],
+    );
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      ...(
+        ["gene", "notation", "certainty", "dominance", "epistasis"] as const
+      ).map((id) => genePages[`genePages.guide.${id}`][language]),
+      genePages["genePages.sources.heading"][language],
+    ]);
+    expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test(`in ${language}, a link of a locus page to the page of explanations lands on its heading, in view`, async ({
+    page,
+  }) => {
+    await page.goto(`gene/C/?lang=${language}`);
+    await page
+      .getByRole("link", {
+        name: genePages["genePages.guide.notation"][language],
+        exact: true,
+      })
+      .click();
+    await expect(page).toHaveURL(/\/guide\/\?lang=\w+#notation$/);
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: genePages["genePages.guide.notation"][language],
+      }),
+    ).toBeInViewport();
+  });
+
+  test(`in ${language}, an address with a section's anchor lands on that section once the page is drawn`, async ({
+    page,
+  }) => {
+    await page.goto(`gene/O/?lang=${language}#cats`);
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: genePages["genePages.drawings.heading"][language],
+      }),
+    ).toBeInViewport();
+  });
+
+  test(`in ${language}, before the page prints, every cat still waiting is drawn`, async ({
+    page,
+  }) => {
+    await page.goto(`gene/O/?lang=${language}`);
+    // The code of the drawing comes once the page has loaded.
+    await page.waitForLoadState("load");
+    await expect(page.locator("main figure div[role='img']")).not.toHaveCount(
+      0,
+    );
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => {
+          window.dispatchEvent(new Event("beforeprint"));
+        });
+        return page.locator("main figure div[role='img']").count();
+      })
+      .toBe(0);
   });
 
   for (const locus of ["C", "I", "Sp", "KIT", "O"]) {
@@ -106,6 +182,10 @@ for (const language of ["en", "es"] as const) {
         text("genePages.page.title", language, {
           locus: locusLabel(locus, language),
         }),
+      );
+      // No line on what is known (the owner, 2 December 2026).
+      await expect(page.getByRole("main")).not.toContainText(
+        language === "es" ? "Qué se sabe" : "What is known",
       );
       await expect(
         page
@@ -233,9 +313,13 @@ for (const language of ["en", "es"] as const) {
     const panel = page.getByRole("region", {
       name: text("genes.panel.heading", language),
     });
+    // Named by the locus alone; the new tab is its description.
     const link = panel
       .getByRole("heading", { level: 3 })
-      .getByRole("link", { name: locusHeading("C", language) });
+      .getByRole("link", { name: locusHeading("C", language), exact: true });
+    await expect(link).toHaveAccessibleDescription(
+      ui["glossary.newTab"][language],
+    );
     await expect(link).toHaveAttribute("target", "_blank");
     const [opened] = await Promise.all([
       context.waitForEvent("page"),
