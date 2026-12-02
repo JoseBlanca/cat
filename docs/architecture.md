@@ -509,6 +509,7 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | `i18n/geneDiagram.json` | the words of that diagram, apart so that the index grows by them alone | the index of the gene pages |
 | `i18n/catDescription.json` | the description of a cat in words, moved from `builder.json` | `describeCat` in `src/ui` |
 | `i18n/notFound.json` | the two texts of the site's 404 page | `404.html` |
+| `i18n/glossary/cross.json` | cross simulator: the terms of the glossary only the cross uses, in the format of `glossary.json` | the cross simulator |
 | `i18n/cross.json` | cross simulator: the words of the cross simulator's page (`docs/specs/apps/cross/screen.md`, section 4) | the cross simulator |
 
 The JSON files are imported by the code, so Vite bundles them into the
@@ -881,10 +882,18 @@ sheets the builder loads come to 183.3 KB, each file gzipped at level
   the editor with the gene summaries, `genes.json` and the glossary,
   about 7.8 KB; React Aria's checkboxes, radio buttons and number field,
   15.4 KB; the cross's core and texts and the breed list. Estimated at
-  155 to 185 KB gzipped, not measured: no code. The budget is 200 KB
+  155 to 185 KB gzipped before the code. The budget is 200 KB
   gzipped, as the builder's. The code that draws a cat, 38.3 KB, loads
   after the page shows; the breed data, 5.5 KB, when a breed menu is
-  first used (`docs/designs/cross-simulator.md`, section 7).
+  first used (`docs/designs/cross-simulator.md`, section 7). Measured on
+  2 December 2026, on the branch `crosses`, the HTML and the scripts and
+  style sheets it names, each gzipped at level 6: the cross's first load
+  is 185.38 KB. The seven terms of the glossary only the cross uses are
+  in a file of their own, `i18n/glossary/cross.json`, loaded with that
+  page alone. The builder, on the same build and by the same count, is
+  196.42 KB, 2.03 KB more than before the cross (194.39 at `f1262f7`):
+  the editor and the breed menu, which the two pages now share, are a
+  chunk of their own, and a separate chunk compresses less well.
 - **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
   its input; it is bounded by 256 classes, 10,000 kittens in a sample

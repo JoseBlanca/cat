@@ -131,6 +131,8 @@ sample is drawn when the page loads.
 | linked | the core says linkage matters: "≈ … (approx.)" in the rows, the note on linkage; with a sample, the column of independent inheritance. A parent heterozygous at both with a grouping that hides the recombinants, KIT by dominance with w⁺/w<sup>g</sup>, shows exact fractions. Rounded, the rows need not add up to 100 %: the test cross by genotype shows 37, 14, 14 and 37, 102 %, and the note on linkage says why | swap a phase, see the proportions move |
 | uncertain grade | a class with S is drawn with one grade of white of its range; the drawing note says every drawing shares one environment | — |
 | sample | observed and expected counts and bars, "New sample" | change the size, draw a new sample, open the test |
+| counting | a sample of more than 1,000 kittens being drawn, 1,000 a frame: the table keeps the last sample of the same classes, "New sample" is inactive, `cross.sample.drawing`; the table is busy until its last row has the new counts (added in phase 3 of the plan, 2 December 2026) | wait |
+| filling | a table of many classes: its first 16 rows at once, then 24 a frame, the table busy meanwhile (phase 3) | scroll |
 | small expected | the test open, an expected count under 5: `cross.chi.small` | a larger sample |
 | sample size not valid | the field empty, 0, over 10,000 or not whole. React Aria's number field, the site's library of accessible controls, gives no number for an empty field and puts a number out of range back into it when the field loses the focus; the page keeps the last valid size meanwhile and shows `cross.sample.size.range` | type again |
 | too many classes | over 256 classes: no table, `cross.tooMany` (or `.tooManyGenotype` when grouped by genotype) with the count | uncheck a locus, or group by dominance |
@@ -236,6 +238,7 @@ Source: research, section 6.
 | `cross.sample.size` | Número de crías | Number of kittens |
 | `cross.sample.size.range` | Escribe un número entero de 1 a 10 000. | Type a whole number from 1 to 10,000. |
 | `cross.sample.new` | Otra muestra | New sample |
+| `cross.sample.drawing` | Contando las crías de la muestra… | Counting the kittens of the sample… |
 | `cross.sample.note` | Cada muestra es un reparto al azar distinto, como lo serían las crías de otros cruces iguales; las proporciones esperadas no cambian. | Each sample is a different chance outcome, as the kittens of another, identical cross would be; the expected proportions do not change. |
 | `cross.tooMany` | Agrupar por estos loci da {count} clases, y la tabla muestra 256 como mucho. Desmarca algún locus. | Grouping by these loci gives {count} classes, and the table shows at most 256. Uncheck a locus. |
 | `cross.tooManyGenotype` | Agrupar por estos loci da {count} clases, y la tabla muestra 256 como mucho. Desmarca algún locus o elige «Por dominancia». | Grouping by these loci gives {count} classes, and the table shows at most 256. Uncheck a locus, or choose "By dominance". |

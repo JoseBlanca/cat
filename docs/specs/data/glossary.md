@@ -70,6 +70,14 @@ text, of which the visible "Wikipedia" is the start (WCAG 2.5.3).
 
 ## 2. The format
 
+A page whose texts use terms no other page uses keeps them in a file of
+its own, `src/data/i18n/glossary/<page>.json`, in the same format, and
+passes them to the formatter with its texts, so that the other pages do
+not download them: the cross simulator's seven terms, meiosis to p,
+since 2 December 2026, when they put the builder's first load at 197.21
+of its 200 KB. The tests and `scripts/check-wikipedia.ts` read every
+file.
+
 One JSON object, keyed by the term's id, in camelCase:
 
 ```json

@@ -262,3 +262,45 @@ scrolls itself with the arrow keys, which WebKit does not do for a
 focused box; each drawing sits on the stage colour; a bar is never
 thinner than 4 px; the kittens of the table and the number formatters
 are made once.
+
+**Phase 3, the measures and the documents**, after the coordinator's
+decisions of 2 December 2026: no worker; the table and the sample in
+pieces; the cross's terms of the glossary out of the builder's download.
+Commits: `c5e28c6` the terms in `i18n/glossary/cross.json`; `ac33266`
+the sampler of the core (`sampler`, test first: pieces of any sizes give
+the counts of `sampleCounts`), the sample drawn 1,000 kittens a frame,
+the rows 16 at once then 24 a frame, a new sample reaching them the same
+way, the rows memoized and the parents' handlers one stable object; and
+the commit of this section, with `docs/architecture.md` (sections 6 and
+14), `docs/use-cases.md` (C1 to C4 built), the glossary's data spec and
+the screen spec's states "counting" and "filling".
+
+Checks: format clean, types and lint clean, `npm test` 51 files, 1304
+tests; Playwright in Chromium and WebKit, 398 passed and 6 skipped.
+Firefox was not run.
+
+**Sizes**, as in phase 2: the cross 185.38 KB; the builder 196.42 KB, 0.79
+KB less than in phase 2. It was 194.39 before the cross: the editor and
+the breed menu, now shared by two pages, are a chunk of their own, which
+compresses less well than the same code inside the builder's chunk, about
+1.5 KB; the rest is the shell's small growth.
+
+**Timings**, the built site on the owner's Mac (M5 Pro), from a click
+made in the page to the end of the work, five times each, two runs, with
+the longest gap between two frames meanwhile, which bounds the longest
+task (the script, `crossTimings.spec.ts`, was a throwaway in the
+session's scratchpad):
+
+| | WebKit | Chromium ×4 | Chromium ×6 |
+|---|---|---|---|
+| new sample of 10,000, 4 loci (48 rows): longest frame | 17–27 ms | 22–27 ms | 25–32 ms |
+| the same, done | 202–213 ms | 192–218 ms | 225–248 ms |
+| new sample of 10,000, 256 rows: longest frame | 18–27 ms | 31–42 ms | 41–47 ms |
+| the 256-row table from the grouping by dominance: longest frame | 18–26 ms | 32–60 ms | 47–95 ms |
+| scrolling the 256 rows, longest of 83 frames | 24–26 ms | 33–89 ms | 50–78 ms |
+
+Before the pieces, Chromium ×6 gave 75 to 111 ms for a new sample and
+99 to 135 ms for the table. A frame over 50 ms is now one in five or
+fewer tries of the table at ×6, and on scrolling, a frame that draws a
+cat; the cap of the sample stays 10,000, since no piece of it passes 50
+ms at ×4.

@@ -136,7 +136,9 @@ kittens grouped by the loci the user chooses, each class drawn, with its
 exact proportion and, on request, a random sample counted beside it.
 The cases C1 to C4 were approved by the owner on 2 December 2026
 ([`docs/designs/cross-simulator.md`](designs/cross-simulator.md),
-[`docs/specs/apps/cross/screen.md`](specs/apps/cross/screen.md)).
+[`docs/specs/apps/cross/screen.md`](specs/apps/cross/screen.md)), and
+built the same day on the branch `crosses`, at `/cat_coat/cross/`
+([`docs/plans/cross-simulator.md`](plans/cross-simulator.md)).
 
 **C1. See the proportions of a cross.** A teacher projects B/b D/d ×
 B/b D/d grouped by B and D and shows 9:3:3:1, then the same cross by
