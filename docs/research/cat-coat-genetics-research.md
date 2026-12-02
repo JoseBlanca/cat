@@ -447,6 +447,8 @@ Implementation suggestion: support an optional linkage map `{chr, cM}` per locus
 | 13 | Orange frequency: from the fraction of males that are orange, predict the fraction of females that are orange (q versus q²) | Hardy-Weinberg for X-linked loci | "80% of orange cats male" seen as a biological rule, not a frequency consequence |
 | 14 | Inhibitor tested and bred for decades without a known gene | Mendelian analysis is independent of molecular knowledge; mapping versus identification | "A trait is not genetic until the gene is found" |
 
+For chi-square exercises with crossed or sampled kittens: the χ² approximation is considered unreliable when expected counts are small, commonly when any expected count is under 5. That threshold is the usual simplification of Cochran's recommendations [R94]; the paper itself was not read, so its exact wording (which also speaks of expected counts under 1 and of the share of classes under 5, as commonly cited) is UNVERIFIED here. Added on 2026-12-02 for the cross simulator.
+
 ---
 
 ## 8. Visual references and existing tools
@@ -1571,3 +1573,7 @@ References added with section 12 (all read on 2026-12-01):
 - [R91] GCCF, Russian Standard of Points, October 2025, https://www.gccfcats.org/wp-content/uploads/2025/11/Russian-SOPs.October-2025.pdf, and Russian Registration Policy, June 2025, https://www.gccfcats.org/wp-content/uploads/2025/08/Russian-Registration-Policy-June-2025.pdf.
 - [R92] GCCF, Tonkinese Standard of Points, June 2025, https://www.gccfcats.org/wp-content/uploads/2025/08/2025-06-Tonkinese-SOP-clean-copy-2.pdf, and Tonkinese EMS codes, issue 6, https://www.gccfcats.org/wp-content/uploads/2023/01/EMS-Codes-Tonkinese-issue-6-2023-01-01.pdf.
 - [R93] GCCF, Asian Standard of Points, May 2024 (the Bombay as the black Asian Self), https://www.gccfcats.org/wp-content/uploads/2024/07/Asian-SOP.May2024.pdf.
+
+Reference added with the cross simulator (2026-12-02):
+
+- [R94] Cochran WG. 1954. Some methods for strengthening the common χ² tests. *Biometrics* 10(4):417–451. doi:10.2307/3001616. (statistics, not genetics; title, journal, volume, issue, first page and year confirmed in Crossref on 2026-12-02; the last page, 451, as commonly cited, not confirmed; paper not read)

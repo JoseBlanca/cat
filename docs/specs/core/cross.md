@@ -1,66 +1,78 @@
 # Module spec: the cross
 
 The cross gives the offspring of a mother and a father: the classes of
-kittens at the loci a student chooses, each with its exact probability
-and one kitten to draw; the distribution of every other locus; and a
-random sample of kittens counted by class, the same in every browser.
-The cross simulator's screen reads nothing else of genetics
+kittens at the loci a student chooses, each with its exact probability,
+the marks of what it rests on, and one kitten to draw; the distribution
+of every other locus; a random sample of kittens counted by class, the
+same in every browser; and the chi-square test of a sample. The cross
+simulator's screen reads nothing else of genetics
 ([`docs/specs/apps/cross/screen.md`](../apps/cross/screen.md)).
 
-Written on 2 December 2026. State: **draft**, 2 December 2026, not yet
-revised. No code yet. Modules: `src/core/cross.ts`, `src/core/fraction.ts`.
-It develops the design
+Written on 2 December 2026. State: **revised, 2 December 2026, after an
+architecture-reviewer, a spec-reviewer and a first-reader**; a draft the
+same day before that; the value of r, the rounding of linked results and
+the mark of small expected counts **decided by the owner** the same day.
+No code yet. Modules: `src/core/cross.ts`, `src/core/fraction.ts`. It
+develops the design
 [`docs/designs/cross-simulator.md`](../../designs/cross-simulator.md),
-also a draft, and section 2 of
+whose terms it uses, and section 2 of
 [`docs/architecture.md`](../../architecture.md) ("The cross works on
 chromosomes"). It depends on the approved
-[`genotype-and-reaction-norm.md`](genotype-and-reaction-norm.md)
-(`Genotype`, `canonical`, `classOf`, `ALLELES`, `WILD_TYPE`) and
-[`phenotype.md`](phenotype.md), section 2 (`stream`, `nextBelow`, the
-purpose `"litter"`).
+[`genotype-and-reaction-norm.md`](genotype-and-reaction-norm.md) and
+[`phenotype.md`](phenotype.md), section 2, for these functions of the
+core:
+- `canonical(g)`: the genotype with every pair in order of dominance;
+- `classOf(locus, pair)`: the class of dominance of a pair, black for
+  B/b; `ALLELES` and `WILD_TYPE`: each locus's alleles in order of
+  dominance, and its wild-type allele;
+- `stream(seed, purpose)`: the seeded generator of one purpose, and
+  `nextBelow(s, n)`: its next draw as an integer below n, made with
+  integer arithmetic only, so every engine gives the same;
+- `readLociData`: the reader of `src/data/loci.json`, whose field
+  `dominance` says where an order of dominance is assumed.
 
 What a reader of the domain spec would not expect:
-- **KIT and L are linked**, r = 27/100 (research, section 6); the domain
+- **KIT and L are linked**, r = 27/100 (research, section 6). The domain
   spec treats every autosomal locus as independent and names KIT and
-  *DKK4* as the pair on chromosome B1, which the research corrects: they
-  are 121 Mb apart, r ≈ 0.5.
+  *DKK4* (Ti) as the pair on chromosome B1, which the research
+  corrects: they are 121 Mb apart, r ≈ 0.5.
 - **The classes are genotypes**, not names of the look (owner, 2
-  December 2026), and there is no switch to random draws above 10⁵
-  classes: the student's choice of loci keeps every class count under
-  256 (design, D1).
-
-The terms of the design are used here: a **unit**, the part of the
-genotype inherited on its own (an autosomal locus other than KIT and L;
-KIT with L; the sex chromosomes with O); the **loci in focus**; a
-**class**; the **phase**; **r**.
+  December 2026), and there is no switch to random kittens for a large
+  cross: the student's choice of loci keeps every count of classes at
+  256 or under (design, D1).
 
 ## 1. What it does
 
 ### The parents
 
-The mother is XX and the father XY (design, D3). A genotype's pairs
-are in the order the page holds them, and that order is the phase: the
-first allele of KIT and the first of L are on one chromosome B1, the
-second of each on the other. The cross takes a `PhasedGenotype`, which
-only `phased` makes, so a `canonical` genotype, whose order is that of
-dominance, cannot be passed by mistake (`genotype-and-reaction-norm.md`,
-section 6).
+The mother is XX and the father XY (design, D3). The pairs of a
+genotype are in the order of parent of origin, the mother's allele
+first, and that order is the phase: the first allele of KIT and the
+first of L are on one chromosome B1, the second of each on the other.
+The cross takes a `PhasedGenotype`, which only `phased` makes. That
+stops a call that forgets the phase, a genotype straight from
+`canonical`, from compiling; it does not stop `phased(canonical(g))`,
+which puts the dominant alleles of KIT and L together. The caller passes
+the genotypes the user set (design, D4).
 
 ### The distribution of each unit
 
-Every unit's offspring are enumerated, the Punnett square of the unit,
-and each kitten's pairs put in canonical order:
+Every unit's kittens are enumerated, the Punnett square of the unit,
+and each kitten's pairs put in order of dominance:
 - **an autosomal locus** other than KIT and L: each parent gives either
   allele with probability 1/2;
 - **KIT and L**: each parent gives one of its two chromosomes B1 intact,
   each with probability (1 − r)/2, or one of the two recombinant ones,
   KIT from one and L from the other, each with probability r/2
-  (research, section 6). r = 27/100;
+  (research, section 6). r = 27/100, decided by the owner on 2 December
+  2026;
 - **the sex chromosomes with O**: the mother gives either X with
   probability 1/2; the father his X, making a daughter, or his Y, making
   a son, with probability 1/2. A daughter has her mother's X and her
   father's; a son his mother's alone (domain spec, Cross mode; research,
-  section 7, problem 4).
+  section 7, problem 4). The father's X sits in the first place of his
+  pair of sex chromosomes, as his mother's; the cross reads it as the X
+  he passes.
 
 The units are independent, so a class's probability is the product of
 its units' probabilities. Only the units of loci in focus are
@@ -68,26 +80,30 @@ multiplied. A locus out of focus, and the sex out of focus, get a
 **summary**, its own distribution by genotype; the summary of KIT or of
 L is Mendelian whatever r.
 
-**Linkage matters** when KIT and L are both in focus and at least one
-parent is heterozygous at both. Otherwise every class's probability is
-the same with any r, and `linkageMatters` is false.
+**Under independent assortment.** When KIT and L are both in focus,
+each class also carries its probability with r = 1/2, which is the
+product of the two loci's own distributions. **Linkage matters** when
+some class's probability differs from that one; it is computed, not
+inferred from the parents, since a grouping by dominance can join the
+classes recombination tells apart.
 
 ### The classes
 
 A class is a choice of one class per item in focus. The items are the
 sex and the eleven loci, in the order of the genotype editor: the sex,
 O, B, C, D, I, A, T, Ti, Sp, KIT, L. O carries the sex in its genotype,
-O/o or O/Y, so when O is in focus the sex is grouped by O whether it is
+O/o or O/Y, so with O in focus the sex is grouped by O whether it is
 chosen or not.
 
 Two groupings, the student's choice (design, D6):
-- **by genotype**: at each locus, each canonical pair is a class;
-- **by dominance** (the default): at each autosomal locus, the pairs
-  of one class of `classOf` are one class: B/B, B/b and B/b<sup>l</sup>
-  are black. O is always by genotype.
+- **by genotype**: at each locus, each pair in order of dominance is a
+  class;
+- **by dominance** (the default): at each autosomal locus, the pairs of
+  one class of `classOf` are one class: B/B, B/b and B/b<sup>l</sup> are
+  black. O is always by genotype.
 
 How a class of a locus is labelled, from its **members**, the pairs of
-the class that occur among this cross's kittens, in canonical order:
+the class that occur among this cross's kittens, in order of dominance:
 - one member: the pair, **B/b**;
 - several members, all with the same first allele X, and every pair of X
   with an allele at or below X in dominance in the same class of
@@ -96,8 +112,25 @@ the class that occur among this cross's kittens, in canonical order:
   c<sup>s</sup>/c<sup>s</sup> and c<sup>s</sup>/c;
 - otherwise: the members, **S/w⁺ or S/w<sup>g</sup>**. A sepia class of
   c<sup>b</sup>/c<sup>b</sup> and c<sup>b</sup>/c is written so, since
-  c<sup>b</sup>/c<sup>s</sup> is mink, and c<sup>b</sup>/– would take it
+  c<sup>b</sup>/c<sup>s</sup> is mink and c<sup>b</sup>/– would take it
   in.
+
+**Marks.** A label carries the assumptions its class rests on, which
+the screen says in words (`docs/architecture.md`, invariant 6: what the
+research holds uncertain is shown as uncertain):
+- `dominanceAssumed`: a class of Sp holding Sp/sp, which is drawn, or
+  joined with Sp/Sp, as spotted by an assumed dominance (`loci.json`,
+  Sp, `dominance: "assumed"`; research, section 1.2, Sp);
+- `pairAssumed`: a class of KIT holding S/w<sup>g</sup>, since S over
+  w<sup>g</sup> is assumed (`loci.json`, KIT, `assumedPairs: ["S/wg"]`;
+  research, executive summary, item 12);
+- `dosageUnshown`: a class of I holding I/i, drawn as I/I: no difference
+  between them "has been substantiated" (research, section 1.2, I). This
+  needs a new field of `loci.json` for I, `dosage: "unshown"`, with that
+  source;
+- `independenceAssumed`: every label and summary of Sp, whose gene and
+  chromosome are unknown (`loci.json`, Sp, `chromosome: null`), so that
+  its independence of the other loci is an assumption.
 
 The classes are in order item by item, and within an item by the
 dominance rank of the first allele of their first member, then of the
@@ -110,19 +143,26 @@ gives an error with the count instead of classes.
 
 ### The kitten that draws a class
 
-Each class carries a **representative**, one full genotype, chosen unit
-by unit: among the unit's kitten genotypes that fall in the class (all
-of them, for a unit out of focus), the most probable; a tie goes to the
-one with more wild-type alleles (`WILD_TYPE`; a Y counts as none), then
-to the first in the order above. The wild type hides nothing, so
-W/w⁺ × w⁺/w⁺ out of focus draws its kittens coloured (design, D7). Its
-pairs are in canonical order; the screen draws it with the one fixed
-environment of the design.
+Each class carries a **representative**: the commonest genotype among
+the kittens of the class. The units are independent, so it is chosen
+unit by unit: among the unit's genotypes that fall in the class (all of
+them, for a unit out of focus), the most probable. A tie goes to the one
+with more wild-type alleles, which hides the fewest loci (a Y counts as
+none), then to the first in order of dominance. W/w⁺ × w⁺/w⁺ at KIT out
+of focus has W/w⁺ and w⁺/w⁺ at 1/2 each, and draws w⁺/w⁺, a coloured
+kitten. Within KIT and L the choice is joint, so it follows the linkage:
+from S/w⁺ L/l (S L | w⁺ l) × w⁺/w⁺ l/l grouped by KIT alone, the class
+S/w⁺ is drawn L/l and the class w⁺/w⁺ is drawn l/l.
+
+The representative is a `Genotype` in order of dominance, without
+phase; a later "use this kitten as a parent" would need its phase and
+change this type, which other code will by then rely on (design,
+section 5).
 
 ### The sample
 
 A sample of n kittens, 1 ≤ n ≤ `MAX_SAMPLE` = 10,000, is drawn from
-`stream(seed, "litter")`, 22 values per kitten, in this order: for the
+`stream(seed, "litter")`, 22 draws per kitten, in this order: for the
 mother and then the father,
 1. for A, B, C, D, I, T, Ti, Sp in that order, `nextBelow(s, 2)`: which
    allele of the pair;
@@ -131,28 +171,35 @@ mother and then the father,
 3. `nextBelow(s, 2)`: the mother's X, first or second; the father's X
    for 0, his Y for 1.
 
-The 22 values are drawn whatever the parents, so kitten *k* of a seed
-uses the same values in every cross, and a sample of 1,000 holds the
-sample of 100 as its first 100 kittens. Each kitten is counted in its
-class, and the counts come back in the order of the classes.
+The 22 draws are made whatever the parents, so a sample of 1,000 holds
+the sample of 100 as its first 100 kittens. Each kitten is counted in
+its class, and the counts come back in the order of the classes.
 
 ### The chi-square test
 
-Meanwhile, until **Open 2** is answered: χ² = Σ (O − E)² / E over the
-classes, with E = n × p; its degrees of freedom, the number of classes
-less one; and its p-value, the probability that a χ² with those degrees
-of freedom is at least as large, from the regularized upper incomplete
-gamma function. These use floating point, `Math.exp` and `Math.log`,
-and depend on no seed; the screen rounds them. Where linkage matters,
-each class also carries its probability with r = 1/2, the expectation
-under independent assortment.
+Until the design's **Open 1** is answered, the core computes the test
+as recommended there. For a sample of n kittens with two or more
+classes: χ² = Σ (O − E)² / E over the classes, with E = n × p; its
+degrees of freedom, the number of classes less one; its p-value, the
+probability that a χ² with those degrees of freedom is at least as
+large, from the regularized upper incomplete gamma function; and
+whether any E is under 5, which makes the test unreliable by Cochran's
+rule (research, section 7, R94; decided by the owner on 2 December
+2026). The same test against the probabilities under independent
+assortment, where linkage matters. With one class there is no test, and
+the function is not called. These use floating point, `Math.exp` and
+`Math.log`, and depend on no seed; the screen rounds them.
 
 ## 2. The TypeScript interface
 
 `fraction.ts`. An exact fraction in lowest terms, the denominator
-positive, both integers within `Number.MAX_SAFE_INTEGER`; the largest
-denominator a cross makes is 200² × 4⁹, about 10¹⁰ (design, D2). A
-result past the safe range is a defect, and throws.
+positive. To keep every number an exact integer, under 2⁵³:
+`multiply` divides each numerator by its common factor with the other
+fraction's denominator before it multiplies; `add` divides by the
+greatest common divisor of the two denominators before it multiplies.
+Every intermediate value is checked against `Number.MAX_SAFE_INTEGER`,
+and one past it is a defect, which throws. The largest denominator a
+cross makes is 200² × 4⁹ = 10,485,760,000 (design, D2).
 
 ```ts
 export interface Fraction { readonly num: number; readonly den: number }
@@ -162,7 +209,7 @@ export function multiply(a: Fraction, b: Fraction): Fraction;
 export function toNumber(f: Fraction): number;
 ```
 
-`cross.ts`. The recombination fraction, with its source in the comment
+`cross.ts`. The recombination fraction, with its source in a comment
 (research, section 6), and the two caps.
 
 ```ts
@@ -171,8 +218,8 @@ export const MAX_CLASSES = 256;
 export const MAX_SAMPLE = 10_000;
 ```
 
-A genotype whose order is its phase, and the one function that makes
-it; the parents, which throw a defect when the mother is not XX or the
+A genotype whose order is its phase, the one function that makes it,
+and the parents, which throw a defect when the mother is not XX or the
 father not XY.
 
 ```ts
@@ -190,15 +237,18 @@ export type FocusItem = "sex" | LocusId;
 export type Grouping = "dominance" | "genotype";
 ```
 
-The label of one item of a class.
+The label of one item of a class, with its marks.
 
 ```ts
-export type Label =
+export type Mark = "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "independenceAssumed";
+
+export type Label = { readonly marks: readonly Mark[] } & (
   | { readonly kind: "sex"; readonly sex: "female" | "male" }
   | { readonly kind: "x"; readonly alleles: readonly [OAllele, OAllele] | readonly [OAllele] } // O/o, O/Y
   | { readonly kind: "pair"; readonly locus: AutosomalLocus; readonly alleles: readonly [string, string] }
   | { readonly kind: "dash"; readonly locus: AutosomalLocus; readonly allele: string }
-  | { readonly kind: "either"; readonly locus: AutosomalLocus; readonly pairs: readonly (readonly [string, string])[] };
+  | { readonly kind: "either"; readonly locus: AutosomalLocus; readonly pairs: readonly (readonly [string, string])[] }
+);
 ```
 
 The implementer types the allele strings by locus, as `loci.ts` does
@@ -208,12 +258,12 @@ A class, the summary of an item out of focus, and the offspring.
 
 ```ts
 export interface OffspringClass {
-  /** Stable within a cross, "B:B/–|D:d/d"; a React key. */
+  /** Stable within a cross, "B:B/–|D:d/d"; the key of its row. */
   readonly key: string;
   /** One label per item in focus, in the order of the items. */
   readonly labels: readonly Label[];
   readonly probability: Fraction;
-  /** With r = 1/2, where linkage matters; otherwise null. */
+  /** With r = 1/2, when KIT and L are both in focus; otherwise null. */
   readonly independent: Fraction | null;
   readonly representative: Genotype;
 }
@@ -229,11 +279,12 @@ export interface Offspring {
   readonly grouping: Grouping;
   readonly classes: readonly OffspringClass[];
   readonly summaries: readonly Summary[];
+  /** Some class's probability differs from its `independent`. */
   readonly linkageMatters: boolean;
 }
 ```
 
-The count of classes, for the screen to say before it asks; the
+The count of classes, for the screen to check before it asks; the
 offspring, or the count when it passes the cap.
 
 ```ts
@@ -245,33 +296,41 @@ export function offspring(
 ): Result<Offspring, CrossError>;
 ```
 
-The sample's counts, one per class of `o`; a size out of 1 to
-`MAX_SAMPLE` is a defect.
+The sample's counts, one per class of `o`; a size that is not an
+integer from 1 to `MAX_SAMPLE` is a defect.
 
 ```ts
 export function sampleCounts(p: Parents, o: Offspring, size: number, seed: Seed): readonly number[];
 ```
 
-The test (**Open 2**).
+The test; fewer than two classes is a defect.
 
 ```ts
-export interface ChiSquare { readonly statistic: number; readonly df: number; readonly p: number }
+export interface ChiSquare {
+  readonly statistic: number;
+  readonly df: number;
+  readonly p: number;
+  /** Some expected count is under 5 (Cochran's rule, research R94). */
+  readonly smallExpected: boolean;
+}
 export function chiSquare(observed: readonly number[], expected: readonly Fraction[], size: number): ChiSquare;
 ```
 
 ## 3. The cases a reader might not expect
 
-- **Nothing in focus** gives one class, every kitten, with probability 1
+- **Nothing in focus** gives one class, every kitten, with probability 1,
   and every item in the summaries.
 - **A daughter's and a son's O** are classes of the one item O; the sex
   in focus beside O adds nothing and is not counted twice.
-- **The father's X** sits in the `maternal` slot of an XY genotype: it is
-  his mother's. The cross reads it as the X he passes, whatever its slot.
 - **A breed's genotype** comes in order of dominance; for a parent
   heterozygous at KIT and L that is a phase, the dominant alleles
-  together. No breed in `presets.json` is heterozygous at both.
+  together. None of the 69 entries of `presets.json` is heterozygous at
+  both.
 - **An XXY kitten** is not made: the cross has no nondisjunction (design,
   D3).
+- **Linkage that does not show**: a parent heterozygous at both KIT and
+  L, and still `linkageMatters` false, when the grouping joins what the
+  recombinants separate (section 4).
 
 ## 4. How it is verified
 
@@ -292,56 +351,81 @@ locus wild type in both parents unless said, the mother first.
 | c<sup>b</sup>/c × c<sup>b</sup>/c<sup>s</sup> | C, dominance | c<sup>b</sup>/c<sup>b</sup> or c<sup>b</sup>/c 1/2, c<sup>b</sup>/c<sup>s</sup> 1/4, c<sup>s</sup>/c 1/4 |
 | B/b × B/b<sup>l</sup> | B, dominance | B/– 3/4, b/b<sup>l</sup> 1/4 |
 | W/w⁺ B/b × w⁺/w⁺ b/b (domain spec, teaching presets) | B and KIT, dominance | B/b W/w⁺ 1/4, B/b w⁺/w⁺ 1/4, b/b W/w⁺ 1/4, b/b w⁺/w⁺ 1/4 |
-| S/w⁺ × S/w⁺ | KIT, dominance | S/S 1/4, S/w⁺ 1/2, w⁺/w⁺ 1/4: S/S and S/w⁺ are two classes (`genotype-and-reaction-norm.md`, section 1) |
+| S/w⁺ × S/w⁺ | KIT, dominance | S/S 1/4, S/w⁺ 1/2, w⁺/w⁺ 1/4: two classes of S (`genotype-and-reaction-norm.md`, section 1) |
+| Sp/sp × Sp/sp | Sp, dominance | Sp/– 3/4 marked `dominanceAssumed` and `independenceAssumed`, sp/sp 1/4 marked `independenceAssumed` |
+| S/w⁺ × w⁺/w<sup>g</sup> | KIT, dominance | S/w⁺ or S/w<sup>g</sup> 1/2 marked `pairAssumed`, w⁺/– 1/2 |
+| I/i × I/i | I, dominance | I/– 3/4 marked `dosageUnshown`, i/i 1/4 |
 
-Linkage, with r = 27/100; the mother's KIT pair and L pair written in
-her order, so S/w⁺ L/l is S L | w⁺ l:
+Linkage, with r = 27/100; each parent's KIT and L pairs written in its
+order, so S/w⁺ L/l is S L | w⁺ l:
 
-| cross | focus, grouping | classes | linkage matters |
+| cross | focus, grouping | classes | `linkageMatters` |
 |---|---|---|---|
-| S/w⁺ L/l × w⁺/w⁺ l/l | KIT and L, genotype | S/w⁺ L/l 73/200, S/w⁺ l/l 27/200, w⁺/w⁺ L/l 27/200, w⁺/w⁺ l/l 73/200; each `independent` 1/4 | yes |
-| S/w⁺ l/L × w⁺/w⁺ l/l, the other phase | same | S/w⁺ L/l 27/200, S/w⁺ l/l 73/200, w⁺/w⁺ L/l 73/200, w⁺/w⁺ l/l 27/200 | yes |
-| S/w⁺ L/l × S/w⁺ L/l, both S L \| w⁺ l | KIT and L, genotype | w⁺/w⁺ l/l (73/200)² = 5,329/40,000, against 1/16 unlinked; S/S L/L the same | yes |
-| S/w⁺ L/l × w⁺/w⁺ l/l | KIT alone | S/w⁺ 1/2, w⁺/w⁺ 1/2; L's summary L/l 1/2, l/l 1/2 | no |
-| S/w⁺ L/L × w⁺/w⁺ L/l | KIT and L, genotype | four classes of 1/4 | no |
+| S/w⁺ L/l × w⁺/w⁺ l/l | KIT and L, genotype | S/w⁺ L/l 73/200, S/w⁺ l/l 27/200, w⁺/w⁺ L/l 27/200, w⁺/w⁺ l/l 73/200; each `independent` 1/4 | true |
+| S/w⁺ l/L × w⁺/w⁺ l/l, the other phase | same | S/w⁺ L/l 27/200, S/w⁺ l/l 73/200, w⁺/w⁺ L/l 73/200, w⁺/w⁺ l/l 27/200 | true |
+| S/w⁺ L/l × S/w⁺ L/l, both S L \| w⁺ l | KIT and L, genotype | w⁺/w⁺ l/l (73/200)² = 5,329/40,000, `independent` 1/16; S/S L/L the same | true |
+| S/w⁺ L/l × w⁺/w⁺ L/L | KIT and L, dominance | S/w⁺ L/– 1/2, w⁺/w⁺ L/– 1/2 | false |
+| same | KIT and L, genotype | S/w⁺ L/L 73/200, S/w⁺ L/l 27/200, w⁺/w⁺ L/L 27/200, w⁺/w⁺ L/l 73/200 | true |
+| w⁺/w<sup>g</sup> L/l × w⁺/w⁺ l/l | KIT and L, dominance | w⁺/– L/l 1/2, w⁺/– l/l 1/2 | false |
+| W/S L/l × W/W L/L | KIT and L, dominance | W/– L/– 1 | false |
+| S/w⁺ L/l × w⁺/w⁺ l/l | KIT alone | S/w⁺ 1/2, w⁺/w⁺ 1/2; L's summary L/l 1/2, l/l 1/2 | false |
+| S/w⁺ L/L × w⁺/w⁺ L/l | KIT and L, genotype | four classes of 1/4 | false |
 
-The 73/200: a parental chromosome, (1 − 27/100)/2. The father w⁺/w⁺
-l/l gives w⁺ l always, so each kitten class is one gamete of the
-mother.
+The 73/200 is a parental chromosome, (1 − 27/100)/2. In the test cross
+the father w⁺/w⁺ l/l always gives w⁺ l, so each class of kittens is one
+gamete of the mother. In S/w⁺ L/l × w⁺/w⁺ L/L the father always gives w⁺
+L, so a kitten is L/L when the mother gave L: S/w⁺ L/L from her parental
+chromosome S L, w⁺/w⁺ L/L from her recombinant w⁺ L.
 
-Properties, with fast-check over random parents and focus: the
-classes' probabilities sum to 1; `classCount` equals the length of
-`classes`; each summary equals the Mendelian distribution of its unit
-computed without linkage; with r set to 1/2, every class of KIT and L
-equals the product of the two loci's distributions; the representative
-of each class falls in it; `offspring` gives the error exactly when the
-count passes 256.
+Representatives: W/w⁺ × w⁺/w⁺ at KIT, KIT out of focus and B in focus,
+draws every class w⁺/w⁺; S/w⁺ L/l × w⁺/w⁺ l/l, KIT alone in focus,
+draws S/w⁺ with L/l and w⁺/w⁺ with l/l.
+
+Properties, with fast-check over random parents and focus: the classes'
+probabilities sum to 1; `classCount` equals the length of `classes`;
+each summary equals the Mendelian distribution of its unit computed
+without linkage; each class's `independent` equals the product of the
+two loci's own distributions; `linkageMatters` is true exactly when some
+class's `probability` differs from its `independent`; the
+representative of each class falls in it; `offspring` gives the error
+exactly when the count passes 256; `multiply` and `add` agree with exact
+arithmetic on random fractions up to the largest denominator.
 
 At `sampleCounts`: the counts sum to the size; a fixed seed, parents,
 focus and size give fixed counts, written in the test and checked in
 Playwright in Chromium, Firefox and WebKit; the counts of a sample of
 100 equal those of the first 100 kittens of a sample of 1,000 from the
-same seed; over 10,000 kittens of the test cross above, each count
-within four standard deviations of its expected count.
+same seed; over 10,000 kittens of the test cross S/w⁺ L/l (S L | w⁺ l)
+× w⁺/w⁺ l/l, KIT and L in focus by genotype, each count within four
+standard deviations of its expected count.
 
-At `chiSquare`: observed 30, 10 against 3/4, 1/4 of 40 gives χ² = 0,
-df 1, p = 1; observed 20, 20 against the same gives χ² = 13.33…, df 1,
-p ≈ 0.00026.
+At `chiSquare`:
+- observed 30, 10 against 3/4, 1/4 of 40: χ² = 0, df 1, p = 1,
+  `smallExpected` false;
+- observed 20, 20 against the same: χ² = 13.333, df 1, p ≈ 0.00026;
+- observed 60, 15, 20, 5 against 9/16, 3/16, 3/16, 1/16 of 100: expected
+  56.25, 18.75, 18.75, 6.25, χ² = 0.25 + 0.75 + 0.0833 + 0.25 = 1.333,
+  df 3, p = 0.7212, `smallExpected` false;
+- observed 7, 1 against 3/4, 1/4 of 8: expected 6 and 2, `smallExpected`
+  true.
 
-## 5. Open points
+## 5. Decided points and open points
 
-1. **r = 27/100**, the design's Open 1: estimated from the map, not
-   measured in a cross (research, section 6). Meanwhile: 27/100.
-2. **The chi-square test** and the expectation under independent
-   assortment, the design's Open 2. Meanwhile: `chiSquare` and
-   `independent` as above.
+Decided by the owner on 2 December 2026: r = 27/100, with linked results
+shown as whole percentages and the range 0.14 to 0.38 in the screen's
+note; Cochran's rule as reference R94 of the research, and the test
+marked when an expected count is under 5 (design, section 8, decisions
+5 and 6).
+
+Open: **the chi-square test and the expectation under independent
+assortment**, the design's Open 1. Meanwhile: `chiSquare` and
+`independent` as above.
 
 ## 6. Not in this spec
 
-- The words of the classes and their notation, "B/–" with its dash: the
-  screen spec and `.claude/skills/coding/i18n.md`.
-- Drawing a kitten, from the representative: `reactionNorm`,
-  `phenotype` and `planCat`, unchanged.
-- A cross in a link: the design's Open 3.
+- The words of the classes and of the marks, and the notation "B/–":
+  the screen spec and `.claude/skills/coding/i18n.md`.
+- Drawing a kitten from its representative: the chain, unchanged.
+- A cross in a link: the design's Open 2.
 - Linkage of other pairs: the research's pairs of the extended loci
   (section 6) wait for those loci.
