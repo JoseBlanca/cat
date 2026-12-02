@@ -1387,14 +1387,22 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   await expect(complementToggle(page, "es")).toBeFocused();
   await expectFocusUncovered(page, true);
 
-  // Scrolled to the L locus, the cat's picture is still in the window.
+  // Scrolled to the end of the page, where the L locus is, the cat's
+  // picture is still in the window. The end, and not just enough to show L,
+  // since without the hint above the editor (removed on 2 December 2026)
+  // L shows after too short a scroll to test that the picture stays.
   const lLocus = toggle(
     page,
     text("genotypeEditor.allele2", "es", { locus: locusLabel("L", "es") }),
   );
-  await lLocus.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
   await expect(lLocus).toBeInViewport();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
+  // The whole page scrolls about 110 px at this size since the hint above
+  // the editor went and the notes moved inside "Why?" (2 December 2026);
+  // the picture's top is below that, so it is checked whole in the window.
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(90);
   const box = await catImage(page, "es").boundingBox();
   expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
   expect((box?.y ?? 0) + (box?.height ?? 1000)).toBeLessThanOrEqual(600);
