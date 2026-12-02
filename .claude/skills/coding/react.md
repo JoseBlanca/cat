@@ -185,7 +185,7 @@ What each one is for here, to be confirmed by the screen specs:
 | the alleles of a locus, two to six | `RadioGroup` with `Radio` | every allele in sight, which teaches that a locus has several; arrows move between them; the symbol drawn by `AlleleSymbol` |
 | the two alleles of a genotype | two `RadioGroup`s, or a `Select` per allele where there are many | a choice of the screen spec |
 | the sex, female, male, XXY | `RadioGroup` | |
-| a preset, a breed or a teaching cross | `Select` with `ListBox`, or a `Menu` when it is an action | |
+| a preset, a breed or a teaching cross | the browser's own `<select>`, which is the whole widget; a `Menu` when it is an action | React Aria's `Select` cost 21.2 KB gzipped of the builder's 200 (`docs/specs/ui/breed-menu.md`, decision 6) |
 | another cat of the same genotype | `Button`, "Another cat", which draws a new seed | |
 | what a step of the explanation adds | `Disclosure`, `DisclosurePanel` | |
 | the help of a locus, a card | `DialogTrigger` with a `Popover` or a `Modal` and a `Heading slot="title"` | focus goes in and comes back; Escape closes |
