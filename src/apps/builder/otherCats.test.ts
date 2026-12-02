@@ -8,7 +8,7 @@ import {
 import { phenotype } from "../../core/phenotype.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
 import { planCat } from "../../render/planCat.ts";
-import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
+import { catPalette } from "../../ui/cat/catPalette.ts";
 import type { Language } from "../../ui/language.ts";
 import { otherCatName, otherCatTraits } from "./otherCats.ts";
 
@@ -33,7 +33,7 @@ const TORTIE_XX: SexChromosomes = {
 /** The traits of a genotype's cat for a seed, in `language`. */
 function traits(genotype: Genotype, seed: number, language: Language): string {
   const cat = phenotype(reactionNorm(genotype), { seed });
-  return otherCatTraits(cat, planCat(cat, CAT_PALETTE), language);
+  return otherCatTraits(cat, planCat(cat, catPalette()), language);
 }
 
 // The seeds and what they give were computed on 2 December 2026 with
@@ -98,7 +98,7 @@ describe("the name of a small cat", () => {
     const cat = phenotype(reactionNorm(genotypeOf({ KIT: ["S", "S"] })), {
       seed: 1,
     });
-    const plan = planCat(cat, CAT_PALETTE);
+    const plan = planCat(cat, catPalette());
     expect(otherCatName(1, cat, plan, "en").text).toBe(
       "Other cat 2: white of grade 7 of 10",
     );

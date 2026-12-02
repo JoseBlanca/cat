@@ -44,7 +44,6 @@ import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import { PictureButton } from "../../ui/widgets/PictureButton.tsx";
-import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import { homeHref } from "../../ui/siteLinks.ts";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
