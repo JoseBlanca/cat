@@ -29,7 +29,9 @@ gene panel, and the editor is smaller, its row labels without the word
 **Amended by the owner on 1 December 2026**, after the builder was
 published (`genotype-editor.md`, amendment D): the editor's menus become
 toggles, and the button's line is one sentence with a "Why?" that opens
-the rest. It serves the
+the rest. **Amended, draft, 2 December 2026** (section 9): the re-roll
+button gives way to a row of four other cats of the same genotype under
+the cat, shown only when the genotype leaves something to chance. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
@@ -437,7 +439,7 @@ With the gene panel (phase 6), the layout keeps these constraints:
 
 ## 7. Open points
 
-Both come from `phenotype.md`, section 6, and are listed there too. The
+The first two come from `phenotype.md`, section 6, and are listed there too. The
 colour of a non-blue eye under W, open before, is settled: gold.
 
 1. **The eyes of W/S and W/w<sup>g</sup> cats**, drawn with the weights
@@ -447,6 +449,17 @@ colour of a non-blue eye under W, open before, is settled: gold.
 2. **Whether to rename the type `Environment` `Residual`.** It changes
    the code's names, not the screen, which says "chance and genes we
    don't model" either way. Meanwhile: `Environment`.
+3. **The first cat shows no row** (section 9). The first cat is the
+   wild type, which leaves nothing to chance, so a visitor sees the row
+   only after choosing S, W or a tortoiseshell; the inactive button had
+   at least shown, from the first moment, that chance had a place.
+   Options: keep the wild type, as approved, and let the row appear with
+   the first allele that brings it; or open on a cat that shows the row,
+   a calico female, S/w<sup>+</sup> O/o XX, at the cost of a first cat
+   that is no longer the wild type the editor starts from, and a first
+   screen with more to read. Recommended, and done meanwhile: keep the
+   wild type, whose editor reads as wild type at every locus; the row's
+   appearance on the first S or tortoiseshell is announced and seen.
 Decided: whether the inactive button also says why in visible text,
 open in the revision after phase 6. The owner decided on 1 December
 2026: colour only, with `aria-disabled`, the button focusable and the
@@ -468,3 +481,296 @@ reason for screen readers; no visible line.
 - **A page on eye colour and the coat genes**, which explains the fixed
   gold. A later piece.
 - The export as SVG and PNG; presets; the cross and the problems.
+
+## 9. Amendment of 2 December 2026: four other cats under the cat
+
+**State: draft, 2 December 2026.** Not yet revised by a spec-reviewer
+or a first-reader, nor approved. Once approved, it replaces what sections
+1 to 6 say of the re-roll button, its inactive state and its line; until
+then those sections describe the code as it is.
+
+### What changes, and why
+
+The re-roll button showed one other cat per press, so a student saw the
+range of one genotype only by pressing it many times and remembering the
+cats. The owner decided on 2 December 2026:
+1. The re-roll button is replaced by a **row of four small cats** under
+   the cat, the row as wide as the cat, so that what the environment
+   varies is seen at once: one genotype, a range of cats, phenotype =
+   reaction norm + environment. Each small cat has the genotype of the
+   cat above it and an environment, a seed, of its own.
+2. The row appears only when the reaction norm leaves something to
+   chance, when the plan's `seeded` is not empty (`plan-cat.md`, section
+   5): graded white of S, the patches of a tortoiseshell, the eyes of a
+   cat white by W. When nothing is left to chance the row is absent, and
+   **no line says so**.
+3. Pressing a small cat, or activating it with the keyboard, makes it the
+   **main cat**, the large one drawn under "The cat", whose description
+   and notes the page shows.
+
+The session recommended three more points, which the owner was told on 2
+December 2026 and did not object to; they are this spec's choices:
+4. **A press swaps.** The main cat takes the place of the small cat
+   pressed, so no cat the user has seen is lost, and a second press
+   brings the first back, which lets a student compare two cats large.
+5. **"Four other cats" / "Otros cuatro gatos"**, a small button under the
+   row, replaces the four small cats with four new ones; the main cat
+   stays. Without it a rare outcome would often be missed: odd eyes, or
+   neither eye blue, in a W/W cat have weights of 18% and 12%
+   (`phenotype.md`, section 1), and four cats show no cat of the 12%
+   with probability 0.88⁴ ≈ 0.60.
+6. **The size.** A small cat is about 80 CSS pixels wide on a wide
+   screen and 65 to 70 at 320 pixels (section "Narrow screens" below).
+   The eyes of a white cat cannot be told apart at that size; a press
+   brings the cat large, and the button's name says its eyes.
+
+### The seeds
+
+The page holds five seeds, the main cat's and the four of the row, with
+the genotype and the spare X, once (`docs/architecture.md`, invariant
+3): the choice gains `others`, four seeds in the order of the row. All
+five come from `randomSeed` (`src/ui/randomSeed.ts`), the main cat's
+first and then the row's from left to right in the order of the page, so
+that a flow of Playwright that fixes the browser's random source knows
+every cat.
+
+- **A change of the genotype keeps all five seeds.** Each of the five
+  cats keeps its environment, so a change of one allele shows what that
+  allele does in five environments: O/o added to an S/w<sup>+</sup>
+  female keeps each cat's grade of white and adds patches, since each
+  purpose has its own stream (`phenotype.md`, section 2). A change of a
+  masked allele leaves all five cats as they were, and "The cat looks the
+  same." stays true of the row too. This is what the re-roll's seed did
+  until now.
+- **When the row is absent, its seeds stay**, so a genotype that leaves
+  nothing to chance and then one that does show the same four cats as
+  before.
+- **A press of a small cat** exchanges its seed with the main cat's.
+- **"Four other cats"** draws four new seeds; the main cat's stays.
+- **Two small cats can look the same**, and are not redrawn to differ:
+  the row is a sample of the range, and its frequencies are part of the
+  lesson. A W/w<sup>+</sup> cat has neither eye blue in 70% of
+  environments, so four small cats are all gold-eyed in 0.70⁴ ≈ 24% of
+  rows; redrawing until they differ would show odd eyes as often as gold.
+- **The link of piece 3 carries the main cat's seed only** (`s`,
+  `docs/architecture.md`, section 8): a link or a reload gives the same
+  main cat and four new small ones. A link is for sending a cat; the row
+  is drawn again from the reaction norm in a moment. If a teacher needs
+  the same row on every screen of a class, piece 3 can add an optional
+  parameter for the four seeds without breaking links already sent.
+
+### What the screen shows
+
+Under the main cat, when the reaction norm leaves something to chance,
+in this order:
+- **The row**, a group of four buttons, each one small cat drawn by
+  `Cat` from its own plan, on the stage's ground, whose outline keeps 3:1
+  against it as the main cat's does (`.claude/skills/coding/css.md`).
+  None of the four is marked as chosen: the chosen one is the main cat.
+- **"Four other cats"**, a text button.
+- **The line**, one sentence, which takes the place of the button's line:
+  "These cats have the same genotype; their differences come from chance
+  and genes we don't model." It keeps the owner's words for the
+  environment.
+- **"Why?"**, the same disclosure with the same text
+  (`builder.reroll.whyText`, kept under a new key): the patches, the
+  grade of white and the eyes under W.
+
+When nothing is left to chance, none of the four is drawn: no row, no
+button, no line and no "Why?". The "Why?" explains what the row shows,
+so without the row it would explain nothing on the screen.
+
+The note on fixed eyes loses its last clause, "and the button does not
+change it", since there is no button; the row shows the same gold on
+every cat of a genotype whose eyes no locus decides.
+
+The `Cat` component gains one option, `decorative`: drawn inside a
+button, a small cat has no `<title>`, `<desc>` or `role="img"`, and is
+hidden from screen readers (`aria-hidden="true"`), since the button
+names it (`plan-cat.md`, section 6, which this amendment adds to). Each
+cat keeps its own copy of the artwork with the suffix of its ids, so the
+masks of one cat do not cut another (`docs/architecture.md`, section 9).
+
+### The states
+
+| state | what the user sees | what they can do |
+|---|---|---|
+| first open | the wild type, XY; it leaves nothing to chance, so no row, no line and no "Why?" (**Open 3**) | change an allele: the row appears when S, W or a tortoiseshell is chosen |
+| nothing to chance | wild type, w<sup>g</sup>/w<sup>g</sup>, a white cat with forced eyes (W with c<sup>s</sup>/c<sup>s</sup> or c<sup>b</sup>/c<sup>s</sup>), c/c, a pointed cat without S and without O/o: the main cat alone | change alleles |
+| tortoiseshell | O/o in XX or XXY: four small cats whose patches fall elsewhere | press one; draw four others |
+| S white | S/w<sup>+</sup>, S/w<sup>g</sup>, S/S: four small cats with their grades; the grade note speaks of the main cat | press one to read its grade in the note |
+| calico | both of the above | as above |
+| W eyes | W/W, W/S, W/w<sup>+</sup>, W/w<sup>g</sup>, and W with c<sup>b</sup>/c<sup>b</sup>: four white cats, the eyes of each too small to read; each button's name says them | press one to see its eyes large; draw four others to meet a rare outcome |
+| albino or pointed | c/c: no row (forced pale blue eyes, white coat). A pointed cat: a row only with S or O/o, which show on its pale body | as the state it is in |
+| after a press | the pressed cat is the main cat, with its description and notes; the old main cat is in its place in the row; the focus stays on the button pressed | press it again to swap back |
+| narrow, 320 px | one column: the small picture of the main cat kept in view at the top, then the row, the whole width of the column, each cat 65 to 70 px wide; the button, the line and "Why?"; then the editor; nothing scrolls sideways | as on a wide screen |
+| narrow, while editing | the picture of the main cat stays in view at the top as before; the row does not, and is seen by scrolling back up | press a small cat: the picture in view changes |
+| the other language | the same, in Spanish; "Otros cuatro gatos" and the line fit at 320 px | |
+
+On a narrow screen the row is not kept in view with the picture: at 320
+× 568 the picture is 170 px high, 30% of the window, and the row would
+add about 60 px more, so 40% of the window would cover the editor while
+choosing.
+
+### Narrow screens
+
+On a wide screen the row is as wide as the main cat. On one column the
+main cat is as small as 30% of the window's height allows (section 6),
+narrower than the column, so the row takes the width of the column, as
+the stage does: 288 px at 320, less the stage's padding, four cats of
+about 65 px with gaps of 4 px, each about 52 px high, above the 44 px of
+a finger's target.
+
+### Its words
+
+New, and removed (`builder.reroll`, `builder.reroll.about`,
+`builder.reroll.nothing`). `builder.reroll.why` and `.whyText` keep their
+texts under the keys `builder.others.why` and `builder.others.whyText`.
+
+| key | es | en |
+|---|---|---|
+| `builder.others.label` (the group's name) | Otros gatos con este genotipo | Other cats with this genotype |
+| `builder.others.about` (the line) | Estos gatos tienen el mismo genotipo; sus diferencias vienen del azar y de genes que no modelamos. | These cats have the same genotype; their differences come from chance and genes we don't model. |
+| `builder.others.cat` (a small cat's name) | Otro gato {n}: {traits} | Other cat {n}: {traits} |
+| `builder.others.swap` (each small cat's description) | Al pulsarlo pasa a ser el gato principal, y el principal ocupa su lugar. | Pressing it makes it the main cat, and the main cat takes its place. |
+| `builder.others.new` | Otros cuatro gatos | Four other cats |
+| `builder.eyes.fixed` | Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color. | The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them. |
+
+{traits} names what the environment set in that cat, and nothing the
+genotype set, which is the same in all five and is in the main cat's
+description. Its parts, joined by "; ", in this order, each when it
+applies:
+
+| part | when | es | en |
+|---|---|---|---|
+| grade | white `graded` | blanco de grado {grade} de 10 | white of grade {grade} of 10 |
+| eyes | eyes `drawnUnderW` | ojos de color {colour} / un ojo azul y otro {colour} | {colour} eyes / one blue eye, one {colour} |
+| patches | a tortoiseshell | las manchas en otro sitio | the patches elsewhere |
+
+So an S/S calico's small cat is "Other cat 2: white of grade 7 of 10;
+the patches elsewhere", and a W/W cat's "Otro gato 3: un ojo azul y otro
+dorado". The edge of the white, which the seed also moves, is not named:
+the grade says what a student compares.
+
+**The announcements**, one per action, in the status region:
+
+| key | es | en |
+|---|---|---|
+| `builder.announce.swapped` | El otro gato {n} es ahora el principal, y el de antes ocupa su lugar. {cat} | Other cat {n} is now the main cat, and the one before takes its place. {cat} |
+| `builder.announce.newOthers` | Otros cuatro gatos con este genotipo. | Four other cats with this genotype. |
+| `builder.announce.othersShown` | Ahora hay otros cuatro gatos con este genotipo. | There are now four other cats with this genotype. |
+
+{cat} is "The cat changed." or "The cat looks the same." by `samePlan`
+of the old and the new main cat, since two cats of the row can look the
+same. After a change of the genotype that makes the row appear, the
+announcement of the toggle gains `builder.announce.othersShown` after
+{cat}: "KIT (white), first allele: S, white spotting. The cat changed.
+There are now four other cats with this genotype." A change that removes the row
+announces nothing more, as the owner decided that nothing says so.
+
+### Accessibility
+
+- **The group** is a `role="group"` named by `builder.others.label` and
+  described by the line, one sentence; the four cats are not described
+  in full, since each button's name holds only what differs from the
+  main cat (WCAG 1.1.1).
+- **Each small cat** is a React Aria `Button` named by
+  `builder.others.cat` and described by `builder.others.swap`; the
+  drawing inside it is hidden from screen readers. Enter and Space
+  activate it, as a pointer press does.
+- **Keyboard order**: the link to the home page, the four small cats
+  from left to right, "Four other cats", "Why?", then the editor; the
+  main cat takes no focus. Four plain buttons were chosen over one
+  toolbar entered with Tab and moved through with the arrow keys: they
+  need no instruction, at the cost of four more presses of Tab before
+  the editor.
+- **After a press** the focus stays on the button pressed, which now
+  holds the old main cat, so a second press swaps back. After "Four
+  other cats" it stays on that button.
+- **Focus visible and not hidden** (WCAG 2.4.7, 2.4.11): each small cat
+  shows the focus ring of the site; under the sticky picture, at every
+  width, the row's controls keep the scroll margin the height of the
+  picture that the controls of the cat's column keep now (section 5).
+- **Target size** (WCAG 2.5.8): a small cat is at least 44 px high at
+  every width; "Four other cats" at least 24 px high, and 44 on a narrow
+  or a touch screen, as "Why?".
+- **Colour**: no state of the row is shown by colour, since none of the
+  four is selected; what the eyes of a small white cat are, which the
+  drawing shows only by colour, and too small to see, is in its name
+  (WCAG 1.4.1).
+
+### The cost of drawing five cats
+
+Every change of the genotype redraws five cats, and a cat with white
+runs a turbulence, a displacement and two blurs in the browser
+(`docs/architecture.md`, section 12). Measured on 2 December 2026, before
+this amendment, with the genotypes not recorded: 8 cats took 28 to 35 ms
+in WebKit on the owner's Mac, and 24 cats 106 to 124 ms in Chromium with
+its processor slowed four times. That is 3.5 to 5.2 ms a cat; if the
+cost grows in proportion, five cats take 18 to 26 ms, under the 50 ms of
+section 12.
+
+It is measured again once the row is built, on the built site
+(`vite preview`), by a Playwright script that is not part of the tests,
+since a time varies too much from run to run to pass or fail a build:
+an S/S O/o XX calico, the heaviest cat, with its row; 20 presses of the
+B toggle, which redraws all five; for each, the time from the press to
+the second animation frame after it, when the five are painted; the
+median and the longest, in Chromium with the processor slowed four
+times, the stand-in for a school laptop, and in WebKit and Firefox. The
+figures go into this section with the machine and the versions.
+
+Over 50 ms, the four small cats are drawn after the main cat, in a later
+render (React's `useDeferredValue`), so the main cat and the
+announcement come first and the row follows; this changes nothing a user
+is told. If it is still over, the remedy changes the drawing of the
+small cats, and comes back to the owner.
+
+The download grows by the code of the row and its twelve texts, well
+under 1 KB gzipped against the 21.4 KB left in the budget of 200 KB
+(`docs/architecture.md`, section 14).
+
+### How it is verified
+
+By the flows of Playwright in `e2e/builder.spec.ts`, with the seeds
+fixed, in both languages and the three engines, axe on every state with
+a row. The flows of the re-roll button are removed.
+- **Absent**: at first open and for c/c, w<sup>g</sup>/w<sup>g</sup> and
+  W with c<sup>s</sup>/c<sup>s</sup>, no group named
+  `builder.others.label`, no button `builder.others.new`, no line, no
+  "Why?", and no text of `builder.reroll.nothing` anywhere.
+- **Appears**: from the wild type, a press of the S toggle to S: the
+  group with four buttons, each name with a grade; the announcement ends
+  with `builder.announce.othersShown`.
+- **Swap**: in an S/S cat with seeds fixed, a press of the second small
+  cat gives the main cat's description the grade the button's name had,
+  and the button the grade the main cat had; a second press restores
+  both; the announcement is `builder.announce.swapped` with n = 2.
+- **Four others**: with the next four seeds fixed, a press changes the
+  four names to those of the new seeds and leaves the main cat's
+  description as it was.
+- **A genotype change keeps the seeds**: in an S/S cat, a press of B to
+  b leaves the grade in all five names and descriptions as it was.
+- **W eyes**: a W/W cat with seeds that give each of the three outcomes:
+  each button's name says the eyes its cat is drawn with.
+- **Keyboard**: from the link to the home page, Tab reaches the four
+  small cats, "Four other cats" and "Why?" in that order, then the
+  editor; Enter and Space each swap.
+- **Many cats on one page**: with a calico's row shown, every id in the
+  page is unique, and the main cat's patches and white edge give the
+  path data that the plan gives in node, as the test of "The same cat in
+  every engine" does for one cat (`.claude/skills/coding/testing.md`).
+- **At 320 × 568**: the row on one line, each small cat at least 44 px
+  high, nothing scrolls sideways, in both languages.
+
+And it is seen in a running browser, as CLAUDE.md asks: a tortoiseshell,
+an S/S cat and a W/W cat, a press and "Four other cats", at 320 px and
+wide, in both languages and both themes.
+
+### Other documents
+
+Use case B2 is amended in the same commit. When this amendment is
+approved, the sentences that name the re-roll button in
+`docs/architecture.md`, section 1, and in `phenotype.md`, section 2,
+change to the row; neither changes a layer, an interface between layers
+or an invariant.
