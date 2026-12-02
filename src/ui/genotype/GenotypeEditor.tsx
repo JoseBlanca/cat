@@ -51,7 +51,11 @@ import {
   type LocusId,
   type OAllele,
 } from "../../core/loci.ts";
-import { allelesInView, reactionNorm } from "../../core/reactionNorm.ts";
+import {
+  type AlleleInView,
+  allelesInView,
+  reactionNorm,
+} from "../../core/reactionNorm.ts";
 import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
 import { alleleMessage } from "../text/AlleleSymbol.tsx";
@@ -678,17 +682,20 @@ function alleleToggleName<L extends LocusId>(
  * The line under a row after a press, on a narrow screen: the alleles of
  * the cat at the locus, in the order of the row, each with its name, and
  * the hidden ones marked, as `allelesInView` of the core decides: "C full
- * colour · cb sepia (Burmese) (hidden)" (amendment D).
+ * colour · cb sepia (Burmese) (hidden)" (amendment D); the partner of a
+ * single W "(hidden in the coat; it changes the odds of blue eyes)", and
+ * the research's mark after, "[inferred]", where the core gives one.
  */
 function pressedLine<L extends LocusId>(
   locus: L,
   alleles: readonly AlleleOf[L][],
   { genotype, language }: RowShared,
 ): Message {
-  const shows = new Map<string, boolean>(
-    allelesInView(reactionNorm(genotype), locus).map(
-      ({ allele, shows: seen }) => [allele, seen],
-    ),
+  const inView = new Map<string, AlleleInView<L>>(
+    allelesInView(reactionNorm(genotype), locus).map((answer) => [
+      answer.allele,
+      answer,
+    ]),
   );
   const parts = alleles.map((allele) => {
     const named = joinMessages(
@@ -698,11 +705,24 @@ function pressedLine<L extends LocusId>(
       ],
       " ",
     );
-    return shows.get(allele) === false
-      ? formatMessage(ui["genotypeEditor.pressed.hidden"], language, {
-          allele: named,
-        })
-      : named;
+    const answer = inView.get(allele);
+    if (answer === undefined || answer.shows) return named;
+    const hidden = formatMessage(
+      answer.changesEyeOdds
+        ? ui["genotypeEditor.pressed.hiddenEyes"]
+        : ui["genotypeEditor.pressed.hidden"],
+      language,
+      { allele: named },
+    );
+    return answer.mark === null
+      ? hidden
+      : formatMessage(genes["genes.panel.marked"], language, {
+          text: hidden,
+          mark: formatMessage(
+            genes[`genes.panel.mark.${answer.mark}`],
+            language,
+          ),
+        });
   });
   const [first, second] = parts;
   if (first === undefined) {

@@ -627,21 +627,42 @@ function eyesOf(tyr: TyrClass, kit: Alleles<KitAllele>): Eyes {
 }
 
 /**
+ * How sure the research is of what an answer of `allelesInView` says,
+ * where it is not shown in cats: `inferred`, research 11.3's "cat,
+ * inferred"; `suggested`, research 11.2's "suggested by the data"
+ * (`docs/specs/data/gene-pages.md`, section 3).
+ */
+export type InViewMark = "inferred" | "suggested";
+
+/**
  * An allele the cat carries at a locus, and whether it shows in the cat
  * (`docs/specs/ui/genotype-editor.md`, section 7, "Shows or hidden").
  */
 export interface AlleleInView<L extends LocusId> {
   /** The allele, once even when the cat carries two copies. */
   readonly allele: AlleleOf[L];
-  /** Whether the allele shows in the cat; false when it is hidden. */
+  /** Whether the allele shows in the coat; false when it is hidden. */
   readonly shows: boolean;
+  /**
+   * Whether the allele, hidden in the coat, changes the odds of blue
+   * eyes: the partner of W in W/w+, W/S and W/w^g, when the eyes step
+   * leaves the eyes to the KIT pair.
+   */
+  readonly changesEyeOdds: boolean;
+  /**
+   * `suggested` with `changesEyeOdds` (research, section 11.2, KIT;
+   * `gene-pages.md`, Decision 14); `inferred` for an allele of B hidden
+   * by a coat orange all over and by no white coat (research, section
+   * 11.3, O); null otherwise.
+   */
+  readonly mark: InViewMark | null;
 }
 
 /**
  * The alleles the cat carries at `locus`, in order of dominance, each
  * with whether it shows, read from the reaction norm and its steps and
  * never from the genotype (`docs/architecture.md`, invariant 10). An
- * allele is hidden for one of three causes:
+ * allele is hidden for one of five causes:
  * - dominance: in a pair x/y, x is hidden when the class of x/y equals
  *   the class of y/y, or, when x is not the wild type, the class of y
  *   with the wild type: a in A/a, c in c^s/c, w^g in S/w^g (research,
@@ -664,6 +685,12 @@ export interface AlleleInView<L extends LocusId> {
  *
  * A cat with W and c/c is white for two reasons, and both W and c show.
  *
+ * Two answers say more (decided by the owner on 2 December 2026): the
+ * partner of a single W, hidden in the coat, changes the odds of blue
+ * eyes when TYR does not force them, `changesEyeOdds` with the mark
+ * `suggested`; and the alleles of B that an orange coat hides, and no
+ * white coat, carry the mark `inferred`.
+ *
  * Never throws for a norm made by `reactionNorm`.
  */
 export function allelesInView<L extends LocusId>(
@@ -671,16 +698,38 @@ export function allelesInView<L extends LocusId>(
   locus: L,
 ): readonly AlleleInView<L>[] {
   const { carried, hiddenByDominance } = pairAt(norm, locus);
-  const masked =
-    maskedByWhite(norm, locus) ||
-    maskedByPattern(norm, locus) ||
-    maskedByOrange(norm, locus);
+  const byWhite = maskedByWhite(norm, locus);
+  const byOrange = maskedByOrange(norm, locus);
+  const masked = byWhite || maskedByPattern(norm, locus) || byOrange;
+  // B under orange is inferred (research, section 11.3, O); a white coat
+  // that hides it too is shown in cats, and its reason holds.
+  const inferred = locus === "B" && byOrange && !byWhite;
+  const partnerOfW = partnerOfWForEyes(norm);
   return ALLELES[locus]
     .filter((allele) => carried.includes(allele))
-    .map((allele) => ({
-      allele,
-      shows: !masked && !hiddenByDominance.has(allele),
-    }));
+    .map((allele) => {
+      const changesEyeOdds = locus === "KIT" && allele === partnerOfW;
+      return {
+        allele,
+        shows: !masked && !hiddenByDominance.has(allele),
+        changesEyeOdds,
+        mark: changesEyeOdds ? "suggested" : inferred ? "inferred" : null,
+      };
+    });
+}
+
+/**
+ * The partner of a single W when the eyes step leaves the eyes to the KIT
+ * pair, the one whose dose changes the odds of blue eyes (a W/W cat has
+ * other odds than a W/w+, W/S or W/w^g one; research, section 11.2, KIT,
+ * suggested by the data); null when the cat has no W, has W/W, or TYR
+ * forces its eyes.
+ */
+function partnerOfWForEyes(norm: ReactionNorm): KitAllele | null {
+  const { eyes } = stepOf(norm, "eyes");
+  if (eyes.kind !== "kitWhite") return null;
+  const [, partner] = eyes.kit;
+  return partner === "W" ? null : partner;
 }
 
 /** The alleles of a locus read from the steps, and those its dominance hides. */

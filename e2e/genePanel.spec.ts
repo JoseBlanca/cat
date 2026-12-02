@@ -80,10 +80,12 @@ function termButton(page: Page, language: Language, word: string): Locator {
 async function marks(page: Page, language: Language): Promise<string[]> {
   const carried = text("genes.panel.carried", language);
   const hidden = text("genes.panel.carriedHidden", language);
+  const eyes = `${text("genes.panel.carriedEyes", language)} ${text("genes.panel.mark.suggested", language)}`;
+  const inferred = `${hidden} ${text("genes.panel.mark.inferred", language)}`;
   return panel(page, language)
     .getByRole("listitem")
     .evaluateAll(
-      (items, [shows, hides]) =>
+      (items, [shows, hides, changesEyes, hidesInferred]) =>
         items.flatMap((item) => {
           const head = item.querySelector("p");
           const spans = [...(head?.querySelectorAll(":scope > span") ?? [])];
@@ -91,9 +93,11 @@ async function marks(page: Page, language: Language): Promise<string[]> {
           const mark = spans[1]?.textContent ?? "";
           if (mark === shows) return [`${symbol}:shows`];
           if (mark === hides) return [`${symbol}:hidden`];
+          if (mark === changesEyes) return [`${symbol}:hidden:eyes:suggested`];
+          if (mark === hidesInferred) return [`${symbol}:hidden:inferred`];
           return [];
         }),
-      [carried, hidden] as const,
+      [carried, hidden, eyes, inferred] as const,
     );
 }
 
@@ -189,7 +193,10 @@ for (const language of ["en", "es"] as const) {
     await setPair(page, language, "C", "C", "C");
     await setPair(page, language, "B", "B", "b");
     await setPair(page, language, "KIT", "W", "wwt");
-    expect(await marks(page, language)).toEqual(["W:shows", "w+:hidden"]);
+    expect(await marks(page, language)).toEqual([
+      "W:shows",
+      "w+:hidden:eyes:suggested",
+    ]);
     await row(page, language, "B").hover();
     await expect(locusHeading(page, language, "B")).toBeVisible();
     expect(await marks(page, language)).toEqual(["B:hidden", "b:hidden"]);

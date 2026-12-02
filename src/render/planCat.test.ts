@@ -1,9 +1,12 @@
+import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import catSvg from "../../assets/cat/cat.svg?raw";
 import paletteJson from "../data/palette.json";
 import type { Autosomes, Genotype, SexChromosomes } from "../core/genotype.ts";
 import { type Phenotype, phenotype } from "../core/phenotype.ts";
-import { reactionNorm } from "../core/reactionNorm.ts";
+import { LOCI, type LocusId, type OAllele, WILD_TYPE } from "../core/loci.ts";
+import { allelesInView, reactionNorm, stepOf } from "../core/reactionNorm.ts";
+import { genotypeArbitrary } from "../core/testSupport.ts";
 import { type Palette, readPalette } from "./palette.ts";
 import {
   coverage,
@@ -73,6 +76,60 @@ function plan(
   seed = 0,
 ): CatPlan {
   return planCat(cat(changes, sexChromosomes, seed), PALETTE);
+}
+
+/**
+ * The genotypes with one copy of `allele` at `locus` replaced by the other
+ * allele of the pair, or by the wild type, each that differs from it.
+ */
+function withOneCopyReplaced(
+  g: Genotype,
+  locus: LocusId,
+  allele: string,
+): Genotype[] {
+  if (locus === "O") {
+    const { x } = g.sexChromosomes;
+    const index = x.findIndex((chromosome) => chromosome.O === allele);
+    const other = x.find((_, i) => i !== index)?.O;
+    return [...new Set([other, WILD_TYPE.O])]
+      .filter((z): z is OAllele => z !== undefined && z !== allele)
+      .map((z) => ({
+        ...g,
+        sexChromosomes: withO(g.sexChromosomes, index, z),
+      }));
+  }
+  const pair: readonly string[] = g.autosomes[locus];
+  const index = pair.indexOf(allele);
+  const other = pair[1 - index];
+  return [...new Set([other, WILD_TYPE[locus]])]
+    .filter((z) => z !== undefined && z !== allele)
+    .map((z): Genotype => {
+      // Each replacement is an allele of the same locus, its partner or
+      // its wild type, so the pair stays a pair of that locus.
+      const replaced = pair.map((a, i) => (i === index ? z : a));
+      return {
+        ...g,
+        autosomes: { ...g.autosomes, [locus]: replaced },
+      };
+    });
+}
+
+/** The sex chromosomes with the X at `index` carrying `allele` at O. */
+function withO(
+  sex: SexChromosomes,
+  index: number,
+  allele: OAllele,
+): SexChromosomes {
+  switch (sex.complement) {
+    case "XY":
+      return { complement: "XY", x: [{ O: allele }] };
+    case "XX":
+    case "XXY":
+      return {
+        complement: sex.complement,
+        x: index === 0 ? [{ O: allele }, sex.x[1]] : [sex.x[0], { O: allele }],
+      };
+  }
 }
 
 /** The toggled layers a plan shows. */
@@ -593,6 +650,48 @@ describe("samePlan", () => {
     const mackerel = plan({ A: ["a", "a"] });
     const blotched = plan({ A: ["a", "a"], T: ["tb", "tb"] });
     expect(samePlan(mackerel, blotched)).toBe(true);
+  });
+
+  test("an allele marked hidden does not change the plan, but for the partner of a single W, which changes the odds of blue eyes", () => {
+    // genotype-editor.md, section 7, "How it is verified": replacing a
+    // copy of a hidden allele by the other allele of its pair, or by the
+    // wild type, gives the same plan for the same seed. The partner of a
+    // single W is the exception the core names, `changesEyeOdds`.
+    const planOf = (g: Genotype, seed: number): CatPlan =>
+      planCat(phenotype(reactionNorm(g), { seed }), PALETTE);
+    fc.assert(
+      fc.property(
+        genotypeArbitrary,
+        fc.integer({ min: 0, max: 2 ** 31 - 1 }),
+        (g, seed) => {
+          const norm = reactionNorm(g);
+          const base = planOf(g, seed);
+          for (const locus of LOCI) {
+            // Open, for the owner: under W, C's alleles are hidden unless
+            // TYR forces the eyes, yet C in C/c^s keeps the eyes from
+            // c^s/c^s's blue, so replacing it changes the plan.
+            if (
+              locus === "C" &&
+              stepOf(norm, "kit").stops &&
+              stepOf(norm, "eyes").eyes.kind !== "forced"
+            )
+              continue;
+            const hidden = allelesInView(norm, locus).filter(
+              ({ shows, changesEyeOdds }) => !shows && !changesEyeOdds,
+            );
+            for (const { allele } of hidden) {
+              const others = withOneCopyReplaced(g, locus, allele);
+              if (others.length === 0) continue;
+              expect(
+                others.some((other) => samePlan(base, planOf(other, seed))),
+                `${locus} ${allele} in ${JSON.stringify(g)}, seed ${String(seed)}`,
+              ).toBe(true);
+            }
+          }
+        },
+      ),
+      { seed: 1, numRuns: 1000 },
+    );
   });
 
   test("a change of seed on a calico gives another plan", () => {

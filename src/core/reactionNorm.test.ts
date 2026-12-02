@@ -26,6 +26,8 @@ import {
   stepOf,
   type WhiteCoat,
 } from "./reactionNorm.ts";
+import phenotypeJson from "../data/phenotype.json";
+import { readPhenotypeData } from "./phenotypeData.ts";
 import { genotypeArbitrary } from "./testSupport.ts";
 
 const WILD_AUTOSOMES: Autosomes = {
@@ -1122,6 +1124,113 @@ describe("which carried alleles show, allelesInView", () => {
   test("XX O/o: both show; an XY male shows his one allele", () => {
     expect(inView(cat({}, FEMALE_TORTIE), "O")).toEqual(["O:shows", "o:shows"]);
     expect(inView(cat({}, MALE_ORANGE), "O")).toEqual(["O:shows"]);
+  });
+
+  /** The alleles at `locus` with their flag of the eyes and their mark: "wwt:hidden:eyes:suggested". */
+  function withMarks(genotype: Genotype, locus: LocusId): string[] {
+    return allelesInView(reactionNorm(genotype), locus).map(
+      ({ allele, shows, changesEyeOdds, mark }) =>
+        [
+          allele,
+          shows ? "shows" : "hidden",
+          ...(changesEyeOdds ? ["eyes"] : []),
+          ...(mark === null ? [] : [mark]),
+        ].join(":"),
+    );
+  }
+
+  test("the partner of a single W is hidden in the coat and changes the odds of blue eyes, suggested", () => {
+    expect(withMarks(cat({ KIT: ["wwt", "W"] }), "KIT")).toEqual([
+      "W:shows",
+      "wwt:hidden:eyes:suggested",
+    ]);
+    expect(withMarks(cat({ KIT: ["S", "W"] }), "KIT")).toEqual([
+      "W:shows",
+      "S:hidden:eyes:suggested",
+    ]);
+    expect(withMarks(cat({ KIT: ["W", "wg"] }), "KIT")).toEqual([
+      "W:shows",
+      "wg:hidden:eyes:suggested",
+    ]);
+  });
+
+  test("W/W: W shows, with no mark", () => {
+    expect(withMarks(cat({ KIT: ["W", "W"] }), "KIT")).toEqual(["W:shows"]);
+  });
+
+  test("where TYR forces the eyes, the partner of W changes nothing; a sepia's eyes are KIT's", () => {
+    expect(
+      withMarks(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), "KIT"),
+    ).toEqual(["W:shows", "wwt:hidden"]);
+    expect(withMarks(cat({ KIT: ["W", "wwt"], C: ["c", "c"] }), "KIT")).toEqual(
+      ["W:shows", "wwt:hidden"],
+    );
+    expect(
+      withMarks(cat({ KIT: ["W", "wwt"], C: ["cb", "cb"] }), "KIT"),
+    ).toEqual(["W:shows", "wwt:hidden:eyes:suggested"]);
+  });
+
+  test("no allele but the partner of W changes the eyes' odds, over every genotype", () => {
+    fc.assert(
+      fc.property(genotypeArbitrary, (genotype) => {
+        const norm = reactionNorm(genotype);
+        for (const locus of LOCI) {
+          for (const inView of allelesInView(norm, locus)) {
+            const partnerOfW =
+              locus === "KIT" &&
+              norm.eyes.kind === "kitWhite" &&
+              norm.eyes.kit[1] === inView.allele &&
+              inView.allele !== "W";
+            expect(inView.changesEyeOdds, locus).toBe(partnerOfW);
+            if (inView.changesEyeOdds) {
+              expect(inView.shows).toBe(false);
+              expect(inView.mark).toBe("suggested");
+            }
+          }
+        }
+      }),
+      { seed: 1, numRuns: 2000 },
+    );
+  });
+
+  test("the odds of the eyes agree: every partner flagged gives other odds than W", () => {
+    const byPartner = readPhenotypeData(phenotypeJson);
+    if (!byPartner.ok) throw new Error(JSON.stringify(byPartner.error));
+    const odds = byPartner.value.eyesUnderW.byPartner;
+    for (const partner of ["wwt", "S", "wg"] as const) {
+      const [flagged] = allelesInView(
+        reactionNorm(cat({ KIT: ["W", partner] })),
+        "KIT",
+      ).filter(({ allele }) => allele === partner);
+      expect(flagged?.changesEyeOdds, partner).toBe(true);
+      expect(odds[partner], partner).not.toEqual(odds.W);
+    }
+  });
+
+  test("B hidden by an orange coat is inferred; by W, it is not; A hidden by orange is not", () => {
+    expect(withMarks(cat({ B: ["b", "b"] }, MALE_ORANGE), "B")).toEqual([
+      "b:hidden:inferred",
+    ]);
+    expect(withMarks(cat({ B: ["B", "b"] }, MALE_ORANGE), "B")).toEqual([
+      "B:hidden:inferred",
+      "b:hidden:inferred",
+    ]);
+    expect(
+      withMarks(cat({ B: ["b", "b"], KIT: ["W", "wwt"] }, MALE_ORANGE), "B"),
+    ).toEqual(["b:hidden"]);
+    expect(
+      withMarks(cat({ B: ["b", "b"], C: ["c", "c"] }, MALE_ORANGE), "B"),
+    ).toEqual(["b:hidden"]);
+    expect(withMarks(cat({ A: ["a", "a"] }, MALE_ORANGE), "A")).toEqual([
+      "a:hidden",
+    ]);
+    expect(withMarks(cat({ B: ["B", "b"] }), "B")).toEqual([
+      "B:shows",
+      "b:hidden",
+    ]);
+    expect(withMarks(cat({ B: ["b", "b"] }, FEMALE_TORTIE), "B")).toEqual([
+      "b:shows",
+    ]);
   });
 
   test("every allele carried, and no other, over every locus", () => {
