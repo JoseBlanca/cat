@@ -1,0 +1,101 @@
+{
+  "breeds.note.tabbyHiddenByA": {
+    "es": "T (atigrado) no se ve en este gato, porque {aa} oculta las rayas. Su {tbtb}, atigrado clásico, sale de lo frecuente que es ese alelo en la raza; no hemos comprobado en cuántos gatos se basa esa cifra.",
+    "en": "T (tabby) does not show in this cat, because {aa} hides the stripes. Its {tbtb}, classic tabby, comes from how common that allele is in the breed; we have not checked how many cats that figure rests on.",
+    "sources": ["R13", "research 11.3", "research 12.2", "research 12.11"]
+  },
+  "breeds.note.tabbyHiddenByTi": {
+    "es": "T (atigrado) no se ve en este gato, porque {TiATiA} oculta las rayas del cuerpo. Su {tbtb}, atigrado clásico, sale de lo frecuente que es ese alelo en la raza; no hemos comprobado en cuántos gatos se basa esa cifra.",
+    "en": "T (tabby) does not show in this cat, because {TiATiA} hides the stripes of the body. Its {tbtb}, classic tabby, comes from how common that allele is in the breed; we have not checked how many cats that figure rests on.",
+    "sources": ["R13", "research 11.3", "research 12.5", "research 12.11"]
+  },
+  "breeds.note.tabbyHiddenSomali": {
+    "es": "T (atigrado) no se ve en este gato, porque {TiATiA} oculta las rayas del cuerpo. Su {tbtb}, atigrado clásico, sale de lo frecuente que es ese alelo en el abisinio; no hemos comprobado en cuántos gatos se basa esa cifra.",
+    "en": "T (tabby) does not show in this cat, because {TiATiA} hides the stripes of the body. Its {tbtb}, classic tabby, comes from how common that allele is in the Abyssinian; we have not checked how many cats that figure rests on.",
+    "sources": ["R13", "research 11.3", "research 12.5", "research 12.11"]
+  },
+  "breeds.note.chartreux": {
+    "es": "Ninguno de 84 cartujos analizados llevaba W ni S, los alelos de KIT que dan un gato blanco o con manchas blancas. Pero 18 llevaban dos copias de {wg}, que en el sagrado de Birmania da las patas blancas (guantes), y no tenían guantes. El constructor los dibujaría, así que este cartujo lleva {ww}. No se sabe por qué no los tienen.",
+    "en": "None of 84 Chartreux tested carried W or S, the KIT alleles that make a cat white or white-spotted. But 18 carried two copies of {wg}, which gives white paws (gloves) in the Birman, and had no gloves. The builder would draw them, so this Chartreux carries {ww}. Why they have none is not known.",
+    "sources": ["R87", "research 12.4", "research 12.11"]
+  },
+  "breeds.note.van": {
+    "es": "Los 40 van turcos analizados llevaban dos copias de S o de W; la prueba no distingue una de otra, y que sean {SS} es lo que los investigadores deducen de su aspecto. Cuánto blanco tiene un gato depende también del azar y de genes que no modelamos, así que este puede tener menos que un van de exposición.",
+    "en": "All 40 Turkish Vans tested carried two copies of S or W; the test cannot tell them apart, and that they are {SS} is what the researchers read from their look. How much white a cat has also depends on chance and on genes we don't model, so this one may have less than a show Van.",
+    "sources": ["R87", "research 12.7", "research 12.11", "research 4.5"]
+  },
+  "breeds.note.ragdollModel": {
+    "es": "Que el <en>mitted</en> sea {Sw} y el bicolor {SS} es lo que creen los criadores, no una medida: el 83 % de 1115 ragdolls analizados llevan S o W en <gene>KIT</gene>, pero el estudio no los separa por dibujo.",
+    "en": "That the mitted is {Sw} and the bicolour {SS} is what breeders believe, not a measurement: 83% of 1,115 Ragdolls tested carry S or W at <gene>KIT</gene>, but the study does not sort them by pattern.",
+    "sources": ["R87", "research 12.2", "research 12.11"]
+  },
+  "breeds.note.burmese": {
+    "es": "Ningún estándar fija Ti (<en>ticked</en>): el constructor pone {TiATiA}, lo que llevaban 11 de 13 burmeses analizados, el genotipo más probable, y en un pelaje liso el <en>ticked</en> no se ve en ningún caso.",
+    "en": "No standard sets Ti (ticked): the builder puts {TiATiA}, what 11 of 13 Burmese tested carried, the likelier genotype, and on a solid coat ticking does not show either way.",
+    "sources": ["R14", "research 11.3", "research 12.3"]
+  },
+  "breeds.note.spots": {
+    "es": "El constructor dibuja las motas con el locus Sp, cuyo gen no se conoce, así que cómo funciona aquí es una suposición.",
+    "en": "The builder draws the spots with the Sp locus, whose gene is not known, so how it works here is an assumption.",
+    "sources": ["research 10.10", "research 12.1"]
+  },
+  "breeds.note.bengal": {
+    "es": "No se dibujan las rosetas ni el dibujo marmóreo: vienen de variación cuyo gen no se conoce, así que este bengalí parece un atigrado moteado. Tampoco el <en>charcoal</en>, de un alelo del agutí, A<sup>Pbe</sup>, que el constructor no ofrece, ni el brillo (<en>glitter</en>), ligado al gen <gene>FGFR2</gene>.",
+    "en": "Rosettes and the marble pattern are not drawn: they come from variation whose gene is not known, so this Bengal looks like a spotted tabby. Nor are charcoal, from an allele of agouti, A<sup>Pbe</sup>, that the builder does not offer, and glitter, tied to the <gene>FGFR2</gene> gene.",
+    "sources": ["R46", "R47", "research 12.6", "research 12.9"]
+  },
+  "breeds.note.mauGlitter": {
+    "es": "No se dibuja el brillo (<en>glitter</en>) descrito en esta raza, que se liga al gen <gene>FGFR2</gene>.",
+    "en": "The glitter reported in this breed, tied to the <gene>FGFR2</gene> gene, is not drawn.",
+    "sources": ["R47", "research 12.9"]
+  },
+  "breeds.note.silverTips": {
+    "es": "No se dibujan las puntas plateadas del pelo azul de esta raza: ninguna fuente las liga al locus I ni a otro gen.",
+    "en": "The silver tips of this breed's blue hairs are not drawn: no source ties them to the I locus or to any other gene.",
+    "sources": ["research 12.4", "research 12.9", "research 12.11"]
+  },
+  "breeds.note.burmeseLines": {
+    "es": "Dos líneas de la raza tienen colores que el constructor no ofrece: el <en>russet</en> de Nueva Zelanda, de un alelo del gen <gene>MC1R</gene>, y el <en>mocha</en> de Tailandia, el alelo c<sup>m</sup> de <gene>TYR</gene>.",
+    "en": "Two lines of the breed have colours the builder does not offer: the russet of New Zealand, from an allele of the <gene>MC1R</gene> gene, and the mocha of Thailand, the allele c<sup>m</sup> of <gene>TYR</gene>.",
+    "sources": ["R44", "R4", "research 12.9"]
+  },
+  "breeds.note.amber": {
+    "es": "No se dibujan el ámbar, del alelo e del gen <gene>MC1R</gene>, ni el ámbar claro, su forma diluida; 4 de 120 gatos analizados llevaban el ámbar.",
+    "en": "Amber, from the <gene>MC1R</gene> allele e, and light amber, its dilute form, are not drawn; 4 of 120 cats tested carried amber.",
+    "sources": ["R43", "R87", "research 12.8", "research 12.9"]
+  },
+  "breeds.note.sunshine": {
+    "es": "No se dibujan los colores <en>sunshine</en>, entre ellos el dorado de la FIFe, de alelos del gen <gene>CORIN</gene> que el constructor no ofrece.",
+    "en": "The sunshine colours, FIFe's golden among them, from alleles of the <gene>CORIN</gene> gene that the builder does not offer, are not drawn.",
+    "sources": ["R48", "R49", "R50", "R12", "research 12.9"]
+  },
+  "breeds.note.chinchilla": {
+    "es": "No se dibujan el chinchilla ni el sombreado dorado que puede tener esta raza: no se conocen sus genes.",
+    "en": "The chinchilla and the golden shading this breed can have are not drawn: their genes are not known.",
+    "sources": ["research 5", "research 12.9"]
+  },
+  "breeds.note.maineCoon": {
+    "es": "La quinta variante de pelo largo de <gene>FGF5</gene>, M5, propia de la raza, se dibuja como {l}, igual que las demás; no se dibujan los dedos de más (polidactilia), de una variante en un intrón del gen <gene>LMBR1</gene> que controla otro gen, <gene>SHH</gene>.",
+    "en": "The breed's own fifth long-hair variant of <gene>FGF5</gene>, M5, is drawn as {l}, like the others; extra toes (polydactyly), from a variant in an intron of the <gene>LMBR1</gene> gene that controls another gene, <gene>SHH</gene>, are not drawn.",
+    "sources": ["R23", "R63", "research 5", "research 12.9"]
+  },
+  "breeds.note.whiteDepth": {
+    "es": "Hasta dónde llega el blanco de las patas varía de un gato a otro, por genes modificadores que no se conocen.",
+    "en": "How far the white of the paws reaches varies from cat to cat, by modifier genes that are not known.",
+    "sources": ["research 5", "research 12.9"]
+  },
+  "breeds.note.angora": {
+    "es": "{W} oculta el color que darían todos los demás loci; solo se ven la longitud del pelo y los ojos.",
+    "en": "{W} hides the colour every other locus would give; only the length of the hair and the eyes show.",
+    "sources": ["research 11.3", "research 12.7"]
+  },
+  "breeds.meaning.summary": {
+    "es": "¿Qué significa?",
+    "en": "What does this mean?"
+  },
+  "breeds.meaning.text": {
+    "es": "Medido: en el ADN de gatos de la raza, 9 de cada 10 o más llevan los alelos de este color. Elegido por el constructor: un alelo que el constructor escogió, no una medida. Los loci que la línea no nombra siguen el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
+    "en": "Measured: in the DNA of cats of the breed, 9 in 10 or more carry this look's alleles. Chosen by the builder: an allele the builder picked, not a measurement. The loci the line does not name follow the breed's standard, the rules cat clubs write for it.",
+    "sources": ["research 12"]
+  }
+}

@@ -430,7 +430,7 @@ here:
 | folder | what it holds | may import |
 |---|---|---|
 | `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `reactionNorm.ts` (the chain), `phenotype.ts` (the phenotype), `naming.ts` (names and FIFe's EMS codes), `cross.ts`, `fraction.ts`, `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
-| `src/data` | JSON only: `loci.json`, `palette.json`, `phenotype.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `sources.json`, `i18n/*.json` | nothing |
+| `src/data` | JSON only: `loci.json`, `palette.json`, `phenotype.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `breedList.json`, `sources.json`, `i18n/*.json` | nothing |
 | `src/render` | `planCat`, the colours mixed from the palette, the patches of a tortoiseshell, the export as SVG and PNG | `src/core`, `src/data`, `assets/cat/` |
 | `src/ui` | the React shared by the applications: the shell of a page, the language switch, the widgets, the text of a message with its notation, the component that draws a cat and the description of a cat in words (`describeCat`, moved from the builder for the gene pages) | all of the above, React, React Aria |
 | `src/apps/<app>/` | the screens of one application and its pages; the gene pages have one entry per locus, `src/apps/genes/loci/<LOCUS>.tsx`, and one for their index | all of the above, never another application |
@@ -451,7 +451,8 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | `ems.json` | the letters and numbers of FIFe's EMS codes (research, section 3.2) | `naming.ts` |
 | `palette.json` | what the drawing tunes by eye, with a `version`: the colours of the fur, the eyes, the nose and the pads (domain spec, Colour palette), the seal shift and the shares of the derived colours, the table from grade of white to the threshold of the white map, and the size and number of the tortoiseshell patches (`docs/specs/render/plan-cat.md`) | `src/render` only |
 | `phenotype.json` | the illustrative tables of the ranges that the environment draws from, with a `version`: the weights of the grade of white for one and two copies of S, each grade's target share of white and class for names, and the weights of the eyes under W by KIT pair (`docs/specs/core/phenotype.md`) | `phenotype.ts` |
-| `presets.json` | named genotypes: the breeds, 69 entries of 30 breeds (`docs/specs/ui/breed-menu.md`), and later the teaching cases of the domain spec | the builder, through its own reader in the core, `src/core/presets.ts` |
+| `presets.json` | named genotypes: the breeds, 69 entries of 30 breeds (`docs/specs/ui/breed-menu.md`), and later the teaching cases of the domain spec | the builder, which fetches it when the breed menu is first used and reads it through its own reader in the core, `src/core/presets.ts` |
+| `breedList.json` | the breeds and their varieties' ids, which the breed menu lists before `presets.json` arrives | the builder, in its first load, through `readBreedList` of `src/core/presets.ts` |
 | `i18n/*.json` | every text a user reads, both languages in each entry, with its sources | `src/ui`, `src/apps` |
 | `i18n/genePages.json` | the texts common to the gene pages: the frames, the marks of certainty, the kinds of change, the words for the cats, the interactions, and the dominance, DNA, status and gene lines of 1 December 2026; apart from `genes.json` so that the builder does not download them | the gene pages |
 | `genePages/<LOCUS>.json`, `i18n/genePages/<LOCUS>.json` | gene pages: one locus's molecular gene, place, alleles and variants, statements with their marks, and the cats of its typical variation; and that locus's texts (`docs/specs/data/gene-pages.md`) | that locus's page alone |
@@ -777,13 +778,14 @@ under the budget; the same count before the change was 199.74 KB.
 Measured again on 2 December 2026, with the breed menu, `presets.json`
 and `breeds.json` (`docs/specs/ui/breed-menu.md`, section 8), by node's
 gzip at its default level over the HTML and every script and style
-sheet it names: the builder loads 192.56 KB at commit `cb7c990`, 11.89
-more than the 180.67 of the same count at `28c21a9`, the branch before
-the menu, and 192.78 KB once a choice's announcement waits for the
-next, 12.11 more and 7.22 KB under the budget; 192.41 KB at the highest
-level of gzip. The menu is over the 11 KB its spec allows before its
-notes move to a file loaded when the menu is first used (section 8 of
-that spec), which waits for the owner. A class of thirty on one school network loads it thirty
+sheet it names, on clean builds: the builder loaded 192.56 KB at commit
+`cb7c990`, 11.89 more than the 180.67 of the same count at `28c21a9`,
+the branch before the menu, over the 11 KB the menu's spec allowed. The
+owner then decided, the same day, that the genotypes and the notes
+load when the menu is first used: the builder's first load is 190.10
+KB, 9.43 more than before the menu and 9.90 KB under the budget (189.74
+at the highest level of gzip), and the menu fetches two files later,
+`presets.json`, 2.23 KB, and `breedNotes.json`, 3.25 KB gzipped. A class of thirty on one school network loads it thirty
   times. The shared chunks are cached once for the whole site.
 - **The gene pages' download**: the shared code, cached across the
   site, and a locus's own data; `sources.json`, which they import, is

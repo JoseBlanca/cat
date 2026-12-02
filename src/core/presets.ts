@@ -546,3 +546,50 @@ function isOneOf<T extends string>(
 ): value is T {
   return values.some((candidate) => candidate === value);
 }
+
+/** A breed of the menu's list: its id and its varieties' ids, in order. */
+export interface BreedListing {
+  /** The breed's id, `"siamese"`. */
+  readonly id: string;
+  /** Its varieties' ids, the base first: `["sealPoint", "chocolatePoint", …]`. */
+  readonly varieties: readonly string[];
+}
+
+/**
+ * Reads `breedList.json`, the breeds and their varieties that the menu
+ * shows before the genotypes of `presets.json` are loaded
+ * (`docs/specs/ui/breed-menu.md`, section 8): `{ "breeds": [{ id,
+ * varieties }] }`, each id camel case, each breed with a variety at least,
+ * no id twice. A data test holds it equal to `presets.json`.
+ */
+export function readBreedList(
+  json: unknown,
+): Result<readonly BreedListing[], PresetsError> {
+  if (!isObject(json)) return fail({ kind: "notAnObject", path: "" });
+  const problem = fieldsProblem(json, ["breeds"], "");
+  if (problem !== null) return fail(problem);
+  const { breeds } = json;
+  if (!Array.isArray(breeds)) return invalid("breeds", breeds);
+  const listings: BreedListing[] = [];
+  const ids = new Set<string>();
+  for (const [index, raw] of breeds.entries()) {
+    const path = `breeds.${String(index)}`;
+    if (!isObject(raw)) return fail({ kind: "notAnObject", path });
+    const fields = fieldsProblem(raw, ["id", "varieties"], `${path}.`);
+    if (fields !== null) return fail(fields);
+    const { id, varieties } = raw;
+    if (!isText(id) || !ID.test(id)) return invalid(`${path}.id`, id);
+    if (
+      !Array.isArray(varieties) ||
+      varieties.length === 0 ||
+      !varieties.every((variety) => isText(variety) && ID.test(variety)) ||
+      new Set(varieties).size !== varieties.length
+    ) {
+      return invalid(`${path}.varieties`, varieties);
+    }
+    if (ids.has(id)) return fail({ kind: "duplicateId", preset: id });
+    ids.add(id);
+    listings.push({ id, varieties });
+  }
+  return ok(listings);
+}

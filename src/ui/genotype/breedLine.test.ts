@@ -7,7 +7,9 @@
 import { describe, expect, test } from "vitest";
 import presetsJson from "../../data/presets.json";
 import { type Preset, readPresets } from "../../core/presets.ts";
-import { breedLine, breedNotes, entryName } from "./breedLine.ts";
+import notesJson from "../../data/i18n/breedNotes.json";
+import { readBreedData } from "./breedData.ts";
+import { breedLine, entryName } from "./breedLine.ts";
 
 function presetOf(id: string): Preset {
   const read = readPresets(presetsJson);
@@ -85,14 +87,14 @@ describe("the line of an entry", () => {
     expect(breedLine(preset, "en").text).toBe(
       "Himalayan, seal point. Set by the breed's standard alone: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: B (brown), D (dilute), A (agouti), T (tabby) and Ti (ticked).",
     );
-    expect(breedNotes(preset, "en").map((note) => note.message.text)).toEqual([
+    expect(notesOf(preset, "en").map((note) => note.message.text)).toEqual([
       "T (tabby) does not show in this cat, because a/a hides the stripes. Its tb/tb, classic tabby, comes from how common that allele is in the breed; we have not checked how many cats that figure rests on.",
     ]);
   });
 
   test("the Bengal's notes are the spots, then its own", () => {
     expect(
-      breedNotes(presetOf("bengal.brownSpotted"), "es").map((note) => note.id),
+      notesOf(presetOf("bengal.brownSpotted"), "es").map((note) => note.id),
     ).toEqual(["spots", "bengal"]);
   });
 
@@ -105,3 +107,10 @@ describe("the line of an entry", () => {
     ).toBe("Bosque de Noruega, atigrado rayado marrón con blanco");
   });
 });
+
+/** The notes of an entry, from the breed data read as the loader reads it. */
+function notesOf(preset: Preset, language: "es" | "en") {
+  const read = readBreedData(presetsJson, notesJson);
+  if (!read.ok) throw new Error(read.error);
+  return read.value.notes(preset, language);
+}

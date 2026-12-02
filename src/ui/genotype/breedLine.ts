@@ -1,15 +1,15 @@
 /**
  * The words of the breed menu (`docs/specs/ui/breed-menu.md`, section 5):
  * the name of an entry, its rating, the line under the menu that says how
- * sure the entry's genotype is, and the notes the line adds. All are made
- * from the preset and the page's language alone, so the line is tested in
- * node; the alleles the notes name are drawn by `AlleleSymbol`.
+ * sure the entry's genotype is. All are made from the preset and the
+ * page's language alone, so the line is tested in node. The notes, which
+ * load with the genotypes when the menu is first used, are in
+ * `breedData.ts`.
  */
 import breeds from "../../data/i18n/breeds.json";
 import type { LocusId } from "../../core/loci.ts";
 import type { Preset, Rating } from "../../core/presets.ts";
 import type { Language } from "../language.ts";
-import { alleleMessage, genotypeMessage } from "../text/AlleleSymbol.tsx";
 import {
   type Entry,
   formatMessage,
@@ -35,8 +35,8 @@ export type MenuWord =
   | "breeds.back"
   | "breeds.heading"
   | "breeds.colourFirst"
-  | "breeds.meaning.summary"
-  | "breeds.meaning.text";
+  | "breeds.loading"
+  | "breeds.loadFailed";
 
 /** A word of the menu in a language. */
 export function menuWord(word: MenuWord, language: Language): Message {
@@ -58,10 +58,13 @@ export function varietyName(variety: string, language: Language): Message {
  * the start of its line and of its announcement, with the breeders'
  * English terms marked in Spanish.
  */
-export function entryName(preset: Preset, language: Language): Message {
+export function entryName(
+  entry: { readonly breed: string; readonly variety: string },
+  language: Language,
+): Message {
   return formatMessage(breeds["breeds.option"], language, {
-    breed: breedName(preset.breed, language),
-    variety: varietyName(preset.variety, language),
+    breed: breedName(entry.breed, language),
+    variety: varietyName(entry.variety, language),
   });
 }
 
@@ -114,40 +117,6 @@ export function breedLine(preset: Preset, language: Language): Message {
         chosen: chosen([]),
       });
   }
-}
-
-/** A note the line adds: its id, which keys it in a list, and its words. */
-export interface BreedNote {
-  /** The id of the note, `"tabbyHiddenByA"`. */
-  readonly id: string;
-  /** Its words, with the alleles in their notation. */
-  readonly message: Message;
-}
-
-/** The notes of an entry, in the order its preset lists them. */
-export function breedNotes(
-  preset: Preset,
-  language: Language,
-): readonly BreedNote[] {
-  const alleles = {
-    aa: genotypeMessage("A", ["a", "a"]),
-    tbtb: genotypeMessage("T", ["tb", "tb"]),
-    TiATiA: genotypeMessage("Ti", ["TiA", "TiA"]),
-    wg: alleleMessage("KIT", "wg"),
-    ww: genotypeMessage("KIT", ["wwt", "wwt"]),
-    Sw: genotypeMessage("KIT", ["S", "wwt"]),
-    SS: genotypeMessage("KIT", ["S", "S"]),
-    W: alleleMessage("KIT", "W"),
-    l: alleleMessage("L", "l"),
-  };
-  return preset.notes.map((id) => ({
-    id,
-    message: formatMessage(
-      entryOf(BREEDS, `breeds.note.${id}`),
-      language,
-      alleles,
-    ),
-  }));
 }
 
 /**

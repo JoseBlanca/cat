@@ -834,13 +834,21 @@ used:
   The list is `src/data/breedList.json`, a breed's id and its varieties'
   ids in the order of `presets.json`, which a data test holds equal to
   it.
-- **Loaded later**, by one dynamic import, a file the browser fetches
-  when the code asks for it: `presets.json`, with the genotypes, and
-  the notes and the text of "What does this mean?", in
-  `src/data/i18n/breedNotes.json`.
+- **Loaded later**, fetched as two files of the build when the code asks
+  for them: `presets.json`, with the genotypes, and the notes and the
+  text of "What does this mean?", in `src/data/i18n/breedNotes.json`.
+  Fetched, not imported as a script: a browser keeps a failed dynamic
+  import of a script and never tries it again, which the flow of a
+  failed download showed in Chromium and WebKit on 2 December 2026. The
+  files are read from `unknown` and checked on arrival.
 - The import starts on the first focus or press of Breed, or of Colour,
   so that it has usually arrived by the time a breed is chosen.
-- A failed import is not kept: the next focus or press tries again.
+- A failed download is not kept: the next focus or press tries again.
+
+Measured on 2 December 2026, on a clean build: the builder's first load
+is 190.10 KB gzipped, 9.43 KB more than before the menu; the two files
+fetched later are 2.23 KB (`presets.json`) and 3.25 KB
+(`breedNotes.json`) gzipped.
 
 The figures measured go into section 14 of the architecture.
 

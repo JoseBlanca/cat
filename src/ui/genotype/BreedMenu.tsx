@@ -9,35 +9,44 @@
  * page's language; choosing a breed chooses its first entry, the
  * research's typical look. Colour lists the varieties of the chosen
  * breed, and is disabled with "No breed" and for a breed of one variety.
- * The menu holds no state: the page holds the entry, and each choice goes
- * to `onChoose` once. The selects are native because a select is the
- * whole widget, and React Aria's would cost the builder's download what
- * it has left (decision 6 of the spec).
+ * The lists come from `breedList.json`, in the first download; the
+ * genotypes and the notes are loaded when the menu is first used, which
+ * the page starts on `onWarm` (section 8). The menu holds no state: the
+ * page holds the entry shown and the one applied, and each choice goes to
+ * `onChoose` once. The selects are native because a select is the whole
+ * widget, and React Aria's would cost the builder's download what it has
+ * left (decision 6 of the spec).
  */
 import { type ReactElement, useId, useRef } from "react";
-import type { Preset } from "../../core/presets.ts";
+import type { BreedListing, Preset } from "../../core/presets.ts";
 import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
 import { Button } from "../widgets/Button.tsx";
 import styles from "./BreedMenu.module.css";
-import {
-  breedLine,
-  breedName,
-  breedNotes,
-  menuWord,
-  varietyName,
-} from "./breedLine.ts";
+import type { BreedData } from "./breedData.ts";
+import { breedLine, breedName, menuWord, varietyName } from "./breedLine.ts";
 
 /** What the menu is drawn with. */
 export interface BreedMenuProps {
-  /** Every entry, in the order of `presets.json`. */
-  readonly presets: readonly Preset[];
-  /** The full id of the chosen entry; null for "No breed". */
-  readonly entry: string | null;
+  /** The breeds and their varieties, in the order of `breedList.json`. */
+  readonly breeds: readonly BreedListing[];
+  /**
+   * The full id of the entry the selects show, `"siamese.sealPoint"`: the
+   * one applied, or one chosen while the data loads; null for "No breed".
+   */
+  readonly shown: string | null;
+  /** The entry applied to the genotype, whose line is shown; null when none. */
+  readonly applied: Preset | null;
+  /** The loaded breed data, for the notes; null before it arrives. */
+  readonly data: BreedData | null;
+  /** Whether the last download of the breed data failed. */
+  readonly failed: boolean;
   /** Whether there is a cat before, which shows the way back. */
   readonly canGoBack: boolean;
-  /** An entry chosen, or "No breed" when null; once per action of the user. */
-  readonly onChoose: (preset: Preset | null) => void;
+  /** The first focus or press of a select: time to load the breed data. */
+  readonly onWarm: () => void;
+  /** An entry chosen by its full id, or "No breed" when null; once per action. */
+  readonly onChoose: (entry: string | null) => void;
   /** "Back to the cat before" pressed. */
   readonly onBack: () => void;
   /** The language of the page. */
@@ -49,9 +58,13 @@ const NO_BREED = "";
 
 /** The breed menu. */
 export function BreedMenu({
-  presets,
-  entry,
+  breeds,
+  shown,
+  applied,
+  data,
+  failed,
   canGoBack,
+  onWarm,
   onChoose,
   onBack,
   language,
@@ -62,26 +75,27 @@ export function BreedMenu({
   const headingId = useId();
   const breedSelect = useRef<HTMLSelectElement>(null);
 
-  // The breeds in the file's order, each with its entries, then sorted by
-  // name in the page's language, for the screen alone.
-  const byBreed = new Map<string, Preset[]>();
-  for (const preset of presets) {
-    byBreed.set(preset.breed, [...(byBreed.get(preset.breed) ?? []), preset]);
-  }
+  // The breeds sorted by name in the page's language, for the screen alone.
   const collator = new Intl.Collator(language);
-  const breeds = [...byBreed.keys()]
-    .map((breed) => ({ breed, name: breedName(breed, language).text }))
+  const sorted = breeds
+    .map((listing) => ({
+      listing,
+      name: breedName(listing.id, language).text,
+    }))
     .toSorted((a, b) => collator.compare(a.name, b.name));
-
-  const chosen =
-    entry === null
+  const shownBreed =
+    shown === null
       ? null
-      : (presets.find((preset) => preset.id === entry) ?? null);
-  if (entry !== null && chosen === null) {
-    throw new Error(`cat_coat defect: no entry ${entry} in presets.json.`);
+      : (breeds.find((listing) => shown.startsWith(`${listing.id}.`)) ?? null);
+  if (shown !== null && shownBreed === null) {
+    throw new Error(`cat_coat defect: no breed for the entry ${shown}.`);
   }
-  const varieties = chosen === null ? [] : (byBreed.get(chosen.breed) ?? []);
+  const varieties = shownBreed?.varieties ?? [];
   const colourOff = varieties.length <= 1;
+  const warm = {
+    onFocus: onWarm,
+    onPointerDown: onWarm,
+  };
 
   return (
     <section aria-labelledby={headingId} className={classOf(styles, "menu")}>
@@ -98,20 +112,21 @@ export function BreedMenu({
               ref={breedSelect}
               id={breedId}
               className={classOf(styles, "select")}
-              value={chosen?.breed ?? NO_BREED}
+              value={shownBreed?.id ?? NO_BREED}
               aria-describedby={lineId}
+              {...warm}
               onChange={(event) => {
                 const breed = event.currentTarget.value;
-                onChoose(
-                  breed === NO_BREED ? null : (byBreed.get(breed)?.[0] ?? null),
-                );
+                const base = breeds.find((listing) => listing.id === breed)
+                  ?.varieties[0];
+                onChoose(base === undefined ? null : `${breed}.${base}`);
               }}
             >
               <option value={NO_BREED}>
                 {menuWord("breeds.none", language).text}
               </option>
-              {breeds.map(({ breed, name }) => (
-                <option key={breed} value={breed}>
+              {sorted.map(({ listing, name }) => (
+                <option key={listing.id} value={listing.id}>
                   {name}
                 </option>
               ))}
@@ -126,25 +141,25 @@ export function BreedMenu({
             <select
               id={colourId}
               className={classOf(styles, "select")}
-              value={chosen?.id ?? ""}
+              value={shown ?? ""}
               disabled={colourOff}
               aria-describedby={lineId}
+              {...warm}
               onChange={(event) => {
-                const id = event.currentTarget.value;
-                const preset = varieties.find((variety) => variety.id === id);
-                if (preset !== undefined) onChoose(preset);
+                onChoose(event.currentTarget.value);
               }}
             >
-              {chosen === null && (
+              {shownBreed === null && (
                 <option value="">
                   {menuWord("breeds.colourFirst", language).text}
                 </option>
               )}
-              {varieties.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {varietyName(preset.variety, language).text}
-                </option>
-              ))}
+              {shownBreed !== null &&
+                varieties.map((variety) => (
+                  <option key={variety} value={`${shownBreed.id}.${variety}`}>
+                    {varietyName(variety, language).text}
+                  </option>
+                ))}
             </select>
           </span>
         </div>
@@ -164,24 +179,28 @@ export function BreedMenu({
         </div>
       )}
       <div id={lineId} className={classOf(styles, "line")}>
-        {chosen === null ? (
-          <p>{menuWord("breeds.hint", language).node}</p>
-        ) : (
+        {failed ? (
+          <p>{menuWord("breeds.loadFailed", language).node}</p>
+        ) : applied !== null && applied.id === shown && data !== null ? (
           <>
-            <p>{breedLine(chosen, language).node}</p>
-            {breedNotes(chosen, language).map((note) => (
+            <p>{breedLine(applied, language).node}</p>
+            {data.notes(applied, language).map((note) => (
               <p key={note.id}>{note.message.node}</p>
             ))}
           </>
+        ) : shown !== null ? (
+          <p>{menuWord("breeds.loading", language).node}</p>
+        ) : (
+          <p>{menuWord("breeds.hint", language).node}</p>
         )}
       </div>
-      {chosen !== null && (
+      {applied !== null && data !== null && !failed && (
         <details className={classOf(styles, "meaning")}>
           <summary className={classOf(styles, "meaningSummary")}>
-            {menuWord("breeds.meaning.summary", language).node}
+            {data.meaning(language).summary.node}
           </summary>
           <p className={classOf(styles, "meaningText")}>
-            {menuWord("breeds.meaning.text", language).node}
+            {data.meaning(language).text.node}
           </p>
         </details>
       )}

@@ -7,11 +7,12 @@
 import { describe, expect, test } from "vitest";
 import presetsJson from "../presets.json";
 import sources from "../sources.json";
+import breedNotes from "./breedNotes.json";
 import breeds from "./breeds.json";
 
 const TEXTS: Readonly<
   Record<string, { es: string; en: string; sources?: string[] }>
-> = breeds;
+> = { ...breeds, ...breedNotes };
 
 function hasBoth(key: string): boolean {
   const entry = Object.hasOwn(TEXTS, key) ? TEXTS[key] : undefined;

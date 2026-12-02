@@ -11,8 +11,11 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import breedListJson from "../../data/breedList.json";
+import { type BreedListing, readBreedList } from "../../core/presets.ts";
+import notesJson from "../../data/i18n/breedNotes.json";
 import presetsJson from "../../data/presets.json";
-import { type Preset, readPresets } from "../../core/presets.ts";
+import { type BreedData, readBreedData } from "./breedData.ts";
 import { BreedMenu } from "./BreedMenu.tsx";
 
 declare global {
@@ -20,8 +23,14 @@ declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
 }
 
-const PRESETS: readonly Preset[] = (() => {
-  const read = readPresets(presetsJson);
+const BREED_DATA: BreedData = (() => {
+  const read = readBreedData(presetsJson, notesJson);
+  if (!read.ok) throw new Error(read.error);
+  return read.value;
+})();
+
+const BREEDS: readonly BreedListing[] = (() => {
+  const read = readBreedList(breedListJson);
   if (!read.ok) throw new Error(JSON.stringify(read.error));
   return read.value;
 })();
@@ -48,13 +57,21 @@ function draw(
   language: "es" | "en",
   canGoBack = false,
   onBack: () => void = () => undefined,
+  { loaded = true, failed = false } = {},
 ): void {
   act(() => {
     root.render(
       createElement(BreedMenu, {
-        presets: PRESETS,
-        entry,
+        breeds: BREEDS,
+        shown: entry,
+        applied:
+          entry === null || !loaded
+            ? null
+            : (BREED_DATA.presets.get(entry) ?? null),
+        data: loaded ? BREED_DATA : null,
+        failed,
         canGoBack,
+        onWarm: () => undefined,
         onChoose: () => undefined,
         onBack,
         language,
@@ -160,5 +177,20 @@ describe("the breed menu", () => {
     });
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(selectNamed("Breed"));
+  });
+
+  test("a choice made before the data arrives shows in the selects, and the line says it loads", () => {
+    draw("siamese.bluePoint", "en", false, () => undefined, { loaded: false });
+    expect(selectNamed("Breed").value).toBe("siamese");
+    expect(selectNamed("Colour").value).toBe("siamese.bluePoint");
+    expect(container.textContent).toContain("Loading the breed's genotype…");
+  });
+
+  test("a failed download says the breed data could not be loaded", () => {
+    draw(null, "es", false, () => undefined, { loaded: false, failed: true });
+    expect(container.textContent).toContain(
+      "No se pudieron cargar los datos de las razas.",
+    );
+    expect(selectNamed("Raza").value).toBe("");
   });
 });

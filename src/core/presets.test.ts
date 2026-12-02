@@ -4,7 +4,12 @@
  * locus; the file itself is checked in `src/data/presets.test.ts`.
  */
 import { describe, expect, test } from "vitest";
-import { type PresetsError, ratingByMarks, readPresets } from "./presets.ts";
+import {
+  type PresetsError,
+  ratingByMarks,
+  readBreedList,
+  readPresets,
+} from "./presets.ts";
 
 /** The Siamese seal point of the spec's section 3, with some fields replaced. */
 function siamese(fields: Record<string, unknown> = {}): unknown {
@@ -272,5 +277,22 @@ describe("the rule of the ratings", () => {
     ).toBe("established");
     expect(ratingByMarks(assumed, new Map([["C", 30]]))).toBe("partly");
     expect(ratingByMarks(assumed, new Map())).toBe("standard");
+  });
+});
+
+describe("readBreedList", () => {
+  test("reads the breeds and their varieties, and refuses a breed twice or with no variety", () => {
+    const one = { id: "bombay", varieties: ["black"] };
+    expect(readBreedList({ breeds: [one] })).toEqual({
+      ok: true,
+      value: [one],
+    });
+    expect(readBreedList({ breeds: [one, one] })).toEqual({
+      ok: false,
+      error: { kind: "duplicateId", preset: "bombay" },
+    });
+    expect(
+      readBreedList({ breeds: [{ id: "bombay", varieties: [] }] }),
+    ).toMatchObject({ ok: false, error: { kind: "invalidField" } });
   });
 });

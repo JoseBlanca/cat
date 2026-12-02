@@ -8,6 +8,7 @@
  * the rule of section 2, and the look of a few entries at `reactionNorm`.
  */
 import { describe, expect, test } from "vitest";
+import breedListJson from "./breedList.json";
 import presetsJson from "./presets.json";
 import { canonical } from "../core/genotype.ts";
 import { LOCI, type LocusId } from "../core/loci.ts";
@@ -305,6 +306,15 @@ describe("presets.json", () => {
     for (const preset of breeds.values()) {
       expect(preset.sources.length, preset.breed).toBeGreaterThan(0);
     }
+  });
+
+  test("breedList.json holds the breeds and varieties of presets.json, in its order", () => {
+    expect(breedListJson.breeds).toEqual(
+      presetsJson.breeds.map((breed) => ({
+        id: breed.id,
+        varieties: breed.presets.map((preset) => preset.id),
+      })),
+    );
   });
 
   test("every locus of the genotype is in the file, and no other", () => {

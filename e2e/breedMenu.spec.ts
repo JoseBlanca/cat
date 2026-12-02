@@ -389,3 +389,73 @@ for (const language of ["en", "es"] as const) {
     });
   }
 }
+
+/** The two files of the breed data, which the menu fetches when first used. */
+const BREED_DATA_FILE = /\/assets\/(presets|breedNotes)-[^/]*\.json$/;
+
+test("in en, a breed chosen before its data arrives shows in the selects, and is applied when the data arrives, announced once", async ({
+  page,
+}) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(BREED_DATA_FILE, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await openBuilder(page, "en", [1]);
+  const announced = await recordAnnouncements(page);
+  await breedSelect(page, "en").selectOption({
+    label: named("breed", "siamese", "en"),
+  });
+  await expect(colourSelect(page, "en")).toHaveValue("siamese.sealPoint");
+  await expect(
+    page.getByText(said("breeds.loading", "en"), { exact: true }),
+  ).toBeVisible();
+  await expectAllele(page, "en", "A", 1, "A");
+  release();
+  await expectAllele(page, "en", "A", 1, "a");
+  await expect(page.getByText(SIAMESE_LINE.en, { exact: true })).toBeVisible();
+  await expect.poll(announced).toEqual([
+    said("breeds.announce.chosen", "en", {
+      entry: `${named("breed", "siamese", "en")}, ${named("variety", "sealPoint", "en")}`,
+      rating: said("breeds.rating.partly", "en"),
+      cat: text("builder.announce.changed", "en"),
+    }),
+  ]);
+});
+
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, a failed download of the breed data leaves the cat, returns the selects, says so, and the next use tries again`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await page.route(BREED_DATA_FILE, (route) => route.abort());
+    await openBuilder(page, language, [1]);
+    const announced = await recordAnnouncements(page);
+    const breed = breedSelect(page, language);
+    await breed.selectOption({ label: named("breed", "siamese", language) });
+    // In the menu's line; the status region says it too.
+    await expect(
+      page
+        .getByRole("main")
+        .getByText(said("breeds.loadFailed", language), { exact: true }),
+    ).toBeVisible();
+    await expect(breed).toHaveValue("");
+    await expect(colourSelect(page, language)).toBeDisabled();
+    await expectAllele(page, language, "A", 1, "A");
+    // Not the bar of an error in the site's own code, which stays empty.
+    await expect(page.getByRole("alert")).toHaveText("");
+    await expect.poll(announced).toEqual([said("breeds.loadFailed", language)]);
+    expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+
+    // The network back: the next use of the menu loads the data.
+    await page.unroute(BREED_DATA_FILE);
+    await breed.selectOption({ label: named("breed", "siamese", language) });
+    await expectAllele(page, language, "A", 1, "a");
+    await expect(
+      page.getByText(SIAMESE_LINE[language], { exact: true }),
+    ).toBeVisible();
+  });
+}

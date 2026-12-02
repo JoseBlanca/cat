@@ -15,7 +15,7 @@
  * never stored (`docs/architecture.md`, invariant 3). Each action changes
  * the state once and makes one announcement.
  */
-import { type ReactElement, useEffect, useId, useState } from "react";
+import { type ReactElement, useEffect, useId, useRef, useState } from "react";
 import breeds from "../../data/i18n/breeds.json";
 import builder from "../../data/i18n/builder.json";
 import genes from "../../data/i18n/genes.json";
@@ -30,6 +30,8 @@ import { describeCat } from "../../ui/cat/describeCat.ts";
 import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
 import { entryName, ratingMessage } from "../../ui/genotype/breedLine.ts";
 import { BreedMenu } from "../../ui/genotype/BreedMenu.tsx";
+import type { BreedData } from "../../ui/genotype/breedData.ts";
+import { BREED_DATA_LOADER } from "../../ui/genotype/loadBreedData.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
@@ -53,7 +55,7 @@ import {
   goBack,
   reroll as withSeed,
 } from "./choice.ts";
-import { PRESETS } from "./presets.ts";
+import { BREED_LIST } from "./breedList.ts";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {
@@ -119,6 +121,20 @@ export function BuilderApp({
     },
     [laterAnnouncer],
   );
+  // The breed data, loaded when the menu is first used; the entry chosen
+  // while it loads, applied when it arrives; and whether the last download
+  // failed (breed-menu.md, section 8). State of the screen, not of the cat.
+  const [breedData, setBreedData] = useState<BreedData | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // The choice and the pending entry as last drawn, for the download's
+  // callbacks, which run after the render that started them.
+  const latest = useRef({ choice, pending });
+  useEffect(() => {
+    latest.current = { choice, pending };
+  });
+  // Whether a download runs, so that its callbacks are attached once.
+  const loading = useRef(false);
   // The locus the gene panel shows is state of the screen: nothing else
   // needs it, and a reload may lose it (genotype-editor.md, section 7).
   const [panel, setPanel] = useState<PanelState>({
@@ -167,23 +183,78 @@ export function BuilderApp({
     );
   }
 
-  /** An entry of the breed menu chosen, or "No breed": one change, one announcement. */
-  function choose(preset: Preset | null): void {
-    if (preset === null) {
-      // "No breed" changes nothing but the menu, and says so once.
-      setChoice(chooseNone(choice));
-      laterAnnouncer.announce(say(breeds["breeds.announce.none"]).text);
-      return;
-    }
-    const next = chooseEntry(choice, preset);
+  /** The entry `id` applied to `from`, with its one announcement, said after a pause. */
+  function applyEntry(preset: Preset, from: Choice): void {
+    const next = chooseEntry(from, preset);
     setChoice(next);
     laterAnnouncer.announce(
       say(breeds["breeds.announce.chosen"], {
         entry: entryName(preset, language),
         rating: ratingMessage(preset.rating, language),
-        cat: catChange(next),
+        cat: say(
+          samePlan(catOf(from).plan, catOf(next).plan)
+            ? builder["builder.announce.same"]
+            : builder["builder.announce.changed"],
+        ),
       }).text,
     );
+  }
+
+  /**
+   * Starts the download of the breed data, once while it runs: on its
+   * arrival, applies the entry chosen meanwhile; on a failure with a
+   * choice waiting, drops the choice and says why. A failure is not kept,
+   * so the next use of the menu tries again.
+   */
+  function warm(): void {
+    if (breedData !== null || loading.current) return;
+    loading.current = true;
+    BREED_DATA_LOADER.load().then(
+      (data) => {
+        loading.current = false;
+        setBreedData(data);
+        const waiting = latest.current;
+        if (waiting.pending === null) return;
+        setPending(null);
+        const preset = data.presets.get(waiting.pending);
+        if (preset === undefined) {
+          throw new Error(
+            `cat_coat defect: no entry ${waiting.pending} in presets.json.`,
+          );
+        }
+        applyEntry(preset, waiting.choice);
+      },
+      () => {
+        loading.current = false;
+        if (latest.current.pending === null) return;
+        setPending(null);
+        setLoadFailed(true);
+        laterAnnouncer.cancel();
+        announcer.announce(say(breeds["breeds.loadFailed"]).text);
+      },
+    );
+  }
+
+  /** An entry of the breed menu chosen by its id, or "No breed": one change, one announcement. */
+  function choose(entry: string | null): void {
+    setLoadFailed(false);
+    if (entry === null) {
+      // "No breed" changes nothing but the menu, and says so once.
+      setPending(null);
+      setChoice(chooseNone(choice));
+      laterAnnouncer.announce(say(breeds["breeds.announce.none"]).text);
+      return;
+    }
+    const preset = breedData?.presets.get(entry);
+    if (preset === undefined) {
+      // The data has not arrived: the selects show the choice, which is
+      // applied when it does.
+      setPending(entry);
+      warm();
+      return;
+    }
+    setPending(null);
+    applyEntry(preset, choice);
   }
 
   /** "Back to the cat before": one change, one announcement. */
@@ -371,9 +442,17 @@ export function BuilderApp({
               }}
             />
             <BreedMenu
-              presets={PRESETS}
-              entry={choice.entry}
+              breeds={BREED_LIST}
+              shown={pending ?? choice.entry}
+              applied={
+                choice.entry === null
+                  ? null
+                  : (breedData?.presets.get(choice.entry) ?? null)
+              }
+              data={breedData}
+              failed={loadFailed}
               canGoBack={choice.before !== null}
+              onWarm={warm}
               onChoose={choose}
               onBack={back}
               language={language}
