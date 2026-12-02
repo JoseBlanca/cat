@@ -15,7 +15,8 @@ drawn by the builder's own drawing; and it marks every statement with
 how sure it is, in the words of the research.
 
 Written on 1 December 2026. State: **approved by the owner on 2
-December 2026**, with the address of a locus's page changed to
+December 2026**, amended the same day at the owner's request with one
+page of explanations (section 12), and with the address of a locus's page changed to
 `/gene/<LOCUS>/`, singular, the index staying at `/genes/`; revised on 1
 December 2026, after a spec-reviewer, a first-reader and
 an architecture-reviewer; the design below is written into
