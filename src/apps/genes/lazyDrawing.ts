@@ -6,8 +6,12 @@
  * the order of the page, each in a task of its own, never all in one.
  * Twenty-four cats drawn at once took 76 to 124 ms in WebKit and in
  * Chromium with the CPU slowed four times (the design's table), past the
- * 50 ms of a long task; one took 18 ms.
+ * 50 ms of a long task; one took 18 ms. The code that draws a cat comes
+ * apart from the page's (`catLoader.ts`): its loading starts when the
+ * first place comes near the window, or once the page has loaded, and
+ * no cat is drawn before it has come.
  */
+import { loadCat } from "./catLoader.ts";
 
 /** The places waiting to be drawn, with what draws each. */
 const waiting = new Map<Element, () => void>();
@@ -19,6 +23,13 @@ let queue: Element[] = [];
 let frame: number | null = null;
 
 let observer: IntersectionObserver | null = null;
+
+/** Whether the code of the drawing has come, and whether it is awaited. */
+let codeReady = false;
+let codeAwaited = false;
+
+/** Whether the loading after the page's own load is set. */
+let preloadSet = false;
 
 /** The observer of every place, made with the first one. */
 function placesObserver(): IntersectionObserver {
@@ -50,8 +61,38 @@ function seen(entries: readonly IntersectionObserverEntry[]): void {
 }
 
 function askFrame(): void {
-  if (frame === null && queue.length > 0) {
-    frame = requestAnimationFrame(drawNext);
+  if (frame !== null || queue.length === 0) return;
+  if (!codeReady) {
+    if (!codeAwaited) {
+      codeAwaited = true;
+      // A failure to load reaches the window's unhandledrejection, and the
+      // page's error bar.
+      void loadCat().then(() => {
+        codeReady = true;
+        askFrame();
+      });
+    }
+    return;
+  }
+  frame = requestAnimationFrame(drawNext);
+}
+
+/**
+ * Loads the code of the drawing once the page has loaded and painted,
+ * so that a reader who scrolls finds it there.
+ */
+function preloadAfterLoad(): void {
+  if (preloadSet) return;
+  preloadSet = true;
+  const preload = (): void => {
+    setTimeout(() => {
+      void loadCat();
+    }, 0);
+  };
+  if (document.readyState === "complete") {
+    preload();
+  } else {
+    window.addEventListener("load", preload, { once: true });
   }
 }
 
@@ -81,6 +122,7 @@ function forget(place: Element): void {
 export function drawWhenNear(place: Element, draw: () => void): () => void {
   waiting.set(place, draw);
   placesObserver().observe(place);
+  preloadAfterLoad();
   return () => {
     forget(place);
   };

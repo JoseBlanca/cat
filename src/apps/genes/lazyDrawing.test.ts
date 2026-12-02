@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 /**
  * The scheduler of the lazy drawing (`docs/specs/apps/genes/page.md`, the
- * design): the places the browser's observer reports together are drawn
- * one per frame, in the order of the page, and a place that leaves the
- * page before its frame is not drawn. The observer and the frames are
- * stand-ins the test drives.
+ * design): the code that draws a cat is loaded when the first place comes
+ * near the window, and no cat is drawn before it has come; the places the
+ * browser's observer reports together are drawn one per frame, in the
+ * order of the page; a place that leaves the page before its frame is not
+ * drawn. The observer, the frames and the loading of the code are
+ * stand-ins the test drives; each test takes a fresh copy of the module.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { drawWhenNear } from "./lazyDrawing.ts";
+import type * as LazyDrawing from "./lazyDrawing.ts";
 
-/** The callback of the one observer the module makes. */
+/** The callback of the observer the module makes. */
 let report: ((entries: Partial<IntersectionObserverEntry>[]) => void) | null =
   null;
 
@@ -33,19 +35,40 @@ class DrivenObserver {
 /** The frames asked for, run by the test one at a time. */
 let frames: FrameRequestCallback[] = [];
 
+/** How many times the code of the drawing was asked for, and its arrival. */
+let loads = 0;
+let arrive: () => void = () => undefined;
+
+vi.mock("./catLoader.ts", () => ({
+  loadCat: (): Promise<void> => {
+    loads += 1;
+    return new Promise((resolve) => {
+      arrive = resolve;
+    });
+  },
+}));
+
 beforeEach(() => {
+  vi.resetModules();
   vi.stubGlobal("IntersectionObserver", DrivenObserver);
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
     frames.push(callback);
     return frames.length;
   });
   frames = [];
+  loads = 0;
+  report = null;
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   document.body.replaceChildren();
 });
+
+/** A fresh copy of the scheduler. */
+async function scheduler(): Promise<typeof LazyDrawing> {
+  return import("./lazyDrawing.ts");
+}
 
 /** Runs the frame asked for first. */
 function nextFrame(): void {
@@ -54,11 +77,37 @@ function nextFrame(): void {
   frame(0);
 }
 
+/** Lets the code of the drawing arrive, and its promise settle. */
+async function codeArrives(): Promise<void> {
+  arrive();
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+function newPlace(): HTMLElement {
+  return document.body.appendChild(document.createElement("div"));
+}
+
 describe("the lazy drawing", () => {
-  test("places reported together are drawn one per frame, in the order of the page", () => {
-    const place = (): HTMLElement =>
-      document.body.appendChild(document.createElement("div"));
-    const places = [place(), place(), place()] as const;
+  test("the code is loaded when the first place comes near, and nothing is drawn before it arrives", async () => {
+    const { drawWhenNear } = await scheduler();
+    const place = newPlace();
+    let drawn = false;
+    drawWhenNear(place, () => {
+      drawn = true;
+    });
+    expect(loads).toBe(0);
+    report?.([{ target: place, isIntersecting: true }]);
+    expect(loads).toBe(1);
+    expect(frames).toEqual([]);
+    await codeArrives();
+    nextFrame();
+    expect(drawn).toBe(true);
+  });
+
+  test("places reported together are drawn one per frame, in the order of the page", async () => {
+    const { drawWhenNear } = await scheduler();
+    const places = [newPlace(), newPlace(), newPlace()] as const;
     const drawn: number[] = [];
     for (const [index, element] of places.entries()) {
       drawWhenNear(element, () => drawn.push(index));
@@ -70,6 +119,7 @@ describe("the lazy drawing", () => {
         isIntersecting: true,
       })),
     );
+    await codeArrives();
     expect(drawn).toEqual([]);
     nextFrame();
     expect(drawn).toEqual([0]);
@@ -78,28 +128,33 @@ describe("the lazy drawing", () => {
     nextFrame();
     expect(drawn).toEqual([0, 1, 2]);
     expect(frames).toEqual([]);
+    expect(loads).toBe(1);
   });
 
-  test("a place that leaves the page before its frame is not drawn", () => {
-    const place = document.body.appendChild(document.createElement("div"));
+  test("a place that leaves the page before its frame is not drawn", async () => {
+    const { drawWhenNear } = await scheduler();
+    const place = newPlace();
     let drawn = false;
     const stop = drawWhenNear(place, () => {
       drawn = true;
     });
     report?.([{ target: place, isIntersecting: true }]);
+    await codeArrives();
     stop();
-    nextFrame();
+    for (const frame of frames.splice(0)) frame(0);
     expect(drawn).toBe(false);
   });
 
-  test("a place not near the window waits", () => {
-    const place = document.body.appendChild(document.createElement("div"));
+  test("a place not near the window waits, and loads nothing", async () => {
+    const { drawWhenNear } = await scheduler();
+    const place = newPlace();
     let drawn = false;
     drawWhenNear(place, () => {
       drawn = true;
     });
     report?.([{ target: place, isIntersecting: false }]);
     expect(frames).toEqual([]);
+    expect(loads).toBe(0);
     expect(drawn).toBe(false);
   });
 });

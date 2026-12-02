@@ -10,7 +10,8 @@ import type { Language } from "../../ui/language.ts";
 import { formatMessage } from "../../ui/text/formatMessage.tsx";
 import { locusLabelEntry } from "../../ui/text/texts.ts";
 import { locusPage } from "./content.ts";
-import { GenePage, locusHeading } from "./GenePage.tsx";
+import { GenePage } from "./GenePage.tsx";
+import { locusHeading } from "./locusHeading.ts";
 import { mountGenesPage } from "./mountGenesPage.tsx";
 import type { Texts } from "./pageTexts.tsx";
 

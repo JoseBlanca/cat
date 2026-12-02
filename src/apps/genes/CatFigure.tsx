@@ -15,7 +15,7 @@ import { planCat, type SeededPart } from "../../render/planCat.ts";
 import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
 import { describeCat } from "../../ui/cat/describeCat.ts";
 import { classOf } from "../../ui/classOf.ts";
-import { catGenotype } from "../../ui/genotype/GeneSummary.tsx";
+import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import {
   joinMessages,
   type Message,
@@ -50,7 +50,17 @@ export function genotypeAt(
 ): Message {
   const full = genotypeOf(genotype);
   return joinMessages(
-    loci.map((locus) => catGenotype(locus, full)),
+    loci.map((locus) => {
+      if (locus === "O") {
+        const { complement, x } = full.sexChromosomes;
+        return genotypeMessage(
+          "O",
+          x.map((chromosome) => chromosome.O),
+          complement !== "XX",
+        );
+      }
+      return genotypeMessage(locus, full.autosomes[locus]);
+    }),
     " ",
   );
 }

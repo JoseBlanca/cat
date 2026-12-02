@@ -8,7 +8,6 @@
  * language (`docs/architecture.md`, invariant 3).
  */
 import type { ReactElement, ReactNode } from "react";
-import genes from "../../data/i18n/genes.json";
 import ui from "../../data/i18n/ui.json";
 import type { LocusId } from "../../core/loci.ts";
 import { classOf } from "../../ui/classOf.ts";
@@ -24,6 +23,7 @@ import { CatFigure } from "./CatFigure.tsx";
 import { COMMON, INTERACTIONS } from "./content.ts";
 import type { LocusPage, MolecularGene } from "./data.ts";
 import { GenesHeader } from "./GenesHeader.tsx";
+import { locusHeading } from "./locusHeading.ts";
 import styles from "./GenesPage.module.css";
 import { InteractionBlock } from "./InteractionBlock.tsx";
 import { CertaintyLegend, Sources } from "./PageEnd.tsx";
@@ -43,13 +43,6 @@ export interface GenePageProps<L extends LocusId = LocusId> {
   /** Its texts, `src/data/i18n/genePages/<LOCUS>.json`. */
   readonly texts: Texts;
   readonly language: Language;
-}
-
-/** The heading of a locus's page, "Locus C (colour)", as the builder's summary writes it. */
-export function locusHeading(locus: LocusId, language: Language): Message {
-  return formatMessage(genes["genes.panel.locus"], language, {
-    locus: formatMessage(locusLabelEntry(locus), language),
-  });
 }
 
 /** The ids of the sections, for a link to one. */
