@@ -65,8 +65,12 @@ type Part =
   | { readonly kind: "term"; readonly id: string; readonly plural: boolean }
   | { readonly kind: "tag"; readonly tag: Tag; readonly parts: Part[] };
 
-/** A mark of a message: a tag that opens or closes, or a placeholder. */
-const MARK = /<[^>]*>|\{[^{}]*\}|[{}<>]/g;
+/**
+ * A mark of a message: a tag that opens or closes, a placeholder, or a
+ * brace or a `<` left alone, which is a defect. A `>` that closes no tag
+ * is text, as in the HGVS notation's "G>A".
+ */
+const MARK = /<[^>]*>|\{[^{}]*\}|[{}<]/g;
 
 /**
  * The parts of a message. Throws a defect on a tag other than the four,
