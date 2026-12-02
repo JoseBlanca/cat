@@ -175,10 +175,10 @@ in its `.dominance` line, and not by the two forms above.
 | `genes.C.allele.C.looks` | Color completo. | Full colour. |
 | `genes.C.allele.C.dominance` | Es {term:dominant} sobre los otros tres. | It is {term:dominant} over the other three. |
 | `genes.C.allele.cb.looks` | Con dos copias, o con {c}, sepia (burmés): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
-| `genes.C.allele.cb.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
+| `genes.C.allele.cb.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though nobody has checked that one copy with {c} looks the same as two copies. |
 | `genes.C.allele.cb.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} rinde menos. | One {term:aminoAcid} changes, and the {term:enzyme} works less. |
 | `genes.C.allele.cs.looks` | Con dos copias, o con {c}, siamés: cuerpo pálido, {term:points} oscuras, ojos azules. | With two copies, or with {c}, Siamese: pale body, dark {term:points}, blue eyes. |
-| `genes.C.allele.cs.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked. |
+| `genes.C.allele.cs.dominance` | Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias. | It is {term:dominant} over {c}, though nobody has checked that one copy with {c} looks the same as two copies. |
 | `genes.C.allele.cs.dna` | Cambia un {term:aminoAcid} y la {term:enzyme} falla a la temperatura del cuerpo; solo se oscurecen las partes más frías. | One {term:aminoAcid} changes, and the {term:enzyme} fails at body temperature; only the cooler parts darken. |
 | `genes.C.allele.c.looks` | Con dos copias: albino, blanco, con ojos azul pálido. | With two copies: albino, white, with pale blue eyes. |
 | `genes.C.allele.c.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |

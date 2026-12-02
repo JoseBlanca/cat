@@ -383,7 +383,7 @@ the content of each part.
    cite, from `sources.json`, as their citation text, in English
    (`lang="en"`), the `*…*` of a journal's name in italics; and the
    date the molecular data were read, 1 December 2026.
-10. **The way back**: a link, "Try these alleles in the coat builder",
+10. **The way back**: a link, "Open the coat builder",
     to the builder in the page's language. It opens the builder's first
     cat: the builder's address does not yet hold a genotype.
 
@@ -418,8 +418,11 @@ At `/cat_coat/genes/`:
   heading, level 2 (`genotypeEditor.block.*`): pigment colour (O, B, C,
   D, I), pattern (A, T, Ti, Sp), white (KIT), hair (L). Each locus is a
   list item: a link named by the locus, "Locus C (colour)", then its
-  gene and chromosome (`genes.line.*`) and what is known of it
-  (`genes.status.*`);
+  gene line, "Gene TYR, chromosome D1." or "Gene unknown; mapped to
+  chromosome D2." (`genePages.index.item` with `genes.line.*`). What is
+  known of the locus is not on the index: the owner removed it on 2
+  December 2026, and each locus page keeps its own line under its
+  heading;
 - no cat.
 
 ## 4. In the builder, and on the home page
@@ -459,7 +462,7 @@ round.
 | uncertain | at every statement its marks in words, "[by analogy]", "[not confirmed]"; the legend of the marks before the sources | read the legend |
 | narrow, 320 px | one column; the cats of an interaction one under the other; the allele table shown as one block per allele, its column names written before each value, so that nothing scrolls sideways; an HGVS name, which has no spaces, breaks anywhere | as above |
 | the other language | every text in Spanish or in English; the official gene names, the citations and the HGVS names the same in both, the first two marked as English | |
-| the index | the loci in four blocks, each a link with its gene line and status | open a locus's page |
+| the index | the loci in four blocks, each a link with its gene line, and no status (the owner, 2 December 2026) | open a locus's page |
 | a wrong case, `/gene/c/?lang=es`, or the index's address with an id, `/genes/C/` | the site's 404 sends the browser to `/gene/C/?lang=es`, `/gene/C/`; the page of C | |
 | an address that does not exist, `/gene/X/` | the site's 404 page: that the page does not exist, with links to the home page and the index | follow a link |
 | an error of the code | the error bar every page has, at the top; the rest of the page stays | reload |
@@ -489,7 +492,7 @@ the builder does.
 | `genePages.certainty.heading` | Cuán seguro es cada dato | How sure each statement is |
 | `genePages.sources.heading` | Fuentes | Sources |
 | `genePages.sources.intro` | Lo que dice esta página viene de estas publicaciones y bases de datos. Los datos moleculares se leyeron el 1 de diciembre de 2026. | What this page says comes from these papers and databases. The molecular data were read on 1 December 2026. |
-| `genePages.builderLink` | Prueba estos alelos en el constructor de pelajes | Try these alleles in the coat builder |
+| `genePages.builderLink` | Abre el constructor de pelajes | Open the coat builder |
 | `genePages.molecular.length` | Su proteína tiene {length} aminoácidos. | Its protein is {length} amino acids long. |
 | `genePages.links.heading` | En las bases de datos | In the databases |
 | `genePages.links.gene` | NCBI Gene: ficha del gen {gene} | NCBI Gene: the record of {gene} |
@@ -517,7 +520,7 @@ the builder does.
 | `genePages.interactions.alike` | Estos gatos se ven iguales: la diferencia de genotipo solo se vería en sus crías. | These cats look the same: the difference in genotype would show only in their kittens. |
 | `genePages.interactions.hiddenBy` | Como todo el color y el dibujo, este locus no se ve en un gato blanco por {W}, ni en un albino, {cc}: lo muestran las páginas de {kitPage} y de {cPage}. | Like all colour and pattern, this locus does not show in a cat white by {W}, nor in an albino, {cc}: the {kitPage} and {cPage} pages show it. |
 | `notFound.title` | Página no encontrada · Genética del pelaje del gato | Page not found · Cat coat genetics |
-| `notFound.text` | Esta página no existe. Puedes ir al inicio o a la lista de los genes. | This page does not exist. You can go to the home page or to the list of the genes. |
+| `notFound.text` | Esta página no existe. Puedes ir al inicio, a la lista de los genes o al constructor de pelajes. | This page does not exist. You can go to the home page, to the list of the genes or to the coat builder. |
 
 In `genePages.interactions.hiddenBy`, `{W}` and `{cc}` are the allele W
 and the genotype c/c, drawn in their notation, and `{kitPage}` and
@@ -538,7 +541,7 @@ The index and the home page:
 | `genePages.index.title` | Genes · Genética del pelaje del gato | Genes · Cat coat genetics |
 | `genePages.index.heading` | Los genes del pelaje | The genes of the coat |
 | `genePages.index.intro` | Una página por locus: dónde está su gen, qué hace su proteína, qué cambio del ADN da cada alelo, cómo es el gato de cada genotipo, por qué un alelo domina sobre otro y cómo actúa con los demás loci. | One page per locus: where its gene is, what its protein does, which change in the DNA makes each allele, what the cat of each genotype looks like, why one allele is dominant over another, and how it works with the other loci. |
-| `genePages.index.item` | {gene}. {status}. | {gene}. {status}. |
+| `genePages.index.item` | {gene}. | {gene}. |
 | `home.genes.link` | Los genes del pelaje | The genes of the coat |
 | `home.genes.about` | Una página por gen: su ADN, sus alelos y los gatos que dan. | A page per gene: its DNA, its alleles and the cats they give. |
 
@@ -783,3 +786,118 @@ base of the site, beside the builder, so that the later applications,
 the crosses and the problems, can link to it as well. Not taken:
 `/cat_coat/genes/guide/`, proposed by the session, `/genes/how-to-read/`
 and `/genes/about/`.
+
+## 13. Amendment of 2 December 2026: what the code review changed
+
+**State: the fixes of the code review of 2 December 2026 that hold,
+decided by the session or by the owner as the plan, phase 4, says.**
+They change the sections named; the texts are in `genePages.json`
+unless said.
+
+**The sections of a locus page.** Under the heading and the line on
+what is known, a navigation named "On this page" / "En esta página"
+(`genePages.sections.label`) lists the sections of the page as links to
+their headings, since a page is 9,400 to 10,000 px tall on a wide
+screen and 18,500 to 19,600 at 320 px. An address with a section's
+anchor, `/gene/O/#cats`, lands on that heading once the page is drawn,
+in Chromium, WebKit and Firefox, as do the links of the page of
+explanations.
+
+**The location.** The strand is said in words, "It is read from the
+minus (−) strand" / "Se lee en la cadena menos (−)"
+(`genePages.strand.plus`, `.minus`, `gene-pages.md`, section 4); I's
+location has its mark, `[shown in cats]`.
+
+**The allele table.** A g. name on an assembly other than Fca126, O's
+deletion, is followed by "on the previous assembly, felCat9" / "en el
+ensamblaje anterior, felCat9" (`genePages.alleles.assembly`, with
+`{assembly}`).
+
+**The cats.** The sentence above the typical variation is the locus's,
+from its data (`gene-pages.md`, section 1): `.background`, O's
+`.backgroundO`, C's `.backgroundC` (Decision 15). A look with marks,
+the W/W cat's, is followed by them. Each row of cats of an interaction
+begins with what its cats differ at, made from their genotypes, "These
+differ at O." / "Estos gatos difieren en O."; at two loci, "at O and
+A" / "en O y en A" (`genePages.interactions.differ`,
+`genePages.interactions.and`); the line "These cats look the same"
+stays under its own row. The description of a cat not yet drawn is in
+an element hidden from everyone, so that a screen reader reads it once,
+as the image's description, and not again as text of the page.
+
+**The line on white**, `genePages.interactions.hiddenBy`, is shown
+where the core says that a W/w<sup>+</sup> cat and a c/c cat both hide
+the locus, and carries the marks of `common.json`: `[shown in cats]`,
+and on O `[shown in cats, inferred]`.
+
+**The sources** list the references in the order of their first
+citation on the page, as a reader's citation, with no working notes of
+the research (`gene-pages.md`, section 1).
+
+**Numbers** in the texts are written as `Intl.NumberFormat` of the
+language writes them: "95.000" in Spanish.
+
+**A glossary term and the punctuation after it** stay on one line, so
+that ": desde ahí…" does not begin a line.
+
+**The way back** is "Open the coat builder" (section 6). **The 404**
+gains a third link, to the builder (`notFound.builder`, "Constructor de
+pelajes" / "Coat builder"), and accepts `/Gene/C/`, `/GENES/`, a
+trailing `index.html` and a doubled slash, `/gene//C/`, sending each to
+its page with the query kept; an address it would send to itself is
+the 404 page, never a loop.
+
+**When the drawing fails to download.** The code that draws a cat comes
+apart from the page (the design, Download). When it fails to come, the
+next cat to come near tries again, since the failure is not kept; the
+loading started after the page has loaded catches its own failure. The
+page says it once, above the first section, as a download that failed,
+not as an error of the site's code: "No se han podido descargar los
+dibujos de los gatos. Vuelve a cargar la página para verlos." / "The
+drawings of the cats could not be downloaded. Reload the page to see
+them." (`genePages.drawings.failed`), and the error bar is not shown
+for it.
+
+**Errors.** The data files are read while the page is drawn, under its
+error boundary, not while its modules load, so that a refused file
+shows the error bar and the page's heading, not a blank page; the same
+holds for the builder's own files, `loci.json`, `palette.json` and
+`phenotype.json` (the owner's word of 2 December 2026). A locus page has
+one boundary per section and one per cat, so that a failure loses that
+section, its heading kept, or that cat, and the rest of the page stays.
+The start-up of a page, the error bar, the status region, the language
+and the boundary, is one function of `src/ui/shell` that the home page,
+the builder and the gene pages share.
+
+**Printing.** A printed page, or one saved as a PDF, draws every cat
+still waiting before it prints, on the browser's `beforeprint`, so that
+a teacher's handout has no empty boxes.
+
+**The builder's summary heading.** The link's name is the locus's name
+alone, "Locus A (agouti)"; "(opens in a new tab)" is its description,
+read after it, so that the heading is announced by its name.
+
+**Links** between the site's pages are made by the functions of
+`src/ui/siteLinks.ts`, the home page's and the builder's among them,
+with `?lang=`.
+
+**Its words**:
+
+| key | es | en |
+|---|---|---|
+| `genePages.sections.label` | En esta página | On this page |
+| `genePages.alleles.assembly` | en el ensamblaje anterior, {assembly} | on the previous assembly, {assembly} |
+| `genePages.interactions.differ` | Estos gatos difieren en {loci}. | These differ at {loci}. |
+| `genePages.interactions.and` | {first} y en {second} | {first} and {second} |
+| `genePages.drawings.failed` | No se han podido descargar los dibujos de los gatos. Vuelve a cargar la página para verlos. | The drawings of the cats could not be downloaded. Reload the page to see them. |
+| `notFound.builder` (in `notFound.json`) | Constructor de pelajes | Coat builder |
+
+**How it is verified**, added to section 8: under jsdom, the section
+list links to every section's id; a row of an interaction names the
+loci its cats differ at; the 404's function takes the new addresses
+and gives nothing for an address it would send to itself; a failed
+download is said once and the next cat tries again; a refused data
+file shows the error bar's heading; a section that throws leaves the
+others; under Playwright, `/gene/O/#cats` lands on its heading, the
+printed page has every cat drawn, and a link of the page of
+explanations lands on its heading.
