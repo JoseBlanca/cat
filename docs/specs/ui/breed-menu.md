@@ -7,8 +7,8 @@ line under the menu says how sure that genotype is. This spec decides
 which breeds and varieties the menu offers, with the genotype, the
 sources and the certainty of each; the format of the data file that
 holds them, `src/data/presets.json`, and its reader in the core; what
-the screen shows and says in Spanish and in English, with a way back to
-the cat a breed replaced; and how it is tested. It serves use case B8
+the screen shows and says in Spanish and in English; and how it is
+tested. It serves use case B8
 of [`docs/use-cases.md`](../../use-cases.md), added with the draft.
 
 State: draft, 2 December 2026; revised, 2 December 2026, after a
@@ -18,7 +18,9 @@ secondary-school student; **approved by the owner on 2 December
 2026**, who will judge the look and the use of the menu on the built
 page; **amended the same day by the owner**: two selects, Breed and
 Colour, in place of one with an option group per breed (sections 4 to
-7).
+7); **amended again the same day by the owner**, who reviewed the menu's
+widgets: the button "Back to the cat before" and the cat it restored go
+(decision 10, sections 4 to 7).
 
 It reads:
 - the research, [`docs/research/cat-coat-genetics-research.md`](../../research/cat-coat-genetics-research.md),
@@ -149,6 +151,16 @@ default the same day:
    R47; research 12.9).
 9. **A short line under the menu says how sure that entry's genotype
    is**, in the research's words, each claim sourced (section 5).
+
+And one decision the owner took later the same day, reviewing the
+menu's widgets:
+
+10. **No way back to the cat a breed replaced.** The button "Back to the
+    cat before" / "Volver al gato de antes" goes, and so does the copy of
+    the genotype the page kept for it. A choice in the menu replaces the
+    genotype, and nothing on the screen brings the one before back. What
+    a user does after a choice made by mistake is in section 4, "A breed
+    chosen by mistake".
 
 ## 2. The entries
 
@@ -437,10 +449,6 @@ December 2026):
     **choosing a colour** sets that entry. Each is one choice, as below.
   The entry chosen is the pair of the two; its full name, "Siamese, seal
   point", starts the line.
-- **The way back**, a button "Back to the cat before", while there is a
-  cat before (below); a secondary button, outlined, not filled, so that
-  it does not draw the eye from the cat (after the review of 2 December
-  2026).
 - **The line** under them: with "No breed", that a breed replaces every
   allele; with an entry, the entry's full name, then how sure its
   genotype is, then its notes (section 5). The full name comes first
@@ -453,8 +461,8 @@ December 2026):
 
 **What the page holds.** Beside the genotype, the spare X and the seeds,
 the page holds the chosen entry's full id, or none, from which both
-selects show their value, and the cat before,
-or none, each once (invariant 3). The menu shows the entry. It is not
+selects show their value, once (invariant 3). It keeps no copy of the
+genotype a choice replaced (decision 10). The menu shows the entry. It is not
 worked out from the genotype: that would be a rule of genetics written
 in the screen (invariant 10), and it could not tell the Chartreux from
 the Korat and the British Blue, which share one genotype.
@@ -473,39 +481,37 @@ breed" and Colour is disabled, with "Choose a breed first". Choosing the same en
 undoes those changes. Choosing "No breed" changes nothing but the
 two selects and the line.
 
-**The cat before.** A breed replaces a genotype the user may have spent
-minutes building, and on Windows and Linux one stray arrow key on the
-closed select is enough (section 6). So when a choice in the menu
-replaces a genotype that the menu had not set, the page keeps that
-genotype, its spare X and its chosen entry, none, as the **cat before**,
-and shows "Back to the cat before". Further choices in either select,
-"No breed" among them, keep the same cat before, so a user who arrowed
-through ten breeds goes back to the cat they built, not to the ninth
-breed. A press of the button restores the genotype with its
-sex-chromosome complement, the spare X, and "No breed"; the seeds are
-not touched, since a breed never changed them, so the same cat comes
-back, and the same small cats with it. The button then goes, and the
-focus moves to the menu. Any other change, a toggle of the editor, also
-ends the cat before, and the button goes. A press of the button for
-another cat of the same genotype changes only the seed: it keeps the
-chosen entry and the cat before (decided on 2 December 2026); with the
-row of four other cats merged, so do a press of a small cat and "Four
-other cats", which change only the seeds. When a choice in the menu, or
-the way back, makes the row appear, its announcement ends with
-`builder.announce.othersShown`, as a toggle's does (`screen.md`, section
-9; added when the branches were merged, 2 December 2026). First open has no cat before;
-the first breed chosen there keeps the wild type as its cat before.
+**A breed chosen by mistake.** A breed replaces a genotype the user may
+have spent minutes building, and on Windows and Linux one stray arrow
+key on the closed Breed select is enough (section 6). The builder keeps
+no copy of that genotype (decision 10), so it is lost. Choosing "No
+breed" afterwards does not bring it back: it changes only the two
+selects and the line, the alleles and the sex chromosomes stay as the
+breed set them, and the announcement says "No breed. The genotype is
+unchanged.". To get their cat back, the user sets its alleles again
+with the toggles of the editor. Before the first choice, the line under
+the menu says that choosing a breed replaces every allele and the sex
+chromosomes.
+
+**Another cat of the same genotype.** A press of the button for another
+cat of the same genotype changes only the seed: it keeps the chosen
+entry (decided on 2 December 2026); with the row of four other cats
+merged, so do a press of a small cat and "Four other cats", which change
+only the seeds. When a choice in the menu makes the row appear, its
+announcement ends with `builder.announce.othersShown`, as a toggle's
+does (`screen.md`, section 9; added when the branches were merged, 2
+December 2026).
 
 ### The states
 
 | state | what the user sees | what they can do |
 |---|---|---|
 | first open | Breed at "No breed", Colour disabled with "Choose a breed first", and the line "Choosing a breed replaces every allele and the sex chromosomes." | choose a breed |
-| an entry chosen | Breed at the breed, Colour at the variety, disabled when the breed has one; the editor at the entry's genotype, every row; the cat; "Back to the cat before"; the line, starting with the entry's name, with its notes | change an allele; choose another breed or colour; go back |
+| an entry chosen | Breed at the breed, Colour at the variety, disabled when the breed has one; the editor at the entry's genotype, every row; the cat; the line, starting with the entry's name, with its notes | change an allele; choose another breed or colour |
 | an entry that leaves something to chance | the Ragdoll's mitted and bicolour, the Turkish Van and the Norwegian Forest Cat (S), the Turkish Angora (W, eyes not forced): the row of four other cats, or the active re-roll button before that branch is merged; the note on the grade of white | compare the cats: a Van with less white than a show Van, as its note says |
 | masked | the loci chosen by the builder that another locus hides: T under a/a or Ti<sup>A</sup>/Ti<sup>A</sup>; every colour locus under the Angora's W. The line lists them among the chosen ones, and the notes on T and on the Angora say why they do not show | |
-| after going back | the cat the user had, "No breed", the first line; no button | choose an entry |
-| after a change | "No breed" and the first line again; no button; the announcement says the genotype is no longer the breed's | choose the entry again to go back to it |
+| after "No breed" | Breed at "No breed", Colour disabled, the first line; the editor and the cat as the breed left them | choose an entry; change an allele |
+| after a change | "No breed" and the first line again; the announcement says the genotype is no longer the breed's | choose the entry again to go back to it |
 | narrow, 320 px | Colour under Breed, each the width of the column, 44 px high, its text 16 px; the longest variety, "atigrado rayado marrón con blanco", fits or is cut at the edge of the closed select, and the line under them starts with the full name; the line wraps; nothing scrolls sideways | the phone's picker opens |
 | the other language | the names in Spanish, sorted in Spanish | |
 | loading (decided by the owner on 2 December 2026, section 8) | a breed chosen before the breed data has arrived: Breed and Colour show the choice; the line says "Loading the breed's genotype…"; the editor and the cat are unchanged until the data arrives, and then change as for any choice, with its one announcement. Meanwhile a screen reader hears only the select's own new value, as for any select | wait; choose again, and the last choice is the one applied |
@@ -541,7 +547,7 @@ these terms with its Spanish voice; WCAG 2.2 lets a page leave a trade's
 terms unmarked (3.1.2, language of parts), and the line under the menu,
 which starts with the same name, marks them.
 
-**The menu, its button and its line:**
+**The menu and its line:**
 
 | key | es | en |
 |---|---|---|
@@ -551,7 +557,6 @@ which starts with the same name, marks them.
 | `breeds.option` | {breed}, {variety} | {breed}, {variety} |
 | `breeds.list.last` | {list} y {last} | {list} and {last} |
 | `breeds.hint` | Si eliges una raza, cambian todos los alelos y los cromosomas sexuales. | Choosing a breed replaces every allele and the sex chromosomes. |
-| `breeds.back` | Volver al gato de antes | Back to the cat before |
 | `breeds.heading` | Un gato de raza | A breed's cat |
 | `breeds.colourFirst` | Elige antes una raza | Choose a breed first |
 | `breeds.meaning.summary` | ¿Qué significa? | What does this mean? |
@@ -568,7 +573,6 @@ which starts with the same name, marks them.
 | `breeds.line.group` | {loci}, en {n} gatos | {loci}, in {n} cats |
 | `breeds.announce.chosen` | {entry}: genotipo cargado. {rating}. {cat} | {entry}: genotype loaded. {rating}. {cat} |
 | `breeds.announce.left` | El genotipo ya no es el de la raza elegida. | The genotype is no longer the breed's. |
-| `breeds.announce.back` | De vuelta al gato de antes. {cat} | Back to the cat before. {cat} |
 | `breeds.loading` | Cargando el genotipo de la raza… | Loading the breed's genotype… |
 | `breeds.loadFailed` | No se pudieron cargar los datos de las razas. Vuelve a cargar la página para intentarlo de nuevo. | The breed data could not be loaded. Reload the page to try again. |
 | `breeds.announce.none` | Ninguna raza. El genotipo no ha cambiado. | No breed. The genotype is unchanged. |
@@ -677,7 +681,7 @@ point" does (after the review of 2 December 2026):
 - **Heading.** The menu's heading, "A breed's cat", is of the third
   level, under the genotype's, so a screen reader can move to it by
   headings. The disclosure "What does this mean?" is the browser's own,
-  in the order of the Tab key after the way back, closed at first.
+  in the order of the Tab key after Colour, closed at first.
 - **Names.** Each select is named by its visible label, joined to it in
   the HTML, and both are described by the line through
   `aria-describedby`, so a screen reader reads how sure the entry is
@@ -686,12 +690,13 @@ point" does (after the review of 2 December 2026):
   readable on the screen.
 - **Keyboard.** Breed comes after the info button of the L row, the
   last control of the editor, in the order of the page and of the Tab
-  key, then Colour when it is enabled, then "Back to the cat before".
+  key, then Colour when it is enabled.
   The selects are the browser's: on Windows and Linux an arrow key on a
   closed select chooses the next breed, or the next colour, at once, so each press is one action, one new cat and one
   announcement, as a press of a toggle is; on macOS the arrows open the
-  list, in Chromium too. That a stray arrow key replaces a genotype is
-  why the cat before is kept (section 4). Choosing moves no focus and
+  list, in Chromium too. A stray arrow key thus replaces the genotype
+  the user had, which nothing brings back (decision 10; section 4, "A
+  breed chosen by mistake"). Choosing moves no focus and
   opens no page, so it changes what the page shows without taking the
   user elsewhere, which WCAG 2.2 allows a control to do when it is used
   (3.2.2, on input).
@@ -699,23 +704,23 @@ point" does (after the review of 2 December 2026):
   `breeds.announce.chosen`, "Siamese, seal point: genotype loaded.
   Partly established: some loci were measured. The cat changed.", and,
   with the row of four other cats, its "There are now four other cats
-  with this genotype." when the row appears; after a press of the way
-  back, `breeds.announce.back`, "Back to the cat before. The cat
-  changed."; after a choice of "No breed", once,
+  with this genotype." when the row appears. It is said half a second
+  after the last choice, so that a run of arrow keys on a closed select
+  is said once, for the entry it stopped at (decided by the session
+  after the browser review, 2 December 2026); a toggle of the editor in
+  that half second drops it and is said at once. After a choice of "No
+  breed", once, after the same half second,
   `breeds.announce.none`, "No breed. The genotype is unchanged.", so
   that a user who arrows past it hears that nothing was loaded (added
   after the review of the tests, 2 December 2026). The line is not announced: the rating in the announcement
   says how sure the entry is, and the line is read with the menu.
-- **Focus after the way back**: the button goes, so the focus moves to
-  Breed, rather than being lost to the top of
-  the page.
 - **Focus not covered** (WCAG 2.4.11: a control that takes the focus is
   not hidden by other content): on one column, where the small picture
-  of the cat is kept in view at the top, the menu and the button keep a
+  of the cat is kept in view at the top, the two selects and "What does this mean?" keep a
   scroll margin the height of the picture, as every other control under
   it does (`screen.md`, section 5).
 - **Size of the targets** (WCAG 2.5.8: a control at least 24 × 24 CSS
-  pixels): the two selects and the button 24 CSS pixels high at least, and 44
+  pixels): the two selects 24 CSS pixels high at least, and 44
   on a narrow or a touch screen, as the toggles.
 - **Text size 16 CSS pixels at least** in the two selects: Safari on the iPhone
   zooms the page into a select whose text is smaller, and leaves it
@@ -726,7 +731,7 @@ point" does (after the review of 2 December 2026):
 
 **Left for the running application**: how the menu looks under the
 editor, whether as a block of its own with the blocks' background, and
-the spacing of the button and the line.
+the spacing of the line.
 
 ## 7. How it is verified
 
@@ -764,19 +769,15 @@ the spacing of the button and the line.
 - **The page's choice**, a pure function: choosing an entry sets the
   genotype, no spare X and the entry, and keeps the seeds; every toggle
   of the editor sets the entry to none; "No breed" leaves the genotype;
-  whenever an entry is chosen, its genotype equals the page's. The cat
-  before: an XX O/o cat with no spare X, then three choices in the menu,
-  then the way back, gives the XX O/o cat, "No breed" and the same
-  seeds; a toggle after a choice ends the cat before; a choice from
-  first open keeps the wild type as the cat before.
+  whenever an entry is chosen, its genotype equals the page's; "No
+  breed" after an entry keeps that entry's genotype.
 
 **In Vitest, under jsdom**, the menu: each label names its select; both
 are described by the line; Breed's first option is "No breed", then the
 30 breeds, "Abyssinian" first in English and "Abisinio" first in
 Spanish; Colour is disabled with "Choose a breed first" alone with "No breed", lists the
 Siamese's four varieties with the Siamese, and is disabled showing its
-one variety with the Bombay; the button shows only with a cat before,
-and after its press the focus is on Breed. (Decided by the owner on 2
+one variety with the Bombay; no button follows the selects. (Decided by the owner on 2
 December 2026, with the two selects.)
 
 **By the flows of Playwright**, on the built site, in both languages and
@@ -784,16 +785,12 @@ the three engines, with axe on each state:
 - choosing the breed "Siamese" sets "seal point" in Colour and shows a/a at A,
   c<sup>s</sup>/c<sup>s</sup> at C, o and Y at O, the line of section 5,
   and announces `breeds.announce.chosen`;
-- a press of B's first toggle sets the menu to "No breed", removes the
-  button, and the announcement ends with `breeds.announce.left`;
+- a press of B's first toggle sets the menu to "No breed", and the announcement ends with `breeds.announce.left`;
   choosing the Siamese again gives B/B back; choosing "chocolate point"
   in Colour gives b/b at B and the line of section 5;
-- an XX cat with b/b at B, then the Siamese and the Burmese, then
-  "Back to the cat before": the editor shows the XX cat with b/b, Breed
-  "No breed", the focus is on Breed, and
-  `breeds.announce.back` is announced;
-- the Tab key reaches Breed after the L row's info button, then Colour,
-  then the button;
+- the Siamese, then "No breed": the editor keeps the Siamese's
+  genotype, and `breeds.announce.none` is announced;
+- the Tab key reaches Breed after the L row's info button, then Colour;
 - an arrow key on the focused, closed Breed chooses the next breed: in
   Chromium and Firefox on Linux, which is what GitHub's runners are;
   the check is skipped on macOS, where the arrow opens the list in
@@ -806,7 +803,7 @@ the three engines, with axe on each state:
   of the cat.
 
 And it is seen in a running browser, as CLAUDE.md asks: a pointed, a
-ticked, a white and an S entry, the way back, at 320 and 1200 px, in
+ticked, a white and an S entry, at 320 and 1200 px, in
 both languages and both themes; the open list in Safari and on a
 phone's picker, if a phone is at hand, or else WebKit at 375 px, which
 shows the closed menu only.
@@ -869,14 +866,15 @@ Changed with the draft: [`docs/use-cases.md`](../../use-cases.md) gains
 B8. When this spec is approved, these change with it, and none changes
 a layer or an interface between layers:
 - `docs/architecture.md`, section 11, invariant 3, whose list of what the
-  page holds gains the chosen entry and the cat before, as the row of
+  page holds gains the chosen entry (and gained the cat before, which
+  decision 10 took out again), as the row of
   four other cats makes its seed the five seeds; the invariant itself
   holds; section 6, the row of `presets.json`: "the breeds", read by its
   own reader in the core; section 14, the measured download;
 - `genotype-editor.md`, section 6, "presets … a control beside the
   editor": a pointer to this spec;
 - `screen.md`: the parts it is made of, the states, the keyboard order
-  (the menu and its button after the editor), section 5's controls that
+  (the menu after the editor), section 5's controls that
   keep the picture's scroll margin, and section 8, where presets are
   "not in this spec";
 - `.claude/skills/coding/react.md`, the table of widgets: a preset is a
@@ -887,7 +885,7 @@ a layer or an interface between layers:
 - **The link of piece 3**: whether it carries the chosen entry, so that
   a teacher's link opens with "Siamese, seal point" shown, or only the
   genotype, which would open with "No breed". The full id of an entry
-  is kept stable for it. The cat before is not carried.
+  is kept stable for it.
 - **The cross**: whether each parent's editor gets a menu, and what a
   female parent does with the XY entries.
 - **The teaching cases** of the domain spec, which `presets.json` may

@@ -671,8 +671,8 @@ three are added by this design.
 3. **One source of truth.** A page holds what the user chose (the
    genotype, the spare X, the five seeds of the builder's main cat and
    of its four small cats; on the builder also the entry of the breed
-   menu that set the genotype, or none, and the cat a choice in that menu
-   replaced, `docs/specs/ui/breed-menu.md`) once. The reaction norm, the
+   menu that set the genotype, or none, `docs/specs/ui/breed-menu.md`)
+   once. The reaction norm, the
    phenotype, the name, the steps and the plan are derived from it on
    each change and never
    stored. A stored copy could show the cat of one genotype with the

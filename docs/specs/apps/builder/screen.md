@@ -76,9 +76,8 @@ the drawing).
   ([`genotype-editor.md`](../../ui/genotype-editor.md), section 7;
   [`genes.md`](../../data/genes.md)).
 
-- **The breed menu** under the editor, Breed and Colour, its way back
-  "Back to the cat before" and the line that says how sure an entry's
-  genotype is ([`breed-menu.md`](../../ui/breed-menu.md)).
+- **The breed menu** under the editor, Breed and Colour, and the line
+  that says how sure an entry's genotype is ([`breed-menu.md`](../../ui/breed-menu.md)).
 
 **`AlleleSymbol`** is the one component that draws an allele in its
 notation, c<sup>s</sup> (`.claude/skills/coding/i18n.md`); no text of
@@ -444,9 +443,8 @@ With the gene panel (phase 6), the layout keeps these constraints:
   one sentence, stays under the button (decided by the session);
 - the order of the page, and of the Tab key, is the same on every width:
   the cat, the button, the editor and, after it, the breed menu's
-  Breed, Colour and "Back to the cat before", then the panel; the
-  selects and the button keep the scroll margin of every control under
-  the picture on one column;
+  Breed and Colour, then the panel; the selects keep the scroll margin
+  of every control under the picture on one column;
 - each block of the editor keeps its background and its heading at
   every width.
 
