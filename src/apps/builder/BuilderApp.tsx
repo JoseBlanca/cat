@@ -6,7 +6,9 @@
  * and what the link of piece 3 will carry.
  *
  * The page holds, once, what the user chose: the genotype with its
- * complement, the spare X and the seed (the environment). The builder
+ * complement, the spare X, the seed (the environment), the entry of the
+ * breed menu under the editor and the cat that menu replaced
+ * (`choice.ts`). The builder
  * offers no choice of what its loci do not decide, so the eyes no locus
  * decides are a fixed gold. The reaction norm, the phenotype, the plan,
  * the description and the notes are made from them on each render and
@@ -14,21 +16,20 @@
  * the state once and makes one announcement.
  */
 import { type ReactElement, useId, useState } from "react";
+import breeds from "../../data/i18n/breeds.json";
 import builder from "../../data/i18n/builder.json";
 import genes from "../../data/i18n/genes.json";
-import {
-  type Genotype,
-  wildType,
-  type XChromosome,
-} from "../../core/genotype.ts";
+import { wildType } from "../../core/genotype.ts";
 import { type Phenotype, phenotype } from "../../core/phenotype.ts";
 import type { LocusId } from "../../core/loci.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
-import type { Seed } from "../../core/rng.ts";
+import type { Preset } from "../../core/presets.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
 import { describeCat } from "../../ui/cat/describeCat.ts";
 import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
+import { entryName, ratingMessage } from "../../ui/genotype/breedLine.ts";
+import { BreedMenu } from "../../ui/genotype/BreedMenu.tsx";
 import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
@@ -43,6 +44,15 @@ import { InfoIcon } from "../../ui/widgets/InfoIcon.tsx";
 import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
+import {
+  type Choice,
+  chooseEntry,
+  chooseNone,
+  edit,
+  goBack,
+  reroll as withSeed,
+} from "./choice.ts";
+import { PRESETS } from "./presets.ts";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {
@@ -50,16 +60,6 @@ export interface BuilderAppProps {
   readonly language: Language;
   /** The page's status region, where each action is announced. */
   readonly announcer: Announcer;
-}
-
-/** What the user chose, held once by the page. */
-interface Choice {
-  /** The genotype, with its sex-chromosome complement. */
-  readonly genotype: Genotype;
-  /** The second X kept while the cat is XY; null otherwise or when none. */
-  readonly spare: XChromosome | null;
-  /** The seed: the environment. */
-  readonly seed: Seed;
 }
 
 /** What the gene panel shows. */
@@ -83,9 +83,15 @@ function catOf(choice: Choice): { cat: Phenotype; plan: CatPlan } {
   return { cat, plan: planCat(cat, CAT_PALETTE) };
 }
 
-/** The first choice: the wild type, XY, and a new seed. */
+/** The first choice: the wild type, XY, a new seed, "No breed", and no cat before. */
 function firstChoice(): Choice {
-  return { genotype: wildType("XY"), spare: null, seed: randomSeed() };
+  return {
+    genotype: wildType("XY"),
+    spare: null,
+    seed: randomSeed(),
+    entry: null,
+    before: null,
+  };
 }
 
 /** The coat builder. */
@@ -116,18 +122,55 @@ export function BuilderApp({
    * chocolate. The cat looks the same.", in the same one announcement.
    */
   function change(next: Choice, pressed: Message | null): void {
-    const same = samePlan(plan, catOf(next).plan);
     setChoice(next);
-    const cat = say(
-      same
-        ? builder["builder.announce.same"]
-        : builder["builder.announce.changed"],
-    );
+    const cat = catChange(next);
+    // The first change of the editor after an entry was chosen says that
+    // the genotype is no longer the breed's (breed-menu.md, section 5).
+    const left =
+      pressed !== null && choice.entry !== null && next.entry === null
+        ? ` ${say(breeds["breeds.announce.left"]).text}`
+        : "";
     announcer.announce(
       pressed === null
         ? cat.text
         : say(builder["builder.announce.pressed"], { toggle: pressed, cat })
-            .text,
+            .text + left,
+    );
+  }
+
+  /** "The cat changed." or "The cat looks the same.", from this cat to the next. */
+  function catChange(next: Choice): Message {
+    return say(
+      samePlan(plan, catOf(next).plan)
+        ? builder["builder.announce.same"]
+        : builder["builder.announce.changed"],
+    );
+  }
+
+  /** An entry of the breed menu chosen, or "No breed": one change, one announcement. */
+  function choose(preset: Preset | null): void {
+    if (preset === null) {
+      // "No breed" changes nothing but the menu, and the cat is the same.
+      setChoice(chooseNone(choice));
+      return;
+    }
+    const next = chooseEntry(choice, preset);
+    setChoice(next);
+    announcer.announce(
+      say(breeds["breeds.announce.chosen"], {
+        entry: entryName(preset, language),
+        rating: ratingMessage(preset.rating, language),
+        cat: catChange(next),
+      }).text,
+    );
+  }
+
+  /** "Back to the cat before": one change, one announcement. */
+  function back(): void {
+    const next = goBack(choice);
+    setChoice(next);
+    announcer.announce(
+      say(breeds["breeds.announce.back"], { cat: catChange(next) }).text,
     );
   }
 
@@ -183,7 +226,7 @@ export function BuilderApp({
                 label={reroll}
                 inactive={nothingToChance}
                 onPress={() => {
-                  change({ ...choice, seed: randomSeed() }, null);
+                  change(withSeed(choice, randomSeed()), null);
                 }}
                 describedBy={
                   nothingToChance
@@ -288,7 +331,7 @@ export function BuilderApp({
               complements={COMPLEMENTS}
               language={language}
               onChange={(genotype, spare, pressed) => {
-                change({ ...choice, genotype, spare }, pressed);
+                change(edit(choice, genotype, spare), pressed);
               }}
               describedBy={editorHint}
               onLocusActive={(locus, by) => {
@@ -304,6 +347,14 @@ export function BuilderApp({
                       },
                 );
               }}
+            />
+            <BreedMenu
+              presets={PRESETS}
+              entry={choice.entry}
+              canGoBack={choice.before !== null}
+              onChoose={choose}
+              onBack={back}
+              language={language}
             />
           </section>
           <div className={classOf(styles, "panelColumn")}>
