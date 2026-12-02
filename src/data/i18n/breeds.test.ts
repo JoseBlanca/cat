@@ -35,7 +35,6 @@ describe("breeds.json", () => {
     const notes = Object.entries(TEXTS).filter(([key]) =>
       key.startsWith("breeds.note."),
     );
-    // The 18 rows of the spec's table of notes, section 5; its prose says 17.
     expect(notes).toHaveLength(18);
     for (const [key, entry] of notes) {
       expect(entry.sources?.length, key).toBeGreaterThan(0);

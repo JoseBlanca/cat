@@ -132,7 +132,7 @@ const ROWS: readonly Row[] = [
   // Egyptian Mau
   ["egyptianMau.silverSpotted", "o/Y A/A* B/B C/C D/D I/i TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L", MAU, "partly", ["spots", "mauGlitter"]],
   ["egyptianMau.bronzeSpotted", "o/Y A/A* B/B C/C D/D i/i TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L", MAU, "partly", ["spots", "mauGlitter"]],
-  ["egyptianMau.smoke", "o/Y a/a B/B C/C D/D I/i TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L", MAU, "partly", ["spots", "mauGlitter"]],
+  ["egyptianMau.smoke", "o/Y a/a B/B C/C D/D I/i TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L", MAU, "partly", ["mauGlitter"]],
   // Ocicat
   ["ocicat.tawnySpotted", "o/Y A/A B/B* C/C D/D* i/i* TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L", OCICAT, "partly", ["spots"]],
   ["ocicat.chocolateSpotted", "o/Y A/A b/b C/C D/D* i/i* TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L", OCICAT, "partly", ["spots"]],
@@ -358,6 +358,19 @@ describe("the look of a few entries, at reactionNorm", () => {
     const norm = reactionNorm(presetOf("turkishAngora.white").genotype);
     expect(norm.coat.kind).toBe("white");
     expect(stepOf(norm, "kit").stops).toBe(true);
+  });
+
+  test("no entry carries the note on the spots where its spots do not show", () => {
+    for (const preset of presets()) {
+      if (!preset.notes.includes("spots")) continue;
+      const norm = reactionNorm(preset.genotype);
+      const visibility = stepOf(norm, "patternVisibility");
+      expect(stepOf(norm, "pattern").pattern, preset.id).toBe("spotted");
+      expect(
+        visibility.agouti || visibility.hasOrangeArea,
+        `${preset.id}: the spots are hidden`,
+      ).toBe(true);
+    }
   });
 
   test("the Persian is long-haired", () => {

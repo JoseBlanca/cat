@@ -99,13 +99,13 @@
     "sources": ["R13", "research 11.3", "research 12.5", "research 12.11"]
   },
   "breeds.note.tabbyHiddenSomali": {
-    "es": "T (atigrado) no se ve en este gato, porque {TiATiA} oculta las rayas del cuerpo. Su {tbtb}, atigrado clásico, sale de lo frecuente que es ese alelo en el abisinio, la forma de pelo corto de la raza; no hemos comprobado en cuántos gatos se basa esa cifra.",
-    "en": "T (tabby) does not show in this cat, because {TiATiA} hides the stripes of the body. Its {tbtb}, classic tabby, comes from how common that allele is in the Abyssinian, the short-haired form of the breed; we have not checked how many cats that figure rests on.",
+    "es": "T (atigrado) no se ve en este gato, porque {TiATiA} oculta las rayas del cuerpo. Su {tbtb}, atigrado clásico, sale de lo frecuente que es ese alelo en el abisinio; no hemos comprobado en cuántos gatos se basa esa cifra.",
+    "en": "T (tabby) does not show in this cat, because {TiATiA} hides the stripes of the body. Its {tbtb}, classic tabby, comes from how common that allele is in the Abyssinian; we have not checked how many cats that figure rests on.",
     "sources": ["R13", "research 11.3", "research 12.5", "research 12.11"]
   },
   "breeds.note.chartreux": {
-    "es": "Ninguno de 84 cartujos analizados llevaba W ni S, los alelos de KIT que dan un gato blanco o con manchas blancas. Pero 18 llevaban dos copias de {wg}, que en otras razas da las patas blancas (guantes), y no tenían guantes. El constructor los dibujaría, así que este cartujo lleva {ww}. No se sabe por qué no los tienen.",
-    "en": "None of 84 Chartreux tested carried W or S, the KIT alleles that make a cat white or white-spotted. But 18 carried two copies of {wg}, which gives white paws (gloves) in other breeds, and had no gloves. The builder would draw them, so this Chartreux carries {ww}. Why they have none is not known.",
+    "es": "Ninguno de 84 cartujos analizados llevaba W ni S, los alelos de KIT que dan un gato blanco o con manchas blancas. Pero 18 llevaban dos copias de {wg}, que en el sagrado de Birmania da las patas blancas (guantes), y no tenían guantes. El constructor los dibujaría, así que este cartujo lleva {ww}. No se sabe por qué no los tienen.",
+    "en": "None of 84 Chartreux tested carried W or S, the KIT alleles that make a cat white or white-spotted. But 18 carried two copies of {wg}, which gives white paws (gloves) in the Birman, and had no gloves. The builder would draw them, so this Chartreux carries {ww}. Why they have none is not known.",
     "sources": ["R87", "research 12.4", "research 12.11"]
   },
   "breeds.note.van": {
@@ -149,8 +149,8 @@
     "sources": ["R44", "R4", "research 12.9"]
   },
   "breeds.note.amber": {
-    "es": "No se dibujan el ámbar ni el ámbar claro, de alelos del gen <gene>MC1R</gene> que el constructor no ofrece; 4 de 120 gatos analizados llevaban el ámbar.",
-    "en": "Amber and light amber, from alleles of the <gene>MC1R</gene> gene that the builder does not offer, are not drawn; 4 of 120 cats tested carried amber.",
+    "es": "No se dibujan el ámbar, del alelo e del gen <gene>MC1R</gene>, ni el ámbar claro, su forma diluida; 4 de 120 gatos analizados llevaban el ámbar.",
+    "en": "Amber, from the <gene>MC1R</gene> allele e, and light amber, its dilute form, are not drawn; 4 of 120 cats tested carried amber.",
     "sources": ["R43", "R87", "research 12.8", "research 12.9"]
   },
   "breeds.note.sunshine": {
@@ -164,9 +164,9 @@
     "sources": ["research 5", "research 12.9"]
   },
   "breeds.note.maineCoon": {
-    "es": "La quinta variante de pelo largo de <gene>FGF5</gene>, M5, propia de la raza, se dibuja como {l}, igual que las demás; no se dibujan los dedos de más (polidactilia), de una variante cerca del gen <gene>LMBR1</gene>.",
-    "en": "The breed's own fifth long-hair variant of <gene>FGF5</gene>, M5, is drawn as {l}, like the others; extra toes (polydactyly), from a variant near the <gene>LMBR1</gene> gene, are not drawn.",
-    "sources": ["R23", "R63", "research 12.9"]
+    "es": "La quinta variante de pelo largo de <gene>FGF5</gene>, M5, propia de la raza, se dibuja como {l}, igual que las demás; no se dibujan los dedos de más (polidactilia), de una variante en un intrón del gen <gene>LMBR1</gene> que controla otro gen, <gene>SHH</gene>.",
+    "en": "The breed's own fifth long-hair variant of <gene>FGF5</gene>, M5, is drawn as {l}, like the others; extra toes (polydactyly), from a variant in an intron of the <gene>LMBR1</gene> gene that controls another gene, <gene>SHH</gene>, are not drawn.",
+    "sources": ["R23", "R63", "research 5", "research 12.9"]
   },
   "breeds.note.whiteDepth": {
     "es": "Hasta dónde llega el blanco de las patas varía de un gato a otro, por genes modificadores que no se conocen.",
@@ -176,7 +176,7 @@
   "breeds.note.angora": {
     "es": "{W} oculta el color que darían todos los demás loci; solo se ven la longitud del pelo y los ojos.",
     "en": "{W} hides the colour every other locus would give; only the length of the hair and the eyes show.",
-    "sources": ["research 1.2", "research 12.7"]
+    "sources": ["research 11.3", "research 12.7"]
   },
   "breeds.breed.abyssinian": {
     "es": "Abisinio",
