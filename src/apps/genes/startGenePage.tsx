@@ -4,6 +4,8 @@
  * its own locus alone (`docs/specs/apps/genes/page.md`, the design): the
  * page's title in each language, its heading and the page.
  */
+import "../../ui/tokens.css";
+import "../../ui/base.css";
 import genePages from "../../data/i18n/genePages.json";
 import type { LocusId } from "../../core/loci.ts";
 import type { Language } from "../../ui/language.ts";
@@ -12,7 +14,7 @@ import { locusLabelEntry } from "../../ui/text/texts.ts";
 import { locusPage } from "./content.ts";
 import { GenePage } from "./GenePage.tsx";
 import { locusHeading } from "./locusHeading.ts";
-import { mountGenesPage } from "./mountGenesPage.tsx";
+import { mountPage } from "../../ui/shell/mountPage.tsx";
 import type { Texts } from "./pageTexts.tsx";
 
 /**
@@ -30,7 +32,7 @@ export function startGenePage(
     formatMessage(genePages["genePages.page.title"], language, {
       locus: formatMessage(locusLabelEntry(locus), language),
     }).text;
-  mountGenesPage({
+  mountPage({
     titles: { es: title("es"), en: title("en") },
     heading: (language) => locusHeading(locus, language).text,
     page: (language) => (

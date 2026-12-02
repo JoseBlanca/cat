@@ -12,7 +12,7 @@ import type { ReactElement } from "react";
 import { phenotype } from "../../core/phenotype.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
 import { planCat, type SeededPart } from "../../render/planCat.ts";
-import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
+import { catPalette } from "../../ui/cat/catPalette.ts";
 import { describeCat } from "../../ui/cat/describeCat.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
@@ -88,7 +88,7 @@ export function CatFigure({
   const drawn = phenotype(reactionNorm(genotypeOf(cat.genotype)), {
     seed: cat.seed ?? DEFAULT_SEED,
   });
-  const plan = planCat(drawn, CAT_PALETTE);
+  const plan = planCat(drawn, catPalette());
   const genotypes = joinMessages(
     [cat.genotype, ...(cat.also ?? [])].map((genotype) =>
       genotypeAt(genotype, loci),

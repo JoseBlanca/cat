@@ -7,8 +7,18 @@
 import lociJson from "../data/loci.json";
 import { type LociData, readLociData } from "../core/lociData.ts";
 
-/** The data of every locus, read from `loci.json`. */
-export const LOCI_DATA: LociData = readOnce();
+/** The data read, once it has been asked for. */
+let cached: LociData | null = null;
+
+/**
+ * The data of every locus, read from `loci.json` the first time it is
+ * asked for: while a page is drawn, under its error boundary, so that a
+ * refused file shows the error bar and not a blank page.
+ */
+export function lociData(): LociData {
+  cached ??= readOnce();
+  return cached;
+}
 
 function readOnce(): LociData {
   const read = readLociData(lociJson);

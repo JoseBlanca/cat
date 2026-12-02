@@ -9,7 +9,7 @@ import type { ReactElement } from "react";
 import genePages from "../../data/i18n/genePages.json";
 import { classOf } from "../../ui/classOf.ts";
 import type { Language } from "../../ui/language.ts";
-import { genesIndexHref } from "../../ui/siteLinks.ts";
+import { builderHref, genesIndexHref, homeHref } from "../../ui/siteLinks.ts";
 import styles from "./GenesPage.module.css";
 
 /** What the header is drawn with. */
@@ -24,7 +24,6 @@ export function GenesHeader({
   language,
   onIndex,
 }: GenesHeaderProps): ReactElement {
-  const base = import.meta.env.BASE_URL;
   return (
     <header className={classOf(styles, "header")}>
       <nav
@@ -33,7 +32,7 @@ export function GenesHeader({
       >
         <ul className={classOf(styles, "navList")}>
           <li>
-            <a href={`${base}?lang=${language}`}>
+            <a href={homeHref(language)}>
               {genePages["genePages.nav.home"][language]}
             </a>
           </li>
@@ -45,7 +44,7 @@ export function GenesHeader({
             </li>
           )}
           <li>
-            <a href={`${base}builder/?lang=${language}`}>
+            <a href={builderHref(language)}>
               {genePages["genePages.nav.builder"][language]}
             </a>
           </li>

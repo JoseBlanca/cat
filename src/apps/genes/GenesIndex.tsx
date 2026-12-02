@@ -14,7 +14,7 @@ import type { LocusId } from "../../core/loci.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { LOCUS_BLOCKS } from "../../ui/genotype/blocks.ts";
 import type { Language } from "../../ui/language.ts";
-import { LOCI_DATA } from "../../ui/lociData.ts";
+import { lociData } from "../../ui/lociData.ts";
 import { genePageHref } from "../../ui/siteLinks.ts";
 import {
   formatMessage,
@@ -44,7 +44,7 @@ function geneName(symbol: string): Message {
  * mapped to chromosome D2."
  */
 function locusLine(locus: LocusId, language: Language): Message {
-  const { gene, chromosome, status } = LOCI_DATA[locus];
+  const { gene, chromosome, status } = lociData()[locus];
   const say = (
     entry: { es: string; en: string },
     values: MessageValues = {},

@@ -28,7 +28,7 @@ import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
 import { describeCat } from "../../ui/cat/describeCat.ts";
-import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
+import { catPalette } from "../../ui/cat/catPalette.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
@@ -41,6 +41,7 @@ import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import { InfoIcon } from "../../ui/widgets/InfoIcon.tsx";
 import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
+import { homeHref } from "../../ui/siteLinks.ts";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
 
@@ -80,7 +81,7 @@ const COMPLEMENTS = ["XY", "XX", "XXY"] as const;
 /** The cat of a choice: its phenotype and the plan of its drawing. */
 function catOf(choice: Choice): { cat: Phenotype; plan: CatPlan } {
   const cat = phenotype(reactionNorm(choice.genotype), { seed: choice.seed });
-  return { cat, plan: planCat(cat, CAT_PALETTE) };
+  return { cat, plan: planCat(cat, catPalette()) };
 }
 
 /** The first choice: the wild type, XY, and a new seed. */
@@ -153,9 +154,7 @@ export function BuilderApp({
     <AnnouncerContext value={announcer}>
       <header className={classOf(styles, "header")}>
         <nav className={classOf(styles, "nav")}>
-          <a href={`${import.meta.env.BASE_URL}?lang=${language}`}>
-            {say(builder["builder.home"]).node}
-          </a>
+          <a href={homeHref(language)}>{say(builder["builder.home"]).node}</a>
         </nav>
       </header>
       <main className={classOf(styles, "main")}>

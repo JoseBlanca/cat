@@ -8,7 +8,7 @@
 import { Fragment, type ReactElement } from "react";
 import type { AlleleSymbol as SymbolData } from "../../core/lociData.ts";
 import type { AlleleOf, LocusId } from "../../core/loci.ts";
-import { LOCI_DATA } from "../lociData.ts";
+import { lociData } from "../lociData.ts";
 import type { Message } from "./formatMessage.tsx";
 
 /** The symbol of an allele of a locus; a defect when `loci.json` lacks it. */
@@ -17,7 +17,7 @@ function symbolOf<L extends LocusId>(
   allele: AlleleOf[L],
 ): SymbolData {
   const alleles: readonly { id: string; symbol: SymbolData }[] =
-    LOCI_DATA[locus].alleles;
+    lociData()[locus].alleles;
   const found = alleles.find((data) => data.id === allele);
   if (found === undefined) {
     throw new Error(

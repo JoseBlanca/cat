@@ -139,8 +139,19 @@ export function phenotype(
   };
 }
 
-/** The data of `phenotype.json`, read once; a refusal is a defect of the build. */
-const DATA: PhenotypeData = readData();
+/** The data of `phenotype.json`, once it has been asked for. */
+let data: PhenotypeData | null = null;
+
+/**
+ * The data of `phenotype.json`, read the first time a cat is made, so
+ * that a refusal, a defect of the build, is thrown while a page draws
+ * its cat, under the page's error boundary, and not while the module
+ * loads.
+ */
+function phenotypeData(): PhenotypeData {
+  data ??= readData();
+  return data;
+}
 
 function readData(): PhenotypeData {
   const read = readPhenotypeData(phenotypeJson);
@@ -163,7 +174,7 @@ function white(coat: ColouredCoat, seed: Seed): PhenotypeWhite {
       return { kind: "gloves" };
     case "spottingLow":
     case "spottingHigh": {
-      const table = DATA.whiteGrade;
+      const table = phenotypeData().whiteGrade;
       const index = weightedIndex(
         stream(seed, "whiteGrade"),
         table[coat.whiteSpotting],
@@ -211,7 +222,9 @@ function eyes(norm: ReactionNorm, seed: Seed): PhenotypeEyes {
 function eyesUnderW(partner: KitAllele, seed: Seed): PhenotypeEyes {
   const s = stream(seed, "eyes");
   const outcome =
-    EYE_OUTCOMES[weightedIndex(s, DATA.eyesUnderW.byPartner[partner])];
+    EYE_OUTCOMES[
+      weightedIndex(s, phenotypeData().eyesUnderW.byPartner[partner])
+    ];
   if (outcome === undefined) {
     throw new Error("cat_coat defect: no outcome of the eyes was drawn");
   }

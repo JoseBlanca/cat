@@ -4,8 +4,8 @@
  * the design). An address that names a gene page with the wrong case, or
  * under the index's address, is replaced by the locus's page, its query
  * and its fragment kept; any other gets a short page, in the site's
- * language, that says the page does not exist and links to the home page
- * and to the index. It draws with the DOM alone, without React, so that
+ * language, that says the page does not exist and links to the home page,
+ * to the index and to the builder. It draws with the DOM alone, without React, so that
  * the page stays a few kilobytes.
  */
 import "../../ui/tokens.css";
@@ -13,7 +13,7 @@ import "../../ui/base.css";
 import notFound from "../../data/i18n/notFound.json";
 import { classOf } from "../../ui/classOf.ts";
 import { type Language, pageLanguage } from "../../ui/language.ts";
-import { genesIndexHref } from "../../ui/siteLinks.ts";
+import { builderHref, genesIndexHref, homeHref } from "../../ui/siteLinks.ts";
 import styles from "./notFound.module.css";
 import { redirectFor } from "./redirect.ts";
 
@@ -40,11 +40,9 @@ function showNotFound(language: Language): void {
   const links = document.createElement("ul");
   links.className = classOf(styles, "links");
   links.append(
-    linkItem(
-      `${import.meta.env.BASE_URL}?lang=${language}`,
-      notFound["notFound.home"][language],
-    ),
+    linkItem(homeHref(language), notFound["notFound.home"][language]),
     linkItem(genesIndexHref(language), notFound["notFound.index"][language]),
+    linkItem(builderHref(language), notFound["notFound.builder"][language]),
   );
   main.append(heading, text, links);
   const root = document.getElementById("root");

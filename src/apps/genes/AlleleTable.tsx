@@ -11,7 +11,7 @@
 import type { ReactElement, ReactNode } from "react";
 import type { LocusId } from "../../core/loci.ts";
 import { classOf } from "../../ui/classOf.ts";
-import { LOCI_DATA } from "../../ui/lociData.ts";
+import { lociData } from "../../ui/lociData.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { alleleNameEntry, locusLabelEntry } from "../../ui/text/texts.ts";
@@ -128,7 +128,7 @@ export function isExtraRow<L extends LocusId>(
 /** Whether an allele of the builder is its locus's wild type. */
 function isWildType(locus: LocusId, allele: string): boolean {
   const alleles: readonly { id: string; wildType: boolean }[] =
-    LOCI_DATA[locus].alleles;
+    lociData()[locus].alleles;
   return alleles.some((data) => data.id === allele && data.wildType);
 }
 

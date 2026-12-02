@@ -12,7 +12,7 @@ import ui from "../../data/i18n/ui.json";
 import type { LocusId } from "../../core/loci.ts";
 import { classOf } from "../../ui/classOf.ts";
 import type { Language } from "../../ui/language.ts";
-import { LOCI_DATA } from "../../ui/lociData.ts";
+import { lociData } from "../../ui/lociData.ts";
 import { alleleMessage, genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { locusLabelEntry } from "../../ui/text/texts.ts";
@@ -110,7 +110,7 @@ export function GenePage<L extends LocusId>({
   const link = (href: string, label: Message): ReactElement => (
     <ExternalLink href={href} label={label} name={label} newTab={newTab} />
   );
-  const status = LOCI_DATA[locus].status;
+  const status = lociData()[locus].status;
 
   return (
     <>
