@@ -26,6 +26,7 @@ import {
   setPair,
   text,
 } from "./builder.ts";
+import { drawAll } from "./genePages.ts";
 
 test.use({ locale: "en-US" });
 
@@ -42,29 +43,6 @@ function collectErrors(page: Page): string[] {
     if (message.type() === "error") errors.push(message.text());
   });
   return errors;
-}
-
-/**
- * Scrolls the page to its end a window at a time, so that every cat comes
- * near the window and is drawn, and waits until none is left undrawn.
- */
-async function drawAll(page: Page): Promise<void> {
-  const height = await page.evaluate(() => document.body.scrollHeight);
-  const step = page.viewportSize()?.height ?? 600;
-  for (let top = 0; top <= height; top += step) {
-    await page.evaluate((y) => {
-      window.scrollTo(0, y);
-    }, top);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        }),
-    );
-  }
-  await expect(page.locator("main figure div[role='img']")).toHaveCount(0);
 }
 
 /** The heading of a locus's page and of its summary, "Locus C (colour)". */

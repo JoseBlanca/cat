@@ -3,7 +3,8 @@
  * of anything, but a script that takes the builder through the states of
  * its screen spec (section 3) and writes a PNG of each into screens/, in
  * Spanish and English, light and dark, for the session and the owner to
- * look at; and the other pages of the site. Run by `npm run screens`.
+ * look at; and the other pages of the site, the gene pages among them.
+ * Run by `npm run screens`.
  */
 import type { Locator, Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
@@ -17,6 +18,7 @@ import {
   text,
 } from "./builder.ts";
 import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
+import { drawAll } from "./genePages.ts";
 import { PAGES_SITE } from "./sites.ts";
 
 /** The cats of the states, by name. */
@@ -308,14 +310,11 @@ for (const state of STATES) {
 }
 
 /**
- * The pages other than the builder: the home page, the index of the gene
- * pages and the page of a locus as they stand before their content, and
- * the site's 404, opened on the server that answers as GitHub Pages does.
+ * The pages other than the builder: the home page and the site's 404,
+ * opened on the server that answers as GitHub Pages does.
  */
 const PAGES: readonly { readonly name: string; readonly address: string }[] = [
   { name: "home", address: "./" },
-  { name: "genes-index", address: "genes/" },
-  { name: "gene-C", address: "gene/C/" },
   { name: "not-found", address: new URL("gene/X/", PAGES_SITE).href },
 ];
 
@@ -333,6 +332,47 @@ for (const { name, address } of PAGES) {
           path: `screens/${name}-${language}-${theme}.png`,
         });
       });
+    }
+  }
+}
+
+/**
+ * The gene pages (`docs/specs/apps/genes/page.md`, section 8): the index
+ * and the pages of C, I, KIT and O, whole, with every cat drawn, wide and
+ * at 320 px.
+ */
+const GENE_PAGES: readonly {
+  readonly name: string;
+  readonly address: string;
+}[] = [
+  { name: "genes-index", address: "genes/" },
+  { name: "gene-C", address: "gene/C/" },
+  { name: "gene-I", address: "gene/I/" },
+  { name: "gene-KIT", address: "gene/KIT/" },
+  { name: "gene-O", address: "gene/O/" },
+];
+
+for (const { name, address } of GENE_PAGES) {
+  for (const width of [1280, 320]) {
+    for (const language of ["es", "en"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        test(`${name}-${String(width)}-${language}-${theme}`, async ({
+          page,
+        }) => {
+          await page.emulateMedia({ colorScheme: theme });
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`${address}?lang=${language}`);
+          await page.getByRole("heading", { level: 1 }).waitFor();
+          await drawAll(page);
+          await page.evaluate(() => {
+            window.scrollTo(0, 0);
+          });
+          await page.screenshot({
+            path: `screens/${name}-${String(width)}-${language}-${theme}.png`,
+            fullPage: true,
+          });
+        });
+      }
     }
   }
 }
