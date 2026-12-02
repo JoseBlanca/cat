@@ -28,6 +28,7 @@ describe("sources.json", () => {
     for (const [section, data] of [
       ["whiteGrade", phenotype.whiteGrade],
       ["eyesUnderW", phenotype.eyesUnderW],
+      ["warmth", phenotype.warmth],
     ] as const) {
       expect(data.sources.length, section).toBeGreaterThan(0);
       for (const source of data.sources) {
