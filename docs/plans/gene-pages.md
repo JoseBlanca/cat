@@ -204,6 +204,8 @@ review began:
   `/gene/O/#cats`, lands on that section once the page is drawn (today
   it stays at the top in Chromium and WebKit), which the links of the
   page of explanations and of the section list also need;
+- C's row of cats drawn on a/a, with its own sentence above it and
+  its looks without stripes (`gene-pages.md`, Decision 15);
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of

@@ -1292,6 +1292,26 @@ compare it directly.", in section 3. It applies to the eye part of
 `genePages.KIT.dominance.4`, which is split so that each part has its
 mark. Not taken: "shown in cats" for both.
 
+**Decision 15. The cats of C are drawn on a/a.** Added after the
+render review of 2 December 2026, which measured that on the wild type
+at the other loci the black stripes cover body and points alike, so
+sepia (c<sup>b</sup>/c<sup>b</sup>) and mink (c<sup>b</sup>/c<sup>s</sup>)
+look nearly the same, though their plans differ (the body paled 0.25
+against 0.55). Decided by the owner on 2 December 2026: the typical
+variation of C, and only of C, is drawn on a/a, a solid cat, as the
+Burmese and the Tonkinese are, so that the body against the points
+shows. A sentence of its own replaces `genePages.drawings.background`
+on the C page, `genePages.drawings.backgroundC`: "Cada gato difiere de
+los demás solo en este locus. En los otros loci lleva el {term:wildType},
+salvo en A, donde lleva {a}/{a}: es un macho negro de pelo corto, sin
+rayas, para que se vea el contraste entre el cuerpo y las puntas." /
+"Each cat differs from the others at this locus alone. At every other
+locus it carries the {term:wildType}, but at A, where it carries
+{a}/{a}: a short-haired black male with no stripes, so that the
+contrast between the body and the points shows." The `look` words of
+C's classes lose their stripes, and the test of every caption against
+its cat holds as before. Not taken: the wild type at every other locus.
+
 ## 9. Not in this spec
 
 - The screen: [`page.md`](../apps/genes/page.md).
