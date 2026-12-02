@@ -7,6 +7,7 @@ describe("fraction", () => {
     expect(fraction(6, 8)).toEqual({ num: 3, den: 4 });
     expect(fraction(3, -4)).toEqual({ num: -3, den: 4 });
     expect(fraction(0, 7)).toEqual({ num: 0, den: 1 });
+    expect(fraction(0, -7)).toEqual({ num: 0, den: 1 });
   });
 
   test("a zero denominator, or a number that is not a safe integer, is a defect", () => {

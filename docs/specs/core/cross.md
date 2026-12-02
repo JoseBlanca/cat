@@ -130,8 +130,12 @@ research holds uncertain is shown as uncertain):
   needs a new field of `loci.json` for I, `dosage: "unshown"`, with that
   source;
 - `independenceAssumed`: every label and summary of Sp, whose gene and
-  chromosome are unknown (`loci.json`, Sp, `chromosome: null`), so that
-  its independence of the other loci is an assumption.
+  chromosome are unknown (`loci.json`, Sp, `chromosome: null`). Sp is
+  modelled here as one locus inherited independently of the others,
+  though spotting may depend on more than one locus: the research says
+  it acts through "one or more modifier loci" and asks for Sp to be
+  labelled "unknown gene, possibly several" (section 1.2, Sp). Both the
+  single locus and its independence are assumptions.
 
 The classes are in order item by item, and within an item by the
 dominance rank of the first allele of their first member, then of the

@@ -164,7 +164,7 @@ recombination model").
 
 r is 27/100, the research's suggestion: about 33 cM, from the 21.7 Mb
 between the genes and the average rate of chromosome B1, 1.5 cM/Mb,
-turned into r = 0.25 to 0.29 by the Haldane and the Kosambi map
+turned into r = 0.24 to 0.29 by the Haldane and the Kosambi map
 functions. The research gives every cM value as "±50%, illustrative
 only" (section 6): 16.5 to 49.5 cM, so r from 0.14 to 0.31 by Haldane
 and 0.16 to 0.38 by Kosambi. It is an estimate from the map, not a

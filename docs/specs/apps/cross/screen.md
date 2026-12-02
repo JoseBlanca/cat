@@ -257,10 +257,10 @@ at most; for an approximate one, a whole number.
 | `cross.mark.dominanceAssumed` | Que Sp domine sobre sp se supone; no está demostrado. | That Sp is dominant over sp is assumed; it has not been demonstrated. |
 | `cross.mark.pairAssumed` | Que S domine sobre w<sup>g</sup> se supone; no está demostrado. | That S is dominant over w<sup>g</sup> is assumed; it has not been demonstrated. |
 | `cross.mark.dosageUnshown` | I/I e I/i se dibujan iguales: no se ha demostrado ninguna diferencia entre ellos. | I/I and I/i are drawn alike: no difference between them has been demonstrated. |
-| `cross.mark.independenceAssumed` | No se conocen ni el gen ni el cromosoma de Sp, así que se supone que se hereda con independencia de los demás loci. | Neither the gene nor the chromosome of Sp is known, so it is assumed to be inherited independently of the other loci. |
+| `cross.mark.independenceAssumed` | No se conocen ni el gen ni el cromosoma de Sp. Aquí se modela como un solo locus que se hereda con independencia de los demás, aunque el moteado puede depender de más de un locus. | Neither the gene nor the chromosome of Sp is known. It is modelled here as one locus, inherited independently of the others, though spotting may depend on more than one locus. |
 
-Sources: research, sections 1.2 (Sp, I) and executive summary, item 12
-(S over w<sup>g</sup>); `loci.json`, the dominance of Sp and KIT. The
+Sources: research, sections 1.2 (Sp, "one or more modifier loci"; I)
+and executive summary, items 9 (Sp) and 12 (S over w<sup>g</sup>); `loci.json`, the dominance of Sp and KIT. The
 first two say what the gene pages say (`genotypeEditor.dominanceAssumed`
 and `.pairAssumed`, `genePages.json`).
 
@@ -282,7 +282,7 @@ and `.pairAssumed`, `genePages.json`).
 | `cross.linkage.note` | Las proporciones «aprox.» dependen del <term>ligamiento</term> entre KIT y L (<gene>FGF5</gene>), que están en el mismo cromosoma, el B1. Un progenitor transmite un cromosoma <term>recombinante</term>, con el alelo de KIT de uno de sus cromosomas y el de L del otro, con una probabilidad estimada de 0,27, que podría estar entre 0,14 y 0,38: se ha calculado a partir de la distancia entre los dos genes, no se ha medido en cruces de gatos. Como están redondeados, estos porcentajes pueden no sumar 100. | The proportions marked "approx." depend on the <term>linkage</term> of KIT and L (<gene>FGF5</gene>), which lie on the same chromosome, B1. A parent passes on a <term>recombinant</term> chromosome, with the KIT allele of one of its chromosomes and the L allele of the other, with an estimated probability of 0.27, which could be anywhere from 0.14 to 0.38: it was worked out from the distance between the two genes, not measured in crosses of cats. Being rounded, these percentages need not add up to 100. |
 
 Source: research, section 6: 21.7 Mb at 1.5 cM/Mb on B1, about 33 cM,
-r 0.25 to 0.29; ±50% on the cM, so r 0.14 to 0.31 by Haldane and 0.16
+r 0.24 to 0.29; ±50% on the cM, so r 0.14 to 0.31 by Haldane and 0.16
 to 0.38 by Kosambi (decided by the owner, 2 December 2026).
 
 ### The test

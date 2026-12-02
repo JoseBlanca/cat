@@ -51,7 +51,7 @@ Each bullet gives what the spec says → what it should say, with the source.
 
 14. "KIT and DKK4 both on B1 … treat as independent" → **Corrected.**
     - DKK4 (B1: 40.4 Mb) and KIT (B1: 161.3 Mb) are about 121 Mb apart, roughly 180 cM. They are effectively unlinked.
-    - The real v1 linkage is **KIT–FGF5** (FGF5 at B1: 139.6 Mb; about 22 Mb, about 33 cM, recombination fraction r ≈ 0.25–0.3). W/S and long hair can show coupling or repulsion effects in crosses.
+    - The real v1 linkage is **KIT–FGF5** (FGF5 at B1: 139.6 Mb; about 22 Mb, about 33 cM, recombination fraction r ≈ 0.24–0.29). W/S and long hair can show coupling or repulsion effects in crosses.
     - For the extended panel, **KIT–CORIN** is about 3.5 Mb apart (about 5 cM), and **HR–DKK4** about 4.5 Mb (about 7 cM). See section 6. [NCBI Gene; R24]
 
 **Resolution chain**
@@ -415,7 +415,7 @@ Pairs on the same chromosome:
 
 | Pair | Distance | Approx. cM | Approx. r | Matters? |
 | --- | --- | --- | --- | --- |
-| **KIT–FGF5** (v1) | 21.7 Mb | ≈33 | ≈0.25–0.29 (Haldane/Kosambi) | **Yes, mildly.** A W/S × longhair cross deviates from independent assortment. Model as linked with r ≈ 0.27 or note it in help. |
+| **KIT–FGF5** (v1) | 21.7 Mb | ≈33 | ≈0.24–0.29 (Haldane/Kosambi; 32.55 cM gives 0.24 by Haldane, 0.29 by Kosambi; corrected on 2026-12-02 from 0.25) | **Yes, mildly.** A W/S × longhair cross deviates from independent assortment. Model as linked with r ≈ 0.27 or note it in help. |
 | KIT–DKK4 (v1) | 121 Mb | ≈180 | ≈0.5 | No; effectively independent. The spec's note should move to KIT–FGF5. |
 | FGF5–DKK4 (v1) | 99 Mb | ≈150 | ≈0.5 | No |
 | KIT–CORIN (ext.) | 3.5 Mb | ≈5 | ≈0.05 | **Yes**, for white × golden crosses (British, Siberian) |

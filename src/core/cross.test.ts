@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   chiSquare,
   classCount,
+  type DashLabel,
   type FocusItem,
   type Grouping,
   type Label,
@@ -299,6 +300,15 @@ describe("offspring, the crosses worked by hand (module spec, section 4)", () =>
   });
 });
 
+describe("Label", () => {
+  test("ties an allele to its locus: the types refuse b, an allele of B, at D", () => {
+    // @ts-expect-error -- b is an allele of B, not of D
+    const wrong: DashLabel = { kind: "dash", locus: "D", allele: "b" };
+    const right: DashLabel = { kind: "dash", locus: "B", allele: "b" };
+    expect([wrong.locus, right.locus]).toEqual(["D", "B"]);
+  });
+});
+
 describe("offspring, KIT and L linked, r = 27/100", () => {
   type Row = [string, string, string];
   /** Class, probability, probability under independent assortment. */
@@ -472,6 +482,19 @@ describe("offspring, the representatives", () => {
         ["wwt", "wwt"],
         ["l", "l"],
       ],
+    ]);
+  });
+
+  test("a tie goes to more wild-type alleles, then to the first in order of dominance: B/b × b/bl by B draws B/b and b/b", () => {
+    const p = parents(mother({ B: ["B", "b"] }), father({ B: ["b", "bl"] }));
+    const o = cross(p, ["B"]);
+    expect(table(o)).toEqual([
+      ["B/–", "1/2"],
+      ["b/–", "1/2"],
+    ]);
+    expect(o.classes.map((c) => c.representative.autosomes.B)).toEqual([
+      ["B", "b"],
+      ["b", "b"],
     ]);
   });
 
@@ -868,6 +891,96 @@ describe("sampleCounts", () => {
     expect(sampleCounts(p, o, 80, seed)).toEqual([...expected.values()]);
   });
 
+  test("the father's KIT is his own ninth draw and his recombination his own tenth", () => {
+    const p = parents(mother({}), father({ KIT: ["S", "wwt"], L: ["L", "l"] }));
+    const o = cross(p, ["KIT", "L"], "genotype");
+    const seed = 31;
+    const s = stream(seed, "litter");
+    const expected = new Map([
+      ["S/wwt L/L", 0],
+      ["S/wwt L/l", 0],
+      ["wwt/wwt L/L", 0],
+      ["wwt/wwt L/l", 0],
+    ]);
+    for (let kitten = 0; kitten < 80; kitten += 1) {
+      const draws = Array.from({ length: 22 }, (_, i) =>
+        nextBelow(s, i === 9 || i === 20 ? 100 : 2),
+      );
+      const chromosome = draws[19] === 0 ? 0 : 1;
+      const recombines = (draws[20] ?? 100) < 27;
+      const kit = p.father.autosomes.KIT[chromosome];
+      const l = p.father.autosomes.L[recombines ? 1 - chromosome : chromosome];
+      const key = `${kit === "S" ? "S/wwt" : "wwt/wwt"} ${l === "L" ? "L/L" : "L/l"}`;
+      expected.set(key, (expected.get(key) ?? 0) + 1);
+    }
+    expect(sampleCounts(p, o, 80, seed)).toEqual([...expected.values()]);
+  });
+
+  test("every one of the 22 draws lands where the spec puts it, kitten by kitten, for parents heterozygous everywhere", () => {
+    const p = parents(
+      mother(
+        {
+          A: ["A", "a"],
+          B: ["B", "b"],
+          C: ["C", "cb"],
+          D: ["D", "d"],
+          I: ["I", "i"],
+          T: ["TM", "tb"],
+          Ti: ["TiA", "Tiwt"],
+          Sp: ["Sp", "sp"],
+          KIT: ["S", "wwt"],
+          L: ["L", "l"],
+        },
+        ["O", "o"],
+      ),
+      father(
+        {
+          A: ["a", "A"],
+          B: ["bl", "b"],
+          C: ["cs", "c"],
+          D: ["d", "D"],
+          I: ["i", "I"],
+          T: ["tb", "TM"],
+          Ti: ["Tiwt", "TiA"],
+          Sp: ["sp", "Sp"],
+          KIT: ["wg", "W"],
+          L: ["l", "L"],
+        },
+        "O",
+      ),
+    );
+    // Seed 3 draws exactly 27 for a recombination within these kittens,
+    // the mother's at kittens 11, 51 and 108 and the father's at 110.
+    const seed = 3;
+    const kittens = 120;
+    const s = stream(seed, "litter");
+    const all = Array.from({ length: kittens }, () =>
+      Array.from({ length: 22 }, (_, i) =>
+        nextBelow(s, i === 9 || i === 20 ? 100 : 2),
+      ),
+    );
+    expect(all.some((draws) => draws[9] === 27)).toBe(true);
+    expect(all.some((draws) => draws[20] === 27)).toBe(true);
+    const groups: readonly (readonly FocusItem[])[] = [
+      ["B", "C", "D", "A"],
+      ["I", "T", "Ti", "Sp"],
+      ["O", "KIT", "L"],
+    ];
+    for (const focus of groups) {
+      const o = cross(p, focus, "genotype");
+      let previous = new Array<number>(o.classes.length).fill(0);
+      all.forEach((draws, kitten) => {
+        const counts = sampleCounts(p, o, kitten + 1, seed);
+        const index = counts.findIndex((count, i) => count !== previous[i]);
+        const got = o.classes[index]?.labels.map(labelText).join(" ");
+        expect(got, `kitten ${String(kitten)}`).toBe(
+          kittenLabels(p, draws, focus),
+        );
+        previous = [...counts];
+      });
+    }
+  });
+
   test("a sample of 100 is the first 100 kittens of a sample of 1,000 from the same seed", () => {
     const o = cross(dihybrid, ["B", "D"], "genotype");
     let previous = sampleCounts(dihybrid, o, 1, 5);
@@ -891,6 +1004,21 @@ describe("sampleCounts", () => {
     );
     const o = cross(p, ["KIT", "L"], "genotype");
     const counts = sampleCounts(p, o, 10_000, 424242);
+    o.classes.forEach((c, i) => {
+      const share = c.probability.num / c.probability.den;
+      const expected = 10_000 * share;
+      const sd = Math.sqrt(10_000 * share * (1 - share));
+      expect(Math.abs((counts[i] ?? 0) - expected)).toBeLessThan(4 * sd);
+    });
+  });
+
+  test("10,000 kittens of two double heterozygotes S L | w+ l fall within four standard deviations of the expected counts", () => {
+    const p = parents(
+      mother({ KIT: ["S", "wwt"], L: ["L", "l"] }),
+      father({ KIT: ["S", "wwt"], L: ["L", "l"] }),
+    );
+    const o = cross(p, ["KIT", "L"], "genotype");
+    const counts = sampleCounts(p, o, 10_000, 515151);
     o.classes.forEach((c, i) => {
       const share = c.probability.num / c.probability.den;
       const expected = 10_000 * share;
@@ -943,12 +1071,86 @@ describe("chiSquare", () => {
     ).toBe(true);
   });
 
+  test("an expected count of exactly 5 is not small: 15 and 5 against 3/4 and 1/4 of 20", () => {
+    expect(
+      chiSquare([15, 5], [fraction(3, 4), fraction(1, 4)], 20).smallExpected,
+    ).toBe(false);
+  });
+
+  // The p-values below are e^(−x/2) Σ (x/2)^i / i! for i below df/2, the
+  // closed form for an even number of degrees of freedom, computed apart
+  // to 50 digits.
+  test.each([
+    [10, 15, 0.1320618562877206],
+    [10, 3, 0.9814240637778593],
+    [100, 120, 0.08440668109369183],
+    [100, 80, 0.929664933340605],
+  ])("with %i degrees of freedom, χ² = %i has p = %f", (df, statistic, p) => {
+    // Two classes' worth of counts give the statistic; the rest match.
+    const k = df + 1;
+    const size = k * 1000;
+    const expected = Array.from({ length: k }, () => fraction(1, k));
+    const shift = Math.sqrt((statistic * 1000) / 2);
+    const observed = Array.from({ length: k }, (_, i) =>
+      i === 0 ? 1000 + shift : i === 1 ? 1000 - shift : 1000,
+    );
+    const test = chiSquare(observed, expected, size);
+    expect(test.statistic).toBeCloseTo(statistic, 9);
+    expect(test.df).toBe(df);
+    expect(test.p).toBeCloseTo(p, 9);
+  });
+
   test("fewer than two classes is a defect", () => {
     expect(() => chiSquare([8], [fraction(1, 1)], 8)).toThrow(
       "cat_coat defect",
     );
   });
 });
+
+/**
+ * The labels of the class of the kitten that `draws` make, at the items
+ * `focus`, grouped by genotype: the draws read by hand, as the module
+ * spec orders them, for the mother at 0 to 10 and the father at 11 to 21.
+ */
+function kittenLabels(
+  p: Parents,
+  draws: readonly number[],
+  focus: readonly FocusItem[],
+): string {
+  const at = (parent: 0 | 1, i: number): 0 | 1 =>
+    draws[parent * 11 + i] === 0 ? 0 : 1;
+  const singles = ["A", "B", "C", "D", "I", "T", "Ti", "Sp"] as const;
+  const gamete = (
+    g: Genotype,
+    parent: 0 | 1,
+    locus: AutosomalLocus,
+  ): string => {
+    const single = singles.findIndex((one) => one === locus);
+    if (single >= 0) return g.autosomes[locus][at(parent, single)];
+    const chromosome = at(parent, 8);
+    const recombines = (draws[parent * 11 + 9] ?? 100) < 27;
+    const side = locus === "KIT" || !recombines ? chromosome : 1 - chromosome;
+    return g.autosomes[locus][side === 0 ? 0 : 1];
+  };
+  return focus
+    .map((item) => {
+      if (item === "sex") throw new Error("not used here");
+      if (item === "O") {
+        const fromMother = p.mother.sexChromosomes.x[at(0, 10)]?.O ?? "";
+        if (at(1, 10) === 1) return `${fromMother}/Y`;
+        const fromFather = p.father.sexChromosomes.x[0].O;
+        return inDominanceOrder("O", [
+          fromMother === "O" ? "O" : "o",
+          fromFather,
+        ]).join("/");
+      }
+      const alleles: readonly string[] = ALLELES[item];
+      return [gamete(p.mother, 0, item), gamete(p.father, 1, item)]
+        .toSorted((a, b) => alleles.indexOf(a) - alleles.indexOf(b))
+        .join("/");
+    })
+    .join(" ");
+}
 
 /** The counts of B/b D/d × B/b D/d by dominance, 200 kittens, seed 12345, in the order 9:3:3:1. */
 const PINNED_DIHYBRID_200: readonly number[] = [120, 40, 31, 9];

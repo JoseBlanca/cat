@@ -234,7 +234,10 @@ safe integers: 3/16 is what a student checks against their Punnett
 square, and 0.1875 is not. The arithmetic is in `fraction.ts`, and every
 result is checked with `Number.isSafeInteger`; a fraction that would
 pass 2^53 is a defect, which the bound on the exact classes keeps away.
-A percentage is made by the screen, for the screen alone.
+A whole percentage, for the linked proportions shown "≈ 37 %", is made
+by `wholePercent` of `fraction.ts`, in integer arithmetic, since
+floating point rounds 29/200, 14.5 %, down to 14; a percentage to two
+decimals, "18.75 %", is formatted by the screen from the fraction.
 
 ## The seeded generator
 

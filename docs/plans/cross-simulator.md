@@ -78,11 +78,10 @@ they leave a choice to the code.
   C, D, I, A, T, Ti, Sp, and KIT with L last, so the product of each
   unit's sorted classes comes out in the order of the classes, and the
   sample finds a kitten's class by arithmetic on its units' indices.
-- **The labels' alleles are typed as alleles**, `AutosomalAllele`, the
-  alleles of every autosomal locus, not strings. They are not tied to
-  their locus, a B label holding only `BAllele`: the labels are built in
-  code common to every locus, where TypeScript cannot tie the two
-  without a type assertion, which the core forbids (found in phase 1).
+- **The labels are typed by locus**: a `pair` label of B holds two
+  `BAllele`, with the mapped type `{ [K in L]: … }[L]`, which TypeScript
+  lets generic code build without a type assertion; a dash label of D
+  holding b does not compile.
 
 The types that cross into `src/apps` are those of the module spec,
 section 2. The screen holds the two genotypes, each breed menu's entry,
@@ -186,3 +185,35 @@ slowest sample here 63 ms, over the design's 50 ms.
   sex and O, and for KIT and L;
 - `CrossError` is an interface, as the lint asks, where the module spec
   writes a type.
+
+**After the review of phase 1**, 2 December 2026 (science; tests, api,
+architecture), which found no wrong ratio, label, χ² or sample. Each fix
+was seen failing first, as a failing test or by a mutation of the code
+that the new test catches:
+- the sample pinned kitten by kitten, every one of the 22 draws, for
+  parents heterozygous at every locus, with seed 3, which draws exactly
+  27 for a recombination of the mother (kittens 11, 51, 108) and of the
+  father (110); a father heterozygous at KIT and L pinned draw by draw;
+  10,000 kittens of S L | w⁺ l × S L | w⁺ l within four standard
+  deviations. Caught: the father's KIT chromosome or recombination read
+  from the mother's draws, `<= 27`, I and T swapped, Ti and Sp swapped;
+- the labels tied to their locus, as above, with a `@ts-expect-error`
+  test (an unused directive under the old types);
+- an expected count of exactly 5 is not small; the tie of the
+  representative, B/b × b/b<sup>l</sup> by B drawing B/b and b/b; the
+  p-value at 10 and 100 degrees of freedom against the closed form for
+  even degrees, computed apart to 50 digits, which a continued fraction
+  cut to three terms fails; `logGamma`'s reflection branch, never
+  reached, removed with the core's one `Math.sin`;
+- `fraction(0, -7)` is 0/1;
+- `core.md`: a whole percentage is made by `wholePercent`;
+- the mark of Sp now says it is modelled as one locus inherited
+  independently, though spotting may depend on more than one (research
+  1.2, Sp; executive summary, item 9): the module spec and the screen
+  spec's text first;
+- r by Haldane at 32.55 cM is 0.24, not 0.25: the research's section 6,
+  its executive summary, the design, the screen spec and the comment of
+  `KIT_L_RECOMBINATION`.
+
+Checks: format clean, types and lint clean, `npm test` 50 files, 1294
+tests passed.

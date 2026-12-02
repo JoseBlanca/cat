@@ -43,7 +43,7 @@ import { nextBelow, type Seed, stream } from "./rng.ts";
  * r, the probability that a gamete carries a recombinant chromosome B1,
  * with the allele of KIT from one of the parent's chromosomes and that of
  * L from the other. About 33 cM from the 21.7 Mb between *KIT* and *FGF5*
- * at 1.5 cM/Mb, r ≈ 0.25 to 0.29 by the Haldane and Kosambi map
+ * at 1.5 cM/Mb, 32.55 cM, r ≈ 0.24 by Haldane and 0.29 by Kosambi map
  * functions; the research suggests 0.27 (section 6, table of linked
  * pairs), and the owner took it on 2 December 2026. It is estimated from
  * the map, not measured in a cross: 0.14 to 0.38 over the research's
@@ -134,8 +134,32 @@ export type Grouping = "dominance" | "genotype";
 export type Mark =
   "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "independenceAssumed";
 
-/** An allele of an autosomal locus. */
-export type AutosomalAllele = AlleleOf[AutosomalLocus];
+/** One pair of an autosomal locus `L`, its alleles of that locus: "B/b". */
+export type PairLabel<L extends AutosomalLocus = AutosomalLocus> = {
+  [K in L]: {
+    readonly kind: "pair";
+    readonly locus: K;
+    readonly alleles: Alleles<AlleleOf[K]>;
+  };
+}[L];
+
+/** An allele of `L` with any allele it dominates: "B/–". */
+export type DashLabel<L extends AutosomalLocus = AutosomalLocus> = {
+  [K in L]: {
+    readonly kind: "dash";
+    readonly locus: K;
+    readonly allele: AlleleOf[K];
+  };
+}[L];
+
+/** Several pairs of `L`, listed: "S/w⁺ or S/w<sup>g</sup>". */
+export type EitherLabel<L extends AutosomalLocus = AutosomalLocus> = {
+  [K in L]: {
+    readonly kind: "either";
+    readonly locus: K;
+    readonly pairs: readonly Alleles<AlleleOf[K]>[];
+  };
+}[L];
 
 /**
  * The label of one item of a class, with its marks:
@@ -146,11 +170,6 @@ export type AutosomalAllele = AlleleOf[AutosomalLocus];
  *   with an allele at or below it is in the same class of dominance;
  * - `either`: the pairs of the class, listed, when X/– would take in a
  *   pair of another class.
- *
- * The alleles of a locus's label are alleles of that locus; the type
- * says only that they are alleles of an autosomal locus, since the core
- * builds the labels in code common to every locus, where TypeScript
- * cannot tie an allele to its locus without a type assertion.
  */
 export type Label = { readonly marks: readonly Mark[] } & (
   | { readonly kind: "sex"; readonly sex: "female" | "male" }
@@ -158,21 +177,9 @@ export type Label = { readonly marks: readonly Mark[] } & (
       readonly kind: "x";
       readonly alleles: readonly [OAllele, OAllele] | readonly [OAllele];
     }
-  | {
-      readonly kind: "pair";
-      readonly locus: AutosomalLocus;
-      readonly alleles: Alleles<AutosomalAllele>;
-    }
-  | {
-      readonly kind: "dash";
-      readonly locus: AutosomalLocus;
-      readonly allele: AutosomalAllele;
-    }
-  | {
-      readonly kind: "either";
-      readonly locus: AutosomalLocus;
-      readonly pairs: readonly Alleles<AutosomalAllele>[];
-    }
+  | PairLabel
+  | DashLabel
+  | EitherLabel
 );
 
 /** A class of kittens: one class per item in focus. */
@@ -427,15 +434,15 @@ const SEX_DRAW = RECOMBINATION_DRAW + 1;
 /** The kitten's sex chromosomes: two X for a daughter, one for a son. */
 type XAlleles = readonly [OAllele, OAllele] | readonly [OAllele];
 
-/** A kitten's pair at one autosomal locus, in order of dominance. */
-type PairOf = {
-  [L in AutosomalLocus]: {
+/** A kitten's pair at the autosomal locus `L`, in order of dominance. */
+type PairOf<L extends AutosomalLocus = AutosomalLocus> = {
+  [K in L]: {
     readonly kind: "pair";
-    readonly locus: L;
-    readonly pair: Alleles<AlleleOf[L]>;
+    readonly locus: K;
+    readonly pair: Alleles<AlleleOf[K]>;
   };
-};
-type LocusPair = PairOf[AutosomalLocus];
+}[L];
+type LocusPair = PairOf;
 
 /** A kitten's genotype at one part of a unit. */
 type Part = { readonly kind: "x"; readonly x: XAlleles } | LocusPair;
@@ -575,10 +582,10 @@ function sexUnit(motherX: SexChromosomes["x"], fatherO: OAllele): Unit {
 }
 
 /** An autosomal locus but KIT and L: either allele of each parent, 1/2 each. */
-function locusUnit<L extends AutosomalLocus>(
-  locus: L,
-  mother: Pair<AlleleOf[L]>,
-  father: Pair<AlleleOf[L]>,
+function locusUnit(
+  locus: AutosomalLocus,
+  mother: Pair<AlleleOf[AutosomalLocus]>,
+  father: Pair<AlleleOf[AutosomalLocus]>,
 ): Unit {
   const draw = SINGLE_LOCI.findIndex((single) => single === locus);
   const kittens = ([0, 1] as const).flatMap((m) =>
@@ -595,120 +602,17 @@ function locusUnit<L extends AutosomalLocus>(
   );
 }
 
-/**
- * The pair of a locus in order of dominance. Throws a defect for an
- * allele of another locus, which the callers make impossible.
- */
-function locusPair(
-  locus: AutosomalLocus,
-  first: AutosomalAllele,
-  second: AutosomalAllele,
-): LocusPair {
-  // One case per locus, so that the pair is typed by its locus.
-  switch (locus) {
-    case "A":
-      if (isAlleleOf("A", first) && isAlleleOf("A", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "B":
-      if (isAlleleOf("B", first) && isAlleleOf("B", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "C":
-      if (isAlleleOf("C", first) && isAlleleOf("C", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "D":
-      if (isAlleleOf("D", first) && isAlleleOf("D", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "I":
-      if (isAlleleOf("I", first) && isAlleleOf("I", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "T":
-      if (isAlleleOf("T", first) && isAlleleOf("T", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "Ti":
-      if (isAlleleOf("Ti", first) && isAlleleOf("Ti", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "Sp":
-      if (isAlleleOf("Sp", first) && isAlleleOf("Sp", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "KIT":
-      if (isAlleleOf("KIT", first) && isAlleleOf("KIT", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-    case "L":
-      if (isAlleleOf("L", first) && isAlleleOf("L", second)) {
-        return {
-          kind: "pair",
-          locus,
-          pair: inDominanceOrder(locus, [first, second]),
-        };
-      }
-      break;
-  }
-  throw new Error(
-    `cat_coat defect: ${first}/${second} is not a pair of ${locus}`,
-  );
-}
-
-/** Whether `allele` is an allele of `locus`. */
-function isAlleleOf<L extends AutosomalLocus>(
+/** The pair of a locus in order of dominance. */
+function locusPair<L extends AutosomalLocus>(
   locus: L,
-  allele: string,
-): allele is AlleleOf[L] {
-  const alleles: readonly string[] = ALLELES[locus];
-  return alleles.includes(allele);
+  first: AlleleOf[L],
+  second: AlleleOf[L],
+): PairOf<L> {
+  return {
+    kind: "pair",
+    locus,
+    pair: inDominanceOrder(locus, [first, second]),
+  };
 }
 
 /** One gamete of KIT and L: the chromosome KIT comes from, and whether L comes from the other. */
@@ -943,20 +847,22 @@ function labelOf(item: FocusItem, parts: readonly Part[], g: Grouping): Label {
   return { ...eitherLabel(first, pairs), marks };
 }
 
-function pairLabel(part: LocusPair): Label {
-  return { kind: "pair", locus: part.locus, alleles: part.pair, marks: [] };
+function pairLabel<L extends AutosomalLocus>(part: PairOf<L>): PairLabel<L> {
+  return { kind: "pair", locus: part.locus, alleles: part.pair };
 }
 
-function dashLabel(part: LocusPair): Label {
-  return { kind: "dash", locus: part.locus, allele: part.pair[0], marks: [] };
+function dashLabel<L extends AutosomalLocus>(part: PairOf<L>): DashLabel<L> {
+  return { kind: "dash", locus: part.locus, allele: part.pair[0] };
 }
 
-function eitherLabel(first: LocusPair, pairs: readonly LocusPair[]): Label {
+function eitherLabel<L extends AutosomalLocus>(
+  first: PairOf<L>,
+  pairs: readonly PairOf<L>[],
+): EitherLabel<L> {
   return {
     kind: "either",
     locus: first.locus,
     pairs: pairs.map((part) => part.pair),
-    marks: [],
   };
 }
 
@@ -968,7 +874,7 @@ function eitherLabel(first: LocusPair, pairs: readonly LocusPair[]): Label {
  */
 function dashes(first: LocusPair, pairs: readonly LocusPair[]): boolean {
   const [x] = first.pair;
-  const alleles: readonly AutosomalAllele[] = ALLELES[first.locus];
+  const alleles: readonly AlleleOf[AutosomalLocus][] = ALLELES[first.locus];
   const below = alleles.slice(dominanceRank(first.locus, x));
   const theClass = dominanceClass(first);
   return (
@@ -1241,7 +1147,7 @@ function upperGammaRegularized(a: number, x: number): number {
  * (module spec, The chi-square test).
  */
 // eslint-disable-next-line no-restricted-properties -- see above
-const { exp, log, sin } = Math;
+const { exp, log } = Math;
 
 /** The Lanczos coefficients for g = 7, n = 9. */
 const LANCZOS = [
@@ -1250,12 +1156,8 @@ const LANCZOS = [
   -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
 ] as const;
 
-/** ln Γ(z) for z > 0, by the Lanczos approximation. */
+/** ln Γ(z) for z ≥ 1/2, by the Lanczos approximation: the χ² test asks for z = df/2, df ≥ 1. */
 function logGamma(z: number): number {
-  if (z < 0.5) {
-    // Γ(z) Γ(1 − z) = π / sin(πz).
-    return log(Math.PI / sin(Math.PI * z)) - logGamma(1 - z);
-  }
   const shifted = z - 1;
   let series = LANCZOS[0];
   for (let i = 1; i < LANCZOS.length; i += 1) {
