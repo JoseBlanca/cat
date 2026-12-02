@@ -7,7 +7,7 @@ beside it, and each locus marked when it is hidden in that cat. It
 decides two things: how the diagram is drawn, and where the answer to
 "is this locus hidden in this cat" comes from. Written on 2 December
 2026, on the branch `gene-diagram`, made from the branch `gene-pages`.
-State: **approved by the owner on 2 December 2026**; revised for a first reader the same day; revised the
+State: **approved by the owner on 2 December 2026**, and changed by the owner the same day (the toggles in the boxes, the list removed: section "What the owner decided"); revised for a first reader the same day; revised the
 same day after a spec-reviewer and after an architecture-reviewer, and
 a draft before that. The four points it left to the owner were decided
 the same day (section 8). It touches sections 5, 6, 11 and 14 of
@@ -96,6 +96,19 @@ Words of the web:
   `/cat_coat/gene/<LOCUS>/`.
 - The list of the gene pages, which the index shows today, stays under
   the diagram, for screen readers, the keyboard and narrow screens.
+  **Changed by the owner on 2 December 2026**, after seeing the index
+  live: the list is removed, and the toggles of each locus move into its
+  box (the spec, section "Amendment of 2 December 2026"). The list is no
+  longer needed for any of the three: each box holds a link to its gene
+  page, the locus's label, and the links come in the reading order and
+  the order of the Tab key, KIT first and L last, each followed by its
+  locus's toggles, so that a screen reader or the keyboard reaches every
+  page by the diagram alone; and at 320 CSS pixels the boxes stack in
+  one column, each the full width, 288 pixels, so that a narrow screen
+  reads the diagram as a list of its own. Since a box now holds buttons,
+  it is no longer one link: a link cannot hold a button. The builder's
+  editor leaves the index, and with it the property `infoButtons` of
+  section 3.
 - That the order of action is inferred (research, section 11.3) is said
   in a note at the foot of the page, not on the diagram.
 - Every greyed locus comes from what the chain computes and from the
@@ -349,6 +362,10 @@ server.
   gene pages' page of explanations, the toggles, the cat, and the link
   "what the marks mean" after KIT's stage; and before the list (2.1.1,
   2.4.3);
+  since the amendment of 2 December 2026, the sex chromosomes' toggle,
+  then each box's link followed by its toggles, in the same order, then
+  the link "What the marks mean" and the link to the page of
+  explanations, at the end of the page;
 - the visual order and the reading order agree (1.3.2): on a wide
   screen the grid has five columns, one per stage, and two rows, the
   lanes; KIT takes column 1 across both rows; the pattern lane takes

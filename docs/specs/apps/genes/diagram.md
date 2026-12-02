@@ -6,11 +6,12 @@ lanes, the pattern and the pigment, each locus a link to its page. Beside
 it are the builder's genotype toggles and a small cat, and a locus that
 is hidden in that cat is marked, with words that say so, per kind of
 patch on a tortoiseshell. A student changes an allele and sees which
-loci the new cat no longer shows, and where they act. The list of the
-eleven pages stays under the diagram.
+loci the new cat no longer shows, and where they act. Since the
+amendment of 2 December 2026, the toggles of each locus are inside its
+box, and the list of the eleven pages is gone.
 
 Written on 2 December 2026, on the branch `gene-diagram`. State:
-**approved by the owner on 2 December 2026**; revised after an accessibility review the same day (the arrows in
+**approved by the owner on 2 December 2026**, and amended by the owner the same day after seeing it live (the toggles in the boxes; the section "Amendment of 2 December 2026", before section 1); revised after an accessibility review the same day (the arrows in
 forced colours, the announcement of a diagram that does not change, the
 diagram's heading); revised after a science review the same day (the foot note, the
 eyes under W, the marks of T under Ti<sup>A</sup>/Ti<sup>A</sup> and of
@@ -94,6 +95,104 @@ this spec reads alone, in the order they are used:
   of Chrome, Firefox and Safari; axe checks a page for accessibility
   faults (`.claude/skills/coding/testing.md`). React Aria is the library
   of accessible controls the site uses.
+
+## Amendment of 2 December 2026
+
+Decided by the owner on 2 December 2026, after seeing the index live:
+the toggles of each locus move into its box of the diagram, and the
+index loses what the boxes make repeated. Where sections 1 to 8 below
+say otherwise, this section holds; what it does not name stays as they
+say.
+
+**What the index shows, in order** (replaces section 1, items 1 to 4):
+1. The header and the heading level 1, "The genes of the coat".
+2. The line that says how to change an allele, reworded for the
+   toggles in the boxes (`geneDiagram.hint.click` and
+   `geneDiagram.hint.tap`, below).
+3. The **sex chromosomes**, which have no locus box: beside the small
+   cat, the visible label "Sex chromosomes" and the builder's toggle,
+   XY → XX → XXY, named as in the builder, "Sex chromosomes: XY, male".
+   Then the cat and the lines under it, as section 1 says.
+4. **The diagram**, captioned by a heading level 2, "The order in which
+   the coat genes act", its lanes' headings level 3, and the lines under
+   it, as section 1 says.
+5. **The note at the foot**, then the link "What the marks mean" to
+   `/cat_coat/guide/#certainty`, then the link to the page of
+   explanations, "How to read this page: …" (`genePages.guide.link`).
+
+Removed: the paragraph on what a page holds (`genePages.index.intro`);
+the heading level 2 "How the genes act, in order" and the paragraph
+under it (`geneDiagram.heading`, `geneDiagram.intro`); the builder's
+editor as a block of its own, with its groups and block headings; the
+list "The eleven pages" (`geneDiagram.list.heading`,
+`genePages.index.item`), since the boxes link to every page; and the
+link "what the marks mean" inside KIT's stage, whose mark stays. The
+outline runs 1, 2, 3 with no level skipped.
+
+**A box** (replaces the paragraph of section 2 that begins "Each
+**locus** is one box"). The box is no longer a link. It holds, in this
+order: the link to the gene page, `genePageHref(locus, language)`, whose
+words are the locus's label, "B (brown)"; its gene, *TYRP1*, or "gene
+unknown"; the two toggles of the locus with a slash between them, as a
+row of the builder's editor has them (O: one toggle per X, and the Y of
+a male, which carries no allele of O); and, when the locus is hidden,
+its state. The dashed border and the hatching, whole or half, are the
+box's. The toggles keep the builder's behaviour: a press, Enter or
+Space moves to the next allele, the arrows forward and back; the same
+accessible names, "B (brown), first allele: b, chocolate"; 44 CSS
+pixels on one column and on a touch screen. The box has no info button,
+no summary of the gene and no line under it after a press: its state
+says what that line said of hiding, and the toggles' names say the
+alleles' names.
+
+**The link's name** (replaces section 6, "a box's name", and section
+7, "The name of a link"): the link's name is its visible words, the
+label, "B (brown)" (2.5.3); it is described by the gene and the state,
+so that a user of the Tab key hears "B (brown), TYRP1, hidden in this
+cat [inferred]".
+
+**The keyboard order** (replaces section 7, "The order of the
+keyboard"): the header; the sex chromosomes' toggle; then each box in
+the order of action, KIT; Ti, T, Sp; A, O, C, B, D; I, L, its link and
+then its toggles; then the link "What the marks mean" and the link to
+the page of explanations. The cat takes no focus.
+
+**The announcement** is as section 4 says: one message per press, the
+toggle's new name and then the hidden loci, or "The diagram does not
+change.". The focus stays on the toggle.
+
+**At 320 CSS pixels** the boxes stack, each the full width, 288 pixels;
+the toggles sit on one line under the gene, and nothing scrolls
+sideways. At 1280 pixels the diagram takes the page's whole width, so
+that the toggles fit in the stages' columns; a box may grow taller,
+and no word is cut.
+
+**Its words** (changes section 6):
+
+| key | es | en |
+|---|---|---|
+| `geneDiagram.hint.click` | En cada recuadro, pulsa un alelo, o usa las flechas del teclado, para cambiarlo, y mira qué loci se ven en este gato. | In each box, click an allele, or use the arrow keys, to change it, and see which loci show in this cat. |
+| `geneDiagram.hint.tap` | En cada recuadro, toca o pulsa un alelo para cambiarlo, y mira qué loci se ven en este gato. | In each box, tap or click an allele to change it, and see which loci show in this cat. |
+| `geneDiagram.stage.cells` | 1. Las células de pigmento llegan a la piel {proposal} | 1. Pigment cells reach the skin {proposal} |
+| `geneDiagram.toMarks` | Qué significan las marcas | What the marks mean |
+
+Removed: `geneDiagram.heading`, `geneDiagram.intro`,
+`geneDiagram.list.heading`, `genePages.index.intro`,
+`genePages.index.item`. The editor's property `infoButtons` (section 4)
+goes, since no page passes it any more; the builder's editor is
+unchanged.
+
+**How it is verified** (changes section 8): under jsdom, the headings
+run 1, 2, 3; the sex chromosomes' toggle has its label; each box holds,
+in order, its link, its gene, its toggles and its state; there is no
+list of the pages and no paragraph on what a page holds; the last two
+paragraphs are the links to the marks and to the page of explanations.
+In Playwright, the Tab key goes through the sex chromosomes' toggle,
+then each box's link and toggles in the order of action, then the two
+links at the end; axe finds nothing; at 1280 pixels no toggle is cut
+or overflows its box, in both languages; at 320 pixels nothing scrolls
+sideways and every toggle is 44 pixels; the timing of a press and the
+download of the index keep their budgets, 50 ms and 200 KB.
 
 ## 1. What the index shows, in order
 
