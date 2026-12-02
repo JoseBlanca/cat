@@ -1278,6 +1278,20 @@ Decided: (a), with the names of section 5. Either
 way the English name is shown untranslated, which `docs/architecture.md`
 records as the one exception to its invariant 5.
 
+**Decision 14. W's dose effect on the eyes.** Added after the code
+review of 2 December 2026, which found that the survey of 270 cats
+gives odds ratios of each genotype against all the other cats, not W/W
+against W/w<sup>+</sup>; the direct comparison of the pedigree is for
+deafness. Decided by the owner on 2 December 2026: the hearing keeps
+"shown in cats"; that two copies of W give blue eyes more often than
+one gets a new mark, `suggested`, "sugerido por los datos" / "suggested
+by the data", with the sentence "Los datos de gatos apuntan a ello,
+pero no lo comparan directamente." / "Cat data point to it, but do not
+compare it directly.", in section 3. It applies to the eye part of
+`interaction.eyesUnderWhite.1`, of `look.whiteTwoW` and of
+`genePages.KIT.dominance.4`, which is split so that each part has its
+mark. Not taken: "shown in cats" for both.
+
 ## 9. Not in this spec
 
 - The screen: [`page.md`](../apps/genes/page.md).
