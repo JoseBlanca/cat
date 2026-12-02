@@ -21,8 +21,8 @@ settles them, and this file follows it where the two differ.
 | `genotype.ts` | the genotype of a cat, its canonical form, the reader of a genotype from a link |
 | `reactionNorm.ts` | the chain: a genotype to its reaction norm, what its genes give when they interact, with the steps of its explanation |
 | `phenotype.ts` | the phenotype: one cat, the reaction norm with the environment (the seed: chance and genes the model does not include, which draws the grade of white and the eyes under W) |
-| `naming.ts` | the name of a phenotype in a registry, from its naming table, the class name of a reaction norm for the cross, and the code of FIFe's EMS |
-| `cross.ts` | the offspring of two parents, exactly as fractions, or drawn when they are too many |
+| `naming.ts` | the name of a phenotype in a registry, from its naming table, and the code of FIFe's EMS |
+| `cross.ts` | the offspring of two parents, grouped by the loci in focus, as exact fractions; a seeded sample of them; the χ² test of a sample |
 | `fraction.ts` | exact fractions of safe integers |
 | `rng.ts` | the seeded generator and its streams |
 | `result.ts` | the `Result` of `typescript.md` |
@@ -198,30 +198,34 @@ steps are those of the research, and are the spec's to change.
 
 ## The cross
 
-- **Each locus gives its offspring alone**, as exact fractions: an
-  autosomal locus by the Punnett square of the two parents; O by the
-  sexes, a son taking his mother's X alone and a daughter one X of each
-  parent (domain spec, Cross mode). Sex is drawn 1:1.
-- **Only the loci that segregate are combined**, and their product is
-  counted before it is made. Above `MAX_EXACT_CLASSES`, 10⁵ (domain spec,
-  Computing ratios), the offspring are drawn instead, from a stream of
-  their own, and the result says so in its type:
+Rewritten on 2 December 2026 for the cross simulator; the module spec,
+`docs/specs/core/cross.md`, and the design,
+`docs/designs/cross-simulator.md`, hold the reasons.
 
-  ```ts
-  type Offspring =
-    | { readonly kind: "exact"; readonly classes: readonly OffspringClass[] }
-    | { readonly kind: "drawn"; readonly numDraws: number;
-        readonly classes: readonly OffspringClass[] };
-  ```
-
-  so that a screen cannot show a drawn ratio as an exact one.
-- **The classes are grouped by name and sex**, and what is drawn at
-  random in the drawing, the patches and the white, does not split a
-  class (domain spec, Computing ratios, step 4).
-- **The loci assort independently** until the owner decides on linkage
-  (research, open question 2). KIT and FGF5 lie about 33 cM apart
-  (research, section 6); modelling them needs a design, since the
-  fractions stop being exact.
+- **The genotype is inherited in units**, each computed alone by its
+  Punnett square, as exact fractions: each autosomal locus but KIT and L;
+  KIT and L together, linked on chromosome B1 with r = 27/100, each
+  parent's order of parent of origin being its phase (research, section
+  6); and the sex chromosomes with O, a son taking his mother's X alone
+  and a daughter one X of each parent (domain spec, Cross mode). The
+  units are independent, so a class's probability is the product of its
+  units'.
+- **Only the units of the loci in focus are multiplied**, the loci the
+  student groups the kittens by; every other locus gets its own
+  distribution, its summary. The count of classes is known before any
+  is made, and above `MAX_CLASSES`, 256, `offspring` returns the count as
+  an error instead of classes. Nothing is ever drawn at random to make a
+  class.
+- **A class is named by its genotypes**, by dominance, B/–, or by
+  genotype, B/b, never by a name of the look; a class that rests on an
+  assumption of `loci.json` carries a mark, which the screen says in
+  words.
+- **The sample** draws 22 integers per kitten from the stream
+  `"litter"`, in a fixed order, so the same seed gives the same counts in
+  every engine, and a larger sample keeps the kittens of a smaller one.
+  Changing that order changes every sample for a seed.
+- **The χ² test** is the one place of the core that uses `Math.exp` and
+  `Math.log`: its p-value comes from no seed, and the screen rounds it.
 
 ## Fractions
 

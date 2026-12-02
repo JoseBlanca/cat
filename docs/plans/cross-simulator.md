@@ -78,9 +78,11 @@ they leave a choice to the code.
   C, D, I, A, T, Ti, Sp, and KIT with L last, so the product of each
   unit's sorted classes comes out in the order of the classes, and the
   sample finds a kitten's class by arithmetic on its units' indices.
-- **The labels are typed by locus**: a `pair` label of B holds two
-  `BAllele`, not two strings, as the module spec lets the implementer
-  do.
+- **The labels' alleles are typed as alleles**, `AutosomalAllele`, the
+  alleles of every autosomal locus, not strings. They are not tied to
+  their locus, a B label holding only `BAllele`: the labels are built in
+  code common to every locus, where TypeScript cannot tie the two
+  without a type assertion, which the core forbids (found in phase 1).
 
 The types that cross into `src/apps` are those of the module spec,
 section 2. The screen holds the two genotypes, each breed menu's entry,
@@ -143,3 +145,44 @@ not launched it (`docs/plans/gene-diagram.md`), so its flows may run on
 GitHub alone.
 
 ## What was done
+
+On 2 December 2026, on the branch `crosses`.
+
+**Phase 1, the core.** Commits: `4196c2c` I's `dosage: "unshown"` in
+`loci.json` and its reader; `f468c6c` `fraction.ts`; `45c8661`
+`cross.ts`; and the commit of this section, with `core.md`'s section on
+the cross rewritten from the module spec. Every cross of the module
+spec's section 4 is a literal test, and the stub of each module was seen
+failing them before the code. Checks at the last commit: format clean;
+`tsc -b` and the lint with no error and no warning; `npm test` 50 files,
+1284 tests passed. `npm run test:full` was not run: the genotype code
+did not change.
+
+**Timings**, in Vitest 5.0.1 on Node 26.13.1, on the owner's Mac, an
+Apple M5 Pro, three runs: the largest allowed cross, 256 classes, O/o ×
+O/Y, B/b × b/b<sup>l</sup>, C/c<sup>b</sup> × c<sup>s</sup>/c and W/S ×
+w⁺/w<sup>g</sup> by genotype, 3.2 to 3.4 ms on the first call, which
+reads `loci.json`, and 0.4 to 1.0 ms on each of the next nineteen; a
+sample of 10,000 kittens of that cross, four loci in focus, 5.8 to 10.5
+ms over thirty samples, most between 5.8 and 6.9. The design measured
+5.4 to 7.4 ms for its throwaway script (D5). Slowed six times, as phase 3
+measures on the built site, the median would be about 38 ms and the
+slowest sample here 63 ms, over the design's 50 ms.
+
+**Decided in phase 1**, where the specs leave it:
+- with O in focus the sex leaves the focus: no label "female" beside
+  O/o, and no summary of the sex (`Offspring.focus` holds O alone);
+- a class key is the labels in the ids of the alleles, joined by "|",
+  "B:B/–|D:d/d", "KIT:S/wwt+S/wg" for a class listed with "or", and
+  "all" when nothing is in focus;
+- `dosage` in `loci.json` may be absent, or `"unshown"`; a `null`
+  written out is refused;
+- the test of the module spec's "six loci of three classes" also counts
+  them by dominance: 96, not 64, since Ti is semidominant and keeps three
+  classes;
+- the sample's counts for one seed are pinned in the test from the code,
+  B/b D/d × B/b D/d, seed 12345, 200 kittens: 120, 40, 31 and 9; the draws
+  themselves are checked against draws made in the test, for D, for the
+  sex and O, and for KIT and L;
+- `CrossError` is an interface, as the lint asks, where the module spec
+  writes a type.
