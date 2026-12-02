@@ -67,24 +67,6 @@
   gap: var(--space-1);
 }
 
-.slash {
-  color: var(--color-text-muted);
-}
-
-.y {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--target-min);
-  padding-inline: var(--space-1);
-}
-
-/* The Y of an XY male stands where a second toggle stands in the other
-   rows, as wide as a toggle at its narrowest, so that his one toggle
-   lines up with the first allele of every row. */
-.yInPlace {
-  min-inline-size: var(--toggle-min);
-}
-
 .wideOnly,
 .narrowOnly {
   display: inline-flex;
@@ -129,14 +111,6 @@
       var(--stage-narrow-block, 0rem) + var(--text-sm) * var(--leading-body) +
         var(--space-2)
     );
-  }
-}
-
-/* As wide as a toggle on one column and on a touch screen
-   (CycleButton.module.css). */
-@media (width < 52em), (pointer: coarse) {
-  .yInPlace {
-    min-inline-size: var(--target-touch);
   }
 }
 

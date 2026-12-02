@@ -1,43 +1,39 @@
 /* The index of the gene pages with its diagram (diagram.md, sections 1
-   and 2): wider than a gene page, so that the diagram's five columns
-   have room beside the editor. Narrow: the editor, the cat and the
-   diagram in one column, in that order. Wide: the editor on the left,
-   the cat and its lines over the diagram on the right. */
+   and 2, and the amendment of 2 December 2026): wider than a gene page,
+   so that the diagram's five columns have room for the toggles of each
+   box. The toggle of the sex chromosomes, the cat and its lines in a
+   row that wraps; the diagram under them, the whole width; at the foot,
+   the note and the two links. */
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-4);
   max-inline-size: var(--page-max);
   margin-inline: auto;
   padding: var(--space-4);
 }
 
-.diagramSection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 .workbench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
 }
 
-.editor,
-.cat,
-.diagram {
+/* The sex chromosomes: the builder's block, its label over its toggle. */
+.complement {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  min-inline-size: 0;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-block-complement);
 }
 
-.cat {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
+.complementLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .stage {
@@ -57,11 +53,24 @@
   font-size: var(--text-sm);
 }
 
+.diagram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
 .footNote {
   max-inline-size: var(--measure);
+  margin-block-start: var(--space-4);
   padding-block-start: var(--space-4);
   border-block-start: 1px solid var(--color-border);
   font-size: var(--text-sm);
+}
+
+.endLink {
+  max-inline-size: var(--measure);
+  margin: 0;
 }
 
 /* How to change an allele: by a click, or, on a screen with no hover,
@@ -77,26 +86,5 @@
 
   .hintTap {
     display: inline;
-  }
-}
-
-@media (width >= 60em) {
-  .workbench {
-    grid-template-areas:
-      "editor cat"
-      "editor diagram";
-    grid-template-columns: var(--editor-min) minmax(0, 1fr);
-  }
-
-  .editor {
-    grid-area: editor;
-  }
-
-  .cat {
-    grid-area: cat;
-  }
-
-  .diagram {
-    grid-area: diagram;
   }
 }

@@ -500,6 +500,10 @@ sentence.
 
 ### A, *ASIP*
 
+The statement `genePages.A.about.3`, how a/a hides the pattern, was
+added by the owner on 2 December 2026, with the diagram's step of A
+(`docs/specs/apps/genes/diagram.md`, amendment).
+
 Gene: `ASIP`, "agouti signaling protein", NCBI Gene 492297;
 `NM_001009190.1` / `NP_001009190.1`, 135 amino acids, NM. Location: A3,
 `NC_058370.1`, 24,826,711–24,990,144, −. OMIA: 000201-9685, and
@@ -510,6 +514,7 @@ white: yes.
 |---|---|---|---|---|
 | `genePages.A.about.1` | La proteína de agutí es una señal pequeña que fabrica la base del {term:follicle}. Se une al receptor MC1R de las {term:pigmentCell:plural} y lo bloquea: mientras está presente, la célula fabrica {term:phaeomelanin} en lugar de {term:eumelanin}. | The agouti protein is a small signal made at the base of the {term:follicle}. It binds the MC1R receptor of {term:pigmentCell:plural} and blocks it: while it is there, the cell makes {term:phaeomelanin} instead of {term:eumelanin}. | analogy | R77, research 10.3 |
 | `genePages.A.about.2` | Un pulso de agutí a mitad del crecimiento del pelo le deja una banda amarilla bajo la punta oscura. Así se midió en el ratón; en el gato se ha descrito la misma banda, justo bajo la punta. | A pulse of agouti halfway through the growth of a hair leaves it a yellow band below its dark tip. This was measured in the mouse; in the cat the same band has been described, just below the tip. | analogy | R64, R66, R48, research 9.1 |
+| `genePages.A.about.3` | Antes de nacer, los genes del dibujo marcan qué zonas de la piel harán pelo oscuro: en la piel de un gatito, el ARN del gen <en>Edn3</en> es unas dos veces más abundante en las zonas oscuras que en las claras. La proteína de agutí da a los pelos de las zonas claras su banda amarilla. Con {a}/{a} no hay agutí, todos los pelos son oscuros, y el dibujo queda negro sobre negro: un «dibujo fantasma», difícil o imposible de ver. | Before birth, the pattern genes mark which regions of the skin will make dark hair: in a kitten's skin, the RNA of the gene Edn3 is about twice as abundant in the dark regions as in the light ones. The agouti protein gives the hairs of the light regions their yellow band. With {a}/{a} there is no agouti, every hair is dark, and the pattern is black on black: a "ghost pattern", hard or impossible to see. | shown, analogy | R13, R14, research 9.2, 9.3, 11.3 |
 
 Alleles: A (wild type); a; and A<sup>Pbe</sup>, not in the builder.
 

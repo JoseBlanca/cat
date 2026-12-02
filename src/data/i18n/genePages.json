@@ -951,16 +951,6 @@
     "en": "The genes of the coat",
     "sources": ["research 10.1"]
   },
-  "genePages.index.intro": {
-    "es": "Una página por locus: dónde está su gen, qué hace su proteína, qué cambio del ADN da cada alelo, cómo es el gato de cada genotipo, por qué un alelo domina sobre otro y cómo actúa con los demás loci.",
-    "en": "One page per locus: where its gene is, what its protein does, which change in the DNA makes each allele, what the cat of each genotype looks like, why one allele is dominant over another, and how it works with the other loci.",
-    "sources": ["research 10.1"]
-  },
-  "genePages.index.item": {
-    "es": "{gene}.",
-    "en": "{gene}.",
-    "sources": ["research 10.1"]
-  },
   "genePages.interaction.orangeAgouti.heading": {
     "es": "El naranja oculta el locus A",
     "en": "Orange hides the A locus",

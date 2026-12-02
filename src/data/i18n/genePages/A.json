@@ -14,6 +14,11 @@
     "en": "A pulse of agouti halfway through the growth of a hair leaves it a yellow band below its dark tip. This was measured in the mouse; in the cat the same band has been described, just below the tip.",
     "sources": ["R64", "R66", "R48", "research 9.1"]
   },
+  "genePages.A.about.3": {
+    "es": "Antes de nacer, los genes del dibujo marcan qué zonas de la piel harán pelo oscuro: en la piel de un gatito, el ARN del gen <en>Edn3</en> es unas dos veces más abundante en las zonas oscuras que en las claras. La proteína de agutí da a los pelos de las zonas claras su banda amarilla. Con {a}/{a} no hay agutí, todos los pelos son oscuros, y el dibujo queda negro sobre negro: un «dibujo fantasma», difícil o imposible de ver.",
+    "en": "Before birth, the pattern genes mark which regions of the skin will make dark hair: in a kitten's skin, the RNA of the gene Edn3 is about twice as abundant in the dark regions as in the light ones. The agouti protein gives the hairs of the light regions their yellow band. With {a}/{a} there is no agouti, every hair is dark, and the pattern is black on black: a \"ghost pattern\", hard or impossible to see.",
+    "sources": ["R13", "R14", "research 9.2", "research 9.3", "research 11.3"]
+  },
   "genePages.A.extra.APbe.name": {
     "es": "<en>charcoal</en>",
     "en": "charcoal",

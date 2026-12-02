@@ -1,7 +1,7 @@
 /**
  * The flows of the gene pages (`docs/specs/apps/genes/page.md`, sections
  * 1 to 4 and 8), on the built site, in both languages, with axe: the
- * index lists the loci in its blocks, each a link to its page; the pages
+ * index links to the page of each locus from its box of the diagram; the pages
  * of C, I, Sp, KIT and O load with no error, their headings in order;
  * scrolling the C page draws its seventeen cats, each an image with a
  * name; a term opens its popover; a link to NCBI opens a new tab and
@@ -11,7 +11,6 @@
  * language, and leaves the builder's cat as it was.
  */
 // Node, which runs the flows, imports JSON only with its type named.
-import geneDiagram from "../src/data/i18n/geneDiagram.json" with { type: "json" };
 import genePages from "../src/data/i18n/genePages.json" with { type: "json" };
 import home from "../src/data/i18n/home.json" with { type: "json" };
 import ui from "../src/data/i18n/ui.json" with { type: "json" };
@@ -31,8 +30,8 @@ import { drawAll } from "./genePages.ts";
 
 test.use({ locale: "en-US" });
 
-/** The loci in the index's order, the blocks of the builder's editor. */
-const INDEX_ORDER = ["O", "B", "C", "D", "I", "A", "T", "Ti", "Sp", "KIT", "L"];
+/** The loci in the index's order, the order of action of its diagram. */
+const INDEX_ORDER = ["KIT", "O", "C", "B", "D", "Ti", "T", "Sp", "A", "I", "L"];
 
 /** The errors the page throws or writes to its console, as they come. */
 function collectErrors(page: Page): string[] {
@@ -54,7 +53,7 @@ function locusHeading(locus: string, language: Language): string {
 }
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the index lists the eleven pages in four blocks, each a link to its page with the language`, async ({
+  test(`in ${language}, the index links to the eleven pages from the boxes of its diagram, each with the language`, async ({
     page,
     makeAxeBuilder,
   }) => {
@@ -71,17 +70,9 @@ for (const language of ["en", "es"] as const) {
     await expect(page).toHaveTitle(
       genePages["genePages.index.title"][language],
     );
-    // The list of the pages, under its heading, after the diagram
-    // (diagram.md, section 1).
-    const list = page.getByRole("region", {
-      name: geneDiagram["geneDiagram.list.heading"][language],
-    });
-    await expect(list.getByRole("heading", { level: 3 })).toHaveText(
-      (["pigment", "pattern", "white", "hair"] as const).map(
-        (block) => ui[`genotypeEditor.block.${block}`][language],
-      ),
-    );
-    const links = list.getByRole("link");
+    // A link per locus, in its box of the diagram; no list of the pages
+    // (diagram.md, the amendment of 2 December 2026).
+    const links = page.locator("main figure [data-locus] a");
     await expect(links).toHaveCount(LOCI.length);
     // No status on the index (the owner, 2 December 2026).
     await expect(page.getByRole("main")).not.toContainText(
@@ -89,7 +80,7 @@ for (const language of ["en", "es"] as const) {
     );
     for (const [index, locus] of INDEX_ORDER.entries()) {
       const link = links.nth(index);
-      await expect(link).toHaveText(locusHeading(locus, language));
+      await expect(link).toHaveText(locusLabel(locus, language));
       await expect(link).toHaveAttribute(
         "href",
         `/cat_coat/gene/${locus}/?lang=${language}`,

@@ -1,11 +1,51 @@
 {
-  "sources": ["research 11.3", "research 10.7", "R2", "R14"],
+  "sources": [
+    "research 11.3",
+    "research 10.4",
+    "research 10.5",
+    "research 10.7",
+    "research 9",
+    "R2",
+    "R10",
+    "R13",
+    "R14"
+  ],
   "stages": [
-    { "id": "cells", "lane": "both", "loci": ["KIT"] },
-    { "id": "pattern", "lane": "pattern", "loci": ["Ti", "T", "Sp"] },
-    { "id": "switch", "lane": "pigment", "loci": ["A", "O"] },
-    { "id": "enzymes", "lane": "pigment", "loci": ["C", "B"] },
-    { "id": "transport", "lane": "pigment", "loci": ["D"] }
+    {
+      "id": "cells",
+      "lane": "both",
+      "loci": ["KIT"]
+    },
+    {
+      "id": "switch",
+      "lane": "pigment",
+      "loci": ["O"]
+    },
+    {
+      "id": "make",
+      "lane": "pigment",
+      "loci": ["C"]
+    },
+    {
+      "id": "dark",
+      "lane": "pigment",
+      "loci": ["B"]
+    },
+    {
+      "id": "transport",
+      "lane": "pigment",
+      "loci": ["D"]
+    },
+    {
+      "id": "pattern",
+      "lane": "pattern",
+      "loci": ["Ti", "T", "Sp"]
+    },
+    {
+      "id": "banding",
+      "lane": "pattern",
+      "loci": ["A"]
+    }
   ],
   "outside": ["I", "L"]
 }

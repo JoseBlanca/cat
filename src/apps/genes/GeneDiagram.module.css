@@ -1,12 +1,13 @@
 /* The diagram of the order of action (diagram.md, section 2, "How it is
-   laid out"). Narrow: one column, time downward, every box the full
-   width, a single arrow down the side. Wide, from 40em of its own width:
-   five columns, one per stage, and two rows, the lanes; KIT in column 1
-   across both rows; the pattern lane's stage in column 2 of the top row,
-   its arrow running on to the end of the row; the pigment lane's stages
-   in columns 3 to 5 of the bottom row; the loci outside the order in a
-   last row across the five. So the order seen is the order of the HTML
-   at every width (WCAG 1.3.2). */
+   laid out", and its amendment). Narrow: one column, time downward,
+   every box the full width, a single arrow down the side. Wide, from
+   40em of its own width: five columns, KIT's and four for the groups of
+   a lane, and two rows, the lanes, parallel branches after KIT; KIT in
+   column 1 across both rows; the pigment lane's four groups in the top
+   row, the pattern lane's two in the bottom row from its first column,
+   each lane's arrow running to the end of its row; the loci outside the
+   order in a last row across the five. So the order seen is the order
+   of the HTML at every width (WCAG 1.3.2). */
 .figure {
   container-type: inline-size;
   display: flex;
@@ -102,7 +103,24 @@
   gap: var(--space-1);
 }
 
+/* A group of a lane: the loci that act on the same thing, in a box of
+   its own drawn by a thin border, under its label (diagram.md,
+   amendment, "The groups"). */
+.lane .stage {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.groupLabel {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--leading-heading);
+}
+
 .stageName,
+.laneAbout,
 .why {
   margin: 0;
   font-size: var(--text-sm);
@@ -112,7 +130,8 @@
   display: none;
 }
 
-/* A locus: the whole box a link. Its own border and background are drawn
+/* A locus: the link to its page, its gene, its toggles and its state
+   (the amendment of 2 December 2026). Its own border and background are drawn
    by two layers under its text, so that a box hidden in one kind of
    patch has the dashed border and the hatching over half of it and the
    solid border over the other half; in forced colours the backgrounds go
@@ -123,11 +142,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-half);
-  min-block-size: var(--target-min);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-text);
-  text-decoration: none;
 }
 
 .box::before,
@@ -138,15 +155,29 @@
   border-radius: var(--radius-md);
 }
 
-.box:focus-visible {
+.label {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-block-size: var(--target-min);
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.label:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-.label {
-  color: var(--color-accent);
-  font-weight: 600;
-  text-decoration: underline;
+/* The toggles of the locus, on one line when they fit, wrapping rather
+   than overflowing the box when they do not. */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block: var(--space-1);
 }
 
 .gene,
@@ -221,11 +252,13 @@
     grid-column: 2 / -1;
   }
 
-  .patternLane {
+  /* The pigment lane on top, the pattern lane under it (the owner, 2
+     December 2026), in the order of the HTML. */
+  .pigmentLane {
     grid-row: 1;
   }
 
-  .pigmentLane {
+  .patternLane {
     grid-row: 2;
   }
 
@@ -240,16 +273,12 @@
     content: "";
   }
 
-  /* The stages of a lane in its four columns, the same widths in both
-     lanes; the pigment lane's begin in the second, stage 3 under column 3
-     of the diagram. */
+  /* The groups of a lane in its four columns, the same widths in both
+     lanes, each lane's from the first: the lanes are parallel branches
+     after KIT. */
   .stages {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .pigmentLane .stage:first-child {
-    grid-column-start: 2;
   }
 
   /* The arrow along each lane, to its end. */

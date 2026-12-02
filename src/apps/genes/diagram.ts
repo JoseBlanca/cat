@@ -1,7 +1,7 @@
 /**
  * The placement of the loci in the diagram of the index
  * (`docs/specs/apps/genes/diagram.md`, section 2), read from
- * `src/data/genePages/diagram.json`: the five stages of the order of
+ * `src/data/genePages/diagram.json`: the steps of the order of
  * action of research 11.3, each in its lane with its loci in order, and
  * the loci outside that order. The file is checked by `readDiagram`, and
  * its test checks that it names every locus once.
@@ -10,13 +10,19 @@ import diagramJson from "../../data/genePages/diagram.json";
 import { LOCI, type LocusId } from "../../core/loci.ts";
 import type { Result } from "../../core/result.ts";
 
-/** The stages, in the order of action (research 11.3). */
+/**
+ * KIT's place, then the groups of the pigment lane, then those of the
+ * pattern lane, each lane's in its order of action (research 11.3; the owner, 2 December
+ * 2026, diagram.md, amendment).
+ */
 export const STAGE_IDS = [
   "cells",
-  "pattern",
   "switch",
-  "enzymes",
+  "make",
+  "dark",
   "transport",
+  "pattern",
+  "banding",
 ] as const;
 
 /** A stage of the order of action. */
@@ -121,8 +127,23 @@ export function diagram(): Diagram {
   return cached;
 }
 
-/** The loci in the order of the diagram: the stages, then those outside the order. */
+/**
+ * The lanes in the order the diagram draws and reads them: KIT's stage,
+ * then the pigment lane on top, then the pattern lane under it (the
+ * owner, 2 December 2026; diagram.md, amendment).
+ */
+export const LANE_ORDER: readonly Lane[] = ["both", "pigment", "pattern"];
+
+/**
+ * The loci in the order of the diagram, the order of reading: the stages
+ * lane by lane in `LANE_ORDER`, then those outside the order.
+ */
 export function diagramOrder(): readonly LocusId[] {
   const { stages, outside } = diagram();
-  return [...stages.flatMap((stage) => stage.loci), ...outside];
+  return [
+    ...LANE_ORDER.flatMap((lane) =>
+      stages.filter((stage) => stage.lane === lane).flatMap((s) => s.loci),
+    ),
+    ...outside,
+  ];
 }

@@ -6,11 +6,12 @@ lanes, the pattern and the pigment, each locus a link to its page. Beside
 it are the builder's genotype toggles and a small cat, and a locus that
 is hidden in that cat is marked, with words that say so, per kind of
 patch on a tortoiseshell. A student changes an allele and sees which
-loci the new cat no longer shows, and where they act. The list of the
-eleven pages stays under the diagram.
+loci the new cat no longer shows, and where they act. Since the
+amendment of 2 December 2026, the toggles of each locus are inside its
+box, and the list of the eleven pages is gone.
 
 Written on 2 December 2026, on the branch `gene-diagram`. State:
-**approved by the owner on 2 December 2026**; revised after an accessibility review the same day (the arrows in
+**approved by the owner on 2 December 2026**, and amended by the owner the same day after seeing it live (the toggles in the boxes; the section "Amendment of 2 December 2026", before section 1); revised after an accessibility review the same day (the arrows in
 forced colours, the announcement of a diagram that does not change, the
 diagram's heading); revised after a science review the same day (the foot note, the
 eyes under W, the marks of T under Ti<sup>A</sup>/Ti<sup>A</sup> and of
@@ -94,6 +95,182 @@ this spec reads alone, in the order they are used:
   of Chrome, Firefox and Safari; axe checks a page for accessibility
   faults (`.claude/skills/coding/testing.md`). React Aria is the library
   of accessible controls the site uses.
+
+## Amendment of 2 December 2026
+
+Decided by the owner on 2 December 2026, after seeing the index live:
+the toggles of each locus move into its box of the diagram, and the
+index loses what the boxes make repeated. Where sections 1 to 8 below
+say otherwise, this section holds; what it does not name stays as they
+say.
+
+**What the index shows, in order** (replaces section 1, items 1 to 4):
+1. The header and the heading level 1, "The genes of the coat".
+2. The line that says how to change an allele, reworded for the
+   toggles in the boxes (`geneDiagram.hint.click` and
+   `geneDiagram.hint.tap`, below).
+3. The **sex chromosomes**, which have no locus box: beside the small
+   cat, the visible label "Sex chromosomes" and the builder's toggle,
+   XY → XX → XXY, named as in the builder, "Sex chromosomes: XY, male".
+   Then the cat and the lines under it, as section 1 says.
+4. **The diagram**, captioned by a heading level 2, "The order in which
+   the coat genes act", its lanes' headings level 3, and the lines under
+   it, as section 1 says.
+5. **The note at the foot**, then the link "What the marks mean" to
+   `/cat_coat/guide/#certainty`, then the link to the page of
+   explanations, "How to read this page: …" (`genePages.guide.link`).
+
+Removed: the paragraph on what a page holds (`genePages.index.intro`);
+the heading level 2 "How the genes act, in order" and the paragraph
+under it (`geneDiagram.heading`, `geneDiagram.intro`); the builder's
+editor as a block of its own, with its groups and block headings; the
+list "The eleven pages" (`geneDiagram.list.heading`,
+`genePages.index.item`), since the boxes link to every page; and the
+link "what the marks mean" inside KIT's stage, whose mark stays. The
+outline runs 1, 2, 3 with no level skipped.
+
+**The lanes and their steps** (replaces the table of section 2, "The
+placement of each locus", and the grid of "How it is laid out"; decided
+by the owner later on 2 December 2026, in two changes). After KIT the
+two lanes are parallel branches, not stages of one sequence, so the
+steps lose their numbers. The pigment lane is the top row, the pattern
+lane the row under it; KIT stays across both, and "Outside this order"
+stays last. Each lane has a line under its name that says what it
+decides.
+
+| step | lane | loci, in this order | its words say | sources and marks |
+|---|---|---|---|---|
+| pigment cells reach the skin | both | KIT | as before, without "1." | research 11.2, KIT; R17; [proposed by the authors] |
+| the kind of pigment is chosen | pigment, first | O | with O the hair makes red pigment, so B, which changes only the dark pigment, is hidden in the red areas; and there the pattern shows even with a/a | research 11.3, O ("biochemically downstream of Asip and Mc1r", shown in cats; O hides B, [inferred]); 11.3, A ("a/a does not hide the pattern in orange areas"); 2.1 |
+| the enzymes make the pigment | pigment | C, B | as before | research 10.4, 10.5 |
+| the pigment is carried into the hair | pigment | D | as before | research 11.3 |
+| the pattern is laid down | pattern, first | Ti, T, Sp | as before | R14 |
+| the pattern shows, or not | pattern, last | A | with A the hairs of the light regions are banded, yellow for part of their growth; with a/a every hair is dark and the pattern is hidden, a "ghost pattern" | research 9.1 (the band, R48, R13), 9.3 and 11.3, A (the ghost pattern, R13, shown in cats) |
+| outside this order | under both | I, L | as before | as before |
+
+A moves from the pigment lane to the pattern lane: ASIP switches the
+pigment type, but what a student sees it do is show or hide the pattern
+(research 11.3, A), and O, which acts below it, stands alone at the
+switch. The placement file, `diagram.json`, gains the step `banding`
+for A. The order read, of the Tab key and of the announcement, is the
+order seen: KIT; O, C, B, D; Ti, T, Sp, A; I, L.
+
+On a wide screen the grid has four columns: KIT, and the three steps of
+a lane, the pattern lane's two in the first two. On a narrow one, one
+column, as before.
+
+| key | es | en |
+|---|---|---|
+| `geneDiagram.lane.pigment.about` | Qué pigmento se fabrica y cómo llega al pelo. | Which pigment is made, and how it reaches the hair. |
+| `geneDiagram.lane.pattern.about` | Dónde irá el pelo oscuro, y si se ve. | Where the dark hair goes, and whether it shows. |
+| `geneDiagram.stage.cells` | Las células de pigmento llegan a la piel {proposal} | Pigment cells reach the skin {proposal} |
+| `geneDiagram.stage.switch` | Se elige el tipo de pigmento. Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas {inferred}, y en ellas el dibujo se ve aunque el gato sea {a}/{a}. | The kind of pigment is chosen. With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas {inferred}, and there the pattern shows even in an {a}/{a} cat. |
+| `geneDiagram.stage.enzymes` | Las enzimas fabrican el pigmento | Enzymes make the pigment |
+| `geneDiagram.stage.transport` | El pigmento se lleva al pelo | The pigment is carried into the hair |
+| `geneDiagram.stage.pattern` | Se traza el dibujo: qué zonas de la piel harán pelo oscuro | The pattern is laid down: which regions of the skin will make dark hair |
+| `geneDiagram.stage.banding` | El dibujo se ve, o no. Con {A}, los pelos de las zonas claras tienen bandas: son amarillos durante parte de su crecimiento. Con {a}/{a}, todos los pelos son oscuros y el dibujo queda oculto, un «dibujo fantasma». | The pattern shows, or not. With {A}, the hairs of the light regions are banded: yellow for part of their growth. With {a}/{a}, every hair is dark and the pattern is hidden, a "ghost pattern". |
+| `geneDiagram.inferred` | El orden dentro de cada rama, Pigmento y Dibujo, se deduce de cómo unos loci ocultan a otros. {mark} Dentro de un paso no se conoce el orden de los loci, salvo que TYR actúa antes que TYRP1. | The order within each branch, Pigment and Pattern, is worked out from how some loci hide others. {mark} Within one step the order of the loci is not known, except that TYR acts before TYRP1. |
+
+"O acts after A" leaves the foot note: O and A are no longer in one
+lane, and the O step says what that order does to a cat. `{inferred}`
+is the mark [inferred]; `{O}`, `{A}`, `{a}` are the alleles in their
+notation.
+
+**The groups** (replaces the steps of the table above inside the two
+lanes; decided by the owner later on 2 December 2026, and refined the
+same day). Inside each lane the loci are grouped in labelled boxes, the
+**groups**, by what they act on, in the order of action, in place of
+the steps' words. KIT stays alone across both lanes, with its sentence.
+In the pigment lane each locus is a group of its own, since C, B and D
+act in turn (TYR, then TYRP1, then the transport by MLPH); in the
+pattern lane Ti, T and Sp share one. Each group has a heading level 4,
+its label, and one sentence:
+
+| group (`id`) | loci | label, es / en | sentence, es / en | sources, marks |
+|---|---|---|---|---|
+| `switch` | O | O: elige el pigmento rojo u oscuro / O: chooses red or dark pigment | Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas [deducido], y en ellas el dibujo se ve aunque el gato sea {a}/{a}. / With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas [inferred], and there the pattern shows even in an {a}/{a} cat. | research 11.3, O and A; 2.1; R2, R28 |
+| `make` | C | C: fabrica el pigmento; actúa sobre los dos pigmentos / C: makes the pigment; acts on both pigments | Con {cs}/{cs}, un gato rojo tiene las puntas rojas, porque la restricción actúa sobre los dos pigmentos [deducido]. / With {cs}/{cs}, a red cat has red points, since the restriction acts on both pigments [inferred]. | research 10.5; 11.3, C ("cat, inferred") |
+| `dark` | B | B: actúa solo sobre el pigmento oscuro / B: acts only on the dark pigment | Con {b} o {bl}, el negro pasa a chocolate o a canela; el rojo no cambia. Por eso {O} lo oculta en las zonas rojas [deducido]. / With {b} or {bl}, black turns chocolate or cinnamon; red does not change. That is why {O} hides it in the red areas [inferred]. | research 10.4 (TYRP1 on the eumelanin branch, R7, R9); 11.3, O (the hiding, "cat, inferred") |
+| `transport` | D | D: lleva el pigmento al pelo; actúa sobre los dos pigmentos / D: carries the pigment into the hair; acts on both pigments | Con {d}/{d}, el pigmento llega al pelo en grumos: el negro pasa a azul y el rojo a crema. / With {d}/{d}, the pigment reaches the hair in clumps: black turns blue, and red cream. | 11.3, D, and the gene pages' interaction `diluteBothPigments` (R10, shown in cats) |
+| `pattern` | Ti, T, Sp | Ti, T y Sp: trazan el dibujo / Ti, T and Sp: lay down the pattern | Marcan qué zonas de la piel harán pelo oscuro. / They mark which regions of the skin will make dark hair. | R14, research 11.3 |
+| `banding` | A | A: decide si el dibujo se ve / A: decides whether the pattern shows | Con {A}, los pelos de las zonas claras tienen bandas: son amarillos durante parte de su crecimiento. Con {a}/{a}, todos los pelos son oscuros y el dibujo queda oculto, un «dibujo fantasma». / With {A}, the hairs of the light regions are banded: yellow for part of their growth. With {a}/{a}, every hair is dark and the pattern is hidden, a "ghost pattern". | research 9.1, 9.3, 11.3, A; R13, R48 |
+
+The order read, of the Tab key and of the announcement, is KIT; O, C,
+B, D; Ti, T, Sp, A; I, L. The foot note:
+
+| key | es | en |
+|---|---|---|
+| `geneDiagram.inferred` | Dentro de cada rama, los recuadros agrupan los loci por aquello sobre lo que actúan, en el orden en que actúan. Ese orden se deduce de cómo unos loci ocultan a otros. {mark} No se conoce el orden de Ti, T y Sp entre sí; TYR actúa antes que TYRP1. | Within each branch, the boxes group the loci by what they act on, in the order they act. That order is worked out from how some loci hide others. {mark} The order of Ti, T and Sp among themselves is not known; TYR acts before TYRP1. |
+
+The key of the step `enzymes` goes; the groups' labels are
+`geneDiagram.stage.<id>.label`, their sentences `geneDiagram.stage.<id>`.
+On a wide screen the pigment lane's four groups take four columns, and
+the grid has five: KIT's and four.
+
+**A box** (replaces the paragraph of section 2 that begins "Each
+**locus** is one box"). The box is no longer a link. It holds, in this
+order: the link to the gene page, `genePageHref(locus, language)`, whose
+words are the locus's label, "B (brown)"; its gene, *TYRP1*, or "gene
+unknown"; the two toggles of the locus with a slash between them, as a
+row of the builder's editor has them (O: one toggle per X, and the Y of
+a male, which carries no allele of O); and, when the locus is hidden,
+its state. The dashed border and the hatching, whole or half, are the
+box's. The toggles keep the builder's behaviour: a press, Enter or
+Space moves to the next allele, the arrows forward and back; the same
+accessible names, "B (brown), first allele: b, chocolate"; 44 CSS
+pixels on one column and on a touch screen. The box has no info button,
+no summary of the gene and no line under it after a press: its state
+says what that line said of hiding, and the toggles' names say the
+alleles' names.
+
+**The link's name** (replaces section 6, "a box's name", and section
+7, "The name of a link"): the link's name is its visible words, the
+label, "B (brown)" (2.5.3); it is described by the gene and the state,
+so that a user of the Tab key hears "B (brown), TYRP1, hidden in this
+cat [inferred]".
+
+**The keyboard order** (replaces section 7, "The order of the
+keyboard"): the header; the sex chromosomes' toggle; then each box in
+the order of action, KIT; Ti, T, Sp; A, O, C, B, D; I, L, its link and
+then its toggles; then the link "What the marks mean" and the link to
+the page of explanations. The cat takes no focus.
+
+**The announcement** is as section 4 says: one message per press, the
+toggle's new name and then the hidden loci, or "The diagram does not
+change.". The focus stays on the toggle.
+
+**At 320 CSS pixels** the boxes stack, each the full width, 288 pixels;
+the toggles sit on one line under the gene, and nothing scrolls
+sideways. At 1280 pixels the diagram takes the page's whole width, so
+that the toggles fit in the stages' columns; a box may grow taller,
+and no word is cut.
+
+**Its words** (changes section 6):
+
+| key | es | en |
+|---|---|---|
+| `geneDiagram.hint.click` | En cada recuadro, pulsa un alelo, o usa las flechas del teclado, para cambiarlo, y mira qué loci se ven en este gato. | In each box, click an allele, or use the arrow keys, to change it, and see which loci show in this cat. |
+| `geneDiagram.hint.tap` | En cada recuadro, toca o pulsa un alelo para cambiarlo, y mira qué loci se ven en este gato. | In each box, tap or click an allele to change it, and see which loci show in this cat. |
+| `geneDiagram.stage.cells` | 1. Las células de pigmento llegan a la piel {proposal} | 1. Pigment cells reach the skin {proposal} |
+| `geneDiagram.toMarks` | Qué significan las marcas | What the marks mean |
+
+Removed: `geneDiagram.heading`, `geneDiagram.intro`,
+`geneDiagram.list.heading`, `genePages.index.intro`,
+`genePages.index.item`. The editor's property `infoButtons` (section 4)
+goes, since no page passes it any more; the builder's editor is
+unchanged.
+
+**How it is verified** (changes section 8): under jsdom, the headings
+run 1, 2, 3; the sex chromosomes' toggle has its label; each box holds,
+in order, its link, its gene, its toggles and its state; there is no
+list of the pages and no paragraph on what a page holds; the last two
+paragraphs are the links to the marks and to the page of explanations.
+In Playwright, the Tab key goes through the sex chromosomes' toggle,
+then each box's link and toggles in the order of action, then the two
+links at the end; axe finds nothing; at 1280 pixels no toggle is cut
+or overflows its box, in both languages; at 320 pixels nothing scrolls
+sideways and every toggle is 44 pixels; the timing of a press and the
+download of the index keep their budgets, 50 ms and 200 KB.
 
 ## 1. What the index shows, in order
 

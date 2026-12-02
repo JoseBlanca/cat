@@ -1,22 +1,12 @@
 {
-  "geneDiagram.heading": {
-    "es": "Cómo actúan los genes, en orden",
-    "en": "How the genes act, in order",
-    "sources": ["research 11.3"]
-  },
-  "geneDiagram.intro": {
-    "es": "Cambia los alelos de este gato y mira en el esquema qué loci se ven en él. El esquema pone cada locus en la etapa en que actúa: primero KIT, que decide si las células de pigmento llegan a la piel {proposal}; después, por un lado, los genes del dibujo y, por otro, los del pigmento. Un locus que no se ve en este gato aparece en un recuadro de borde discontinuo, con las palabras «oculto en este gato». Cada locus es un enlace a su página.",
-    "en": "Change this cat's alleles and see in the diagram which loci show in it. The diagram puts each locus at the stage where it acts: first KIT, which decides whether pigment cells reach the skin {proposal}; then the genes of the pattern on one side, and those of the pigment on the other. A locus that does not show in this cat is drawn in a box with a dashed border, with the words \"hidden in this cat\". Each locus is a link to its page.",
-    "sources": ["research 11.3", "research 11.2", "R17", "R14", "R2"]
-  },
   "geneDiagram.hint.click": {
-    "es": "Pulsa un alelo, o usa las flechas del teclado, para cambiarlo.",
-    "en": "Click an allele, or use the arrow keys, to change it.",
+    "es": "En cada recuadro, pulsa un alelo, o usa las flechas del teclado, para cambiarlo, y mira qué loci se ven en este gato.",
+    "en": "In each box, click an allele, or use the arrow keys, to change it, and see which loci show in this cat.",
     "sources": ["research 10.1"]
   },
   "geneDiagram.hint.tap": {
-    "es": "Toca o pulsa un alelo para cambiarlo.",
-    "en": "Tap or click an allele to change it.",
+    "es": "En cada recuadro, toca o pulsa un alelo para cambiarlo, y mira qué loci se ven en este gato.",
+    "en": "In each box, tap or click an allele to change it, and see which loci show in this cat.",
     "sources": ["research 10.1"]
   },
   "geneDiagram.cat": {
@@ -40,29 +30,24 @@
     "sources": ["research 11.3", "R2"]
   },
   "geneDiagram.stage.cells": {
-    "es": "1. Las células de pigmento llegan a la piel {proposal} {toMarks}",
-    "en": "1. Pigment cells reach the skin {proposal} {toMarks}",
+    "es": "Las células de pigmento llegan a la piel {proposal}",
+    "en": "Pigment cells reach the skin {proposal}",
     "sources": ["research 11.3", "research 11.2", "R17"]
   },
   "geneDiagram.stage.pattern": {
-    "es": "2. Se traza el dibujo: qué zonas de la piel harán pelo oscuro",
-    "en": "2. The pattern is laid down: which regions of the skin will make dark hair",
+    "es": "Marcan qué zonas de la piel harán pelo oscuro.",
+    "en": "They mark which regions of the skin will make dark hair.",
     "sources": ["research 11.3", "R14"]
   },
   "geneDiagram.stage.switch": {
-    "es": "3. Se elige el tipo de pigmento, oscuro o rojo",
-    "en": "3. The kind of pigment is chosen, dark or red",
-    "sources": ["research 11.3", "R2"]
-  },
-  "geneDiagram.stage.enzymes": {
-    "es": "4. Las enzimas fabrican el pigmento",
-    "en": "4. Enzymes make the pigment",
-    "sources": ["research 11.3"]
+    "es": "Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas {inferred}, y en ellas el dibujo se ve aunque el gato sea {a}/{a}.",
+    "en": "With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas {inferred}, and there the pattern shows even in an {a}/{a} cat.",
+    "sources": ["research 11.3", "research 2.1", "R2", "R28"]
   },
   "geneDiagram.stage.transport": {
-    "es": "5. El pigmento se lleva al pelo",
-    "en": "5. The pigment is carried into the hair",
-    "sources": ["research 11.3"]
+    "es": "Con {d}/{d}, el pigmento llega al pelo en grumos: el negro pasa a azul y el rojo a crema.",
+    "en": "With {d}/{d}, the pigment reaches the hair in clumps: black turns blue, and red cream.",
+    "sources": ["research 11.3", "R10"]
   },
   "geneDiagram.outside.heading": {
     "es": "Fuera de este orden",
@@ -154,14 +139,69 @@
     "en": "{toggle}. {status}",
     "sources": ["research 10.1"]
   },
-  "geneDiagram.list.heading": {
-    "es": "Las once páginas",
-    "en": "The eleven pages",
+  "geneDiagram.inferred": {
+    "es": "Dentro de cada rama, los recuadros agrupan los loci por aquello sobre lo que actúan, en el orden en que actúan. Ese orden se deduce de cómo unos loci ocultan a otros. {mark} No se conoce el orden de Ti, T y Sp entre sí; TYR actúa antes que TYRP1.",
+    "en": "Within each branch, the boxes group the loci by what they act on, in the order they act. That order is worked out from how some loci hide others. {mark} The order of Ti, T and Sp among themselves is not known; TYR acts before TYRP1.",
+    "sources": ["research 11.3", "R2", "research 10.4", "research 10.5"]
+  },
+  "geneDiagram.toMarks": {
+    "es": "Qué significan las marcas",
+    "en": "What the marks mean",
     "sources": ["research 10.1"]
   },
-  "geneDiagram.inferred": {
-    "es": "El orden de este esquema se deduce de cómo unos loci ocultan a otros. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A, y TYR antes que TYRP1.",
-    "en": "The order of this diagram is worked out from how some loci hide others. {mark} Within one stage the order of the loci is not known, except that O acts after A, and TYR before TYRP1.",
-    "sources": ["research 11.3", "R2", "research 10.4", "research 10.5"]
+  "geneDiagram.stage.banding": {
+    "es": "Con {A}, los pelos de las zonas claras tienen bandas: son amarillos durante parte de su crecimiento. Con {a}/{a}, todos los pelos son oscuros y el dibujo queda oculto, un «dibujo fantasma».",
+    "en": "With {A}, the hairs of the light regions are banded: yellow for part of their growth. With {a}/{a}, every hair is dark and the pattern is hidden, a \"ghost pattern\".",
+    "sources": ["research 9.1", "research 9.3", "research 11.3", "R13", "R48"]
+  },
+  "geneDiagram.lane.pigment.about": {
+    "es": "Qué pigmento se fabrica y cómo llega al pelo.",
+    "en": "Which pigment is made, and how it reaches the hair.",
+    "sources": ["research 11.3"]
+  },
+  "geneDiagram.lane.pattern.about": {
+    "es": "Dónde irá el pelo oscuro, y si se ve.",
+    "en": "Where the dark hair goes, and whether it shows.",
+    "sources": ["research 11.3", "research 9.3", "R14"]
+  },
+  "geneDiagram.stage.switch.label": {
+    "es": "O: elige el pigmento rojo u oscuro",
+    "en": "O: chooses red or dark pigment",
+    "sources": ["research 11.3", "research 2.1", "R2", "R28"]
+  },
+  "geneDiagram.stage.make.label": {
+    "es": "C: fabrica el pigmento; actúa sobre los dos pigmentos",
+    "en": "C: makes the pigment; acts on both pigments",
+    "sources": ["research 10.5", "research 11.3"]
+  },
+  "geneDiagram.stage.make": {
+    "es": "Con {cs}/{cs}, un gato rojo tiene las puntas rojas, porque la restricción actúa sobre los dos pigmentos {inferred}.",
+    "en": "With {cs}/{cs}, a red cat has red points, since the restriction acts on both pigments {inferred}.",
+    "sources": ["research 10.5", "research 11.3"]
+  },
+  "geneDiagram.stage.dark.label": {
+    "es": "B: actúa solo sobre el pigmento oscuro",
+    "en": "B: acts only on the dark pigment",
+    "sources": ["research 10.4", "research 11.3", "R7", "R9"]
+  },
+  "geneDiagram.stage.dark": {
+    "es": "Con {b} o {bl}, el negro pasa a chocolate o a canela; el rojo no cambia. Por eso {O} lo oculta en las zonas rojas {inferred}.",
+    "en": "With {b} or {bl}, black turns chocolate or cinnamon; red does not change. That is why {O} hides it in the red areas {inferred}.",
+    "sources": ["research 10.4", "research 11.3", "R7", "R9"]
+  },
+  "geneDiagram.stage.transport.label": {
+    "es": "D: lleva el pigmento al pelo; actúa sobre los dos pigmentos",
+    "en": "D: carries the pigment into the hair; acts on both pigments",
+    "sources": ["research 11.3", "R10"]
+  },
+  "geneDiagram.stage.pattern.label": {
+    "es": "Ti, T y Sp: trazan el dibujo",
+    "en": "Ti, T and Sp: lay down the pattern",
+    "sources": ["research 11.3", "R14"]
+  },
+  "geneDiagram.stage.banding.label": {
+    "es": "A: decide si el dibujo se ve",
+    "en": "A: decides whether the pattern shows",
+    "sources": ["research 9.1", "research 9.3", "research 11.3", "R13", "R48"]
   }
 }

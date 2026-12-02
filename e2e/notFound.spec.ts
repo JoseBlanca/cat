@@ -7,7 +7,6 @@
  * links to the home page and the index.
  */
 // Node, which runs the flows, imports JSON only with its type named.
-import geneDiagram from "../src/data/i18n/geneDiagram.json" with { type: "json" };
 import notFound from "../src/data/i18n/notFound.json" with { type: "json" };
 import { expect, test } from "./axe.ts";
 import { locusLabel, text } from "./builder.ts";
@@ -103,13 +102,7 @@ for (const language of ["en", "es"] as const) {
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
     await index.click();
     await expect(page).toHaveURL(/\/cat_coat\/genes\/\?lang=/);
-    // The index's list of the eleven pages, under its heading.
-    await expect(
-      page
-        .getByRole("region", {
-          name: geneDiagram["geneDiagram.list.heading"][language],
-        })
-        .getByRole("link"),
-    ).toHaveCount(11);
+    // The index's diagram, a box per locus, each with its link.
+    await expect(page.locator("main figure [data-locus] a")).toHaveCount(11);
   });
 }
