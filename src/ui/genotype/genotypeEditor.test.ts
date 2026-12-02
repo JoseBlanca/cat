@@ -792,6 +792,22 @@ describe("the summary of a gene", () => {
     expect(carried()).toEqual(["W:shows", "w+:hidden"]);
   });
 
+  test("W/w+ c/c: KIT and C each say the cat is white for two reasons; c/c alone does not", () => {
+    const both = catWith({ KIT: ["W", "wwt"], C: ["c", "c"] });
+    const line =
+      "White for two reasons: no pigment cells (KIT) and no enzyme (TYR).";
+    drawSummary("KIT", both);
+    expect(container.textContent).toContain(line);
+    expect(carried()).toEqual(["W:shows", "w+:hidden"]);
+    drawSummary("C", both);
+    expect(container.textContent).toContain(line);
+    expect(carried()).toEqual(["c:shows"]);
+    drawSummary("B", both);
+    expect(container.textContent).not.toContain(line);
+    drawSummary("C", catWith({ C: ["c", "c"] }));
+    expect(container.textContent).not.toContain(line);
+  });
+
   test("c^s/c marks c hidden", () => {
     drawSummary("C", catWith({ C: ["cs", "c"] }));
     expect(carried()).toEqual(["cs:shows", "c:hidden"]);

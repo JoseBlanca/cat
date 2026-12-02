@@ -5,7 +5,8 @@
  * genotype there, one line on what the gene does, and one short line per
  * allele on what the cat looks like, the alleles this cat carries marked in words, "in this
  * cat" when they show and "in this cat, hidden" when they do not, as
- * `allelesInView` of the core decides. The texts are `genes.json`'s; each
+ * `allelesInView` of the core decides; at KIT and C, for a cat with W and
+ * c/c, the line that says it is white for two reasons. The texts are `genes.json`'s; each
  * technical word is a button that opens its definition. The chromosome,
  * what is known of the gene, the dominance and the DNA wait for the gene
  * pages (`genes.md`, section 4).
@@ -84,12 +85,16 @@ export function GeneSummary({
   const symbols: MessageValues = Object.fromEntries(
     alleles.map((allele) => [allele, alleleMessage(locus, allele)]),
   );
+  const norm = reactionNorm(genotype);
   const carried = new Map<string, boolean>(
-    allelesInView(reactionNorm(genotype), locus).map(({ allele, shows }) => [
-      allele,
-      shows,
-    ]),
+    allelesInView(norm, locus).map(({ allele, shows }) => [allele, shows]),
   );
+  // W with c/c: white for two reasons, each enough alone, said by KIT and
+  // by C (genotype-editor.md, section 7, "White for two reasons").
+  const twoReasons =
+    (locus === "KIT" || locus === "C") &&
+    norm.coat.kind === "white" &&
+    norm.coat.causes.length === 2;
   const Heading = headingLevel === 3 ? "h3" : "h4";
   const heading = say("genes.panel.locus", {
     locus: formatMessage(locusLabelEntry(locus), language),
@@ -115,6 +120,7 @@ export function GeneSummary({
             .node
         }
       </p>
+      {twoReasons && <p>{say("genes.panel.twoReasons").node}</p>}
       <p>{say(`genes.${locus}.molecular`).node}</p>
       <ul className={classOf(styles, "alleles")}>
         {alleles.map((allele) => {

@@ -654,10 +654,15 @@ export interface AlleleInView<L extends LocusId> {
  *   shows, and so does KIT's pair under W, but under c/c alone KIT's
  *   alleles are hidden too, since an albino coat shows no white spotting;
  * - epistasis within the pattern: on a coat with no orange area, a/a
- *   hides T, Ti and Sp; Ti^A/Ti^A hides T and Sp; and a blotched T class
- *   hides Sp, which acts on mackerel alone (research, section 2.1, rows
- *   5 and 6). An orange area shows the pattern whatever A holds, so a/a
- *   hides none of them there.
+ *   hides T, Ti and Sp; Ti^A/Ti^A and Ti^A/Ti+ hide T and Sp; and a
+ *   blotched T class hides Sp, which acts on mackerel alone (research,
+ *   section 2.1, rows 5 and 6). An orange area shows the pattern
+ *   whatever A holds, so a/a hides none of them there;
+ * - orange: a coat orange all over hides B, since TYRP1 acts on
+ *   eumelanin alone, and A unless the cat has silver (research, section
+ *   11.3, O; section 2.1, row 7).
+ *
+ * A cat with W and c/c is white for two reasons, and both W and c show.
  *
  * Never throws for a norm made by `reactionNorm`.
  */
@@ -666,7 +671,10 @@ export function allelesInView<L extends LocusId>(
   locus: L,
 ): readonly AlleleInView<L>[] {
   const { carried, hiddenByDominance } = pairAt(norm, locus);
-  const masked = maskedByWhite(norm, locus) || maskedByPattern(norm, locus);
+  const masked =
+    maskedByWhite(norm, locus) ||
+    maskedByPattern(norm, locus) ||
+    maskedByOrange(norm, locus);
   return ALLELES[locus]
     .filter((allele) => carried.includes(allele))
     .map((allele) => ({
@@ -830,27 +838,60 @@ function maskedByWhite(norm: ReactionNorm, locus: LocusId): boolean {
 /**
  * Whether the pattern's epistasis hides every allele of `locus`, read
  * from the steps of the pattern and of its visibility: with no orange
- * area, a/a hides T, Ti and Sp; Ti^A/Ti^A (the class `ticked`) hides T
- * and Sp; and a blotched T class hides Sp, which turns mackerel alone
- * into spotted (research, section 2.1, rows 5 and 6).
+ * area, a/a hides T, Ti and Sp; any Ti^A, the classes `ticked` and
+ * `tickedResidual`, hides T and Sp, since the chain draws "Ti^A/+ →
+ * residual bars; else T, then Sp"; and a blotched T class hides Sp,
+ * which turns mackerel alone into spotted (research, section 2.1, rows
+ * 5 and 6).
  */
 function maskedByPattern(norm: ReactionNorm, locus: LocusId): boolean {
   const { ti, t } = stepOf(norm, "pattern");
   const { agouti, hasOrangeArea } = stepOf(norm, "patternVisibility");
   const solid = !agouti && !hasOrangeArea;
+  const ticked = ti === "ticked" || ti === "tickedResidual";
   switch (locus) {
     case "Ti":
       return solid;
     case "T":
-      return solid || ti === "ticked";
+      return solid || ticked;
     case "Sp":
-      return solid || ti === "ticked" || t === "blotched";
+      return solid || ticked || t === "blotched";
     case "O":
     case "A":
     case "B":
     case "C":
     case "D":
     case "I":
+    case "KIT":
+    case "L":
+      return false;
+  }
+}
+
+/**
+ * Whether a coat orange all over hides every allele of `locus`: B, whose
+ * TYRP1 acts on eumelanin alone, which orange cells hardly make
+ * (research, section 11.3, O, inferred); and A, since orange acts after
+ * the agouti signal (section 11.3, O, shown in cats), unless the cat has
+ * silver, which A turns into the cameo tabby or the red smoke (section
+ * 2.1, row 7). A tortoiseshell's other patches show both.
+ */
+function maskedByOrange(norm: ReactionNorm, locus: LocusId): boolean {
+  if (stepOf(norm, "orange").orange !== "full") {
+    return false;
+  }
+  switch (locus) {
+    case "B":
+      return true;
+    case "A":
+      return stepOf(norm, "silver").silver === "none";
+    case "O":
+    case "C":
+    case "D":
+    case "I":
+    case "T":
+    case "Ti":
+    case "Sp":
     case "KIT":
     case "L":
       return false;

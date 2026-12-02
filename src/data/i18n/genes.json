@@ -29,6 +29,11 @@
     "en": "in this cat, hidden",
     "sources": ["research 10.1"]
   },
+  "genes.panel.twoReasons": {
+    "es": "Blanco por dos razones: sin células de pigmento (KIT) y sin enzima (TYR).",
+    "en": "White for two reasons: no pigment cells (KIT) and no enzyme (TYR).",
+    "sources": ["R8", "R17", "research 2.1", "research 11.3"]
+  },
   "genes.editorHint": {
     "es": "{change} {where}",
     "en": "{change} {where}",
