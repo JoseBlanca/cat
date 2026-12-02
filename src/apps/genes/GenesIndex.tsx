@@ -1,16 +1,23 @@
 /**
  * The index of the gene pages, at /cat_coat/genes/
- * (`docs/specs/apps/genes/page.md`, section 3). For now its header, its
- * heading and a list of the eleven loci, each a link to its page named
- * by the locus's label; the blocks, the gene lines and what is known of
- * each locus come with the pages' content.
+ * (`docs/specs/apps/genes/page.md`, section 3): the header, the heading
+ * and two paragraphs, the two meanings of "gene" and what a page holds;
+ * then the loci in the blocks of the builder's editor, each a link named
+ * by the locus, with its gene and chromosome and what is known of it. No
+ * cat.
  */
 import type { ReactElement } from "react";
-import home from "../../data/i18n/home.json";
-import { LOCI } from "../../core/loci.ts";
+import genePages from "../../data/i18n/genePages.json";
+import genes from "../../data/i18n/genes.json";
+import ui from "../../data/i18n/ui.json";
+import type { LocusId } from "../../core/loci.ts";
 import { classOf } from "../../ui/classOf.ts";
+import { LOCUS_BLOCKS } from "../../ui/genotype/blocks.ts";
 import type { Language } from "../../ui/language.ts";
+import { LOCI_DATA } from "../../ui/lociData.ts";
 import { genePageHref } from "../../ui/siteLinks.ts";
+import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
+import { glossaryTerms } from "../../ui/text/glossary.tsx";
 import { locusHeading } from "./GenePage.tsx";
 import { GenesHeader } from "./GenesHeader.tsx";
 import styles from "./GenesPage.module.css";
@@ -20,23 +27,68 @@ export interface GenesIndexProps {
   readonly language: Language;
 }
 
+/** A gene's symbol, which the `<gene>` of the line draws in italics. */
+function geneName(symbol: string): Message {
+  return { node: symbol, text: symbol };
+}
+
+/** The line of a locus: its gene and chromosome, and what is known of it. */
+function locusLine(locus: LocusId, language: Language): Message {
+  const { gene, chromosome, status } = LOCI_DATA[locus];
+  const say = (entry: { es: string; en: string }, values = {}): Message =>
+    formatMessage(entry, language, values);
+  const line =
+    gene !== null
+      ? say(genePages["genes.line.known"], {
+          gene: geneName(gene),
+          chromosome: chromosome ?? "",
+        })
+      : chromosome !== null
+        ? say(genePages["genes.line.mappedOnly"], { chromosome })
+        : say(genePages["genes.line.unknown"]);
+  return say(genePages["genePages.index.item"], {
+    gene: line,
+    status: say(genePages[`genes.status.${status}`]),
+  });
+}
+
 /** The index of the gene pages. */
 export function GenesIndex({ language }: GenesIndexProps): ReactElement {
+  const terms = glossaryTerms(language);
   return (
     <>
       <GenesHeader language={language} onIndex />
       <main className={classOf(styles, "main")}>
-        {/* Focusable, so that Close of the error bar can give it the focus. */}
-        <h1 tabIndex={-1}>{home["home.genes.link"][language]}</h1>
-        <ul className={classOf(styles, "loci")}>
-          {LOCI.map((locus) => (
-            <li key={locus}>
-              <a href={genePageHref(locus, language)}>
-                {locusHeading(locus, language).node}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className={classOf(styles, "intro")}>
+          {/* Focusable, so that Close of the error bar can give it the focus. */}
+          <h1 tabIndex={-1}>
+            {genePages["genePages.index.heading"][language]}
+          </h1>
+          <p className={classOf(styles, "text")}>
+            {
+              formatMessage(genes["genes.panel.intro"], language, {}, terms)
+                .node
+            }
+          </p>
+          <p className={classOf(styles, "text")}>
+            {genePages["genePages.index.intro"][language]}
+          </p>
+        </div>
+        {LOCUS_BLOCKS.map(({ block, loci }) => (
+          <section key={block} className={classOf(styles, "section")}>
+            <h2>{ui[`genotypeEditor.block.${block}`][language]}</h2>
+            <ul className={classOf(styles, "loci")}>
+              {loci.map((locus) => (
+                <li key={locus} className={classOf(styles, "locusItem")}>
+                  <a href={genePageHref(locus, language)}>
+                    {locusHeading(locus, language).node}
+                  </a>
+                  <span>{locusLine(locus, language).node}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </main>
     </>
   );

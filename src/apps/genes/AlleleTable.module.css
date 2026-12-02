@@ -1,0 +1,125 @@
+/* The allele table: a table on a wide screen; on a narrow one each row a
+   block, its cells one under the other, each with its column's name, so
+   that nothing scrolls sideways (WCAG 1.4.10). An HGVS name, which has no
+   spaces, breaks anywhere. */
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.caption {
+  padding-block-end: var(--space-2);
+  font-weight: 600;
+  text-align: start;
+}
+
+.head {
+  background: var(--color-surface);
+}
+
+.columnHead,
+.allele,
+.cell {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.allele {
+  font-weight: 400;
+}
+
+.columnHead {
+  font-weight: 600;
+}
+
+.symbol {
+  font-weight: 600;
+}
+
+.notInBuilder {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.cellLabel {
+  display: none;
+}
+
+.variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+}
+
+.variantName {
+  font-weight: 600;
+}
+
+.hgvs {
+  overflow-wrap: anywhere;
+}
+
+.facts,
+.marks {
+  color: var(--color-text-muted);
+}
+
+@media (width < 48em) {
+  .table,
+  .row,
+  .allele,
+  .cell {
+    display: block;
+  }
+
+  .caption {
+    display: block;
+  }
+
+  /* The column headers stay for a screen reader, off the screen: the
+     same clip as src/ui/widgets/ScreenReaderOnly.module.css. */
+  .head {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .row {
+    border: 1px solid var(--color-border);
+  }
+
+  .allele,
+  .cell {
+    border: 0;
+  }
+
+  .allele {
+    background: var(--color-surface);
+  }
+
+  .cellLabel {
+    display: block;
+    font-weight: 600;
+  }
+}

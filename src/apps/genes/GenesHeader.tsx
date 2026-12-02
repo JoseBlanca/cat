@@ -1,14 +1,12 @@
 /**
- * The header of the gene pages and of their index: the links to the home
- * page, to the index, left out on the index itself, and to the builder,
- * each in the page's language (`docs/specs/apps/genes/page.md`, sections
- * 2 and 3). The links are made from the site's base and open in the same
- * tab. For now they are named by the texts of the home page; the gene
- * pages' own words for them come with the pages' content.
+ * The header of the gene pages and of their index: a navigation named
+ * "Site navigation", with the links to the home page, to the index, left
+ * out on the index itself, and to the builder, each in the page's
+ * language (`docs/specs/apps/genes/page.md`, sections 2 and 3). The links
+ * are made from the site's base and open in the same tab.
  */
 import type { ReactElement } from "react";
-import home from "../../data/i18n/home.json";
-import shell from "../../data/i18n/shell.json";
+import genePages from "../../data/i18n/genePages.json";
 import { classOf } from "../../ui/classOf.ts";
 import type { Language } from "../../ui/language.ts";
 import { genesIndexHref } from "../../ui/siteLinks.ts";
@@ -29,23 +27,26 @@ export function GenesHeader({
   const base = import.meta.env.BASE_URL;
   return (
     <header className={classOf(styles, "header")}>
-      <nav className={classOf(styles, "nav")}>
+      <nav
+        aria-label={genePages["genePages.nav.label"][language]}
+        className={classOf(styles, "nav")}
+      >
         <ul className={classOf(styles, "navList")}>
           <li>
             <a href={`${base}?lang=${language}`}>
-              {shell["site.name"][language]}
+              {genePages["genePages.nav.home"][language]}
             </a>
           </li>
           {!onIndex && (
             <li>
               <a href={genesIndexHref(language)}>
-                {home["home.genes.link"][language]}
+                {genePages["genePages.nav.index"][language]}
               </a>
             </li>
           )}
           <li>
             <a href={`${base}builder/?lang=${language}`}>
-              {home["home.builder.link"][language]}
+              {genePages["genePages.nav.builder"][language]}
             </a>
           </li>
         </ul>
