@@ -171,9 +171,13 @@ review began:
   December 2026 (`docs/designs/gene-diagram.md` on the branch
   `gene-diagram`, section 1 and its Open 1): b in an orange male; A and
   a in a red cat without silver; T and Sp in a
-  Ti<sup>A</sup>/Ti<sup>+</sup> cat; and, decided the same day, W in a
-  cat with c/c, which is marked hidden by c/c while C shows, since C
-  sets the eyes of the cat drawn. `GenotypeEditor`'s line under a row
+  Ti<sup>A</sup>/Ti<sup>+</sup> cat. A cat with W and c/c is not a
+  hiding: the owner decided on 2 December 2026, after reading research
+  2.1, row 2, that both W and C are shown, and that the panel says the
+  cat is "white for two reasons: no pigment cells (KIT) and no enzyme
+  (TYR)", each enough alone for the white coat; C also sets the eyes.
+  The owner had first chosen W hidden, before that row was shown to
+  them. `GenotypeEditor`'s line under a row
   after a press reads the same function, and changes with it. Its spec, `docs/specs/core/genotype-and-reaction-norm.md`,
   changes first, with a test that each is hidden; the builder's panel
   is seen again.
