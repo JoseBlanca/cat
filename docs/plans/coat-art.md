@@ -75,4 +75,24 @@ page can hold it equal in every cat.
 
 ## What was done
 
-(Filled in as the work goes.)
+- **Specs and plan** (2 December 2026): `7ae2532` phenotype, `e519669`
+  plan-cat, `d56cae5` builder screen, `0318969` gene pages, `15b938f`
+  architecture, `d88e151` this plan, `2e44531` the long-haired white
+  may lie up to 2 points above the short one (session's decision).
+- **Phase 1, the warmth**: `fb7713f` core, `947ad7d` data test,
+  `3222f9a` render, builder, gene pages (seed 7 by default, twelve
+  chosen seeds chosen again), `9a26ea2` the Playwright flows. Colours
+  of levels 1 and 5 matched by eye to the two reference pictures.
+- **Phase 2, the map**: `58a6c8c` and `9371a00`. Thresholds 8, 15, 28,
+  38, 49, 58, 63, 68, 78, 89 hundredths. Smoothing the edge further was
+  measured and dropped: a blur after the threshold drew 2.6% to 4.9%
+  half-white in WebKit 26.6 (twice Chromium's width), a gentler slope a
+  grey ring on the legs; the note is in `gen.py`.
+- **Checks**: format, lint, typecheck, 966 unit tests, `test:full`
+  (10,497,600 genotypes, all properties hold), Playwright Chromium and
+  WebKit 300 passed and 4 skipped; Firefox not run (does not launch on
+  this Mac). The builder's first load is 183.3 KB gzipped at level 9.
+- **Not yet**: the code review of the `code-review` skill; the screens
+  seen in a running browser in both languages and themes beyond the
+  flows; the owner's approval of the pictures,
+  `screens/coat-art-compare.html`.

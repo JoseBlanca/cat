@@ -579,9 +579,12 @@ new one (`.claude/skills/coding/render.md`, "On the screen").
 `cat.svg` draws the kawaii cat in a three-quarter pose: the body stands
 side-on, so that the flank shows the classic bullseye, the mackerel
 stripes and the spots, and the head is turned to face the viewer. Its
-`viewBox` is `0 0 520 420`. It is 128,260 bytes, 34,954 bytes when
-gzipped at level 9, measured again on 1 December 2026 after phase 5 of
-the builder; it was 128,191 and 34,910 bytes on the file whose map of
+`viewBox` is `0 0 520 420`. It is 140,081 bytes, 35,362 bytes when
+gzipped at level 9, measured on 2 December 2026, once its map of the
+white was redrawn as bands around the underside and the chest, so that
+the white of S runs from the chest along the belly and down the legs
+(`docs/specs/render/plan-cat.md`, section 3); it was 128,260 and 34,954
+bytes after phase 5 of the builder, 1 December 2026; it was 128,191 and 34,910 bytes on the file whose map of
 the white became smooth and grew over the long coat, and 127,741
 and 32,415 bytes with the gloves mask of commit `3dad63e`. It replaced a cat sitting face
 on, 440 × 460, of 90,942 and 26,424 bytes. Its contract, the ids, the custom properties
@@ -787,7 +790,11 @@ when the editor's menus became toggles and React Aria's `Select`, with
 its list box and popover, left the build: the builder loads its HTML
 0.42, the shared script 86.60, the builder's script 87.86, and its two
 style sheets 1.46 and 2.23, 178.57 KB in all by Vite's count, 21.4 KB
-under the budget; the same count before the change was 199.74 KB. A class of thirty on one school network loads it thirty
+under the budget; the same count before the change was 199.74 KB.
+Measured on 2 December 2026, with the warmth of the coat and the new map
+of the white (branch `coat-art`): the HTML, the scripts and the style
+sheets the builder loads come to 183.3 KB, each file gzipped at level
+9. A class of thirty on one school network loads it thirty
   times. The shared chunks are cached once for the whole site.
 - **The gene pages' download**: the shared code, cached across the
   site, and a locus's own data; `sources.json`, which they import, is
