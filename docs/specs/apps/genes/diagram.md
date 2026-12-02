@@ -129,6 +129,12 @@ list "The eleven pages" (`geneDiagram.list.heading`,
 link "what the marks mean" inside KIT's stage, whose mark stays. The
 outline runs 1, 2, 3 with no level skipped.
 
+**The lanes** (changes section 2, "How it is laid out", decided by the
+owner later the same day): the pigment lane is the top row and the
+pattern lane the row under it, KIT still across both and "Outside this
+order" still last; the HTML follows, so the order read, of the Tab key
+and of the announcement is KIT; A, O, C, B, D; Ti, T, Sp; I, L.
+
 **A box** (replaces the paragraph of section 2 that begins "Each
 **locus** is one box"). The box is no longer a link. It holds, in this
 order: the link to the gene page, `genePageHref(locus, language)`, whose
