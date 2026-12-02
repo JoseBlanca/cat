@@ -31,17 +31,50 @@
 /* The browser's select with the site's colours: 24 CSS px high at least
    (WCAG 2.5.8), its border 3:1 against the surface (WCAG 1.4.11), and
    its text 16 CSS px, below which Safari on the iPhone zooms the page
-   into it and leaves it zoomed. */
+   into it and leaves it zoomed. Drawn without the browser's own look,
+   since WebKit keeps that look 23 CSS px high whatever its height says;
+   its arrow is drawn by the box around it. */
 .select {
+  appearance: none;
   inline-size: 100%;
   min-block-size: var(--target-min);
-  padding: var(--space-1) var(--space-2);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2) var(--space-8);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-base);
+}
+
+/* The box around a select, which draws its arrow: a chevron of two
+   borders in the select's text colour, over its end, that lets presses
+   through to the select. */
+.selectBox {
+  display: block;
+  position: relative;
+  color: var(--color-text);
+}
+
+.selectBox::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-3);
+  padding: var(--space-1);
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  content: "";
+  pointer-events: none;
+  transform: translateY(-75%) rotate(45deg);
+}
+
+/* The arrow of a disabled select greyed too, where :has is known; where
+   it is not, the arrow keeps the text colour, which is harmless. */
+@supports selector(:has(*)) {
+  .selectBox:has(:disabled) {
+    color: var(--color-text-disabled);
+  }
 }
 
 .select:focus-visible {

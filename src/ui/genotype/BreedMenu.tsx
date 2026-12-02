@@ -89,51 +89,55 @@ export function BreedMenu({
           <label htmlFor={breedId} className={classOf(styles, "label")}>
             {menuWord("breeds.breedLabel", language).node}
           </label>
-          <select
-            ref={breedSelect}
-            id={breedId}
-            className={classOf(styles, "select")}
-            value={chosen?.breed ?? NO_BREED}
-            aria-describedby={lineId}
-            onChange={(event) => {
-              const breed = event.currentTarget.value;
-              onChoose(
-                breed === NO_BREED ? null : (byBreed.get(breed)?.[0] ?? null),
-              );
-            }}
-          >
-            <option value={NO_BREED}>
-              {menuWord("breeds.none", language).text}
-            </option>
-            {breeds.map(({ breed, name }) => (
-              <option key={breed} value={breed}>
-                {name}
+          <span className={classOf(styles, "selectBox")}>
+            <select
+              ref={breedSelect}
+              id={breedId}
+              className={classOf(styles, "select")}
+              value={chosen?.breed ?? NO_BREED}
+              aria-describedby={lineId}
+              onChange={(event) => {
+                const breed = event.currentTarget.value;
+                onChoose(
+                  breed === NO_BREED ? null : (byBreed.get(breed)?.[0] ?? null),
+                );
+              }}
+            >
+              <option value={NO_BREED}>
+                {menuWord("breeds.none", language).text}
               </option>
-            ))}
-          </select>
+              {breeds.map(({ breed, name }) => (
+                <option key={breed} value={breed}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </span>
         </div>
         <div className={classOf(styles, "field")}>
           <label htmlFor={colourId} className={classOf(styles, "label")}>
             {menuWord("breeds.colourLabel", language).node}
           </label>
-          <select
-            id={colourId}
-            className={classOf(styles, "select")}
-            value={chosen?.id ?? ""}
-            disabled={colourOff}
-            aria-describedby={lineId}
-            onChange={(event) => {
-              const id = event.currentTarget.value;
-              const preset = varieties.find((variety) => variety.id === id);
-              if (preset !== undefined) onChoose(preset);
-            }}
-          >
-            {varieties.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {varietyName(preset.variety, language).text}
-              </option>
-            ))}
-          </select>
+          <span className={classOf(styles, "selectBox")}>
+            <select
+              id={colourId}
+              className={classOf(styles, "select")}
+              value={chosen?.id ?? ""}
+              disabled={colourOff}
+              aria-describedby={lineId}
+              onChange={(event) => {
+                const id = event.currentTarget.value;
+                const preset = varieties.find((variety) => variety.id === id);
+                if (preset !== undefined) onChoose(preset);
+              }}
+            >
+              {varieties.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {varietyName(preset.variety, language).text}
+                </option>
+              ))}
+            </select>
+          </span>
         </div>
       </div>
       {canGoBack && (
