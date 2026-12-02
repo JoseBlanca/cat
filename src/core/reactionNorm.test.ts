@@ -1227,10 +1227,20 @@ describe("where each carried allele shows, per kind of patch, and the marks of i
     expect(inView(genotype, "Sp")).toEqual(["sp:hidden:assumed"]);
   });
 
-  test("Ti^A/Ti^A: Sp hidden, classical and not confirmed; T hidden with no mark", () => {
+  test("Ti^A/Ti^A: Sp hidden, classical and not confirmed; T hidden, stated by the source", () => {
     const genotype = cat({ Ti: ["TiA", "TiA"] });
     expect(inView(genotype, "Sp")).toEqual(["sp:hidden:classical,unverified"]);
-    expect(inView(genotype, "T")).toEqual(["TM:hidden"]);
+    expect(inView(genotype, "T")).toEqual(["TM:hidden:stated"]);
+    expect(inView(cat({ Ti: ["TiA", "TiA"], A: ["a", "a"] }), "T")).toEqual([
+      "TM:hidden",
+    ]);
+  });
+
+  test("W/w+ c^s/c: C shows, since it forces blue eyes, as c^s/c^s does", () => {
+    expect(inView(cat({ KIT: ["W", "wwt"], C: ["cs", "c"] }), "C")).toEqual([
+      "cs:shows",
+      "c:hidden",
+    ]);
   });
 
   test("a/a Ti^A/Ti^A: Sp hidden with no mark, since a/a is surest", () => {

@@ -237,6 +237,16 @@ describe("the index, first open", () => {
     expect(named("Sp")).toBe(`Sp (spotted), ${text("geneDiagram.noGene")}`);
   });
 
+  test("L's line carries the marks of its statement on L's page; the foot note says TYR acts before TYRP1", () => {
+    drawIndex();
+    expect(container.textContent).toContain(
+      "It acts in the hair follicle, not in the pigment cells. [by analogy, from the paper's abstract]",
+    );
+    expect(
+      container.querySelector("main > :last-child")?.textContent,
+    ).toContain("except that O acts after A, and TYR before TYRP1.");
+  });
+
   test("KIT's stage has its mark, followed by the link to what the marks mean", () => {
     drawIndex();
     const link = [...container.querySelectorAll("figure a")].find(
@@ -322,6 +332,20 @@ describe("after a press", () => {
     pressUntil("KIT (white), first allele", "w+");
     expect(showsLine("geneDiagram.eyesUnderW")).toBe(false);
     expect(showsLine("geneDiagram.twoReasons")).toBe(false);
+  });
+
+  test("W/w+ c^s/c: C shows, and the line on C under white names c^s/c with c^s/c^s, blue", () => {
+    drawIndex();
+    pressUntil("KIT (white), first allele", "W");
+    pressUntil("C (colour), first allele", "cs");
+    pressUntil("C (colour), second allele", "c");
+    const c = boxes().find((box) => box.dataset["locus"] === "C");
+    expect(c?.getAttribute("aria-label")).toBe("C (colour), TYR");
+    const line = [...container.querySelectorAll("p")].find((p) =>
+      p.textContent.startsWith("This cat is white because of"),
+    );
+    expect(line?.textContent).toContain("cs/cs and cs/c make them blue");
+    expect(line?.textContent).toContain("for cb/cb or cb/c under white");
   });
 
   test("O/Y: B's box says hidden in this cat [inferred]", () => {

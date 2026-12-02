@@ -189,3 +189,12 @@ hatched box crossing its text; it now stops at the hatching.
 
 **Not done**: the code review of the `code-review` skill; VoiceOver was
 not tried.
+
+**After the science review**, 2 December 2026: the spec first, then the
+texts, code and tests. The foot note says only that the order fits how
+the loci hide one another, and that TYR acts before TYRP1 (research
+10.4, 10.5); `HidingMark` gains `stated`, for T under
+Ti<sup>A</sup>/Ti<sup>A</sup> (research 11.3, T); L's line carries
+[by analogy, from the paper's abstract], as on L's page; the line on C
+under white names c<sup>s</sup>/c, blue, and c<sup>b</sup>/c, the
+site's assumption; a comment's citation of research 2.1 is rows 5 and 6.

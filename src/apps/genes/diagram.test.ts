@@ -180,7 +180,7 @@ describe("the loci greyed in each state of section 5", () => {
     [
       "TiA/TiA",
       cat({ Ti: ["TiA", "TiA"] }),
-      ["T", "Sp [classical,unverified]"],
+      ["T [stated]", "Sp [classical,unverified]"],
     ],
     ["tb/tb", cat({ T: ["tb", "tb"] }), ["Sp [assumed]"]],
     ["S/w+", cat({ KIT: ["S", "wwt"] }), []],

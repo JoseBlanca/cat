@@ -660,10 +660,12 @@ export type AreaKind = "orange" | "nonOrange";
  * (`docs/specs/apps/genes/diagram.md`, section 3, "The marks of a
  * hiding"): `inferred`, it follows from what is known but nobody compared
  * the cats; `classical`, from breeding studies made before DNA;
- * `unverified`, no source shows it; `assumed`, assumed by this site so as
+ * `unverified`, no source shows it; `stated`, the source states it
+ * without the count that shows it; `assumed`, assumed by this site so as
  * to draw the cat.
  */
-export type HidingMark = "inferred" | "classical" | "unverified" | "assumed";
+export type HidingMark =
+  "inferred" | "classical" | "unverified" | "stated" | "assumed";
 
 /**
  * The alleles the cat carries at `locus`, in order of dominance, each
@@ -685,7 +687,7 @@ export type HidingMark = "inferred" | "classical" | "unverified" | "assumed";
  * - in each area of a coloured coat (`areas`): a/a hides T, Ti and Sp
  *   where the pattern does not show, an area that is not orange;
  *   Ti^A/Ti^A and Ti^A/Ti+ hide T and Sp, and a blotched T class hides
- *   Sp, which acts on mackerel alone (research, section 2.1, rows 4 to
+ *   Sp, which acts on mackerel alone (research, section 2.1, rows 5 and
  *   6); an orange area hides B, since TYRP1 acts on eumelanin alone, and
  *   A unless the cat has silver (research, section 11.3, O; section 2.1,
  *   row 7).
@@ -758,10 +760,10 @@ type Hiding =
 type Rule =
   | "orangeHidesB"
   | "tickedHidesSp"
+  | "tickedHidesT"
   | "residualHidesTAndSp"
   | "blotchedHidesSp"
   | "solidHidesPattern"
-  | "tickedHidesT"
   | "orangeHidesA";
 
 /** The marks of each rule (`diagram.md`, section 3, "The marks of a hiding"). */
@@ -776,8 +778,8 @@ const RULE_MARKS: Readonly<Record<Rule, readonly HidingMark[]>> = {
   blotchedHidesSp: ["assumed"],
   // Research 11.3, A, shown in cats.
   solidHidesPattern: [],
-  // Research 11.3, T, stated by [R14].
-  tickedHidesT: [],
+  // Research 11.3, T, "cat, stated by [R14]… no cross was counted".
+  tickedHidesT: ["stated"],
   // Research 11.3, O, shown in cats.
   orangeHidesA: [],
 };
@@ -786,10 +788,10 @@ const RULE_MARKS: Readonly<Record<Rule, readonly HidingMark[]>> = {
 const RULES: readonly Rule[] = [
   "orangeHidesB",
   "tickedHidesSp",
+  "tickedHidesT",
   "residualHidesTAndSp",
   "blotchedHidesSp",
   "solidHidesPattern",
-  "tickedHidesT",
   "orangeHidesA",
 ];
 
@@ -834,6 +836,7 @@ const RULE_MARK_ORDER: readonly HidingMark[] = [
   "inferred",
   "classical",
   "unverified",
+  "stated",
   "assumed",
 ];
 

@@ -75,9 +75,9 @@
     "sources": ["research 10.7", "research 11.3"]
   },
   "geneDiagram.outside.L": {
-    "es": "Actúa en el folículo del pelo, no en las células de pigmento.",
-    "en": "It acts in the hair follicle, not in the pigment cells.",
-    "sources": ["research 11.3"]
+    "es": "Actúa en el folículo del pelo, no en las células de pigmento. {marks}",
+    "en": "It acts in the hair follicle, not in the pigment cells. {marks}",
+    "sources": ["research 11.3", "R86"]
   },
   "geneDiagram.noGene": {
     "es": "gen desconocido",
@@ -105,9 +105,9 @@
     "sources": ["research 1.2", "research 11.2"]
   },
   "geneDiagram.eyesUnderW": {
-    "es": "Este gato es blanco por {W}, sea cual sea su locus C. C solo se ve en sus ojos cuando los fija: {cs}/{cs} los da azules y {cb}/{cs}, aguamarina. Con los demás genotipos, el azar y genes que no modelamos deciden los ojos; con {cb}/{cb} bajo el blanco no hay datos, y este sitio no los fija. {assumed}",
-    "en": "This cat is white because of {W}, whatever its C locus. C shows in its eyes only when it sets them: {cs}/{cs} makes them blue and {cb}/{cs} aqua. With the other genotypes, chance and genes we don't model decide the eyes; for {cb}/{cb} under white there are no data, and this site does not set them. {assumed}",
-    "sources": ["research 2.1"]
+    "es": "Este gato es blanco por {W}, sea cual sea su locus C. C solo se ve en sus ojos cuando los fija: {cs}/{cs} y {cs}/{c} los dan azules, y {cb}/{cs}, aguamarina. Con los demás genotipos, el azar y genes que no modelamos deciden los ojos; con {cb}/{cb} o {cb}/{c} bajo el blanco no hay datos, y este sitio no los fija. {assumed}",
+    "en": "This cat is white because of {W}, whatever its C locus. C shows in its eyes only when it sets them: {cs}/{cs} and {cs}/{c} make them blue, and {cb}/{cs} aqua. With the other genotypes, chance and genes we don't model decide the eyes; for {cb}/{cb} or {cb}/{c} under white there are no data, and this site does not set them. {assumed}",
+    "sources": ["research 2.1", "research 2.2"]
   },
   "geneDiagram.twoReasons": {
     "es": "Este gato es blanco por dos razones, y cada una bastaría sola: no le llegan células de pigmento a la piel, por {W} (KIT) {proposal}, y no tiene una enzima que funcione, por {c}/{c} (TYR). TYR, además, le da los ojos azul pálido.",
@@ -150,8 +150,8 @@
     "sources": ["research 10.1"]
   },
   "geneDiagram.inferred": {
-    "es": "El orden de este esquema se deduce de cómo unos loci ocultan o cambian a otros; ningún estudio ha seguido estos genes uno tras otro en el gato. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A.",
-    "en": "The order of this diagram is worked out from how some loci hide or change others; no study has followed these genes one after another in the cat. {mark} Within one stage the order of the loci is not known, except that O acts after A.",
-    "sources": ["research 11.3", "R2"]
+    "es": "El orden de este esquema se deduce de cómo unos loci ocultan a otros. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A, y TYR antes que TYRP1.",
+    "en": "The order of this diagram is worked out from how some loci hide others. {mark} Within one stage the order of the loci is not known, except that O acts after A, and TYR before TYRP1.",
+    "sources": ["research 11.3", "R2", "research 10.4", "research 10.5"]
   }
 }

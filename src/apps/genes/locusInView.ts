@@ -31,6 +31,7 @@ const MARK_ORDER: readonly HidingMark[] = [
   "inferred",
   "classical",
   "unverified",
+  "stated",
   "assumed",
 ];
 

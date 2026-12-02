@@ -20,6 +20,7 @@ import {
   formatMessage,
   joinMessages,
   type Message,
+  type MessageValues,
 } from "../../ui/text/formatMessage.tsx";
 import { locusLabelEntry } from "../../ui/text/texts.ts";
 import { diagram, type Stage } from "./diagram.ts";
@@ -168,6 +169,17 @@ export function markWords(texts: PageTexts, mark: Mark): Message {
   return marked;
 }
 
+/**
+ * The values of the lines of the loci outside the order: L's carries the
+ * marks of its statement on L's page, by analogy and from the paper's
+ * abstract (research 11.3, L).
+ */
+function outsideValues(texts: PageTexts): MessageValues {
+  const marks = marksText(texts, ["analogy"], true);
+  if (marks === null) throw new Error("cat_coat defect: no marks for L.");
+  return { marks };
+}
+
 /** A lane of stages under its heading. */
 function LaneSection({
   lane,
@@ -242,7 +254,12 @@ export function GeneDiagram({ norm, texts }: GeneDiagramProps): ReactElement {
               <li key={locus} className={classOf(styles, "outsideItem")}>
                 <LocusBox locus={locus} norm={norm} texts={texts} />
                 <p className={classOf(styles, "why")}>
-                  {texts.say(`geneDiagram.outside.${locus}`).node}
+                  {
+                    texts.say(
+                      `geneDiagram.outside.${locus}`,
+                      outsideValues(texts),
+                    ).node
+                  }
                 </p>
               </li>
             ))}
