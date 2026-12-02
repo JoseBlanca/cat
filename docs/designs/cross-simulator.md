@@ -291,11 +291,11 @@ c<sup>b</sup>/c<sup>s</sup>. O is always by genotype, since each of its
 genotypes looks different and carries the sex.
 
 **A class that rests on an assumption is marked**, as the gene pages
-mark it, in words (invariant 6): a class that joins Sp/Sp and Sp/sp,
-since Sp's dominance is assumed; one that joins S/w⁺ and S/w<sup>g</sup>,
+mark it, in words (invariant 6): a class that holds Sp/sp,
+drawn as spotted by an assumed dominance; one that joins S/w⁺ and S/w<sup>g</sup>,
 or holds S/w<sup>g</sup>, since S over w<sup>g</sup> is assumed (both
 in `loci.json`, research sections 1.2 and executive summary, item 12);
-one that joins I/I and I/i, since no difference between them "has been
+one that holds I/i, drawn as I/I, since no difference between them "has been
 substantiated" (research, section 1.2, I); and Sp in focus or summary,
 whose gene and chromosome are unknown, so its independence of the other
 loci is assumed.
