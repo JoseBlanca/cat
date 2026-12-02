@@ -17,14 +17,18 @@ declare global {
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  document.body.innerHTML = '<div id="errors"></div><div id="root"></div>';
+  const errors = document.createElement("div");
+  errors.id = "errors";
+  const root = document.createElement("div");
+  root.id = "root";
+  document.body.replaceChildren(errors, root);
   // React writes the caught error to the console as well.
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  document.body.innerHTML = "";
+  document.body.replaceChildren();
 });
 
 test("a page whose data is refused while it is drawn shows its heading and the error bar", async () => {
