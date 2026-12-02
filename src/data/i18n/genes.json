@@ -44,24 +44,14 @@
     "en": "Click an allele, or use the arrow keys, to change it;",
     "sources": ["research 10.1"]
   },
-  "genes.editorHint.tap": {
-    "es": "Toca o pulsa un alelo para cambiarlo;",
-    "en": "Tap or click an allele to change it;",
-    "sources": ["research 10.1"]
-  },
-  "genes.editorHint.wide": {
-    "es": "el botón {info} explica su gen en el panel.",
-    "en": "the {info} button explains its gene in the panel.",
+  "genes.editorHint.where": {
+    "es": "el botón {info} explica su gen.",
+    "en": "the {info} button explains its gene.",
     "sources": ["research 10.1"]
   },
   "genes.editorHint.button": {
     "es": "«Sobre el locus…»",
     "en": "“About locus…”",
-    "sources": ["research 10.1"]
-  },
-  "genes.editorHint.narrow": {
-    "es": "el botón {info} explica su gen debajo de la fila.",
-    "en": "the {info} button explains its gene under the row.",
     "sources": ["research 10.1"]
   },
   "genes.panel.locus": {

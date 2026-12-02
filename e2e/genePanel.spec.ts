@@ -295,28 +295,6 @@ for (const language of ["en", "es"] as const) {
   });
 }
 
-for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the line above the editor draws the info buttons' icon, and reads it as the words of their names`, async ({
-    page,
-  }) => {
-    for (const [width, key] of [
-      [1280, "genes.editorHint.wide"],
-      [375, "genes.editorHint.narrow"],
-    ] as const) {
-      await page.setViewportSize({ width, height: 900 });
-      await openBuilder(page, language);
-      const words = text("genes.editorHint.button", language);
-      const read = text(key, language, { info: words });
-      const hint = page.getByText(read, { exact: true });
-      await expect(hint).toBeVisible();
-      await expect(hint.locator('svg[aria-hidden="true"]')).toHaveCount(1);
-      // Seen: the icon in place of the words, which take no room.
-      const hidden = await hint.getByText(words).boundingBox();
-      expect(hidden?.width ?? 0).toBeLessThanOrEqual(1);
-    }
-  });
-}
-
 test("the term of a popover reaches its link by the Tab key", async ({
   page,
   browserName,

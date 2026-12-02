@@ -39,7 +39,6 @@ import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
-import { InfoIcon } from "../../ui/widgets/InfoIcon.tsx";
 import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import { homeHref } from "../../ui/siteLinks.ts";
 import styles from "./BuilderApp.module.css";
@@ -132,18 +131,16 @@ export function BuilderApp({
     );
   }
 
-  // The info buttons' icon, as the hint above the editor draws it, read
-  // as the words that begin their names, "About locus…".
-  const infoWords = say(genes["genes.editorHint.button"]);
-  const infoIcon: Message = {
-    node: (
-      <>
-        <InfoIcon size="inline" />
-        <ScreenReaderOnly>{infoWords.node}</ScreenReaderOnly>
-      </>
-    ),
-    text: infoWords.text,
-  };
+  // The description of the editor's group, for screen readers alone: how
+  // to change an allele, and what the info buttons do, by the words that
+  // begin their names, "About locus…" (genotype-editor.md, section 7; the
+  // visible line was removed at the owner's word, 2 December 2026).
+  const editorDescription = say(genes["genes.editorHint"], {
+    change: say(genes["genes.editorHint.click"]),
+    where: say(genes["genes.editorHint.where"], {
+      info: say(genes["genes.editorHint.button"]),
+    }),
+  }).text;
   const notes = catNotes(cat, language);
   const reroll = say(builder["builder.reroll"]);
   // When the genotype leaves nothing to chance, the button is inactive,
@@ -234,53 +231,10 @@ export function BuilderApp({
             >
               {say(builder["builder.genotype.heading"]).node}
             </h2>
-            {/* How to change an allele, by the pointer the device has,
-                and where the explanation is, by the width: the buttons'
-                icon drawn in the line, read as the words of their names.
-                Of each pair, the part the screen does not use is not
-                drawn. The line describes the editor's group. */}
-            <p id={editorHint} className={classOf(styles, "hint")}>
-              {
-                say(genes["genes.editorHint"], {
-                  change: {
-                    node: (
-                      <>
-                        <span className={classOf(styles, "hintClick")}>
-                          {say(genes["genes.editorHint.click"]).node}
-                        </span>
-                        <span className={classOf(styles, "hintTap")}>
-                          {say(genes["genes.editorHint.tap"]).node}
-                        </span>
-                      </>
-                    ),
-                    text: say(genes["genes.editorHint.click"]).text,
-                  },
-                  where: {
-                    node: (
-                      <>
-                        <span className={classOf(styles, "hintWide")}>
-                          {
-                            say(genes["genes.editorHint.wide"], {
-                              info: infoIcon,
-                            }).node
-                          }
-                        </span>
-                        <span className={classOf(styles, "hintNarrow")}>
-                          {
-                            say(genes["genes.editorHint.narrow"], {
-                              info: infoIcon,
-                            }).node
-                          }
-                        </span>
-                      </>
-                    ),
-                    text: say(genes["genes.editorHint.wide"], {
-                      info: infoIcon,
-                    }).text,
-                  },
-                }).node
-              }
-            </p>
+            {/* Hidden from everyone: read only as the group's description. */}
+            <span id={editorHint} hidden>
+              {editorDescription}
+            </span>
             <GenotypeEditor
               value={choice.genotype}
               spare={choice.spare}

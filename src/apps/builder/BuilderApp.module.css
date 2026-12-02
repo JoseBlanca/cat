@@ -56,33 +56,6 @@
     align-self: stretch;
     min-inline-size: 0;
   }
-
-  .hintNarrow {
-    display: none;
-  }
-}
-
-@media (width < 52em) {
-  .hintWide {
-    display: none;
-  }
-}
-
-/* How to change an allele: "Tap or click" on one column and on a touch
-   screen, the same query as the toggles' size (CycleButton.module.css);
-   "Click, or use the arrow keys" elsewhere. */
-.hintTap {
-  display: none;
-}
-
-@media (width < 52em), (pointer: coarse) {
-  .hintClick {
-    display: none;
-  }
-
-  .hintTap {
-    display: inline;
-  }
 }
 
 /* Beside the editor, and when the window is tall enough to show the cat
@@ -257,9 +230,4 @@
   .notes * {
     scroll-margin-block-start: var(--stage-narrow-block);
   }
-}
-
-.hint {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
