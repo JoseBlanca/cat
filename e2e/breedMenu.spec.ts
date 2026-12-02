@@ -230,10 +230,13 @@ for (const language of ["en", "es"] as const) {
     await expect(breed).toHaveValue("");
     await expect(breed).toBeFocused();
     await expect(backButton(page, language)).toHaveCount(0);
+    // The tortoiseshell leaves its patches to chance, so the row of four
+    // other cats appears, and the announcement says so (screen.md,
+    // section 9).
     await expect.poll(announced).toEqual([
-      said("breeds.announce.back", language, {
+      `${said("breeds.announce.back", language, {
         cat: text("builder.announce.changed", language),
-      }),
+      })} ${text("builder.announce.othersShown", language)}`,
     ]);
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   });
