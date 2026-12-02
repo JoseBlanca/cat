@@ -167,6 +167,13 @@ review began:
   the preload after the page loads catches its own failure, and the
   failure is said once, as a download that failed with "reload the
   page", not as an error in the site's code;
+- from the errors review: the data files read under the error
+  boundary, not while the modules load, so a refused file shows the
+  error bar and not a blank page; one boundary per section of a locus
+  page and one per cat, so a failure loses that section or cat and the
+  rest of the page stays, as section 5 of `page.md` says; the 404
+  accepting `Gene`, `GENES`, a trailing `index.html` and a doubled
+  slash, without a loop;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
@@ -191,6 +198,11 @@ Screens: the page of explanations; the C and KIT pages; the builder's
 panel for the three cases; both languages and themes.
 
 ## What is left out
+
+The builder's own data files, `lociData.ts`, `catPalette.ts` and
+`phenotype.ts`, also throw while their modules load, so a refused file
+there gives a blank page with no error bar. It predates this piece; it
+is proposed to the owner as a GitHub issue.
 
 What `page.md` and `gene-pages.md` leave out, in their last sections:
 the "more genes" panel, Ensembl and UniProt links, the eye-colour page,
