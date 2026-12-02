@@ -8,7 +8,7 @@
  * reader; the I page has no link to NCBI and says that no molecular gene
  * is known; the allele table's rows follow the builder's order, then the
  * alleles it does not offer, marked; no cat's image is named by its
- * caption; and the index holds the loci in the four blocks. The browser's
+ * caption. The index is tested in genesIndex.test.ts. The browser's
  * observer of the lazy drawing is absent from jsdom, so every cat is
  * still its place, an image with its name and description, as a cat not
  * yet drawn is. What a browser does with the page, the cats drawn, the
@@ -22,11 +22,9 @@ import genes from "../../data/i18n/genes.json";
 import genetics from "../../data/i18n/genetics.json";
 import ui from "../../data/i18n/ui.json";
 import { ALLELES, LOCI, type LocusId } from "../../core/loci.ts";
-import { LOCUS_BLOCKS } from "../../ui/genotype/blocks.ts";
 import { LANGUAGES, type Language } from "../../ui/language.ts";
 import { locusPage } from "./content.ts";
 import { GenePage } from "./GenePage.tsx";
-import { GenesIndex } from "./GenesIndex.tsx";
 import { GuidePage } from "./GuidePage.tsx";
 import type { Texts } from "./pageTexts.tsx";
 
@@ -232,55 +230,6 @@ describe("the page of a locus", () => {
     expect(rows[4]).toMatch(/^c2 /);
     expect(rows[5]).toMatch(/^cm /);
   });
-});
-
-describe("the index", () => {
-  test.each(LANGUAGES)(
-    "in %s, it holds the loci in the four blocks of the editor, each a link to its page",
-    (language) => {
-      act(() => {
-        root.render(createElement(GenesIndex, { language }));
-      });
-      const blocks = [...container.querySelectorAll("section")].map(
-        (section) => ({
-          heading: readText(section.querySelector("h2") ?? section),
-          links: [...section.querySelectorAll("a")].map((link) =>
-            link.getAttribute("href"),
-          ),
-        }),
-      );
-      expect(blocks).toEqual(
-        LOCUS_BLOCKS.map(({ block, loci }) => ({
-          heading: ui[`genotypeEditor.block.${block}`][language],
-          links: loci.map(
-            (locus) =>
-              `${import.meta.env.BASE_URL}gene/${locus}/?lang=${language}`,
-          ),
-        })),
-      );
-    },
-  );
-
-  test.each([
-    ["es", "C", "Gen TYR, cromosoma D1."],
-    ["es", "I", "Gen desconocido; situado en el cromosoma D2."],
-    ["es", "Sp", "Gen desconocido, y sin situar en ningún cromosoma."],
-    ["en", "C", "Gene TYR, chromosome D1."],
-    ["en", "I", "Gene unknown; mapped to chromosome D2."],
-  ] as const)(
-    "in %s, the line of %s says its gene and its place, and not what is known",
-    (language, locus, line) => {
-      act(() => {
-        root.render(createElement(GenesIndex, { language }));
-      });
-      const item = [...container.querySelectorAll("li")].find(
-        (li) =>
-          li.querySelector("a")?.getAttribute("href") ===
-          `${import.meta.env.BASE_URL}gene/${locus}/?lang=${language}`,
-      );
-      expect(readText(item?.querySelector("span") ?? document.body)).toBe(line);
-    },
-  );
 });
 
 describe("the page of explanations, and the links to it (page.md, sections 12 and 13)", () => {

@@ -411,6 +411,13 @@ drawn on the page of each locus it names.
 
 ## 3. The index
 
+Since 2 December 2026 the index also holds the genotype toggles, a
+small cat and the diagram of the order in which the loci act, between
+its opening and the list, and the list sits under a heading level 2,
+"The eleven pages", its blocks' headings at level 3:
+[`diagram.md`](diagram.md) specifies them. What follows is the index
+before that.
+
 At `/cat_coat/genes/`:
 - the header, as on a locus page, its link to the index omitted;
 - the heading, level 1, "The genes of the coat" / "Los genes del

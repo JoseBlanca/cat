@@ -189,7 +189,7 @@ function everyCat(): [string, DrawnCat][] {
 }
 
 describe("every locus is covered", () => {
-  test("there is one structure file and one text file per locus of LOCI, and no other", () => {
+  test("there is one structure file and one text file per locus of LOCI, the index's diagram, and no other", () => {
     const data = readdirSync(DATA_FOLDER).filter((file) =>
       file.endsWith(".json"),
     );
@@ -198,6 +198,7 @@ describe("every locus is covered", () => {
         ...LOCI.map((locus) => `${locus}.json`),
         "citations.json",
         "common.json",
+        "diagram.json",
         "interactions.json",
       ].toSorted(),
     );

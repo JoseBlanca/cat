@@ -884,3 +884,32 @@ describe("the summary of a gene", () => {
     }
   });
 });
+
+describe("an editor without info buttons, as the index of the gene pages draws it", () => {
+  // docs/specs/apps/genes/diagram.md, section 4.
+  test("infoButtons false leaves out the info buttons of every row; the builder's, with none given, keeps one per width", () => {
+    draw(
+      createElement(GenotypeEditor, {
+        value: wildType("XY"),
+        spare: null,
+        onChange: () => undefined,
+        complements: ["XY", "XX", "XXY"],
+        language: "en",
+        infoButtons: false,
+      }),
+    );
+    expect(infoButtons()).toEqual({ wide: [], narrow: [] });
+    expect(togglesOf("C (colour), first allele")).toHaveLength(1);
+    draw(
+      createElement(GenotypeEditor, {
+        value: wildType("XY"),
+        spare: null,
+        onChange: () => undefined,
+        complements: ["XY", "XX", "XXY"],
+        language: "en",
+      }),
+    );
+    expect(infoButtons().wide).toHaveLength(11);
+    expect(infoButtons().narrow).toHaveLength(11);
+  });
+});

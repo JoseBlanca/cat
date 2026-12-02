@@ -375,7 +375,6 @@ const GENE_PAGES: readonly {
   readonly name: string;
   readonly address: string;
 }[] = [
-  { name: "genes-index", address: "genes/" },
   { name: "guide", address: "guide/" },
   { name: "gene-C", address: "gene/C/" },
   { name: "gene-I", address: "gene/I/" },
@@ -406,6 +405,80 @@ for (const { name, address } of GENE_PAGES) {
       }
     }
   }
+}
+
+/**
+ * The index of the gene pages with its diagram
+ * (`docs/specs/apps/genes/diagram.md`, section 8): the first open, a/a,
+ * a red male, a tortoiseshell a/a, a cat white by W and c/c, and a
+ * pointed cat; whole, the cat drawn, wide and at 320 px.
+ */
+const INDEX_CATS: readonly NamedCat[] = [
+  { name: "wild-type", complement: "XY", x: ["o"], pairs: {} },
+  { name: "aa", complement: "XY", x: ["o"], pairs: { A: ["a", "a"] } },
+  { name: "red-male", complement: "XY", x: ["O"], pairs: {} },
+  {
+    name: "tortie-aa",
+    complement: "XX",
+    x: ["O", "o"],
+    pairs: { A: ["a", "a"] },
+  },
+  {
+    name: "white-W-cc",
+    complement: "XY",
+    x: ["o"],
+    pairs: { KIT: ["W", "wwt"], C: ["c", "c"] },
+  },
+  { name: "pointed", complement: "XY", x: ["o"], pairs: { C: ["cs", "cs"] } },
+];
+
+for (const indexCat of INDEX_CATS) {
+  for (const width of [1280, 320]) {
+    for (const language of ["es", "en"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        test(`genes-index-${indexCat.name}-${String(width)}-${language}-${theme}`, async ({
+          page,
+        }) => {
+          await page.emulateMedia({ colorScheme: theme });
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`genes/?lang=${language}`);
+          await page.getByRole("heading", { level: 1 }).waitFor();
+          await setCat(page, language, indexCat);
+          await page.evaluate(() => {
+            document.querySelector("main [role='img']")?.scrollIntoView();
+          });
+          await page.locator("main svg[role='img']").waitFor();
+          await page.evaluate(() => {
+            window.scrollTo(0, 0);
+          });
+          await page.screenshot({
+            path: `screens/genes-index-${indexCat.name}-${String(width)}-${language}-${theme}.png`,
+            fullPage: true,
+          });
+        });
+      }
+    }
+  }
+}
+
+// The index's diagram in the forced colours of Windows, emulated by
+// Chromium: the hatching gone, the dashed borders, the words, the arrows
+// and the lanes' lines kept.
+for (const theme of ["light", "dark"] as const) {
+  test(`genes-index-tortie-aa-forced-colors-1280-en-${theme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme, forcedColors: "active" });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("genes/?lang=en");
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    const tortie = INDEX_CATS.find(({ name }) => name === "tortie-aa");
+    if (tortie === undefined) throw new Error("no tortie-aa");
+    await setCat(page, "en", tortie);
+    await page.locator("main figure").screenshot({
+      path: `screens/genes-index-tortie-aa-forced-colors-1280-en-${theme}.png`,
+    });
+  });
 }
 
 /** The info button of a locus's row, by its name. */

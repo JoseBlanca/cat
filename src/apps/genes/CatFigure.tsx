@@ -30,7 +30,7 @@ import { marksText, type PageTexts } from "./pageTexts.tsx";
 import { StatementText } from "./StatementText.tsx";
 
 /** The line under a cat for each kind of part its seed drew. */
-const CHANCE_LINES: Readonly<Record<SeededPart, string>> = {
+export const CHANCE_LINES: Readonly<Record<SeededPart, string>> = {
   whiteGrade: "genePages.drawings.chance.white",
   whiteEdge: "genePages.drawings.chance.white",
   eyes: "genePages.drawings.chance.eyes",

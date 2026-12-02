@@ -11,5 +11,7 @@ mountPage({
     en: genePages["genePages.index.title"].en,
   },
   heading: (language) => genePages["genePages.index.heading"][language],
-  page: (language) => <GenesIndex language={language} />,
+  page: (language, announcer) => (
+    <GenesIndex language={language} announcer={announcer} />
+  ),
 });

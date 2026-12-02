@@ -1143,6 +1143,169 @@ describe("which carried alleles show, allelesInView", () => {
   });
 });
 
+describe("where each carried allele shows, per kind of patch, and the marks of its hiding", () => {
+  // docs/specs/apps/genes/diagram.md, section 3, "What allelesInView
+  // gains", and section 8, the rows at allelesInView.
+
+  /** The alleles at `locus`, each "allele:shows|hidden[:area][:marks]". */
+  function inView(genotype: Genotype, locus: LocusId): string[] {
+    return allelesInView(reactionNorm(genotype), locus).map(
+      ({ allele, shows, hiddenIn, hiddenMarks }) =>
+        [
+          allele,
+          shows ? "shows" : "hidden",
+          ...(hiddenIn === null ? [] : [`in ${hiddenIn}`]),
+          ...(hiddenMarks.length === 0 ? [] : [hiddenMarks.join(",")]),
+        ].join(":"),
+    );
+  }
+
+  const MALE_ORANGE_XY: SexChromosomes = MALE_ORANGE;
+
+  test("O/Y b/b: b hidden, inferred, since TYRP1 acts on eumelanin alone", () => {
+    expect(inView(cat({ B: ["b", "b"] }, MALE_ORANGE_XY), "B")).toEqual([
+      "b:hidden:inferred",
+    ]);
+  });
+
+  test("O/Y: A hidden, by a rule shown in cats; O/Y a/a: a hidden", () => {
+    expect(inView(cat({}, MALE_ORANGE_XY), "A")).toEqual(["A:hidden"]);
+    expect(inView(cat({ A: ["a", "a"] }, MALE_ORANGE_XY), "A")).toEqual([
+      "a:hidden",
+    ]);
+  });
+
+  test("O/Y a/a I/i: a shows everywhere, since it decides red smoke", () => {
+    expect(
+      inView(cat({ A: ["a", "a"], I: ["I", "i"] }, MALE_ORANGE_XY), "A"),
+    ).toEqual(["a:shows"]);
+  });
+
+  test("XX O/o b/b: b shows, hidden in the orange patches, inferred", () => {
+    expect(inView(cat({ B: ["b", "b"] }, FEMALE_TORTIE), "B")).toEqual([
+      "b:shows:in orange:inferred",
+    ]);
+  });
+
+  test("XX O/o a/a: T shows, hidden in the non-orange patches; a shows, hidden in the orange ones", () => {
+    const genotype = cat({ A: ["a", "a"] }, FEMALE_TORTIE);
+    expect(inView(genotype, "T")).toEqual(["TM:shows:in nonOrange"]);
+    expect(inView(genotype, "Ti")).toEqual(["Tiwt:shows:in nonOrange"]);
+    expect(inView(genotype, "Sp")).toEqual(["sp:shows:in nonOrange"]);
+    expect(inView(genotype, "A")).toEqual(["a:shows:in orange"]);
+    expect(inView(genotype, "B")).toEqual(["B:shows:in orange:inferred"]);
+  });
+
+  test("XX O/o A/a: A shows, hidden in the orange patches; a is hidden by dominance", () => {
+    expect(inView(cat({ A: ["A", "a"] }, FEMALE_TORTIE), "A")).toEqual([
+      "A:shows:in orange",
+      "a:hidden",
+    ]);
+  });
+
+  test("XX O/o a/a I/i: A shows in every patch, since it decides smoke there", () => {
+    expect(
+      inView(cat({ A: ["a", "a"], I: ["I", "i"] }, FEMALE_TORTIE), "A"),
+    ).toEqual(["a:shows"]);
+  });
+
+  test("XX O/o d/d: d shows in every patch", () => {
+    expect(inView(cat({ D: ["d", "d"] }, FEMALE_TORTIE), "D")).toEqual([
+      "d:shows",
+    ]);
+  });
+
+  test("a tortoiseshell white by W hides every pattern locus in the whole cat", () => {
+    const genotype = cat({ A: ["a", "a"], KIT: ["W", "wwt"] }, FEMALE_TORTIE);
+    expect(inView(genotype, "T")).toEqual(["TM:hidden"]);
+    expect(inView(genotype, "B")).toEqual(["B:hidden"]);
+  });
+
+  test("Ti^A/Ti+: T and Sp hidden, an assumption of this site", () => {
+    const genotype = cat({ Ti: ["TiA", "Tiwt"] });
+    expect(inView(genotype, "T")).toEqual(["TM:hidden:assumed"]);
+    expect(inView(genotype, "Sp")).toEqual(["sp:hidden:assumed"]);
+  });
+
+  test("Ti^A/Ti^A: Sp hidden, classical and not confirmed; T hidden, stated by the source", () => {
+    const genotype = cat({ Ti: ["TiA", "TiA"] });
+    expect(inView(genotype, "Sp")).toEqual(["sp:hidden:classical,unverified"]);
+    expect(inView(genotype, "T")).toEqual(["TM:hidden:stated"]);
+    expect(inView(cat({ Ti: ["TiA", "TiA"], A: ["a", "a"] }), "T")).toEqual([
+      "TM:hidden",
+    ]);
+  });
+
+  test("W/w+ c^s/c: C shows, since it forces blue eyes, as c^s/c^s does", () => {
+    expect(inView(cat({ KIT: ["W", "wwt"], C: ["cs", "c"] }), "C")).toEqual([
+      "cs:shows",
+      "c:hidden",
+    ]);
+  });
+
+  test("a/a Ti^A/Ti^A: Sp hidden with no mark, since a/a is surest", () => {
+    expect(inView(cat({ A: ["a", "a"], Ti: ["TiA", "TiA"] }), "Sp")).toEqual([
+      "sp:hidden",
+    ]);
+  });
+
+  test("a blotched T class hides Sp, an assumption of this site; with Ti^A/Ti^A, the first rule of the table wins", () => {
+    expect(inView(cat({ T: ["tb", "tb"] }), "Sp")).toEqual([
+      "sp:hidden:assumed",
+    ]);
+    expect(inView(cat({ T: ["tb", "tb"], Ti: ["TiA", "TiA"] }), "Sp")).toEqual([
+      "sp:hidden:classical,unverified",
+    ]);
+  });
+
+  test("c/c: O hidden, inferred; with W, O hidden with no mark", () => {
+    expect(inView(cat({ C: ["c", "c"] }, MALE_ORANGE_XY), "O")).toEqual([
+      "O:hidden:inferred",
+    ]);
+    expect(
+      inView(cat({ C: ["c", "c"], KIT: ["W", "wwt"] }, MALE_ORANGE_XY), "O"),
+    ).toEqual(["O:hidden"]);
+  });
+
+  test("O/Y c/c: B hidden with no mark, since c/c is surest", () => {
+    expect(
+      inView(cat({ C: ["c", "c"], B: ["b", "b"] }, MALE_ORANGE_XY), "B"),
+    ).toEqual(["b:hidden"]);
+  });
+
+  test("XX O/o a/a Ti^A/Ti+: T hidden in the whole cat, with the mark of its hiding in the orange patches", () => {
+    expect(
+      inView(cat({ A: ["a", "a"], Ti: ["TiA", "Tiwt"] }, FEMALE_TORTIE), "T"),
+    ).toEqual(["TM:hidden:assumed"]);
+  });
+
+  test("W/w+ c/c: W and c show, with no area and no mark", () => {
+    const genotype = cat({ KIT: ["W", "wwt"], C: ["c", "c"] });
+    expect(inView(genotype, "KIT")).toEqual(["W:shows", "wwt:hidden"]);
+    expect(inView(genotype, "C")).toEqual(["c:shows"]);
+  });
+
+  test("a coat with one area never names a kind of patch, and a shown allele never carries a mark", () => {
+    fc.assert(
+      fc.property(genotypeArbitrary, (genotype) => {
+        const norm = reactionNorm(genotype);
+        const tortie =
+          norm.coat.kind === "coloured" && norm.coat.orange.kind === "tortie";
+        for (const locus of LOCI) {
+          for (const { shows, hiddenIn, hiddenMarks } of allelesInView(
+            norm,
+            locus,
+          )) {
+            if (!tortie || !shows) expect(hiddenIn).toBeNull();
+            if (shows && hiddenIn === null) expect(hiddenMarks).toEqual([]);
+          }
+        }
+      }),
+      { seed: 1, numRuns: 2000 },
+    );
+  });
+});
+
 describe("the types forbid what cannot happen", () => {
   // Each @ts-expect-error below fails the type check, `npm run typecheck`,
   // when the line under it compiles: the test is the compiler's, and the
