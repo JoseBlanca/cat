@@ -71,4 +71,45 @@ genotype editor and is merged after this piece.
 
 ## What was done
 
-(Added as the work goes.)
+On 2 December 2026, on the branch `chance-row`, in one phase.
+
+**Commits**: `0f2dbb9` the five seeds, the swap and the words of a small
+cat, in node; `b00bc63` a cat drawn inside a button; `ee44725` the row
+on the page, its flows and screens; `bbb898b` the documents of section
+9, "Other documents"; `04d5495` the owner's change to the spec, below;
+`ef9bdd1`, `45aa050` and `41a333a` the notes inside "Why?";
+`0ce31ea` the focus ring of a small cat on the dark stage (1.32:1
+before, a token of its own now) and the two sentences that describe the
+buttons hidden from reading mode; `d98aa35` the pressed toggle kept in
+place on every change of the genotype.
+
+**Checks**, at `d98aa35`: format, types and lint clean; `npm test` 866
+passed; the flows 286 passed and 4 skipped in Chromium and WebKit on
+the owner's Mac. Firefox did not start there ("Could not find profile
+folder"): its flows were not run, and the screen was not seen in it.
+
+**Sizes**: the builder's first load, gzipped, from 180.67 KB to 181.20
+KB, against the budget of 200 KB.
+
+**Timings**: in section 9 of the spec, "The cost of drawing five cats":
+every action under 50 ms in Chromium with the processor slowed ×4 and in
+WebKit, so the fallback was not built.
+
+**The owner's change**, after trying the row on 2 December 2026: the
+notes of the cat go inside "Why?", after its text, when the row shows;
+with no row they show under the cat (section 9, "The notes inside
+Why?").
+
+**Decided by the session**: the scroll correction is kept. On one
+column a press of a toggle that adds the row, or a note inside an open
+"Why?", pushed the toggle down, out of the window on a phone (WebKit has
+no scroll anchoring for the row; Chromium did not anchor for a note, 71
+px at 320 × 568). The page now scrolls by what the pressed control
+moved, after every change of the genotype, so the toggle stays in view;
+the row appearing under the pinned cat is said by the announcement.
+
+**Found on the way**: the test of a redrawn white that measured the
+share alone passed in WebKit with the mask left stale; the flows now
+compare untouched screenshots too (`plan-cat.md`, section 7). The
+screens script's `builder-popover-open` fails, waiting for a dialog;
+it does not touch the row, and was not checked on `gene-pages`.

@@ -779,6 +779,23 @@ inactive, as the re-roll button was, for that frame. If it is still over, the
 remedy changes how the small cats are drawn, and comes back to the
 owner.
 
+**Measured on 2 December 2026**, on the built site, the S/S O/o XX
+calico with its row, 20 presses of each action, the time from the press
+to the second animation frame after it, median and longest:
+
+| action | Chromium 153, CPU slowed ×4 | WebKit 26.6 |
+|---|---|---|
+| B toggle, five cats | 31.1 / 35.6 ms | 24.5 / 41.0 ms |
+| a swap | 32.4 / 34.3 ms | 32.0 / 48.0 ms |
+| "Four other cats" | 17.8 / 33.0 ms | 25.0 / 32.0 ms |
+
+by the session, on an Apple M5 Pro with macOS 27.2.1 and Playwright
+1.63.0; and by the reviewer of the spec, on the same machine and build,
+B toggle 32.5 / 44.9 ms, swap 29.9 and "Four other cats" 30.8 ms
+(medians) in Chromium ×4, and 27.0 / 34.0, 26.0 and 28.0 ms in WebKit.
+Every time is under 50 ms, so the fallback is not built. Firefox was not
+measured: it would not start on that Mac.
+
 The download grows by the code of the row and its texts, well under 1 KB
 gzipped against the 21.4 KB left in the budget of 200 KB
 (`docs/architecture.md`, section 14).
