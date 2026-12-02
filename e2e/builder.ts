@@ -12,6 +12,7 @@ import genePages from "../src/data/i18n/genePages.json" with { type: "json" };
 import genes from "../src/data/i18n/genes.json" with { type: "json" };
 import genetics from "../src/data/i18n/genetics.json" with { type: "json" };
 import glossary from "../src/data/i18n/glossary.json" with { type: "json" };
+import crossGlossary from "../src/data/i18n/glossary/cross.json" with { type: "json" };
 import ui from "../src/data/i18n/ui.json" with { type: "json" };
 import loci from "../src/data/loci.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
@@ -30,7 +31,10 @@ interface Term {
 }
 
 /** The terms of the glossary, by id. */
-export const GLOSSARY: Readonly<Record<string, Term>> = glossary;
+export const GLOSSARY: Readonly<Record<string, Term>> = {
+  ...glossary,
+  ...crossGlossary,
+};
 
 /**
  * A message as plain text: its tags dropped, its placeholders filled, and

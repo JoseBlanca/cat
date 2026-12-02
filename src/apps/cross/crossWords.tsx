@@ -8,11 +8,12 @@
  * core's; this file only writes.
  */
 import cross from "../../data/i18n/cross.json";
+import crossGlossary from "../../data/i18n/glossary/cross.json";
 import type { Label, Offspring, Summary } from "../../core/cross.ts";
 import { type Fraction, toNumber, wholePercent } from "../../core/fraction.ts";
 import type { Language } from "../../ui/language.ts";
 import { alleleMessage, genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
-import { glossaryTerms } from "../../ui/text/glossary.tsx";
+import { glossaryTerms, type Term } from "../../ui/text/glossary.tsx";
 import {
   formatMessage,
   joinMessages,
@@ -32,9 +33,16 @@ export interface CrossWords {
   readonly say: (key: CrossKey, values?: MessageValues) => Message;
 }
 
+/**
+ * The terms of the glossary only the cross uses, meiosis to p, loaded
+ * with this page and not with the builder's (`docs/plans/cross-simulator.md`,
+ * phase 3).
+ */
+export const CROSS_TERMS: Readonly<Record<string, Term>> = crossGlossary;
+
 /** The words of the cross simulator in `language`. */
 export function crossWords(language: Language): CrossWords {
-  const terms = glossaryTerms(language);
+  const terms = glossaryTerms(language, CROSS_TERMS);
   return {
     language,
     say: (key, values) => formatMessage(cross[key], language, values, terms),

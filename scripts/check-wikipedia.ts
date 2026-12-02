@@ -28,10 +28,19 @@ interface QueryAnswer {
   };
 }
 
-const glossary = JSON.parse(
-  readFileSync(
-    join(import.meta.dirname, "..", "src", "data", "i18n", "glossary.json"),
-    { encoding: "utf8" },
+/** The site's glossary and the terms a page loads with itself, the cross's. */
+const FILES = ["glossary.json", join("glossary", "cross.json")];
+
+const glossary = Object.assign(
+  {},
+  ...FILES.map(
+    (file) =>
+      JSON.parse(
+        readFileSync(
+          join(import.meta.dirname, "..", "src", "data", "i18n", file),
+          { encoding: "utf8" },
+        ),
+      ) as Readonly<Record<string, { wikipedia: { es: string; en: string } }>>,
   ),
 ) as Readonly<Record<string, { wikipedia: { es: string; en: string } }>>;
 
