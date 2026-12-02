@@ -73,6 +73,10 @@ the drawing).
   ([`genotype-editor.md`](../../ui/genotype-editor.md), section 7;
   [`genes.md`](../../data/genes.md)).
 
+- **The breed menu** under the editor, Breed and Colour, its way back
+  "Back to the cat before" and the line that says how sure an entry's
+  genotype is ([`breed-menu.md`](../../ui/breed-menu.md)).
+
 **`AlleleSymbol`** is the one component that draws an allele in its
 notation, c<sup>s</sup> (`.claude/skills/coding/i18n.md`); no text of
 this screen writes an allele by hand.
@@ -156,7 +160,9 @@ re-roll button inactive, since the wild type leaves nothing to chance.
 
 The page holds, once, at its root: the genotype with its sex-chromosome
 complement, the spare X (the second X a male keeps while XY,
-`genotype-editor.md`) and the seed, which is the environment
+`genotype-editor.md`) and the seed, which is the environment; and the entry of the breed
+menu, or none, and the cat a choice in it replaced
+([`breed-menu.md`](../../ui/breed-menu.md), section 4)
 (`docs/architecture.md`, invariant 3: what the user chose is held
 once). The reaction norm, the
 phenotype, the plan, the description and the notes are computed again
@@ -187,6 +193,7 @@ reload loses it, which changes only what the next change from XY keeps.
 | long hair | l/l: the long silhouette | |
 | uncertain | the grade note under S; the eyes note under W when the eyes are drawn; the patch-size note on a tortoiseshell with white spotting; what is not known of a locus ("gene unknown", an assumed dominance) is in neither the editor nor the gene panel, and waits for the gene pages (amendments A and C of `genotype-editor.md`) | |
 | narrow, 320 px | one column: a small picture of the cat kept in view at the top, the button and its line with "Why?", then the editor, the whole width, then the notes; no gene panel; each row has an info button that opens its gene summary under the row; a locus's name may wrap above its two toggles, which are 44 px high; an opened summary fits the width; nothing scrolls sideways | open a row's summary while choosing |
+| a breed chosen | the states of the breed menu, [`breed-menu.md`](../../ui/breed-menu.md), section 4 | |
 | the other language | `?lang=es` or `?lang=en` in the address, or the browser's language (`docs/architecture.md`, section 8); a switch on the page is piece 3 | |
 | error | no link is read yet, so no genotype from outside can be wrong. A fault in the application's own code shows the error bar at the top of the page, which every page already has, and the rest of the page stays | reload |
 
@@ -433,7 +440,10 @@ With the gene panel (phase 6), the layout keeps these constraints:
   past the editor to "Why?" and back up to the editor, so the line, now
   one sentence, stays under the button (decided by the session);
 - the order of the page, and of the Tab key, is the same on every width:
-  the cat, the button, the editor, the panel;
+  the cat, the button, the editor and, after it, the breed menu's
+  Breed, Colour and "Back to the cat before", then the panel; the
+  selects and the button keep the scroll margin of every control under
+  the picture on one column;
 - each block of the editor keeps its background and its heading at
   every width.
 
@@ -475,7 +485,8 @@ reason for screen readers; no visible line.
 - **The link of the gene panel** to each gene's page, with those pages.
 - **A page on eye colour and the coat genes**, which explains the fixed
   gold. A later piece.
-- The export as SVG and PNG; presets; the cross and the problems.
+- The export as SVG and PNG; the cross and the problems. Presets are
+  the breed menu, [`breed-menu.md`](../../ui/breed-menu.md).
 
 ## 9. Amendment of 2 December 2026: four other cats under the cat
 

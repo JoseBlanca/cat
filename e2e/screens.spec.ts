@@ -7,6 +7,7 @@
  * Run by `npm run screens`.
  */
 import type { Locator, Page } from "@playwright/test";
+import breeds from "../src/data/i18n/breeds.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
 import { test } from "./axe.ts";
 import {
@@ -15,6 +16,7 @@ import {
   otherCats,
   toggle,
   openBuilder,
+  plain,
   setPair,
   text,
 } from "./builder.ts";
@@ -285,7 +287,63 @@ const STATES: readonly State[] = [
       await page.getByRole("alert").getByRole("link").waitFor();
     },
   },
+  // The breed menu (docs/specs/ui/breed-menu.md, section 7): the whole
+  // page at 1200 px and at 320 px, for a pointed, a white and an S entry,
+  // and after the way back. Breed and Colour are chosen by their values,
+  // the ids of presets.json.
+  ...breedStates(1200),
+  ...breedStates(320),
 ];
+
+/** The states of the breed menu at a width. */
+function breedStates(width: number): State[] {
+  const choose =
+    (breed: string, entry?: string) =>
+    async (page: Page, language: Language): Promise<void> => {
+      await breedMenu(page, language, "breeds.breedLabel").selectOption(breed);
+      if (entry !== undefined) {
+        await breedMenu(page, language, "breeds.colourLabel").selectOption(
+          entry,
+        );
+      }
+    };
+  const states: [string, State["reach"]][] = [
+    ["first-open", () => Promise.resolve()],
+    ["siamese-seal", choose("siamese")],
+    ["siamese-chocolate", choose("siamese", "siamese.chocolatePoint")],
+    ["ragdoll-bicolour", choose("ragdoll", "ragdoll.sealBicolour")],
+    ["turkish-van", choose("turkishVan")],
+    ["norwegian-forest", choose("norwegianForestCat")],
+    [
+      "back",
+      async (page, language) => {
+        await setPair(page, language, "B", "b", "b");
+        await choose("siamese")(page, language);
+        await page
+          .getByRole("button", { name: plain(breeds["breeds.back"], language) })
+          .click();
+      },
+    ],
+  ];
+  return states.map(([name, reach]) => ({
+    name: `breed-${String(width)}-${name}`,
+    width,
+    fullPage: true,
+    reach,
+  }));
+}
+
+/** Breed or Colour, by its label. */
+function breedMenu(
+  page: Page,
+  language: Language,
+  label: "breeds.breedLabel" | "breeds.colourLabel",
+): Locator {
+  return page.getByRole("combobox", {
+    name: plain(breeds[label], language),
+    exact: true,
+  });
+}
 
 /**
  * C at cb/C, then its first toggle moved on to cs by the right arrow, so

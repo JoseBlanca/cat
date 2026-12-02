@@ -440,7 +440,8 @@ building:
   allele, which needs a type other than `Genotype`, and so a new prop,
   not a change of `value`;
 - **presets**, a breed or a named cat to start from: a control beside
-  the editor, which sets `value`;
+  the editor, which sets `value`; the breed menu under the builder's
+  editor is specified in [`breed-menu.md`](breed-menu.md);
 - **the phase** of a parent for linkage (approved spec, section 6): a
   marked genotype type of the cross spec;
 - **extra controls per locus**, help buttons or a "more genes" panel.

@@ -6,8 +6,9 @@
  * each made the main cat by a press (section 9). No seed is shown.
  *
  * The page holds, once, what the user chose (`choice.ts`): the genotype
- * with its complement, the spare X and five seeds, the environments of
- * the main cat and of the four small ones. The builder offers no choice
+ * with its complement, the spare X, five seeds, the environments of the
+ * main cat and of the four small ones, the entry of the breed menu under
+ * the editor and the cat that menu replaced. The builder offers no choice
  * of what its loci do not decide, so the eyes no locus decides are a
  * fixed gold. The reaction norms, the phenotypes, the plans, the
  * description, the names of the small cats and the notes are made from
@@ -17,28 +18,36 @@
  */
 import {
   type ReactElement,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import breeds from "../../data/i18n/breeds.json";
 import builder from "../../data/i18n/builder.json";
 import genes from "../../data/i18n/genes.json";
 import { type Genotype, wildType } from "../../core/genotype.ts";
 import { type Phenotype, phenotype } from "../../core/phenotype.ts";
 import type { LocusId } from "../../core/loci.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
+import type { Preset } from "../../core/presets.ts";
 import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
 import { describeCat } from "../../ui/cat/describeCat.ts";
 import { catPalette } from "../../ui/cat/catPalette.ts";
+import { entryName, ratingMessage } from "../../ui/genotype/breedLine.ts";
+import { BreedMenu } from "../../ui/genotype/BreedMenu.tsx";
+import type { BreedData } from "../../ui/genotype/breedData.ts";
+import { BREED_DATA_LOADER } from "../../ui/genotype/loadBreedData.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
 import type { Language } from "../../ui/language.ts";
 import { randomSeeds } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
+import { delayedAnnouncer } from "../../ui/shell/delayedAnnouncer.ts";
 import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
@@ -49,7 +58,10 @@ import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
 import {
   type Choice,
+  chooseEntry,
+  chooseNone,
   firstChoice,
+  goBack,
   OTHER_PLACES,
   type OtherPlace,
   swapped,
@@ -57,6 +69,7 @@ import {
   withOthers,
 } from "./choice.ts";
 import { otherCatName } from "./otherCats.ts";
+import { BREED_LIST } from "./breedList.ts";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {
@@ -96,6 +109,14 @@ function mainPlan(choice: Choice): CatPlan {
 }
 
 /**
+ * How long the announcement of a choice in the breed menu waits for the
+ * next one, in milliseconds: on Windows and Linux an arrow key on a
+ * closed select is a choice, and a run of them is said once, the last
+ * (decided by the session after the browser review, 2 December 2026).
+ */
+const CHOICE_ANNOUNCE_MS = 500;
+
+/**
  * The first choice: the wild type, XY, which leaves nothing to chance
  * (section 7), and five new seeds in one call, the main cat's first.
  */
@@ -113,6 +134,30 @@ export function BuilderApp({
   announcer,
 }: BuilderAppProps): ReactElement {
   const [choice, setChoice] = useState(startingChoice);
+  const [laterAnnouncer] = useState(() =>
+    delayedAnnouncer(announcer, CHOICE_ANNOUNCE_MS),
+  );
+  // A pending announcement is dropped with the page.
+  useEffect(
+    () => () => {
+      laterAnnouncer.cancel();
+    },
+    [laterAnnouncer],
+  );
+  // The breed data, loaded when the menu is first used; the entry chosen
+  // while it loads, applied when it arrives; and whether the last download
+  // failed (breed-menu.md, section 8). State of the screen, not of the cat.
+  const [breedData, setBreedData] = useState<BreedData | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // The choice and the pending entry as last drawn, for the download's
+  // callbacks, which run after the render that started them.
+  const latest = useRef({ choice, pending });
+  useEffect(() => {
+    latest.current = { choice, pending };
+  });
+  // Whether a download runs, so that its callbacks are attached once.
+  const loading = useRef(false);
   // The locus the gene panel shows is state of the screen: nothing else
   // needs it, and a reload may lose it (genotype-editor.md, section 7).
   const [panel, setPanel] = useState<PanelState>({
@@ -163,15 +208,8 @@ export function BuilderApp({
     );
   }
 
-  /**
-   * A change of the genotype, from a toggle of the editor: one
-   * announcement, the toggle's new value and whether the cat changed,
-   * "B (brown), first allele: b, chocolate. The cat looks the same.",
-   * and, when the row appears, that there are now four other cats. All
-   * five seeds are kept.
-   */
-  function changeGenotype(next: Choice, pressed: Message): void {
-    const nextPlan = mainPlan(next);
+  /** Keeps where the focused control is, so that the page scrolls by what it moves (above). */
+  function holdFocused(): void {
     const active = document.activeElement;
     if (active !== null) {
       anchor.current = {
@@ -179,17 +217,138 @@ export function BuilderApp({
         top: active.getBoundingClientRect().top,
       };
     }
+  }
+
+  /**
+   * "There are now four other cats with this genotype.", when the row
+   * appears from `from` to `next`; nothing otherwise (section 9).
+   */
+  function othersShown(from: CatPlan, next: CatPlan): string[] {
+    return from.seeded.length === 0 && next.seeded.length > 0
+      ? [say(builder["builder.announce.othersShown"]).text]
+      : [];
+  }
+
+  /**
+   * A change of the genotype, from a toggle of the editor: one
+   * announcement, the toggle's new value and whether the cat changed,
+   * "B (brown), first allele: b, chocolate. The cat looks the same.";
+   * the first change after an entry of the breed menu was chosen says
+   * that the genotype is no longer the breed's (breed-menu.md, section
+   * 5); and, when the row appears, that there are now four other cats.
+   * All five seeds are kept.
+   */
+  function changeGenotype(next: Choice, pressed: Message): void {
+    const nextPlan = mainPlan(next);
+    holdFocused();
     setChoice(next);
     const said = [
       say(builder["builder.announce.pressed"], {
         toggle: pressed,
         cat: catChange(nextPlan),
       }).text,
+      ...(choice.entry !== null && next.entry === null
+        ? [say(breeds["breeds.announce.left"]).text]
+        : []),
+      ...othersShown(plan, nextPlan),
     ];
-    if (!showsOthers && nextPlan.seeded.length > 0) {
-      said.push(say(builder["builder.announce.othersShown"]).text);
-    }
+    laterAnnouncer.cancel();
     announcer.announce(said.join(" "));
+  }
+
+  /** The entry `preset` applied to `from`, with its one announcement, said after a pause. */
+  function applyEntry(preset: Preset, from: Choice): void {
+    const next = chooseEntry(from, preset);
+    const fromPlan = mainPlan(from);
+    const nextPlan = mainPlan(next);
+    holdFocused();
+    setChoice(next);
+    laterAnnouncer.announce(
+      [
+        say(breeds["breeds.announce.chosen"], {
+          entry: entryName(preset, language),
+          rating: ratingMessage(preset.rating, language),
+          cat: say(
+            samePlan(fromPlan, nextPlan)
+              ? builder["builder.announce.same"]
+              : builder["builder.announce.changed"],
+          ),
+        }).text,
+        ...othersShown(fromPlan, nextPlan),
+      ].join(" "),
+    );
+  }
+
+  /**
+   * Starts the download of the breed data, once while it runs: on its
+   * arrival, applies the entry chosen meanwhile; on a failure with a
+   * choice waiting, drops the choice and says why. A failure is not kept,
+   * so the next use of the menu tries again.
+   */
+  function warm(): void {
+    if (breedData !== null || loading.current) return;
+    loading.current = true;
+    BREED_DATA_LOADER.load().then(
+      (data) => {
+        loading.current = false;
+        setBreedData(data);
+        const waiting = latest.current;
+        if (waiting.pending === null) return;
+        setPending(null);
+        const preset = data.presets.get(waiting.pending);
+        if (preset === undefined) {
+          throw new Error(
+            `cat_coat defect: no entry ${waiting.pending} in presets.json.`,
+          );
+        }
+        applyEntry(preset, waiting.choice);
+      },
+      () => {
+        loading.current = false;
+        if (latest.current.pending === null) return;
+        setPending(null);
+        setLoadFailed(true);
+        laterAnnouncer.cancel();
+        announcer.announce(say(breeds["breeds.loadFailed"]).text);
+      },
+    );
+  }
+
+  /** An entry of the breed menu chosen by its id, or "No breed": one change, one announcement. */
+  function choose(entry: string | null): void {
+    setLoadFailed(false);
+    if (entry === null) {
+      // "No breed" changes nothing but the menu, and says so once.
+      setPending(null);
+      setChoice(chooseNone(choice));
+      laterAnnouncer.announce(say(breeds["breeds.announce.none"]).text);
+      return;
+    }
+    const preset = breedData?.presets.get(entry);
+    if (preset === undefined) {
+      // The data has not arrived: the selects show the choice, which is
+      // applied when it does.
+      setPending(entry);
+      warm();
+      return;
+    }
+    setPending(null);
+    applyEntry(preset, choice);
+  }
+
+  /** "Back to the cat before": one change, one announcement. */
+  function back(): void {
+    const next = goBack(choice);
+    const nextPlan = mainPlan(next);
+    holdFocused();
+    setChoice(next);
+    laterAnnouncer.cancel();
+    announcer.announce(
+      [
+        say(breeds["breeds.announce.back"], { cat: catChange(nextPlan) }).text,
+        ...othersShown(plan, nextPlan),
+      ].join(" "),
+    );
   }
 
   /** A press of the small cat at `place`: it and the main cat swap. */
@@ -197,6 +356,7 @@ export function BuilderApp({
     const next = swapped(choice, place);
     const nextPlan = mainPlan(next);
     setChoice(next);
+    laterAnnouncer.cancel();
     announcer.announce(
       say(builder["builder.announce.swapped"], {
         n: new Intl.NumberFormat(language).format(place + 1),
@@ -208,6 +368,7 @@ export function BuilderApp({
   /** "Four other cats": four new seeds in one call; the main cat stays. */
   function drawOthers(): void {
     setChoice(withOthers(choice, randomSeeds(OTHER_PLACES.length)));
+    laterAnnouncer.cancel();
     announcer.announce(say(builder["builder.announce.newOthers"]).text);
   }
 
@@ -378,6 +539,22 @@ export function BuilderApp({
                       },
                 );
               }}
+            />
+            <BreedMenu
+              breeds={BREED_LIST}
+              shown={pending ?? choice.entry}
+              applied={
+                choice.entry === null
+                  ? null
+                  : (breedData?.presets.get(choice.entry) ?? null)
+              }
+              data={breedData}
+              failed={loadFailed}
+              canGoBack={choice.before !== null}
+              onWarm={warm}
+              onChoose={choose}
+              onBack={back}
+              language={language}
             />
           </section>
           <div className={classOf(styles, "panelColumn")}>

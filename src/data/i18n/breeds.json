@@ -1,0 +1,419 @@
+{
+  "breeds.breedLabel": {
+    "es": "Raza",
+    "en": "Breed"
+  },
+  "breeds.colourLabel": {
+    "es": "Color",
+    "en": "Colour"
+  },
+  "breeds.none": {
+    "es": "Ninguna raza",
+    "en": "No breed"
+  },
+  "breeds.option": {
+    "es": "{breed}, {variety}",
+    "en": "{breed}, {variety}"
+  },
+  "breeds.hint": {
+    "es": "Si eliges una raza, cambian todos los alelos y los cromosomas sexuales.",
+    "en": "Choosing a breed replaces every allele and the sex chromosomes."
+  },
+  "breeds.back": {
+    "es": "Volver al gato de antes",
+    "en": "Back to the cat before"
+  },
+  "breeds.rating.established": {
+    "es": "Establecido: se midió cada locus que fija la raza",
+    "en": "Established: every locus the breed fixes was measured",
+    "sources": ["research 12"]
+  },
+  "breeds.rating.partly": {
+    "es": "Establecido en parte: se midieron algunos loci",
+    "en": "Partly established: some loci were measured",
+    "sources": ["research 12"]
+  },
+  "breeds.rating.standard": {
+    "es": "Fijado solo por el estándar de la raza",
+    "en": "Set by the breed's standard alone",
+    "sources": ["research 12"]
+  },
+  "breeds.rating.example": {
+    "es": "Un ejemplo",
+    "en": "An example",
+    "sources": ["research 12"]
+  },
+  "breeds.rating.model": {
+    "es": "Un modelo de los criadores",
+    "en": "A breeders' model",
+    "sources": ["research 12"]
+  },
+  "breeds.line.measured": {
+    "es": "{entry}. {rating}. Lo que se midió en el ADN de gatos de la raza: {groups}. Lo que eligió el constructor, sin medir: {chosen}.",
+    "en": "{entry}. {rating}. Measured in the DNA of cats of the breed: {groups}. Chosen by the builder, not measured: {chosen}.",
+    "sources": ["research 12"]
+  },
+  "breeds.line.model": {
+    "es": "{entry}. {rating}. Lo que se midió en el ADN de gatos de la raza: {groups}. Lo que eligió el constructor, sin medir: {chosen}. KIT (blanco) sigue lo que creen los criadores.",
+    "en": "{entry}. {rating}. Measured in the DNA of cats of the breed: {groups}. Chosen by the builder, not measured: {chosen}. KIT (white) follows what breeders believe.",
+    "sources": ["research 12", "research 12.2", "research 12.11"]
+  },
+  "breeds.line.standard": {
+    "es": "{entry}. {rating}: ningún estudio del ADN midió este color en gatos suficientes de la raza. Lo que eligió el constructor, sin medir: {chosen}.",
+    "en": "{entry}. {rating}: no DNA study measured this look in enough cats of the breed. Chosen by the builder, not measured: {chosen}.",
+    "sources": ["research 12"]
+  },
+  "breeds.line.example": {
+    "es": "{entry}. {rating}: la raza admite muchos colores, y este es uno de ellos. Lo que eligió el constructor: {chosen}.",
+    "en": "{entry}. {rating}: the breed allows many colours, and this is one of them. Chosen by the builder: {chosen}.",
+    "sources": ["research 12", "research 12.8"]
+  },
+  "breeds.line.group": {
+    "es": "{loci}, en {n} gatos",
+    "en": "{loci}, in {n} cats"
+  },
+  "breeds.list.last": {
+    "es": "{list} y {last}",
+    "en": "{list} and {last}"
+  },
+  "breeds.announce.chosen": {
+    "es": "{entry}: genotipo cargado. {rating}. {cat}",
+    "en": "{entry}: genotype loaded. {rating}. {cat}"
+  },
+  "breeds.announce.left": {
+    "es": "El genotipo ya no es el de la raza elegida.",
+    "en": "The genotype is no longer the breed's."
+  },
+  "breeds.announce.back": {
+    "es": "De vuelta al gato de antes. {cat}",
+    "en": "Back to the cat before. {cat}"
+  },
+  "breeds.breed.abyssinian": {
+    "es": "Abisinio",
+    "en": "Abyssinian"
+  },
+  "breeds.breed.balinese": {
+    "es": "Balinés",
+    "en": "Balinese"
+  },
+  "breeds.breed.bengal": {
+    "es": "Bengalí",
+    "en": "Bengal"
+  },
+  "breeds.breed.birman": {
+    "es": "Sagrado de Birmania",
+    "en": "Birman"
+  },
+  "breeds.breed.bombay": {
+    "es": "Bombay",
+    "en": "Bombay"
+  },
+  "breeds.breed.britishShorthair": {
+    "es": "Británico de pelo corto",
+    "en": "British Shorthair"
+  },
+  "breeds.breed.burmese": {
+    "es": "Burmés",
+    "en": "Burmese"
+  },
+  "breeds.breed.chartreux": {
+    "es": "Cartujo",
+    "en": "Chartreux"
+  },
+  "breeds.breed.colorpointShorthair": {
+    "es": "<en>Colorpoint Shorthair</en>",
+    "en": "Colorpoint Shorthair"
+  },
+  "breeds.breed.egyptianMau": {
+    "es": "Mau egipcio",
+    "en": "Egyptian Mau"
+  },
+  "breeds.breed.exoticShorthair": {
+    "es": "Exótico de pelo corto",
+    "en": "Exotic Shorthair"
+  },
+  "breeds.breed.havana": {
+    "es": "Havana",
+    "en": "Havana"
+  },
+  "breeds.breed.himalayan": {
+    "es": "Himalayo",
+    "en": "Himalayan"
+  },
+  "breeds.breed.korat": {
+    "es": "Korat",
+    "en": "Korat"
+  },
+  "breeds.breed.maineCoon": {
+    "es": "<en>Maine Coon</en>",
+    "en": "Maine Coon"
+  },
+  "breeds.breed.nebelung": {
+    "es": "Nebelung",
+    "en": "Nebelung"
+  },
+  "breeds.breed.nevaMasquerade": {
+    "es": "<en>Neva Masquerade</en>",
+    "en": "Neva Masquerade"
+  },
+  "breeds.breed.norwegianForestCat": {
+    "es": "Bosque de Noruega",
+    "en": "Norwegian Forest Cat"
+  },
+  "breeds.breed.ocicat": {
+    "es": "Ocicat",
+    "en": "Ocicat"
+  },
+  "breeds.breed.orientalShorthair": {
+    "es": "Oriental de pelo corto",
+    "en": "Oriental Shorthair"
+  },
+  "breeds.breed.persian": {
+    "es": "Persa",
+    "en": "Persian"
+  },
+  "breeds.breed.ragdoll": {
+    "es": "Ragdoll",
+    "en": "Ragdoll"
+  },
+  "breeds.breed.russian": {
+    "es": "Ruso",
+    "en": "Russian"
+  },
+  "breeds.breed.siamese": {
+    "es": "Siamés",
+    "en": "Siamese"
+  },
+  "breeds.breed.siberian": {
+    "es": "Siberiano",
+    "en": "Siberian"
+  },
+  "breeds.breed.singapura": {
+    "es": "Singapura",
+    "en": "Singapura"
+  },
+  "breeds.breed.somali": {
+    "es": "Somalí",
+    "en": "Somali"
+  },
+  "breeds.breed.tonkinese": {
+    "es": "Tonkinés",
+    "en": "Tonkinese"
+  },
+  "breeds.breed.turkishAngora": {
+    "es": "Angora turco",
+    "en": "Turkish Angora"
+  },
+  "breeds.breed.turkishVan": {
+    "es": "Van turco",
+    "en": "Turkish Van"
+  },
+  "breeds.variety.sealPoint": {
+    "es": "<en>seal point</en>",
+    "en": "seal point"
+  },
+  "breeds.variety.chocolatePoint": {
+    "es": "<en>chocolate point</en>",
+    "en": "chocolate point"
+  },
+  "breeds.variety.bluePoint": {
+    "es": "<en>blue point</en>",
+    "en": "blue point"
+  },
+  "breeds.variety.lilacPoint": {
+    "es": "<en>lilac point</en>",
+    "en": "lilac point"
+  },
+  "breeds.variety.redPoint": {
+    "es": "<en>red point</en>",
+    "en": "red point"
+  },
+  "breeds.variety.creamPoint": {
+    "es": "<en>cream point</en>",
+    "en": "cream point"
+  },
+  "breeds.variety.sealColourpoint": {
+    "es": "<en>seal</en> colorpoint",
+    "en": "seal colourpoint"
+  },
+  "breeds.variety.chocolateColourpoint": {
+    "es": "<en>chocolate</en> colorpoint",
+    "en": "chocolate colourpoint"
+  },
+  "breeds.variety.blueColourpoint": {
+    "es": "<en>blue</en> colorpoint",
+    "en": "blue colourpoint"
+  },
+  "breeds.variety.lilacColourpoint": {
+    "es": "<en>lilac</en> colorpoint",
+    "en": "lilac colourpoint"
+  },
+  "breeds.variety.sealMitted": {
+    "es": "<en>seal mitted</en>",
+    "en": "seal mitted"
+  },
+  "breeds.variety.sealBicolour": {
+    "es": "<en>seal</en> bicolor",
+    "en": "seal bicolour"
+  },
+  "breeds.variety.sealTabbyPoint": {
+    "es": "<en>seal tabby point</en>",
+    "en": "seal tabby point"
+  },
+  "breeds.variety.blueTabbyPoint": {
+    "es": "<en>blue tabby point</en>",
+    "en": "blue tabby point"
+  },
+  "breeds.variety.sable": {
+    "es": "<en>sable</en>",
+    "en": "sable"
+  },
+  "breeds.variety.champagne": {
+    "es": "<en>champagne</en>",
+    "en": "champagne"
+  },
+  "breeds.variety.blue": {
+    "es": "azul",
+    "en": "blue"
+  },
+  "breeds.variety.platinum": {
+    "es": "platino",
+    "en": "platinum"
+  },
+  "breeds.variety.naturalMink": {
+    "es": "<en>natural mink</en>",
+    "en": "natural mink"
+  },
+  "breeds.variety.naturalSolid": {
+    "es": "sólido natural",
+    "en": "natural solid"
+  },
+  "breeds.variety.naturalPoint": {
+    "es": "<en>natural point</en>",
+    "en": "natural point"
+  },
+  "breeds.variety.sepiaAgouti": {
+    "es": "sepia agutí",
+    "en": "sepia agouti"
+  },
+  "breeds.variety.black": {
+    "es": "negro",
+    "en": "black"
+  },
+  "breeds.variety.blackGccf": {
+    "es": "negro (GCCF)",
+    "en": "black (GCCF)"
+  },
+  "breeds.variety.silverTippedBlue": {
+    "es": "azul con puntas plateadas",
+    "en": "silver-tipped blue"
+  },
+  "breeds.variety.chocolate": {
+    "es": "chocolate",
+    "en": "chocolate"
+  },
+  "breeds.variety.lilacTica": {
+    "es": "lila (TICA)",
+    "en": "lilac (TICA)"
+  },
+  "breeds.variety.britishBlue": {
+    "es": "azul (<en>British Blue</en>)",
+    "en": "blue (British Blue)"
+  },
+  "breeds.variety.ruddy": {
+    "es": "<en>ruddy</en>",
+    "en": "ruddy"
+  },
+  "breeds.variety.sorrel": {
+    "es": "<en>sorrel</en>",
+    "en": "sorrel"
+  },
+  "breeds.variety.fawn": {
+    "es": "<en>fawn</en>",
+    "en": "fawn"
+  },
+  "breeds.variety.silverSpotted": {
+    "es": "plateado moteado",
+    "en": "silver spotted"
+  },
+  "breeds.variety.bronzeSpotted": {
+    "es": "bronce moteado",
+    "en": "bronze spotted"
+  },
+  "breeds.variety.smoke": {
+    "es": "<en>smoke</en>",
+    "en": "smoke"
+  },
+  "breeds.variety.tawnySpotted": {
+    "es": "<en>tawny</en> moteado",
+    "en": "tawny spotted"
+  },
+  "breeds.variety.chocolateSpotted": {
+    "es": "chocolate moteado",
+    "en": "chocolate spotted"
+  },
+  "breeds.variety.blueSpotted": {
+    "es": "azul moteado",
+    "en": "blue spotted"
+  },
+  "breeds.variety.lavenderSpotted": {
+    "es": "<en>lavender</en> moteado",
+    "en": "lavender spotted"
+  },
+  "breeds.variety.brownSpotted": {
+    "es": "marrón moteado",
+    "en": "brown spotted"
+  },
+  "breeds.variety.redVan": {
+    "es": "van rojo",
+    "en": "red van"
+  },
+  "breeds.variety.creamVan": {
+    "es": "van crema",
+    "en": "cream van"
+  },
+  "breeds.variety.white": {
+    "es": "blanco",
+    "en": "white"
+  },
+  "breeds.variety.ebony": {
+    "es": "ébano",
+    "en": "ebony"
+  },
+  "breeds.variety.havana": {
+    "es": "<en>havana</en>",
+    "en": "havana"
+  },
+  "breeds.variety.brownClassicTabby": {
+    "es": "atigrado clásico marrón",
+    "en": "brown classic tabby"
+  },
+  "breeds.variety.brownMackerelTabbyWithWhite": {
+    "es": "atigrado rayado marrón con blanco",
+    "en": "brown mackerel tabby with white"
+  },
+  "breeds.variety.brownMackerelTabby": {
+    "es": "atigrado rayado marrón",
+    "en": "brown mackerel tabby"
+  },
+  "breeds.announce.none": {
+    "es": "Ninguna raza. El genotipo no ha cambiado.",
+    "en": "No breed. The genotype is unchanged."
+  },
+  "breeds.heading": {
+    "es": "Un gato de raza",
+    "en": "A breed's cat"
+  },
+  "breeds.colourFirst": {
+    "es": "Elige antes una raza",
+    "en": "Choose a breed first"
+  },
+  "breeds.loading": {
+    "es": "Cargando el genotipo de la raza…",
+    "en": "Loading the breed's genotype…"
+  },
+  "breeds.loadFailed": {
+    "es": "No se pudieron cargar los datos de las razas. Vuelve a cargar la página para intentarlo de nuevo.",
+    "en": "The breed data could not be loaded. Reload the page to try again."
+  }
+}

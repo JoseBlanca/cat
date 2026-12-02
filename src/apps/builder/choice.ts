@@ -2,12 +2,24 @@
  * What the user chose in the builder, held once by the page
  * (`docs/architecture.md`, invariant 3), and the changes each action
  * makes to it (`docs/specs/apps/builder/screen.md`, section 9, "The
- * seeds"): the genotype with its complement, the spare X, and five seeds,
- * the environment of the main cat and of the four small cats under it.
- * Pure, so that the changes are tested in node.
+ * seeds"; `docs/specs/ui/breed-menu.md`, section 4): the genotype with
+ * its complement, the spare X, five seeds, the environment of the main
+ * cat and of the four small cats under it, the entry of the breed menu
+ * that set the genotype, and the cat that a choice in the menu replaced.
+ * Each function is one action of the user. Pure, so that the changes are
+ * tested in node.
  */
 import type { Genotype, XChromosome } from "../../core/genotype.ts";
+import type { Preset } from "../../core/presets.ts";
 import type { Seed } from "../../core/rng.ts";
+
+/** The cat a choice in the breed menu replaced, which "Back to the cat before" restores. */
+export interface CatBefore {
+  /** Its genotype, with its complement. */
+  readonly genotype: Genotype;
+  /** Its spare X; null when it had none. */
+  readonly spare: XChromosome | null;
+}
 
 /** The seeds of the four small cats, in the order of the row. */
 export type OtherSeeds = readonly [Seed, Seed, Seed, Seed];
@@ -28,6 +40,13 @@ export interface Choice {
   readonly seed: Seed;
   /** The seeds of the four small cats, kept while the row is absent. */
   readonly others: OtherSeeds;
+  /**
+   * The full id of the entry of the breed menu whose genotype this is,
+   * `"siamese.sealPoint"`; null for "No breed".
+   */
+  readonly entry: string | null;
+  /** The cat the menu replaced, while the way back is offered; null otherwise. */
+  readonly before: CatBefore | null;
 }
 
 /**
@@ -64,7 +83,14 @@ export function firstChoice(
   if (seed === undefined) {
     throw new Error("cat_coat defect: the first choice takes 5 seeds, not 0.");
   }
-  return { genotype, spare, seed, others: otherSeeds(others) };
+  return {
+    genotype,
+    spare,
+    seed,
+    others: otherSeeds(others),
+    entry: null,
+    before: null,
+  };
 }
 
 /**
@@ -85,11 +111,55 @@ export function withOthers(choice: Choice, seeds: readonly Seed[]): Choice {
   return { ...choice, others: otherSeeds(seeds) };
 }
 
-/** A change of the genotype, or of its spare X: all five seeds kept. */
+/**
+ * A change of the editor, an allele or the sex chromosomes: all five
+ * seeds kept; the genotype is no longer an entry's, and the way back ends.
+ */
 export function withGenotype(
   choice: Choice,
   genotype: Genotype,
   spare: XChromosome | null,
 ): Choice {
-  return { ...choice, genotype, spare };
+  return { ...choice, genotype, spare, entry: null, before: null };
+}
+
+/**
+ * An entry of the menu chosen: its genotype, no spare X, all five seeds
+ * kept, since a preset sets alleles and never the environment.
+ */
+export function chooseEntry(choice: Choice, preset: Preset): Choice {
+  return {
+    ...choice,
+    genotype: preset.genotype,
+    spare: null,
+    entry: preset.id,
+    // The first choice from a genotype the menu had not set keeps that
+    // genotype; further choices keep the same one.
+    before: choice.before ?? {
+      genotype: choice.genotype,
+      spare: choice.spare,
+    },
+  };
+}
+
+/** "No breed" chosen: only the menu changes. */
+export function chooseNone(choice: Choice): Choice {
+  return { ...choice, entry: null };
+}
+
+/**
+ * "Back to the cat before": its genotype and spare X, "No breed", all
+ * five seeds kept, and no way back. A defect when there is no cat before.
+ */
+export function goBack(choice: Choice): Choice {
+  if (choice.before === null) {
+    throw new Error("cat_coat defect: back to a cat before with none kept.");
+  }
+  return {
+    ...choice,
+    genotype: choice.before.genotype,
+    spare: choice.before.spare,
+    entry: null,
+    before: null,
+  };
 }

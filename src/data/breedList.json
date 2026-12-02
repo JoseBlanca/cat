@@ -1,0 +1,136 @@
+{
+  "breeds": [
+    {
+      "id": "siamese",
+      "varieties": ["sealPoint", "chocolatePoint", "bluePoint", "lilacPoint"]
+    },
+    {
+      "id": "balinese",
+      "varieties": ["sealPoint", "chocolatePoint", "bluePoint", "lilacPoint"]
+    },
+    {
+      "id": "colorpointShorthair",
+      "varieties": ["redPoint", "creamPoint"]
+    },
+    {
+      "id": "himalayan",
+      "varieties": ["sealPoint", "chocolatePoint", "bluePoint", "lilacPoint"]
+    },
+    {
+      "id": "birman",
+      "varieties": ["sealPoint", "chocolatePoint", "bluePoint", "lilacPoint"]
+    },
+    {
+      "id": "ragdoll",
+      "varieties": [
+        "sealColourpoint",
+        "chocolateColourpoint",
+        "blueColourpoint",
+        "lilacColourpoint",
+        "sealMitted",
+        "sealBicolour"
+      ]
+    },
+    {
+      "id": "nevaMasquerade",
+      "varieties": ["sealTabbyPoint", "blueTabbyPoint"]
+    },
+    {
+      "id": "burmese",
+      "varieties": ["sable", "champagne", "blue", "platinum"]
+    },
+    {
+      "id": "tonkinese",
+      "varieties": ["naturalMink", "naturalSolid", "naturalPoint"]
+    },
+    {
+      "id": "singapura",
+      "varieties": ["sepiaAgouti"]
+    },
+    {
+      "id": "bombay",
+      "varieties": ["black"]
+    },
+    {
+      "id": "chartreux",
+      "varieties": ["blue"]
+    },
+    {
+      "id": "russian",
+      "varieties": ["blue", "blackGccf"]
+    },
+    {
+      "id": "korat",
+      "varieties": ["silverTippedBlue"]
+    },
+    {
+      "id": "nebelung",
+      "varieties": ["blue"]
+    },
+    {
+      "id": "havana",
+      "varieties": ["chocolate", "lilacTica"]
+    },
+    {
+      "id": "britishShorthair",
+      "varieties": ["britishBlue"]
+    },
+    {
+      "id": "abyssinian",
+      "varieties": ["ruddy", "sorrel", "blue", "fawn"]
+    },
+    {
+      "id": "somali",
+      "varieties": ["ruddy", "sorrel", "blue", "fawn"]
+    },
+    {
+      "id": "egyptianMau",
+      "varieties": ["silverSpotted", "bronzeSpotted", "smoke"]
+    },
+    {
+      "id": "ocicat",
+      "varieties": [
+        "tawnySpotted",
+        "chocolateSpotted",
+        "blueSpotted",
+        "lavenderSpotted"
+      ]
+    },
+    {
+      "id": "bengal",
+      "varieties": ["brownSpotted"]
+    },
+    {
+      "id": "turkishVan",
+      "varieties": ["redVan", "creamVan"]
+    },
+    {
+      "id": "turkishAngora",
+      "varieties": ["white"]
+    },
+    {
+      "id": "orientalShorthair",
+      "varieties": ["ebony", "havana"]
+    },
+    {
+      "id": "persian",
+      "varieties": ["black"]
+    },
+    {
+      "id": "exoticShorthair",
+      "varieties": ["black"]
+    },
+    {
+      "id": "maineCoon",
+      "varieties": ["brownClassicTabby"]
+    },
+    {
+      "id": "norwegianForestCat",
+      "varieties": ["brownMackerelTabbyWithWhite"]
+    },
+    {
+      "id": "siberian",
+      "varieties": ["brownMackerelTabby"]
+    }
+  ]
+}
