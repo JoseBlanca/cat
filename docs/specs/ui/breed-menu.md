@@ -503,6 +503,8 @@ the first breed chosen there keeps the wild type as its cat before.
 | after a change | "No breed" and the first line again; no button; the announcement says the genotype is no longer the breed's | choose the entry again to go back to it |
 | narrow, 320 px | Colour under Breed, each the width of the column, 44 px high, its text 16 px; the longest variety, "atigrado rayado marrón con blanco", fits or is cut at the edge of the closed select, and the line under them starts with the full name; the line wraps; nothing scrolls sideways | the phone's picker opens |
 | the other language | the names in Spanish, sorted in Spanish | |
+| loading (decided by the owner on 2 December 2026, section 8) | a breed chosen before the breed data has arrived: Breed and Colour show the choice; the line says "Loading the breed's genotype…"; the editor and the cat are unchanged until the data arrives, and then change as for any choice, with its one announcement. Meanwhile a screen reader hears only the select's own new value, as for any select | wait; choose again, and the last choice is the one applied |
+| the breed data could not be loaded | the download failed: the choice is not applied, Breed and Colour return to their values before, and the line says "The breed data could not be loaded. Reload the page to try again." / "No se pudieron cargar los datos de las razas. Vuelve a cargar la página para intentarlo de nuevo.", which the status region also says, once. It is not the bar of an error in the site's own code: the code is right, the network failed | reload; or use Breed again, whose next focus tries the download again |
 | error | cannot happen: the data are checked before the build (section 3) | |
 
 The menu offers only XY cats, since every entry is. A female of a breed
@@ -562,6 +564,8 @@ which starts with the same name, marks them.
 | `breeds.announce.chosen` | {entry}: genotipo cargado. {rating}. {cat} | {entry}: genotype loaded. {rating}. {cat} |
 | `breeds.announce.left` | El genotipo ya no es el de la raza elegida. | The genotype is no longer the breed's. |
 | `breeds.announce.back` | De vuelta al gato de antes. {cat} | Back to the cat before. {cat} |
+| `breeds.loading` | Cargando el genotipo de la raza… | Loading the breed's genotype… |
+| `breeds.loadFailed` | No se pudieron cargar los datos de las razas. Vuelve a cargar la página para intentarlo de nuevo. | The breed data could not be loaded. Reload the page to try again. |
 | `breeds.announce.none` | Ninguna raza. El genotipo no ha cambiado. | No breed. The genotype is unchanged. |
 
 How the placeholders are filled:
@@ -819,6 +823,26 @@ beside the under 1 KB of the row of four other cats. The build measures
 them, by Vite's count, and the figure goes into section 14 of the
 architecture. Over 11 KB, the notes move to a file loaded when the menu
 is first used, and that comes back to the owner.
+
+**Measured, and decided by the owner on 2 December 2026.** The menu
+added 11.89 KB gzipped to the builder's first load, over the 11 KB
+above. The owner chose to load part of it only when the menu is first
+used:
+- **In the first download** stay the names of the breeds and of their
+  varieties, with the list of each breed's varieties, since a select
+  needs its options; the labels, the ratings and the forms of the line.
+  The list is `src/data/breedList.json`, a breed's id and its varieties'
+  ids in the order of `presets.json`, which a data test holds equal to
+  it.
+- **Loaded later**, by one dynamic import, a file the browser fetches
+  when the code asks for it: `presets.json`, with the genotypes, and
+  the notes and the text of "What does this mean?", in
+  `src/data/i18n/breedNotes.json`.
+- The import starts on the first focus or press of Breed, or of Colour,
+  so that it has usually arrived by the time a breed is chosen.
+- A failed import is not kept: the next focus or press tries again.
+
+The figures measured go into section 14 of the architecture.
 
 ## 9. Open points
 
