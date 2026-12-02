@@ -31,7 +31,10 @@ published (`genotype-editor.md`, amendment D): the editor's menus become
 toggles, and the button's line is one sentence with a "Why?" that opens
 the rest. **Amended, approved by the owner on 2 December 2026** (section 9): the re-roll
 button gives way to a row of four other cats of the same genotype under
-the cat, shown only when the genotype leaves something to chance. It serves the
+the cat, shown only when the genotype leaves something to chance.
+**Amended by the owner on 2 December 2026** (section 9, "The warmth of
+the coat"): the seed also draws the warmth of the coat, so the row
+shows for the wild type too. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
@@ -451,9 +454,12 @@ colour of a non-blue eye under W, open before, is settled: gold.
    don't model" either way. Meanwhile: `Environment`.
 Decided on 2 December 2026, **whether the first cat shows the row**
 (section 9): the owner chose the wild type, "male or female", so the
-first cat stays the wild type, XY, as approved, and shows no row; the
-row appears, and is announced, with the first allele that brings it.
-Not taken: opening on a calico female, S/w<sup>+</sup> O/o, XX.
+first cat stays the wild type, XY, as approved. Not taken: opening on a
+calico female, S/w<sup>+</sup> O/o, XX. The owner first decided that
+the wild type shows no row; **reversed by the owner on 2 December
+2026**, when the seed came to draw the warmth of the coat: the wild
+type leaves its warmth to chance, so the first cat shows the row (section
+9, "The warmth of the coat"). The owner accepted the reversal that day.
 
 Decided: whether the inactive button also says why in visible text,
 open in the revision after phase 6. The owner decided on 1 December
@@ -502,9 +508,10 @@ The owner decided on 2 December 2026:
    under the heading "The cat" whose description and notes the page
    shows, is called here the **main cat**.
 2. The row appears only when the reaction norm leaves something to
-   chance: graded white of S, the patches of a tortoiseshell, or the
-   eyes of a cat white by W. When nothing is left to chance the row is
-   absent, and **no line says so**.
+   chance: graded white of S, the patches of a tortoiseshell, the
+   eyes of a cat white by W, or, since the later decision of the same
+   day, the warmth of the coat. When nothing is left to chance the row
+   is absent, and **no line says so**.
 3. Pressing a small cat, or activating it with the keyboard, makes it
    the main cat.
 
@@ -539,7 +546,14 @@ on the seed:
   C/–, c<sup>b</sup>/c<sup>b</sup> or c<sup>b</sup>/c at the C locus
   (`phenotype.md`, "Forced eyes"; a white sepia cat is not forced). W
   with c<sup>s</sup>/c<sup>s</sup>, c<sup>s</sup>/c,
-  c<sup>b</sup>/c<sup>s</sup> or c/c has forced eyes and no row.
+  c<sup>b</sup>/c<sup>s</sup> or c/c has forced eyes and no row;
+- **the warmth of the coat** (added on 2 December 2026), for a coloured
+  coat without I that is agouti, A/–, or has an orange area: the wild
+  type among them (`phenotype.md`, "The warmth of the coat").
+
+So the row is absent only for a white coat whose eyes TYR forces, a
+coat white by c/c, and a coloured coat with none of the four: a
+non-orange coat that is a/a or has I, with no S and no W.
 
 ### The seeds
 
@@ -637,13 +651,14 @@ It is checked at 1200, 832 and 320 px, and at 768 px.
 
 | state | what the user sees | what they can do |
 |---|---|---|
-| first open | the wild type, XY; it leaves nothing to chance, so no row, no line and no "Why?" (decided by the owner, section 7) | change an allele: the row appears with S, W or a tortoiseshell |
-| nothing to chance | the wild type; w<sup>g</sup>/w<sup>g</sup> without O/o; a white cat by W with forced eyes, c<sup>s</sup>/c<sup>s</sup>, c<sup>s</sup>/c or c<sup>b</sup>/c<sup>s</sup>; c/c, with or without W, S or O/o; a pointed cat without S and without O/o: the main cat alone | change alleles |
+| first open | the wild type, XY, and four small cats of other warmths, with the line and "Why?" (reversed by the owner on 2 December 2026, section 7) | press one; draw four others |
+| warmth | a coloured coat without I that is A/– or has an orange area: four small cats whose ground or orange is cooler or warmer | press one to read its warmth in the note |
+| nothing to chance | a non-orange a/a or silver coat (I) without S; a white cat by W with forced eyes, c<sup>s</sup>/c<sup>s</sup>, c<sup>s</sup>/c or c<sup>b</sup>/c<sup>s</sup>; c/c, with or without W, S or O/o: the main cat alone | change alleles |
 | tortoiseshell | O/o in XX or XXY, coloured: four small cats whose patches fall elsewhere | press one; draw four others |
 | S white | S/w<sup>+</sup>, S/w<sup>g</sup>, S/S on a coloured cat: four small cats with their grades; the grade note speaks of the main cat | press one to read its grade in the note |
 | calico | both of the above | as above |
 | W eyes | W/W, W/S, W/w<sup>+</sup>, W/w<sup>g</sup> with C/–, c<sup>b</sup>/c<sup>b</sup> or c<sup>b</sup>/c: four white cats, their eyes too small to read, which a screen reader hears; O/o and S under W add nothing | press one to see its eyes large; draw four others to meet a rare outcome |
-| pointed | a row only with S or O/o, which show on its pale body | as the state it is in |
+| pointed | a row with S, O/o, or A/– without I, whose warmth tints the pale body a little | as the state it is in |
 | after a press | the pressed cat is the main cat, with its description and notes; the old main cat is in its place in the row; the focus stays on the button pressed | press it again to swap back |
 | uncertain | unchanged from section 3: the grade note and the eyes note speak of the main cat | |
 | narrow, 320 px | one column: the small picture of the main cat kept in view at the top, then the row, the line and its buttons, then the editor; nothing scrolls sideways | as on a wide screen |
@@ -687,9 +702,11 @@ They are joined by "; ", in this order:
 | grade | the grade of white | blanco de grado {grade} de 10 | white of grade {grade} of 10 |
 | eyes | the eyes | ojos de color {colour} / un ojo azul y otro {colour} | {colour} eyes / one blue eye, one {colour} |
 | patches | the patches | las manchas en otro sitio | the patches elsewhere |
+| warmth | the warmth | calidez {level} de 5 | warmth {level} of 5 |
 
 So an S/S calico's small cat is "Other cat 2: white of grade 7 of 10;
-the patches elsewhere", and a W/W cat's "Otro gato 3: un ojo azul y otro
+the patches elsewhere; warmth 4 of 5", a wild type's "Other cat 1:
+warmth 2 of 5", and a W/W cat's "Otro gato 3: un ojo azul y otro
 dorado". The edge of the white, which the seed also moves, is not named:
 the grade says what a student compares.
 
@@ -880,6 +897,57 @@ interface between layers or an invariant:
   the test of a re-roll's white, which gains the swap and "Four other
   cats".
 
+### The warmth of the coat
+
+Decided by the owner on 2 December 2026. The seed draws the warmth of
+the coat, a level from 1, cool and greyish, to 5, warm and reddish, of
+the banded ground of a tabby and of orange and cream
+(`phenotype.md`, "The warmth of the coat"; `plan-cat.md`, section 2).
+Rufism is polygenic (research, section 7, problem 12), and the builder
+models none of its genes. So a cat whose coat shows phaeomelanin, the
+wild type among them, leaves its warmth to chance, and the row of four
+small cats shows for it ("Which genotypes show the row"). This reverses
+the decision that the first cat shows no row (section 7); the owner
+accepted the reversal the same day.
+
+What changes on the screen:
+- **The first open** shows the wild type with its row, the line and
+  "Why?". The four small cats differ in the warmth of their ground.
+- **A note**, `builder.note.warmth`, shown when the warmth is drawn,
+  after the other notes; with the row, it is inside "Why?" like them:
+
+  | key | es | en |
+  |---|---|---|
+  | `builder.note.warmth` | Calidez del color {level} de 5, en una escala que va de 1, un tono frío y grisáceo, a 5, uno cálido y rojizo, en el fondo de pelos con bandas, en el naranja y en el crema. Depende de muchos genes que este constructor no modela: la calidez del pelaje, el rufismo, es poligénica. Los cinco niveles son ilustrativos. | Warmth of the colour {level} of 5, on a scale from 1, a cool, greyish tone, to 5, a warm, reddish one, in the ground of banded hairs, in orange and in cream. It depends on many genes this builder does not model: the warmth of the coat, rufism, is polygenic. The five levels are illustrative. |
+
+- **The cat's description** gains a field after the coat, when the
+  warmth is drawn: "Calidez del color: {level} de 5, de fría a
+  cálida." / "Warmth of the colour: {level} of 5, from cool to warm."
+  So the wild type of warmth 2 reads "Coat: a brown ground of banded
+  hairs, with black stripes. Warmth of the colour: 2 of 5, from cool to
+  warm. Hair: short. Eyes: gold."
+- **A small cat's name** gains the part "warmth {level} of 5" ("Its
+  words", above).
+- The announcement after a change of the genotype that makes the row
+  appear, `builder.announce.othersShown`, now comes with the first
+  allele that brings S, W with unforced eyes, a tortoiseshell, A or O to
+  a coat that had none; at first open there is no announcement, as
+  before.
+
+How it is verified, in addition to "How it is verified" above, whose
+flows change where they start:
+- **Absent**: for a/a XY, c/c, and W with c<sup>s</sup>/c<sup>s</sup>,
+  no group named `builder.others.label`; at first open the group is
+  there, with four buttons named "Other cat {n}: warmth {level} of 5".
+- **Appears**: from a/a XY, the press of the A locus that gives an
+  A allele brings the group, and the announcement ends with
+  `builder.announce.othersShown`.
+- The traits test of node: a wild type of seed 1 gives "warmth 2 of 5"
+  / "calidez 2 de 5"; a calico gives the grade, "the patches elsewhere"
+  and the warmth, in that order.
+- **Seen in a running browser**: the first open, in both languages and
+  both themes, with "Why?" open.
+
 ### The notes inside "Why?"
 
 Decided by the owner on 2 December 2026, after trying the row. The line
@@ -887,7 +955,7 @@ and "Why?", closed at first, stay as above. When the row shows, nothing
 is drawn under "Why?": every note of the cat that applies (section 1,
 "The notes": the white of a white cat, the gold or forced eyes, the
 grade of white, the eyes drawn under W, the larger patches of a
-tortoiseshell with white) moves inside the disclosure, after its
+tortoiseshell with white, and since 2 December 2026 the warmth) moves inside the disclosure, after its
 present text, each its own paragraph, in the same words and the same
 order. When the row does not show, there is no "Why?", and the notes
 that apply are drawn under the cat as before.
