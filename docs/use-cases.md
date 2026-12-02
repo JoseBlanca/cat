@@ -91,6 +91,10 @@ each allele; why c<sup>s</sup> does not show beside C while
 Ti<sup>A</sup> shows in one copy; and the cats drawn side by side. Where the
 literature is not sure, the page says so, in words, at the statement.
 The builder stays open in its own tab, with the student's cat.
+Since 2 December 2026 the student can also, on the index of the gene
+pages, change a cat's alleles and see which loci that cat hides, placed
+in the order in which the loci act, and per kind of patch on a
+tortoiseshell (`docs/specs/apps/genes/diagram.md`).
 
 **G2. Share a gene page with a class.** A teacher preparing a class on
 dominance, epistasis or the molecular and the Mendelian gene opens the

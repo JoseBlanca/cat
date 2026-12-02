@@ -120,3 +120,72 @@ Playwright 1.63.0 does not launch it on the owner's Mac, so its flows
 and its timing run on GitHub alone.
 
 ## What was done
+
+On 2 December 2026, on the branch `gene-diagram`, in three phases.
+
+**Commits**: `e9348fd` this plan; `02dc718` `allelesInView` per kind of
+patch with its marks, and its test against the plan of the drawing;
+`ff2eada` the index with the toggles, the cat and the diagram; `b7b7b4f`
+the flows, the screens and the timing script; and the commit of the
+documents with this section.
+
+**Checks**, at the last commit: format and types clean, lint with no
+warning; `npm test` 39 files, 1016 tests passed; the flows in Chromium
+and WebKit, 324 passed and 4 skipped, on the owner's Mac. Firefox did
+not launch there ("Failed to launch the browser process"): its flows
+and its timing were not run, and the screen was not seen in it.
+
+**The test against the plan** passed on its first run over fourteen
+backgrounds and 300 sampled genotypes; with `hiddenIn` turned off it
+fails on XX O/o and XX O/o a/a, where A and B, and Ti, T and Sp, are
+called shown in an area no pair changes.
+
+**Sizes**: the index's first load, its HTML and the scripts and style
+sheets it names, each gzipped at level 6, is 173.81 KB, against the
+budget of 200 KB and the design's estimate of 154 to 162 KB; the
+builder's, by the same count on the same build, 182.51 KB. The
+second remedy of the design, the editor's summaries split from it, was
+not needed.
+
+**Timings**, `node scripts/diagramTimings.ts 3`, twenty presses three
+times each way, from the `pointerdown` or `keydown` to the second frame
+after it: WebKit, by pointer median 31.0 ms, longest 34.0; by arrow key
+median 30.0, longest 33.0. Chromium with the CPU slowed ×4, by arrow
+key median 25.5, longest 40.5; by pointer median 31.7, longest 53.8,
+and three of the sixty over 50 ms: the first press of each run, 53 to
+54 ms, every later one under 35. Chromium reported no long task during
+any press. The builder's editor, the same twenty presses on the same
+build, gives by pointer seven of sixty over 50 ms, longest 62, the
+first press of each run among them; so the cost is the first press of
+the editor on a fresh page, not the diagram. The design's trigger, a
+press over 50 ms, is passed by its letter in those three presses; the
+design was not sent back, and the owner is asked (the report).
+
+**Decided by the session**, where the spec did not say:
+- a locus hidden in both kinds of patch by different rules carries the
+  marks of each: T in XX O/o a/a Ti<sup>A</sup>/Ti<sup>+</sup> carries
+  [an assumption of this site] (written into `genotype-editor.md`,
+  section 7);
+- the announcement joins its lists as British English does, "A, B and
+  C", the spec's example, through `Intl.ListFormat` of `en-GB`; a key of
+  its own, `geneDiagram.status.pressed`, "{toggle}. {status}", joins the
+  toggle's name and the loci;
+- a box hidden in one kind of patch has the hatching and the dashed
+  border over its start half, whichever kind; its words say which;
+- the hatching's darkest stripe is a new token, `--color-hatch`,
+  #e6dfd5 light and #403b36 dark, with its pairs in the test of the
+  tokens; the lanes take the editor's block colours;
+- on a narrow window the cat is below the editor, more than a screen
+  down, so its drawing waits until it nears the window, as on a gene
+  page, and the code is loaded once the page has loaded;
+- the flows may take `PREVIEW_PORT` and `PAGES_PORT`, so that a run does
+  not need the ports another worktree holds.
+
+**Screens** seen, in `screens/genes-index-<cat>-<width>-<language>-<theme>.png`:
+the first open, a/a, a red male, a tortoiseshell a/a, W/w<sup>+</sup>
+c/c and a pointed cat, in both languages and themes, at 1280 and 320
+px, in Chromium. The first look showed the solid border of a half
+hatched box crossing its text; it now stops at the hatching.
+
+**Not done**: the code review of the `code-review` skill; VoiceOver was
+not tried.
