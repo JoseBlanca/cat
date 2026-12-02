@@ -27,6 +27,7 @@ import { reactionNorm } from "../../core/reactionNorm.ts";
 import type { Seed } from "../../core/rng.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import { Cat } from "../../ui/cat/Cat.tsx";
+import { describeCat } from "../../ui/cat/describeCat.ts";
 import { CAT_PALETTE } from "../../ui/cat/catPalette.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
@@ -42,7 +43,6 @@ import { InfoIcon } from "../../ui/widgets/InfoIcon.tsx";
 import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
-import { describeCat } from "./describeCat.ts";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {

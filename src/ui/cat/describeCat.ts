@@ -6,7 +6,7 @@
  * phenotype alone, never from the genotype (`docs/architecture.md`,
  * invariant 10), and holds what a seeing user gets from the drawing.
  */
-import builder from "../../data/i18n/builder.json";
+import catDescription from "../../data/i18n/catDescription.json";
 import type { EyeColour, Phenotype } from "../../core/phenotype.ts";
 import {
   type Area,
@@ -15,19 +15,19 @@ import {
   type Pattern,
 } from "../../core/reactionNorm.ts";
 import { eumelaninColour, phaeomelaninColour } from "../../render/palette.ts";
-import type { Language } from "../../ui/language.ts";
-import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
+import type { Language } from "../language.ts";
+import { formatMessage, type Message } from "../text/formatMessage.tsx";
 
 /**
- * A key of `builder.json`. The keys built here from an id, the TYR class,
+ * A key of `catDescription.json`. The keys built here from an id, the TYR class,
  * the colour, the pattern, are typed from the union of the ids, so that a
  * key missing for one of them fails the type check (i18n.md).
  */
-type BuilderKey = keyof typeof builder;
+type DescriptionKey = keyof typeof catDescription;
 
 /** The words of a key built from an id, in `language`. */
-function words(key: BuilderKey, language: Language): Message {
-  return formatMessage(builder[key], language);
+function words(key: DescriptionKey, language: Language): Message {
+  return formatMessage(catDescription[key], language);
 }
 
 /** The name of an eye colour, "gold", "pale blue". */
@@ -45,15 +45,15 @@ export function describeCat(cat: Phenotype, language: Language): string {
   const fields: string[] = [];
   if (coat.kind === "white") {
     fields.push(
-      say(builder["builder.describe.coat"], {
-        v: say(builder["builder.describe.coat.white"]),
+      say(catDescription["builder.describe.coat"], {
+        v: say(catDescription["builder.describe.coat.white"]),
       }),
     );
   } else {
     const restricted = coat.tyr !== "full";
     const colour = coatColours(coat, language);
     fields.push(
-      say(builder["builder.describe.coat"], {
+      say(catDescription["builder.describe.coat"], {
         v: restricted
           ? words(`builder.describe.coat.${coat.tyr}`, language)
           : colour,
@@ -70,8 +70,8 @@ export function describeCat(cat: Phenotype, language: Language): string {
       fields.push(
         say(
           startsWithNoun
-            ? builder["builder.describe.points.noun"]
-            : builder["builder.describe.points"],
+            ? catDescription["builder.describe.points.noun"]
+            : catDescription["builder.describe.points"],
           { v: colour },
         ),
       );
@@ -80,11 +80,11 @@ export function describeCat(cat: Phenotype, language: Language): string {
       case "none":
         break;
       case "gloves":
-        fields.push(say(builder["builder.describe.white.gloves"]));
+        fields.push(say(catDescription["builder.describe.white.gloves"]));
         break;
       case "graded":
         fields.push(
-          say(builder["builder.describe.white.graded"], {
+          say(catDescription["builder.describe.white.graded"], {
             grade: wholeNumber(cat.white.grade, language),
           }),
         );
@@ -94,8 +94,8 @@ export function describeCat(cat: Phenotype, language: Language): string {
   fields.push(
     say(
       coat.longHair
-        ? builder["builder.describe.hair.long"]
-        : builder["builder.describe.hair.short"],
+        ? catDescription["builder.describe.hair.long"]
+        : catDescription["builder.describe.hair.short"],
     ),
   );
   fields.push(eyesField(cat, language));
@@ -111,7 +111,7 @@ function wholeNumber(value: number, language: Language): string {
 function eyesField(cat: Phenotype, language: Language): string {
   const { eyes } = cat;
   const same = (colour: EyeColour): string =>
-    formatMessage(builder["builder.describe.eyes.same"], language, {
+    formatMessage(catDescription["builder.describe.eyes.same"], language, {
       colour: eyeColourName(colour, language),
     }).text;
   switch (eyes.kind) {
@@ -122,12 +122,16 @@ function eyesField(cat: Phenotype, language: Language): string {
       if (eyes.left === eyes.right) {
         return same(eyes.left);
       }
-      return formatMessage(builder["builder.describe.eyes.odd"], language, {
-        colour: eyeColourName(
-          eyes.left === "blue" ? eyes.right : eyes.left,
-          language,
-        ),
-      }).text;
+      return formatMessage(
+        catDescription["builder.describe.eyes.odd"],
+        language,
+        {
+          colour: eyeColourName(
+            eyes.left === "blue" ? eyes.right : eyes.left,
+            language,
+          ),
+        },
+      ).text;
   }
 }
 
@@ -141,7 +145,7 @@ function coatColours(coat: ColouredCoat, language: Language): Message {
   if (second === undefined) {
     return areaPhrase(first, coat, language);
   }
-  return formatMessage(builder["builder.describe.tortie"], language, {
+  return formatMessage(catDescription["builder.describe.tortie"], language, {
     orange: areaPhrase(first, coat, language),
     other: areaPhrase(second, coat, language),
   });
@@ -157,7 +161,7 @@ function areaPhrase(
     ? orangePhrase(coat, language)
     : nonOrangePhrase(area, coat, language);
   return coat.silver === "smoke"
-    ? formatMessage(builder["builder.describe.smoke"], language, {
+    ? formatMessage(catDescription["builder.describe.smoke"], language, {
         area: phrase,
       })
     : phrase;
@@ -173,15 +177,19 @@ function orangePhrase(coat: ColouredCoat, language: Language): Message {
   if (coat.pattern === "ticked") {
     return cameo
       ? words("builder.describe.area.cameoTicked", language)
-      : formatMessage(builder["builder.describe.area.orangeTicked"], language, {
-          p,
-        });
+      : formatMessage(
+          catDescription["builder.describe.area.orangeTicked"],
+          language,
+          {
+            p,
+          },
+        );
   }
   const pattern = patternName(coat.pattern, language);
   return formatMessage(
     cameo
-      ? builder["builder.describe.area.cameo"]
-      : builder["builder.describe.area.orange"],
+      ? catDescription["builder.describe.area.cameo"]
+      : catDescription["builder.describe.area.orange"],
     language,
     { p, pattern },
   );
@@ -198,24 +206,36 @@ function nonOrangePhrase(
   const drawn = colour === "black" && coat.tyr !== "full" ? "seal" : colour;
   const e = words(`builder.describe.eumelanin.${drawn}`, language);
   if (!area.patternVisible) {
-    return formatMessage(builder["builder.describe.area.solid"], language, {
-      e,
-    });
+    return formatMessage(
+      catDescription["builder.describe.area.solid"],
+      language,
+      {
+        e,
+      },
+    );
   }
   const ground = words(
     `builder.describe.ground.${coat.silver === "silver" ? "silver" : colour}`,
     language,
   );
   if (coat.pattern === "ticked") {
-    return formatMessage(builder["builder.describe.area.ticked"], language, {
-      ground,
-    });
+    return formatMessage(
+      catDescription["builder.describe.area.ticked"],
+      language,
+      {
+        ground,
+      },
+    );
   }
-  return formatMessage(builder["builder.describe.area.banded"], language, {
-    ground,
-    e,
-    pattern: patternName(coat.pattern, language),
-  });
+  return formatMessage(
+    catDescription["builder.describe.area.banded"],
+    language,
+    {
+      ground,
+      e,
+      pattern: patternName(coat.pattern, language),
+    },
+  );
 }
 
 /** The words of a pattern that shows: stripes, classic blotches, spots, bars. */

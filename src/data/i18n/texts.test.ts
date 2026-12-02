@@ -6,6 +6,7 @@ import { STATUSES } from "../../core/lociData.ts";
 import type { EyeColour } from "../../core/phenotype.ts";
 import sources from "../sources.json";
 import builder from "./builder.json";
+import catDescription from "./catDescription.json";
 import genetics from "./genetics.json";
 import shell from "./shell.json";
 import ui from "./ui.json";
@@ -225,6 +226,7 @@ describe("the texts of src/data/i18n", () => {
       ...Object.keys(genetics),
       ...Object.keys(ui),
       ...Object.keys(builder),
+      ...Object.keys(catDescription),
     ]);
     const expected = [
       ...LOCI.map((locus) => `locus.${locus}.label`),

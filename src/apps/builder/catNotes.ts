@@ -12,7 +12,7 @@ import builder from "../../data/i18n/builder.json";
 import type { Phenotype } from "../../core/phenotype.ts";
 import { stepOf } from "../../core/reactionNorm.ts";
 import type { Language } from "../../ui/language.ts";
-import { eyeColourName } from "./describeCat.ts";
+import { eyeColourName } from "../../ui/cat/describeCat.ts";
 import { alleleMessage, genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import {
   type Entry,
