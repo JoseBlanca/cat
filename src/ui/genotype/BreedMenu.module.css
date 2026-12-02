@@ -32,11 +32,10 @@
 
 /* "What does this mean?": the browser's own disclosure, closed at first,
    its summary a target of 24 CSS px, 44 on one column and on a touch
-   screen, underlined in the accent as the builder's "Why?". */
+   screen, underlined in the accent as the builder's "Why?". Not a flex
+   container, which <details> cannot be before Chrome 131: its text keeps
+   its space by a margin. */
 .meaning {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
@@ -49,6 +48,10 @@
   color: var(--color-accent);
   text-decoration: underline;
   cursor: pointer;
+}
+
+.meaningText {
+  margin-block-start: var(--space-1);
 }
 
 .meaningSummary:focus-visible {

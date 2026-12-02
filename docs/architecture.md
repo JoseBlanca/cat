@@ -777,9 +777,13 @@ under the budget; the same count before the change was 199.74 KB.
 Measured again on 2 December 2026, with the breed menu, `presets.json`
 and `breeds.json` (`docs/specs/ui/breed-menu.md`, section 8), by node's
 gzip at its default level over the HTML and every script and style
-sheet it names: the builder loads 191.65 KB, 10.98 more than the 180.67
-of the same count on the branch before it, and 8.35 KB under the
-budget; 191.28 KB at the highest level of gzip. A class of thirty on one school network loads it thirty
+sheet it names: the builder loads 192.56 KB at commit `cb7c990`, 11.89
+more than the 180.67 of the same count at `28c21a9`, the branch before
+the menu, and 192.78 KB once a choice's announcement waits for the
+next, 12.11 more and 7.22 KB under the budget; 192.41 KB at the highest
+level of gzip. The menu is over the 11 KB its spec allows before its
+notes move to a file loaded when the menu is first used (section 8 of
+that spec), which waits for the owner. A class of thirty on one school network loads it thirty
   times. The shared chunks are cached once for the whole site.
 - **The gene pages' download**: the shared code, cached across the
   site, and a locus's own data; `sources.json`, which they import, is

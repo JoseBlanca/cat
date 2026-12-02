@@ -180,7 +180,9 @@ export function BreedMenu({
           <summary className={classOf(styles, "meaningSummary")}>
             {menuWord("breeds.meaning.summary", language).node}
           </summary>
-          <p>{menuWord("breeds.meaning.text", language).node}</p>
+          <p className={classOf(styles, "meaningText")}>
+            {menuWord("breeds.meaning.text", language).node}
+          </p>
         </details>
       )}
     </section>

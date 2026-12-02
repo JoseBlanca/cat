@@ -15,7 +15,7 @@
  * never stored (`docs/architecture.md`, invariant 3). Each action changes
  * the state once and makes one announcement.
  */
-import { type ReactElement, useId, useState } from "react";
+import { type ReactElement, useEffect, useId, useState } from "react";
 import breeds from "../../data/i18n/breeds.json";
 import builder from "../../data/i18n/builder.json";
 import genes from "../../data/i18n/genes.json";
@@ -36,6 +36,7 @@ import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
 import type { Language } from "../../ui/language.ts";
 import { randomSeed } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
+import { delayedAnnouncer } from "../../ui/shell/delayedAnnouncer.ts";
 import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
@@ -83,6 +84,14 @@ function catOf(choice: Choice): { cat: Phenotype; plan: CatPlan } {
   return { cat, plan: planCat(cat, CAT_PALETTE) };
 }
 
+/**
+ * How long the announcement of a choice in the breed menu waits for the
+ * next one, in milliseconds: on Windows and Linux an arrow key on a
+ * closed select is a choice, and a run of them is said once, the last
+ * (decided by the session after the browser review, 2 December 2026).
+ */
+const CHOICE_ANNOUNCE_MS = 500;
+
 /** The first choice: the wild type, XY, a new seed, "No breed", and no cat before. */
 function firstChoice(): Choice {
   return {
@@ -100,6 +109,16 @@ export function BuilderApp({
   announcer,
 }: BuilderAppProps): ReactElement {
   const [choice, setChoice] = useState(firstChoice);
+  const [laterAnnouncer] = useState(() =>
+    delayedAnnouncer(announcer, CHOICE_ANNOUNCE_MS),
+  );
+  // A pending announcement is dropped with the page.
+  useEffect(
+    () => () => {
+      laterAnnouncer.cancel();
+    },
+    [laterAnnouncer],
+  );
   // The locus the gene panel shows is state of the screen: nothing else
   // needs it, and a reload may lose it (genotype-editor.md, section 7).
   const [panel, setPanel] = useState<PanelState>({
@@ -130,6 +149,7 @@ export function BuilderApp({
       pressed !== null && choice.entry !== null && next.entry === null
         ? ` ${say(breeds["breeds.announce.left"]).text}`
         : "";
+    laterAnnouncer.cancel();
     announcer.announce(
       pressed === null
         ? cat.text
@@ -152,12 +172,12 @@ export function BuilderApp({
     if (preset === null) {
       // "No breed" changes nothing but the menu, and says so once.
       setChoice(chooseNone(choice));
-      announcer.announce(say(breeds["breeds.announce.none"]).text);
+      laterAnnouncer.announce(say(breeds["breeds.announce.none"]).text);
       return;
     }
     const next = chooseEntry(choice, preset);
     setChoice(next);
-    announcer.announce(
+    laterAnnouncer.announce(
       say(breeds["breeds.announce.chosen"], {
         entry: entryName(preset, language),
         rating: ratingMessage(preset.rating, language),
@@ -170,6 +190,7 @@ export function BuilderApp({
   function back(): void {
     const next = goBack(choice);
     setChoice(next);
+    laterAnnouncer.cancel();
     announcer.announce(
       say(breeds["breeds.announce.back"], { cat: catChange(next) }).text,
     );
