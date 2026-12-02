@@ -32,8 +32,9 @@ That change to sections 1, 8 and 11 is **revised and approved by the owner**
 on 1 December 2026, after the third to fifth revisions.
 
 **Revised for the gene pages**, 1 December 2026, on the branch
-`gene-pages`, **awaiting the owner's approval**: sections 5 to 9 and 11
-to 14 gain what the gene pages need, each marked "gene pages"; the
+`gene-pages`, **approved by the owner on 2 December 2026**, with a
+locus's page at `/gene/<LOCUS>/` and the index at `/genes/`: sections 5
+to 9 and 11 to 14 gain what the gene pages need, each marked "gene pages"; the
 argument is the design in
 [`docs/specs/apps/genes/page.md`](specs/apps/genes/page.md).
 
@@ -476,11 +477,12 @@ the build, instead of reaching a classroom.
   core, goes into chunks that the browser caches once for the whole
   site.
 - **Gene pages**: `genes/index.html`, the index, and
-  `genes/<LOCUS>/index.html` for each id of `LOCI`, with the capitals
+  `gene/<LOCUS>/index.html` for each id of `LOCI`, with the capitals
   of the id, each loading its own small entry. `vite.config.ts` makes
   the list from `LOCI`, so a locus without its page stops the build.
   A `404.html` at the base, which GitHub Pages sends for any missing
-  address under `/cat_coat/`, sends a wrong case, `/genes/kit/`, and a
+  address under `/cat_coat/`, sends a wrong case, `/gene/kit/`, the
+  index's address with an id, `/genes/C/`, and a
   retired id to the right page, keeping the query, and otherwise says
   the page does not exist.
 - **The base is `/cat_coat/`.** Every address in the built site is
@@ -661,10 +663,11 @@ three are added by this design.
    the exported SVG may be drawn slightly otherwise by a program that
    is not a browser, which the export's help says.
 5. **Every text a user reads is in the data, in Spanish and English.**
-   One exception, for the gene pages, awaiting the owner: the official
+   One exception, for the gene pages, approved by the owner on 2
+   December 2026: the official
    name of a gene, which NCBI gives in English, is shown as it is, in
    brackets after its Spanish name on the Spanish page, marked as
-   English (`docs/specs/data/gene-pages.md`, Open 12).
+   English (`docs/specs/data/gene-pages.md`, Decision 12).
 6. **Every claim of genetics a user reads has its source** in the
    research, and what the research holds uncertain is shown as
    uncertain.
@@ -726,7 +729,7 @@ three are added by this design.
   and the page draws an old link with the numbers of its version, or
   says that the cat may look different.
 - **The addresses** `jblanca.net/cat_coat/` and `…/builder/`; and, for
-  the gene pages, `…/genes/` and `…/genes/<LOCUS>/` with the capitals of
+  the gene pages, `…/genes/` and `…/gene/<LOCUS>/` with the capitals of
   the locus id, and the redirects of `404.html` for a wrong case and a
   retired id.
 

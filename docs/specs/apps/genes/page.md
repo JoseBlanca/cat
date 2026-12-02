@@ -1,7 +1,7 @@
 # Screen spec: the gene pages
 
 The gene pages are a new application of cat_coat: one page per locus,
-eleven in all, at `jblanca.net/cat_coat/genes/<LOCUS>/`, and an index
+eleven in all, at `jblanca.net/cat_coat/gene/<LOCUS>/`, and an index
 of them at `jblanca.net/cat_coat/genes/`. A page sets two things side
 by side. The **molecular gene** is a stretch of DNA at one place on one
 chromosome, a sequence that can be read and described in one cat. The
@@ -14,8 +14,10 @@ another, and how the locus works with the other loci, with the cats
 drawn by the builder's own drawing; and it marks every statement with
 how sure it is, in the words of the research.
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026, after a spec-reviewer, a first-reader and
+Written on 1 December 2026. State: **approved by the owner on 2
+December 2026**, with the address of a locus's page changed to
+`/gene/<LOCUS>/`, singular, the index staying at `/genes/`; revised on 1
+December 2026, after a spec-reviewer, a first-reader and
 an architecture-reviewer; the design below is written into
 `docs/architecture.md` on this branch (its sections 5 to 9 and 11 to
 14). No code yet. It serves the cases G1, G2 and G3 of
@@ -44,7 +46,7 @@ molecular gene is a DNA sequence we can describe in one individual; the
 Mendelian gene is the Mendelian variation between individuals, and the
 ratios among offspring come from its segregation". No text of these
 pages uses the word "factor" for Mendel's unit; it says "Mendelian
-variation" / "variación mendeliana" (`gene-pages.md`, Open 9, is about
+variation" / "variación mendeliana" (`gene-pages.md`, Decision 9, is about
 the gene names that contain the word).
 
 **Terms of this spec.**
@@ -104,7 +106,7 @@ up to 24 cats (section 2); the builder draws one.
 
 **The options.**
 
-| | a. One page per locus, `/genes/C/` | b. One page, the locus in the query, `/genes/?locus=C` | c. Pages written as HTML at build time, with no script |
+| | a. One page per locus, `/gene/C/` | b. One page, the locus in the query, `/genes/?locus=C` | c. Pages written as HTML at build time, with no script |
 |---|---|---|---|
 | address a teacher says aloud | "cat_coat, genes, C" | "genes, question mark, locus equals C" | as a |
 | title of a pasted link | the locus's own, in English (`docs/architecture.md`, section 8) | one title for all eleven | the locus's own |
@@ -122,7 +124,7 @@ with the same code.
 
 **The files.** `genes/index.html` is the index, with its entry
 `src/apps/genes/index.tsx`. For each id of `LOCI`, `O`, `A`, `B`, `C`,
-`D`, `I`, `T`, `Ti`, `Sp`, `KIT`, `L`, `genes/<LOCUS>/index.html` loads
+`D`, `I`, `T`, `Ti`, `Sp`, `KIT`, `L`, `gene/<LOCUS>/index.html` loads
 its entry `src/apps/genes/loci/<LOCUS>.tsx`, a few lines that import
 that locus's data and texts alone (`gene-pages.md`, section 1) and hand
 them to the shared page component. So a page downloads the shared code
@@ -138,17 +140,18 @@ same build works on the host and under `vite preview`, and carries
 `?lang=` with the page's language (`docs/architecture.md`, section 8).
 
 **The case of the address.** The locus ids keep their capitals,
-`/genes/KIT/`, `/genes/Ti/`, as the builder writes them (Open 1).
-GitHub Pages is case-sensitive, so `/genes/c/` is a missing file. The
+`/gene/KIT/`, `/gene/Ti/`, as the builder writes them (Decision 1).
+GitHub Pages is case-sensitive, so `/gene/c/` is a missing file. The
 site gains its own `404.html` at the base, which GitHub Pages sends for
 any missing address under `/cat_coat/`: its script compares the part
-after `/genes/` with the ids of `LOCI` ignoring case, and, when one
+after `/gene/`, or after `/genes/`, the index's address with an id
+typed after it, with the ids of `LOCI` ignoring case, and, when one
 matches, replaces the address with that locus's page, keeping the
 query, `?lang=es`; otherwise it shows a short page, in the language of
 the query or the browser, that says the page does not exist and links
 to the home page and the index. An id retired later is redirected by the
 same script to its new page. The development server on the owner's Mac
-reads file names without regard to case and would serve `/genes/c/`
+reads file names without regard to case and would serve `/gene/c/`
 directly, so the case is checked by a Vitest test over the code, not by
 a request: every link to a gene page the code builds uses an id of
 `LOCI`, written as `LOCI` writes it.
@@ -204,7 +207,7 @@ the O or KIT page, with a task over 50 ms in the same browsers.
 - 5. **Revised**: every text a user reads is in the data in both
   languages, but the official name of a gene, which NCBI gives in
   English, is shown as it is on both pages, in brackets after its
-  Spanish name on the Spanish page, with `lang="en"` (`gene-pages.md`, Open 12).
+  Spanish name on the Spanish page, with `lang="en"` (`gene-pages.md`, Decision 12).
 - 6. Every statement has its source and its mark of certainty
   (`gene-pages.md`).
 - 7. The links to NCBI, OMIA and Wikipedia are links the user follows,
@@ -216,7 +219,7 @@ the O or KIT page, with a task over 50 ms in the same browsers.
   phenotype it captions (section 8).
 
 **Hard to undo**: the addresses `jblanca.net/cat_coat/genes/` and
-`jblanca.net/cat_coat/genes/<LOCUS>/`, and the redirects of `404.html`
+`jblanca.net/cat_coat/gene/<LOCUS>/`, and the redirects of `404.html`
 for the wrong case and for retired ids. The data files are read by this
 application alone, and their format can change with it.
 
@@ -249,7 +252,7 @@ repair, which would mean the code writes addresses by hand.
 | page | address | its files |
 |---|---|---|
 | the index | `/cat_coat/genes/` | `genes/index.html`, `src/apps/genes/index.tsx` |
-| a locus | `/cat_coat/genes/<LOCUS>/`, `<LOCUS>` one of `O`, `A`, `B`, `C`, `D`, `I`, `T`, `Ti`, `Sp`, `KIT`, `L` | `genes/<LOCUS>/index.html`, `src/apps/genes/loci/<LOCUS>.tsx` |
+| a locus | `/cat_coat/gene/<LOCUS>/`, `<LOCUS>` one of `O`, `A`, `B`, `C`, `D`, `I`, `T`, `Ti`, `Sp`, `KIT`, `L` | `gene/<LOCUS>/index.html`, `src/apps/genes/loci/<LOCUS>.tsx` |
 | the site's 404 | any missing address under `/cat_coat/` | `404.html` |
 
 The language is the site's: the `lang` parameter of the address, then
@@ -263,7 +266,7 @@ sets it, and `<html lang>`, to the chosen language on load.
 ### What it shows, in order
 
 The owner's order, with the cats of the typical variation moved up to
-follow the allele table, the session's recommendation (Open 3). The
+follow the allele table, as the owner decided (Decision 3). The
 texts, the data and the marks come from `gene-pages.md`, which gives
 the content of each part.
 
@@ -306,7 +309,7 @@ the content of each part.
    Mendelian gene is the variation that segregates. Then a table, one
    row per allele, in the builder's order of dominance, then the
    alleles the builder does not offer, each marked "not in the builder"
-   / "no está en el constructor" (`gene-pages.md`, Open 7). Its columns:
+   / "no está en el constructor" (`gene-pages.md`, Decision 7). Its columns:
    - **Allele**: the symbol and its name (`genetics.json`,
      `allele.<locus>.<id>.name`);
    - **Change in the DNA**: the plain sentence (`genes.<locus>.allele.<id>.dna`),
@@ -339,7 +342,7 @@ the content of each part.
    section 11.1), then the locus's statements, one paragraph each, with
    their marks.
 7. **How it works with other loci.** Heading level 2. A sentence on
-   epistasis (Open 4), then each interaction that names this locus,
+   epistasis (Decision 4), then each interaction that names this locus,
    under a heading level 3 that states it, "Orange hides the A locus",
    with its statements and marks and its cats side by side. Then, for a
    locus whose colour or pattern a white cat hides, one line with links
@@ -394,10 +397,10 @@ At `/cat_coat/genes/`:
 - **The heading of a gene summary becomes the link to its page**, in the
   panel and under a row (`genotype-editor.md`, section 7, "What a
   summary shows"). The link is the heading's text, "Locus A (agouti)",
-  to `genes/<LOCUS>/?lang=<language>` from the base; the heading keeps
+  to `gene/<LOCUS>/?lang=<language>` from the base; the heading keeps
   its level and still takes the focus when an info button is pressed.
   The link opens the page in a new tab, so the student's cat stays in
-  the builder, whose address does not hold it yet (Open 2). It follows
+  the builder, whose address does not hold it yet (Decision 2). It follows
   the rule of every link of the site that opens a tab
   (`genotype-editor.md`, section 7, Accessibility): underlined, a small
   external-link icon after it, hidden from screen readers, and "(opens
@@ -407,7 +410,7 @@ At `/cat_coat/genes/`:
   / "Los genes del pelaje", with a line on what is there
   (`home.genes.link`, `home.genes.about`).
 - **The builder's texts**: c<sup>b</sup> becomes "sepia (burmés)" in
-  Spanish in `genetics.json` and `genes.json` (`gene-pages.md`, Open 6).
+  Spanish in `genetics.json` and `genes.json` (`gene-pages.md`, Decision 6).
 
 The test of the builder's summary that its heading is plain text, not a
 link (`genotype-editor.md`, section 7, How it is verified), is turned
@@ -427,8 +430,8 @@ round.
 | narrow, 320 px | one column; the cats of an interaction one under the other; the allele table shown as one block per allele, its column names written before each value, so that nothing scrolls sideways; an HGVS name, which has no spaces, breaks anywhere | as above |
 | the other language | every text in Spanish or in English; the official gene names, the citations and the HGVS names the same in both, the first two marked as English | |
 | the index | the loci in four blocks, each a link with its gene line and status | open a locus's page |
-| a wrong case, `/genes/c/?lang=es` | the site's 404 sends the browser to `/genes/C/?lang=es`; the page of C | |
-| an address that does not exist, `/genes/X/` | the site's 404 page: that the page does not exist, with links to the home page and the index | follow a link |
+| a wrong case, `/gene/c/?lang=es`, or the index's address with an id, `/genes/C/` | the site's 404 sends the browser to `/gene/C/?lang=es`, `/gene/C/`; the page of C | |
+| an address that does not exist, `/gene/X/` | the site's 404 page: that the page does not exist, with links to the home page and the index | follow a link |
 | an error of the code | the error bar every page has, at the top; the rest of the page stays | reload |
 
 ## 6. Its words
@@ -534,7 +537,7 @@ What these pages ask beyond what React Aria gives, at WCAG 2.2 AA:
   OMIA, Wikipedia, opens a new tab, with the external-link icon and the
   text for screen readers only; the links between the site's own pages
   open in the same tab, with no icon, but the builder's link to a gene
-  page (Open 2).
+  page (Decision 2).
 - **The language.** A text in English on the Spanish page, the official
   gene name and the citations, has `lang="en"` (3.1.2).
 - **The focus** follows the order of the page; every link and term is
@@ -553,10 +556,11 @@ What these pages ask beyond what React Aria gives, at WCAG 2.2 AA:
 - **The case of the links**, in Vitest: every link to a gene page that
   the code builds, the builder's headings, the index, the header, the
   `hiddenBy` line, is made from an id of `LOCI` and `BASE_URL`, and no
-  source file writes `genes/` followed by a locus id by hand. The 404's
+  source file writes `gene/` followed by a locus id by hand. The 404's
   function that finds the locus of a wrong address is tested alone:
-  `/cat_coat/genes/c/?lang=es` gives `/cat_coat/genes/C/?lang=es`,
-  `/cat_coat/genes/kit/` gives `/cat_coat/genes/KIT/`, `/cat_coat/genes/x/`
+  `/cat_coat/gene/c/?lang=es` gives `/cat_coat/gene/C/?lang=es`,
+  `/cat_coat/gene/kit/` gives `/cat_coat/gene/KIT/`,
+  `/cat_coat/genes/C/` gives `/cat_coat/gene/C/`, `/cat_coat/gene/x/`
   gives nothing.
 - **Every caption against its cat**, in Vitest under node, for every
   cat of `drawings.json`, through the chain with its seed. Each `look`
@@ -595,8 +599,8 @@ What these pages ask beyond what React Aria gives, at WCAG 2.2 AA:
   file with `404.html`, as GitHub Pages does, so Playwright serves
   `dist/` with a small static server of the tests that answers a missing
   file with `404.html` and status 404, as GitHub Pages does. Through it:
-  `/cat_coat/genes/kit` and `/cat_coat/genes/kit/?lang=es` arrive at the
-  KIT page, the second in Spanish; `/cat_coat/genes/X/` shows the 404
+  `/cat_coat/gene/kit` and `/cat_coat/gene/kit/?lang=es` arrive at the
+  KIT page, the second in Spanish; `/cat_coat/gene/X/` shows the 404
   page with its links. `vite.config.ts`'s function `page()` gains a case
   for `404.html` at the base, beside `index.html`.
 - **The timings** of the design, on the built site, in WebKit, in
@@ -613,51 +617,32 @@ The size of the cats, how many fit on a row, the look of the marks of
 certainty and of the HGVS names, the spacing of the table and of its
 blocks at 320 px, and whether a long section gets a table of contents.
 
-## 10. Open points
+## 10. Decided by the owner
 
-The points of the content are in `gene-pages.md`, section 8, numbered
-on from these.
+The owner approved the session's recommendation on each of these four
+points on 2 December 2026, with one change to the first. The points of
+the content are in `gene-pages.md`, section 8, numbered on from these.
 
-**Open 1. The address of a gene page** (hard to undo). Teachers will
-share these addresses, so they cannot change once published.
-- (a) `/cat_coat/genes/C/`, the locus id as the builder writes it, with
-  the site's 404 sending a wrong case to the right page.
-- (b) The same in lower case, `/genes/c/`, `/genes/kit/`: easier to
-  type; the address no longer matches the symbol.
-- (c) One page with the locus in the query, `/genes/?locus=C` (the
-  design, option b).
+**Decision 1. The address of a gene page** (hard to undo): one page per
+locus at `/cat_coat/gene/<LOCUS>/`, the id with the capitals the builder
+writes, and the index at `/cat_coat/genes/`, the owner's change to the
+recommended `/genes/<LOCUS>/`. The site's 404 sends a wrong case, and
+`/genes/<LOCUS>/`, to the right page. Not taken: the ids in lower case,
+and one page with the locus in the query.
 
-Recommended: (a). Meanwhile: (a), with the redirect.
+**Decision 2. The link from the builder opens a new tab**, so the student's
+cat stays in the builder, whose address does not hold it yet; decided
+again with the builder's link (`docs/architecture.md`, section 8). Not
+taken: the same tab.
 
-**Open 2. Whether the link from the builder opens a new tab.** The
-builder's address does not hold the cat yet (its link is piece 3 of the
-builder, `docs/architecture.md`, section 8), so a link that opens the
-gene page in the same tab loses the student's cat on the way back.
-- (a) A new tab: the cat stays; a student on a phone ends with two tabs.
-- (b) The same tab: one tab; the cat is lost until the builder's link
-  exists.
+**Decision 3. The cats of the typical variation come right after the allele
+table.** Not taken: after the interactions.
 
-Recommended: (a) until the builder's address holds the cat, then
-decided again with that piece. Meanwhile: (a).
-
-**Open 3. Where the cats of the typical variation go.** The owner's
-order puts them after the interactions, near the end of the page, so a
-student meets "A/a looks like A/A" before seeing either cat.
-- (a) The owner's order: cats after the interactions.
-- (b) The cats right after the allele table.
-
-Recommended: (b). Meanwhile: (b), as section 2 is written.
-
-**Open 4. The sentence that introduces the interactions.** The draft
-explained epistasis by the order in which the genes act, "a gene that
-acts later usually hides the ones before", which the C and KIT pages
-contradict: KIT acts first and hides every pigment gene.
-- (a) "A block at an early step hides the steps after it: no pigment
-  cells (W) hides every pigment gene; no working enzyme (c/c) hides B
-  and D", with the order of action after it.
-- (b) The order of action alone, without a rule.
-
-Recommended: (a). Meanwhile: (a) (`gene-pages.md`, section 4).
+**Decision 4. The interactions are introduced by the rule of blocks**: "A
+block at an early step hides the steps after it: no pigment cells (W)
+hides every pigment gene; no working enzyme (c/c) hides B and D", with
+the late switches, a/a over the tabby pattern and orange over B, after
+it (`gene-pages.md`, section 4). Not taken: the order of action alone.
 
 ## 11. Not in this spec
 

@@ -7,15 +7,16 @@ to draw, with every text in Spanish and in English, its sources, and a
 mark of how sure it is. The screen that shows it is
 [`docs/specs/apps/genes/page.md`](../apps/genes/page.md).
 
-Written on 1 December 2026. State: **revised, awaiting the owner's
-approval**, 1 December 2026, after a spec-reviewer, a first-reader and
+Written on 1 December 2026. State: **approved by the owner on 2
+December 2026**, every point of section 8 as recommended; revised on 1
+December 2026, after a spec-reviewer, a first-reader and
 an architecture-reviewer. No code yet. The facts come from
 the research, [`docs/research/cat-coat-genetics-research.md`](../../research/cat-coat-genetics-research.md):
 section 10, the molecular data, read from NCBI, Ensembl, UniProt and OMIA
 on 1 December 2026; section 11, the mechanisms of dominance and the
 interactions; and sections 1, 2, 4, 6, 9 and 12 where a statement names
 them. Where the research gives no mark of certainty for a statement this
-spec shows, it says so (Open 5; the open points are numbered on from
+spec shows, it says so (Decision 5; the decisions are numbered on from
 those of `page.md`). The page also reads, as they are, the
 texts of [`genes.md`](genes.md), `genes.json` (`.molecular`, `.looks`)
 and `genePages.json` (`.dominance`, `.dna`, the status and gene lines),
@@ -110,7 +111,7 @@ type Location =
 interface MolecularGene {
   readonly symbol: string;              // "TYR"
   readonly officialName: string;        // NCBI's, in English: "tyrosinase"
-  // The Spanish page shows genePages.<LOCUS>.geneName, then officialName in brackets (Open 12).
+  // The Spanish page shows genePages.<LOCUS>.geneName, then officialName in brackets (Decision 12).
   readonly ncbiGeneId: number;
   readonly mrna: string;                // RefSeq accession, "XM_045038634.1"
   readonly protein: string;             // "XP_044894569.1"
@@ -277,7 +278,8 @@ dominance; the frames state no other fact.
 `genePages.interactions.intro` follows research 11.3 ("The order of
 action in the cat fits these interactions") and 11 ("Terms used
 below", Epistasis); its sources are R2, R8, R14 and R17. Its second
-sentence is the session's proposal to the owner (`page.md`, Open 4).
+sentence is the session's proposal, approved by the owner on 2
+December 2026 (`page.md`, Decision 4).
 
 The words of the kinds of change, `genePages.kind.<kind>` (sources:
 research 10, "Terms used below"; 10.13):
@@ -355,7 +357,7 @@ sections 5 and 6 (sources: the sections named in each locus):
 ## 5. Locus by locus
 
 The Spanish names of the genes, `genePages.<LOCUS>.geneName`, shown
-before the official name on the Spanish page (Open 12); the `en` entry
+before the official name on the Spanish page (Decision 12); the `en` entry
 is the official name. Sources: R75 for the official names; the Spanish
 names are a translation by the site, the standard Spanish name where
 one is in use (tirosinasa, melanofilina).
@@ -983,7 +985,7 @@ decidir los ojos" / "Under white, TYR can set the eyes".
   c<sup>s</sup>/c<sup>s</sup> `whiteBlueEyes`.
 
 The draft quoted a review, that most blue-eyed white cats are
-colourpoints [R12]; the session proposes to drop it (Open 11).
+colourpoints [R12]; the session proposes to drop it (Decision 11).
 
 **`tickedHidesTabby`**, loci Ti, T. Heading: "<en>Ticked</en> oculta el
 locus T" / "Ticked hides the T locus".
@@ -1167,7 +1169,7 @@ The data test, in Vitest under node, over the files of section 1:
   shows, the words and glosses of the glossary terms they name, and the
   `look` words. A placeholder such as `{term:growthFactor}` is not a
   word. The official gene names of `genePages/<LOCUS>.json` and their
-  Spanish names, `genePages.<LOCUS>.geneName`, are exempt (Open 9).
+  Spanish names, `genePages.<LOCUS>.geneName`, are exempt (Decision 9).
 - **The HGVS names** are well formed, beyond their prefix. A c. name is
   the locus's `mrna` accession, a colon and `c.`, then positions
   (`\d+`, with an optional `[+-]\d+`) and one change: `X>Y` with X and Y
@@ -1187,21 +1189,22 @@ The data test, in Vitest under node, over the files of section 1:
 The glossary's terms of section 2 are checked by `glossary.md`'s test
 and script, as every term.
 
-## 8. Open points
+## 8. Decided by the owner
 
-These continue the numbering of `page.md`, whose Open 1 to 4 are the
-address, the builder's link, the place of the cats and the sentence on
-epistasis. Each is the owner's to answer; the spec follows its
-"meanwhile" until then.
+These continue the numbering of `page.md`, whose Decisions 1 to 4 are
+the address, the builder's link, the place of the cats and the sentence
+on epistasis. The owner approved the recommendation of each on 2
+December 2026, and the spec is written to it; the options not taken are
+kept below.
 
-**Open 5. Statements the research gives without a mark.** For a few
+**Decision 5. Statements the research gives without a mark.** For a few
 statements the research names a source but gives no label of
 certainty.
 - (a) Leave out every such statement.
 - (b) Keep those whose mark follows from the research's own words, and
   leave out the rest.
 
-Recommended, and meanwhile: (b). Kept, with why: `spottingLocal`,
+Decided: (b). Kept, with why: `spottingLocal`,
 `shown`, since its claim is the look of the 94 spotted cats of R17;
 `lilac`, `brownOnPoints` and `patternOnPoints`, `registry`, since the
 research points to its section 3, the registries' names; `tickedOnOrange`,
@@ -1212,7 +1215,7 @@ annotates the cat's protein by similarity to other species, `shown`
 where a cat study measured the effect. Nothing else is left without a
 label.
 
-**Open 6. "Burmese" in Spanish.** The Burmese is "burmés" in Spanish
+**Decision 6. "Burmese" in Spanish.** The Burmese is "burmés" in Spanish
 registries, and the Birman "sagrado de Birmania", which many call
 "birmano". The builder's `genetics.json` and `genes.json` called
 c<sup>b</sup> "sepia (birmano)", which reads as the Birman, the breed
@@ -1221,42 +1224,40 @@ of the gloves.
   included, and "birmano" or "sagrado de Birmania" for the Birman only.
 - (b) Leave the builder as it is.
 
-Recommended, and meanwhile: (a), decided by the session within the
+Decided: (a), decided by the session within the
 owner's delegation; `genes.md` and `genotype-editor.md` are corrected
 on this branch, and the two data files change with the code.
 
-**Open 7. The alleles the builder does not offer.** Research 10 lists
+**Decision 7. The alleles the builder does not offer.** Research 10 lists
 c<sup>2</sup>, c<sup>m</sup>, A<sup>Pbe</sup>, Ta<sup>as</sup> and
 w<sup>sal</sup> for the gene pages.
 - (a) Show them in the allele table, marked "not in the builder".
 - (b) Leave them out, so that the table matches the builder.
 
-Recommended, and meanwhile: (a), so that the page shows all the
+Decided: (a), so that the page shows all the
 Mendelian variation known at the locus.
 
-**Open 8. The length of the O deletion.** Kaelin et al. give 5,076
+**Decision 8. The length of the O deletion.** Kaelin et al. give 5,076
 bases, Toh et al. "5.1 kb"; OMIA's g. name spans 5,074 (research 10.2,
-a difference the research leaves UNVERIFIED). Recommended, and
-meanwhile: the note gives 5,076 bases with Toh's 5.1 kb beside it, the
+a difference the research leaves UNVERIFIED). Decided: the note gives 5,076 bases with Toh's 5.1 kb beside it, the
 table OMIA's name, and the 2-base difference is left to the research.
 
-**Open 9. The word "factor" in gene names.** The owner asked that no
+**Decision 9. The word "factor" in gene names.** The owner asked that no
 text use the word "factor". It appears in FGF5's official name,
 "fibroblast growth factor 5", its Spanish name "factor de crecimiento
 de fibroblastos 5", and the glossary's "growth factor", which the
-builder's L line uses. None means Mendel's factor. Recommended, and
-meanwhile: these stay, exempt from the test; the gene pages' own texts
+builder's L line uses. None means Mendel's factor. Decided: these stay, exempt from the test; the gene pages' own texts
 call FGF5 "a signal".
 
-**Open 10. The breeds named.** The texts name a breed where a cited
+**Decision 10. The breeds named.** The texts name a breed where a cited
 paper does: the Ragdoll, the Norwegian Forest Cat and the Maine Coon
 (L), the Burmese, the Singapura and the Tonkinese (C, Ti), the Birman
 (KIT), the Abyssinian (T, Ti) and the Bengal (A, Sp). Research 12 adds
-counts per breed for every locus. Recommended, and meanwhile: keep the
+counts per breed for every locus. Decided: keep the
 breeds where a paper supports them, and leave research 12's counts for
 the builder's presets.
 
-**Open 11. Blue eyes in white cats.** The draft quoted a review, that
+**Decision 11. Blue eyes in white cats.** The draft quoted a review, that
 most white cats with blue eyes are colourpoints, {cs}/{cs} [R12].
 - (a) Drop the review's claim, and say what the data show: W raises
   the frequency of blue eyes, more with two copies (R17, 6 W/W and 27
@@ -1264,16 +1265,16 @@ most white cats with blue eyes are colourpoints, {cs}/{cs} [R12].
   c<sup>s</sup>/c<sup>s</sup> gives blue eyes in any cat.
 - (b) Keep it, marked "from a review".
 
-Recommended, and meanwhile: (a), as `eyesUnderWhite` is written.
+Decided: (a), as `eyesUnderWhite` is written.
 
-**Open 12. The names of the genes in Spanish.** NCBI gives each gene's
+**Decision 12. The names of the genes in Spanish.** NCBI gives each gene's
 official name in English.
 - (a) On the Spanish page, the Spanish name, with the official English
   name in brackets, marked as English; on the English page, the
   official name.
 - (b) The official English name on both pages.
 
-Recommended, and meanwhile: (a), with the names of section 5. Either
+Decided: (a), with the names of section 5. Either
 way the English name is shown untranslated, which `docs/architecture.md`
 records as the one exception to its invariant 5.
 
