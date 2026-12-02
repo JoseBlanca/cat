@@ -442,4 +442,39 @@ describe("what the code review changed (page.md, section 13)", () => {
       }
     },
   );
+
+  test("the official gene name and the citations are marked as English on the Spanish page", () => {
+    drawPage("C", "es");
+    const name = container.querySelector('p span[lang="en"]');
+    expect(name?.textContent).toBe("tyrosinase");
+    const sources = document
+      .getElementById("sources")
+      ?.closest("section")
+      ?.querySelector("ul");
+    expect(sources?.getAttribute("lang")).toBe("en");
+  });
+
+  test("the location's positions are written as the language writes numbers", () => {
+    drawPage("C", "es");
+    expect(readText(container)).toContain(
+      "de la posición 43.917.548 a la 44.023.716",
+    );
+    drawPage("C", "en");
+    expect(readText(container)).toContain(
+      "from position 43,917,548 to 44,023,716",
+    );
+  });
+
+  test("a cat that chance drew says what chance decided", () => {
+    drawPage("KIT", "en");
+    const text = readText(container);
+    expect(text).toContain(
+      common("genePages.drawings.chance.eyes", "en").split("{W}")[0] ?? "",
+    );
+    expect(text).toContain("The amount of white is illustrative");
+    drawPage("O", "en");
+    expect(readText(container)).toContain(
+      common("genePages.drawings.chance.patches", "en"),
+    );
+  });
 });

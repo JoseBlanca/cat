@@ -15,11 +15,16 @@ import type * as LazyDrawing from "./lazyDrawing.ts";
 let report: ((entries: Partial<IntersectionObserverEntry>[]) => void) | null =
   null;
 
+/** The options the module gave its observer. */
+let observerOptions: IntersectionObserverInit | undefined;
+
 class DrivenObserver {
   constructor(
     callback: (entries: Partial<IntersectionObserverEntry>[]) => void,
+    options?: IntersectionObserverInit,
   ) {
     report = callback;
+    observerOptions = options;
   }
   observe(): void {
     // The test reports the places itself.
@@ -107,6 +112,12 @@ describe("the lazy drawing", () => {
     await codeArrives();
     nextFrame();
     expect(drawn).toBe(true);
+  });
+
+  test("a place counts as near when it is within one screen above or below the window", async () => {
+    const { drawWhenNear } = await scheduler();
+    drawWhenNear(newPlace(), () => undefined);
+    expect(observerOptions?.rootMargin).toBe("100% 0px 100% 0px");
   });
 
   test("places reported together are drawn one per frame, in the order of the page", async () => {
