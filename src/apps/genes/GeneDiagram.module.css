@@ -1,12 +1,13 @@
 /* The diagram of the order of action (diagram.md, section 2, "How it is
-   laid out"). Narrow: one column, time downward, every box the full
-   width, a single arrow down the side. Wide, from 40em of its own width:
-   five columns, one per stage, and two rows, the lanes; KIT in column 1
-   across both rows; the pigment lane's stages in columns 3 to 5 of the
-   top row; the pattern lane's stage in column 2 of the bottom row, its
-   arrow running on to the end of the row; the loci outside the order in a
-   last row across the five. So the order seen is the order of the HTML
-   at every width (WCAG 1.3.2). */
+   laid out", and its amendment). Narrow: one column, time downward,
+   every box the full width, a single arrow down the side. Wide, from
+   40em of its own width: four columns, KIT's and three for the steps of
+   a lane, and two rows, the lanes, parallel branches after KIT; KIT in
+   column 1 across both rows; the pigment lane's three steps in the top
+   row, the pattern lane's two in the bottom row from its first column,
+   each lane's arrow running to the end of its row; the loci outside the
+   order in a last row across the four. So the order seen is the order
+   of the HTML at every width (WCAG 1.3.2). */
 .figure {
   container-type: inline-size;
   display: flex;
@@ -103,6 +104,7 @@
 }
 
 .stageName,
+.laneAbout,
 .why {
   margin: 0;
   font-size: var(--text-sm);
@@ -215,7 +217,7 @@
 @container (width >= 40em) {
   .grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding-inline-start: 0;
   }
 
@@ -255,16 +257,12 @@
     content: "";
   }
 
-  /* The stages of a lane in its four columns, the same widths in both
-     lanes; the pigment lane's begin in the second, stage 3 under column 3
-     of the diagram. */
+  /* The steps of a lane in its three columns, the same widths in both
+     lanes, each lane's from the first: the lanes are parallel branches
+     after KIT. */
   .stages {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .pigmentLane .stage:first-child {
-    grid-column-start: 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   /* The arrow along each lane, to its end. */

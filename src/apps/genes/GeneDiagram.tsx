@@ -170,14 +170,27 @@ function Boxes({
   );
 }
 
-/** The name of a stage, "3. The kind of pigment is chosen, dark or red". */
+/**
+ * The words of a step, "Enzymes make the pigment", with no number: the
+ * lanes are parallel branches after KIT (diagram.md, amendment). KIT's
+ * step carries its mark, and O's the mark of the hiding of B.
+ */
 function stageName(stage: Stage, texts: PageTexts): Message {
-  if (stage.id !== "cells") return texts.say(`geneDiagram.stage.${stage.id}`);
-  // KIT's stage, with its mark; the link to the marks' meaning is at the
-  // foot of the page (the amendment of 2 December 2026).
-  return texts.say("geneDiagram.stage.cells", {
-    proposal: markWords(texts, "proposal"),
-  });
+  switch (stage.id) {
+    case "cells":
+      return texts.say("geneDiagram.stage.cells", {
+        proposal: markWords(texts, "proposal"),
+      });
+    case "switch":
+      return texts.say("geneDiagram.stage.switch", {
+        inferred: markWords(texts, "inferred"),
+      });
+    case "enzymes":
+    case "transport":
+    case "pattern":
+    case "banding":
+      return texts.say(`geneDiagram.stage.${stage.id}`);
+  }
 }
 
 /** One mark in the page's words, in brackets: "[proposed by the authors]". */
@@ -217,6 +230,9 @@ function LaneSection({
       <h3 className={classOf(styles, "laneHeading")}>
         {texts.say(`geneDiagram.lane.${lane}`).node}
       </h3>
+      <p className={classOf(styles, "laneAbout")}>
+        {texts.say(`geneDiagram.lane.${lane}.about`).node}
+      </p>
       <ol role="list" className={classOf(styles, "stages")}>
         {stages.map((stage) => (
           <li key={stage.id} className={classOf(styles, "stage")}>
@@ -260,8 +276,9 @@ export function GeneDiagram({
             <Boxes loci={stage.loci} shared={shared} />
           </div>
         ))}
-        {/* The pigment lane on top, the pattern lane under it (the owner,
-            2 December 2026): the order of the HTML is the order seen. */}
+        {/* The pigment lane on top, the pattern lane under it, parallel
+            branches after KIT (the owner, 2 December 2026): the order of
+            the HTML is the order seen. */}
         <LaneSection
           lane="pigment"
           stages={inLane("pigment")}

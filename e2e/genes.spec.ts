@@ -31,7 +31,7 @@ import { drawAll } from "./genePages.ts";
 test.use({ locale: "en-US" });
 
 /** The loci in the index's order, the order of action of its diagram. */
-const INDEX_ORDER = ["KIT", "A", "O", "C", "B", "D", "Ti", "T", "Sp", "I", "L"];
+const INDEX_ORDER = ["KIT", "O", "C", "B", "D", "Ti", "T", "Sp", "A", "I", "L"];
 
 /** The errors the page throws or writes to its console, as they come. */
 function collectErrors(page: Page): string[] {

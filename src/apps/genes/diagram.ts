@@ -1,7 +1,7 @@
 /**
  * The placement of the loci in the diagram of the index
  * (`docs/specs/apps/genes/diagram.md`, section 2), read from
- * `src/data/genePages/diagram.json`: the five stages of the order of
+ * `src/data/genePages/diagram.json`: the steps of the order of
  * action of research 11.3, each in its lane with its loci in order, and
  * the loci outside that order. The file is checked by `readDiagram`, and
  * its test checks that it names every locus once.
@@ -10,13 +10,18 @@ import diagramJson from "../../data/genePages/diagram.json";
 import { LOCI, type LocusId } from "../../core/loci.ts";
 import type { Result } from "../../core/result.ts";
 
-/** The stages, in the order of action (research 11.3). */
+/**
+ * The steps: KIT's, then the pigment lane's, then the pattern lane's,
+ * each lane in its order of action (research 11.3; the owner, 2 December
+ * 2026, diagram.md, amendment).
+ */
 export const STAGE_IDS = [
   "cells",
-  "pattern",
   "switch",
   "enzymes",
   "transport",
+  "pattern",
+  "banding",
 ] as const;
 
 /** A stage of the order of action. */

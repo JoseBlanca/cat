@@ -47,20 +47,20 @@ function cat(
 }
 
 describe("the data of the diagram", () => {
-  test("diagram.json names every locus exactly once, in five stages", () => {
+  test("diagram.json names every locus exactly once, in six steps, two lanes", () => {
     expect(diagramOrder().toSorted()).toEqual([...LOCI].toSorted());
     expect(diagram().stages.map(({ id }) => id)).toEqual([
       "cells",
-      "pattern",
       "switch",
       "enzymes",
       "transport",
+      "pattern",
+      "banding",
     ]);
     // The order read: KIT, the pigment lane on top, the pattern lane
-    // under it (the owner, 2 December 2026).
+    // under it, A last in it (the owner, 2 December 2026).
     expect(diagramOrder()).toEqual([
       "KIT",
-      "A",
       "O",
       "C",
       "B",
@@ -68,6 +68,7 @@ describe("the data of the diagram", () => {
       "Ti",
       "T",
       "Sp",
+      "A",
       "I",
       "L",
     ]);
@@ -165,7 +166,7 @@ describe("the loci greyed in each state of section 5", () => {
     [
       "c/c",
       cat({ C: ["c", "c"] }),
-      ["KIT", "A", "O [inferred]", "B", "D", "Ti", "T", "Sp", "I"],
+      ["KIT", "O [inferred]", "B", "D", "Ti", "T", "Sp", "A", "I"],
     ],
     [
       "W/w+ c/c",
@@ -173,23 +174,23 @@ describe("the loci greyed in each state of section 5", () => {
       ALL_BUT("KIT", "L", "C"),
     ],
     ["a/a", cat({ A: ["a", "a"] }), ["Ti", "T", "Sp"]],
-    ["O/Y", cat({}, OY), ["A", "B [inferred]"]],
-    ["XX O/O", cat({}, OO), ["A", "B [inferred]"]],
-    ["O/Y a/a", cat({ A: ["a", "a"] }, OY), ["A", "B [inferred]"]],
+    ["O/Y", cat({}, OY), ["B [inferred]", "A"]],
+    ["XX O/O", cat({}, OO), ["B [inferred]", "A"]],
+    ["O/Y a/a", cat({ A: ["a", "a"] }, OY), ["B [inferred]", "A"]],
     ["O/Y I/i", cat({ I: ["I", "i"] }, OY), ["B [inferred]"]],
-    ["XX O/o", cat({}, Oo), ["A in orange", "B in orange [inferred]"]],
+    ["XX O/o", cat({}, Oo), ["B in orange [inferred]", "A in orange"]],
     [
       "XX O/o a/a",
       cat({ A: ["a", "a"] }, Oo),
       [
-        "A in orange",
         "B in orange [inferred]",
         "Ti in nonOrange",
         "T in nonOrange",
         "Sp in nonOrange",
+        "A in orange",
       ],
     ],
-    ["XXY O/o/Y", cat({}, OoY), ["A in orange", "B in orange [inferred]"]],
+    ["XXY O/o/Y", cat({}, OoY), ["B in orange [inferred]", "A in orange"]],
     [
       "XX O/o W/w+",
       cat({ KIT: ["W", "wwt"] }, Oo),
@@ -218,8 +219,8 @@ describe("the announcement's groups", () => {
   test("XX O/o a/a: A and B in the orange patches, Ti, T and Sp in the non-orange ones, nothing in the whole cat", () => {
     const groups = hiddenLoci(reactionNorm(cat({ A: ["a", "a"] }, Oo)));
     expect(groups.hidden).toEqual([]);
-    expect(groups.orange.map(({ locus }) => locus)).toEqual(["A", "B"]);
-    expect(groups.orange[1]?.marks).toEqual(["inferred"]);
+    expect(groups.orange.map(({ locus }) => locus)).toEqual(["B", "A"]);
+    expect(groups.orange[0]?.marks).toEqual(["inferred"]);
     expect(groups.nonOrange.map(({ locus }) => locus)).toEqual([
       "Ti",
       "T",

@@ -25,6 +25,10 @@
     {
       "text": "genePages.A.about.2",
       "marks": ["analogy"]
+    },
+    {
+      "text": "genePages.A.about.3",
+      "marks": ["shown", "analogy"]
     }
   ],
   "alleles": [

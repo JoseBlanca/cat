@@ -310,7 +310,7 @@ describe("the index, first open", () => {
     (language) => {
       drawIndex(language);
       expect(boxes().map((box) => linkOf(box).getAttribute("href"))).toEqual(
-        ["KIT", "A", "O", "C", "B", "D", "Ti", "T", "Sp", "I", "L"].map(
+        ["KIT", "O", "C", "B", "D", "Ti", "T", "Sp", "A", "I", "L"].map(
           (locus) => `/cat_coat/gene/${locus}/?lang=${language}`,
         ),
       );
@@ -328,20 +328,28 @@ describe("the index, first open", () => {
     );
   });
 
-  test("L's line carries the marks of its statement on L's page; the foot note says TYR acts before TYRP1", () => {
+  test("L's line carries the marks of its statement on L's page; the foot note speaks of the branches and says TYR acts before TYRP1, and no longer that O acts after A", () => {
     drawIndex();
     expect(container.textContent).toContain(
       "It acts in the hair follicle, not in the pigment cells. [by analogy, from the paper's abstract]",
     );
     expect(container.textContent).toContain(
-      "except that O acts after A, and TYR before TYRP1.",
+      "The order within each branch, Pigment and Pattern, is worked out from how some loci hide others. [inferred] Within one step the order of the loci is not known, except that TYR acts before TYRP1.",
     );
+    expect(container.textContent).not.toContain("O acts after A");
   });
 
-  test("KIT's stage has its mark and no link; the diagram's only links are the boxes'", () => {
+  test("the steps have no numbers; KIT's has its mark and O's the mark of B's hiding; the diagram's only links are the boxes'", () => {
     drawIndex();
+    const steps = [
+      ...container.querySelectorAll("figure li > p, figure div > p"),
+    ].map((p) => p.textContent);
+    expect(steps.filter((step) => /^\d\./.test(step))).toEqual([]);
     expect(container.querySelector("figure")?.textContent).toContain(
-      "1. Pigment cells reach the skin [proposed by the authors]",
+      "Pigment cells reach the skin [proposed by the authors]",
+    );
+    expect(container.querySelector("figure")?.textContent).toContain(
+      "is hidden in the red areas [inferred], and there the pattern shows even in an a/a cat.",
     );
     expect(container.querySelectorAll("figure a")).toHaveLength(11);
   });
@@ -358,7 +366,7 @@ describe("after a press", () => {
     expect(showsLine("geneDiagram.eyesUnderW")).toBe(true);
     expect(showsLine("geneDiagram.twoReasons")).toBe(false);
     expect(announcer.getState().text).toBe(
-      "KIT (white), first allele: W, dominant white. Hidden in this cat: A (agouti), O (orange), B (brown), D (dilute), Ti (ticked), T (tabby), Sp (spotted) and I (silver).",
+      "KIT (white), first allele: W, dominant white. Hidden in this cat: O (orange), B (brown), D (dilute), Ti (ticked), T (tabby), Sp (spotted), A (agouti) and I (silver).",
     );
   });
 
@@ -425,7 +433,7 @@ describe("after a press", () => {
     expect(countState(text("geneDiagram.hiddenIn.nonOrange"))).toBe(3);
     expect(showsLine("geneDiagram.tortie")).toBe(true);
     expect(announcer.getState().text).toBe(
-      "A (agouti), second allele: a, non-agouti. Hidden in the orange patches: A (agouti) and B (brown) [inferred]. Hidden in the non-orange patches: Ti (ticked), T (tabby) and Sp (spotted).",
+      "A (agouti), second allele: a, non-agouti. Hidden in the orange patches: B (brown) [inferred] and A (agouti). Hidden in the non-orange patches: Ti (ticked), T (tabby) and Sp (spotted).",
     );
     pressUntil("KIT (white), first allele", "W");
     expect(showsLine("geneDiagram.tortie")).toBe(false);
