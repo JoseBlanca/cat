@@ -779,7 +779,12 @@ gives the editor.
   the plan of the cat, for any seed: replacing that copy by the other
   allele of its pair, or by the wild type, gives the same plan
   (`samePlan`). The exception is named in the test: the partner of a
-  single W, which changes the odds of blue eyes.
+  single W, which changes the odds of blue eyes. The test found a second
+  case, which it skips and leaves open for the owner: under W, the
+  alleles of C are hidden unless TYR forces the eyes, yet C in a
+  W/w<sup>+</sup> C/c<sup>s</sup> cat keeps its eyes from the blue of
+  c<sup>s</sup>/c<sup>s</sup>, so replacing C by c<sup>s</sup> changes
+  the plan (2 December 2026).
 - **In Vitest, under jsdom**: in the panel, the partner of W in
   W/w<sup>+</sup> reads "in this cat, hidden in the coat; it changes
   the odds of blue eyes [suggested by the data]", and b in O/Y b/b "in
