@@ -403,5 +403,230 @@
       "en": "Abyssinian cat"
     },
     "checked": "2026-12-01"
+  },
+  "segregation": {
+    "word": {
+      "es": "segregación",
+      "en": "segregation"
+    },
+    "gloss": {
+      "es": "la separación de los dos alelos de un locus al formarse los óvulos y los espermatozoides: cada uno lleva uno solo",
+      "en": "the separation of the two alleles of a locus when eggs and sperm are made: each carries one"
+    },
+    "wikipedia": {
+      "es": "Segregación de genes",
+      "en": "Mendelian inheritance"
+    },
+    "checked": "2026-12-02"
+  },
+  "wildType": {
+    "word": {
+      "es": "alelo silvestre",
+      "en": "wild type"
+    },
+    "gloss": {
+      "es": "la forma típica de un alelo tal como se encuentra en la naturaleza, la que se toma como referencia para describir las demás",
+      "en": "the typical form of an allele as it occurs in nature, taken as the reference from which the others are described"
+    },
+    "wikipedia": {
+      "es": "Wild type",
+      "en": "Wild type"
+    },
+    "checked": "2026-12-02"
+  },
+  "referenceGenome": {
+    "word": {
+      "es": "genoma de referencia",
+      "en": "reference genome"
+    },
+    "gloss": {
+      "es": "la secuencia del genoma de un gato, leída entera, sobre la que se numeran las posiciones",
+      "en": "the genome sequence of one cat, read in full, on which positions are numbered"
+    },
+    "wikipedia": {
+      "es": "Genoma de referencia",
+      "en": "Reference genome"
+    },
+    "checked": "2026-12-02"
+  },
+  "frameshift": {
+    "word": {
+      "es": "cambio del marco de lectura",
+      "en": "frameshift"
+    },
+    "gloss": {
+      "es": "la pérdida o la ganancia de un número de bases que no es múltiplo de tres: desde ahí la célula lee el gen en grupos de tres desplazados y la proteína sale mal",
+      "en": "the loss or gain of a number of bases that is not a multiple of three: from there on the cell reads the gene in shifted groups of three, and the protein comes out wrong"
+    },
+    "wikipedia": {
+      "es": "Mutación por desplazamiento del marco de lectura",
+      "en": "Frameshift mutation"
+    },
+    "checked": "2026-12-02"
+  },
+  "epistasis": {
+    "word": {
+      "es": "epistasia",
+      "en": "epistasis"
+    },
+    "gloss": {
+      "es": "cuando el genotipo de un locus oculta o cambia lo que se ve de otro",
+      "en": "when the genotype at one locus hides or changes what another locus shows"
+    },
+    "wikipedia": {
+      "es": "Epistasia",
+      "en": "Epistasis"
+    },
+    "checked": "2026-12-02"
+  },
+  "xInactivation": {
+    "word": {
+      "es": "inactivación del X",
+      "en": "X inactivation"
+    },
+    "gloss": {
+      "es": "el silenciamiento al azar de uno de los dos cromosomas X en cada célula de una hembra, al principio del desarrollo",
+      "en": "the random silencing of one of the two X chromosomes in each cell of a female, early in development"
+    },
+    "wikipedia": {
+      "es": "Lionización",
+      "en": "X-inactivation"
+    },
+    "checked": "2026-12-02"
+  },
+  "mosaic": {
+    "word": {
+      "es": "mosaico",
+      "en": "mosaic"
+    },
+    "gloss": {
+      "es": "un individuo hecho de células con distinto genotipo activo",
+      "en": "an individual made of cells with different active genotypes"
+    },
+    "wikipedia": {
+      "es": "Mosaico genético",
+      "en": "Mosaic (genetics)"
+    },
+    "checked": "2026-12-02"
+  },
+  "codominance": {
+    "word": {
+      "es": "codominancia",
+      "en": "codominance"
+    },
+    "gloss": {
+      "es": "cuando el heterocigoto muestra a la vez lo que da cada uno de sus dos alelos",
+      "en": "when the heterozygote shows what each of its two alleles gives, at once"
+    },
+    "wikipedia": {
+      "es": "Codominancia",
+      "en": "Dominance (genetics)"
+    },
+    "checked": "2026-12-02"
+  },
+  "chimera": {
+    "word": {
+      "es": "quimera",
+      "en": "chimera"
+    },
+    "gloss": {
+      "es": "un individuo hecho de dos embriones que se fundieron muy pronto",
+      "en": "an individual made of two embryos that fused very early"
+    },
+    "wikipedia": {
+      "es": "Quimerismo",
+      "en": "Chimera (genetics)"
+    },
+    "checked": "2026-12-02"
+  },
+  "enhancer": {
+    "word": {
+      "es": "potenciador",
+      "en": "enhancer"
+    },
+    "gloss": {
+      "es": "un tramo de ADN que aumenta la lectura de un gen, a veces desde lejos",
+      "en": "a stretch of DNA that increases the reading of a gene, sometimes from far away"
+    },
+    "wikipedia": {
+      "es": "Enhancer",
+      "en": "Enhancer (genetics)"
+    },
+    "checked": "2026-12-02"
+  },
+  "ltr": {
+    "word": {
+      "es": "repetición terminal larga (LTR)",
+      "en": "long terminal repeat (LTR)"
+    },
+    "gloss": {
+      "es": "la secuencia repetida en cada extremo de la copia de un retrovirus en el genoma",
+      "en": "the sequence repeated at each end of a retrovirus's copy in the genome"
+    },
+    "wikipedia": {
+      "es": "Long terminal repeat",
+      "en": "Long terminal repeat"
+    },
+    "checked": "2026-12-02"
+  },
+  "neuralCrest": {
+    "word": {
+      "es": "cresta neural",
+      "en": "neural crest"
+    },
+    "gloss": {
+      "es": "un grupo de células del embrión del que salen, entre otras, las células de pigmento, que luego viajan por el cuerpo",
+      "en": "a group of cells of the embryo that gives rise to pigment cells, among others, which then travel through the body"
+    },
+    "wikipedia": {
+      "es": "Cresta neural",
+      "en": "Neural crest"
+    },
+    "checked": "2026-12-02"
+  },
+  "penetrance": {
+    "word": {
+      "es": "penetrancia",
+      "en": "penetrance"
+    },
+    "gloss": {
+      "es": "la parte de los individuos con un genotipo que muestran su efecto",
+      "en": "the share of individuals with a genotype that show its effect"
+    },
+    "wikipedia": {
+      "es": "Penetrancia genética",
+      "en": "Penetrance"
+    },
+    "checked": "2026-12-02"
+  },
+  "haploinsufficiency": {
+    "word": {
+      "es": "haploinsuficiencia",
+      "en": "haploinsufficiency"
+    },
+    "gloss": {
+      "es": "cuando una sola copia buena de un gen no basta y el heterocigoto se nota",
+      "en": "when one good copy of a gene is not enough, and the heterozygote shows it"
+    },
+    "wikipedia": {
+      "es": "Dominancia (genética)",
+      "en": "Haploinsufficiency"
+    },
+    "checked": "2026-12-02"
+  },
+  "linkage": {
+    "word": {
+      "es": "ligamiento",
+      "en": "linkage"
+    },
+    "gloss": {
+      "es": "la tendencia de dos loci cercanos en un cromosoma a heredarse juntos",
+      "en": "the tendency of two loci close together on a chromosome to be inherited together"
+    },
+    "wikipedia": {
+      "es": "Ligamiento",
+      "en": "Genetic linkage"
+    },
+    "checked": "2026-12-02"
   }
 }
