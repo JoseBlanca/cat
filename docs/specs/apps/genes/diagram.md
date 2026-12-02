@@ -10,7 +10,9 @@ loci the new cat no longer shows, and where they act. The list of the
 eleven pages stays under the diagram.
 
 Written on 2 December 2026, on the branch `gene-diagram`. State:
-**approved by the owner on 2 December 2026**; revised for a first reader the same day; revised the same day
+**approved by the owner on 2 December 2026**; revised after a science review the same day (the foot note, the
+eyes under W, the marks of T under Ti<sup>A</sup>/Ti<sup>A</sup> and of
+L's line); revised for a first reader the same day; revised the same day
 after a spec-reviewer and after an architecture-reviewer of the design,
 and a draft before that. The four points it left to the owner were
 decided the same day (section 10). No code. The argument for how it is built is the design,
@@ -70,12 +72,15 @@ this spec reads alone, in the order they are used:
   words name the patches;
 - a **mark** is the gene pages' word, in brackets, for how sure a
   statement is (`gene-pages.md`, section 3), explained to the reader on
-  the page of explanations, at `/cat_coat/guide/#certainty`. Five are
+  the page of explanations, at `/cat_coat/guide/#certainty`. Eight are
   used here: [inferred], it fits the data on cats but nobody measured
   it; [classical breeding data], from breeding studies made before DNA;
   [not confirmed], no source shows it; [an assumption of this site],
   assumed so as to draw the cat; [proposed by the authors], put forward
-  as an explanation, not shown;
+  as an explanation, not shown; [stated by the source], stated without
+  the count that shows it; [by analogy], the general explanation or
+  another species' applied to the cat; [from the paper's abstract], a
+  paper read in its abstract alone;
 - `describeCat` writes what a cat looks like in words, for a screen
   reader; `LazyCat` is the gene pages' component that shows a place of
   the cat's size, with its name and description, and loads the
@@ -321,6 +326,7 @@ the gene pages' words (`gene-pages.md`, section 3):
 | B in an orange area (rule 1) | `inferred`, [deducido] / [inferred] | research 11.3, O; 11.5 |
 | O under c/c | `inferred` | research 11.3, C: that c/c masks O "follows from the biochemistry" |
 | Sp under Ti<sup>A</sup>/Ti<sup>A</sup> | `classical`, `unverified` | research 11.3, Ti; 11.4; 11.5 |
+| T under Ti<sup>A</sup>/Ti<sup>A</sup> | `stated`, [lo afirma la fuente] / [stated by the source] | research 11.3, T: "cat, stated by [R14]… no cross was counted for it there"; the interaction of the gene pages carries the same mark |
 | T and Sp under Ti<sup>A</sup>/Ti<sup>+</sup> (rule 3) | `assumed`, [suposición de este sitio] / [an assumption of this site] | the research states it for Ti<sup>A</sup>/Ti<sup>A</sup> [R14]; for the heterozygote it is the chain's model, research 2.1, row 5, "broadly right" |
 | Sp under a blotched T class | `assumed` | research 11.4, Sp: on T<sup>M</sup> only, UNVERIFIED; the gene pages' `spottedNeedsMackerel` |
 
@@ -332,7 +338,12 @@ the core, an id per mark and no word:
 
 ```ts
 /** The research's mark of a hiding it does not show in cats. */
-export type HidingMark = "inferred" | "classical" | "unverified" | "assumed";
+export type HidingMark =
+  | "inferred"
+  | "classical"
+  | "unverified"
+  | "stated"
+  | "assumed";
 ```
 
 `AlleleInView` gains `hiddenMarks: readonly HidingMark[]`, empty when
@@ -417,7 +428,7 @@ it differs.
 | first open: XY, wild type | short-haired tabby with black stripes | none | |
 | W/w<sup>+</sup> | all white; the line that chance drew its eyes | hidden in this cat: O, A, B, C, D, I, T, Ti, Sp; KIT and L show | |
 | W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup> | all white, blue eyes | as above, but C shows: it sets the eyes | |
-| W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup> | all white; the line that chance drew its eyes; the line on C under white | as W/w<sup>+</sup>: C hidden, though it shows in W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup>. Under W the coat is white whatever C carries, so C shows only through the eyes: c<sup>s</sup>/c<sup>s</sup> forces blue eyes and c<sup>b</sup>/c<sup>s</sup> aqua (research 2.1, row 1), while for c<sup>b</sup>/c<sup>b</sup> under W the research has no data, so the site draws the eyes by chance as for C/C (`genotype-and-reaction-norm.md`, section 5, point 4), and C changes nothing drawn. The line `geneDiagram.eyesUnderW` says so to the student | |
+| W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup> | all white; the line that chance drew its eyes; the line on C under white | as W/w<sup>+</sup>: C hidden, though it shows in W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup>. Under W the coat is white whatever C carries, so C shows only through the eyes: c<sup>s</sup>/c<sup>s</sup> forces blue eyes, as c<sup>s</sup>/c does, which table 2.2 of the research draws as point, and c<sup>b</sup>/c<sup>s</sup> aqua (research 2.1, row 1), while for c<sup>b</sup>/c<sup>b</sup> and c<sup>b</sup>/c under W the research has no data, so the site draws the eyes by chance as for C/C (`genotype-and-reaction-norm.md`, section 5, point 4), and C changes nothing drawn. The line `geneDiagram.eyesUnderW` says so to the student | |
 | c/c | albino: white, pale blue eyes | hidden in this cat: KIT, O [inferred], A, B, D, I, T, Ti, Sp; C and L show | |
 | W/w<sup>+</sup> c/c | all white, pale blue eyes; the line on its two reasons, W (KIT) and c/c (TYR) | hidden in this cat: O, A, B, D, I, T, Ti, Sp; KIT, C and L show (section 10) | |
 | a/a | solid black | hidden in this cat: Ti, T, Sp | |
@@ -431,7 +442,7 @@ it differs.
 | XX O/o W/w<sup>+</sup> | all white; no line on the patches, since none shows | as W/w<sup>+</sup> | |
 | c<sup>s</sup>/c<sup>s</sup>, pointed | tabby point: pale body, dark striped points, blue eyes | none: B shows on the points, the pattern on the points | |
 | Ti<sup>A</sup>/Ti<sup>+</sup> | ticked with bars on the legs and tail | hidden in this cat: T [an assumption of this site], Sp [an assumption of this site] | Sp and T shown |
-| Ti<sup>A</sup>/Ti<sup>A</sup> | ticked | hidden in this cat: T, Sp [classical breeding data, not confirmed] | |
+| Ti<sup>A</sup>/Ti<sup>A</sup> | ticked | hidden in this cat: T [stated by the source], Sp [classical breeding data, not confirmed] | |
 | t<sup>b</sup>/t<sup>b</sup> | blotched | hidden in this cat: Sp [an assumption of this site] | |
 | S/w<sup>+</sup> | white spotting; the line that the amount of white is illustrative | none | |
 | narrow, 320 px | the editor, the cat and the diagram in one column, in that order; the diagram read downward, every box the full width: KIT, the pattern lane, the pigment lane, the row outside the order; a state takes two lines at most; nothing scrolls sideways | as wide | |
@@ -444,7 +455,9 @@ it differs.
 The diagram's words are in a file of their own,
 `src/data/i18n/geneDiagram.json`, so that the index does not grow by
 more than its own (the design, section 5). The Spanish speaks to the
-reader with "tú". Sources: research 11.3 for the order and the stages,
+reader with "tú". Sources: research 11.3 for the order and the stages, and
+research 10.4 and 10.5 for TYR before TYRP1 (tyrosinase "catalyzes the
+initial and rate limiting step"; TYRP1 acts later, on DHICA);
 R17 for KIT, R14 for the pattern, R2 for the switch; research 1.2 and
 11.2, O, for the patches; the others state no fact of genetics.
 
@@ -468,13 +481,13 @@ each is explained under the table.
 | `geneDiagram.stage.transport` | 5. El pigmento se lleva al pelo | 5. The pigment is carried into the hair |
 | `geneDiagram.outside.heading` | Fuera de este orden | Outside this order |
 | `geneDiagram.outside.I` | No se conoce su gen, ni su lugar en el orden. | Its gene is not known, nor its place in the order. |
-| `geneDiagram.outside.L` | Actúa en el folículo del pelo, no en las células de pigmento. | It acts in the hair follicle, not in the pigment cells. |
+| `geneDiagram.outside.L` | Actúa en el folículo del pelo, no en las células de pigmento. {marks} | It acts in the hair follicle, not in the pigment cells. {marks} |
 | `geneDiagram.noGene` | gen desconocido | gene unknown |
 | `geneDiagram.hidden` | oculto en este gato | hidden in this cat |
 | `geneDiagram.hiddenIn.orange` | oculto en las manchas naranjas | hidden in the orange patches |
 | `geneDiagram.hiddenIn.nonOrange` | oculto en las manchas no naranjas | hidden in the non-orange patches |
 | `geneDiagram.tortie` | Este gato es carey: en cada mancha, uno de sus dos cromosomas X se silenció al principio del desarrollo. Las manchas naranjas, rojas o crema, son aquellas en que sigue activo el X con O; las manchas no naranjas, aquellas en que sigue activo el X con o. Por eso un locus puede verse en unas manchas y no en las otras. | This cat is a tortoiseshell: in each patch, one of its two X chromosomes was silenced early in development. The orange patches, red or cream, are those where the X with O stayed active; the non-orange patches, those where the X with o did. So a locus can show in one kind of patch and not in the other. |
-| `geneDiagram.eyesUnderW` | Este gato es blanco por {W}, sea cual sea su locus C. C solo se ve en sus ojos cuando los fija: {cs}/{cs} los da azules y {cb}/{cs}, aguamarina. Con los demás genotipos, el azar y genes que no modelamos deciden los ojos; con {cb}/{cb} bajo el blanco no hay datos, y este sitio no los fija. {assumed} | This cat is white because of {W}, whatever its C locus. C shows in its eyes only when it sets them: {cs}/{cs} makes them blue and {cb}/{cs} aqua. With the other genotypes, chance and genes we don't model decide the eyes; for {cb}/{cb} under white there are no data, and this site does not set them. {assumed} |
+| `geneDiagram.eyesUnderW` | Este gato es blanco por {W}, sea cual sea su locus C. C solo se ve en sus ojos cuando los fija: {cs}/{cs} y {cs}/{c} los dan azules, y {cb}/{cs}, aguamarina. Con los demás genotipos, el azar y genes que no modelamos deciden los ojos; con {cb}/{cb} o {cb}/{c} bajo el blanco no hay datos, y este sitio no los fija. {assumed} | This cat is white because of {W}, whatever its C locus. C shows in its eyes only when it sets them: {cs}/{cs} and {cs}/{c} make them blue, and {cb}/{cs} aqua. With the other genotypes, chance and genes we don't model decide the eyes; for {cb}/{cb} or {cb}/{c} under white there are no data, and this site does not set them. {assumed} |
 | `geneDiagram.twoReasons` | Este gato es blanco por dos razones, y cada una bastaría sola: no le llegan células de pigmento a la piel, por {W} (KIT) {proposal}, y no tiene una enzima que funcione, por {c}/{c} (TYR). TYR, además, le da los ojos azul pálido. | This cat is white for two reasons, each enough alone: no pigment cells reach its skin, because of {W} (KIT) {proposal}, and it has no working enzyme, because of {c}/{c} (TYR). TYR also gives it its pale blue eyes. |
 | `geneDiagram.catFailed` | No se pudo cargar el dibujo del gato. Recarga la página para verlo. | The drawing of the cat could not be loaded. Reload the page to see it. |
 | `geneDiagram.status.none` | En este gato se ven todos los loci. | Every locus shows in this cat. |
@@ -482,12 +495,14 @@ each is explained under the table.
 | `geneDiagram.status.hiddenIn.orange` | Ocultos en las manchas naranjas: {loci}. | Hidden in the orange patches: {loci}. |
 | `geneDiagram.status.hiddenIn.nonOrange` | Ocultos en las manchas no naranjas: {loci}. | Hidden in the non-orange patches: {loci}. |
 | `geneDiagram.list.heading` | Las once páginas | The eleven pages |
-| `geneDiagram.inferred` | El orden de este esquema se deduce de cómo unos loci ocultan o cambian a otros; ningún estudio ha seguido estos genes uno tras otro en el gato. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A. | The order of this diagram is worked out from how some loci hide or change others; no study has followed these genes one after another in the cat. {mark} Within one stage the order of the loci is not known, except that O acts after A. |
+| `geneDiagram.inferred` | El orden de este esquema se deduce de cómo unos loci ocultan a otros. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A, y TYR antes que TYRP1. | The order of this diagram is worked out from how some loci hide others. {mark} Within one stage the order of the loci is not known, except that O acts after A, and TYR before TYRP1. |
 
 The placeholders in braces are filled when the page runs. `{loci}` is
 the labels of the loci, "B (brown)", joined as the language
 joins a list, "A (agouti) and B (brown)" / "A (agutí) y B (marrón)", in
-the order of the diagram, each followed by its marks. `{mark}` is the
+the order of the diagram, each followed by its marks. `{marks}`, after L's line, is the marks of its statement on L's page,
+"[by analogy, from the paper's abstract]" (research 11.3, L: a general
+principle with mouse data, the abstract alone read). `{mark}` is the
 mark [inferred], "[deducido]" / "[inferred]", the words of
 `genePages.mark.inferred`; `{proposal}` is the mark [proposed by the
 authors], "[propuesta de los autores]"; `{assumed}` the mark [an
@@ -560,7 +575,7 @@ section 7, at WCAG 2.2 AA:
   `hiddenIn` null; XX O/o d/d at D, d shows, `hiddenIn` null;
   Ti<sup>A</sup>/Ti<sup>+</sup> at T and at Sp, hidden, marks `assumed`;
   Ti<sup>A</sup>/Ti<sup>A</sup> at Sp, marks `classical` and
-  `unverified`, and at T none; a/a Ti<sup>A</sup>/Ti<sup>A</sup> at Sp,
+  `unverified`, and at T, marks `stated`; a/a Ti<sup>A</sup>/Ti<sup>A</sup> at Sp,
   none; c/c at O, marks `inferred`; the line under
   a row after a press, on a narrow screen, marks "(hidden)" in the same
   rows. Every other row of that section keeps its answer, with
@@ -593,7 +608,8 @@ section 7, at WCAG 2.2 AA:
   patches" and three "hidden in the non-orange patches", and the line on
   the patches shows, and it does not for XX O/o W/w<sup>+</sup>; the
   line on C under white shows for W/w<sup>+</sup> and
-  W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup> and not for c/c; the line
+  W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup> and not for c/c, and under
+  W/w<sup>+</sup> c<sup>s</sup>/c the cat's eyes are blue and C shows; the line
   on the two reasons shows for W/w<sup>+</sup> c/c alone; the first
   mark, KIT's, is followed by the link to `/cat_coat/guide/#certainty`,
   and the opening has the link to `/cat_coat/guide/` and no paragraph on
