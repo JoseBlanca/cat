@@ -8,8 +8,10 @@
   border-block-start: 1px solid var(--color-border);
 }
 
-/* Breed and Colour side by side where both fit at 9rem; on a column
-   narrower than that, at 320 CSS px, Colour wraps under Breed. */
+/* Breed and Colour side by side only where each is 16rem wide, room for
+   the longest name of either list, "atigrado rayado marrón con blanco",
+   254 CSS px at 16 px on macOS; elsewhere Colour wraps under Breed and
+   each takes the column's width, so that no name is cut. */
 .selects {
   display: flex;
   flex-wrap: wrap;
@@ -18,7 +20,7 @@
 
 .field {
   display: flex;
-  flex: 1 1 9rem;
+  flex: 1 1 16rem;
   flex-direction: column;
   gap: var(--space-1);
   min-inline-size: 0;
@@ -39,7 +41,9 @@
   inline-size: 100%;
   min-block-size: var(--target-min);
   padding-block: var(--space-1);
-  padding-inline: var(--space-2) var(--space-8);
+  /* Narrow padding, so that the longest name fits the column at 320 CSS
+     px: 288 px less the border, the padding and the arrow's 24 px. */
+  padding-inline: var(--space-1) var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -60,7 +64,7 @@
 .selectBox::after {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: var(--space-3);
+  inset-inline-end: var(--space-2);
   padding: var(--space-1);
   border: solid currentcolor;
   border-width: 0 2px 2px 0;
@@ -83,8 +87,11 @@
 }
 
 /* Disabled, with "No breed" or a breed of one colour: its value stays
-   readable, in the disabled text, which keeps 4.5:1 (css.md). */
+   readable, in the disabled text on the page's background, the pair that
+   keeps 4.5:1 in both themes (tokens.test.ts); on the surface, the dark
+   theme's disabled text is 4.19:1. */
 .select:disabled {
+  background: var(--color-background);
   color: var(--color-text-disabled);
   opacity: 1;
 }

@@ -338,3 +338,41 @@ for (const language of ["en", "es"] as const) {
       .toBeGreaterThanOrEqual(0);
   });
 }
+
+for (const language of ["en", "es"] as const) {
+  for (const width of [1200, 320]) {
+    test(`in ${language}, at ${String(width)} px, no breed and no colour is cut in its closed select`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openBuilder(page, language, [1]);
+      const names = Object.entries(breeds)
+        .filter(
+          ([key]) =>
+            key.startsWith("breeds.breed.") ||
+            key.startsWith("breeds.variety."),
+        )
+        .map(([, entry]) => plain(entry, language));
+      for (const select of [
+        breedSelect(page, language),
+        colourSelect(page, language),
+      ]) {
+        // The widest name, in the select's own font, against the room for
+        // its text: its width less its border, its padding and the arrow.
+        const [widest, room] = await select.evaluate((element, names) => {
+          const style = getComputedStyle(element);
+          const context = document.createElement("canvas").getContext("2d");
+          if (context === null) return [Infinity, 0];
+          context.font = `${style.fontSize} ${style.fontFamily}`;
+          return [
+            Math.max(...names.map((name) => context.measureText(name).width)),
+            element.clientWidth -
+              parseFloat(style.paddingLeft) -
+              parseFloat(style.paddingRight),
+          ];
+        }, names);
+        expect(widest).toBeLessThanOrEqual(room);
+      }
+    });
+  }
+}
