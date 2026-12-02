@@ -488,7 +488,15 @@ why; the other option, leaving them off the diagram and only in the
 list, makes the diagram miss two of the eleven loci a student can
 toggle.
 
-**A in the pigment lane. Decided as recommended.** Research 11.3
+**A in the pigment lane. Decided as recommended; changed by the
+owner later on 2 December 2026:** A moves to the pattern lane, as its
+last step, "the pattern shows, or not"; O stands alone at the switch of
+the pigment type, first in the pigment lane, which is drawn on top; the
+steps lose their numbers, since the lanes are parallel branches after
+KIT. The placement is the spec's, section "Amendment of 2 December
+2026", "The lanes and their steps".
+
+**The first decision on A:** Research 11.3
 places ASIP with the pigment-type switch, after the pattern genes,
 which is the pigment lane; the builder's editor puts A in its pattern
 block, since it decides whether the pattern shows. Recommended: the

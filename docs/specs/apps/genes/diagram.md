@@ -129,11 +129,52 @@ list "The eleven pages" (`geneDiagram.list.heading`,
 link "what the marks mean" inside KIT's stage, whose mark stays. The
 outline runs 1, 2, 3 with no level skipped.
 
-**The lanes** (changes section 2, "How it is laid out", decided by the
-owner later the same day): the pigment lane is the top row and the
-pattern lane the row under it, KIT still across both and "Outside this
-order" still last; the HTML follows, so the order read, of the Tab key
-and of the announcement is KIT; A, O, C, B, D; Ti, T, Sp; I, L.
+**The lanes and their steps** (replaces the table of section 2, "The
+placement of each locus", and the grid of "How it is laid out"; decided
+by the owner later on 2 December 2026, in two changes). After KIT the
+two lanes are parallel branches, not stages of one sequence, so the
+steps lose their numbers. The pigment lane is the top row, the pattern
+lane the row under it; KIT stays across both, and "Outside this order"
+stays last. Each lane has a line under its name that says what it
+decides.
+
+| step | lane | loci, in this order | its words say | sources and marks |
+|---|---|---|---|---|
+| pigment cells reach the skin | both | KIT | as before, without "1." | research 11.2, KIT; R17; [proposed by the authors] |
+| the kind of pigment is chosen | pigment, first | O | with O the hair makes red pigment, so B, which changes only the dark pigment, is hidden in the red areas; and there the pattern shows even with a/a | research 11.3, O ("biochemically downstream of Asip and Mc1r", shown in cats; O hides B, [inferred]); 11.3, A ("a/a does not hide the pattern in orange areas"); 2.1 |
+| the enzymes make the pigment | pigment | C, B | as before | research 10.4, 10.5 |
+| the pigment is carried into the hair | pigment | D | as before | research 11.3 |
+| the pattern is laid down | pattern, first | Ti, T, Sp | as before | R14 |
+| the pattern shows, or not | pattern, last | A | with A the hairs of the light regions are banded, yellow for part of their growth; with a/a every hair is dark and the pattern is hidden, a "ghost pattern" | research 9.1 (the band, R48, R13), 9.3 and 11.3, A (the ghost pattern, R13, shown in cats) |
+| outside this order | under both | I, L | as before | as before |
+
+A moves from the pigment lane to the pattern lane: ASIP switches the
+pigment type, but what a student sees it do is show or hide the pattern
+(research 11.3, A), and O, which acts below it, stands alone at the
+switch. The placement file, `diagram.json`, gains the step `banding`
+for A. The order read, of the Tab key and of the announcement, is the
+order seen: KIT; O, C, B, D; Ti, T, Sp, A; I, L.
+
+On a wide screen the grid has four columns: KIT, and the three steps of
+a lane, the pattern lane's two in the first two. On a narrow one, one
+column, as before.
+
+| key | es | en |
+|---|---|---|
+| `geneDiagram.lane.pigment.about` | Qué pigmento se fabrica y cómo llega al pelo. | Which pigment is made, and how it reaches the hair. |
+| `geneDiagram.lane.pattern.about` | Dónde irá el pelo oscuro, y si se ve. | Where the dark hair goes, and whether it shows. |
+| `geneDiagram.stage.cells` | Las células de pigmento llegan a la piel {proposal} | Pigment cells reach the skin {proposal} |
+| `geneDiagram.stage.switch` | Se elige el tipo de pigmento. Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas {inferred}, y en ellas el dibujo se ve aunque el gato sea {a}/{a}. | The kind of pigment is chosen. With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas {inferred}, and there the pattern shows even in an {a}/{a} cat. |
+| `geneDiagram.stage.enzymes` | Las enzimas fabrican el pigmento | Enzymes make the pigment |
+| `geneDiagram.stage.transport` | El pigmento se lleva al pelo | The pigment is carried into the hair |
+| `geneDiagram.stage.pattern` | Se traza el dibujo: qué zonas de la piel harán pelo oscuro | The pattern is laid down: which regions of the skin will make dark hair |
+| `geneDiagram.stage.banding` | El dibujo se ve, o no. Con {A}, los pelos de las zonas claras tienen bandas: son amarillos durante parte de su crecimiento. Con {a}/{a}, todos los pelos son oscuros y el dibujo queda oculto, un «dibujo fantasma». | The pattern shows, or not. With {A}, the hairs of the light regions are banded: yellow for part of their growth. With {a}/{a}, every hair is dark and the pattern is hidden, a "ghost pattern". |
+| `geneDiagram.inferred` | El orden dentro de cada rama, Pigmento y Dibujo, se deduce de cómo unos loci ocultan a otros. {mark} Dentro de un paso no se conoce el orden de los loci, salvo que TYR actúa antes que TYRP1. | The order within each branch, Pigment and Pattern, is worked out from how some loci hide others. {mark} Within one step the order of the loci is not known, except that TYR acts before TYRP1. |
+
+"O acts after A" leaves the foot note: O and A are no longer in one
+lane, and the O step says what that order does to a cat. `{inferred}`
+is the mark [inferred]; `{O}`, `{A}`, `{a}` are the alleles in their
+notation.
 
 **A box** (replaces the paragraph of section 2 that begins "Each
 **locus** is one box"). The box is no longer a link. It holds, in this
