@@ -328,7 +328,10 @@ test("the term of a popover reaches its link by the Tab key", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   await openBuilder(page, "en");
   await infoButton(page, "en", "B").click();
-  // After the heading, Tab reaches the first term, the enzyme of B's line.
+  // After the heading, Tab reaches its link to the gene page, then the
+  // first term, the enzyme of B's line.
+  await page.keyboard.press("Tab");
+  await expect(locusHeading(page, "en", "B").getByRole("link")).toBeFocused();
   await page.keyboard.press("Tab");
   const term = termButton(page, "en", GLOSSARY["enzyme"]?.word.en ?? "");
   await expect(term).toBeFocused();
@@ -502,15 +505,23 @@ for (const language of ["en", "es"] as const) {
   test(`in ${language}, at 320 px an open popover fits the window, and closing its summary closes it and puts the focus on the row's info button`, async ({
     page,
     makeAxeBuilder,
+    browserName,
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openBuilder(page, language);
     const button = infoButton(page, language, "C");
     await button.click();
     const under = row(page, language, "C");
-    // The summary's terms come after the row's info button in the order
-    // of the Tab key, the enzyme of C's line first.
+    // The summary's heading, a link to the gene page, then its terms come
+    // after the row's info button in the order of the Tab key, the enzyme
+    // of C's line first. WebKit's Tab key passes over links by default.
     await button.focus();
+    if (browserName !== "webkit") {
+      await page.keyboard.press("Tab");
+      await expect(
+        under.getByRole("heading", { level: 4 }).getByRole("link"),
+      ).toBeFocused();
+    }
     await page.keyboard.press("Tab");
     await expect(
       under.getByRole("button", {

@@ -698,7 +698,9 @@ describe("the locus the user moved to (section 7)", () => {
     const summary = document.getElementById(
       aNarrow?.getAttribute("aria-controls") ?? "",
     );
-    expect(summary?.querySelector("h4")?.textContent).toBe("Locus A (agouti)");
+    expect(summary?.querySelector("h4 > a")?.getAttribute("aria-label")).toBe(
+      "Locus A (agouti) (opens in a new tab)",
+    );
     expect(group("A (agouti)").contains(summary)).toBe(true);
     act(() => {
       aNarrow?.click();
@@ -817,11 +819,36 @@ describe("the summary of a gene", () => {
     );
   });
 
-  test("its heading is plain text, and it holds no link", () => {
-    drawSummary("C", wildType("XY"));
-    const heading = container.querySelector("h3");
-    expect(heading?.textContent).toBe("Locus C (colour)");
-    expect(container.querySelectorAll("a")).toHaveLength(0);
+  test("its heading is the one link, to the locus's page in the page's language, in a new tab", () => {
+    // Vitest gives BASE_URL "/"; the site's base is set as the build sets it.
+    vi.stubEnv("BASE_URL", "/cat_coat/");
+    try {
+      drawSummary("C", wildType("XY"));
+      const links = container.querySelectorAll("a");
+      expect(links).toHaveLength(1);
+      const link = container.querySelector("h3 > a");
+      expect(link).toBe(links[0]);
+      expect(link?.getAttribute("href")).toBe("/cat_coat/gene/C/?lang=en");
+      expect(link?.getAttribute("target")).toBe("_blank");
+      expect(link?.getAttribute("aria-label")).toBe(
+        "Locus C (colour) (opens in a new tab)",
+      );
+      draw(
+        createElement(GeneSummary, {
+          locus: "KIT",
+          genotype: wildType("XY"),
+          language: "es",
+          headingLevel: 4,
+        }),
+      );
+      const spanish = container.querySelector("h4 > a");
+      expect(spanish?.getAttribute("href")).toBe("/cat_coat/gene/KIT/?lang=es");
+      expect(spanish?.getAttribute("aria-label")).toBe(
+        "Locus KIT (blanco) (se abre en una pestaña nueva)",
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   test("every appearance of a term is a button named by its word, closed", () => {

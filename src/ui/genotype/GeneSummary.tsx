@@ -1,8 +1,9 @@
 /**
  * The summary of the gene of one locus (`docs/specs/ui/genotype-editor.md`,
- * section 7, amendment C): its heading, this cat's genotype there, one
- * line on what the gene does, and one short line per allele on what the
- * cat looks like, the alleles this cat carries marked in words, "in this
+ * section 7, amendment C): its heading, a link to the locus's gene page
+ * in a new tab (`docs/specs/apps/genes/page.md`, section 4), this cat's
+ * genotype there, one line on what the gene does, and one short line per
+ * allele on what the cat looks like, the alleles this cat carries marked in words, "in this
  * cat" when they show and "in this cat, hidden" when they do not, as
  * `allelesInView` of the core decides. The texts are `genes.json`'s; each
  * technical word is a button that opens its definition. The chromosome,
@@ -14,6 +15,7 @@
  */
 import type { ReactElement, Ref } from "react";
 import genes from "../../data/i18n/genes.json";
+import ui from "../../data/i18n/ui.json";
 import type { Genotype } from "../../core/genotype.ts";
 import { ALLELES, type AlleleOf, type LocusId } from "../../core/loci.ts";
 import { allelesInView, reactionNorm } from "../../core/reactionNorm.ts";
@@ -32,6 +34,8 @@ import {
 } from "../text/formatMessage.tsx";
 import { glossaryTerms } from "../text/glossary.tsx";
 import { entryOf, locusLabelEntry } from "../text/texts.ts";
+import { genePageHref } from "../siteLinks.ts";
+import { ExternalLink } from "../widgets/ExternalLink.tsx";
 import styles from "./GeneSummary.module.css";
 
 /** The key of a gene's one line, built from the locus's id: `genes.A.molecular`. */
@@ -58,7 +62,10 @@ export interface GeneSummaryProps {
   readonly language: Language;
   /** The level of its heading: 3 in the panel, 4 under a row of the editor. */
   readonly headingLevel: 3 | 4;
-  /** Its heading, which the panel gives the focus to. */
+  /**
+   * Its heading, which the panel gives the focus to; the link inside it
+   * is reached by the Tab key from there.
+   */
   readonly headingRef?: Ref<HTMLHeadingElement>;
 }
 
@@ -84,6 +91,9 @@ export function GeneSummary({
     ]),
   );
   const Heading = headingLevel === 3 ? "h3" : "h4";
+  const heading = say("genes.panel.locus", {
+    locus: formatMessage(locusLabelEntry(locus), language),
+  });
 
   return (
     <div className={classOf(styles, "summary")}>
@@ -92,11 +102,12 @@ export function GeneSummary({
         tabIndex={-1}
         className={classOf(styles, "heading")}
       >
-        {
-          say("genes.panel.locus", {
-            locus: formatMessage(locusLabelEntry(locus), language),
-          }).node
-        }
+        <ExternalLink
+          href={genePageHref(locus, language)}
+          label={heading}
+          name={heading}
+          newTab={formatMessage(ui["glossary.newTab"], language)}
+        />
       </Heading>
       <p className={classOf(styles, "thisCat")}>
         {
