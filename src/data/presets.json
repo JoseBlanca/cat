@@ -629,7 +629,7 @@
             "KIT": "wwt/wwt",
             "L": "L/L"
           },
-          "assumed": ["B", "D", "T"],
+          "assumed": ["B", "D", "T", "Ti"],
           "measured": {
             "A": 113,
             "KIT": 113,
@@ -653,7 +653,7 @@
             "KIT": "wwt/wwt",
             "L": "L/L"
           },
-          "assumed": ["D", "T"],
+          "assumed": ["D", "T", "Ti"],
           "measured": {
             "A": 113,
             "KIT": 113,
@@ -677,7 +677,7 @@
             "KIT": "wwt/wwt",
             "L": "L/L"
           },
-          "assumed": ["B", "T"],
+          "assumed": ["B", "T", "Ti"],
           "measured": {
             "A": 113,
             "KIT": 113,
@@ -701,7 +701,7 @@
             "KIT": "wwt/wwt",
             "L": "L/L"
           },
-          "assumed": ["T"],
+          "assumed": ["T", "Ti"],
           "measured": {
             "A": 113,
             "KIT": 113,

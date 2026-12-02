@@ -93,10 +93,10 @@ const ROWS: readonly Row[] = [
   ["nevaMasquerade.sealTabbyPoint", "o/Y A/A* B/B cs/cs D/D* i/i* TM/TM* Tiwt/Tiwt* sp/sp* wwt/wwt* l/l", "—", "standard", ["sunshine"]],
   ["nevaMasquerade.blueTabbyPoint", "o/Y A/A* B/B cs/cs d/d i/i* TM/TM* Tiwt/Tiwt* sp/sp* wwt/wwt* l/l", "—", "standard", ["sunshine"]],
   // Burmese
-  ["burmese.sable", "o/Y a/a B/B* cb/cb D/D* i/i TM/TM* TiA/TiA sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
-  ["burmese.champagne", "o/Y a/a b/b cb/cb D/D* i/i TM/TM* TiA/TiA sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
-  ["burmese.blue", "o/Y a/a B/B* cb/cb d/d i/i TM/TM* TiA/TiA sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
-  ["burmese.platinum", "o/Y a/a b/b cb/cb d/d i/i TM/TM* TiA/TiA sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
+  ["burmese.sable", "o/Y a/a B/B* cb/cb D/D* i/i TM/TM* TiA/TiA* sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
+  ["burmese.champagne", "o/Y a/a b/b cb/cb D/D* i/i TM/TM* TiA/TiA* sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
+  ["burmese.blue", "o/Y a/a B/B* cb/cb d/d i/i TM/TM* TiA/TiA* sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
+  ["burmese.platinum", "o/Y a/a b/b cb/cb d/d i/i TM/TM* TiA/TiA* sp/sp wwt/wwt L/L", BURMESE, "partly", ["burmese", "burmeseLines"]],
   // Tonkinese
   ["tonkinese.naturalMink", "o/Y a/a B/B* cb/cs D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp wwt/wwt L/L", TONKINESE, "partly", []],
   ["tonkinese.naturalSolid", "o/Y a/a B/B* cb/cb D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp wwt/wwt L/L", TONKINESE, "partly", []],

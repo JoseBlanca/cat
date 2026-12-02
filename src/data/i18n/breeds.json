@@ -119,8 +119,8 @@
     "sources": ["R87", "research 12.2", "research 12.11"]
   },
   "breeds.note.burmese": {
-    "es": "Ti (<en>ticked</en>) es la excepción a «el resto sigue el estándar»: ningún estándar lo fija. {TiATiA} es lo que llevaban 11 de 13 burmeses analizados, el genotipo más probable, y en un pelaje liso el <en>ticked</en> no se ve en ningún caso.",
-    "en": "Ti (ticked) is the exception to \"the rest follows the standard\": no standard sets it. {TiATiA} is what 11 of 13 Burmese tested carried, the likelier genotype, and on a solid coat ticking does not show either way.",
+    "es": "Ningún estándar fija Ti (<en>ticked</en>): el constructor pone {TiATiA}, lo que llevaban 11 de 13 burmeses analizados, el genotipo más probable, y en un pelaje liso el <en>ticked</en> no se ve en ningún caso.",
+    "en": "No standard sets Ti (ticked): the builder puts {TiATiA}, what 11 of 13 Burmese tested carried, the likelier genotype, and on a solid coat ticking does not show either way.",
     "sources": ["R14", "research 11.3", "research 12.3"]
   },
   "breeds.note.spots": {
