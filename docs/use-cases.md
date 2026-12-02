@@ -122,8 +122,9 @@ cat the class knows, has them read its genotype row by row, and changes
 one locus to make another variety: from the Siamese's B/B, b/b at B for
 a chocolate point, two presses, one on each toggle; or
 shows that a breed is a genotype fixed by selection at some loci and
-free at others. A breed replaces the genotype the user had, and a
-button brings that cat back. A line under the menu says how sure that genotype is:
+free at others. A breed replaces the genotype the user had, and
+nothing brings that cat back: choosing "No breed" keeps the breed's
+alleles. A line under the menu says how sure that genotype is:
 which loci were measured in genotyped cats of the breed, which follow
 the breed standard and which are assumed. Specified on 2 December 2026
 ([`docs/specs/ui/breed-menu.md`](specs/ui/breed-menu.md), revised).

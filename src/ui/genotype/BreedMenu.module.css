@@ -1,5 +1,5 @@
-/* The breed menu under the editor: the two selects, the way back and the
-   line, set apart from the editor's blocks by a rule above them. */
+/* The breed menu under the editor: the two selects and the line, set
+   apart from the editor's blocks by a rule above them. */
 .menu {
   display: flex;
   flex-direction: column;

@@ -19,10 +19,6 @@
     "es": "Si eliges una raza, cambian todos los alelos y los cromosomas sexuales.",
     "en": "Choosing a breed replaces every allele and the sex chromosomes."
   },
-  "breeds.back": {
-    "es": "Volver al gato de antes",
-    "en": "Back to the cat before"
-  },
   "breeds.rating.established": {
     "es": "Establecido: se midió cada locus que fija la raza",
     "en": "Established: every locus the breed fixes was measured",
@@ -83,10 +79,6 @@
   "breeds.announce.left": {
     "es": "El genotipo ya no es el de la raza elegida.",
     "en": "The genotype is no longer the breed's."
-  },
-  "breeds.announce.back": {
-    "es": "De vuelta al gato de antes. {cat}",
-    "en": "Back to the cat before. {cat}"
   },
   "breeds.breed.abyssinian": {
     "es": "Abisinio",

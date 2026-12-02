@@ -61,13 +61,6 @@ function colourSelect(page: Page, language: Language): Locator {
   });
 }
 
-function backButton(page: Page, language: Language): Locator {
-  return page.getByRole("button", {
-    name: said("breeds.back", language),
-    exact: true,
-  });
-}
-
 /** The toggle of an allele, with the value it should show. */
 async function expectAllele(
   page: Page,
@@ -109,7 +102,6 @@ for (const language of ["en", "es"] as const) {
     await expect(
       page.getByText(said("breeds.hint", language), { exact: true }),
     ).toBeVisible();
-    await expect(backButton(page, language)).toHaveCount(0);
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 
     const announced = await recordAnnouncements(page);
@@ -130,7 +122,6 @@ for (const language of ["en", "es"] as const) {
       page.getByText(SIAMESE_LINE[language], { exact: true }),
     ).toBeVisible();
     await expect(breed).toHaveAccessibleDescription(SIAMESE_LINE[language]);
-    await expect(backButton(page, language)).toBeVisible();
     await expect.poll(announced).toEqual([
       said("breeds.announce.chosen", language, {
         entry: `${named("breed", "siamese", language)}, ${named("variety", "sealPoint", language)}`,
@@ -149,7 +140,7 @@ for (const language of ["en", "es"] as const) {
       .toEqual([said("breeds.announce.none", language)]);
   });
 
-  test(`in ${language}, a press of B's first toggle sets No breed, removes the way back and says so; choosing the Siamese again gives B/B, and its chocolate point b/b`, async ({
+  test(`in ${language}, a press of B's first toggle sets No breed and says so; choosing the Siamese again gives B/B, and its chocolate point b/b`, async ({
     page,
     makeAxeBuilder,
   }) => {
@@ -166,7 +157,6 @@ for (const language of ["en", "es"] as const) {
     ).click();
     await expect(breed).toHaveValue("");
     await expect(colourSelect(page, language)).toBeDisabled();
-    await expect(backButton(page, language)).toHaveCount(0);
     await expect
       .poll(async () => (await announced()).at(-1) ?? "")
       .toMatch(
@@ -206,7 +196,7 @@ for (const language of ["en", "es"] as const) {
 }
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, an XX cat with b/b, then the Siamese and the Burmese, then the way back: the XX cat with b/b, No breed, the focus on Breed, announced`, async ({
+  test(`in ${language}, an XX cat with b/b, then the Siamese, then No breed: the Siamese's genotype stays, announced`, async ({
     page,
     makeAxeBuilder,
   }) => {
@@ -216,33 +206,26 @@ for (const language of ["en", "es"] as const) {
     await setPair(page, language, "B", "b", "b");
     const breed = breedSelect(page, language);
     await breed.selectOption({ label: named("breed", "siamese", language) });
-    await breed.selectOption({ label: named("breed", "burmese", language) });
-    await expectAllele(page, language, "C", 1, "cb");
+    await expectAllele(page, language, "B", 1, "B");
     const announced = await recordAnnouncements(page);
-    await backButton(page, language).click();
-    await expectAllele(page, language, "B", 1, "b");
-    await expectAllele(page, language, "B", 2, "b");
-    await expectAllele(page, language, "C", 1, "C");
+    // No way back (breed-menu.md, decision 10): "No breed" changes only
+    // the menu, and the cat the user built is gone.
+    await breed.selectOption("");
+    await expect(breed).toHaveValue("");
+    await expect
+      .poll(announced)
+      .toEqual([said("breeds.announce.none", language)]);
+    await expectAllele(page, language, "B", 1, "B");
+    await expectAllele(page, language, "B", 2, "B");
+    await expectAllele(page, language, "C", 1, "cs");
     const complement = text("genotypeEditor.complement", language);
     await expect(toggle(page, complement)).toHaveAccessibleName(
-      toggleName(complement, text("complement.XX", language)),
+      toggleName(complement, text("complement.XY", language)),
     );
-    await expect(breed).toHaveValue("");
-    await expect(breed).toBeFocused();
-    await expect(backButton(page, language)).toHaveCount(0);
-    // The Burmese, a/a with no orange, leaves nothing to chance; the
-    // tortoiseshell leaves its patches and its warmth, so the row of four
-    // other cats appears, and the announcement says so (screen.md,
-    // section 9).
-    await expect.poll(announced).toEqual([
-      `${said("breeds.announce.back", language, {
-        cat: text("builder.announce.changed", language),
-      })} ${text("builder.announce.othersShown", language)}`,
-    ]);
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   });
 
-  test(`in ${language}, the Tab key reaches Breed after the L row's info button, then Colour, then the way back`, async ({
+  test(`in ${language}, the Tab key reaches Breed after the L row's info button, then Colour`, async ({
     page,
   }) => {
     await openBuilder(page, language, [1]);
@@ -261,8 +244,6 @@ for (const language of ["en", "es"] as const) {
     await expect(breedSelect(page, language)).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(colourSelect(page, language)).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(backButton(page, language)).toBeFocused();
   });
 }
 

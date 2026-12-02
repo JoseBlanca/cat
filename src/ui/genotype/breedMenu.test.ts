@@ -4,13 +4,13 @@
  * amended on 2 December 2026): each label names its select, the line
  * describes both, Breed lists "No breed" and the breeds sorted in the
  * page's language, Colour lists the chosen breed's varieties and is
- * disabled when there is nothing to choose, and the way back shows only
- * with a cat before and gives the focus to Breed. What the keyboard does
+ * disabled when there is nothing to choose, and no button follows the
+ * selects, since there is no way back (decision 10). What the keyboard does
  * in a real browser is tested in the flows of e2e/.
  */
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import breedListJson from "../../data/breedList.json";
 import { type BreedListing, readBreedList } from "../../core/presets.ts";
 import notesJson from "../../data/i18n/breedNotes.json";
@@ -55,8 +55,6 @@ afterEach(() => {
 function draw(
   entry: string | null,
   language: "es" | "en",
-  canGoBack = false,
-  onBack: () => void = () => undefined,
   { loaded = true, failed = false } = {},
 ): void {
   act(() => {
@@ -70,10 +68,8 @@ function draw(
             : (BREED_DATA.presets.get(entry) ?? null),
         data: loaded ? BREED_DATA : null,
         failed,
-        canGoBack,
         onWarm: () => undefined,
         onChoose: () => undefined,
-        onBack,
         language,
       }),
     );
@@ -165,29 +161,20 @@ describe("the breed menu", () => {
     expect(colour.disabled).toBe(true);
   });
 
-  test("the way back shows only with a cat before, and its press gives the focus to Breed", () => {
+  test("no button follows the selects, with an entry chosen", () => {
     draw("siamese.sealPoint", "en");
     expect(container.querySelector("button")).toBeNull();
-    const onBack = vi.fn();
-    draw("siamese.sealPoint", "en", true, onBack);
-    const button = container.querySelector("button");
-    expect(button?.textContent).toBe("Back to the cat before");
-    act(() => {
-      button?.click();
-    });
-    expect(onBack).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(selectNamed("Breed"));
   });
 
   test("a choice made before the data arrives shows in the selects, and the line says it loads", () => {
-    draw("siamese.bluePoint", "en", false, () => undefined, { loaded: false });
+    draw("siamese.bluePoint", "en", { loaded: false });
     expect(selectNamed("Breed").value).toBe("siamese");
     expect(selectNamed("Colour").value).toBe("siamese.bluePoint");
     expect(container.textContent).toContain("Loading the breed's genotype…");
   });
 
   test("a failed download says the breed data could not be loaded", () => {
-    draw(null, "es", false, () => undefined, { loaded: false, failed: true });
+    draw(null, "es", { loaded: false, failed: true });
     expect(container.textContent).toContain(
       "No se pudieron cargar los datos de las razas.",
     );
