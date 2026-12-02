@@ -169,8 +169,16 @@
 /* "Why?": the browser's own disclosure, its summary a target of 24 CSS
    px at least (WCAG 2.5.8), underlined in the accent so that it is told
    from the text by more than its colour (WCAG 1.4.1). */
-/* Its paragraphs, the text and the notes, apart as the notes were. */
 .why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Its paragraphs, the text and the notes, apart as the notes were: in
+   a block of their own, since a <details> does not lay out its content
+   as a flex box in every engine. */
+.whyText {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

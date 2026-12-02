@@ -311,19 +311,21 @@ export function BuilderApp({
                     <summary className={classOf(styles, "whySummary")}>
                       {say(builder["builder.others.why"]).node}
                     </summary>
-                    <p>
-                      {
-                        say(builder["builder.others.whyText"], {
-                          W: alleleMessage("KIT", "W"),
-                        }).node
-                      }
-                    </p>
-                    {/* With the row, the notes are here, after the text
+                    <div className={classOf(styles, "whyText")}>
+                      <p>
+                        {
+                          say(builder["builder.others.whyText"], {
+                            W: alleleMessage("KIT", "W"),
+                          }).node
+                        }
+                      </p>
+                      {/* With the row, the notes are here, after the text
                         of "Why?", each its own paragraph (section 9,
                         "The notes inside Why?"). */}
-                    {notes.map((note) => (
-                      <p key={note.key}>{note.message.node}</p>
-                    ))}
+                      {notes.map((note) => (
+                        <p key={note.key}>{note.message.node}</p>
+                      ))}
+                    </div>
                   </details>
                 </div>
               </div>
