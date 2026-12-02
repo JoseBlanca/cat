@@ -70,7 +70,8 @@ In this order, top to bottom:
 5. **Show**: two radio buttons, "The expected proportions", the
    default, and "A random sample"; with the sample, the number of
    kittens, a whole number from 1 to 10,000, default 100, and the button
-   "New sample".
+   "New sample". Then a link, "See the kittens", to the table, which on
+   a phone lies far below.
 6. **The table** of the classes, its caption naming the loci in focus,
    one row per class in the order the core gives:
    - the drawing of the class's kitten, about 96 CSS pixels wide, named
@@ -87,7 +88,9 @@ In this order, top to bottom:
      the core, in integer arithmetic, half away from zero, so 73/200
      shows as 37 % and 27/200 as 14 %; floating point would round 29/200,
      14.5 %, down to 14;
-   - a bar whose length is the proportion;
+   - a bar whose length is the proportion; a bar of a small share is
+     still drawn, the outlined one never narrower than a hollow box of 10
+     CSS pixels and the filled one 3, so that the two kinds stay apart;
    - with a sample: the observed count and its bar, filled; the expected
      count n × p to one decimal and its bar, outlined. Each bar is in the
      column of its number, so the two are told apart by their column and
@@ -131,10 +134,10 @@ sample is drawn when the page loads.
 | linked | the core says linkage matters: "≈ … (approx.)" in the rows, the note on linkage; with a sample, the column of independent inheritance. A parent heterozygous at both with a grouping that hides the recombinants, KIT by dominance with w⁺/w<sup>g</sup>, shows exact fractions. Rounded, the rows need not add up to 100 %: the test cross by genotype shows 37, 14, 14 and 37, 102 %, and the note on linkage says why | swap a phase, see the proportions move |
 | uncertain grade | a class with S is drawn with one grade of white of its range; the drawing note says every drawing shares one environment | — |
 | sample | observed and expected counts and bars, "New sample" | change the size, draw a new sample, open the test |
-| counting | a sample of more than 1,000 kittens being drawn, 1,000 a frame: the table keeps the last sample of the same classes, "New sample" is inactive, `cross.sample.drawing`; the table is busy until its last row has the new counts (added in phase 3 of the plan, 2 December 2026) | wait |
+| counting | a sample of more than 1,000 kittens being drawn, 1,000 a frame: the table has no column of a sample and no χ² test, since the counts of the last sample would stand against the new proportions; `cross.sample.drawing` stands in their place; "New sample" is inactive; the table is busy until its last row has the new counts, and a row not yet reached has empty cells, never the last sample's counts (phase 3 of the plan; amended after the review of the screen, 2 December 2026) | wait |
 | filling | a table of many classes: its first 16 rows at once, then 24 a frame, the table busy meanwhile (phase 3) | scroll |
 | small expected | the test open, an expected count under 5: `cross.chi.small` | a larger sample |
-| sample size not valid | the field empty, 0, over 10,000 or not whole. React Aria's number field, the site's library of accessible controls, gives no number for an empty field and puts a number out of range back into it when the field loses the focus; the page keeps the last valid size meanwhile and shows `cross.sample.size.range` | type again |
+| sample size not valid | the field empty, 0, over 10,000 or not whole. An empty field keeps the last valid size and says `cross.sample.size.kept`; a number out of range is set to the nearest of 1 and 10,000, and the page says so, `cross.sample.size.set`, under the field and in the status region (amended after the review of the screen, 2 December 2026) | type again |
 | too many classes | over 256 classes: no table, `cross.tooMany` (or `.tooManyGenotype` when grouped by genotype) with the count | uncheck a locus, or group by dominance |
 | drawing not yet made | the place of the drawing, kept at its size and already named by its description | scroll |
 | XXY parent | cannot happen: the editors offer XX and XY only | — |
@@ -236,7 +239,10 @@ Source: research, section 6.
 | `cross.view.expected` | Las proporciones esperadas | The expected proportions |
 | `cross.view.sample` | Una muestra al azar | A random sample |
 | `cross.sample.size` | Número de crías | Number of kittens |
-| `cross.sample.size.range` | Escribe un número entero de 1 a 10 000. | Type a whole number from 1 to 10,000. |
+| `cross.sample.size.range` | Escribe un número entero de 1 a {max}. | Type a whole number from 1 to {max}. |
+| `cross.sample.size.set` | El número de crías tiene que estar entre 1 y {max}: se ha puesto en {size}. | The number of kittens must be from 1 to {max}: it was set to {size}. |
+| `cross.sample.size.kept` | Sin un número, la muestra sigue siendo de {size} crías. | With no number, the sample stays at {size} kittens. |
+| `cross.results.link` | Ver las crías | See the kittens |
 | `cross.sample.new` | Otra muestra | New sample |
 | `cross.sample.drawing` | Contando las crías de la muestra… | Counting the kittens of the sample… |
 | `cross.sample.note` | Cada muestra es un reparto al azar distinto, como lo serían las crías de otros cruces iguales; las proporciones esperadas no cambian. | Each sample is a different chance outcome, as the kittens of another, identical cross would be; the expected proportions do not change. |
@@ -333,6 +339,7 @@ Sources: domain spec, Cross mode; research, section 6 (*DKK4* 99 Mb from
 | key | es | en |
 |---|---|---|
 | `cross.announce.classes` | {count} clases de crías. | {count} classes of kittens. |
+| `cross.announce.after` | {action}. {result} | {action}. {result} |
 | `cross.announce.one` | Una sola clase de crías. | One class of kittens. |
 | `cross.announce.sample` | Nueva muestra de {n} crías. | New sample of {n} kittens. |
 | `cross.announce.tooMany` | Demasiadas clases para la tabla: {count}. | Too many classes for the table: {count}. |
@@ -357,9 +364,12 @@ carry their sources as `glossary.json` does.
 
 Beyond what React Aria gives:
 - **The order of the keyboard** follows section 1: the mother's editor,
-  her breed menu, her phase button; the father's; the checkboxes; the
-  two radio groups; the size and "New sample"; the box of the table;
-  "Show the χ² test".
+  her phase button, her breed menu; the father's; the checkboxes; the
+  two radio groups; the size and "New sample"; the link "See the
+  kittens", which takes a phone's user past the controls to the table;
+  the box of the table; "Show the χ² test". (Corrected on 2 December
+  2026 after the review of the screen: the phase line is drawn under the
+  editor, before the breed menu.)
 - **The box of the table**, which scrolls sideways on a narrow screen,
   is a named region, "Table of the kittens", that takes the focus, so a
   user of the keyboard alone can scroll it with the arrow keys (WCAG 2.2,
@@ -375,8 +385,18 @@ Beyond what React Aria gives:
 - **Announcements**: one polite line of status, said without moving the
   focus (4.1.3, status messages), at most one per action and 300 ms after
   the last change: the number of classes after a change of a parent, of
-  the focus or of the grouping; the new sample; too many classes. The
-  table itself is not read out.
+  the focus or of the grouping; the new sample, when it has been
+  counted, not when "New sample" is pressed; too many classes. The
+  table itself is not read out. As the builder does, the line starts
+  with what the user did: after a toggle, the toggle's new name, "Mother:
+  B (brown), first allele: b, chocolate. 4 classes of kittens."; after
+  the swap of a phase, the parent's new phase sentence; after a breed,
+  the breed's name (amended on 2 December 2026 after the review of the
+  screen).
+- **The class stays in sight**: on a narrow screen, where the table
+  scrolls sideways in its box, the column of the classes and its header
+  stay at the box's start, on the page's background, and the caption
+  stays above, so that a count is never seen without its class.
 - **The phase line** is a sentence, so it is read as meant; its
   button's name names the parent.
 - **Checking O** disables the sex checkbox with `cross.focus.oHasSex`
