@@ -200,6 +200,10 @@ review began:
   the gene pages' are, so a refused file shows the error bar and not a
   blank page; older than this piece, fixed in it at the owner's word of
   2 December 2026;
+- from the render review: an address with a section's anchor,
+  `/gene/O/#cats`, lands on that section once the page is drawn (today
+  it stays at the top in Chromium and WebKit), which the links of the
+  page of explanations and of the section list also need;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
