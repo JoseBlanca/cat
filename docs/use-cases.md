@@ -129,12 +129,40 @@ which loci were measured in genotyped cats of the breed, which follow
 the breed standard and which are assumed. Specified on 2 December 2026
 ([`docs/specs/ui/breed-menu.md`](specs/ui/breed-menu.md), revised).
 
+## The cross simulator
+
+A mother and a father, each with a genotype at every locus, and their
+kittens grouped by the loci the user chooses, each class drawn, with its
+exact proportion and, on request, a random sample counted beside it.
+Drafted on 2 December 2026
+([`docs/designs/cross-simulator.md`](designs/cross-simulator.md),
+[`docs/specs/apps/cross/screen.md`](specs/apps/cross/screen.md)).
+
+**C1. See the proportions of a cross.** A teacher projects B/b D/d ×
+B/b D/d grouped by B and D and shows 9:3:3:1, then the same cross by
+genotype, 1:2:1:2:4:2:1:2:1, to show what dominance hides; or a red
+father and a black mother, grouped by O, for tortoiseshell daughters and
+black sons, and the reciprocal cross. A student checks the fraction of
+their own Punnett square against the table.
+
+**C2. Test a sample against what is expected.** A teacher asks each
+student for a random sample of 100 or 200 kittens of a cross; each
+student gets a different one, compares the kittens counted in each class
+with those expected, and computes χ². The sample can be made larger to
+see the counts come closer to the proportions.
+
+**C3. See two linked genes.** A student crosses a cat heterozygous at
+KIT and L with one w⁺/w⁺ l/l, sees four classes that are not 1:1:1:1,
+swaps the phase of the heterozygous parent and sees the proportions
+exchange; with a sample, tests it against independent inheritance.
+
+**C4. Find what a parent hides.** A white parent, W/w⁺, crossed with a
+coloured one: half the kittens white, and among the coloured half the
+colours the white parent carried, drawn. Two classes drawn alike, both
+white, show an epistasis.
+
 ## Later
 
-- **The cross simulator**: two parents give the offspring, with their
-  fractions, and a litter of kittens, each a phenotype drawn with an
-  environment of its own. A teacher shows
-  9:3:3:1 or the tortoiseshell daughters of a red father.
 - **The problems**: genetics exercises for class, which a student solves
   and checks.
 - **A page on eye colour and the coat genes**: what decides the iris, and
