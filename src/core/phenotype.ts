@@ -9,7 +9,9 @@
  * migration of the pigment cells from the neural crest decides, with
  * other loci (research, sections 4.5 and 9.10), and the eyes of a cat
  * white by W, which the same migration to the iris decides, beside
- * polygenic effects (research, sections 2.1 and 4.1). Where no locus
+ * polygenic effects (research, sections 2.1 and 4.1), and the warmth of
+ * a coat that shows phaeomelanin, which is polygenic (research, section
+ * 7, problem 12). Where no locus
  * decides the eyes they are a fixed gold: iris colour there is polygenic
  * (research, table 2.2), the model leaves those genes out, and so it
  * draws one colour and leaves it out of the seed. `phenotype` reads the
@@ -103,6 +105,29 @@ export type PhenotypeEyes =
       readonly certainty: "illustrative";
     };
 
+/** A level of the warmth of the coat, 1 coolest to 5 warmest. */
+export type WarmthLevel = 1 | 2 | 3 | 4 | 5;
+
+/**
+ * The warmth of the coat: how red its phaeomelanin looks, in the banded
+ * ground of a tabby and in orange. Rufism is polygenic (research, section
+ * 7, problem 12), so the environment draws it; `none` where the coat
+ * shows no phaeomelanin, or has I, which pales it.
+ */
+export type PhenotypeWarmth =
+  | {
+      /** A white coat, a non-orange a/a coat, or a coat with I. */
+      readonly kind: "none";
+    }
+  | {
+      /** Drawn from the stream `warmth`. */
+      readonly kind: "drawn";
+      /** 1, a cool greyish tone, to 5, a warm reddish one. */
+      readonly level: WarmthLevel;
+      /** The five levels and their weights are illustrative. */
+      readonly certainty: "illustrative";
+    };
+
 /** One cat: its reaction norm and environment, and what they gave. */
 export interface Phenotype {
   /** The reaction norm it was made from, unchanged. */
@@ -113,6 +138,8 @@ export interface Phenotype {
   readonly white: PhenotypeWhite;
   /** Its eyes. */
   readonly eyes: PhenotypeEyes;
+  /** The warmth of its coat. */
+  readonly warmth: PhenotypeWarmth;
 }
 
 /**
@@ -136,6 +163,10 @@ export function phenotype(
         ? { kind: "none" }
         : white(norm.coat, environment.seed),
     eyes: eyes(norm, environment.seed),
+    warmth:
+      norm.coat.kind === "white"
+        ? { kind: "none" }
+        : warmth(norm.coat, environment.seed),
   };
 }
 
@@ -200,6 +231,31 @@ function white(coat: ColouredCoat, seed: Seed): PhenotypeWhite {
       };
     }
   }
+}
+
+const WARMTH_LEVELS = [1, 2, 3, 4, 5] as const;
+
+/**
+ * The warmth of a coloured coat, from the first value of the stream
+ * `warmth`: drawn where the coat shows phaeomelanin, an orange area or an
+ * agouti ground, and has no I (phenotype.md, "The warmth of the coat").
+ */
+function warmth(coat: ColouredCoat, seed: Seed): PhenotypeWarmth {
+  const showsPhaeomelanin = coat.orange.kind !== "none" || coat.agouti;
+  if (!showsPhaeomelanin || coat.silver !== "none") {
+    return { kind: "none" };
+  }
+  const index = weightedIndex(
+    stream(seed, "warmth"),
+    phenotypeData().warmth.weights,
+  );
+  const level = WARMTH_LEVELS[index];
+  if (level === undefined) {
+    throw new Error(
+      `cat_coat defect: no level of warmth at index ${String(index)}`,
+    );
+  }
+  return { kind: "drawn", level, certainty: "illustrative" };
 }
 
 /** The eyes: forced by TYR, the fixed gold, or drawn from the stream `eyes` under W. */
