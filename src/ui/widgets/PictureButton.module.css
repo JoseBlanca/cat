@@ -1,0 +1,28 @@
+/* The picture is the whole face: no border and no fill of its own, so
+   that the picture stands on the ground of what holds it. Its state is
+   told by the focus ring and a change of opacity, not by colour alone. */
+.button {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity var(--duration-fast);
+}
+
+.button[data-hovered] {
+  opacity: 0.85;
+}
+
+.button[data-pressed] {
+  opacity: 0.7;
+}
+
+.button[data-focus-visible] {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
