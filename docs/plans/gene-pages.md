@@ -162,6 +162,11 @@ review began:
   `page.md`, sections 3, 5 and 6, brought to the index's line as built
   (`genePages.index.item` with "What is known", and `.itemPlace` for I
   and Sp, whose gene line already says what is known);
+- from the React review: when the drawing's code fails to download,
+  the next cat to come near tries again (the failed load is not kept),
+  the preload after the page loads catches its own failure, and the
+  failure is said once, as a download that failed with "reload the
+  page", not as an error in the site's code;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
