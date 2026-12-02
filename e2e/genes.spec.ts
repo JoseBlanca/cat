@@ -11,6 +11,7 @@
  * language, and leaves the builder's cat as it was.
  */
 // Node, which runs the flows, imports JSON only with its type named.
+import geneDiagram from "../src/data/i18n/geneDiagram.json" with { type: "json" };
 import genePages from "../src/data/i18n/genePages.json" with { type: "json" };
 import home from "../src/data/i18n/home.json" with { type: "json" };
 import ui from "../src/data/i18n/ui.json" with { type: "json" };
@@ -53,7 +54,7 @@ function locusHeading(locus: string, language: Language): string {
 }
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the index lists the eleven loci in four blocks, each a link to its page with the language`, async ({
+  test(`in ${language}, the index lists the eleven pages in four blocks, each a link to its page with the language`, async ({
     page,
     makeAxeBuilder,
   }) => {
@@ -70,12 +71,17 @@ for (const language of ["en", "es"] as const) {
     await expect(page).toHaveTitle(
       genePages["genePages.index.title"][language],
     );
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+    // The list of the pages, under its heading, after the diagram
+    // (diagram.md, section 1).
+    const list = page.getByRole("region", {
+      name: geneDiagram["geneDiagram.list.heading"][language],
+    });
+    await expect(list.getByRole("heading", { level: 3 })).toHaveText(
       (["pigment", "pattern", "white", "hair"] as const).map(
         (block) => ui[`genotypeEditor.block.${block}`][language],
       ),
     );
-    const links = page.locator("main section").getByRole("link");
+    const links = list.getByRole("link");
     await expect(links).toHaveCount(LOCI.length);
     // No status on the index (the owner, 2 December 2026).
     await expect(page.getByRole("main")).not.toContainText(
