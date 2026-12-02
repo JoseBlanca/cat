@@ -10,7 +10,9 @@ loci the new cat no longer shows, and where they act. The list of the
 eleven pages stays under the diagram.
 
 Written on 2 December 2026, on the branch `gene-diagram`. State:
-**approved by the owner on 2 December 2026**; revised after a science review the same day (the foot note, the
+**approved by the owner on 2 December 2026**; revised after an accessibility review the same day (the arrows in
+forced colours, the announcement of a diagram that does not change, the
+diagram's heading); revised after a science review the same day (the foot note, the
 eyes under W, the marks of T under Ti<sup>A</sup>/Ti<sup>A</sup> and of
 L's line); revised for a first reader the same day; revised the same day
 after a spec-reviewer and after an architecture-reviewer of the design,
@@ -112,8 +114,10 @@ this spec reads alone, in the order they are used:
      words by `describeCat` of its phenotype. Under it, when the seed
      drew something in it, the line that says what chance decided, as on
      a gene page (`gene-pages.md`, section 4, `genePages.drawings.chance.*`);
-   - **the diagram**, a figure captioned "The order in which the coat
-     genes act" (section 2). Under it, only when the cat is a
+   - **the diagram**, a figure captioned by a heading level 3, "The
+     order in which the coat genes act", its lanes' headings level 4,
+     so that "Pattern" and "Pigment" are not read as more blocks of the
+     editor (section 2). Under it, only when the cat is a
      tortoiseshell with a coloured coat, the line that explains the two
      kinds of patch; only when the coat is white by W, the line on the C
      locus under white (section 5, `geneDiagram.eyesUnderW`); only when
@@ -413,7 +417,11 @@ section 7, where `allelesInView` is specified, with its tests.
   hidden. Within a part the loci follow the order of the diagram, each
   with its marks. For XX O/o a/a it is "Hidden in the orange patches:
   A (agouti) and B (brown) [inferred]. Hidden in the non-orange patches:
-  Ti (ticked), T (tabby) and Sp (spotted)." The focus stays on the toggle.
+  Ti (ticked), T (tabby) and Sp (spotted)." When the press leaves the
+  loci hidden in each part as they were, the toggle's new name is
+  followed by "The diagram does not change." (`geneDiagram.status.same`)
+  instead of the list, which a screen reader would otherwise repeat at
+  each press. The focus stays on the toggle.
 
 ## 5. The states
 
@@ -490,6 +498,7 @@ each is explained under the table.
 | `geneDiagram.eyesUnderW` | Este gato es blanco por {W}, sea cual sea su locus C. C solo se ve en sus ojos cuando los fija: {cs}/{cs} y {cs}/{c} los dan azules, y {cb}/{cs}, aguamarina. Con los demás genotipos, el azar y genes que no modelamos deciden los ojos; con {cb}/{cb} o {cb}/{c} bajo el blanco no hay datos, y este sitio no los fija. {assumed} | This cat is white because of {W}, whatever its C locus. C shows in its eyes only when it sets them: {cs}/{cs} and {cs}/{c} make them blue, and {cb}/{cs} aqua. With the other genotypes, chance and genes we don't model decide the eyes; for {cb}/{cb} or {cb}/{c} under white there are no data, and this site does not set them. {assumed} |
 | `geneDiagram.twoReasons` | Este gato es blanco por dos razones, y cada una bastaría sola: no le llegan células de pigmento a la piel, por {W} (KIT) {proposal}, y no tiene una enzima que funcione, por {c}/{c} (TYR). TYR, además, le da los ojos azul pálido. | This cat is white for two reasons, each enough alone: no pigment cells reach its skin, because of {W} (KIT) {proposal}, and it has no working enzyme, because of {c}/{c} (TYR). TYR also gives it its pale blue eyes. |
 | `geneDiagram.catFailed` | No se pudo cargar el dibujo del gato. Recarga la página para verlo. | The drawing of the cat could not be loaded. Reload the page to see it. |
+| `geneDiagram.status.same` | El esquema no cambia. | The diagram does not change. |
 | `geneDiagram.status.none` | En este gato se ven todos los loci. | Every locus shows in this cat. |
 | `geneDiagram.status.hidden` | Ocultos en este gato: {loci}. | Hidden in this cat: {loci}. |
 | `geneDiagram.status.hiddenIn.orange` | Ocultos en las manchas naranjas: {loci}. | Hidden in the orange patches: {loci}. |
@@ -536,7 +545,7 @@ section 7, at WCAG 2.2 AA:
   order of action, KIT; Ti, T, Sp; A, O, C, B, D; I, L; then the list's
   links. The cat takes no focus.
 - **What a screen reader hears** (1.3.1): the figure, named by its
-  caption; KIT's stage and its link; a heading level 3, "Pattern", and
+  caption, a heading level 3; KIT's stage and its link; a heading level 4, "Pattern", and
   a list of one stage with its three links; "Pigment", a list of three
   stages; "Outside this order", its two links each with its line. The
   stages are lists with their numbers in their words, and keep
@@ -549,12 +558,14 @@ section 7, at WCAG 2.2 AA:
 - **The order seen and the order read agree** (1.3.2): the grid of
   section 2 places the stages 1 to 5 in the order of the HTML, at every
   width. In forced colours the hatching goes, and the border and the
-  words stay.
+  words stay; the arrows and the lines of the lanes are drawn in the
+  system's text colour, so that they stay too.
 - **The name of a link** holds its visible words, in order (2.5.3), so
   that a user of speech control can say "B".
 - **The announcement** after a press (4.1.3): one message in the status
   region, the toggle's new name and then the hidden loci, in the order
-  of section 4, with their marks; nothing is
+  of section 4, with their marks, or "The diagram does not change." when
+  they are as before; nothing is
   announced when only the focus moves.
 - **The cat** (1.1.1): an image named "This cat", described by
   `describeCat`.
