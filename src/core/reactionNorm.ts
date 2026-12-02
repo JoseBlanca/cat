@@ -633,15 +633,44 @@ function eyesOf(tyr: TyrClass, kit: Alleles<KitAllele>): Eyes {
 export interface AlleleInView<L extends LocusId> {
   /** The allele, once even when the cat carries two copies. */
   readonly allele: AlleleOf[L];
-  /** Whether the allele shows in the cat; false when it is hidden. */
+  /** Whether the allele shows anywhere in the cat; false when it is hidden. */
   readonly shows: boolean;
+  /**
+   * On a tortoiseshell with a coloured coat, the kind of patch where the
+   * allele is hidden while it shows in the other; null otherwise.
+   */
+  readonly hiddenIn: AreaKind | null;
+  /**
+   * The marks of the rule that hides it, everywhere or in `hiddenIn`,
+   * when the research does not show that hiding in cats; empty when it
+   * shows everywhere, or is hidden by dominance or by a rule shown in
+   * cats.
+   */
+  readonly hiddenMarks: readonly HidingMark[];
 }
+
+/**
+ * A kind of patch of a tortoiseshell's coat: where the X with O stayed
+ * active, or where the X with o did (research, section 1.2, O).
+ */
+export type AreaKind = "orange" | "nonOrange";
+
+/**
+ * The research's mark of a hiding it does not show in cats
+ * (`docs/specs/apps/genes/diagram.md`, section 3, "The marks of a
+ * hiding"): `inferred`, it follows from what is known but nobody compared
+ * the cats; `classical`, from breeding studies made before DNA;
+ * `unverified`, no source shows it; `assumed`, assumed by this site so as
+ * to draw the cat.
+ */
+export type HidingMark = "inferred" | "classical" | "unverified" | "assumed";
 
 /**
  * The alleles the cat carries at `locus`, in order of dominance, each
  * with whether it shows, read from the reaction norm and its steps and
- * never from the genotype (`docs/architecture.md`, invariant 10). An
- * allele is hidden for one of three causes:
+ * never from the genotype (`docs/architecture.md`, invariant 10;
+ * `docs/specs/ui/genotype-editor.md`, section 7). An allele is hidden for
+ * one of these causes:
  * - dominance: in a pair x/y, x is hidden when the class of x/y equals
  *   the class of y/y, or, when x is not the wild type, the class of y
  *   with the wild type: a in A/a, c in c^s/c, w^g in S/w^g (research,
@@ -653,14 +682,22 @@ export interface AlleleInView<L extends LocusId> {
  * - c/c: the same when the albino step makes the coat white; c itself
  *   shows, and so does KIT's pair under W, but under c/c alone KIT's
  *   alleles are hidden too, since an albino coat shows no white spotting;
- * - epistasis within the pattern: on a coat with no orange area, a/a
- *   hides T, Ti and Sp; Ti^A/Ti^A and Ti^A/Ti+ hide T and Sp; and a
- *   blotched T class hides Sp, which acts on mackerel alone (research,
- *   section 2.1, rows 5 and 6). An orange area shows the pattern
- *   whatever A holds, so a/a hides none of them there;
- * - orange: a coat orange all over hides B, since TYRP1 acts on
- *   eumelanin alone, and A unless the cat has silver (research, section
- *   11.3, O; section 2.1, row 7).
+ * - in each area of a coloured coat (`areas`): a/a hides T, Ti and Sp
+ *   where the pattern does not show, an area that is not orange;
+ *   Ti^A/Ti^A and Ti^A/Ti+ hide T and Sp, and a blotched T class hides
+ *   Sp, which acts on mackerel alone (research, section 2.1, rows 4 to
+ *   6); an orange area hides B, since TYRP1 acts on eumelanin alone, and
+ *   A unless the cat has silver (research, section 11.3, O; section 2.1,
+ *   row 7).
+ *
+ * A locus hidden in every area is hidden; on a tortoiseshell, one hidden
+ * in one kind of patch alone shows, and `hiddenIn` names that kind. A
+ * hiding the research does not show in cats carries its marks
+ * (`docs/specs/apps/genes/diagram.md`, section 3, "The marks of a
+ * hiding"): of the rules in force in an area, one with no mark wins, else
+ * the first of `RULES`; a locus hidden in both kinds of patch takes the
+ * marks of each, since its hiding in one rests on that one's rule. An
+ * allele hidden by dominance carries none.
  *
  * A cat with W and c/c is white for two reasons, and both W and c show.
  *
@@ -671,16 +708,188 @@ export function allelesInView<L extends LocusId>(
   locus: L,
 ): readonly AlleleInView<L>[] {
   const { carried, hiddenByDominance } = pairAt(norm, locus);
-  const masked =
-    maskedByWhite(norm, locus) ||
-    maskedByPattern(norm, locus) ||
-    maskedByOrange(norm, locus);
+  const where = hidingOf(norm, locus);
   return ALLELES[locus]
     .filter((allele) => carried.includes(allele))
-    .map((allele) => ({
-      allele,
-      shows: !masked && !hiddenByDominance.has(allele),
-    }));
+    .map((allele): AlleleInView<L> => {
+      if (hiddenByDominance.has(allele)) {
+        return { allele, shows: false, hiddenIn: null, hiddenMarks: [] };
+      }
+      switch (where.kind) {
+        case "shows":
+          return { allele, shows: true, hiddenIn: null, hiddenMarks: [] };
+        case "hidden":
+          return {
+            allele,
+            shows: false,
+            hiddenIn: null,
+            hiddenMarks: where.marks,
+          };
+        case "hiddenIn":
+          return {
+            allele,
+            shows: true,
+            hiddenIn: where.area,
+            hiddenMarks: where.marks,
+          };
+      }
+    });
+}
+
+/**
+ * Where the rules other than dominance hide every allele of a locus: in
+ * no area, in every area, or in one kind of patch of a tortoiseshell;
+ * with the marks of the hiding.
+ */
+type Hiding =
+  | { readonly kind: "shows" }
+  | { readonly kind: "hidden"; readonly marks: readonly HidingMark[] }
+  | {
+      readonly kind: "hiddenIn";
+      readonly area: AreaKind;
+      readonly marks: readonly HidingMark[];
+    };
+
+/**
+ * The rules that hide every allele of a locus in one area of a coloured
+ * coat, in the order of the spec's table of marks, each with its marks;
+ * the rules shown in cats, with none, after them.
+ */
+type Rule =
+  | "orangeHidesB"
+  | "tickedHidesSp"
+  | "residualHidesTAndSp"
+  | "blotchedHidesSp"
+  | "solidHidesPattern"
+  | "tickedHidesT"
+  | "orangeHidesA";
+
+/** The marks of each rule (`diagram.md`, section 3, "The marks of a hiding"). */
+const RULE_MARKS: Readonly<Record<Rule, readonly HidingMark[]>> = {
+  // Research 11.3, O, "cat, inferred"; 11.5.
+  orangeHidesB: ["inferred"],
+  // Research 11.3, Ti, "classical; not tested with mapped loci (UNVERIFIED)".
+  tickedHidesSp: ["classical", "unverified"],
+  // Research 2.1, row 5: the chain's model for the heterozygote.
+  residualHidesTAndSp: ["assumed"],
+  // Research 11.4, Sp: on T^M only, UNVERIFIED.
+  blotchedHidesSp: ["assumed"],
+  // Research 11.3, A, shown in cats.
+  solidHidesPattern: [],
+  // Research 11.3, T, stated by [R14].
+  tickedHidesT: [],
+  // Research 11.3, O, shown in cats.
+  orangeHidesA: [],
+};
+
+/** The rules in the order of the table of marks: the first marked one wins. */
+const RULES: readonly Rule[] = [
+  "orangeHidesB",
+  "tickedHidesSp",
+  "residualHidesTAndSp",
+  "blotchedHidesSp",
+  "solidHidesPattern",
+  "tickedHidesT",
+  "orangeHidesA",
+];
+
+/**
+ * Where the rules other than dominance hide `locus`: the white coat's in
+ * the whole cat, and those of each area of a coloured coat.
+ */
+function hidingOf(norm: ReactionNorm, locus: LocusId): Hiding {
+  const { coat } = norm;
+  if (coat.kind === "white") {
+    if (!maskedByWhite(norm, locus)) {
+      return { kind: "shows" };
+    }
+    // c/c hides O by the biochemistry, which the research infers
+    // (section 11.3, C); W hides it in cats, and is surest when both act.
+    const inferred = locus === "O" && !stepOf(norm, "kit").stops;
+    return { kind: "hidden", marks: inferred ? ["inferred"] : [] };
+  }
+  const inAreas = areas(coat).map((area) => ({
+    kind: area.orange ? ("orange" as const) : ("nonOrange" as const),
+    marks: marksOfRules(rulesIn(norm, locus, area)),
+  }));
+  const hiddenAreas = inAreas.flatMap((area) =>
+    area.marks === null ? [] : [{ kind: area.kind, marks: area.marks }],
+  );
+  const [first] = hiddenAreas;
+  if (first === undefined) {
+    return { kind: "shows" };
+  }
+  if (hiddenAreas.length < inAreas.length) {
+    return { kind: "hiddenIn", area: first.kind, marks: first.marks };
+  }
+  const marks = hiddenAreas.flatMap((area) => area.marks);
+  return {
+    kind: "hidden",
+    marks: RULE_MARK_ORDER.filter((mark) => marks.includes(mark)),
+  };
+}
+
+/** The marks in the order they are written, as `HidingMark` lists them. */
+const RULE_MARK_ORDER: readonly HidingMark[] = [
+  "inferred",
+  "classical",
+  "unverified",
+  "assumed",
+];
+
+/**
+ * The marks of the surest of `rules`: none when a rule with no mark is
+ * among them, else those of the first; null when no rule is in force.
+ */
+function marksOfRules(rules: readonly Rule[]): readonly HidingMark[] | null {
+  if (rules.length === 0) return null;
+  if (rules.some((rule) => RULE_MARKS[rule].length === 0)) return [];
+  const first = RULES.find((rule) => rules.includes(rule));
+  return first === undefined ? [] : RULE_MARKS[first];
+}
+
+/**
+ * The rules that hide every allele of `locus` in `area` of a coloured
+ * coat, read from the steps of the pattern and of silver: the pattern's
+ * epistasis, the same in every area but for a/a, which hides it only
+ * where it does not show; and orange's, in an orange area.
+ */
+function rulesIn(norm: ReactionNorm, locus: LocusId, area: Area): Rule[] {
+  const { ti, t } = stepOf(norm, "pattern");
+  const solid = !area.patternVisible;
+  const rules: Rule[] = [];
+  switch (locus) {
+    case "Ti":
+      if (solid) rules.push("solidHidesPattern");
+      break;
+    case "T":
+      if (solid) rules.push("solidHidesPattern");
+      if (ti === "ticked") rules.push("tickedHidesT");
+      if (ti === "tickedResidual") rules.push("residualHidesTAndSp");
+      break;
+    case "Sp":
+      if (solid) rules.push("solidHidesPattern");
+      if (ti === "ticked") rules.push("tickedHidesSp");
+      if (ti === "tickedResidual") rules.push("residualHidesTAndSp");
+      if (t === "blotched") rules.push("blotchedHidesSp");
+      break;
+    case "B":
+      if (area.orange) rules.push("orangeHidesB");
+      break;
+    case "A":
+      if (area.orange && stepOf(norm, "silver").silver === "none") {
+        rules.push("orangeHidesA");
+      }
+      break;
+    case "O":
+    case "C":
+    case "D":
+    case "I":
+    case "KIT":
+    case "L":
+      break;
+  }
+  return rules;
 }
 
 /** The alleles of a locus read from the steps, and those its dominance hides. */
@@ -830,69 +1039,6 @@ function maskedByWhite(norm: ReactionNorm, locus: LocusId): boolean {
     case "T":
     case "Ti":
     case "Sp":
-    case "L":
-      return false;
-  }
-}
-
-/**
- * Whether the pattern's epistasis hides every allele of `locus`, read
- * from the steps of the pattern and of its visibility: with no orange
- * area, a/a hides T, Ti and Sp; any Ti^A, the classes `ticked` and
- * `tickedResidual`, hides T and Sp, since the chain draws "Ti^A/+ →
- * residual bars; else T, then Sp"; and a blotched T class hides Sp,
- * which turns mackerel alone into spotted (research, section 2.1, rows
- * 5 and 6).
- */
-function maskedByPattern(norm: ReactionNorm, locus: LocusId): boolean {
-  const { ti, t } = stepOf(norm, "pattern");
-  const { agouti, hasOrangeArea } = stepOf(norm, "patternVisibility");
-  const solid = !agouti && !hasOrangeArea;
-  const ticked = ti === "ticked" || ti === "tickedResidual";
-  switch (locus) {
-    case "Ti":
-      return solid;
-    case "T":
-      return solid || ticked;
-    case "Sp":
-      return solid || ticked || t === "blotched";
-    case "O":
-    case "A":
-    case "B":
-    case "C":
-    case "D":
-    case "I":
-    case "KIT":
-    case "L":
-      return false;
-  }
-}
-
-/**
- * Whether a coat orange all over hides every allele of `locus`: B, whose
- * TYRP1 acts on eumelanin alone, which orange cells hardly make
- * (research, section 11.3, O, inferred); and A, since orange acts after
- * the agouti signal (section 11.3, O, shown in cats), unless the cat has
- * silver, which A turns into the cameo tabby or the red smoke (section
- * 2.1, row 7). A tortoiseshell's other patches show both.
- */
-function maskedByOrange(norm: ReactionNorm, locus: LocusId): boolean {
-  if (stepOf(norm, "orange").orange !== "full") {
-    return false;
-  }
-  switch (locus) {
-    case "B":
-      return true;
-    case "A":
-      return stepOf(norm, "silver").silver === "none";
-    case "O":
-    case "C":
-    case "D":
-    case "I":
-    case "T":
-    case "Ti":
-    case "Sp":
-    case "KIT":
     case "L":
       return false;
   }

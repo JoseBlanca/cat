@@ -551,6 +551,37 @@ same day (`docs/designs/gene-diagram.md`, on the branch `gene-diagram`,
 section 1). The line under a row after a press, on a narrow screen,
 reads the same function, and changes with it.
 
+**Per kind of patch, and the marks.** Added on 2 December 2026 with
+the diagram of the gene pages' index
+([`docs/specs/apps/genes/diagram.md`](../apps/genes/diagram.md), section
+3, approved by the owner that day). On a coloured coat the rules of
+epistasis and of orange are asked per area of the coat, the orange
+patches of a tortoiseshell, where the X with O stayed active, and the
+non-orange ones, where the X with o did; every other coat is one area.
+a/a hides T, Ti and Sp in a non-orange area only; orange hides B, and A
+without I, in an orange area only; the rules of Ti<sup>A</sup> and of a
+blotched T class act in every area. A locus hidden in every area is
+hidden, as before. On a tortoiseshell, a locus hidden in one kind of
+patch alone shows, and the new field `hiddenIn` names that kind: in XX
+O/o a/a, T, Ti and Sp show with `hiddenIn` `nonOrange`, A and B with
+`hiddenIn` `orange`. The panel's words read `shows` alone and do not
+change.
+
+A hiding the research does not show in cats carries its marks, in the
+new field `hiddenMarks`, which the diagram writes: B in an orange area,
+`inferred` (research 11.3, O; 11.5); O under c/c, `inferred` (research
+11.3, C); Sp under Ti<sup>A</sup>/Ti<sup>A</sup>, `classical` and
+`unverified` (research 11.3, Ti; 11.4); T and Sp under
+Ti<sup>A</sup>/Ti<sup>+</sup>, and Sp under a blotched T class,
+`assumed` (research 2.1, row 5; 11.4, Sp). Of the rules in force in an
+area, one with no mark wins, so Sp in a/a Ti<sup>A</sup>/Ti<sup>A</sup>
+carries none; else the first of that list. A locus hidden in both kinds
+of patch by different rules takes the marks of each: T in XX O/o a/a
+Ti<sup>A</sup>/Ti<sup>+</sup> is hidden by a/a in the non-orange
+patches and by Ti<sup>A</sup> alone in the orange ones, and carries
+`assumed` (decided by the session on 2 December 2026, where the diagram's
+spec did not say). An allele hidden by dominance carries none.
+
 Why an allele is hidden, beyond these marks, is what the steps of the
 explanation say, in piece 2.
 
@@ -728,6 +759,11 @@ gives the editor.
   Ti<sup>A</sup>/Ti<sup>+</sup> t<sup>b</sup>/t<sup>b</sup> Sp/sp: T
   and Sp hidden; W/w<sup>+</sup> c/c: at KIT W shows, at C c shows
   (added 2 December 2026).
+- **In Vitest, at `allelesInView`, per area and with its marks** (added
+  2 December 2026, `diagram.md`, section 8): the rows of that section,
+  and, in `src/render/allelesInView.test.ts`, the function against the
+  plan of the drawing over every pair of each locus on fixed backgrounds
+  and a sample, every plan with the seed 1.
 - **In Vitest, under jsdom**: the summary of KIT and of C of a
   W/w<sup>+</sup> c/c cat shows `genes.panel.twoReasons`, and that of a
   c/c cat without W does not.
