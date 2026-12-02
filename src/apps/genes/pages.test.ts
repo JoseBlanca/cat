@@ -3,11 +3,12 @@
  * section 8): one per id of `LOCI` and the index, each naming its own
  * entry, with its English title and language, for the preview of a
  * pasted link, and the empty icon of every page; and the build's inputs
- * hold all twelve.
+ * hold all twelve, and the site's 404.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import genetics from "../../data/i18n/genetics.json";
+import notFound from "../../data/i18n/notFound.json";
 import shell from "../../data/i18n/shell.json";
 import { LOCI } from "../../core/loci.ts";
 import viteConfig from "../../../vite.config.ts";
@@ -21,6 +22,15 @@ function fileText(path: string): string {
 }
 
 describe("the HTML files of the gene pages", () => {
+  test("404.html loads its script, with its English title", () => {
+    const html = fileText("404.html");
+    expect(html).toContain(`<title>${notFound["notFound.title"].en}</title>`);
+    expect(html).toContain(
+      '<script type="module" src="/src/apps/genes/notFound.ts"></script>',
+    );
+    expect(html).toContain('<html lang="en">');
+  });
+
   test.each(LOCI)(
     "gene/%s/index.html loads its entry, with its English title",
     (locus) => {
@@ -50,7 +60,7 @@ describe("the HTML files of the gene pages", () => {
     expect(html).toContain('<link rel="icon" href="data:," />');
   });
 
-  test("the build's inputs hold the index and the page of every locus", () => {
+  test("the build's inputs hold the index, the page of every locus and the site's 404", () => {
     const inputs = Object.values(viteConfig.input ?? {}).map((path) =>
       path.replace(ROOT.pathname, ""),
     );
@@ -58,6 +68,7 @@ describe("the HTML files of the gene pages", () => {
       expect.arrayContaining([
         "genes/index.html",
         ...LOCI.map((locus) => `gene/${locus}/index.html`),
+        "404.html",
       ]),
     );
   });

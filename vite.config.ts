@@ -44,6 +44,7 @@ export default defineConfig({
     builder: page("builder"),
     genes: page("genes"),
     ...genePages,
+    404: page("404"),
   },
   // The floor of the browsers (typescript.md). Vite does not read the
   // "browserslist" of package.json, which the lint reads, so the two are
