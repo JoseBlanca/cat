@@ -1,0 +1,152 @@
+# Plan: the gene pages
+
+This piece gives the site one page per locus, eleven in all, at
+`/cat_coat/gene/<LOCUS>/`, and an index of them at `/cat_coat/genes/`,
+in Spanish and in English. A page sets the molecular gene, a stretch of
+DNA described in one cat, beside the Mendelian gene, the variation
+between cats that segregates; it shows each allele's change in the DNA,
+the cat of each genotype, why one allele dominates another, and how the
+locus works with the others, every statement with how sure it is. The
+builder's gene panel links to each page. It serves the cases G1, G2 and
+G3 of [`docs/use-cases.md`](../use-cases.md). Written on 2 December
+2026, on the branch `gene-pages`, in the worktree
+`.claude/worktrees/gene-pages`.
+
+The specs, approved by the owner on 2 December 2026:
+- [`docs/specs/apps/genes/page.md`](../specs/apps/genes/page.md), the
+  screen, with the design of the pages, the 404 and the lazy drawing;
+- [`docs/specs/data/gene-pages.md`](../specs/data/gene-pages.md), every
+  text and datum, with its sources and marks of certainty.
+
+`docs/architecture.md` was revised for them on this branch, sections 5
+to 9 and 11 to 14, approved the same day. No other change of the
+architecture is planned, so this plan is not sent to the
+architecture-reviewer.
+
+## What it stands on
+
+- **Used as they are**: the chain, `reactionNorm` and `phenotype` of
+  `src/core`, with `LOCI` and `ALLELES` of `src/core/loci.ts`; `planCat`
+  and `samePlan` of `src/render`; the `Cat` component of `src/ui/cat`;
+  the shell of `src/ui/shell` (error bar, error boundary, page language,
+  status region); the language store and `address.ts` of `src/ui`; the
+  texts and the glossary of `src/ui/text` (`formatMessage`,
+  `AlleleSymbol`, `glossary.tsx`); `TermPopover`, `ExternalLink`,
+  `InfoIcon` and `ScreenReaderOnly` of `src/ui/widgets`.
+- **Changed**: `describeCat.ts` and `eyeColourName` move from
+  `src/apps/builder/` to `src/ui/cat/`, their texts from `builder.json`
+  to a new `src/data/i18n/catDescription.json` (`page.md`, the design,
+  invariant 2); `GeneSummary.tsx`, whose heading becomes a link;
+  `HomeApp.tsx`; `vite.config.ts`, which gains the gene pages and
+  `404.html`; `genetics.json` and `genes.json`, "sepia (burmés)";
+  `genePages.json` and `glossary.json`, which gain the texts of the gene
+  pages; `src/data/i18n/texts.test.ts`, whose check of the `eyes.*` keys
+  reads the new file.
+- **The research**: sections 10 and 11, and 1, 2, 4, 6, 9 and 12 where a
+  text of `gene-pages.md` names them. The texts are taken from
+  `gene-pages.md` as written; a text with no source there is not added.
+
+## The design
+
+The design is in `page.md`; what crosses between the layers is this.
+
+- `src/apps/genes/` holds the application: `index.tsx`, the index's
+  entry; `loci/<LOCUS>.tsx`, eleven entries of a few lines, each
+  importing its locus's two data files and handing them to the shared
+  page component; that component and its parts; and the 404's script.
+- The data of a locus, typed as `LocusPage` and the interactions as
+  `gene-pages.md`, section 1, gives them, are read by `src/apps/genes`
+  alone. The builder imports none of them.
+- `describeCat(phenotype, texts): string` and `eyeColourName` keep their
+  signatures in `src/ui/cat/`.
+- A link to a gene page is made by one function of `src/ui`,
+  `genePageHref(locus, language)`, from `import.meta.env.BASE_URL` and an
+  id of `LOCI`, so that no file writes `gene/C/` by hand (`page.md`,
+  section 8).
+- The 404's function that finds the page of a wrong address,
+  `redirectFor(pathname, search): string | null`, is pure and tested
+  alone; `404.html` imports it and `notFound.json` and nothing else.
+
+## The phases
+
+Phases 1 and 2 touch different files and run at once; phase 3 needs
+both. Only phase 1 runs the build and Playwright while they run
+together.
+
+### Phase 1. The pages, their addresses, and the links to them
+
+Builds `page.md`, sections 1 and 4, and the files, the case of the
+address and the 404 of its design:
+- `genes/index.html` and `gene/<LOCUS>/index.html` for the eleven ids,
+  each with its English `<title>`, and their entries; `vite.config.ts`
+  makes the list from `LOCI` and adds `404.html` at the base. A locus
+  entry shows, for now, the page's header with the locus's label as its
+  heading level 1, from `genes.json`; the index entry shows the list of
+  the loci, as links. Phase 3 fills both.
+- `404.html` and `redirectFor`: a wrong case, `/gene/kit/`, and
+  `/genes/C/`, to the locus's page with the query kept; otherwise the
+  page of `notFound.json`.
+- `genePageHref`; the builder's summary heading as a link in a new tab,
+  as `page.md`, section 4, says, with its test turned round; the home
+  page's link to the index, `home.genes.*`.
+- `describeCat` and `eyeColourName` moved, with their texts.
+- "sepia (burmés)" in `genetics.json` and `genes.json`.
+- The tests: the HTML files and the inputs; the case of the links; the
+  `redirectFor` cases of `page.md`, section 8; and, in Playwright, the
+  small static server that answers a missing file with `404.html` and
+  status 404, and the 404 flows through it.
+- **The download**, measured on the built site: the C, KIT and O
+  stubs, and what the shared code of a gene page weighs; the builder's
+  first load, which must not grow.
+
+This phase does not edit `genePages.json`, `glossary.json`,
+`sources.json`, `src/data/genePages/` or `src/data/i18n/genePages/`,
+which are phase 2's.
+
+Screens: the home page and the builder with the summary's link, in both
+languages and both themes; the 404 page.
+
+### Phase 2. The content
+
+Builds `gene-pages.md`, sections 1 to 6, as data, and its section 7 as
+tests:
+- `src/data/genePages/<LOCUS>.json` and
+  `src/data/i18n/genePages/<LOCUS>.json` for the eleven loci, and
+  `src/data/genePages/interactions.json`, with the types of section 1;
+- the texts of `page.md`, section 6, and of `gene-pages.md`, sections 3
+  and 4, in `genePages.json`; the new glossary terms of section 2 in
+  `glossary.json`, checked by the glossary's script;
+- the data test of section 7, every check it lists, and the test of
+  every caption against its cat of `page.md`, section 8, through the
+  chain with each cat's seed.
+
+A cat whose caption and phenotype disagree, or a text the research does
+not support as `gene-pages.md` writes it, is a stop: the subagent
+reports it and does not change the text.
+
+### Phase 3. The page of a locus, and the index
+
+Builds `page.md`, sections 2, 3, 5 and 7: the nine sections of a locus
+page in their order, the allele table and its narrow form, the cats of
+the typical variation and of the interactions with their captions,
+drawn lazily one per frame, the marks of certainty and their legend, the
+sources, the external links, the language and the title; the index in
+its four blocks. Its tests are the jsdom and Playwright ones of
+`page.md`, section 8, with axe. Then the timings of the design, on the
+built site, in WebKit, in Chromium slowed ×4 and in Firefox, against
+its trigger, and the download of the C, KIT and O pages against the
+budget of 200 KB gzipped.
+
+Screens: the C, I, KIT and O pages and the index, in both languages and
+both themes, wide and at 320 px.
+
+## What is left out
+
+What `page.md` and `gene-pages.md` leave out, in their last sections:
+the "more genes" panel, Ensembl and UniProt links, the eye-colour page,
+the breed presets, and the builder's link that holds its cat, after
+which the new tab is decided again (`page.md`, Decision 2).
+
+## What was done
+
+(Added as the work goes.)
