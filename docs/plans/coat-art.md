@@ -93,6 +93,14 @@ page can hold it equal in every cat.
   (10,497,600 genotypes, all properties hold), Playwright Chromium and
   WebKit 300 passed and 4 skipped; Firefox not run (does not launch on
   this Mac). The builder's first load is 183.3 KB gzipped at level 9.
+- **After the render review** (2 December 2026): `3200b74` specs,
+  `f70dc79` artwork (the belly whitens with the upper legs from grade
+  2; grade 1 paws and a chest locket; a van's back keeps a patch deeper
+  than a stripe until grade 10; thresholds 10, 18, 22, 34, 50, 59, 65,
+  73, 85, 92), `438e4a7` Why? names what the seed sets in this cat and
+  grade 1's description, then the flows. The reference photographs are
+  not committed. Builder, genes and gene-panel flows: 264 passed and 4
+  skipped in Chromium and WebKit; 970 unit tests.
 - **Not yet**: the code review of the `code-review` skill; the screens
   seen in a running browser in both languages and themes beyond the
   flows; the owner's approval of the pictures,
