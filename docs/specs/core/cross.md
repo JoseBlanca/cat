@@ -207,7 +207,13 @@ export function fraction(num: number, den: number): Fraction;
 export function add(a: Fraction, b: Fraction): Fraction;
 export function multiply(a: Fraction, b: Fraction): Fraction;
 export function toNumber(f: Fraction): number;
+/** The percentage 100 × f rounded to a whole number, half away from zero, in integer arithmetic. */
+export function wholePercent(f: Fraction): number;
 ```
+
+`wholePercent` works on the integers, `(200 × num + den) ÷ (2 × den)`
+taken down for a positive fraction, never on `toNumber`: in floating
+point 29/200 × 100 is 14.499999999999998 and would round to 14.
 
 `cross.ts`. The recombination fraction, with its source in a comment
 (research, section 6), and the two caps.
@@ -390,6 +396,9 @@ class's `probability` differs from its `independent`; the
 representative of each class falls in it; `offspring` gives the error
 exactly when the count passes 256; `multiply` and `add` agree with exact
 arithmetic on random fractions up to the largest denominator.
+
+At `wholePercent`: 29/200 → 15, 57/200 → 29, 113/200 → 57, 73/200 →
+37, 27/200 → 14, 1/16 → 6, 1 → 100, 0 → 0.
 
 At `sampleCounts`: the counts sum to the size; a fixed seed, parents,
 focus and size give fixed counts, written in the test and checked in

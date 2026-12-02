@@ -80,8 +80,11 @@ In this order, top to bottom:
      the percentage, "3/16 (18.75%)"; where linkage matters, the
      percentage rounded to a whole number with "≈" and "approx.", "≈ 37%
      (approx.)", since it rests on an estimated r (decided by the owner
-     on 2 December 2026; design, section 8, decision 5). Rounded half
-     away from zero, so 36.5 % shows as 37 % and 13.5 % as 14 %;
+     on 2 December 2026; design, section 8, decision 5). The whole
+     percentage is rounded from the exact fraction by `wholePercent` of
+     the core, in integer arithmetic, half away from zero, so 73/200
+     shows as 37 % and 27/200 as 14 %; floating point would round 29/200,
+     14.5 %, down to 14;
    - a bar whose length is the proportion;
    - with a sample: the observed count and its bar, filled; the expected
      count n × p to one decimal and its bar, outlined. Each bar is in the
@@ -123,7 +126,7 @@ sample is drawn when the page loads.
 | marked | a class of Sp, of KIT with S/w<sup>g</sup>, or of I with I/i: its note mark and the note in words | — |
 | X-linked | O in focus: the classes carry the Y, O/o, o/Y; the sex checkbox checked and disabled | as any |
 | phase | a parent heterozygous at KIT and L: its phase line and button | swap |
-| linked | the core says linkage matters: "≈ … (approx.)" in the rows, the note on linkage; with a sample, the column of independent inheritance. A parent heterozygous at both with a grouping that hides the recombinants, KIT by dominance with w⁺/w<sup>g</sup>, shows exact fractions | swap a phase, see the proportions move |
+| linked | the core says linkage matters: "≈ … (approx.)" in the rows, the note on linkage; with a sample, the column of independent inheritance. A parent heterozygous at both with a grouping that hides the recombinants, KIT by dominance with w⁺/w<sup>g</sup>, shows exact fractions. Rounded, the rows need not add up to 100 %: the test cross by genotype shows 37, 14, 14 and 37, 102 %, and the note on linkage says why | swap a phase, see the proportions move |
 | uncertain grade | a class with S is drawn with one grade of white of its range; the drawing note says every drawing shares one environment | — |
 | sample | observed and expected counts and bars, "New sample" | change the size, draw a new sample, open the test |
 | small expected | the test open, an expected count under 5: `cross.chi.small` | a larger sample |
@@ -273,7 +276,7 @@ and `.pairAssumed`, `genePages.json`).
 
 | key | es | en |
 |---|---|---|
-| `cross.linkage.note` | Las proporciones «aprox.» dependen del <term>ligamiento</term> entre KIT y L (<gene>FGF5</gene>), que están en el mismo cromosoma, el B1. Un progenitor transmite un cromosoma <term>recombinante</term>, con el alelo de KIT de uno de sus cromosomas y el de L del otro, con una probabilidad estimada de 0,27, que podría estar entre 0,14 y 0,38: se ha calculado a partir de la distancia entre los dos genes, no se ha medido en cruces de gatos. | The proportions marked "approx." depend on the <term>linkage</term> of KIT and L (<gene>FGF5</gene>), which lie on the same chromosome, B1. A parent passes on a <term>recombinant</term> chromosome, with the KIT allele of one of its chromosomes and the L allele of the other, with an estimated probability of 0.27, which could be anywhere from 0.14 to 0.38: it was worked out from the distance between the two genes, not measured in crosses of cats. |
+| `cross.linkage.note` | Las proporciones «aprox.» dependen del <term>ligamiento</term> entre KIT y L (<gene>FGF5</gene>), que están en el mismo cromosoma, el B1. Un progenitor transmite un cromosoma <term>recombinante</term>, con el alelo de KIT de uno de sus cromosomas y el de L del otro, con una probabilidad estimada de 0,27, que podría estar entre 0,14 y 0,38: se ha calculado a partir de la distancia entre los dos genes, no se ha medido en cruces de gatos. Como están redondeados, estos porcentajes pueden no sumar 100. | The proportions marked "approx." depend on the <term>linkage</term> of KIT and L (<gene>FGF5</gene>), which lie on the same chromosome, B1. A parent passes on a <term>recombinant</term> chromosome, with the KIT allele of one of its chromosomes and the L allele of the other, with an estimated probability of 0.27, which could be anywhere from 0.14 to 0.38: it was worked out from the distance between the two genes, not measured in crosses of cats. Being rounded, these percentages need not add up to 100. |
 
 Source: research, section 6: 21.7 Mb at 1.5 cM/Mb on B1, about 33 cM,
 r 0.25 to 0.29; ±50% on the cM, so r 0.14 to 0.31 by Haldane and 0.16
@@ -287,7 +290,7 @@ to 0.38 by Kosambi (decided by the owner, 2 December 2026).
 | `cross.chi.model` | Frente a las proporciones esperadas: χ² = {statistic}, con {df} grados de libertad; p = {p}. | Against the expected proportions: χ² = {statistic}, with {df} degrees of freedom; p = {p}. |
 | `cross.chi.independent` | Frente a la herencia por separado de KIT y L: χ² = {statistic}, con {df} grados de libertad; p = {p}. | Against independent inheritance of KIT and L: χ² = {statistic}, with {df} degrees of freedom; p = {p}. |
 | `cross.chi.meaning` | <term>p</term> es la probabilidad de obtener una diferencia al menos tan grande entre lo observado y lo esperado si las crías siguieran esas proporciones. | <term>p</term> is the probability of a difference between observed and expected at least this large if the kittens followed those proportions. |
-| `cross.chi.small` | Alguna clase espera menos de 5 crías, y con recuentos esperados tan pequeños la prueba no es fiable. Prueba con una muestra mayor. | Some class expects fewer than 5 kittens, and with expected counts that small the test is not reliable. Try a larger sample. |
+| `cross.chi.small` | Alguna clase espera menos de 5 crías, y con recuentos esperados tan pequeños la prueba se considera poco fiable. Prueba con una muestra mayor. | Some class expects fewer than 5 kittens, and with expected counts that small the test is considered unreliable. Try a larger sample. |
 
 χ² to two decimals, p to three, or "< 0,001" / "< 0.001". Source of
 `cross.chi.small`: research, section 7, and R94, Cochran 1954 (decided
