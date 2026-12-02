@@ -308,3 +308,29 @@ spottingPatches, one in whiteHidesAll) were looked at and show both
 colours; no test checks it. Corrected after the tests review, which
 counted ten where nine had been written. The formatter of the texts now reads a ">" that closes no
 tag as text, for "G>A".
+
+**Phase 4**, 2 December 2026: 89932a7, 93149f7, 72dce9a, ae0b54e (specs);
+8aec7e9, 4b0bf5d, fc1ddc3, 583f188, 6d1e3f2, 2506c2a, 1d9d535, 7511170,
+and the screens' commit after them. Every item of the phase, with the
+owner's three changes of the day: no status on the index nor under a
+locus page's heading, and no visible hint above the builder's editor
+(its words kept as the group's description for screen readers); and the
+architecture review's seven: `hiddenByWhite` dropped for `allelesInView`,
+a test against `loci.json`, the types of section 1, `Seed` and `seedOf`,
+one start-up in `src/ui/shell/mountPage.tsx`, `homeHref` and
+`builderHref`, the background sentence from the data. 924 tests;
+Playwright Chromium 135 passed, WebKit 131 passed and 4 skipped; Firefox
+does not launch on the owner's Mac. First load, gzipped, the HTML and
+every script and style sheet it names, measured the same way at a26f269
+and now: the builder 180.35 → 181.06 KB, C 177.36 → 182.38, KIT 176.67 →
+181.78, O 176.09 → 181.11, the index 136.55 → 116.38, the page of
+explanations 161.26; under the 200 KB budget. The timings, `node
+scripts/timings.ts`, three runs: WebKit, longest task of the opening
+15–30 ms but one run of O's first screen, 70–74 ms, and 0–2 ms over a
+frame once the drawing's code has come; Chromium ×4, 53–64 ms in every
+case, all of them before the drawing's code comes (the page's own start,
+React's first render), and no long task once it has: the cats are drawn
+under 50 ms. Measured there, the long task after the load event was
+React's first render, at 61–63 ms, before the drawing was fetched.
+Ta^as is written `c.416=`, `g.94477515=`, `p.(N139=)`, the reading of
+"as '=' like M4 and b" (gene-pages.md, section 5, T).
