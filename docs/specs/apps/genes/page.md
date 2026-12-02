@@ -304,10 +304,12 @@ the content of each part.
    home page, to the index of the genes, and to the coat builder.
 1. **The name.** The heading of the page, level 1, "Locus C (colour)" /
    "Locus C (color)", the locus's label of `genetics.json` with the word
-   "Locus" (`genes.panel.locus`). Under it, what is known of the locus,
-   in words: "What is known: gene and variant known"
-   (`genePages.status` with `genes.status.<status>`); then the two
-   meanings of "gene", the builder's text (`genes.panel.intro`).
+   "Locus" (`genes.panel.locus`). Under it, the two meanings of
+   "gene", the builder's text (`genes.panel.intro`), since section 12
+   the link to the page of explanations. (A line on what is known of
+   the locus, "What is known: gene and variant known", was removed by
+   the owner on 2 December 2026: the sections below say it, the
+   molecular gene or the sentence that none is known.)
 2. **Where it is.** Heading level 2. For a locus with a gene: the
    chromosome, the first and last base of the gene on the cat's
    reference genome, and the strand the gene is read from, with a link
@@ -482,7 +484,6 @@ the builder does.
 | `genePages.nav.home` | Inicio | Home |
 | `genePages.nav.index` | Todos los genes | All the genes |
 | `genePages.nav.builder` | Constructor de pelajes | Coat builder |
-| `genePages.status` | Qué se sabe: {status} | What is known: {status} |
 | `genePages.location.heading` | Dónde está | Where it is |
 | `genePages.molecular.heading` | El gen molecular | The molecular gene |
 | `genePages.mendelian.heading` | El gen mendeliano: sus alelos | The Mendelian gene: its alleles |
@@ -794,8 +795,7 @@ decided by the session or by the owner as the plan, phase 4, says.**
 They change the sections named; the texts are in `genePages.json`
 unless said.
 
-**The sections of a locus page.** Under the heading and the line on
-what is known, a navigation named "On this page" / "En esta página"
+**The sections of a locus page.** Under the heading, a navigation named "On this page" / "En esta página"
 (`genePages.sections.label`) lists the sections of the page as links to
 their headings, since a page is 9,400 to 10,000 px tall on a wide
 screen and 18,500 to 19,600 at 320 px. An address with a section's
@@ -892,7 +892,8 @@ with `?lang=`.
 | `genePages.drawings.failed` | No se han podido descargar los dibujos de los gatos. Vuelve a cargar la página para verlos. | The drawings of the cats could not be downloaded. Reload the page to see them. |
 | `notFound.builder` (in `notFound.json`) | Constructor de pelajes | Coat builder |
 
-**How it is verified**, added to section 8: under jsdom, the section
+**How it is verified**, added to section 8: under jsdom, no locus page
+and no item of the index shows "What is known" / "Qué se sabe"; the section
 list links to every section's id; a row of an interaction names the
 loci its cats differ at; the 404's function takes the new addresses
 and gives nothing for an address it would send to itself; a failed
