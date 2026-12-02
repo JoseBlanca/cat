@@ -213,6 +213,9 @@ review began:
   timing script committed under `scripts/`, so the numbers can be
   measured again; a test that each tortoiseshell cat's visible patches
   hold both colours;
+- from the browser review: a printed page, or one saved as a PDF,
+  draws every cat still waiting before it prints (on `beforeprint`), so
+  a teacher's handout has no empty boxes;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
