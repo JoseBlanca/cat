@@ -15,7 +15,8 @@ import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 
 /**
  * What the seed decided in a cat, its parts joined by "; " in the order
- * grade, eyes, patches: "white of grade 7 of 10; the patches elsewhere".
+ * grade, eyes, patches, warmth: "white of grade 7 of 10; the patches
+ * elsewhere; warmth 4 of 5".
  * Empty when the plan lists nothing seeded. The edge of the white, which
  * the seed also moves, is not named: the grade is what a student
  * compares.
@@ -38,6 +39,9 @@ export function otherCatTraits(
         parts.push(
           formatMessage(builder["builder.others.trait.patches"], language).text,
         );
+        break;
+      case "warmth":
+        parts.push(warmthPart(cat, language));
         break;
       case "whiteEdge":
         break;
@@ -71,6 +75,18 @@ function gradePart(cat: Phenotype, language: Language): string {
   }
   return formatMessage(builder["builder.others.trait.grade"], language, {
     grade: new Intl.NumberFormat(language).format(cat.white.grade),
+  }).text;
+}
+
+/** "warmth 4 of 5"; the plan lists the warmth only when the phenotype drew it. */
+function warmthPart(cat: Phenotype, language: Language): string {
+  if (cat.warmth.kind !== "drawn") {
+    throw new Error(
+      "cat_coat defect: the plan lists a warmth the phenotype did not draw.",
+    );
+  }
+  return formatMessage(builder["builder.others.trait.warmth"], language, {
+    level: new Intl.NumberFormat(language).format(cat.warmth.level),
   }).text;
 }
 

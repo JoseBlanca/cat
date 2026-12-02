@@ -81,7 +81,7 @@ function genotypes(): Genotype[] {
 describe("palette.json", () => {
   test("is read, with the colours of the domain spec, the thresholds and the patch counts calibrated", () => {
     const read = palette();
-    expect(read.version).toBe(3);
+    expect(read.version).toBe(4);
     expect(read.eumelanin).toEqual({
       black: "#1F1B1A",
       blue: "#6F7A86",
@@ -110,7 +110,7 @@ describe("palette.json", () => {
     });
     expect(read.artwork.pointBody).toBe("#F1E6D3");
     expect(read.whiteThreshold).toEqual([
-      13, 23, 32, 43, 56, 63, 68, 72, 80, 92,
+      8, 15, 28, 38, 49, 58, 63, 68, 78, 89,
     ]);
     expect(read.tortiePatches.small).toEqual({
       count: 52,
@@ -122,6 +122,14 @@ describe("palette.json", () => {
       minRadius: 40,
       maxRadius: 70,
     });
+  });
+
+  test("the warmth has five levels for the tan, the red and the cream, level 3 the domain spec's", () => {
+    const { warmth } = palette();
+    expect(warmth.tan).toHaveLength(5);
+    expect(warmth.tan[2]).toBe("#C9A06A");
+    expect(warmth.red[2]).toBe("#D9822B");
+    expect(warmth.cream[2]).toBe("#EFCF9E");
   });
 
   test("black shifted to seal gives the domain spec's seal, #3A2920", () => {
@@ -231,6 +239,35 @@ describe("readPalette refuses", () => {
         path: "whiteThreshold.tPercent",
         found: "[20,35]",
       },
+    ],
+    [
+      "a row of warmth without five levels",
+      withValue(["warmth", "tan"], ["#AB987F", "#C9A06A"]),
+      {
+        kind: "invalidField",
+        path: "warmth.tan",
+        found: '["#AB987F","#C9A06A"]',
+      },
+    ],
+    [
+      "a row of warmth whose level 3 is not the palette's colour",
+      withValue(
+        ["warmth", "red"],
+        ["#DD9C52", "#DB8F3E", "#D9822C", "#CF7024", "#C4601E"],
+      ),
+      {
+        kind: "invalidField",
+        path: "warmth.red",
+        found: '["#DD9C52","#DB8F3E","#D9822C","#CF7024","#C4601E"]',
+      },
+    ],
+    [
+      "a colour of the warmth that is not #rrggbb",
+      withValue(
+        ["warmth", "cream"],
+        ["#F0DAB6", "#EFD4AA", "#EFCF9E", "#EDC690", "cream"],
+      ),
+      { kind: "invalidColour", path: "warmth.cream.4", found: '"cream"' },
     ],
     [
       "a source that is not a text",

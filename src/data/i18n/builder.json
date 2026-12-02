@@ -75,6 +75,10 @@
     "es": "Con manchas blancas, las manchas de color de un pelaje carey se dibujan más grandes, como describen los criadores; ningún estudio lo ha medido.",
     "en": "With white spotting, the colour patches of a tortoiseshell are drawn larger, as breeders describe; no study has measured it."
   },
+  "builder.note.warmth": {
+    "es": "Calidez del color {level} de 5, en una escala que va de 1, un tono frío y grisáceo, a 5, uno cálido y rojizo, en el fondo de pelos con bandas, en el naranja y en el crema. Depende de muchos genes que este constructor no modela: la calidez del pelaje, el rufismo, es poligénica. Los cinco niveles son ilustrativos.",
+    "en": "Warmth of the colour {level} of 5, on a scale from 1, a cool, greyish tone, to 5, a warm, reddish one, in the ground of banded hairs, in orange and in cream. It depends on many genes this builder does not model: the warmth of the coat, rufism, is polygenic. The five levels are illustrative."
+  },
   "builder.cat.name": {
     "es": "El gato de este genotipo",
     "en": "The cat of this genotype"
@@ -126,6 +130,10 @@
   "builder.others.trait.patches": {
     "es": "las manchas en otro sitio",
     "en": "the patches elsewhere"
+  },
+  "builder.others.trait.warmth": {
+    "es": "calidez {level} de 5",
+    "en": "warmth {level} of 5"
   },
   "builder.announce.swapped": {
     "es": "El otro gato {n} es ahora el principal, y el de antes ocupa su lugar. {cat}",

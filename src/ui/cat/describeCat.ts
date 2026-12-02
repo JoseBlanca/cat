@@ -76,6 +76,13 @@ export function describeCat(cat: Phenotype, language: Language): string {
         ),
       );
     }
+    if (cat.warmth.kind === "drawn") {
+      fields.push(
+        say(catDescription["builder.describe.warmth"], {
+          level: wholeNumber(cat.warmth.level, language),
+        }),
+      );
+    }
     switch (cat.white.kind) {
       case "none":
         break;

@@ -3,7 +3,8 @@
  * (`docs/specs/apps/builder/screen.md`, sections 1, 3 and 4): why a white
  * cat is white; what sets the eyes, the C locus or nothing the builder
  * models; and what is illustrative, the grade of white, the eyes drawn
- * under W, and the larger patches of a tortoiseshell with white.
+ * under W, the larger patches of a tortoiseshell with white, and the
+ * warmth of the coat.
  * They are read from the phenotype alone (`docs/architecture.md`,
  * invariant 10); the alleles they name are fixed notation, drawn by
  * `AlleleSymbol`.
@@ -144,6 +145,14 @@ export function catNotes(cat: Phenotype, language: Language): CatNote[] {
     notes.push({
       key: "builder.note.patchSize",
       message: formatMessage(builder["builder.note.patchSize"], language),
+    });
+  }
+  if (cat.warmth.kind === "drawn") {
+    notes.push({
+      key: "builder.note.warmth",
+      message: formatMessage(builder["builder.note.warmth"], language, {
+        level: new Intl.NumberFormat(language).format(cat.warmth.level),
+      }),
     });
   }
   return notes;

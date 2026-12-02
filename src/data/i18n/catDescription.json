@@ -35,6 +35,10 @@
     "es": "Blanco: desde el vientre y las patas hacia arriba, grado {grade} de 10.",
     "en": "White: from the belly and paws up, grade {grade} of 10."
   },
+  "builder.describe.warmth": {
+    "es": "Calidez del color: {level} de 5, de fría a cálida.",
+    "en": "Warmth of the colour: {level} of 5, from cool to warm."
+  },
   "builder.describe.hair.short": {
     "es": "Pelo: corto.",
     "en": "Hair: short."

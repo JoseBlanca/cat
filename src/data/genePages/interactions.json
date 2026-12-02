@@ -36,7 +36,7 @@
               "O": ["O", "o"]
             },
             "look": "genePages.look.torbie",
-            "seed": 1
+            "seed": 7
           },
           {
             "genotype": {
@@ -45,7 +45,7 @@
               "A": ["a", "a"]
             },
             "look": "genePages.look.tortie",
-            "seed": 1
+            "seed": 7
           }
         ],
         "alike": false
@@ -90,7 +90,7 @@
               "A": ["a", "a"]
             },
             "look": "genePages.look.tortie",
-            "seed": 1
+            "seed": 7
           },
           {
             "genotype": {
@@ -100,7 +100,7 @@
               "B": ["b", "b"]
             },
             "look": "genePages.look.chocolateTortie",
-            "seed": 1
+            "seed": 7
           }
         ],
         "alike": false
@@ -145,7 +145,7 @@
               "A": ["a", "a"]
             },
             "look": "genePages.look.tortie",
-            "seed": 1
+            "seed": 7
           },
           {
             "genotype": {
@@ -155,7 +155,7 @@
               "D": ["d", "d"]
             },
             "look": "genePages.look.blueCream",
-            "seed": 1
+            "seed": 7
           }
         ],
         "alike": false
@@ -182,7 +182,7 @@
               "A": ["a", "a"]
             },
             "look": "genePages.look.tortie",
-            "seed": 1
+            "seed": 7
           },
           {
             "genotype": {
@@ -192,7 +192,7 @@
               "KIT": ["S", "wwt"]
             },
             "look": "genePages.look.calico",
-            "seed": 1,
+            "seed": 14,
             "white": "bicolour"
           }
         ],
@@ -788,7 +788,7 @@
               "O": ["O", "o"]
             },
             "look": "genePages.look.torbie",
-            "seed": 1
+            "seed": 7
           }
         ],
         "alike": false

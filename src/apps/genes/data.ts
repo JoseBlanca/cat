@@ -298,13 +298,22 @@ export interface GenePagesCommon {
   readonly hiddenBy: HiddenByLine;
 }
 
-/** The seed of a cat with no seed in the data, whose plan has no seeded part. */
-const DEFAULT_SEED: Seed = 1;
+/**
+ * The seed of a cat with no seed in the data, whose plan has no seeded
+ * part but its warmth: 7, the first seed from 1 that draws the middle
+ * warmth, level 3, which every cat of the gene pages draws, so that two
+ * cats side by side differ only at their loci (`gene-pages.md`, section
+ * 1, "The warmth of the coat"; it was 1 before the warmth was drawn).
+ */
+export const DEFAULT_SEED: Seed = 7;
+
+/** The level of warmth every cat of the gene pages draws, the middle one. */
+export const GENE_PAGES_WARMTH = 3;
 
 /**
- * The seed a cat is drawn with: the data's, or 1 for a cat whose plan
- * has no seeded part (`gene-pages.md`, section 1). The page and the data
- * test both read it here.
+ * The seed a cat is drawn with: the data's, or 7 for a cat whose plan
+ * has no seeded part but its warmth (`gene-pages.md`, section 1). The
+ * page and the data test both read it here.
  */
 export function seedOf(cat: DrawnCat): Seed {
   return cat.seed ?? DEFAULT_SEED;

@@ -920,8 +920,8 @@ What changes on the screen:
   |---|---|---|
   | `builder.note.warmth` | Calidez del color {level} de 5, en una escala que va de 1, un tono frío y grisáceo, a 5, uno cálido y rojizo, en el fondo de pelos con bandas, en el naranja y en el crema. Depende de muchos genes que este constructor no modela: la calidez del pelaje, el rufismo, es poligénica. Los cinco niveles son ilustrativos. | Warmth of the colour {level} of 5, on a scale from 1, a cool, greyish tone, to 5, a warm, reddish one, in the ground of banded hairs, in orange and in cream. It depends on many genes this builder does not model: the warmth of the coat, rufism, is polygenic. The five levels are illustrative. |
 
-- **The cat's description** gains a field after the coat, when the
-  warmth is drawn: "Calidez del color: {level} de 5, de fría a
+- **The cat's description** gains a field after the coat and, for a
+  pointed cat, its points, when the warmth is drawn: "Calidez del color: {level} de 5, de fría a
   cálida." / "Warmth of the colour: {level} of 5, from cool to warm."
   So the wild type of warmth 2 reads "Coat: a brown ground of banded
   hairs, with black stripes. Warmth of the colour: 2 of 5, from cool to

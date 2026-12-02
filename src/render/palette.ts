@@ -178,6 +178,21 @@ export interface TortiePatches {
   readonly large: PatchSize;
 }
 
+/** The number of levels of the warmth of the coat, 1 coolest to 5 warmest. */
+export const WARMTH_LEVELS = 5;
+
+/** What the warmth of the coat colours: the tan of a tabby's ground, and each phaeomelanin. */
+export const WARMTH_KEYS = ["tan", ...PHAEOMELANIN_COLOURS] as const;
+
+/** A colour that the warmth of the coat chooses. */
+export type WarmthKey = (typeof WARMTH_KEYS)[number];
+
+/**
+ * The colours of the five levels of warmth, level 1 first, for the tan
+ * and each phaeomelanin; level 3 is the palette's own tan, red and cream.
+ */
+export type WarmthColours = Readonly<Record<WarmthKey, readonly Hex[]>>;
+
 /** What `palette.json` holds, checked, without its sources. */
 export interface Palette {
   /** The version of the numbers that turn a seed into a cat, raised with each change of them. */
@@ -190,6 +205,8 @@ export interface Palette {
   readonly sealShift: readonly [number, number, number];
   /** The colours and shares of the derived colours. */
   readonly mixing: MixingShares;
+  /** The tan and the phaeomelanins of each level of the warmth of the coat. */
+  readonly warmth: WarmthColours;
   /** The opacity of the ivory over the body, as a whole percentage, for each paling restriction. */
   readonly pointK: Readonly<Record<PalingRestriction, number>>;
   /** The colour of each eye colour. */
@@ -247,7 +264,8 @@ export type PaletteError =
  * not three whole numbers from 0 to 255; a patch field that is empty or
  * has an ellipse whose numbers are not positive integers; a patch size
  * whose count and radii are not positive integers, or whose smallest
- * radius passes the largest.
+ * radius passes the largest; a row of warmth that is not five colours, or
+ * whose level 3 is not the palette's tan, red or cream.
  */
 export function readPalette(json: unknown): Result<Palette, PaletteError> {
   const top = readFields(json, "", TOP_KEYS);
@@ -274,6 +292,11 @@ export function readPalette(json: unknown): Result<Palette, PaletteError> {
   if (!sealShift.ok) return sealShift;
   const mixing = readMixing(field("mixing"));
   if (!mixing.ok) return mixing;
+  const warmth = readWarmth(field("warmth"), {
+    tan: mixing.value.tan,
+    ...phaeomelanin.value,
+  });
+  if (!warmth.ok) return warmth;
   const pointK = readTable(
     field("pointK"),
     "pointK",
@@ -302,6 +325,7 @@ export function readPalette(json: unknown): Result<Palette, PaletteError> {
     phaeomelanin: phaeomelanin.value,
     sealShift: sealShift.value,
     mixing: mixing.value,
+    warmth: warmth.value,
     pointK: pointK.value,
     eyes: eyes.value,
     details: details.value,
@@ -320,6 +344,7 @@ const TOP_KEYS = [
   "phaeomelanin",
   "sealShift",
   "mixing",
+  "warmth",
   "pointK",
   "eyes",
   "details",
@@ -562,6 +587,45 @@ function readThresholds(
     thresholds.push(entry);
   }
   return ok(thresholds);
+}
+
+/**
+ * The rows of the warmth: five colours each, whose level 3 is `middle`,
+ * the palette's own tan, red and cream, so that a cat of level 3 has the
+ * colours of the domain spec (plan-cat.md, section 2, "The warmth").
+ */
+function readWarmth(
+  value: unknown,
+  middle: Readonly<Record<WarmthKey, Hex>>,
+): Result<WarmthColours, PaletteError> {
+  const path = "warmth";
+  const fields = readFields(value, path, ["source", ...WARMTH_KEYS]);
+  if (!fields.ok) return fields;
+  const source = readSource(fields.value("source"), join(path, "source"));
+  if (source !== null) return source;
+  const rows: Partial<Record<WarmthKey, readonly Hex[]>> = {};
+  for (const key of WARMTH_KEYS) {
+    const rowPath = join(path, key);
+    const row = fields.value(key);
+    if (!Array.isArray(row) || row.length !== WARMTH_LEVELS) {
+      return invalid(rowPath, row);
+    }
+    const colours: Hex[] = [];
+    for (const [index, entry] of row.entries()) {
+      const read = readColour(entry, `${rowPath}.${String(index)}`);
+      if (!read.ok) return read;
+      colours.push(read.value);
+    }
+    if (colours[2]?.toUpperCase() !== middle[key].toUpperCase()) {
+      return invalid(rowPath, row);
+    }
+    rows[key] = colours;
+  }
+  const { tan, red, cream } = rows;
+  if (tan === undefined || red === undefined || cream === undefined) {
+    return invalid(path, value);
+  }
+  return ok({ tan, red, cream });
 }
 
 function readTortiePatches(
