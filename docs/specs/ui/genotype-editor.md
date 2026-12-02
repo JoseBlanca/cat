@@ -490,10 +490,11 @@ enough to choose an allele, and no more. For one locus, in this order:
   locus offers, which the toggles show one at a time.
   An allele this cat carries is marked in words: "in this cat" when it
   shows, "in this cat, hidden" / "en este gato, oculto" when it does not
-  (`genes.panel.carried`, `genes.panel.carriedHidden`). Two cases say
+  (`genes.panel.carried`, `genes.panel.carriedHidden`). Three cases say
   more, below: the partner of a single W, "hidden in the coat; it
-  changes the odds of blue eyes", and B hidden by an orange coat, with
-  the research's mark "[inferred]".
+  changes the odds of blue eyes"; C under W, "hidden in the coat; it
+  acts on the eyes"; and B hidden by an orange coat, with the
+  research's mark "[inferred]".
 
 **Shows or hidden.** Whether a carried allele shows is decided in the
 core, by a function added to `src/core/reactionNorm.ts` with this
@@ -513,7 +514,8 @@ which are hidden, for five causes:
   w<sup>g</sup> in S/w<sup>g</sup>;
 - **W**: when the KIT step stops the coat, every allele of a locus whose
   steps are hidden (O, B, D, Ti, T, Sp, A, I) is hidden, and so is C's
-  unless the eyes step says TYR forces the eyes;
+  in the coat unless the eyes step says TYR forces the eyes; C itself
+  still acts on the eyes, below;
 - **c/c**: the same, when the albino step stops the coat; c itself
   shows. Under c/c alone, without W, KIT's alleles are hidden too, since
   an albino coat shows no white spotting and its eyes are forced by TYR;
@@ -581,6 +583,36 @@ W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup> cat, the partner changes
 nothing and is marked "in this cat, hidden" as before. In W/W, W shows,
 and the cat carries nothing else at KIT. Decided by the owner on 2
 December 2026.
+
+**C under W acts on the eyes.** W hides every locus of the coat, but
+not what TYR does to the eyes (research, section 11.3, KIT and C; section
+2.3, "white because of *KIT* … but eyes blue because of *TYR*"). In a
+cat with W whose eyes TYR does not force, C is what keeps them from the
+blue of c<sup>s</sup>/c<sup>s</sup>, the aqua of c<sup>b</sup>/c<sup>s</sup>
+and the pale blue of c/c: in W/w<sup>+</sup> C/c<sup>s</sup>, replacing
+C by c<sup>s</sup> gives a cat with both eyes blue. So C is marked "en
+este gato, oculto en el pelaje; actúa sobre los ojos [demostrado en
+gatos]" / "in this cat, hidden in the coat; it acts on the eyes [shown
+in cats]" (`genes.panel.carriedActsOnEyes`, `genes.panel.mark.shown`),
+and the line under a row on a narrow screen says "C color completo
+(oculto en el pelaje; actúa sobre los ojos) [demostrado en gatos]" /
+"C full colour (hidden in the coat; it acts on the eyes) [shown in
+cats]" (`genotypeEditor.pressed.hiddenActsOnEyes`). The mark is the gene
+pages' "shown in cats" (`gene-pages.md`, section 3): that a
+c<sup>s</sup>/c<sup>s</sup> cat has blue eyes with or without W, and
+that W does not hide it, is the research's. The core says it:
+`allelesInView` gives C `shows: false`, `actsOnEyes: true` and the mark
+`shown`, when the cat has W and the eyes step leaves the eyes to the KIT
+pair (`docs/specs/core/genotype-and-reaction-norm.md`). The recessive
+partner of C, c<sup>s</sup> in C/c<sup>s</sup>, stays "in this cat,
+hidden": C's dominance hides it in the eyes as in the coat, and
+replacing it by C changes nothing. Where TYR forces the eyes, in
+W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup>, C's alleles show, as
+before. A white sepia, W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup>,
+keeps "in this cat, hidden": its eyes are left to KIT because the
+research has no data on sepia under W (core spec, section 5, point 4),
+and the builder does not say what c<sup>b</sup> does there. Decided by
+the owner on 2 December 2026.
 
 **B under orange is inferred.** That a coat orange all over hides B is
 inferred, not measured: no study read compared red b/b with red B/B
@@ -774,22 +806,32 @@ gives the editor.
   c<sup>s</sup>/c<sup>s</sup>: w<sup>+</sup> hidden, changing nothing;
   O/Y b/b and O/Y B/b: B and b hidden, marked `inferred`; W/w<sup>+</sup>
   O/Y b/b: b hidden, with no mark; O/Y a/a: a hidden, with no mark
-  (added 2 December 2026).
+  (added 2 December 2026); W/w<sup>+</sup> C/c<sup>s</sup>,
+  W/w<sup>+</sup> C/c, W/W C/C and W/w<sup>+</sup> C/c<sup>b</sup>: C
+  hidden, acting on the eyes, marked `shown`, its partner hidden;
+  W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup>: c<sup>s</sup> shows;
+  W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup>: c<sup>b</sup> hidden,
+  with no mark; S/w<sup>+</sup> C/c<sup>s</sup>: C shows (added 2
+  December 2026, C under W).
 - **In Vitest, the property**: an allele marked hidden does not change
   the plan of the cat, for any seed: replacing that copy by the other
   allele of its pair, or by the wild type, gives the same plan
-  (`samePlan`). The exception is named in the test: the partner of a
-  single W, which changes the odds of blue eyes. The test found a second
-  case, which it skips and leaves open for the owner: under W, the
-  alleles of C are hidden unless TYR forces the eyes, yet C in a
-  W/w<sup>+</sup> C/c<sup>s</sup> cat keeps its eyes from the blue of
-  c<sup>s</sup>/c<sup>s</sup>, so replacing C by c<sup>s</sup> changes
-  the plan (2 December 2026).
+  (`samePlan`). The exceptions are named in the test, the two alleles
+  the core says act on the eyes under W: the partner of a single W,
+  which changes the odds of blue eyes, and C, which keeps TYR from
+  forcing them. The second was found by the test, left open, and
+  decided by the owner on 2 December 2026 ("C under W acts on the
+  eyes", above).
 - **In Vitest, under jsdom**: in the panel, the partner of W in
   W/w<sup>+</sup> reads "in this cat, hidden in the coat; it changes
   the odds of blue eyes [suggested by the data]", and b in O/Y b/b "in
   this cat, hidden [inferred]", and the line under the row of B "b
-  chocolate (hidden) [inferred]", in both languages.
+  chocolate (hidden) [inferred]", in both languages; and C in
+  W/w<sup>+</sup> C/c<sup>s</sup> "in this cat, hidden in the coat; it
+  acts on the eyes [shown in cats]", and the line under the row of C
+  "C full colour (hidden in the coat; it acts on the eyes) [shown in
+  cats] · c<sup>b</sup> sepia (Burmese) (hidden)" in W/w<sup>+</sup>
+  C/c<sup>b</sup>, in both languages.
 - **In Vitest, under jsdom**: the summary of KIT and of C of a
   W/w<sup>+</sup> c/c cat shows `genes.panel.twoReasons`, and that of a
   c/c cat without W does not.

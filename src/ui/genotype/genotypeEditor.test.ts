@@ -537,6 +537,39 @@ describe("after a press, on a narrow screen", () => {
     },
   );
 
+  test.each([
+    [
+      "en",
+      "C (colour), second allele",
+      "C (colour)",
+      "C full colour (hidden in the coat; it acts on the eyes) [shown in cats] · cb sepia (Burmese) (hidden)",
+    ],
+    [
+      "es",
+      "C (color), segundo alelo",
+      "C (color)",
+      "C color completo (oculto en el pelaje; actúa sobre los ojos) [demostrado en gatos] · cb sepia (burmés) (oculto)",
+    ],
+  ] as const)(
+    "in %s, C under W is hidden in the coat and acts on the eyes, shown in cats",
+    (language, toggle, row, line) => {
+      const genotype = wildType("XY");
+      draw(
+        createElement(Stateful, {
+          first: {
+            ...genotype,
+            autosomes: { ...genotype.autosomes, KIT: ["W", "wwt"] },
+          },
+          language,
+        }),
+      );
+      act(() => {
+        toggleOf(toggle).click();
+      });
+      expect(lineOf(row)).toBe(line);
+    },
+  );
+
   test("the line goes when the row's summary opens, and the sex chromosomes leave none", () => {
     draw(createElement(Stateful, { first: wildType("XY") }));
     act(() => {
@@ -917,6 +950,33 @@ describe("the summary of a gene", () => {
         language === "en" ? "W: in this cat" : "W: en este gato",
         partner,
       ]);
+    },
+  );
+
+  test.each([
+    [
+      "en",
+      [
+        "C: in this cat, hidden in the coat; it acts on the eyes [shown in cats]",
+        "cs: in this cat, hidden",
+      ],
+    ],
+    [
+      "es",
+      [
+        "C: en este gato, oculto en el pelaje; actúa sobre los ojos [demostrado en gatos]",
+        "cs: en este gato, oculto",
+      ],
+    ],
+  ] as const)(
+    "in %s, W/w+ C/c^s marks C hidden in the coat, acting on the eyes, shown in cats",
+    (language, expected) => {
+      drawSummary(
+        "C",
+        catWith({ KIT: ["W", "wwt"], C: ["C", "cs"] }),
+        language,
+      );
+      expect(marksOf()).toEqual(expected);
     },
   );
 

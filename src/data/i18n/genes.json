@@ -34,6 +34,11 @@
     "en": "in this cat, hidden in the coat; it changes the odds of blue eyes",
     "sources": ["R17", "research 4.1", "research 11.2"]
   },
+  "genes.panel.carriedActsOnEyes": {
+    "es": "en este gato, oculto en el pelaje; actúa sobre los ojos",
+    "en": "in this cat, hidden in the coat; it acts on the eyes",
+    "sources": ["research 2.1", "research 2.3", "research 11.3"]
+  },
   "genes.panel.marked": {
     "es": "{text} {mark}",
     "en": "{text} {mark}",
@@ -42,6 +47,11 @@
   "genes.panel.mark.inferred": {
     "es": "[deducido]",
     "en": "[inferred]",
+    "sources": ["research 11", "research 11.3"]
+  },
+  "genes.panel.mark.shown": {
+    "es": "[demostrado en gatos]",
+    "en": "[shown in cats]",
     "sources": ["research 11", "research 11.3"]
   },
   "genes.panel.mark.suggested": {

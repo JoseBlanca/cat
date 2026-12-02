@@ -1105,7 +1105,7 @@ describe("which carried alleles show, allelesInView", () => {
     expect(inView(mackerel, "T")).toEqual(["TM:shows", "tb:hidden"]);
   });
 
-  test("under W, C is hidden unless TYR forces the eyes", () => {
+  test("under W, C is hidden in the coat unless TYR forces the eyes", () => {
     expect(inView(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), "C")).toEqual([
       "cs:shows",
     ]);
@@ -1129,11 +1129,12 @@ describe("which carried alleles show, allelesInView", () => {
   /** The alleles at `locus` with their flag of the eyes and their mark: "wwt:hidden:eyes:suggested". */
   function withMarks(genotype: Genotype, locus: LocusId): string[] {
     return allelesInView(reactionNorm(genotype), locus).map(
-      ({ allele, shows, changesEyeOdds, mark }) =>
+      ({ allele, shows, changesEyeOdds, actsOnEyes, mark }) =>
         [
           allele,
           shows ? "shows" : "hidden",
           ...(changesEyeOdds ? ["eyes"] : []),
+          ...(actsOnEyes ? ["actsOnEyes"] : []),
           ...(mark === null ? [] : [mark]),
         ].join(":"),
     );
@@ -1168,6 +1169,66 @@ describe("which carried alleles show, allelesInView", () => {
     expect(
       withMarks(cat({ KIT: ["W", "wwt"], C: ["cb", "cb"] }), "KIT"),
     ).toEqual(["W:shows", "wwt:hidden:eyes:suggested"]);
+  });
+
+  test("under W, C is hidden in the coat and acts on the eyes, shown in cats, while TYR does not force them", () => {
+    expect(withMarks(cat({ KIT: ["W", "wwt"], C: ["C", "cs"] }), "C")).toEqual([
+      "C:hidden:actsOnEyes:shown",
+      "cs:hidden",
+    ]);
+    expect(withMarks(cat({ KIT: ["W", "wwt"], C: ["C", "c"] }), "C")).toEqual([
+      "C:hidden:actsOnEyes:shown",
+      "c:hidden",
+    ]);
+    expect(withMarks(cat({ KIT: ["W", "W"], C: ["C", "C"] }), "C")).toEqual([
+      "C:hidden:actsOnEyes:shown",
+    ]);
+    expect(withMarks(cat({ KIT: ["W", "wwt"], C: ["C", "cb"] }), "C")).toEqual([
+      "C:hidden:actsOnEyes:shown",
+      "cb:hidden",
+    ]);
+  });
+
+  test("C acts on the eyes only under W: forced eyes show C, a white sepia's are KIT's, no W shows C", () => {
+    expect(withMarks(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), "C")).toEqual(
+      ["cs:shows"],
+    );
+    expect(withMarks(cat({ KIT: ["W", "wwt"], C: ["cb", "cb"] }), "C")).toEqual(
+      ["cb:hidden"],
+    );
+    expect(withMarks(cat({ KIT: ["W", "wwt"], C: ["c", "c"] }), "C")).toEqual([
+      "c:shows",
+    ]);
+    expect(withMarks(cat({ C: ["C", "cs"] }), "C")).toEqual([
+      "C:shows",
+      "cs:hidden",
+    ]);
+    expect(withMarks(cat({ KIT: ["S", "wwt"], C: ["C", "cs"] }), "C")).toEqual([
+      "C:shows",
+      "cs:hidden",
+    ]);
+  });
+
+  test("no allele but C under W acts on the eyes, over every genotype", () => {
+    fc.assert(
+      fc.property(genotypeArbitrary, (genotype) => {
+        const norm = reactionNorm(genotype);
+        for (const locus of LOCI) {
+          for (const inView of allelesInView(norm, locus)) {
+            const cUnderW =
+              locus === "C" &&
+              inView.allele === "C" &&
+              norm.eyes.kind === "kitWhite";
+            expect(inView.actsOnEyes, locus).toBe(cUnderW);
+            if (inView.actsOnEyes) {
+              expect(inView.shows).toBe(false);
+              expect(inView.mark).toBe("shown");
+            }
+          }
+        }
+      }),
+      { seed: 1, numRuns: 2000 },
+    );
   });
 
   test("no allele but the partner of W changes the eyes' odds, over every genotype", () => {

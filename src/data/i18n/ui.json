@@ -87,6 +87,10 @@
     "es": "{allele} (oculto en el pelaje; cambia la probabilidad de ojos azules)",
     "en": "{allele} (hidden in the coat; it changes the odds of blue eyes)"
   },
+  "genotypeEditor.pressed.hiddenActsOnEyes": {
+    "es": "{allele} (oculto en el pelaje; actúa sobre los ojos)",
+    "en": "{allele} (hidden in the coat; it acts on the eyes)"
+  },
   "glossary.wikipedia": {
     "es": "Wikipedia",
     "en": "Wikipedia"

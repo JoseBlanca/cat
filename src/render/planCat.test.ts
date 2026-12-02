@@ -5,7 +5,7 @@ import paletteJson from "../data/palette.json";
 import type { Autosomes, Genotype, SexChromosomes } from "../core/genotype.ts";
 import { type Phenotype, phenotype } from "../core/phenotype.ts";
 import { LOCI, type LocusId, type OAllele, WILD_TYPE } from "../core/loci.ts";
-import { allelesInView, reactionNorm, stepOf } from "../core/reactionNorm.ts";
+import { allelesInView, reactionNorm } from "../core/reactionNorm.ts";
 import { genotypeArbitrary } from "../core/testSupport.ts";
 import { type Palette, readPalette } from "./palette.ts";
 import {
@@ -652,11 +652,13 @@ describe("samePlan", () => {
     expect(samePlan(mackerel, blotched)).toBe(true);
   });
 
-  test("an allele marked hidden does not change the plan, but for the partner of a single W, which changes the odds of blue eyes", () => {
+  test("an allele marked hidden does not change the plan, but for the two that act on the eyes under W", () => {
     // genotype-editor.md, section 7, "How it is verified": replacing a
     // copy of a hidden allele by the other allele of its pair, or by the
-    // wild type, gives the same plan for the same seed. The partner of a
-    // single W is the exception the core names, `changesEyeOdds`.
+    // wild type, gives the same plan for the same seed. The exceptions are
+    // the two the core names: the partner of a single W, which changes the
+    // odds of blue eyes, `changesEyeOdds`; and C under W, which keeps
+    // TYR from forcing the eyes, `actsOnEyes`.
     const planOf = (g: Genotype, seed: number): CatPlan =>
       planCat(phenotype(reactionNorm(g), { seed }), PALETTE);
     fc.assert(
@@ -667,17 +669,9 @@ describe("samePlan", () => {
           const norm = reactionNorm(g);
           const base = planOf(g, seed);
           for (const locus of LOCI) {
-            // Open, for the owner: under W, C's alleles are hidden unless
-            // TYR forces the eyes, yet C in C/c^s keeps the eyes from
-            // c^s/c^s's blue, so replacing it changes the plan.
-            if (
-              locus === "C" &&
-              stepOf(norm, "kit").stops &&
-              stepOf(norm, "eyes").eyes.kind !== "forced"
-            )
-              continue;
             const hidden = allelesInView(norm, locus).filter(
-              ({ shows, changesEyeOdds }) => !shows && !changesEyeOdds,
+              ({ shows, changesEyeOdds, actsOnEyes }) =>
+                !shows && !changesEyeOdds && !actsOnEyes,
             );
             for (const { allele } of hidden) {
               const others = withOneCopyReplaced(g, locus, allele);

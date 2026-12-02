@@ -683,8 +683,9 @@ function alleleToggleName<L extends LocusId>(
  * the cat at the locus, in the order of the row, each with its name, and
  * the hidden ones marked, as `allelesInView` of the core decides: "C full
  * colour · cb sepia (Burmese) (hidden)" (amendment D); the partner of a
- * single W "(hidden in the coat; it changes the odds of blue eyes)", and
- * the research's mark after, "[inferred]", where the core gives one.
+ * single W "(hidden in the coat; it changes the odds of blue eyes)", C
+ * under W "(hidden in the coat; it acts on the eyes)", and the research's
+ * mark after, "[inferred]", where the core gives one.
  */
 function pressedLine<L extends LocusId>(
   locus: L,
@@ -710,7 +711,9 @@ function pressedLine<L extends LocusId>(
     const hidden = formatMessage(
       answer.changesEyeOdds
         ? ui["genotypeEditor.pressed.hiddenEyes"]
-        : ui["genotypeEditor.pressed.hidden"],
+        : answer.actsOnEyes
+          ? ui["genotypeEditor.pressed.hiddenActsOnEyes"]
+          : ui["genotypeEditor.pressed.hidden"],
       language,
       { allele: named },
     );

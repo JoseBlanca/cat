@@ -6,7 +6,8 @@
  * allele on what the cat looks like, the alleles this cat carries marked in words, "in this
  * cat" when they show and "in this cat, hidden" when they do not, as
  * `allelesInView` of the core decides, with the partner of a single W
- * "hidden in the coat" and changing the odds of blue eyes, and the
+ * "hidden in the coat" and changing the odds of blue eyes, C under W
+ * "hidden in the coat" and acting on the eyes, and the
  * research's mark where the core gives one; at KIT and C, for a cat with W and
  * c/c, the line that says it is white for two reasons. The texts are `genes.json`'s; each
  * technical word is a button that opens its definition. The chromosome,
@@ -163,9 +164,10 @@ export function GeneSummary({
 /**
  * The words that mark an allele this cat carries: "in this cat", "in this
  * cat, hidden", or, for the partner of a single W, "in this cat, hidden in
- * the coat; it changes the odds of blue eyes"; followed by the research's
- * mark when the core gives one, "[inferred]" (`genotype-editor.md`,
- * section 7).
+ * the coat; it changes the odds of blue eyes", and for C under W, "in this
+ * cat, hidden in the coat; it acts on the eyes"; followed by the
+ * research's mark when the core gives one, "[inferred]"
+ * (`genotype-editor.md`, section 7).
  */
 function carriedMark(
   inView: AlleleInView<LocusId>,
@@ -176,7 +178,9 @@ function carriedMark(
       ? "genes.panel.carried"
       : inView.changesEyeOdds
         ? "genes.panel.carriedEyes"
-        : "genes.panel.carriedHidden",
+        : inView.actsOnEyes
+          ? "genes.panel.carriedActsOnEyes"
+          : "genes.panel.carriedHidden",
   );
   return inView.mark === null
     ? words

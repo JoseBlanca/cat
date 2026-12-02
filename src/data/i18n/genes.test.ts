@@ -185,7 +185,7 @@ describe("genes.json and genePages.json", () => {
   });
 
   test("the panel's marks are the gene pages' words, in brackets", () => {
-    for (const mark of ["inferred", "suggested"]) {
+    for (const mark of ["inferred", "suggested", "shown"]) {
       const panel = SUMMARY[`genes.panel.mark.${mark}`];
       const page = PAGES[`genePages.mark.${mark}`];
       for (const language of ["es", "en"] as const) {

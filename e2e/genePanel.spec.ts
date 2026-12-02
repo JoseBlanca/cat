@@ -82,10 +82,11 @@ async function marks(page: Page, language: Language): Promise<string[]> {
   const hidden = text("genes.panel.carriedHidden", language);
   const eyes = `${text("genes.panel.carriedEyes", language)} ${text("genes.panel.mark.suggested", language)}`;
   const inferred = `${hidden} ${text("genes.panel.mark.inferred", language)}`;
+  const actsOnEyes = `${text("genes.panel.carriedActsOnEyes", language)} ${text("genes.panel.mark.shown", language)}`;
   return panel(page, language)
     .getByRole("listitem")
     .evaluateAll(
-      (items, [shows, hides, changesEyes, hidesInferred]) =>
+      (items, [shows, hides, changesEyes, hidesInferred, acts]) =>
         items.flatMap((item) => {
           const head = item.querySelector("p");
           const spans = [...(head?.querySelectorAll(":scope > span") ?? [])];
@@ -95,9 +96,10 @@ async function marks(page: Page, language: Language): Promise<string[]> {
           if (mark === hides) return [`${symbol}:hidden`];
           if (mark === changesEyes) return [`${symbol}:hidden:eyes:suggested`];
           if (mark === hidesInferred) return [`${symbol}:hidden:inferred`];
+          if (mark === acts) return [`${symbol}:hidden:actsOnEyes:shown`];
           return [];
         }),
-      [carried, hidden, eyes, inferred] as const,
+      [carried, hidden, eyes, inferred, actsOnEyes] as const,
     );
 }
 
@@ -200,6 +202,11 @@ for (const language of ["en", "es"] as const) {
     await row(page, language, "B").hover();
     await expect(locusHeading(page, language, "B")).toBeVisible();
     expect(await marks(page, language)).toEqual(["B:hidden", "b:hidden"]);
+    await setPair(page, language, "C", "C", "cs");
+    expect(await marks(page, language)).toEqual([
+      "C:hidden:actsOnEyes:shown",
+      "cs:hidden",
+    ]);
   });
 
   test(`in ${language}, a term is a button that opens its popover by a click, Enter or Space; Escape, a click outside or a second press close it and the focus returns to the term`, async ({
