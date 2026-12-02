@@ -10,7 +10,7 @@ loci the new cat no longer shows, and where they act. The list of the
 eleven pages stays under the diagram.
 
 Written on 2 December 2026, on the branch `gene-diagram`. State:
-**revised for a first reader, 2 December 2026**; revised the same day
+**approved by the owner on 2 December 2026**; revised for a first reader the same day; revised the same day
 after a spec-reviewer and after an architecture-reviewer of the design,
 and a draft before that. The four points it left to the owner were
 decided the same day (section 10). No code. The argument for how it is built is the design,

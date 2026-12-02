@@ -7,7 +7,7 @@ beside it, and each locus marked when it is hidden in that cat. It
 decides two things: how the diagram is drawn, and where the answer to
 "is this locus hidden in this cat" comes from. Written on 2 December
 2026, on the branch `gene-diagram`, made from the branch `gene-pages`.
-State: **revised for a first reader, 2 December 2026**; revised the
+State: **approved by the owner on 2 December 2026**; revised for a first reader the same day; revised the
 same day after a spec-reviewer and after an architecture-reviewer, and
 a draft before that. The four points it left to the owner were decided
 the same day (section 8). It touches sections 5, 6, 11 and 14 of
