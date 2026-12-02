@@ -632,6 +632,48 @@ for (const language of ["en", "es"] as const) {
   });
 }
 
+for (const theme of ["light", "dark"] as const) {
+  test(`in the ${theme} theme, a small cat's focus ring keeps 3:1 against the row's ground`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await openBuilder(page, "en", [1, 2, 3, 4, 5]);
+    await setPair(page, "en", "KIT", "S", "S");
+    await newOthersButton(page, "en").focus();
+    await page.keyboard.press("Shift+Tab");
+    const last = otherCats(page, "en").last();
+    await expect(last).toBeFocused();
+    const [ring, ground] = await last.evaluate((button) => {
+      const row = button.closest('[role="group"]')?.parentElement;
+      return [
+        getComputedStyle(button).outlineColor,
+        row === null || row === undefined
+          ? ""
+          : getComputedStyle(row).backgroundColor,
+      ];
+    });
+    expect(contrastOf(ring, ground)).toBeGreaterThanOrEqual(3);
+  });
+}
+
+/** The contrast of two colours as rgb(…) strings, by the formula of WCAG. */
+function contrastOf(first: string, second: string): number {
+  const luminance = (colour: string): number => {
+    const channels = (colour.match(/\d+(\.\d+)?/g) ?? [])
+      .slice(0, 3)
+      .map((value) => {
+        const c = Number(value) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+    const [r = 0, g = 0, b = 0] = channels;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [light, dark] = [luminance(first), luminance(second)].toSorted(
+    (a, b) => b - a,
+  );
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
 /** The names of four small S/S cats of the grades given. */
 function gradeNames(language: Language, grades: readonly number[]): string[] {
   return grades.map((grade, index) =>
@@ -778,6 +820,15 @@ for (const language of ["en", "es"] as const) {
       text("builder.others.why", language),
       text("genotypeEditor.complement", language),
     ]);
+
+    // The two sentences that describe the buttons are read with them,
+    // and not as loose text of the page.
+    await expect(otherCats(page, language).first()).toHaveAccessibleDescription(
+      text("builder.others.swap", language),
+    );
+    const tree = await page.locator("main").ariaSnapshot();
+    expect(tree).not.toContain(text("builder.others.swap", language));
+    expect(tree).not.toContain(text("builder.others.newAbout", language));
 
     const first = otherCats(page, language).first();
     await first.focus();

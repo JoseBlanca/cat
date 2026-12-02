@@ -290,18 +290,22 @@ export function BuilderApp({
                     ))}
                   </div>
                 </div>
-                <ScreenReaderOnly id={othersSwap}>
+                {/* Read only as the description of the buttons that
+                    name it: hidden, so that a screen reader's reading mode
+                    does not read it as loose text; aria-describedby
+                    still reads it. */}
+                <span id={othersSwap} hidden>
                   {say(builder["builder.others.swap"]).node}
-                </ScreenReaderOnly>
+                </span>
                 <div className={classOf(styles, "othersNew")}>
                   <Button
                     label={say(builder["builder.others.new"])}
                     onPress={drawOthers}
                     describedBy={othersNewAbout}
                   />
-                  <ScreenReaderOnly id={othersNewAbout}>
+                  <span id={othersNewAbout} hidden>
                     {say(builder["builder.others.newAbout"]).node}
-                  </ScreenReaderOnly>
+                  </span>
                 </div>
                 <div className={classOf(styles, "aside")}>
                   <p id={othersAbout}>

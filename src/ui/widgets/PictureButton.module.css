@@ -22,7 +22,10 @@
   opacity: 0.7;
 }
 
+/* A picture button stands on the stage, the ground of the cats, so its
+   ring takes the colour that keeps 3:1 against it in both themes: the
+   site's ring was 1.32:1 on the dark stage. */
 .button[data-focus-visible] {
-  outline: var(--focus-ring);
+  outline: 2px solid var(--color-focus-stage);
   outline-offset: var(--focus-offset);
 }

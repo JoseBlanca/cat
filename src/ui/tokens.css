@@ -28,6 +28,8 @@
   --color-focus: #1d5fa8;
   /* the ground the cat stands on, and the badges of what is known */
   --color-stage: #ebe5dc;
+  /* the focus ring on the stage: the row of small cats under the cat */
+  --color-focus-stage: #1d5fa8;
   --color-badge-variant: #d9eddb;
   --color-badge-gene: #dfe8f5;
   --color-badge-mapped: #f5e8cf;
@@ -96,6 +98,7 @@
     --color-on-accent: #11151a;
     --color-focus: #8db8f0;
     --color-stage: #a39c93;
+    --color-focus-stage: #0b2f5c;
     --color-badge-variant: #24402b;
     --color-badge-gene: #24364f;
     --color-badge-mapped: #4a3b1f;
@@ -122,6 +125,7 @@
   --color-on-accent: #11151a;
   --color-focus: #8db8f0;
   --color-stage: #a39c93;
+  --color-focus-stage: #0b2f5c;
   --color-badge-variant: #24402b;
   --color-badge-gene: #24364f;
   --color-badge-mapped: #4a3b1f;
