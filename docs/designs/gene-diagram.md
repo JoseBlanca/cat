@@ -496,6 +496,12 @@ steps lose their numbers, since the lanes are parallel branches after
 KIT. The placement is the spec's, section "Amendment of 2 December
 2026", "The lanes and their steps".
 
+Later the same day the owner replaced the steps inside each lane by
+labelled groups of the loci, by what they act on: in the pigment lane
+O alone, then C and D, which act on both pigments, then B, which acts
+on the dark one only; in the pattern lane Ti, T and Sp, then A (the
+spec, amendment, "The groups").
+
 **The first decision on A:** Research 11.3
 places ASIP with the pigment-type switch, after the pattern genes,
 which is the pigment lane; the builder's editor puts A in its pattern
