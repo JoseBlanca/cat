@@ -185,9 +185,8 @@ The **warmth** is a level from 1, the coolest, to 5, the warmest, drawn
 with equal weights, 20 each, from the stream `"warmth"`. The five
 levels and their equal weights are **illustrative**: no study measures
 how rufism is distributed, so the levels only span the range, from a
-cool grey-brown tabby, like the owner's reference picture
-`assets/reference-tabby-white.png`, to a warm rufous one, like
-`assets/reference-tabby-warm.png`. Level 3 is the colour of the domain
+cool grey-brown tabby to a warm rufous brown one, the two ends the
+owner chose against two reference photographs on 2 December 2026. Level 3 is the colour of the domain
 spec's palette. Which colour each level is belongs to the drawing
 (`plan-cat.md`, section 2).
 

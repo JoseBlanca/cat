@@ -134,10 +134,10 @@ area, red or cream, from a row of five colours each in the palette.
 Level 3 is the domain spec's colour, tan `#C9A06A`, red `#D9822B` and
 cream `#EFCF9E`, so a cat of level 3 has the colours worked above. Level
 1 is a cool, greyish tan and a yellowish orange, and level 5 a rufous
-tan and a deep red orange; the ground of level 1 is matched by eye to
-the grey-brown of the owner's reference picture
-`assets/reference-tabby-white.png`, and that of level 5 to the warm
-brown of `assets/reference-tabby-warm.png`. The ten colours other than
+tan and a deep red orange: the ground of level 1 (`#7A6C5C` on black)
+is a cool grey-brown tabby, and that of level 5 (`#9A6A3E`) a warm
+rufous brown one, the two ends the owner chose against two reference
+photographs on 2 December 2026. The ten colours other than
 level 3 are the session's, tuned by eye, and illustrative. A coat whose
 warmth is `none` takes level 3 where it needs a phaeomelanin, a cameo or
 a red smoke, which the inhibitor pales, and needs no tan. The mixing
@@ -204,19 +204,27 @@ coat no patches are made.
 
 **The map of the white** (amended on 2 December 2026, decided by the
 owner). The white of S runs from the chest along the belly and down the
-legs without a break, as in the owner's reference picture
-`assets/reference-tabby-white.png`, a mackerel tabby with a white chest,
-belly and legs. So the map of the white, `#map-white` of the artwork,
+legs without a break, like a mackerel tabby with a white chest, belly
+and legs, which the owner chose as the model from a reference
+photograph on 2 December 2026. So the map of the white, `#map-white` of the artwork,
 which a grade cuts at its threshold, grows steadily lighter from the
 underside up, and at every grade:
-- the white is one region, joined from the paws through the legs to the
-  belly and the chest: no coloured band across the belly between the
-  chest and the belly, and no coloured spot inside the white;
-- an S/w<sup>+</sup> cat of grade 2 to 4 shows a white belly as broad
-  as the legs that leave it, as the description "from the belly and
-  paws up" says, and not a thin strip;
+- grade 1 is the paws and a spot on the chest, a locket;
+- from grade 2 the white is one region, joined from the paws through
+  the legs to the belly and the chest: no coloured band across the belly
+  between the chest and the belly, and no coloured spot inside the
+  white. The belly between the legs whitens at the same grade as the
+  upper legs, so an S/w<sup>+</sup> cat of grade 2 to 4 shows a white
+  belly between its front and hind legs, as the description "from the
+  belly and paws up" says, and not a thin strip;
 - the flank and the shoulder whiten from below as the grade rises, and
-  the head top and the tail stay coloured to grade 10.
+  the head top and the tail stay coloured to grade 10;
+- no grade leaves a strip of coat thinner than a stripe of the
+  pattern: at grade 9 the back keeps a coloured patch about 30 units
+  deep under its outline, and at grade 10 the back is white whole
+  (amended on 2 December 2026, after the render review found a strip
+  about 19 px deep under the back of an S/S cat of grade 9, filled by
+  the back stripe of the mackerel).
 
 Before this amendment the map drew the belly as a narrow ellipse that
 the gradient of the body, painted after it, covered in part, and a
@@ -452,10 +460,11 @@ script, so the seed is known.
   white's edge may differ by one between engines (`docs/architecture.md`,
   invariant 4); they are compared by eye, each engine with itself.
 - **The map of the white**: screenshots of an S/w<sup>+</sup> tabby at
-  grades 1 to 5 and of the calico O/o a/a S/w<sup>+</sup> of seed 1,
-  looked at by the session and the owner against the reference picture:
-  one white region from the paws to the chest, no coloured band across
-  the belly.
+  grades 1 to 5, of the calico O/o a/a S/w<sup>+</sup> of seed 1,
+  and of an S/S tabby at grades 8 to 10, looked at by the session and
+  the owner: one white region from the paws to the chest from grade 2,
+  no coloured band across the belly, no strip of coat thinner than a
+  stripe.
 - **The calibration of the white**: for each grade, with a fixed noise
   seed, the drawn share of white, measured as in section 3, is within 2
   points of its target share, less than half the smallest gap between

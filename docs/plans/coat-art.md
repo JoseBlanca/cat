@@ -82,7 +82,8 @@ page can hold it equal in every cat.
 - **Phase 1, the warmth**: `fb7713f` core, `947ad7d` data test,
   `3222f9a` render, builder, gene pages (seed 7 by default, twelve
   chosen seeds chosen again), `9a26ea2` the Playwright flows. Colours
-  of levels 1 and 5 matched by eye to the two reference pictures.
+  of levels 1 and 5 matched by eye to the two reference photographs the
+  owner chose; the photographs are not in the repository.
 - **Phase 2, the map**: `58a6c8c` and `9371a00`. Thresholds 8, 15, 28,
   38, 49, 58, 63, 68, 78, 89 hundredths. Smoothing the edge further was
   measured and dropped: a blur after the threshold drew 2.6% to 4.9%

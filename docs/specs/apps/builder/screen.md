@@ -928,6 +928,24 @@ What changes on the screen:
   warm. Hair: short. Eyes: gold."
 - **A small cat's name** gains the part "warmth {level} of 5" ("Its
   words", above).
+- **The first paragraph of "Why?"** names what the seed sets in this
+  cat, one sentence for each part the plan lists, in its order: the
+  grade of white, the eyes, the patches, the warmth. So the wild type
+  reads of its warmth alone, and not of patches it does not have. The
+  sentences replace `builder.others.whyText`:
+
+  | key | es | en |
+  |---|---|---|
+  | `builder.others.whyText.grade` | El grado de blanco sale del azar y también de genes que no modelamos. | The grade of white comes from chance and also from genes we don't model. |
+  | `builder.others.whyText.eyes` | Los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | The eyes of a cat white by {W} come from chance and also from genes we don't model. |
+  | `builder.others.whyText.patches` | Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. | The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. |
+  | `builder.others.whyText.warmth` | La calidez del color sale de genes que no modelamos: el rufismo es poligénico. | The warmth of the colour comes from genes we don't model: rufism is polygenic. |
+
+- **The white of grade 1** is the paws and a spot on the chest
+  (`plan-cat.md`, section 3), so its field of the description reads
+  "Blanco: las patas y una mancha en el pecho, grado 1 de 10." /
+  "White: the paws and a spot on the chest, grade 1 of 10."; from grade
+  2 it stays "from the belly and paws up".
 - The announcement after a change of the genotype that makes the row
   appear, `builder.announce.othersShown`, now comes with the first
   allele that brings S, W with unforced eyes, a tortoiseshell, A or O to
