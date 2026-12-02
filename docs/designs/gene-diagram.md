@@ -7,13 +7,16 @@ beside it, and each locus greyed when it is hidden in that cat. It
 decides two things: how the diagram is drawn, and where the answer to
 "is this locus hidden in this cat" comes from. Written on 2 December
 2026, on the branch `gene-diagram`, made from the branch `gene-pages`,
-which is not merged. State: **revised, 2 December 2026, after an
-architecture-reviewer**; draft of the same day before it. The owner
-answered Opens 1 to 3 the same day (section 8), and Open 4, which came
-with this revision, the same day too. Not yet read by the first-reader. It touches sections 5,
+which is not merged. State: **revised again, 2 December 2026, after a
+spec-reviewer** of the spec; revised the same day after an
+architecture-reviewer, and a draft before that. The owner answered
+Opens 1 to 4 the same day (section 8), Open 4 twice. Not yet read by
+the first-reader. It touches sections 5,
 6, 11 and 14 of [`docs/architecture.md`](../architecture.md), and the
-contract of `allelesInView` in
+contract of `allelesInView`, specified in
 [`docs/specs/ui/genotype-editor.md`](../specs/ui/genotype-editor.md),
+section 7, on the chain of
+[`docs/specs/core/genotype-and-reaction-norm.md`](../specs/core/genotype-and-reaction-norm.md),
 section 7. The screen is specified in
 [`docs/specs/apps/genes/diagram.md`](../specs/apps/genes/diagram.md).
 
@@ -93,7 +96,8 @@ links, so they need a focus order and names a screen reader can read;
 its words exist in two languages, the Spanish ones often longer; and it must read at 320 CSS pixels, where five stages side by
 side do not fit.
 
-**`allelesInView` does not say what the chain draws in four cases.**
+**`allelesInView` does not say what the chain draws in three cases, and
+a fourth needed a decision.**
 The chain draws these pairs of cats as the same cat, and the builder's
 panel today marks the allele that makes no difference as "in this cat",
 as if it showed:
@@ -103,7 +107,7 @@ as if it showed:
 | O/Y b/b | a red tabby, the same plan as O/Y B/B (the gene pages' interaction `orangeHidesBrown` draws the two side by side, alike) | b "in this cat" | B hidden: TYRP1 acts on eumelanin only (research 11.3, O, "cat, inferred") |
 | O/Y a/a, no silver | a red tabby, the same plan as O/Y A/A | a "in this cat" | A hidden in an orange area unless I is there (research 11.3, O, "shown in cats"; 2.1, row 7, for silver) |
 | Ti<sup>A</sup>/Ti<sup>+</sup> t<sup>b</sup>/t<sup>b</sup> | ticked with bars on the legs and tail, the same plan as Ti<sup>A</sup>/Ti<sup>+</sup> T<sup>M</sup>/T<sup>M</sup> | t<sup>b</sup> "in this cat" | T hidden, and Sp: "Ti<sup>A</sup>/+ → residual bars; else T, then Sp" (research 2.1, row 5); Sp/Sp and sp<sup>+</sup>/sp<sup>+</sup> draw the same plan there too |
-| W/w<sup>+</sup> c/c, and any W with c/c | all white, pale blue eyes; w<sup>+</sup>/w<sup>+</sup>, S/w<sup>+</sup> and w<sup>g</sup>/w<sup>g</sup> in KIT's place give the same plan; C changes it, through the pale blue eyes that c/c forces | W "in this cat" | KIT hidden by c/c, so that the panel agrees with the drawing (**Open 4**, decided) |
+| W/w<sup>+</sup> c/c, and any W with c/c | all white, pale blue eyes; w<sup>+</sup>/w<sup>+</sup>, S/w<sup>+</sup> and w<sup>g</sup>/w<sup>g</sup> in KIT's place give the same plan; C changes it, through the pale blue eyes that c/c forces | W "in this cat" | white for two reasons, each enough alone, so both W and c show (research 2.1, row 2; **Open 4**, decided): the one case where an allele that changes nothing drawn is not hidden, a doubled cause rather than a masked one |
 
 And `allelesInView` answers for the whole cat: in a tortoiseshell a/a,
 the tabby pattern shows in the orange patches and not in the others,
@@ -161,7 +165,7 @@ which this one is not: each box says whether it is hidden.
 ## 3. Where the greying comes from: the options
 
 - **G1. `allelesInView` as it is.** A locus is greyed when every allele
-  it carries is hidden. Nothing new; and it shows the four cases of
+  it carries is hidden. Nothing new; and it shows the first three cases of
   section 1 as not hidden, and a tortoiseshell's pattern as shown,
   against the cat beside it.
 - **G2. `allelesInView` per area, tied to the chain by a test.** The
@@ -175,11 +179,11 @@ which this one is not: each box says whether it is hidden.
 
 | | G1 | G2 | G3 |
 |---|---|---|---|
-| agrees with the cat beside it | no, in the four cases of section 1 and in a tortoiseshell a/a | yes, checked by the test of section 6 | it answers another question, below |
+| agrees with the cat beside it | no, in the first three cases of section 1 and in a tortoiseshell a/a | yes, checked by the test of section 6 | it answers another question, below |
 | per area | no | yes | only by splitting the plan per area, in the page |
 | where the rule lives | the core | the core, one function, read by the builder and the index | the page: a second copy of the chain's rules, which architecture invariant 10 forbids |
 | work per change | 11 calls of `allelesInView` | the same | about 60 runs of the chain and of the plan (11 loci, up to 10 pairs each) |
-| what it changes in the builder | nothing | the panel's marks, and the line under a row after a press, in the four cases of section 1, which become "in this cat, hidden" | nothing |
+| what it changes in the builder | nothing | the panel's marks, and the line under a row after a press, in the first three cases of section 1, which become "in this cat, hidden" | nothing |
 
 G3 asks whether another pair at the locus could change the cat, which
 is not whether this cat's alleles show. A white cat W/w<sup>+</sup>
@@ -190,10 +194,11 @@ first.
 
 **The choice is G2.** It is the function the owner named, so the panel
 and the diagram cannot disagree, and it agrees with the cat drawn. It
-changes what the builder says in the four cases, from "in this
-cat" to "in this cat, hidden", which corrects it and changes an approved
-spec: the owner accepted it on 2 December 2026, the first three cases
-as **Open 1** and the fourth as **Open 4**. **G1 would win** if
+changes what the builder says in the first three cases, from "in this
+cat" to "in this cat, hidden", which corrects it and changes an
+approved spec: the owner accepted it on 2 December 2026 (**Open 1**).
+In the fourth the owner kept both shown, and the panel and the diagram
+say the two reasons (**Open 4**). **G1 would win** if
 the panel's present answer were the one the site should teach; the cat
 drawn beside it says it is not.
 
@@ -217,26 +222,34 @@ Changed:
   never kept. The pages of the loci still hold none.
 - **The contract of `allelesInView`** (`genotype-editor.md`, section 7,
   "Shows or hidden"). It gains three rules, which are the chain's own
-  (research 2.1, rows 5 to 7; 11.3, O), a fourth, KIT hidden by c/c
-  under W (Open 4), and a field that names the kind
-  of patch where an allele is hidden. The code that relies on it:
+  (research 2.1, rows 5 to 7; 11.3, O); the decision that a cat with W
+  and c/c shows both (Open 4); a field that names the kind of patch
+  where an allele is hidden; and a field with the research's mark of a
+  hiding it does not show in cats, B in orange areas "inferred", Sp
+  under Ti<sup>A</sup> "classical" and "not confirmed", T and Sp under
+  Ti<sup>A</sup>/Ti<sup>+</sup> "an assumption of this site", which the
+  diagram writes in words (the spec, section 3). The code that relies on it:
   - `src/core/reactionNorm.ts`: the rules, and the type `AlleleInView`
     with its new field, `hiddenIn`;
   - `src/ui/genotype/GeneSummary.tsx`: no change of code; it reads
-    `shows`, whose answer changes in the four cases;
+    `shows`, whose answer changes in the first three cases;
   - `src/ui/genotype/GenotypeEditor.tsx`, `pressedLine`: no change of
     code; on a narrow screen it writes, under the row just pressed, the
     locus's alleles with "(hidden)" after those `allelesInView` hides,
     so that line changes in the same cases, in the builder and in the
     index's editor;
   - the tests of `allelesInView` (`genotype-editor.md`, section 7, How
-    it is verified): the rows of the four cases change their answer,
+    it is verified): the rows of the first three cases change their answer,
     and rows for the areas are added.
 
-  The change of the four rules is built on the branch
-  `gene-pages`, with that piece's review fixes, since the builder's
-  panel is published and wrong today; the diagram reads the function as
-  it is built there.
+  The first three rules, and the two reasons of a cat with W and c/c in
+  the builder's panel, are planned on the branch `gene-pages`, in Phase
+  4 of `docs/plans/gene-pages.md`, with that piece's review fixes, since
+  the builder's panel is published and wrong today; the diagram reads
+  the function as it will be built there. Until the field of the patch
+  exists, the rules of orange change nothing on a tortoiseshell, whose
+  B and A show in its non-orange patches; they act on a coat orange all
+  over.
 - **The genotype editor** (`src/ui/genotype/GenotypeEditor.tsx`) gains
   an optional property, `infoButtons`, that leaves out the info buttons
   and the summaries under the rows, which the index does not use; the
@@ -304,8 +317,9 @@ server.
 **Accessibility**, WCAG 2.2 AA:
 - every box of the diagram is a link reached by the Tab key, in the
   order of action: KIT; Ti, T, Sp; A, O, C, B, D; then I and L, which
-  stand outside the order (**Open 2**); after the toggles and the cat,
-  and before the list (2.1.1, 2.4.3);
+  stand outside the order (**Open 2**); after the link to the page of
+  explanations, the toggles, the cat and the link "what the marks mean"
+  after KIT's stage, and before the list (2.1.1, 2.4.3);
 - the visual order and the reading order agree (1.3.2): on a wide
   screen the grid has five columns, one per stage, and two rows, the
   lanes; KIT takes column 1 across both rows; the pattern lane takes
@@ -313,9 +327,10 @@ server.
   4 and 5, stages 3 to 5, in the bottom row; so a reader going left to
   right meets the stages in the order of the HTML, 1 to 5, and the row
   outside the order comes last, under both. On a narrow screen the
-  stages are rows instead: KIT in row 1 across both columns, stage 2 in
-  row 2 of the left column, stages 3 to 5 in rows 3 to 5 of the right
-  column, and the row outside the order last;
+  lanes are stacked in one column, every box the full width: KIT, the
+  pattern lane, the pigment lane, the row outside the order, the order
+  of the HTML again; no half of the width stays empty under the short
+  pattern lane;
 - a screen reader hears a figure, "The order in which the coat genes
   act", then an ordered list of five stages, each with its words and
   its loci, then the loci outside the order; each link says its label,
@@ -329,10 +344,13 @@ server.
   hatched over half, hidden in one kind of patch. In the forced colours
   of Windows, which remove backgrounds, the border and the words remain;
 - after a press, the page's status region says which loci are hidden
-  in the new cat, once, after the toggle's own new name (4.1.3); the
-  focus stays on the toggle;
-- at 320 px the diagram reflows, KIT on top and the two lanes as two
-  columns read downward, and nothing scrolls sideways (1.4.10);
+  in the new cat, once, after the toggle's own new name: those hidden in
+  the cat, then in the orange patches, then in the non-orange patches,
+  each with its marks (4.1.3); the focus stays on the toggle;
+- at 320 px the diagram reflows into that one column, and nothing
+  scrolls sideways; the longest Spanish state, "oculto en este gato
+  [suposición de este sitio]", takes two lines at most in a box 288
+  CSS pixels wide (1.4.10);
 - a link is at least 24 × 24 CSS pixels (2.5.8); every box is larger.
 
 **What is lost when the tab is closed**: the genotype chosen on the
@@ -357,11 +375,18 @@ take it then.
     hidden under W, though c<sup>s</sup>/c<sup>s</sup> in its place
     would force blue eyes.
 
+  The test names its one exception: in a cat with W and c/c, KIT shows
+  though no other pair at it changes the plan, since its white has two
+  causes and the owner decided both are shown (Open 4).
+
   An area of the plan is its own colours, the ground and the pattern of
   the non-orange patches, or of the only area, and those of the orange
   patches of a tortoiseshell, with the pattern each shows, together
   with what covers the whole coat: the smoke, the point, the white, the
-  hair, the eyes and the details of the face.
+  hair and the eyes. The details of the face, the nose, the line of the
+  face and the whiskers, take the colour of the eumelanin (`planCat`), so
+  they belong to the non-orange area: B on a tortoiseshell changes them,
+  and shows there.
 - The diagram's states, in Vitest under jsdom, and in Playwright on
   the built site with axe, at 1280 and 320 px, as the spec lists.
 - The timing and the download of section 5.
@@ -383,9 +408,9 @@ says it is inferred.
 
 ## 8. Open points
 
-All four were decided by the owner on 2 December 2026: the first and
-the fourth by accepting the change, the second and the third as
-recommended. Open 4 came with the architecture review.
+All four were decided by the owner on 2 December 2026: the first by
+accepting the change, the second and the third as recommended, the
+fourth twice. Open 4 came with the architecture review.
 
 **Open 1, decided. `allelesInView` gains the first three hidings of
 section 1, and the builder's panel changes with it.** Under G2 the panel says "in this
@@ -398,9 +423,10 @@ does not show them. The hiding of B by O is marked "cat, inferred" in
 research 11.3; the other two are shown in cats or are rules of the
 research's chain. Recommended: the change, in the core, for both
 screens. **Decided by the owner on 2 December 2026: the change.** It
-is now built on the branch `gene-pages`, with that piece's review
-fixes, since the builder's panel is published and wrong today; the
-diagram reads it from there.
+is planned on the branch `gene-pages`, in Phase 4 of
+`docs/plans/gene-pages.md`, with that piece's review fixes, since the
+builder's panel is published and wrong today; the diagram reads it from
+there.
 
 **Open 2, decided as recommended. I and L, which have no place in the order.** Research 11.3
 does not place I, whose gene is not known, and puts L in the hair
@@ -416,15 +442,20 @@ decides whether the pattern shows. Recommended: the pigment lane,
 stage 3, before O, as the research orders them; the greying of the
 pattern lane under a/a then shows what A does to the pattern.
 
-**Open 4, decided. KIT in a cat that is white by both W and c/c.** In
-W/w<sup>+</sup> c/c, and any cat with W and c/c, the panel marked W as
-shown, but no other pair at KIT changes the drawing: the coat is white
-by c/c anyway, and the eyes are the pale blue that c/c forces. C does
-change it, through those eyes. The options were (a) mark KIT hidden by
-c/c in such a cat, so that the panel, the line under a row and the
-diagram agree with the cat drawn; or (b) keep KIT shown and C hidden,
-following the order of action, in which W stops the chain before c/c
-is read, which disagrees with the drawing. **Decided by the owner on 2
-December 2026: (a).** W is marked "in this cat, hidden", by c/c, and C
-as showing. The rule is built with the other three on the branch
+**Open 4, decided. A cat that is white by both W and c/c.** In
+W/w<sup>+</sup> c/c, and any cat with W and c/c, no other pair at KIT
+changes the drawing: the coat is white by c/c anyway, and the eyes are
+the pale blue that c/c forces. C does change it, through those eyes.
+The options were (a) mark KIT hidden by c/c, so that the panel and the
+diagram follow the drawing; (b) keep KIT shown and C hidden, following
+the order of action, in which W stops the chain before c/c is read; and
+(c) show both, since research 2.1, row 2, asks for this cat: "white for
+two reasons: no pigment cells (KIT) *and* no enzyme (TYR)… Show both
+reasons in the UI chain". The owner chose (a) first, then, on 2
+December 2026, after seeing that row, **(c)**, which replaces it: W and
+C are both shown, neither greyed, and the panel and the diagram say the
+cat is white for two reasons, each enough alone; C also sets the eyes.
+It is the one exception to "an allele whose replacement changes nothing
+drawn is hidden": a doubled cause, not a masked one; the test of
+section 6 lists it by name. Planned with the other three on the branch
 `gene-pages`.
