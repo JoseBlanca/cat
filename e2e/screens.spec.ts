@@ -3,7 +3,7 @@
  * of anything, but a script that takes the builder through the states of
  * its screen spec (section 3) and writes a PNG of each into screens/, in
  * Spanish and English, light and dark, for the session and the owner to
- * look at. Run by `npm run screens`.
+ * look at; and the other pages of the site. Run by `npm run screens`.
  */
 import type { Locator, Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
@@ -17,6 +17,7 @@ import {
   text,
 } from "./builder.ts";
 import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
+import { PAGES_SITE } from "./sites.ts";
 
 /** The cats of the states, by name. */
 const CATS = new Map(
@@ -137,6 +138,18 @@ const STATES: readonly State[] = [
   {
     name: "on-locus-Sp",
     reach: (page, language) => setPair(page, language, "Sp", "Sp", "sp"),
+  },
+  {
+    // The summary's heading, a link to the gene page, with the focus.
+    name: "on-locus-C-heading-link-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "C", "cs", "c");
+      await page.mouse.move(0, 0);
+      await infoButton(page, language, "C").focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+    },
   },
   {
     name: "on-locus-KIT-by-info",
@@ -288,6 +301,36 @@ for (const state of STATES) {
         await page.screenshot({
           path: `screens/builder-${state.name}-${language}-${theme}.png`,
           fullPage: state.fullPage ?? false,
+        });
+      });
+    }
+  }
+}
+
+/**
+ * The pages other than the builder: the home page, the index of the gene
+ * pages and the page of a locus as they stand before their content, and
+ * the site's 404, opened on the server that answers as GitHub Pages does.
+ */
+const PAGES: readonly { readonly name: string; readonly address: string }[] = [
+  { name: "home", address: "./" },
+  { name: "genes-index", address: "genes/" },
+  { name: "gene-C", address: "gene/C/" },
+  { name: "not-found", address: new URL("gene/X/", PAGES_SITE).href },
+];
+
+for (const { name, address } of PAGES) {
+  for (const language of ["es", "en"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`${name}-${language}-${theme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.goto(
+          `${address}${address.includes("?") ? "&" : "?"}lang=${language}`,
+        );
+        await page.getByRole("heading", { level: 1 }).waitFor();
+        await page.screenshot({
+          path: `screens/${name}-${language}-${theme}.png`,
         });
       });
     }
