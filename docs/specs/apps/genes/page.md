@@ -236,6 +236,20 @@ the first phase of the plan measures the C, KIT and O pages, and a page
 over it comes back here, with a subset of `sources.json` per locus as
 the first remedy.
 
+Measured on 2 December 2026, on the built site, gzipped, Vite's count
+of the HTML and every script and style sheet it names: with every
+cat's code in the first load, the C page was 214.56 KB, KIT 213.87 and
+O 213.30, over the budget. The first screen of a page shows no cat, so
+the remedy taken was the drawing's: the `Cat` component and the
+artwork, 36.91 KB, come by a dynamic import, started when the first
+cat's place comes within one screen of the window, or once the page
+has loaded, and no cat is drawn before they have come. The chain,
+`planCat` and `describeCat` stay in the first load, so a place has its
+name and description from the start. The first load is then C 177.75
+KB, KIT 177.06, O 176.48 and the index 136.84; the builder's is 180.67
+KB (178.97 before the gene pages, 180.93 when they first shared its
+code). `sources.json` stays whole.
+
 **The browsers**: nothing beyond what the builder uses but
 `IntersectionObserver` (Safari 12.1, Firefox 55, Chrome 58: inside the
 floor of section 10). **GitHub Pages**: static files, and its rule
