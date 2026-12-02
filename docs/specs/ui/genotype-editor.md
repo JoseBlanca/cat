@@ -497,7 +497,7 @@ core, by a function added to `src/core/reactionNorm.ts` with this
 piece, `allelesInView(norm, locus)`, which reads the reaction norm and
 its steps and never the genotype (`docs/architecture.md`, invariant 10).
 It gives, for the alleles of the cat at that locus, which show and
-which are hidden, for four causes:
+which are hidden, for five causes:
 - **dominance**: in a pair x/y, x is hidden when the class of x/y in the
   locus's class table (`loci.ts`) equals the class of y/y, or when x is
   not the wild type and the class of x/y equals the class of y with the
@@ -522,6 +522,34 @@ which are hidden, for four causes:
   mackerel alone (research, section 2.1, rows 5 and 6). Where the coat
   has an orange area, a red cat or a tortoiseshell, the pattern shows
   there whatever A holds, and a/a hides none of them.
+  Ti<sup>A</sup>/Ti<sup>+</sup> hides T and Sp too: the chain draws
+  "Ti<sup>A</sup>/+ → residual bars; else T, then Sp" (research,
+  section 2.1, row 5), so T<sup>M</sup>/T<sup>M</sup> and
+  t<sup>b</sup>/t<sup>b</sup>, Sp/Sp and sp<sup>+</sup>/sp<sup>+</sup>,
+  give the same plan in a Ti<sup>A</sup>/Ti<sup>+</sup> cat;
+- **orange**, read from the step of orange and of silver: in a coat that
+  is orange all over, a red male or an O/O female, B is hidden, since
+  TYRP1 acts on eumelanin alone (research, section 11.3, O, inferred);
+  and A is hidden unless the cat has I, since orange acts after the
+  agouti signal (research, section 11.3, O, shown in cats), while silver
+  on an orange coat gives the cameo tabby with A and the red smoke with
+  a/a (research, section 2.1, row 7). A tortoiseshell has areas that are
+  not orange, and its B and A show.
+
+**White for two reasons.** A cat with W and c/c is white because no
+pigment cells reach its skin (KIT) and because it has no working enzyme
+(TYR), each enough alone for the white coat (research, section 2.1, row
+2); C also sets its eyes, pale blue. Neither hides the other: W and c
+both show, and the summaries of KIT and of C say so under "This cat", in
+`genes.panel.twoReasons`: "Blanco por dos razones: sin células de
+pigmento (KIT) y sin enzima (TYR)." / "White for two reasons: no pigment
+cells (KIT) and no enzyme (TYR)." The line is shown when the reaction
+norm's white coat names both causes, `kit` and `albino`. Decided by the
+owner on 2 December 2026, after reading research 2.1, row 2; the three
+hidings of Ti<sup>A</sup>/Ti<sup>+</sup> and of orange were decided the
+same day (`docs/designs/gene-diagram.md`, on the branch `gene-diagram`,
+section 1). The line under a row after a press, on a narrow screen,
+reads the same function, and changes with it.
 
 Why an allele is hidden, beyond these marks, is what the steps of the
 explanation say, in piece 2.
@@ -702,7 +730,15 @@ gives the editor.
   orange a/a male: T shows; Ti<sup>A</sup>/Ti<sup>A</sup>
   t<sup>b</sup>/t<sup>b</sup>: t<sup>b</sup> hidden; a blotched T class:
   Sp hidden (added after the reviews of the live builder, 1 December
-  2026).
+  2026); an orange male O/Y with b/b: b hidden, and with a/a and no
+  silver: a hidden, but with I/i: a shows; an O/O female with A/a: both
+  hidden; an O/o tortoiseshell with b/b and a/a: both show;
+  Ti<sup>A</sup>/Ti<sup>+</sup> t<sup>b</sup>/t<sup>b</sup> Sp/sp: T
+  and Sp hidden; W/w<sup>+</sup> c/c: at KIT W shows, at C c shows
+  (added 2 December 2026).
+- **In Vitest, under jsdom**: the summary of KIT and of C of a
+  W/w<sup>+</sup> c/c cat shows `genes.panel.twoReasons`, and that of a
+  c/c cat without W does not.
 - **In Vitest, under jsdom**: the editor's blocks are groups named by
   their headings; `onLocusActive` is called on a change of an allele, on
   a change of the complement (with O), on a mouse pointer resting

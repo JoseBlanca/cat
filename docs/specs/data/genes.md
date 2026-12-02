@@ -103,6 +103,7 @@ locus; every entry of that locus carries them.
 | `genes.panel.thisCat` | Este gato: {genotype} | This cat: {genotype} |
 | `genes.panel.carried` | en este gato | in this cat |
 | `genes.panel.carriedHidden` | en este gato, oculto | in this cat, hidden |
+| `genes.panel.twoReasons` | Blanco por dos razones: sin células de pigmento (KIT) y sin enzima (TYR). | White for two reasons: no pigment cells (KIT) and no enzyme (TYR). |
 | `genes.editorHint` | {change} {where} | {change} {where} |
 | `genes.editorHint.click` | Pulsa un alelo, o usa las flechas del teclado, para cambiarlo; | Click an allele, or use the arrow keys, to change it; |
 | `genes.editorHint.tap` | Toca o pulsa un alelo para cambiarlo; | Tap or click an allele to change it; |
@@ -125,7 +126,7 @@ since the owner's amendment of 1 December 2026 has no word "Locus",
 back, "Sobre el locus A (agutí)", "About locus A (agouti)", "Locus A
 (agouti)". The panel's entries that state no fact, its heading and the
 words around the summary, cite research 10.1, the frame of the panel,
-so that every entry of the file names its sources. Source of the intro: research, section 10.1, in the frame the
+so that every entry of the file names its sources; `genes.panel.twoReasons` states a fact and cites research 2.1 and 11.3, with R8 and R17. Source of the intro: research, section 10.1, in the frame the
 owner gave on 1 December 2026.
 
 **O**, *ARHGAP36* (sources: R1, R2, R77, research 10.2, 4.2):
