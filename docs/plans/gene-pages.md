@@ -206,6 +206,13 @@ review began:
   page of explanations and of the section list also need;
 - C's row of cats drawn on a/a, with its own sentence above it and
   its looks without stripes (`gene-pages.md`, Decision 15);
+- from the tests review: the test of a cat's description fails when
+  the description's id points to nothing; the preload after the page
+  loads has its test, with fake timers, and the test that a place far
+  from the window loads nothing is renamed to what it checks; the
+  timing script committed under `scripts/`, so the numbers can be
+  measured again; a test that each tortoiseshell cat's visible patches
+  hold both colours;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
@@ -289,6 +296,12 @@ KIT 177.06, O 176.48, the index 136.84; the builder 180.67 (178.97
 before the piece). 849 tests; Playwright Chromium 128 passed, WebKit
 124 passed and 4 skipped. The timings are in `page.md`, the design: the
 first screen at ×4 passes the trigger by the start of the page, as the
-builder does, and was not sent back. All nine tortoiseshell cats show
-both colours. The formatter of the texts now reads a ">" that closes no
+builder does, and was not sent back. The jump to O's interactions, which is cat drawing, took 32–58 ms at
+×4, over 50 ms in two of three runs, and goes to the review. The
+timings were measured by hand with a script the agent did not commit.
+The ten tortoiseshell cats of the data (one on the O page, two each in
+the interactions orangeAgouti, orangeHidesBrown, diluteBothPigments and
+spottingPatches, one in whiteHidesAll) were looked at and show both
+colours; no test checks it. Corrected after the tests review, which
+counted ten where nine had been written. The formatter of the texts now reads a ">" that closes no
 tag as text, for "G>A".
