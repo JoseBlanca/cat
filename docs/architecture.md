@@ -38,12 +38,20 @@ to 9 and 11 to 14 gain what the gene pages need, each marked "gene pages"; the
 argument is the design in
 [`docs/specs/apps/genes/page.md`](specs/apps/genes/page.md).
 
+**Revised for the cross simulator**, 2 December 2026, on the branch
+`crosses`, **approved by the owner on 2 December 2026** with the design
+[`docs/designs/cross-simulator.md`](designs/cross-simulator.md), which
+holds the argument and the measurements: sections 1, 2, 5, 6, 7, 8, 12,
+13, 14 and 15 change, each marked "cross simulator", and sections 1, 2 and
+12 end with a paragraph "What was revised".
+
 cat_coat is a set of static web applications that teach genetics with
 the coat of the domestic cat, in Spanish and in English. The first is
 the **coat builder**: the user chooses two alleles at each locus and the
 sex, and sees the cat drawn, its name, and the steps that explain how the
 genotype gives that cat. Two more are planned:
-- the **cross simulator**: two parents give the offspring ratios and a litter;
+- the **cross simulator**: two parents give the classes of their
+  kittens with exact proportions, and a random sample counted by class;
 - the **problems**: genetics exercises for class.
 
 They share one genetics core and one drawing of the cat.
@@ -123,8 +131,7 @@ phenotype, the environment.
 ```
 Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)──▶ Phenotype ──planCat──▶ CatPlan ──▶ SVG on the page
                                │                                                   │
-                               ├─ steps of the explanation                          └─ name (naming table of a registry)
-                               └─ class name (for grouping the offspring of a cross)
+                               └─ steps of the explanation                          └─ name (naming table of a registry)
 ```
 
 - **Genotype**: the alleles of one cat at every locus, and its sex
@@ -223,22 +230,20 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)�
 The shapes of the reaction norm and of the steps are in the module spec
 of the chain, [`docs/specs/core/genotype-and-reaction-norm.md`](specs/core/genotype-and-reaction-norm.md).
 
-The cross simulator uses the same path. It works on genotypes alone: it
+The cross simulator works on genotypes alone: it
 makes the offspring genotypes and their probabilities (section 2, "The
-cross"). It groups them by the **class name** of their reaction norm, a
-name made without the seed. The domain spec asks that what is random
-does not split a class of offspring (Cross mode, Computing ratios, step
-4). The class name keeps everything the genotype decides:
-- one copy of S and two copies are different classes, "black with some
-  white" and "black with much white", so S/w+ × S/w+ shows 1:2:1, the
-  incomplete dominance of the domain spec, and not a 3:1 that would
-  teach S as dominant;
-- a white cat's class is "white", without the colour of its eyes, which
-  is drawn. The registries that name a white cat by its eyes ("blue-eyed
-  white", CFA) do so in the name of the phenotype.
-
-The kittens of its litter are phenotypes, each with an environment of
-its own, a seed.
+cross"), and the path is used only to draw them. It groups the kittens
+by their genotypes at the **loci in focus**, the loci the student
+chooses, or by their classes of dominance at each of them, B/– for B/B,
+B/b and B/b<sup>l</sup> (`docs/designs/cross-simulator.md`, D6). What
+is random cannot split a class, since no class is made from the seed
+(domain spec, Cross mode, Computing ratios, step 4). One copy of S and
+two copies are two classes of KIT, S/w+ and S/S, so S/w+ × S/w+ shows
+1:2:1, the incomplete dominance of the domain spec, and not a 3:1 that
+would teach S as dominant. The kittens are not drawn one by one: each
+class is drawn once, from its commonest genotype, with one environment
+shared by every class, so two drawings differ only by their genotypes
+(design, D7).
 
 Why four values and not one function from genotype to drawing:
 - **The genetics is tested alone.** The reaction norm is checked against
@@ -259,6 +264,16 @@ is one function fewer, but the name of a cat would change with its seed
 inside the chain, the cross would need a special case to stop the grade
 from splitting its classes, and a colour change would break the tests of
 the genetics.
+
+**What was revised** (cross simulator, decided by the owner on 2
+December 2026). The paragraph "The cross simulator works on genotypes
+alone" said that the cross groups its offspring by a **class name** of
+the reaction norm, made without the seed, and that the kittens of a litter are phenotypes, each with a seed of its
+own. The owner decided that a class is named by its genotypes and shown
+with a drawing, with no words for the look; the class name was never
+built, and the branch of the diagram above that made it is removed. A
+litter of four to six kittens drawn one by one is replaced by a random
+sample counted by class and one drawing per class.
 
 ## 2. The genotype
 
@@ -343,14 +358,34 @@ alone, and a red father with a black mother gives tortoiseshell
 daughters and black sons. An XXY cat is sterile in a cross (domain spec,
 Edge cases).
 
-Without linkage, the cross puts each locus's offspring in canonical form
-before combining loci, since order by parent of origin is then
-irrelevant. Kept ordered, a pair has four kinds of offspring at a locus
-where both parents are heterozygous, against three canonical. For a
-cross heterozygous at nine loci that is 4⁹ = 262,144 classes against
-3⁹ = 19,683, which would push a cross the domain spec means to be exact
-past its limit of 10⁵ and into drawing. The order is used only by
-linkage, when that option is on.
+**Linkage** (cross simulator): KIT and L (*FGF5*) are always linked in
+the cross, with r = 27/100, and are inherited as one unit of two loci:
+a parent's first KIT allele and first L allele sit on one chromosome
+B1, the second of each on the other, and a gamete carries a parental
+chromosome with probability (1 − r)/2 each or a recombinant one with
+probability r/2 each (research, section 6). Every other locus, and the
+sex chromosomes with O, is a unit of its own, and its offspring are put
+in canonical form before the units are combined, since the order by
+parent of origin is then irrelevant. Only the units of the loci the
+student chooses are combined, and a cross that would give more than 256
+classes is refused with its count, before any class is made
+(`docs/designs/cross-simulator.md`, D1, D2; `docs/specs/core/cross.md`).
+
+**What was revised** (cross simulator, decided by the owner on 2
+December 2026). The previous version said: "Without linkage, the cross
+puts each locus's offspring in canonical form before combining loci",
+that keeping the order would give 4⁹ = 262,144 classes for a cross
+heterozygous at nine loci against 3⁹ = 19,683 and push a cross past the
+domain spec's limit of 10⁵ classes and into drawing random kittens, and
+that the order is used only by linkage, "when that option is on".
+Linkage is now always on for KIT and L (section 15, point 3, is
+superseded), and the limit of 10⁵ classes is struck: every locus
+segregates, but only the loci in focus are combined, at most 256
+classes, so every proportion is exact. The domain spec's approach, all
+segregating loci combined and 10⁵ random kittens above 10⁵ classes,
+reaches 559,872 classes and took 17 to 43 ms for the product alone in
+Node 26.13.1 on an Apple M5 Pro; the chosen one takes under 0.1 ms for
+256 classes (design, D1).
 
 ## 3. The loci: types in the code, descriptions in the data
 
@@ -442,11 +477,11 @@ here:
 
 | folder | what it holds | may import |
 |---|---|---|
-| `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `reactionNorm.ts` (the chain), `phenotype.ts` (the phenotype), `naming.ts` (names and FIFe's EMS codes), `cross.ts`, `fraction.ts`, `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
+| `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `reactionNorm.ts` (the chain), `phenotype.ts` (the phenotype), `naming.ts` (names and FIFe's EMS codes), `cross.ts` (the offspring of a cross, its sample and its χ² test, `docs/specs/core/cross.md`), `fraction.ts` (exact fractions, checked against the largest exact integer), `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
 | `src/data` | JSON only: `loci.json`, `palette.json`, `phenotype.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `breedList.json`, `sources.json`, `i18n/*.json` | nothing |
 | `src/render` | `planCat`, the colours mixed from the palette, the patches of a tortoiseshell, the export as SVG and PNG | `src/core`, `src/data`, `assets/cat/` |
 | `src/ui` | the React shared by the applications: the shell of a page, the language switch, the widgets, the text of a message with its notation, the component that draws a cat and the description of a cat in words (`describeCat`, moved from the builder for the gene pages) | all of the above, React, React Aria |
-| `src/apps/<app>/` | the screens of one application and its pages; the gene pages have one entry per locus, `src/apps/genes/loci/<LOCUS>.tsx`, and one for their index, which holds the genotype toggles, a small cat and the diagram of the order in which the loci act (`docs/designs/gene-diagram.md`) | all of the above, never another application |
+| `src/apps/<app>/` | the screens of one application and its pages; the cross simulator is `src/apps/cross/` (cross simulator); the gene pages have one entry per locus, `src/apps/genes/loci/<LOCUS>.tsx`, and one for their index, which holds the genotype toggles, a small cat and the diagram of the order in which the loci act (`docs/designs/gene-diagram.md`) | all of the above, never another application |
 | `assets/cat/` | the artwork, `cat.svg`, generated by `tools/cat-art/` | — |
 | `tools/` | scripts run by hand, never shipped | — |
 
@@ -458,7 +493,7 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 
 | file | holds | read by |
 |---|---|---|
-| `loci.json` | for each locus: gene, chromosome, position, status, dominance (established or assumed), sources; for each allele: its symbol as drawn | core (checked against `loci.ts`), the texts of the screens |
+| `loci.json` | for each locus: gene, chromosome, position, status, dominance (established or assumed), sources; for each allele: its symbol as drawn; for I, `dosage: "unshown"`, since no difference between I/I and I/i has been shown (cross simulator; research, section 1.2) | core (checked against `loci.ts`), the texts of the screens |
 | `sources.json` | the references of the research, `R1` onwards, and its numbered sections | the cards and help of the screens; a test that every source named exists |
 | `naming/<registry>.json` | the words of each part of a name in one registry; CFA first | `naming.ts` |
 | `ems.json` | the letters and numbers of FIFe's EMS codes (research, section 3.2) | `naming.ts` |
@@ -474,6 +509,7 @@ turns each row of the table into a rule (`.claude/skills/coding/configs.md`).
 | `i18n/geneDiagram.json` | the words of that diagram, apart so that the index grows by them alone | the index of the gene pages |
 | `i18n/catDescription.json` | the description of a cat in words, moved from `builder.json` | `describeCat` in `src/ui` |
 | `i18n/notFound.json` | the two texts of the site's 404 page | `404.html` |
+| `i18n/cross.json` | cross simulator: the words of the cross simulator's page (`docs/specs/apps/cross/screen.md`, section 4) | the cross simulator |
 
 The JSON files are imported by the code, so Vite bundles them into the
 JavaScript of the page. Nothing is fetched at run time. A test reads
@@ -488,8 +524,10 @@ the build, instead of reaching a classroom.
   entry module, `src/apps/builder/main.tsx`. Vite writes a page where it
   finds it, so the folder becomes the address. The
   addresses are `jblanca.net/cat_coat/`, a short home page that links
-  the applications, and `jblanca.net/cat_coat/builder/`. Later come
-  `…/cross/` and `…/problems/`. Code shared by two pages, React and the
+  the applications, and `jblanca.net/cat_coat/builder/`. The cross
+  simulator is `cross/index.html`, at `jblanca.net/cat_coat/cross/`
+  (cross simulator, decided by the owner on 2 December 2026). Later
+  comes `…/problems/`. Code shared by two pages, React and the
   core, goes into chunks that the browser caches once for the whole
   site.
 - **Gene pages**: `genes/index.html`, the index, and
@@ -564,8 +602,12 @@ of its own, `docs/specs/core/genotype-link.md`, approved before the
 builder is published. It is not part of the first module spec.
 
 **What is lost when the tab is closed**: nothing that the address does
-not hold. The builder keeps no other state. The cross and the problems
-will decide theirs in their own designs.
+not hold. The builder keeps no other state. The cross simulator keeps
+its two parents, its choices and the seed of its sample in the page
+alone, so closing the tab loses the cross; a cross in a link waits for
+this format, one for both (cross simulator,
+`docs/designs/cross-simulator.md`, D10). The problems will decide
+theirs in their own design.
 
 ## 9. The artwork on the page
 
@@ -715,27 +757,37 @@ three are added by this design.
   right, other than the grade of white, shows that something random
   leaked into the reaction norm.
 - The teaching crosses of the domain spec, with their fractions worked
-  by hand, at the cross.
+  by hand, at the cross; and the crosses of `docs/specs/core/cross.md`,
+  section 4, linkage among them (cross simulator).
 - Property tests over genotypes: one class name each; `reactionNorm` never
   throws; two runs give equal results. There are over ten million
   canonical genotypes, so the test runs a sample from a fixed seed and
   every pair of each locus against a few fixed backgrounds. A full run
   is measured once the code exists.
 - The cost of drawing. Each cat with white runs a turbulence, a
-  displacement and two blurs in the browser. A litter of six such cats
-  is timed on the built site in Safari and Firefox when the cross is
-  built; over 50 ms comes back here.
+  displacement and two blurs in the browser.
 - The gene pages: the first screen of the O and KIT pages, the pages
   with the most cats and with the most white, timed on the built site
   in WebKit, in Chromium slowed ×4 and in Firefox (section 9); and a
   test that every link to a gene page is made from an id of `LOCI`,
   since the development server on a Mac ignores the case of a file name
   and would hide a wrong one.
-- Performance. The cross makes every combination of the segregating loci
-  and runs `reactionNorm` on each. If a cross that the screen allows (up to
-  10⁵ classes, domain spec, Cross mode) takes more than 50 ms on the
-  built site in Safari, it needs a worker, and that comes back here as a
-  design. Not measured yet: no code.
+- Performance of the cross (cross simulator). It comes back here, as a
+  revision of `docs/designs/cross-simulator.md`, if, on the built site,
+  in WebKit on the owner's Mac or in Chromium slowed six times: 10,000
+  kittens with four loci in focus take more than 50 ms (first the cap of
+  the sample drops to 5,000; then a worker); a table of 256 rows takes
+  more than 50 ms to show before its drawings; or scrolling such a table
+  from end to end gives a frame over 50 ms (design, section 4).
+
+**What was revised** (cross simulator, decided by the owner on 2
+December 2026). Two items are struck. The timing of "a litter of six"
+cats with white, in Safari and Firefox, since no litter is drawn: each
+class of kittens is drawn once, one drawing per frame as it nears the
+window (design, D7). And the performance of a cross of up to 10⁵ classes,
+each run through `reactionNorm`, since the cross now combines only the
+loci in focus, at most 256 classes, and draws no kitten to make a
+class; the item above replaces it.
 
 ## 13. What is hard to undo
 
@@ -752,7 +804,8 @@ three are added by this design.
   another name. So each such change raises the version `v` of the link,
   and the page draws an old link with the numbers of its version, or
   says that the cat may look different.
-- **The addresses** `jblanca.net/cat_coat/` and `…/builder/`; and, for
+- **The addresses** `jblanca.net/cat_coat/` and `…/builder/`; `…/cross/`
+  (cross simulator); and, for
   the gene pages, `…/genes/` and `…/gene/<LOCUS>/` with the capitals of
   the locus id, and the redirects of `404.html` for a wrong case and a
   retired id.
@@ -824,9 +877,18 @@ sheets the builder loads come to 183.3 KB, each file gzipped at level
   that draws the cat, 38.3 KB gzipped, comes after the page is shown
   (`docs/designs/gene-diagram.md`, section 5). The builder, on the same
   build and by the same count, is 182.51 KB.
+- **The cross simulator's download** (cross simulator): the shared code;
+  the editor with the gene summaries, `genes.json` and the glossary,
+  about 7.8 KB; React Aria's checkboxes, radio buttons and number field,
+  15.4 KB; the cross's core and texts and the breed list. Estimated at
+  155 to 185 KB gzipped, not measured: no code. The budget is 200 KB
+  gzipped, as the builder's. The code that draws a cat, 38.3 KB, loads
+  after the page shows; the breed data, 5.5 KB, when a breed menu is
+  first used (`docs/designs/cross-simulator.md`, section 7).
 - **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
-  its input (section 12).
+  its input; it is bounded by 256 classes, 10,000 kittens in a sample
+  and one drawing per frame (section 12).
 - **The browsers**: section 10. The artwork sets its colours with
   `style="fill: var(--ground, …)"`, a custom property in a CSS
   declaration, which every engine of the floor reads. Until 1 December
@@ -875,6 +937,10 @@ version of it that section 9 describes.
    Recommended: an option, off by default, so the ratios stay exact
    fractions. It is a design of its own when the cross is built. The
    order by parent of origin, section 2, already makes it possible.
+   **Superseded** by the owner's decision of 2 December 2026 (cross
+   simulator): linkage is always on, with r = 27/100, and the
+   proportions it changes are shown as whole percentages marked
+   "approx." (`docs/designs/cross-simulator.md`, D2 and section 8).
 4. **The white of a spotted cat**: keep the artwork's filtered map,
    smooth and following any grade but able to differ by a pixel between
    engines, or move to vector shapes, one per grade, identical

@@ -6,12 +6,14 @@ sees the classes of kittens with a drawing of each, their expected
 proportions and, on request, a random sample of kittens counted by
 class beside the counts expected, for an exercise of chi-square.
 
-Written on 2 December 2026. State: **revised, 2 December 2026, after an
-architecture-reviewer, a spec-reviewer and a first-reader**; a draft the
-same day before that; the rounding of linked results and the mark of
-small expected counts **decided by the owner** the same day. No code
-yet. The page is `cross/index.html` with `src/apps/cross/`, at
-`jblanca.net/cat_coat/cross/` (the design's Open 3). It serves the cases
+Written on 2 December 2026. State: **approved by the owner on 2
+December 2026**, after revision the same day by an
+architecture-reviewer, a spec-reviewer and a first-reader; the rounding
+of linked results, the mark of small expected counts, the χ² test behind
+its button, no cross in a link, and the address decided by the owner the
+same day (design, section 8, decisions 5 to 9). The page is
+`cross/index.html` with `src/apps/cross/`, at
+`jblanca.net/cat_coat/cross/`. It serves the cases
 C1 to C4 of [`docs/use-cases.md`](../../../use-cases.md). The argument for
 its choices is the design
 [`docs/designs/cross-simulator.md`](../../../designs/cross-simulator.md),
@@ -91,11 +93,11 @@ In this order, top to bottom:
      column of its number, so the two are told apart by their column and
      their fill as well as by colour. Where linkage matters, a column of
      the counts expected if KIT and L were inherited independently
-     (design, Open 1);
+     (design, section 8, decision 7);
    - with a sample of two or more classes, under the table, the button
      "Show the χ² test", which opens χ², its degrees of freedom and p,
-     and the warning when an expected count is under 5 (design, Open 1
-     and decision 6).
+     and the warning when an expected count is under 5 (design, section
+     8, decisions 6 and 7).
 
    Under the table, the notes of the marks and the line on the drawings
    (`cross.drawing.note`).
@@ -157,7 +159,8 @@ counts, the test, the drawings and their descriptions are computed on
 each change and never stored. A change of a parent, of the focus or of
 the grouping keeps the seed, so the same kittens are counted again; only
 "New sample" draws a new seed. Nothing is in the address but the
-language, and closing the tab loses the cross (design, D10, Open 2).
+language, and closing the tab loses the cross (design, D10; section 8,
+decision 8).
 
 ## 4. Its words
 
@@ -412,17 +415,15 @@ or under the table.
 - **The glossary** gains the entries of section 4.
 - **The home page** links the cross simulator.
 
-## 9. Decided and open points
+## 9. Decided points
 
 Decided by the owner on 2 December 2026 (design, section 8, decisions 5
-and 6): linked results as whole percentages, with the range of r in the
-note; the warning on small expected counts, from Cochran 1954 (R94).
-
-Open, the design's, with what this screen does meanwhile:
-1. **The χ² test and the column of independent inheritance**: shown as
-   section 1 says.
-2. **A cross in a link**: none.
-3. **The address `/cat_coat/cross/`**: built there.
+to 9): linked results as whole percentages, with the range of r in the
+note; the warning on small expected counts, from Cochran 1954 (R94); the
+χ² test computed by the page behind its button, with the column of
+independent inheritance where linkage matters, as section 1 says; no
+cross in a link until the builder's link has its format; the address
+`/cat_coat/cross/`.
 
 ## 10. Not in this spec
 

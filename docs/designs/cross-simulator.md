@@ -6,13 +6,16 @@ gametes and the kittens are computed, exactly and in a random sample;
 how the linkage of KIT and L enters; how the phase of a parent is shown
 and chosen; how the classes of kittens are named, drawn and tabulated;
 and what the page costs to download and to run. Written on 2 December
-2026, on the branch `crosses`. State: **revised, 2 December 2026, after
-an architecture-reviewer, a spec-reviewer and a first-reader**; a draft
-the same day before that. Two points the revision raised were decided by
-the owner the same day (section 8, decisions 5 and 6). It revises sections 1, 2, 5, 6, 7, 12, 14 and
-15 of [`docs/architecture.md`](../architecture.md), listed in section 6
-below; those revisions are made in `docs/architecture.md` once the owner
-approves this design. The module spec is
+2026, on the branch `crosses`. State: **approved by the owner on 2
+December 2026**, after revision the same day by an architecture-reviewer,
+a spec-reviewer and a first-reader. The owner decided every point of
+section 8 the same day: r and the rounding of linked results, the mark
+of small expected counts, the χ² test computed by the page behind a
+button, no cross in a link until the builder's link has its format, and
+the address `/cat_coat/cross/`. It revises sections 1, 2, 5, 6, 7, 12,
+14 and 15 of [`docs/architecture.md`](../architecture.md), listed in
+section 6 below; those revisions were made there on approval. The
+module spec is
 [`docs/specs/core/cross.md`](../specs/core/cross.md) and the screen
 spec [`docs/specs/apps/cross/screen.md`](../specs/apps/cross/screen.md).
 
@@ -357,11 +360,16 @@ number for a user who cannot see the bars.
 ### D9. The chi-square exercise
 
 The sample view shows, per class, the observed count and the expected
-count, n × p, to one decimal. Whether the page also computes χ², its
-degrees of freedom and its p-value is **Open 1**. Where it does, the test
-is marked when any expected count is under 5, the rule of Cochran
-(1954), now reference R94 of the research (section 8, decision 6). With
-fewer than two classes there is no test.
+count, n × p, to one decimal. The page also computes χ², its degrees
+of freedom and its p-value, behind a button "Show the χ² test", closed
+by default, so that a class works the test out first and then checks it
+(decided by the owner on 2 December 2026, section 8, decision 7). Where
+linkage matters, a column of the counts expected if KIT and L were
+inherited independently, and the same test against them, let a class
+test a sample for linkage. The test is marked when any expected count
+is under 5, the rule of Cochran (1954), now reference R94 of the
+research (section 8, decision 6). With fewer than two classes there is
+no test.
 
 ### D10. What the page keeps, and its address
 
@@ -371,10 +379,13 @@ seed. Nothing else is stored; the offspring, the sample and the
 drawings are computed from these. No link carries a cross in this
 version: the format of a genotype in a link has its own spec, not yet
 written (`docs/architecture.md`, section 8), and a cross is two of them.
-So closing the tab loses the cross; the language stays, as on every page
-(**Open 2**).
+So closing the tab loses the cross; the language stays, as on every page.
+A cross in a link comes with the builder's link, one format for both,
+once that format's spec is written (decided by the owner on 2 December
+2026, section 8, decision 8).
 
-The address is `jblanca.net/cat_coat/cross/` (**Open 3**).
+The address is `jblanca.net/cat_coat/cross/` (decided by the owner on 2
+December 2026, section 8, decision 9).
 
 ## 3. The invariants
 
@@ -406,7 +417,7 @@ section 6, which describe the cross before it was designed.
 
 ## 5. What is hard to undo
 
-- The address `/cat_coat/cross/` (**Open 3**).
+- The address `/cat_coat/cross/` (section 8, decision 9).
 - The order of the 22 draws per kitten: a change gives another sample
   for a seed. While no link carries a seed, nothing outside the page
   depends on it.
@@ -463,7 +474,7 @@ section 6, which describe the cross before it was designed.
   the results change (screen spec, section 5).
 - **What is lost when the tab is closed**: the cross (D10).
 
-## 8. Decided by the owner, and open points
+## 8. Decided by the owner
 
 Decided by the owner on 2 December 2026, as recommended in the revised
 draft:
@@ -481,25 +492,22 @@ draft:
    and to `src/data/sources.json`. The page marks the test when any
    expected count is under 5.
 
-Open:
+Decided by the owner on 2 December 2026, when approving this design,
+each as recommended; these were the open points of the revised draft:
 
-1. **Whether the page computes the chi-square test.** The options:
-   - observed and expected only: the exercise is the student's, and a
-     class cannot check its answer on the page;
-   - also χ², its degrees of freedom and its p-value, behind a button
-     "Show the χ² test", closed by default: a class works it out first,
-     then checks; it costs one function of the core, about 40 lines, and
-     its texts.
-
-   Where linkage matters, a column of counts expected "if KIT and L were
-   inherited independently" lets a class test a sample for linkage, the
-   contrast the research names for problem 2 (section 7), for one more
-   column. Recommended: the test behind the button, and the column.
-   Meanwhile: as recommended; decision 6 applies to it.
-2. **A cross in a link.** Not in this version: a teacher cannot send a
-   cross. Recommended: add it with the builder's link, one format for
-   both, once that format's spec is written. Meanwhile: none.
-3. **The address `/cat_coat/cross/`**, hard to undo once teachers link
-   to it; `/cruce/` or `/crosses/` are the alternatives. Recommended:
-   `/cross/`, as the architecture foresaw and in English like
-   `/builder/` and `/genes/`.
+- **Decision 7, the chi-square test.** The page computes χ², its degrees
+  of freedom and its p-value, behind a button "Show the χ² test", closed
+  by default: a class works the test out first, then checks it. Where
+  linkage matters, a column of counts expected "if KIT and L were
+  inherited independently" lets a class test a sample for linkage, the
+  contrast the research names for problem 2 (section 7). It costs one
+  function of the core, about 40 lines, its texts and one column. Not
+  taken: observed and expected counts only, with which a class cannot
+  check its answer on the page. Decision 6 applies to it.
+- **Decision 8, a cross in a link.** Not in this version: a teacher
+  cannot yet send a cross. It is added with the builder's link, one
+  format for both, once that format's spec is written.
+- **Decision 9, the address** `/cat_coat/cross/`, as the architecture
+  foresaw and in English like `/builder/` and `/genes/`. Not taken:
+  `/cruce/` and `/crosses/`. It is hard to undo once teachers link to
+  it.

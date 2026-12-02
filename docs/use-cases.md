@@ -134,7 +134,7 @@ the breed standard and which are assumed. Specified on 2 December 2026
 A mother and a father, each with a genotype at every locus, and their
 kittens grouped by the loci the user chooses, each class drawn, with its
 exact proportion and, on request, a random sample counted beside it.
-Drafted on 2 December 2026
+The cases C1 to C4 were approved by the owner on 2 December 2026
 ([`docs/designs/cross-simulator.md`](designs/cross-simulator.md),
 [`docs/specs/apps/cross/screen.md`](specs/apps/cross/screen.md)).
 

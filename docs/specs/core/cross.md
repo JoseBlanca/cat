@@ -8,11 +8,12 @@ same in every browser; and the chi-square test of a sample. The cross
 simulator's screen reads nothing else of genetics
 ([`docs/specs/apps/cross/screen.md`](../apps/cross/screen.md)).
 
-Written on 2 December 2026. State: **revised, 2 December 2026, after an
-architecture-reviewer, a spec-reviewer and a first-reader**; a draft the
-same day before that; the value of r, the rounding of linked results and
-the mark of small expected counts **decided by the owner** the same day.
-No code yet. Modules: `src/core/cross.ts`, `src/core/fraction.ts`. It
+Written on 2 December 2026. State: **approved by the owner on 2
+December 2026**, after revision the same day by an
+architecture-reviewer, a spec-reviewer and a first-reader; the value of
+r, the rounding of linked results, the mark of small expected counts and
+the chi-square test computed by the page decided by the owner the same
+day (design, section 8, decisions 5 to 7). Modules: `src/core/cross.ts`, `src/core/fraction.ts`. It
 develops the design
 [`docs/designs/cross-simulator.md`](../../designs/cross-simulator.md),
 whose terms it uses, and section 2 of
@@ -177,8 +178,9 @@ its class, and the counts come back in the order of the classes.
 
 ### The chi-square test
 
-Until the design's **Open 1** is answered, the core computes the test
-as recommended there. For a sample of n kittens with two or more
+The core computes the test, which the page shows behind a button
+(decided by the owner on 2 December 2026; design, section 8, decision
+7). For a sample of n kittens with two or more
 classes: χ² = Σ (O − E)² / E over the classes, with E = n × p; its
 degrees of freedom, the number of classes less one; its p-value, the
 probability that a χ² with those degrees of freedom is at least as
@@ -418,23 +420,21 @@ At `chiSquare`:
 - observed 7, 1 against 3/4, 1/4 of 8: expected 6 and 2, `smallExpected`
   true.
 
-## 5. Decided points and open points
+## 5. Decided points
 
 Decided by the owner on 2 December 2026: r = 27/100, with linked results
 shown as whole percentages and the range 0.14 to 0.38 in the screen's
 note; Cochran's rule as reference R94 of the research, and the test
-marked when an expected count is under 5 (design, section 8, decisions
-5 and 6).
-
-Open: **the chi-square test and the expectation under independent
-assortment**, the design's Open 1. Meanwhile: `chiSquare` and
-`independent` as above.
+marked when an expected count is under 5; the chi-square test computed
+by the core, `chiSquare`, against the expected proportions and, where
+linkage matters, against the probabilities under independent
+assortment, `independent` (design, section 8, decisions 5 to 7).
 
 ## 6. Not in this spec
 
 - The words of the classes and of the marks, and the notation "B/–":
   the screen spec and `.claude/skills/coding/i18n.md`.
 - Drawing a kitten from its representative: the chain, unchanged.
-- A cross in a link: the design's Open 2.
+- A cross in a link: with the builder's link (design, section 8, decision 8).
 - Linkage of other pairs: the research's pairs of the extended loci
   (section 6) wait for those loci.
