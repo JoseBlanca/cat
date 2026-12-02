@@ -1,12 +1,12 @@
 /* The diagram of the order of action (diagram.md, section 2, "How it is
    laid out", and its amendment). Narrow: one column, time downward,
    every box the full width, a single arrow down the side. Wide, from
-   40em of its own width: four columns, KIT's and three for the steps of
+   40em of its own width: five columns, KIT's and four for the groups of
    a lane, and two rows, the lanes, parallel branches after KIT; KIT in
-   column 1 across both rows; the pigment lane's three steps in the top
+   column 1 across both rows; the pigment lane's four groups in the top
    row, the pattern lane's two in the bottom row from its first column,
    each lane's arrow running to the end of its row; the loci outside the
-   order in a last row across the four. So the order seen is the order
+   order in a last row across the five. So the order seen is the order
    of the HTML at every width (WCAG 1.3.2). */
 .figure {
   container-type: inline-size;
@@ -101,6 +101,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+}
+
+/* A group of a lane: the loci that act on the same thing, in a box of
+   its own drawn by a thin border, under its label (diagram.md,
+   amendment, "The groups"). */
+.lane .stage {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.groupLabel {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--leading-heading);
 }
 
 .stageName,
@@ -217,7 +233,7 @@
 @container (width >= 40em) {
   .grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding-inline-start: 0;
   }
 
@@ -257,12 +273,12 @@
     content: "";
   }
 
-  /* The steps of a lane in its three columns, the same widths in both
+  /* The groups of a lane in its four columns, the same widths in both
      lanes, each lane's from the first: the lanes are parallel branches
      after KIT. */
   .stages {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   /* The arrow along each lane, to its end. */

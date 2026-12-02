@@ -468,7 +468,8 @@ for (const { name, address } of GENE_PAGES) {
 /**
  * The index of the gene pages with its diagram
  * (`docs/specs/apps/genes/diagram.md`, section 8): the first open, a/a,
- * a red male, a tortoiseshell, a tortoiseshell a/a, a cat white by W and c/c, and a
+ * a red male, a tortoiseshell, a tortoiseshell a/a, a cat white by W and c/c, a
+ * red point, and a
  * pointed cat; whole, the cat drawn, wide and at 320 px.
  */
 const INDEX_CATS: readonly NamedCat[] = [
@@ -489,6 +490,7 @@ const INDEX_CATS: readonly NamedCat[] = [
     pairs: { KIT: ["W", "wwt"], C: ["c", "c"] },
   },
   { name: "pointed", complement: "XY", x: ["o"], pairs: { C: ["cs", "cs"] } },
+  { name: "red-point", complement: "XY", x: ["O"], pairs: { C: ["cs", "cs"] } },
 ];
 
 for (const indexCat of INDEX_CATS) {

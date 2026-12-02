@@ -171,9 +171,9 @@ function Boxes({
 }
 
 /**
- * The words of a step, "Enzymes make the pigment", with no number: the
- * lanes are parallel branches after KIT (diagram.md, amendment). KIT's
- * step carries its mark, and O's the mark of the hiding of B.
+ * The sentence of KIT's place or of a group, with its marks: KIT's the
+ * authors' proposal, and O's, C's and B's the inferred hidings
+ * (diagram.md, amendment, "The groups").
  */
 function stageName(stage: Stage, texts: PageTexts): Message {
   switch (stage.id) {
@@ -182,10 +182,11 @@ function stageName(stage: Stage, texts: PageTexts): Message {
         proposal: markWords(texts, "proposal"),
       });
     case "switch":
-      return texts.say("geneDiagram.stage.switch", {
+    case "make":
+    case "dark":
+      return texts.say(`geneDiagram.stage.${stage.id}`, {
         inferred: markWords(texts, "inferred"),
       });
-    case "enzymes":
     case "transport":
     case "pattern":
     case "banding":
@@ -212,7 +213,7 @@ function outsideValues(texts: PageTexts): MessageValues {
   return { marks };
 }
 
-/** A lane of stages under its heading. */
+/** A lane of groups under its heading. */
 function LaneSection({
   lane,
   stages,
@@ -235,7 +236,12 @@ function LaneSection({
       </p>
       <ol role="list" className={classOf(styles, "stages")}>
         {stages.map((stage) => (
+          // A group: the loci that act on the same thing, under its
+          // label, with its sentence.
           <li key={stage.id} className={classOf(styles, "stage")}>
+            <h4 className={classOf(styles, "groupLabel")}>
+              {texts.say(`geneDiagram.stage.${stage.id}.label`).node}
+            </h4>
             <p className={classOf(styles, "stageName")}>
               {stageName(stage, texts).node}
             </p>

@@ -47,12 +47,13 @@ function cat(
 }
 
 describe("the data of the diagram", () => {
-  test("diagram.json names every locus exactly once, in six steps, two lanes", () => {
+  test("diagram.json names every locus exactly once, in KIT's place and six groups, two lanes", () => {
     expect(diagramOrder().toSorted()).toEqual([...LOCI].toSorted());
     expect(diagram().stages.map(({ id }) => id)).toEqual([
       "cells",
       "switch",
-      "enzymes",
+      "make",
+      "dark",
       "transport",
       "pattern",
       "banding",

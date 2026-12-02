@@ -1,9 +1,12 @@
 {
   "sources": [
     "research 11.3",
+    "research 10.4",
+    "research 10.5",
     "research 10.7",
     "research 9",
     "R2",
+    "R10",
     "R13",
     "R14"
   ],
@@ -19,9 +22,14 @@
       "loci": ["O"]
     },
     {
-      "id": "enzymes",
+      "id": "make",
       "lane": "pigment",
-      "loci": ["C", "B"]
+      "loci": ["C"]
+    },
+    {
+      "id": "dark",
+      "lane": "pigment",
+      "loci": ["B"]
     },
     {
       "id": "transport",

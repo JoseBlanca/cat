@@ -11,14 +11,15 @@ import { LOCI, type LocusId } from "../../core/loci.ts";
 import type { Result } from "../../core/result.ts";
 
 /**
- * The steps: KIT's, then the pigment lane's, then the pattern lane's,
- * each lane in its order of action (research 11.3; the owner, 2 December
+ * KIT's place, then the groups of the pigment lane, then those of the
+ * pattern lane, each lane's in its order of action (research 11.3; the owner, 2 December
  * 2026, diagram.md, amendment).
  */
 export const STAGE_IDS = [
   "cells",
   "switch",
-  "enzymes",
+  "make",
+  "dark",
   "transport",
   "pattern",
   "banding",

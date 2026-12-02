@@ -197,7 +197,13 @@ describe("the index, first open", () => {
         [1, genePages["genePages.index.heading"][language]],
         [2, text("geneDiagram.caption", language)],
         [3, text("geneDiagram.lane.pigment", language)],
+        [4, text("geneDiagram.stage.switch.label", language)],
+        [4, text("geneDiagram.stage.make.label", language)],
+        [4, text("geneDiagram.stage.dark.label", language)],
+        [4, text("geneDiagram.stage.transport.label", language)],
         [3, text("geneDiagram.lane.pattern", language)],
+        [4, text("geneDiagram.stage.pattern.label", language)],
+        [4, text("geneDiagram.stage.banding.label", language)],
         [3, text("geneDiagram.outside.heading", language)],
       ]);
       const ends = [...container.querySelectorAll("main > *")].slice(-3);
@@ -328,15 +334,43 @@ describe("the index, first open", () => {
     );
   });
 
-  test("L's line carries the marks of its statement on L's page; the foot note speaks of the branches and says TYR acts before TYRP1, and no longer that O acts after A", () => {
+  test("L's line carries the marks of its statement on L's page; the foot note says the groups are by what the loci act on, in the order they act, and that TYR acts before TYRP1", () => {
     drawIndex();
     expect(container.textContent).toContain(
       "It acts in the hair follicle, not in the pigment cells. [by analogy, from the paper's abstract]",
     );
     expect(container.textContent).toContain(
-      "The order within each branch, Pigment and Pattern, is worked out from how some loci hide others. [inferred] Within one step the order of the loci is not known, except that TYR acts before TYRP1.",
+      "Within each branch, the boxes group the loci by what they act on, in the order they act. That order is worked out from how some loci hide others. [inferred] The order of Ti, T and Sp among themselves is not known; TYR acts before TYRP1.",
     );
-    expect(container.textContent).not.toContain("O acts after A");
+  });
+
+  test("each group of a lane holds its loci under its label, in the order of action: O; C; B; D; Ti, T and Sp; A", () => {
+    drawIndex();
+    const groups = [...container.querySelectorAll("figure h4")].map(
+      (heading) => [
+        readText(heading),
+        [
+          ...(heading.parentElement?.querySelectorAll("[data-locus]") ?? []),
+        ].map((box) => (box as HTMLElement).dataset["locus"]),
+      ],
+    );
+    expect(groups).toEqual([
+      ["O: chooses red or dark pigment", ["O"]],
+      ["C: makes the pigment; acts on both pigments", ["C"]],
+      ["B: acts only on the dark pigment", ["B"]],
+      ["D: carries the pigment into the hair; acts on both pigments", ["D"]],
+      ["Ti, T and Sp: lay down the pattern", ["Ti", "T", "Sp"]],
+      ["A: decides whether the pattern shows", ["A"]],
+    ]);
+    expect(container.textContent).toContain(
+      "since the restriction acts on both pigments [inferred]",
+    );
+    expect(container.textContent).toContain(
+      "That is why O hides it in the red areas [inferred].",
+    );
+    expect(container.textContent).toContain(
+      "With d/d, the pigment reaches the hair in clumps: black turns blue, and red cream.",
+    );
   });
 
   test("the steps have no numbers; KIT's has its mark and O's the mark of B's hiding; the diagram's only links are the boxes'", () => {
