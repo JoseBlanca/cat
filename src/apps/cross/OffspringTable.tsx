@@ -10,8 +10,13 @@
  * its button. The box of the table scrolls sideways on a narrow screen
  * and takes the focus, so that the keyboard can scroll it.
  */
-import { type ReactElement, useId } from "react";
-import { chiSquare, type Mark, type Offspring } from "../../core/cross.ts";
+import { memo, type ReactElement, useEffect, useId, useState } from "react";
+import {
+  chiSquare,
+  type Mark,
+  type Offspring,
+  type OffspringClass,
+} from "../../core/cross.ts";
 import { type Fraction, toNumber } from "../../core/fraction.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { plainMessage } from "../../ui/text/formatMessage.tsx";
@@ -31,11 +36,12 @@ import {
 /** What the table is drawn with. */
 export interface OffspringTableProps {
   readonly offspring: Offspring;
-  /** The sample's counts, one per class, and its size; null for the expected proportions. */
-  readonly sample: {
-    readonly counts: readonly number[];
-    readonly size: number;
-  } | null;
+  /**
+   * The sample's counts, one per class, its size, and the key of what it
+   * was drawn from, which changes with a new sample; null for the expected
+   * proportions.
+   */
+  readonly sample: Sample | null;
   /** Whether the χ² test is open. */
   readonly chiOpen: boolean;
   readonly onChiToggle: (open: boolean) => void;
@@ -44,6 +50,13 @@ export interface OffspringTableProps {
 
 /** How far an arrow key scrolls the box of the table, in CSS pixels. */
 const SCROLL_STEP_PX = 40;
+
+/** A sample as the table shows it. */
+export interface Sample {
+  readonly counts: readonly number[];
+  readonly size: number;
+  readonly key: string;
+}
 
 /** The key of the note of each mark. */
 const MARK_KEYS: Readonly<Record<Mark, CrossKey>> = {
@@ -70,6 +83,106 @@ function Bar({
     </span>
   );
 }
+
+/** The rows drawn at once, about a screen of them. */
+const FIRST_ROWS = 16;
+
+/**
+ * The rows added, or given a new sample's counts, in each later frame:
+ * with 32 a frame took 50 to 63 ms in Chromium slowed six times, with 24
+ * under 50 (phase 3 of the plan).
+ */
+const ROW_PIECE = 24;
+
+/** What a row is drawn with: plain values, so that an unchanged row is not drawn again. */
+interface RowProps {
+  readonly offspringClass: OffspringClass;
+  /** Whether linkage matters, which makes the proportion approximate and adds a column. */
+  readonly linked: boolean;
+  /** The class's count in the sample and the sample's size; null without a sample. */
+  readonly count: number | null;
+  readonly size: number | null;
+  /** The marks of the table in the order of their numbers, joined by commas. */
+  readonly markOrder: string;
+  /** The start of the ids of the notes. */
+  readonly notesId: string;
+  readonly words: CrossWords;
+}
+
+/**
+ * One row of the table. Kept apart and memoized, since a new sample
+ * changes the numbers of every row but not its drawing or its name: a
+ * table of 256 rows drawn whole again took 94 to 127 ms in Chromium slowed
+ * six times (phase 3).
+ */
+const Row = memo(function Row({
+  offspringClass: c,
+  linked,
+  count,
+  size,
+  markOrder,
+  notesId,
+  words,
+}: RowProps): ReactElement {
+  const { say, language } = words;
+  const order = markOrder.split(",");
+  const own = [...new Set(c.labels.flatMap((label) => label.marks))];
+  const expectedCount = (share: Fraction, n: number): string =>
+    decimal(n * toNumber(share), 1, language);
+  return (
+    <tr>
+      <td className={classOf(styles, "catCell")}>
+        <ClassCat genotype={c.representative} words={words} />
+      </td>
+      <th scope="row" className={classOf(styles, "classCell")}>
+        {classWords(c.labels, words).node}
+        {own.map((mark) => {
+          const number = String(order.indexOf(mark) + 1);
+          return (
+            <sup key={mark}>
+              <a
+                href={`#${notesId}-${mark}`}
+                aria-label={say("cross.mark.link", { number }).text}
+                className={classOf(styles, "noteMark")}
+              >
+                {number}
+              </a>
+            </sup>
+          );
+        })}
+      </th>
+      <td>
+        <span className={classOf(styles, "number")}>
+          {proportionWords(c.probability, linked, words).node}
+        </span>
+        <Bar share={toNumber(c.probability)} filled={false} />
+      </td>
+      {count !== null && size !== null && (
+        <>
+          <td>
+            <span className={classOf(styles, "number")}>
+              {wholeNumber(count, language)}
+            </span>
+            <Bar share={count / size} filled />
+          </td>
+          <td>
+            <span className={classOf(styles, "number")}>
+              {expectedCount(c.probability, size)}
+            </span>
+            <Bar share={toNumber(c.probability)} filled={false} />
+          </td>
+          {linked && (
+            <td>
+              <span className={classOf(styles, "number")}>
+                {expectedCount(c.independent ?? c.probability, size)}
+              </span>
+            </td>
+          )}
+        </>
+      )}
+    </tr>
+  );
+});
 
 /** The table of the classes, its notes and its test. */
 export function OffspringTable({
@@ -107,9 +220,6 @@ export function OffspringTable({
           ),
         });
 
-  const expectedCount = (share: Fraction, size: number): string =>
-    decimal(size * toNumber(share), 1, language);
-
   const tests =
     sample !== null && classes.length >= 2
       ? [
@@ -136,31 +246,65 @@ export function OffspringTable({
         ]
       : [];
 
-  /** A class's name, with the note mark of each of its marks. */
-  function className(index: number): ReactElement {
-    const c = classes[index];
-    if (c === undefined) throw new Error("cat_coat defect: no class");
-    const own = [...new Set(c.labels.flatMap((label) => label.marks))];
-    return (
-      <>
-        {classWords(c.labels, words).node}
-        {own.map((mark) => {
-          const number = String(marks.indexOf(mark) + 1);
-          return (
-            <sup key={mark}>
-              <a
-                href={`#${noteId(mark)}`}
-                aria-label={say("cross.mark.link", { number }).text}
-                className={classOf(styles, "noteMark")}
-              >
-                {number}
-              </a>
-            </sup>
-          );
-        })}
-      </>
-    );
+  // The rows come in pieces, the first that fill a screen at once and the
+  // rest one piece per frame, so that a table of 256 rows never holds the
+  // page for long (phase 3 of the plan); the table says it is busy until
+  // the last piece.
+  const classesKey = classes.map((c) => c.key).join(",");
+  const [rows, setRows] = useState({ key: classesKey, shown: FIRST_ROWS });
+  let shown = rows.shown;
+  if (rows.key !== classesKey) {
+    shown = FIRST_ROWS;
+    setRows({ key: classesKey, shown });
   }
+  const complete = shown >= classes.length;
+  useEffect(() => {
+    if (complete) return undefined;
+    const frame = requestAnimationFrame(() => {
+      setRows((current) => ({ ...current, shown: current.shown + ROW_PIECE }));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [complete, shown]);
+  const markOrder = marks.join(",");
+
+  // A new sample of the same classes reaches the rows in pieces too, the
+  // last sample's counts kept in the rows not yet reached, the table busy
+  // meanwhile: 256 rows given new counts at once took about 100 ms in
+  // Chromium slowed six times (phase 3).
+  const [counted, setCounted] = useState<{
+    readonly sample: Sample | null;
+    readonly previous: Sample | null;
+    readonly upTo: number;
+  }>({ sample, previous: null, upTo: Number.POSITIVE_INFINITY });
+  let { previous, upTo } = counted;
+  if (counted.sample?.key !== sample?.key) {
+    const old = counted.sample;
+    const sameClasses =
+      old !== null &&
+      sample !== null &&
+      old.counts.length === sample.counts.length &&
+      rows.key === classesKey;
+    previous = sameClasses ? old : null;
+    upTo = sameClasses ? FIRST_ROWS : Number.POSITIVE_INFINITY;
+    setCounted({ sample, previous, upTo });
+  }
+  const counting = previous !== null && upTo < shown;
+  useEffect(() => {
+    if (!counting) return undefined;
+    const frame = requestAnimationFrame(() => {
+      setCounted((current) => ({ ...current, upTo: current.upTo + ROW_PIECE }));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [counting, upTo]);
+  const countOf = (index: number): number | null => {
+    if (sample === null) return null;
+    const from = previous !== null && index >= upTo ? previous : sample;
+    return from.counts[index] ?? 0;
+  };
 
   return (
     <>
@@ -184,7 +328,10 @@ export function OffspringTable({
         <span id={regionId} hidden>
           {say("cross.table.region").text}
         </span>
-        <table className={classOf(styles, "table")}>
+        <table
+          className={classOf(styles, "table")}
+          aria-busy={complete && !counting ? undefined : true}
+        >
           <caption className={classOf(styles, "caption")}>
             {caption.node}
           </caption>
@@ -205,50 +352,17 @@ export function OffspringTable({
             </tr>
           </thead>
           <tbody>
-            {classes.map((c, index) => (
-              <tr key={c.key}>
-                <td className={classOf(styles, "catCell")}>
-                  <ClassCat genotype={c.representative} words={words} />
-                </td>
-                <th scope="row" className={classOf(styles, "classCell")}>
-                  {className(index)}
-                </th>
-                <td>
-                  <span className={classOf(styles, "number")}>
-                    {proportionWords(c.probability, linkageMatters, words).node}
-                  </span>
-                  <Bar share={toNumber(c.probability)} filled={false} />
-                </td>
-                {sample !== null && (
-                  <>
-                    <td>
-                      <span className={classOf(styles, "number")}>
-                        {wholeNumber(sample.counts[index] ?? 0, language)}
-                      </span>
-                      <Bar
-                        share={(sample.counts[index] ?? 0) / sample.size}
-                        filled
-                      />
-                    </td>
-                    <td>
-                      <span className={classOf(styles, "number")}>
-                        {expectedCount(c.probability, sample.size)}
-                      </span>
-                      <Bar share={toNumber(c.probability)} filled={false} />
-                    </td>
-                    {linkageMatters && (
-                      <td>
-                        <span className={classOf(styles, "number")}>
-                          {expectedCount(
-                            c.independent ?? c.probability,
-                            sample.size,
-                          )}
-                        </span>
-                      </td>
-                    )}
-                  </>
-                )}
-              </tr>
+            {classes.slice(0, shown).map((c, index) => (
+              <Row
+                key={c.key}
+                offspringClass={c}
+                linked={linkageMatters}
+                count={countOf(index)}
+                size={sample?.size ?? null}
+                markOrder={markOrder}
+                notesId={notesId}
+                words={words}
+              />
             ))}
           </tbody>
         </table>

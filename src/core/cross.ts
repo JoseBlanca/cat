@@ -331,6 +331,32 @@ export function sampleCounts(
       `cat_coat defect: a sample of ${String(size)} kittens, not 1 to ${String(MAX_SAMPLE)}`,
     );
   }
+  const whole = sampler(p, o, seed);
+  whole.draw(size);
+  return whole.counts();
+}
+
+/**
+ * A sample drawn in pieces, so that a page can spread 10,000 kittens over
+ * several frames: the kittens of `sampleCounts`, in the same order, from
+ * the same stream, so that pieces of any sizes give the counts of the
+ * sample drawn whole.
+ */
+export interface Sampler {
+  /** Draws `kittens` more kittens; a defect past `MAX_SAMPLE` in all. */
+  draw(kittens: number): void;
+  /** The number of kittens drawn so far. */
+  drawn(): number;
+  /** The counts so far, one per class of the offspring, a copy. */
+  counts(): readonly number[];
+}
+
+/**
+ * The sampler of the kittens of `p` counted by the classes of `o`, from
+ * `stream(seed, "litter")` (see `sampleCounts`). Throws a defect when the
+ * parents are not XX and XY, or when `o` is not the offspring of `p`.
+ */
+export function sampler(p: Parents, o: Offspring, seed: Seed): Sampler {
   const units = unitsOf(p);
   const perUnit = units.map((unit) => unitClasses(unit, o.focus, o.grouping));
   const count = perUnit.reduce((product, list) => product * list.length, 1);
@@ -349,21 +375,37 @@ export function sampleCounts(
   const counts = new Array<number>(count).fill(0);
   const s = stream(seed, "litter");
   const draws = new Array<number>(DRAWS_PER_KITTEN).fill(0);
-  for (let kitten = 0; kitten < size; kitten += 1) {
-    for (let draw = 0; draw < DRAWS_PER_KITTEN; draw += 1) {
-      const offset = draw % DRAWS_PER_PARENT;
-      draws[draw] =
-        offset === RECOMBINATION_DRAW
-          ? nextBelow(s, KIT_L_RECOMBINATION.den)
-          : nextBelow(s, 2);
-    }
-    let index = 0;
-    finders.forEach((find, u) => {
-      index += find(draws) * (weights[u] ?? 0);
-    });
-    counts[index] = (counts[index] ?? 0) + 1;
-  }
-  return counts;
+  let drawn = 0;
+  return {
+    draw(kittens) {
+      if (
+        !Number.isInteger(kittens) ||
+        kittens < 0 ||
+        drawn + kittens > MAX_SAMPLE
+      ) {
+        throw new Error(
+          `cat_coat defect: ${String(kittens)} more kittens after ${String(drawn)}, past ${String(MAX_SAMPLE)}`,
+        );
+      }
+      for (let kitten = 0; kitten < kittens; kitten += 1) {
+        for (let draw = 0; draw < DRAWS_PER_KITTEN; draw += 1) {
+          const offset = draw % DRAWS_PER_PARENT;
+          draws[draw] =
+            offset === RECOMBINATION_DRAW
+              ? nextBelow(s, KIT_L_RECOMBINATION.den)
+              : nextBelow(s, 2);
+        }
+        let index = 0;
+        finders.forEach((find, u) => {
+          index += find(draws) * (weights[u] ?? 0);
+        });
+        counts[index] = (counts[index] ?? 0) + 1;
+      }
+      drawn += kittens;
+    },
+    drawn: () => drawn,
+    counts: () => [...counts],
+  };
 }
 
 /** The chi-square test of a sample against the probabilities of its classes. */

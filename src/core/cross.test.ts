@@ -14,6 +14,7 @@ import {
   type Parents,
   phased,
   sampleCounts,
+  sampler,
 } from "./cross.ts";
 import { type Fraction, fraction } from "./fraction.ts";
 import type { Autosomes, Genotype } from "./genotype.ts";
@@ -1025,6 +1026,23 @@ describe("sampleCounts", () => {
       const sd = Math.sqrt(10_000 * share * (1 - share));
       expect(Math.abs((counts[i] ?? 0) - expected)).toBeLessThan(4 * sd);
     });
+  });
+
+  test("a sample drawn in pieces, 2,000 kittens at a time, has the counts of one drawn whole", () => {
+    const o = cross(dihybrid, ["B", "D"], "genotype");
+    const pieces = sampler(dihybrid, o, 31337);
+    for (const piece of [2000, 2000, 2000, 2000, 1999, 1]) pieces.draw(piece);
+    expect(pieces.drawn()).toBe(10_000);
+    expect(pieces.counts()).toEqual(sampleCounts(dihybrid, o, 10_000, 31337));
+  });
+
+  test("the counts a sampler gives are a copy: drawing more does not change them", () => {
+    const o = cross(dihybrid, ["B", "D"]);
+    const pieces = sampler(dihybrid, o, 5);
+    pieces.draw(10);
+    const first = pieces.counts();
+    pieces.draw(10);
+    expect(first.reduce((a, b) => a + b, 0)).toBe(10);
   });
 
   test("a size that is not a whole number from 1 to 10,000 is a defect", () => {

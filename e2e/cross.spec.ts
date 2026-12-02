@@ -223,3 +223,38 @@ test("at 320 px the page does not scroll sideways, and the table's box scrolls f
     .poll(() => box.evaluate((element) => element.scrollLeft))
     .toBeGreaterThan(0);
 });
+
+test("10,000 kittens are counted in pieces: the counts sum to 10,000, and New sample waits for them", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  await choose(page, "cross.view.sample", "en");
+  await setSize(page, "en", "10000");
+  const button = page.getByRole("button", {
+    name: said("cross.sample.new", "en"),
+  });
+  await expect(button).not.toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
+  const total = async (): Promise<number> =>
+    (await rows(page))
+      .map((row) => Number((row[2] ?? "").replace(/,/g, "")))
+      .reduce((a, b) => a + b, 0);
+  expect(await total()).toBe(10_000);
+});
+
+test("a table of 256 classes comes in pieces and ends whole, no longer busy", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  await setParentX(page, "en", "mother", ["O", "o"]);
+  await setParentX(page, "en", "father", ["O"]);
+  await setParentPair(page, "en", "mother", "C", "C", "cb");
+  await setParentPair(page, "en", "father", "C", "cs", "c");
+  await setParentPair(page, "en", "father", "B", "b", "bl");
+  await setParentPair(page, "en", "mother", "KIT", "W", "S");
+  await setParentPair(page, "en", "father", "KIT", "wwt", "wg");
+  await setFocus(page, "en", ["O", "B", "C", "KIT"]);
+  await choose(page, "cross.grouping.genotype", "en");
+  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(256);
+  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
+});

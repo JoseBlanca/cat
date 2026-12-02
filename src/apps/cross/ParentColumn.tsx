@@ -9,7 +9,7 @@
  * (`docs/designs/cross-simulator.md`, D4).
  */
 import { type ReactElement, useId } from "react";
-import type { Genotype, XChromosome } from "../../core/genotype.ts";
+import type { Genotype } from "../../core/genotype.ts";
 import type { BreedListing, Preset } from "../../core/presets.ts";
 import { classOf } from "../../ui/classOf.ts";
 import type { BreedData } from "../../ui/genotype/breedData.ts";
@@ -35,13 +35,25 @@ export interface ParentColumnProps {
   readonly applied: Preset | null;
   readonly breedData: BreedData | null;
   readonly breedFailed: boolean;
-  readonly onWarm: () => void;
-  readonly onChoose: (entry: string | null) => void;
-  /** A change of the editor: the new genotype, and the name of the toggle pressed. */
-  readonly onGenotype: (next: Genotype, pressed: Message) => void;
-  /** A press of the swap of L's alleles. */
-  readonly onSwap: () => void;
+  /** What the user can do to a parent; the same object on every render. */
+  readonly actions: ParentActions;
   readonly words: CrossWords;
+}
+
+/**
+ * What the user can do to a parent, given once by the page with the same
+ * identity on every render, so that a change elsewhere, a new sample,
+ * does not draw the two editors again.
+ */
+export interface ParentActions {
+  /** The first focus or press of a breed menu: time to load the breed data. */
+  readonly warm: () => void;
+  /** An entry of a parent's breed menu, or "No breed" when null. */
+  readonly choose: (role: ParentRole, entry: string | null) => void;
+  /** A change of a parent's editor: its new genotype. */
+  readonly setGenotype: (role: ParentRole, next: Genotype) => void;
+  /** A press of the swap of a parent's alleles of L. */
+  readonly swap: (role: ParentRole) => void;
 }
 
 /** Whether a genotype is heterozygous at both KIT and L, so that its phase matters. */
@@ -70,10 +82,7 @@ export function ParentColumn({
   applied,
   breedData,
   breedFailed,
-  onWarm,
-  onChoose,
-  onGenotype,
-  onSwap,
+  actions,
   words,
 }: ParentColumnProps): ReactElement {
   const headingId = useId();
@@ -95,8 +104,8 @@ export function ParentColumn({
           prefix: say(mother ? "cross.mother.prefix" : "cross.father.prefix"),
         }}
         language={language}
-        onChange={(next: Genotype, _spare: XChromosome | null, pressed) => {
-          onGenotype(next, pressed);
+        onChange={(next: Genotype) => {
+          actions.setGenotype(role, next);
         }}
       />
       {hasPhase(genotype) && (
@@ -109,7 +118,9 @@ export function ParentColumn({
             label={say(
               mother ? "cross.phase.swap.mother" : "cross.phase.swap.father",
             )}
-            onPress={onSwap}
+            onPress={() => {
+              actions.swap(role);
+            }}
             describedBy={whyId}
           />
           <p id={whyId} className={classOf(styles, "muted")}>
@@ -123,8 +134,10 @@ export function ParentColumn({
         applied={applied}
         data={breedData}
         failed={breedFailed}
-        onWarm={onWarm}
-        onChoose={onChoose}
+        onWarm={actions.warm}
+        onChoose={(entry) => {
+          actions.choose(role, entry);
+        }}
         language={language}
         heading={say(mother ? "cross.mother.breed" : "cross.father.breed")}
         hint={say("cross.breed.hint")}

@@ -326,5 +326,9 @@
   "cross.breed.hint": {
     "es": "Si eliges una raza, cambian todos sus alelos; la madre sigue siendo XX y el padre XY.",
     "en": "Choosing a breed replaces every allele; the mother stays XX and the father XY."
+  },
+  "cross.sample.drawing": {
+    "es": "Contando las crías de la muestra…",
+    "en": "Counting the kittens of the sample…"
   }
 }

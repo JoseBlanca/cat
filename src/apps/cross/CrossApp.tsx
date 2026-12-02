@@ -14,7 +14,14 @@
  * counts, the test and the drawings are made from them on each render by
  * the core, and never kept (screen spec, section 3).
  */
-import { type ReactElement, useEffect, useId, useRef, useState } from "react";
+import {
+  type ReactElement,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   classCount,
   type FocusItem,
@@ -26,6 +33,7 @@ import {
   type Parents,
   phased,
   sampleCounts,
+  sampler,
 } from "../../core/cross.ts";
 import {
   type Genotype,
@@ -56,8 +64,12 @@ import {
   summaryWords,
   wholeNumber,
 } from "./crossWords.tsx";
-import { OffspringTable } from "./OffspringTable.tsx";
-import { ParentColumn, type ParentRole } from "./ParentColumn.tsx";
+import { OffspringTable, type Sample } from "./OffspringTable.tsx";
+import {
+  type ParentActions,
+  ParentColumn,
+  type ParentRole,
+} from "./ParentColumn.tsx";
 
 /** What the page is drawn with. */
 export interface CrossAppProps {
@@ -91,6 +103,9 @@ interface CrossState {
 
 /** How long after the last change the result is announced (screen spec, section 5). */
 const ANNOUNCE_MS = 300;
+
+/** The kittens of a large sample drawn in one frame. */
+const SAMPLE_PIECE = 1000;
 
 /** The sample size on first open (screen spec, section 1). */
 const FIRST_SIZE = 100;
@@ -177,6 +192,8 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     Readonly<Record<ParentRole, string | null>>
   >({ mother: null, father: null });
   const [later] = useState(() => delayedAnnouncer(announcer, ANNOUNCE_MS));
+  // The last large sample drawn, by the key of what it was drawn from.
+  const [sample, setSample] = useState<Sample | null>(null);
   // The state and the entries waiting for the breed data, as of the last
   // render, for the handlers of a download that ends later.
   const latest = useRef({ state, pending });
@@ -190,7 +207,8 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   const resultsHeading = useId();
   const othersHeading = useId();
 
-  const words = crossWords(language);
+  // One object per language: the rows of the table are memoized on it.
+  const words = useMemo(() => crossWords(language), [language]);
   const { say } = words;
 
   /** A change of what the result is made from: one update, one announcement after a pause. */
@@ -270,6 +288,28 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     change({ ...state, focus });
   }
 
+  // What the user can do to a parent, one object for the page's life, so
+  // that the editors are not drawn again by a change elsewhere; it calls
+  // the handlers of the last render.
+  const handlers = useRef({ warm, choose, setParent, swapPhase });
+  useEffect(() => {
+    handlers.current = { warm, choose, setParent, swapPhase };
+  });
+  const [actions] = useState<ParentActions>(() => ({
+    warm: () => {
+      handlers.current.warm();
+    },
+    choose: (role, entry) => {
+      handlers.current.choose(role, entry);
+    },
+    setGenotype: (role, genotype) => {
+      handlers.current.setParent(role, { genotype, entry: null });
+    },
+    swap: (role) => {
+      handlers.current.swapPhase(role);
+    },
+  }));
+
   function newSample(): void {
     const [seed] = randomSeeds(1);
     const next = { ...state, seed: seed ?? state.seed };
@@ -282,12 +322,66 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     );
   }
 
-  const parents = parentsOf(state);
-  const result = offspring(parents, state.focus, state.grouping);
-  const counts =
-    result.ok && state.view === "sample"
-      ? sampleCounts(parents, result.value, state.size, state.seed)
-      : null;
+  // Made again only when what they are made from changes: a new sample
+  // or another view keeps the same offspring, whose rows and drawings are
+  // then not made again (measured, phase 3 of the plan: a table of 256
+  // rows drawn again took 94 to 127 ms in Chromium slowed six times).
+  const { mother, father } = state;
+  const parents = useMemo(
+    () => ({
+      mother: phased(mother.genotype),
+      father: phased(father.genotype),
+    }),
+    [mother.genotype, father.genotype],
+  );
+  const result = useMemo(
+    () => offspring(parents, state.focus, state.grouping),
+    [parents, state.focus, state.grouping],
+  );
+  const grouped = result.ok ? result.value : null;
+  const classesKey = result.ok
+    ? result.value.classes.map((c) => c.key).join(",")
+    : "";
+  const sampleKey = `${classesKey}|${String(state.size)}|${String(state.seed)}|${JSON.stringify(parents)}`;
+  const wantsSample = result.ok && state.view === "sample";
+  // A small sample is drawn at once; a large one in pieces, one per frame,
+  // by the effect below, and shown when it is complete.
+  const small = state.size <= SAMPLE_PIECE;
+  const sampling = wantsSample && !small && sample?.key !== sampleKey;
+  // While a large sample is drawn, the table keeps the last one of the
+  // same classes, if any, so that its columns do not go and come back.
+  const shownSample: Sample | null = !wantsSample
+    ? null
+    : small
+      ? {
+          counts: sampleCounts(parents, result.value, state.size, state.seed),
+          size: state.size,
+          key: sampleKey,
+        }
+      : sample !== null &&
+          (sample.key === sampleKey || sample.key.startsWith(`${classesKey}|`))
+        ? sample
+        : null;
+
+  // The pieces of a large sample, each in a frame of its own: 1,000
+  // kittens a frame kept each frame of a new sample of 10,000 under 50 ms
+  // in Chromium slowed six times with 48 rows (phase 3).
+  useEffect(() => {
+    if (!sampling || grouped === null) return undefined;
+    const pieces = sampler(parents, grouped, state.seed);
+    const size = state.size;
+    let frame = requestAnimationFrame(function step() {
+      pieces.draw(Math.min(SAMPLE_PIECE, size - pieces.drawn()));
+      if (pieces.drawn() < size) {
+        frame = requestAnimationFrame(step);
+      } else {
+        setSample({ key: sampleKey, counts: pieces.counts(), size });
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [sampling, sampleKey, parents, grouped, state.seed, state.size]);
   const oInFocus = state.focus.has("O");
 
   return (
@@ -325,16 +419,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                 applied={applied}
                 breedData={breedData}
                 breedFailed={breedFailed}
-                onWarm={warm}
-                onChoose={(entry) => {
-                  choose(role, entry);
-                }}
-                onGenotype={(genotype) => {
-                  setParent(role, { genotype, entry: null });
-                }}
-                onSwap={() => {
-                  swapPhase(role);
-                }}
+                actions={actions}
                 words={words}
               />
             );
@@ -431,7 +516,16 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                       }
                     }}
                   />
-                  <Button label={say("cross.sample.new")} onPress={newSample} />
+                  <Button
+                    label={say("cross.sample.new")}
+                    onPress={newSample}
+                    inactive={sampling}
+                  />
+                  {sampling && (
+                    <p className={classOf(styles, "muted")}>
+                      {say("cross.sample.drawing").node}
+                    </p>
+                  )}
                   <p className={classOf(styles, "muted")}>
                     {say("cross.sample.note").node}
                   </p>
@@ -456,7 +550,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
           {result.ok ? (
             <OffspringTable
               offspring={result.value}
-              sample={counts === null ? null : { counts, size: state.size }}
+              sample={shownSample}
               chiOpen={state.chiOpen}
               onChiToggle={(chiOpen) => {
                 if (chiOpen !== state.chiOpen) {
