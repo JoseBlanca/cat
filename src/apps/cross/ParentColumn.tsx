@@ -50,8 +50,12 @@ export interface ParentActions {
   readonly warm: () => void;
   /** An entry of a parent's breed menu, or "No breed" when null. */
   readonly choose: (role: ParentRole, entry: string | null) => void;
-  /** A change of a parent's editor: its new genotype. */
-  readonly setGenotype: (role: ParentRole, next: Genotype) => void;
+  /** A change of a parent's editor: its new genotype, and the new name of the toggle pressed. */
+  readonly setGenotype: (
+    role: ParentRole,
+    next: Genotype,
+    pressed: Message,
+  ) => void;
   /** A press of the swap of a parent's alleles of L. */
   readonly swap: (role: ParentRole) => void;
 }
@@ -104,8 +108,8 @@ export function ParentColumn({
           prefix: say(mother ? "cross.mother.prefix" : "cross.father.prefix"),
         }}
         language={language}
-        onChange={(next: Genotype) => {
-          actions.setGenotype(role, next);
+        onChange={(...change) => {
+          actions.setGenotype(role, change[0], change[2]);
         }}
       />
       {hasPhase(genotype) && (

@@ -137,8 +137,8 @@
     "en": "Number of kittens"
   },
   "cross.sample.size.range": {
-    "es": "Escribe un número entero de 1 a 10 000.",
-    "en": "Type a whole number from 1 to 10,000."
+    "es": "Escribe un número entero de 1 a {max}.",
+    "en": "Type a whole number from 1 to {max}."
   },
   "cross.sample.new": {
     "es": "Otra muestra",
@@ -330,5 +330,21 @@
   "cross.sample.drawing": {
     "es": "Contando las crías de la muestra…",
     "en": "Counting the kittens of the sample…"
+  },
+  "cross.sample.size.set": {
+    "es": "El número de crías tiene que estar entre 1 y {max}: se ha puesto en {size}.",
+    "en": "The number of kittens must be from 1 to {max}: it was set to {size}."
+  },
+  "cross.sample.size.kept": {
+    "es": "Sin un número, la muestra sigue siendo de {size} crías.",
+    "en": "With no number, the sample stays at {size} kittens."
+  },
+  "cross.results.link": {
+    "es": "Ver las crías",
+    "en": "See the kittens"
+  },
+  "cross.announce.after": {
+    "es": "{action}. {result}",
+    "en": "{action}. {result}"
   }
 }

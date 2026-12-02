@@ -165,7 +165,9 @@ test("a fixed seed and 200 kittens give the counts of the core in every engine; 
   await setSize(page, "en", "");
   expect(await counts()).toEqual(["120", "40", "31", "9"]);
   await expect(
-    page.getByText(said("cross.sample.size.range", "en")),
+    page
+      .getByRole("main")
+      .getByText(said("cross.sample.size.kept", "en", { size: "200" })),
   ).toBeVisible();
   await page.getByText(said("cross.chi.show", "en")).click();
   await expect(
@@ -257,4 +259,171 @@ test("a table of 256 classes comes in pieces and ends whole, no longer busy", as
   await choose(page, "cross.grouping.genotype", "en");
   await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(256);
   await expect(page.locator("table[aria-busy]")).toHaveCount(0);
+});
+
+test("a one-class table never shows a sample of more classes: B/B D/d × B/b D/d, D unchecked", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  await setParentPair(page, "en", "mother", "B", "B", "B");
+  await choose(page, "cross.view.sample", "en");
+  await setSize(page, "en", "2000");
+  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
+  await focusBox(page, "D", "en").locator("xpath=ancestor::label[1]").click();
+  const first = (await rows(page))[0] ?? [];
+  // Either the sample is being counted, and has no column, or it is the right one.
+  expect(first.length === 2 || first[2] === "2,000").toBe(true);
+  await expect.poll(async () => (await rows(page))[0]?.[2]).toBe("2,000");
+});
+
+test("while a sample is counted, no old counts and no test stand against the new proportions; it is announced when it lands", async ({
+  page,
+}) => {
+  // The browser's own random source, so that New sample gives a new seed.
+  await page.goto("cross/?lang=en");
+  await page.getByRole("table").waitFor();
+  await choose(page, "cross.view.sample", "en");
+  await setSize(page, "en", "10000");
+  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
+  await page.getByText(said("cross.chi.show", "en")).click();
+  const announced = await recordAnnouncements(page);
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent.trim() === "New sample",
+    );
+    button?.click();
+  });
+  await expect(page.locator("table[aria-busy='true']")).toHaveCount(1);
+  await expect(
+    page.getByRole("columnheader", { name: said("cross.col.observed", "en") }),
+  ).toHaveCount(0);
+  await expect(page.getByText(/^Against the expected proportions/)).toHaveCount(
+    0,
+  );
+  expect(await announced()).toEqual([]);
+  await expect
+    .poll(announced)
+    .toContain(said("cross.announce.sample", "en", { n: "10,000" }));
+  await expect(
+    page.getByRole("columnheader", { name: said("cross.col.observed", "en") }),
+  ).toHaveCount(1);
+});
+
+test("an announcement starts with what the user did: the toggle's new name, then the classes", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  const announced = await recordAnnouncements(page);
+  await setParentPair(page, "en", "mother", "D", "d", "d");
+  await expect
+    .poll(announced)
+    .toContainEqual(
+      expect.stringMatching(
+        /^Mother: D \(dilute\), first allele: d, dilute\. 4 classes of kittens\.$/,
+      ),
+    );
+});
+
+test("after a swap of the phase, the announcement says the new phase", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  await testCross(page, "en");
+  const announced = await recordAnnouncements(page);
+  await page
+    .getByRole("button", { name: said("cross.phase.swap.mother", "en") })
+    .click();
+  await expect
+    .poll(announced)
+    .toContainEqual(
+      expect.stringMatching(
+        /^S and l on one chromosome; w\+ and L on the other\. 4 classes of kittens\.$/,
+      ),
+    );
+});
+
+test("an allele changed while a breed downloads is kept for that parent", async ({
+  page,
+}) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const data = /\/assets\/(presets|breedNotes)-[^/]*\.json$/;
+  await page.route(data, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await openCross(page, "en");
+  await page
+    .getByRole("combobox", {
+      name: `${said("cross.father.breed", "en")} Breed`,
+    })
+    .selectOption({ label: "Siamese" });
+  await setParentPair(page, "en", "father", "D", "d", "d");
+  release();
+  await page.waitForResponse(data);
+  await expect(
+    page.getByRole("button", {
+      name: /^Father: D \(dilute\), first allele: d,/,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: /^Father: A \(agouti\), first allele: a,/,
+    }),
+  ).toBeVisible();
+});
+
+test("a size out of range is set to the nearest and the page says so; Spanish writes 10.000", async ({
+  page,
+}) => {
+  await openCross(page, "es");
+  await choose(page, "cross.view.sample", "es");
+  await expect(
+    page.getByText(said("cross.sample.size.range", "es", { max: "10.000" })),
+  ).toBeVisible();
+  await setSize(page, "es", "0");
+  await expect(
+    page
+      .getByRole("main")
+      .getByText(
+        said("cross.sample.size.set", "es", { max: "10.000", size: "1" }),
+      ),
+  ).toBeVisible();
+});
+
+test("a link after the choices leads to the kittens", async ({ page }) => {
+  await openCross(page, "es");
+  const link = page.getByRole("link", {
+    name: said("cross.results.link", "es"),
+  });
+  const target = await link.getAttribute("href");
+  expect(target).toMatch(/^#/);
+  await expect(page.locator(target ?? "#none")).toHaveText(
+    said("cross.results.heading", "es"),
+  );
+});
+
+test("at 320 px the class stays at the start of the table's box when it scrolls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await openCross(page, "en");
+  await choose(page, "cross.view.sample", "en");
+  const box = page.getByRole("region", {
+    name: said("cross.table.region", "en"),
+  });
+  await box.evaluate((element) => {
+    element.scrollBy({ left: 400 });
+  });
+  const left = async (selector: string): Promise<number> =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => element.getBoundingClientRect().left);
+  const boxLeft = await box.evaluate(
+    (element) => element.getBoundingClientRect().left,
+  );
+  expect(Math.abs((await left("tbody th")) - boxLeft)).toBeLessThan(2);
 });

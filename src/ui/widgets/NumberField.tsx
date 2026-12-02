@@ -2,9 +2,9 @@
  * A field of a whole number, React Aria's `NumberField` with our look
  * (react.md, "Widgets"): a visible label, the number typed or stepped
  * with the arrow keys and its two buttons, and a line under it that
- * describes it. React Aria gives no number for an empty field, and puts
- * a number out of range back into it when the field loses the focus; the
- * page keeps its last valid number meanwhile.
+ * describes it. React Aria gives NaN for an empty field. The field does
+ * not keep the number in a range itself, which it would do in silence:
+ * the page checks the number, and says what it did with one out of range.
  */
 import type { ReactElement } from "react";
 import {
@@ -26,9 +26,6 @@ export interface NumberFieldProps {
   readonly label: Message;
   /** The number shown; the page holds it. */
   readonly value: number;
-  /** The smallest and the largest number allowed. */
-  readonly min: number;
-  readonly max: number;
   /** A number typed or stepped, or NaN for an empty field. */
   readonly onChange: (value: number) => void;
   /** The line under the field, which describes it. */
@@ -41,8 +38,6 @@ export interface NumberFieldProps {
 export function NumberField({
   label,
   value,
-  min,
-  max,
   onChange,
   description,
   language,
@@ -51,8 +46,6 @@ export function NumberField({
     <AriaNumberField
       className={classOf(styles, "field")}
       value={value}
-      minValue={min}
-      maxValue={max}
       step={1}
       formatOptions={{ maximumFractionDigits: 0, useGrouping: true }}
       onChange={onChange}

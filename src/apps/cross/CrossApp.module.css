@@ -117,6 +117,10 @@
   gap: var(--space-3);
 }
 
+.counting {
+  font-style: italic;
+}
+
 .warning {
   max-inline-size: var(--measure);
   padding: var(--space-2) var(--space-3);
@@ -145,7 +149,11 @@
   border-collapse: collapse;
 }
 
+/* The caption stays at the start of the box when the table scrolls
+   sideways, so that it is always read with the rows. */
 .caption {
+  position: sticky;
+  inset-inline-start: 0;
   padding-block-end: var(--space-2);
   text-align: start;
   font-weight: 600;
@@ -161,6 +169,17 @@
 
 .table thead th {
   font-size: var(--text-sm);
+}
+
+/* The class, and the header of its column, stay at the start of the
+   box when the table scrolls sideways on a phone, over the page's
+   background, so that a count is never seen without its class. */
+.classCell,
+.classHeader {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-background);
 }
 
 .classCell {
@@ -200,9 +219,19 @@
 .barOutlined {
   display: block;
   box-sizing: border-box;
-  min-inline-size: 4px;
   block-size: 100%;
   border-radius: var(--radius-sm);
+}
+
+/* A small share keeps its kind: the filled bar a thin solid line, the
+   outlined one a hollow box wide enough to show its hollow, so that the
+   observed and the expected stay apart by more than their colour. */
+.barFilled {
+  min-inline-size: 3px;
+}
+
+.barOutlined {
+  min-inline-size: 10px;
 }
 
 .barFilled {

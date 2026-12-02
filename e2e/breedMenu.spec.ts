@@ -422,6 +422,30 @@ test("in en, a breed chosen before its data arrives shows in the selects, and is
   ]);
 });
 
+test("an allele changed while a breed's data downloads is kept: the waiting breed is dropped", async ({
+  page,
+}) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(BREED_DATA_FILE, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await openBuilder(page, "en", [1]);
+  await breedSelect(page, "en").selectOption({
+    label: named("breed", "siamese", "en"),
+  });
+  await setPair(page, "en", "B", "b", "b");
+  release();
+  // The download is done when the menu's notes can be shown again.
+  await page.waitForResponse(BREED_DATA_FILE);
+  await expectAllele(page, "en", "B", 1, "b");
+  await expectAllele(page, "en", "A", 1, "A");
+  await expect(breedSelect(page, "en")).toHaveValue("");
+});
+
 for (const language of ["en", "es"] as const) {
   test(`in ${language}, a failed download of the breed data leaves the cat, returns the selects, says so, and the next use tries again`, async ({
     page,

@@ -42,6 +42,11 @@ export interface OffspringTableProps {
    * proportions.
    */
   readonly sample: Sample | null;
+  /**
+   * Whether a sample is being counted: the table then has no column of a
+   * sample and no test, the line that says so in their place, and is busy.
+   */
+  readonly busy: boolean;
   /** Whether the χ² test is open. */
   readonly chiOpen: boolean;
   readonly onChiToggle: (open: boolean) => void;
@@ -55,7 +60,10 @@ const SCROLL_STEP_PX = 40;
 export interface Sample {
   readonly counts: readonly number[];
   readonly size: number;
+  /** What it was drawn from: the classes, the size, the seed, the parents. */
   readonly key: string;
+  /** The keys of the classes it counts, joined by commas. */
+  readonly classesKey: string;
 }
 
 /** The key of the note of each mark. */
@@ -99,7 +107,10 @@ interface RowProps {
   readonly offspringClass: OffspringClass;
   /** Whether linkage matters, which makes the proportion approximate and adds a column. */
   readonly linked: boolean;
-  /** The class's count in the sample and the sample's size; null without a sample. */
+  /**
+   * The class's count in the sample, null in a row the sample has not yet
+   * reached; and the sample's size, null without a sample.
+   */
   readonly count: number | null;
   readonly size: number | null;
   /** The marks of the table in the order of their numbers, joined by commas. */
@@ -157,13 +168,17 @@ const Row = memo(function Row({
         </span>
         <Bar share={toNumber(c.probability)} filled={false} />
       </td>
-      {count !== null && size !== null && (
+      {size !== null && (
         <>
           <td>
-            <span className={classOf(styles, "number")}>
-              {wholeNumber(count, language)}
-            </span>
-            <Bar share={count / size} filled />
+            {count !== null && (
+              <>
+                <span className={classOf(styles, "number")}>
+                  {wholeNumber(count, language)}
+                </span>
+                <Bar share={count / size} filled />
+              </>
+            )}
           </td>
           <td>
             <span className={classOf(styles, "number")}>
@@ -188,6 +203,7 @@ const Row = memo(function Row({
 export function OffspringTable({
   offspring,
   sample,
+  busy,
   chiOpen,
   onChiToggle,
   words,
@@ -269,28 +285,21 @@ export function OffspringTable({
   }, [complete, shown]);
   const markOrder = marks.join(",");
 
-  // A new sample of the same classes reaches the rows in pieces too, the
-  // last sample's counts kept in the rows not yet reached, the table busy
+  // A new sample reaches the rows in pieces too, the rows not yet reached
+  // with empty cells, never another sample's counts, and the table busy
   // meanwhile: 256 rows given new counts at once took about 100 ms in
   // Chromium slowed six times (phase 3).
   const [counted, setCounted] = useState<{
-    readonly sample: Sample | null;
-    readonly previous: Sample | null;
+    readonly key: string | null;
     readonly upTo: number;
-  }>({ sample, previous: null, upTo: Number.POSITIVE_INFINITY });
-  let { previous, upTo } = counted;
-  if (counted.sample?.key !== sample?.key) {
-    const old = counted.sample;
-    const sameClasses =
-      old !== null &&
-      sample !== null &&
-      old.counts.length === sample.counts.length &&
-      rows.key === classesKey;
-    previous = sameClasses ? old : null;
-    upTo = sameClasses ? FIRST_ROWS : Number.POSITIVE_INFINITY;
-    setCounted({ sample, previous, upTo });
+  }>({ key: sample?.key ?? null, upTo: Number.POSITIVE_INFINITY });
+  let upTo = counted.upTo;
+  const sampleKey = sample?.key ?? null;
+  if (counted.key !== sampleKey) {
+    upTo = FIRST_ROWS;
+    setCounted({ key: sampleKey, upTo });
   }
-  const counting = previous !== null && upTo < shown;
+  const counting = sample !== null && upTo < shown;
   useEffect(() => {
     if (!counting) return undefined;
     const frame = requestAnimationFrame(() => {
@@ -300,14 +309,16 @@ export function OffspringTable({
       cancelAnimationFrame(frame);
     };
   }, [counting, upTo]);
-  const countOf = (index: number): number | null => {
-    if (sample === null) return null;
-    const from = previous !== null && index >= upTo ? previous : sample;
-    return from.counts[index] ?? 0;
-  };
+  const countOf = (index: number): number | null =>
+    sample === null || index >= upTo ? null : (sample.counts[index] ?? 0);
 
   return (
     <>
+      {busy && (
+        <p className={classOf(styles, "counting")}>
+          {say("cross.sample.drawing").node}
+        </p>
+      )}
       <div
         role="region"
         aria-labelledby={regionId}
@@ -330,7 +341,7 @@ export function OffspringTable({
         </span>
         <table
           className={classOf(styles, "table")}
-          aria-busy={complete && !counting ? undefined : true}
+          aria-busy={complete && !counting && !busy ? undefined : true}
         >
           <caption className={classOf(styles, "caption")}>
             {caption.node}
@@ -338,7 +349,9 @@ export function OffspringTable({
           <thead>
             <tr>
               <th scope="col">{say("cross.col.cat").node}</th>
-              <th scope="col">{say("cross.col.class").node}</th>
+              <th scope="col" className={classOf(styles, "classHeader")}>
+                {say("cross.col.class").node}
+              </th>
               <th scope="col">{say("cross.col.proportion").node}</th>
               {sample !== null && (
                 <>

@@ -51,7 +51,12 @@ import { randomSeeds } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
 import { delayedAnnouncer } from "../../ui/shell/delayedAnnouncer.ts";
 import { homeHref } from "../../ui/siteLinks.ts";
-import type { Message } from "../../ui/text/formatMessage.tsx";
+import { entryName } from "../../ui/genotype/breedLine.ts";
+import {
+  joinMessages,
+  type Message,
+  plainMessage,
+} from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import { Checkbox } from "../../ui/widgets/Checkbox.tsx";
 import { NumberField } from "../../ui/widgets/NumberField.tsx";
@@ -69,6 +74,7 @@ import {
   type ParentActions,
   ParentColumn,
   type ParentRole,
+  phaseWords,
 } from "./ParentColumn.tsx";
 
 /** What the page is drawn with. */
@@ -160,6 +166,21 @@ function presetParent(role: ParentRole, preset: Preset): Parent {
   };
 }
 
+/** The id of the heading of the kittens, which the link after the controls leads to. */
+const RESULTS_ID = "kittens";
+
+/** A size not taken as typed: set to the nearest of 1 and 10,000, or kept for an empty field. */
+interface SizeNote {
+  readonly kind: "set" | "kept";
+  readonly size: number;
+}
+
+/** A breed chosen while its data downloads, and the parent's genotype then. */
+interface Pending {
+  readonly entry: string;
+  readonly from: Genotype;
+}
+
 /** The parents as the core takes them, the order of their pairs their phase. */
 function parentsOf(state: CrossState): Parents {
   return {
@@ -188,10 +209,15 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   });
   const [breedData, setBreedData] = useState<BreedData | null>(null);
   const [breedFailed, setBreedFailed] = useState(false);
+  // A breed chosen before the breed data arrived, with the genotype of the
+  // parent when it was chosen: applied on arrival only if the parent is
+  // still that genotype, so that an edit made meanwhile is kept.
   const [pending, setPending] = useState<
-    Readonly<Record<ParentRole, string | null>>
+    Readonly<Record<ParentRole, Pending | null>>
   >({ mother: null, father: null });
   const [later] = useState(() => delayedAnnouncer(announcer, ANNOUNCE_MS));
+  // What the page said of the last size typed, when it was not taken as it was.
+  const [sizeNote, setSizeNote] = useState<SizeNote | null>(null);
   // The last large sample drawn, by the key of what it was drawn from.
   const [sample, setSample] = useState<Sample | null>(null);
   // The state and the entries waiting for the breed data, as of the last
@@ -201,28 +227,47 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     latest.current = { state, pending };
   });
   const loading = useRef(false);
+  // Whether the large sample being counted was asked for by "New sample",
+  // and is to be announced when it lands.
+  const announceSample = useRef(false);
   const focusHeading = useId();
   const oHasSex = useId();
   const dashLine = useId();
-  const resultsHeading = useId();
   const othersHeading = useId();
 
   // One object per language: the rows of the table are memoized on it.
   const words = useMemo(() => crossWords(language), [language]);
   const { say } = words;
 
-  /** A change of what the result is made from: one update, one announcement after a pause. */
-  function change(next: CrossState): void {
+  /**
+   * A change of what the result is made from: one update, and one
+   * announcement after a pause, which starts with what the user did when
+   * it is given: a toggle's new name, a phase, a breed (screen spec,
+   * section 5).
+   */
+  function change(next: CrossState, action: Message | null = null): void {
     setState(next);
-    later.announce(resultWords(next, words).text);
+    const result = resultWords(next, words);
+    later.announce(
+      action === null
+        ? result.text
+        : say("cross.announce.after", {
+            action: plainMessage(action.text.replace(/\.$/, "")),
+            result,
+          }).text,
+    );
   }
 
-  function setParent(role: ParentRole, parent: Parent): void {
-    change({ ...state, [role]: parent });
+  function setParent(
+    role: ParentRole,
+    parent: Parent,
+    action: Message | null = null,
+  ): void {
+    change({ ...state, [role]: parent }, action);
   }
 
   function applyPreset(role: ParentRole, preset: Preset): void {
-    setParent(role, presetParent(role, preset));
+    setParent(role, presetParent(role, preset), entryName(preset, language));
   }
 
   /** Starts the download of the breed data, once while it runs. */
@@ -237,13 +282,21 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
         setPending({ mother: null, father: null });
         const before = latest.current.state;
         let next = before;
+        const names: Message[] = [];
         for (const role of ["mother", "father"] as const) {
-          const entry = chosen[role];
-          const preset = entry === null ? undefined : data.presets.get(entry);
-          if (preset !== undefined)
+          const waiting = chosen[role];
+          const preset =
+            waiting === null ? undefined : data.presets.get(waiting.entry);
+          if (
+            waiting !== null &&
+            preset !== undefined &&
+            before[role].genotype === waiting.from
+          ) {
             next = { ...next, [role]: presetParent(role, preset) };
+            names.push(entryName(preset, language));
+          }
         }
-        if (next !== before) change(next);
+        if (next !== before) change(next, joinMessages(names, "; "));
       },
       () => {
         loading.current = false;
@@ -262,7 +315,10 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     }
     const preset = breedData?.presets.get(entry);
     if (preset === undefined) {
-      setPending((waiting) => ({ ...waiting, [role]: entry }));
+      setPending((waiting) => ({
+        ...waiting,
+        [role]: { entry, from: state[role].genotype },
+      }));
       warm();
       return;
     }
@@ -278,7 +334,51 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
       ...genotype,
       autosomes: { ...genotype.autosomes, L: [second, first] },
     };
-    setParent(role, { genotype: next, entry: null });
+    setParent(role, { genotype: next, entry: null }, phaseWords(next, words));
+  }
+
+  /** A change of a parent's editor: it drops a breed still waiting for its data. */
+  function setGenotype(
+    role: ParentRole,
+    genotype: Genotype,
+    pressed: Message,
+  ): void {
+    setPending((waiting) => ({ ...waiting, [role]: null }));
+    setParent(role, { genotype, entry: null }, pressed);
+  }
+
+  /**
+   * A size typed in the field: a whole number from 1 to 10,000 is the new
+   * size; one out of range is set to the nearest, and an empty field
+   * keeps the last; each of the two is said under the field and in the
+   * status region (screen spec, section 2).
+   */
+  function setSize(typed: number): void {
+    if (Number.isNaN(typed)) {
+      const note: SizeNote = { kind: "kept", size: state.size };
+      setSizeNote(note);
+      announcer.announce(sizeWords(note).text);
+      return;
+    }
+    const size = Math.min(MAX_SAMPLE, Math.max(1, Math.round(typed)));
+    setState({ ...state, size });
+    if (size === typed) {
+      setSizeNote(null);
+      return;
+    }
+    const note: SizeNote = { kind: "set", size };
+    setSizeNote(note);
+    announcer.announce(sizeWords(note).text);
+  }
+
+  function sizeWords(note: SizeNote): Message {
+    const values = {
+      max: wholeNumber(MAX_SAMPLE, language),
+      size: wholeNumber(note.size, language),
+    };
+    return note.kind === "set"
+      ? say("cross.sample.size.set", values)
+      : say("cross.sample.size.kept", values);
   }
 
   function toggleFocus(item: FocusItem, checked: boolean): void {
@@ -291,9 +391,9 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   // What the user can do to a parent, one object for the page's life, so
   // that the editors are not drawn again by a change elsewhere; it calls
   // the handlers of the last render.
-  const handlers = useRef({ warm, choose, setParent, swapPhase });
+  const handlers = useRef({ warm, choose, setGenotype, swapPhase });
   useEffect(() => {
-    handlers.current = { warm, choose, setParent, swapPhase };
+    handlers.current = { warm, choose, setGenotype, swapPhase };
   });
   const [actions] = useState<ParentActions>(() => ({
     warm: () => {
@@ -302,24 +402,34 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     choose: (role, entry) => {
       handlers.current.choose(role, entry);
     },
-    setGenotype: (role, genotype) => {
-      handlers.current.setParent(role, { genotype, entry: null });
+    setGenotype: (role, genotype, pressed) => {
+      handlers.current.setGenotype(role, genotype, pressed);
     },
     swap: (role) => {
       handlers.current.swapPhase(role);
     },
   }));
 
+  /** "New sample of 10,000 kittens." */
+  function sampleAnnouncement(size: number): string {
+    return say("cross.announce.sample", { n: wholeNumber(size, language) })
+      .text;
+  }
+
+  /**
+   * A new seed. A small sample is there at once, and said at once; a
+   * large one is said when its last piece is counted.
+   */
   function newSample(): void {
     const [seed] = randomSeeds(1);
     const next = { ...state, seed: seed ?? state.seed };
     setState(next);
     later.cancel();
-    announcer.announce(
-      say("cross.announce.sample", {
-        n: wholeNumber(next.size, language),
-      }).text,
-    );
+    if (next.size <= SAMPLE_PIECE) {
+      announcer.announce(sampleAnnouncement(next.size));
+    } else {
+      announceSample.current = true;
+    }
   }
 
   // Made again only when what they are made from changes: a new sample
@@ -339,35 +449,43 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     [parents, state.focus, state.grouping],
   );
   const grouped = result.ok ? result.value : null;
-  const classesKey = result.ok
-    ? result.value.classes.map((c) => c.key).join(",")
-    : "";
+  const classesKey =
+    grouped === null ? "" : grouped.classes.map((c) => c.key).join(",");
   const sampleKey = `${classesKey}|${String(state.size)}|${String(state.seed)}|${JSON.stringify(parents)}`;
-  const wantsSample = result.ok && state.view === "sample";
-  // A small sample is drawn at once; a large one in pieces, one per frame,
-  // by the effect below, and shown when it is complete.
+  const wantsSample = grouped !== null && state.view === "sample";
+  // A small sample is drawn at once, once per what it is drawn from; a
+  // large one in pieces, one per frame, by the effect below.
   const small = state.size <= SAMPLE_PIECE;
-  const sampling = wantsSample && !small && sample?.key !== sampleKey;
-  // While a large sample is drawn, the table keeps the last one of the
-  // same classes, if any, so that its columns do not go and come back.
-  const shownSample: Sample | null = !wantsSample
+  const smallSample = useMemo(
+    (): Sample | null =>
+      grouped === null || !small
+        ? null
+        : {
+            counts: sampleCounts(parents, grouped, state.size, state.seed),
+            size: state.size,
+            key: sampleKey,
+            classesKey,
+          },
+    [grouped, small, parents, state.size, state.seed, sampleKey, classesKey],
+  );
+  // The sample of what is chosen now, or null while it is being counted:
+  // never the counts of another sample against these proportions.
+  const current: Sample | null = !wantsSample
     ? null
     : small
-      ? {
-          counts: sampleCounts(parents, result.value, state.size, state.seed),
-          size: state.size,
-          key: sampleKey,
-        }
+      ? smallSample
       : sample !== null &&
-          (sample.key === sampleKey || sample.key.startsWith(`${classesKey}|`))
+          sample.key === sampleKey &&
+          sample.classesKey === classesKey
         ? sample
         : null;
+  const sampling = wantsSample && current === null;
 
   // The pieces of a large sample, each in a frame of its own: 1,000
   // kittens a frame kept each frame of a new sample of 10,000 under 50 ms
   // in Chromium slowed six times with 48 rows (phase 3).
   useEffect(() => {
-    if (!sampling || grouped === null) return undefined;
+    if (!sampling) return undefined;
     const pieces = sampler(parents, grouped, state.seed);
     const size = state.size;
     let frame = requestAnimationFrame(function step() {
@@ -375,13 +493,36 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
       if (pieces.drawn() < size) {
         frame = requestAnimationFrame(step);
       } else {
-        setSample({ key: sampleKey, counts: pieces.counts(), size });
+        setSample({
+          key: sampleKey,
+          classesKey,
+          counts: pieces.counts(),
+          size,
+        });
+        if (announceSample.current) {
+          announceSample.current = false;
+          announcer.announce(
+            words.say("cross.announce.sample", {
+              n: wholeNumber(size, words.language),
+            }).text,
+          );
+        }
       }
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [sampling, sampleKey, parents, grouped, state.seed, state.size]);
+  }, [
+    sampling,
+    sampleKey,
+    classesKey,
+    parents,
+    grouped,
+    state.seed,
+    state.size,
+    announcer,
+    words,
+  ]);
   const oInFocus = state.focus.has("O");
 
   return (
@@ -415,7 +556,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                 role={role}
                 genotype={parent.genotype}
                 breeds={BREED_LIST}
-                shown={pending[role] ?? parent.entry}
+                shown={pending[role]?.entry ?? parent.entry}
                 applied={applied}
                 breedData={breedData}
                 breedFailed={breedFailed}
@@ -500,32 +641,23 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                   <NumberField
                     label={say("cross.sample.size")}
                     value={state.size}
-                    min={1}
-                    max={MAX_SAMPLE}
                     language={language}
-                    description={say("cross.sample.size.range")}
-                    onChange={(size) => {
-                      // An empty field gives NaN, and a number out of range
-                      // is put back by the field: the last valid size stays.
-                      if (
-                        Number.isInteger(size) &&
-                        size >= 1 &&
-                        size <= MAX_SAMPLE
-                      ) {
-                        setState({ ...state, size });
-                      }
-                    }}
+                    description={say("cross.sample.size.range", {
+                      max: wholeNumber(MAX_SAMPLE, language),
+                    })}
+                    onChange={setSize}
                   />
+                  {sizeNote !== null && (
+                    <p className={classOf(styles, "muted")}>
+                      {sizeWords(sizeNote).node}
+                    </p>
+                  )}
                   <Button
                     label={say("cross.sample.new")}
                     onPress={newSample}
                     inactive={sampling}
                   />
-                  {sampling && (
-                    <p className={classOf(styles, "muted")}>
-                      {say("cross.sample.drawing").node}
-                    </p>
-                  )}
+
                   <p className={classOf(styles, "muted")}>
                     {say("cross.sample.note").node}
                   </p>
@@ -533,13 +665,21 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
               )}
             </div>
           </div>
+          {/* On a phone the table lies far below the controls. */}
+          <p>
+            <a href={`#${RESULTS_ID}`}>{say("cross.results.link").node}</a>
+          </p>
         </section>
 
         <section
-          aria-labelledby={resultsHeading}
+          aria-labelledby={RESULTS_ID}
           className={classOf(styles, "results")}
         >
-          <h2 id={resultsHeading} className={classOf(styles, "sectionHeading")}>
+          <h2
+            id={RESULTS_ID}
+            tabIndex={-1}
+            className={classOf(styles, "sectionHeading")}
+          >
             {say("cross.results.heading").node}
           </h2>
           {state.focus.size === 0 && (
@@ -550,7 +690,8 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
           {result.ok ? (
             <OffspringTable
               offspring={result.value}
-              sample={shownSample}
+              sample={current}
+              busy={sampling}
               chiOpen={state.chiOpen}
               onChiToggle={(chiOpen) => {
                 if (chiOpen !== state.chiOpen) {
