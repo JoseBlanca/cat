@@ -1,0 +1,1777 @@
+{
+  "breeds": [
+    {
+      "id": "siamese",
+      "sources": ["R87", "R88", "R89", "R13", "research 12.2"],
+      "presets": [
+        {
+          "id": "sealPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "D", "T", "Ti"],
+          "measured": {
+            "C": 146,
+            "KIT": 146
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "chocolatePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["D", "T", "Ti"],
+          "measured": {
+            "C": 146,
+            "KIT": 146
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "bluePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "T", "Ti"],
+          "measured": {
+            "C": 146,
+            "KIT": 146
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "lilacPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "C": 146,
+            "KIT": 146
+          },
+          "rating": "partly",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "balinese",
+      "sources": ["R87", "R88", "research 12.2"],
+      "presets": [
+        {
+          "id": "sealPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["B", "D", "T", "Ti"],
+          "measured": {
+            "C": 76
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "chocolatePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["D", "T", "Ti"],
+          "measured": {
+            "C": 76
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "bluePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["B", "T", "Ti"],
+          "measured": {
+            "C": 76
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "lilacPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "C": 76
+          },
+          "rating": "partly",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "colorpointShorthair",
+      "sources": ["R87", "R88", "research 12.2"],
+      "presets": [
+        {
+          "id": "redPoint",
+          "genotype": {
+            "O": "O/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["A", "B", "D", "T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": []
+        },
+        {
+          "id": "creamPoint",
+          "genotype": {
+            "O": "O/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["A", "B", "T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "himalayan",
+      "sources": ["R87", "R88", "R13", "research 12.2"],
+      "presets": [
+        {
+          "id": "sealPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "D", "T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["tabbyHiddenByA"]
+        },
+        {
+          "id": "chocolatePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "D", "T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["tabbyHiddenByA"]
+        },
+        {
+          "id": "bluePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["tabbyHiddenByA"]
+        },
+        {
+          "id": "lilacPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["tabbyHiddenByA"]
+        }
+      ]
+    },
+    {
+      "id": "birman",
+      "sources": ["R87", "R88", "R89", "R13", "R17", "research 12.2"],
+      "presets": [
+        {
+          "id": "sealPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wg/wg",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "D", "T", "Ti"],
+          "measured": {
+            "C": 174,
+            "KIT": 174,
+            "L": 174
+          },
+          "rating": "established",
+          "notes": ["tabbyHiddenByA", "whiteDepth"]
+        },
+        {
+          "id": "chocolatePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wg/wg",
+            "L": "l/l"
+          },
+          "assumed": ["A", "D", "T", "Ti"],
+          "measured": {
+            "C": 174,
+            "KIT": 174,
+            "L": 174
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenByA", "whiteDepth"]
+        },
+        {
+          "id": "bluePoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wg/wg",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "T", "Ti"],
+          "measured": {
+            "C": 174,
+            "KIT": 174,
+            "L": 174
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenByA", "whiteDepth"]
+        },
+        {
+          "id": "lilacPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wg/wg",
+            "L": "l/l"
+          },
+          "assumed": ["A", "T", "Ti"],
+          "measured": {
+            "C": 174,
+            "KIT": 174,
+            "L": 174
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenByA", "whiteDepth"]
+        }
+      ]
+    },
+    {
+      "id": "ragdoll",
+      "sources": ["R87", "R88", "R89", "research 12.2"],
+      "presets": [
+        {
+          "id": "sealColourpoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "D", "T", "Ti"],
+          "measured": {
+            "C": 1115
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "chocolateColourpoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "D", "T", "Ti"],
+          "measured": {
+            "C": 1115
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "blueColourpoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "T", "Ti"],
+          "measured": {
+            "C": 1115
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "lilacColourpoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "T", "Ti"],
+          "measured": {
+            "C": 1115
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "sealMitted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "S/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "D", "T", "Ti", "KIT"],
+          "measured": {
+            "C": 1115
+          },
+          "rating": "model",
+          "notes": ["ragdollModel", "whiteDepth"]
+        },
+        {
+          "id": "sealBicolour",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "S/S",
+            "L": "l/l"
+          },
+          "assumed": ["A", "B", "D", "T", "Ti", "KIT"],
+          "measured": {
+            "C": 1115
+          },
+          "rating": "model",
+          "notes": ["ragdollModel"]
+        }
+      ]
+    },
+    {
+      "id": "nevaMasquerade",
+      "sources": ["R87", "R89", "R12", "research 12.2"],
+      "presets": [
+        {
+          "id": "sealTabbyPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "D", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["sunshine"]
+        },
+        {
+          "id": "blueTabbyPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["A", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["sunshine"]
+        }
+      ]
+    },
+    {
+      "id": "burmese",
+      "sources": ["R87", "R14", "R88", "R89", "R44", "R4", "research 12.3"],
+      "presets": [
+        {
+          "id": "sable",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cb/cb",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "D", "T"],
+          "measured": {
+            "A": 113,
+            "KIT": 113,
+            "L": 113
+          },
+          "rating": "partly",
+          "notes": ["burmese", "burmeseLines"]
+        },
+        {
+          "id": "champagne",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cb/cb",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["D", "T"],
+          "measured": {
+            "A": 113,
+            "KIT": 113,
+            "L": 113
+          },
+          "rating": "partly",
+          "notes": ["burmese", "burmeseLines"]
+        },
+        {
+          "id": "blue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cb/cb",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "T"],
+          "measured": {
+            "A": 113,
+            "KIT": 113,
+            "L": 113
+          },
+          "rating": "partly",
+          "notes": ["burmese", "burmeseLines"]
+        },
+        {
+          "id": "platinum",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "cb/cb",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T"],
+          "measured": {
+            "A": 113,
+            "KIT": 113,
+            "L": 113
+          },
+          "rating": "partly",
+          "notes": ["burmese", "burmeseLines"]
+        }
+      ]
+    },
+    {
+      "id": "tonkinese",
+      "sources": ["R87", "R88", "R90", "R92", "research 12.3"],
+      "presets": [
+        {
+          "id": "naturalMink",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cb/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "D", "T", "Ti"],
+          "measured": {
+            "A": 41,
+            "KIT": 41
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "naturalSolid",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cb/cb",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "D", "T", "Ti"],
+          "measured": {
+            "A": 41,
+            "KIT": 41
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "naturalPoint",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "cs/cs",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "D", "T", "Ti"],
+          "measured": {
+            "A": 41,
+            "KIT": 41
+          },
+          "rating": "partly",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "singapura",
+      "sources": ["R87", "R14", "R88", "R89", "research 12.3"],
+      "presets": [
+        {
+          "id": "sepiaAgouti",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "cb/cb",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T"],
+          "measured": {
+            "C": 39,
+            "A": 39,
+            "KIT": 39,
+            "L": 39
+          },
+          "rating": "partly",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "bombay",
+      "sources": ["R87", "R88", "R90", "R93", "research 12.3"],
+      "presets": [
+        {
+          "id": "black",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "chartreux",
+      "sources": ["R87", "R88", "R89", "research 12.4"],
+      "presets": [
+        {
+          "id": "blue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "B": 84,
+            "C": 84,
+            "D": 84,
+            "A": 84
+          },
+          "rating": "partly",
+          "notes": ["chartreux", "silverTips"]
+        }
+      ]
+    },
+    {
+      "id": "russian",
+      "sources": ["R87", "R88", "R89", "R91", "research 12.4"],
+      "presets": [
+        {
+          "id": "blue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "B": 64,
+            "D": 64,
+            "A": 64,
+            "KIT": 64,
+            "L": 64
+          },
+          "rating": "partly",
+          "notes": ["silverTips"]
+        },
+        {
+          "id": "blackGccf",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "B": 64,
+            "A": 64,
+            "KIT": 64,
+            "L": 64
+          },
+          "rating": "partly",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "korat",
+      "sources": ["R87", "R88", "R89", "research 12.4"],
+      "presets": [
+        {
+          "id": "silverTippedBlue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "B": 51,
+            "C": 51,
+            "D": 51,
+            "A": 51,
+            "KIT": 51,
+            "L": 51
+          },
+          "rating": "established",
+          "notes": ["silverTips"]
+        }
+      ]
+    },
+    {
+      "id": "nebelung",
+      "sources": ["R87", "R90", "research 12.4"],
+      "presets": [
+        {
+          "id": "blue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["silverTips"]
+        }
+      ]
+    },
+    {
+      "id": "havana",
+      "sources": ["R87", "R88", "R90", "research 12.4"],
+      "presets": [
+        {
+          "id": "chocolate",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "B": 30,
+            "A": 30,
+            "KIT": 30,
+            "L": 30
+          },
+          "rating": "partly",
+          "notes": []
+        },
+        {
+          "id": "lilacTica",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {
+            "B": 30,
+            "A": 30,
+            "KIT": 30,
+            "L": 30
+          },
+          "rating": "partly",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "britishShorthair",
+      "sources": ["R87", "R88", "R89", "R12", "research 12.4"],
+      "presets": [
+        {
+          "id": "britishBlue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T", "Ti"],
+          "measured": {},
+          "rating": "standard",
+          "notes": ["sunshine", "chinchilla"]
+        }
+      ]
+    },
+    {
+      "id": "abyssinian",
+      "sources": ["R87", "R14", "R13", "R88", "R89", "research 12.5"],
+      "presets": [
+        {
+          "id": "ruddy",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "D", "T"],
+          "measured": {
+            "C": 167,
+            "A": 167,
+            "KIT": 167,
+            "L": 167,
+            "Ti": 37
+          },
+          "rating": "established",
+          "notes": ["tabbyHiddenByTi"]
+        },
+        {
+          "id": "sorrel",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "bl/bl",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["D", "T"],
+          "measured": {
+            "C": 167,
+            "A": 167,
+            "KIT": 167,
+            "L": 167,
+            "Ti": 37
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenByTi"]
+        },
+        {
+          "id": "blue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "T"],
+          "measured": {
+            "C": 167,
+            "A": 167,
+            "KIT": 167,
+            "L": 167,
+            "Ti": 37
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenByTi"]
+        },
+        {
+          "id": "fawn",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "bl/bl",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T"],
+          "measured": {
+            "C": 167,
+            "A": 167,
+            "KIT": 167,
+            "L": 167,
+            "Ti": 37
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenByTi"]
+        }
+      ]
+    },
+    {
+      "id": "somali",
+      "sources": ["R87", "R15", "R13", "R88", "research 12.5"],
+      "presets": [
+        {
+          "id": "ruddy",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["B", "D", "T"],
+          "measured": {
+            "C": 47,
+            "A": 47,
+            "KIT": 47,
+            "L": 47
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenSomali"]
+        },
+        {
+          "id": "sorrel",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "bl/bl",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["D", "T"],
+          "measured": {
+            "C": 47,
+            "A": 47,
+            "KIT": 47,
+            "L": 47
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenSomali"]
+        },
+        {
+          "id": "blue",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["B", "T"],
+          "measured": {
+            "C": 47,
+            "A": 47,
+            "KIT": 47,
+            "L": 47
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenSomali"]
+        },
+        {
+          "id": "fawn",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "bl/bl",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "TiA/TiA",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["T"],
+          "measured": {
+            "C": 47,
+            "A": 47,
+            "KIT": 47,
+            "L": 47
+          },
+          "rating": "partly",
+          "notes": ["tabbyHiddenSomali"]
+        }
+      ]
+    },
+    {
+      "id": "egyptianMau",
+      "sources": ["R87", "R14", "R16", "R47", "R88", "R89", "research 12.6"],
+      "presets": [
+        {
+          "id": "silverSpotted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "I/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["A", "T"],
+          "measured": {
+            "B": 55,
+            "C": 55,
+            "KIT": 55,
+            "L": 55
+          },
+          "rating": "partly",
+          "notes": ["spots", "mauGlitter"]
+        },
+        {
+          "id": "bronzeSpotted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["A", "T"],
+          "measured": {
+            "B": 55,
+            "C": 55,
+            "KIT": 55,
+            "L": 55
+          },
+          "rating": "partly",
+          "notes": ["spots", "mauGlitter"]
+        },
+        {
+          "id": "smoke",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "I/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["T"],
+          "measured": {
+            "B": 55,
+            "C": 55,
+            "KIT": 55,
+            "L": 55
+          },
+          "rating": "partly",
+          "notes": ["spots", "mauGlitter"]
+        }
+      ]
+    },
+    {
+      "id": "ocicat",
+      "sources": ["R87", "R14", "R88", "R89", "research 12.6"],
+      "presets": [
+        {
+          "id": "tawnySpotted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "D", "I", "T"],
+          "measured": {
+            "A": 76,
+            "L": 76,
+            "KIT": 75
+          },
+          "rating": "partly",
+          "notes": ["spots"]
+        },
+        {
+          "id": "chocolateSpotted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "b/b",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["D", "I", "T"],
+          "measured": {
+            "A": 76,
+            "L": 76,
+            "KIT": 75
+          },
+          "rating": "partly",
+          "notes": ["spots"]
+        },
+        {
+          "id": "blueSpotted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["B", "I", "T"],
+          "measured": {
+            "A": 76,
+            "L": 76,
+            "KIT": 75
+          },
+          "rating": "partly",
+          "notes": ["spots"]
+        },
+        {
+          "id": "lavenderSpotted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "b/b",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["I", "T"],
+          "measured": {
+            "A": 76,
+            "L": 76,
+            "KIT": 75
+          },
+          "rating": "partly",
+          "notes": ["spots"]
+        }
+      ]
+    },
+    {
+      "id": "bengal",
+      "sources": [
+        "R87",
+        "R14",
+        "R46",
+        "R47",
+        "R88",
+        "R89",
+        "R90",
+        "research 12.6"
+      ],
+      "presets": [
+        {
+          "id": "brownSpotted",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "Sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["A", "C", "D", "I", "T"],
+          "measured": {},
+          "rating": "example",
+          "notes": ["spots", "bengal"]
+        }
+      ]
+    },
+    {
+      "id": "turkishVan",
+      "sources": ["R87", "R88", "R89", "research 12.7"],
+      "presets": [
+        {
+          "id": "redVan",
+          "genotype": {
+            "O": "O/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "S/S",
+            "L": "l/l"
+          },
+          "assumed": ["A", "D", "T", "Ti"],
+          "measured": {
+            "C": 40,
+            "L": 40
+          },
+          "rating": "partly",
+          "notes": ["van"]
+        },
+        {
+          "id": "creamVan",
+          "genotype": {
+            "O": "O/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "d/d",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "S/S",
+            "L": "l/l"
+          },
+          "assumed": ["A", "T", "Ti"],
+          "measured": {
+            "C": 40,
+            "L": 40
+          },
+          "rating": "partly",
+          "notes": ["van"]
+        }
+      ]
+    },
+    {
+      "id": "turkishAngora",
+      "sources": ["R87", "R88", "R89", "research 12.7"],
+      "presets": [
+        {
+          "id": "white",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "W/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["O", "A", "D", "I", "T", "Ti", "Sp"],
+          "measured": {},
+          "rating": "example",
+          "notes": ["angora"]
+        }
+      ]
+    },
+    {
+      "id": "orientalShorthair",
+      "sources": ["R87", "R88", "R89", "R14", "research 12.8"],
+      "presets": [
+        {
+          "id": "ebony",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["O", "A", "B", "D", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "example",
+          "notes": []
+        },
+        {
+          "id": "havana",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "b/b",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/L"
+          },
+          "assumed": ["O", "A", "D", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "example",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "persian",
+      "sources": ["R87", "R88", "R89", "research 12.8"],
+      "presets": [
+        {
+          "id": "black",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["O", "A", "B", "C", "D", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "example",
+          "notes": ["chinchilla"]
+        }
+      ]
+    },
+    {
+      "id": "exoticShorthair",
+      "sources": ["R87", "R88", "research 12.8"],
+      "presets": [
+        {
+          "id": "black",
+          "genotype": {
+            "O": "o/Y",
+            "A": "a/a",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "L/l"
+          },
+          "assumed": [
+            "O",
+            "A",
+            "B",
+            "C",
+            "D",
+            "I",
+            "T",
+            "Ti",
+            "Sp",
+            "KIT",
+            "L"
+          ],
+          "measured": {},
+          "rating": "example",
+          "notes": ["chinchilla"]
+        }
+      ]
+    },
+    {
+      "id": "maineCoon",
+      "sources": ["R87", "R88", "R89", "R23", "R63", "research 12.8"],
+      "presets": [
+        {
+          "id": "brownClassicTabby",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "tb/tb",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["O", "A", "D", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "example",
+          "notes": ["maineCoon"]
+        }
+      ]
+    },
+    {
+      "id": "norwegianForestCat",
+      "sources": ["R87", "R88", "R89", "R43", "research 12.8"],
+      "presets": [
+        {
+          "id": "brownMackerelTabbyWithWhite",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "S/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["O", "A", "D", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "example",
+          "notes": ["amber"]
+        }
+      ]
+    },
+    {
+      "id": "siberian",
+      "sources": ["R87", "R88", "R89", "R12", "research 12.8"],
+      "presets": [
+        {
+          "id": "brownMackerelTabby",
+          "genotype": {
+            "O": "o/Y",
+            "A": "A/A",
+            "B": "B/B",
+            "C": "C/C",
+            "D": "D/D",
+            "I": "i/i",
+            "T": "TM/TM",
+            "Ti": "Tiwt/Tiwt",
+            "Sp": "sp/sp",
+            "KIT": "wwt/wwt",
+            "L": "l/l"
+          },
+          "assumed": ["O", "A", "C", "D", "I", "T", "Ti", "Sp", "KIT"],
+          "measured": {},
+          "rating": "example",
+          "notes": ["sunshine"]
+        }
+      ]
+    }
+  ]
+}
