@@ -937,8 +937,13 @@
     "sources": ["research 10.1"]
   },
   "genePages.index.item": {
-    "es": "{gene}. {status}.",
-    "en": "{gene}. {status}.",
+    "es": "{gene}. Qué se sabe: {status}.",
+    "en": "{gene}. What is known: {status}.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.index.itemPlace": {
+    "es": "{gene}.",
+    "en": "{gene}.",
     "sources": ["research 10.1"]
   },
   "genePages.interaction.orangeAgouti.heading": {

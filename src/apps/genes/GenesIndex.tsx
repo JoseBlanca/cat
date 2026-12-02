@@ -16,9 +16,13 @@ import { LOCUS_BLOCKS } from "../../ui/genotype/blocks.ts";
 import type { Language } from "../../ui/language.ts";
 import { LOCI_DATA } from "../../ui/lociData.ts";
 import { genePageHref } from "../../ui/siteLinks.ts";
-import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
+import {
+  formatMessage,
+  type Message,
+  type MessageValues,
+} from "../../ui/text/formatMessage.tsx";
 import { glossaryTerms } from "../../ui/text/glossary.tsx";
-import { locusHeading } from "./GenePage.tsx";
+import { locusHeading } from "./locusHeading.ts";
 import { GenesHeader } from "./GenesHeader.tsx";
 import styles from "./GenesPage.module.css";
 
@@ -32,23 +36,33 @@ function geneName(symbol: string): Message {
   return { node: symbol, text: symbol };
 }
 
-/** The line of a locus: its gene and chromosome, and what is known of it. */
+/**
+ * The line of a locus: its gene and chromosome, and, for a locus whose
+ * gene is known, what is known of it, "Gene TYR, chromosome D1. What is
+ * known: gene and variant known."; for a locus whose gene is not known,
+ * the line alone, which already says what is known, "Gene unknown;
+ * mapped to chromosome D2."
+ */
 function locusLine(locus: LocusId, language: Language): Message {
   const { gene, chromosome, status } = LOCI_DATA[locus];
-  const say = (entry: { es: string; en: string }, values = {}): Message =>
-    formatMessage(entry, language, values);
-  const line =
-    gene !== null
-      ? say(genePages["genes.line.known"], {
-          gene: geneName(gene),
-          chromosome: chromosome ?? "",
-        })
-      : chromosome !== null
+  const say = (
+    entry: { es: string; en: string },
+    values: MessageValues = {},
+  ): Message => formatMessage(entry, language, values);
+  if (gene !== null) {
+    return say(genePages["genePages.index.item"], {
+      gene: say(genePages["genes.line.known"], {
+        gene: geneName(gene),
+        chromosome: chromosome ?? "",
+      }),
+      status: say(genePages[`genes.status.${status}`]),
+    });
+  }
+  return say(genePages["genePages.index.itemPlace"], {
+    gene:
+      chromosome !== null
         ? say(genePages["genes.line.mappedOnly"], { chromosome })
-        : say(genePages["genes.line.unknown"]);
-  return say(genePages["genePages.index.item"], {
-    gene: line,
-    status: say(genePages[`genes.status.${status}`]),
+        : say(genePages["genes.line.unknown"]),
   });
 }
 

@@ -372,6 +372,7 @@ const NAMED_VALUES: Readonly<Record<string, readonly string[]>> = {
   "genePages.interactions.hiddenBy": ["cc", "kitPage", "cPage"],
   "genePages.location.known": ["chromosome", "start", "end", "strand"],
   "genePages.index.item": ["gene", "status"],
+  "genePages.index.itemPlace": ["gene"],
 };
 
 /** The ids an allele placeholder may name: the builder's alleles and the others. */

@@ -259,4 +259,33 @@ describe("the index", () => {
       );
     },
   );
+
+  test.each([
+    [
+      "es",
+      "C",
+      "Gen TYR, cromosoma D1. Qué se sabe: gen y variante conocidos.",
+    ],
+    ["es", "I", "Gen desconocido; situado en el cromosoma D2."],
+    ["es", "Sp", "Gen desconocido, y sin situar en ningún cromosoma."],
+    [
+      "en",
+      "C",
+      "Gene TYR, chromosome D1. What is known: gene and variant known.",
+    ],
+    ["en", "I", "Gene unknown; mapped to chromosome D2."],
+  ] as const)(
+    "in %s, the line of %s says its gene, its place and what is known once, each sentence with a capital",
+    (language, locus, line) => {
+      act(() => {
+        root.render(createElement(GenesIndex, { language }));
+      });
+      const item = [...container.querySelectorAll("li")].find(
+        (li) =>
+          li.querySelector("a")?.getAttribute("href") ===
+          `${import.meta.env.BASE_URL}gene/${locus}/?lang=${language}`,
+      );
+      expect(readText(item?.querySelector("span") ?? document.body)).toBe(line);
+    },
+  );
 });
