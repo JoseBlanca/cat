@@ -862,3 +862,26 @@ interface between layers or an invariant:
   shows; section 6, the option of a cat inside a button; and section 7,
   the test of a re-roll's white, which gains the swap and "Four other
   cats".
+
+### The notes inside "Why?"
+
+Decided by the owner on 2 December 2026, after trying the row. The line
+and "Why?", closed at first, stay as above. When the row shows, nothing
+is drawn under "Why?": every note of the cat that applies (section 1,
+"The notes": the white of a white cat, the gold or forced eyes, the
+grade of white, the eyes drawn under W, the larger patches of a
+tortoiseshell with white) moves inside the disclosure, after its
+present text, each its own paragraph, in the same words and the same
+order. When the row does not show, there is no "Why?", and the notes
+that apply are drawn under the cat as before.
+
+A screen reader keeps every note: inside the closed disclosure they are
+reached by opening it, as a seeing user does; the cat's description is
+unchanged. On one column the disclosure stays under the row, above the
+editor; the notes, then inside it, no longer go after the editor.
+
+It is verified by the flows: with a row, no note is visible until
+"Why?" is opened, and then each note that applies is in it, after the
+text of `builder.others.whyText`; with no row, the notes show under the
+cat; in both languages. The screens show a row with "Why?" closed and
+open, and a cat with no row.
