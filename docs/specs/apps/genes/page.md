@@ -688,8 +688,8 @@ it (`gene-pages.md`, section 4). Not taken: the order of action alone.
 ## 12. Amendment of 2 December 2026: one page of explanations
 
 **State: the owner asked for it on 2 December 2026, after reading the
-built pages; the details are the session's, and the address is the
-owner's to confirm (Decision 13, below).** It changes sections 2, 3 and
+built pages, and chose its address the same day (Decision 13, below);
+the other details are the session's.** It changes sections 2, 3 and
 6 where they speak of the texts below; what is not named here stays.
 
 **Why.** Every locus page repeated the same explanations: the two
@@ -699,8 +699,8 @@ and the one on epistasis. A student reading two pages read them twice,
 and the locus's own content came after them. They move to one page,
 and each locus page links to it where it needs them.
 
-**The page of explanations**, at `/cat_coat/genes/guide/`, file
-`genes/guide/index.html`, entry `src/apps/genes/guide.tsx`; its title
+**The page of explanations**, at `/cat_coat/guide/`, file
+`guide/index.html`, entry `src/apps/genes/guide.tsx`; its title
 `How to read the gene pages · Genes · Cat coat genetics`. Under the
 site's header, the heading level 1, then five sections, each a heading
 level 2 with an `id` that a link can reach, in this order:
@@ -726,18 +726,18 @@ no cat, so it loads no drawing and no locus data.
   dato", a link to the page of explanations.
 - Item 4: under the table, the explanation of the notation gives way to
   a link, "How the changes in the DNA are named" / "Cómo se nombran los
-  cambios del ADN", to `guide/#notation`. The notes of the locus stay.
+  cambios del ADN", to `/cat_coat/guide/#notation`. The notes of the locus stay.
 - Item 6: the general paragraph gives way to a link, "Why an allele that
   loses its function is usually recessive" / "Por qué un alelo que
-  pierde su función suele ser recesivo", to `guide/#dominance`; the
+  pierde su función suele ser recesivo", to `/cat_coat/guide/#dominance`; the
   locus's statements follow.
 - Item 7: the paragraph on epistasis gives way to a link, "How one
   locus hides another" / "Cómo un locus oculta a otro", to
-  `guide/#epistasis`; the interactions follow.
+  `/cat_coat/guide/#epistasis`; the interactions follow.
 - Item 8 goes. Each statement keeps its marks in words, "[by analogy]",
   which say what they are; the first mark on the page is followed by a
   link, "what the marks mean" / "qué significan las marcas", to
-  `guide/#certainty`.
+  `/cat_coat/guide/#certainty`.
 - The glossary's popovers are unchanged.
 
 **On the index:** the two meanings of "gene" give way to the same link
@@ -745,7 +745,7 @@ as item 1, to the page of explanations.
 
 **Links** to the page are built by one function beside `genePageHref`,
 from `BASE_URL`, with `?lang=` and the fragment, so no file writes
-`genes/guide/` by hand. A link with a fragment lands on its heading,
+`guide/` by hand. A link with a fragment lands on its heading,
 which is not hidden under anything fixed at the top of the page.
 
 **Its words**, in `genePages.json`:
@@ -778,7 +778,8 @@ fragment; a link followed in the browser lands on its heading, in view;
 the HTML file and its entry are in `vite.config.ts`'s inputs.
 
 **Decision 13, the address** (hard to undo, as Decision 1 was).
-`/cat_coat/genes/guide/`, under the index, in English as every address
-of the site is. The other names considered: `/genes/how-to-read/`,
-longer to say aloud; `/genes/about/`, which reads as a page about the
-site. Built meanwhile: `/genes/guide/`.
+Decided by the owner on 2 December 2026: `/cat_coat/guide/`, at the
+base of the site, beside the builder, so that the later applications,
+the crosses and the problems, can link to it as well. Not taken:
+`/cat_coat/genes/guide/`, proposed by the session, `/genes/how-to-read/`
+and `/genes/about/`.
