@@ -181,3 +181,17 @@ a white cat's drawing must show, and `withoutAlikeLine`, for
 `tickedOnSolid`; `src/data/genePages/common.json` holds the marks of the
 two shared intros. Every seed is 1; the patches of the nine
 tortoiseshell cats are looked at in phase 3.
+
+**Phase 3**, 2 December 2026: 82e75d0, ec169e0, c7afe4c, 89bf9d8, then
+104b649, 4ffb7f2, 8b7bcab. The first build was over the budget, 213–215
+KB gzipped a locus page and 211 KB the index, because the cat's drawing
+and the genotype editor's code came in the first load; the drawing is
+now loaded when the first cat comes near or once the page has loaded,
+and the gene pages import nothing of the editor. Then: C 177.75 KB,
+KIT 177.06, O 176.48, the index 136.84; the builder 180.67 (178.97
+before the piece). 849 tests; Playwright Chromium 128 passed, WebKit
+124 passed and 4 skipped. The timings are in `page.md`, the design: the
+first screen at ×4 passes the trigger by the start of the page, as the
+builder does, and was not sent back. All nine tortoiseshell cats show
+both colours. The formatter of the texts now reads a ">" that closes no
+tag as text, for "G>A".

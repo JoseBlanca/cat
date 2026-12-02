@@ -191,6 +191,21 @@ the CPU slowed ×4; or Firefox, once measured, over 50 ms on the Mac; or
 a jump straight to the section of the cats, or to the interactions, of
 the O or KIT page, with a task over 50 ms in the same browsers.
 
+**Measured on the built site, 2 December 2026**, on the owner's Mac,
+three runs each, with the drawing loaded apart (the Download paragraph
+below): in WebKit, the first screen of O 34–40 ms and of KIT 35–41 ms,
+a jump to the cats 9–13 ms, to the interactions 7–19 ms; in Chromium
+with the CPU slowed ×4, the first screen 69–95 ms (O) and 58–129 ms
+(KIT), a jump to the cats 23–49 ms, to the interactions 32–58 ms, over
+50 ms in two of three runs on O. Firefox does not launch on this Mac and
+was not measured. The first screen at ×4 passes the trigger, but its
+long tasks are the start of any page, loading the scripts, React's first
+render and the first layout, and no cat is drawn in them: the builder,
+published, took 50–65 ms in the same session. So the session did not
+send the design back for it; it is recorded here, and goes to the
+review with the jump to O's interactions, which is cat drawing and
+passes 50 ms by a few milliseconds.
+
 **The invariants** of `docs/architecture.md`, section 11:
 - 2. The description of a cat in words, `describeCat`, is in
   `src/apps/builder/`, and no application imports another. It moves to
