@@ -146,6 +146,12 @@ Added on 2 December 2026, after the owner read the built pages and the
 review began:
 - the page of explanations of `page.md`, section 12, and the links to
   it from each locus page and the index;
+- from the accessibility review: a placeholder's description hidden
+  so that a screen reader does not read it twice; the strand written
+  in words, "the minus (−) strand"; the new-tab words of the builder's
+  summary heading moved from the link's name to its description, so the
+  heading is announced by the locus's name alone, and the test that
+  finds it by its exact name;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
@@ -154,8 +160,11 @@ review began:
   draws and the builder's panel did not say, decided by the owner on 2
   December 2026 (`docs/designs/gene-diagram.md` on the branch
   `gene-diagram`, section 1 and its Open 1): b in an orange male; A and
-  a in a red cat without silver; T in a Ti<sup>A</sup>/Ti<sup>+</sup>
-  cat. Its spec, `docs/specs/core/genotype-and-reaction-norm.md`,
+  a in a red cat without silver; T and Sp in a
+  Ti<sup>A</sup>/Ti<sup>+</sup> cat; and, decided the same day, W in a
+  cat with c/c, which is marked hidden by c/c while C shows, since C
+  sets the eyes of the cat drawn. `GenotypeEditor`'s line under a row
+  after a press reads the same function, and changes with it. Its spec, `docs/specs/core/genotype-and-reaction-norm.md`,
   changes first, with a test that each is hidden; the builder's panel
   is seen again.
 
