@@ -196,9 +196,9 @@ function LaneSection({
     <section
       className={`${classOf(styles, "lane")} ${classOf(styles, lane === "pattern" ? "patternLane" : "pigmentLane")}`}
     >
-      <h3 className={classOf(styles, "laneHeading")}>
+      <h4 className={classOf(styles, "laneHeading")}>
         {texts.say(`geneDiagram.lane.${lane}`).node}
-      </h3>
+      </h4>
       <ol role="list" className={classOf(styles, "stages")}>
         {stages.map((stage) => (
           <li key={stage.id} className={classOf(styles, "stage")}>
@@ -221,8 +221,12 @@ export function GeneDiagram({ norm, texts }: GeneDiagramProps): ReactElement {
     stages.filter((stage) => stage.lane === lane);
   return (
     <figure className={classOf(styles, "figure")}>
-      <figcaption className={classOf(styles, "caption")}>
-        {texts.say("geneDiagram.caption").node}
+      {/* A heading, so that the lanes' headings below it, level 4, are
+          not read as more blocks of the editor (diagram.md, section 1). */}
+      <figcaption>
+        <h3 className={classOf(styles, "caption")}>
+          {texts.say("geneDiagram.caption").node}
+        </h3>
       </figcaption>
       <div className={classOf(styles, "grid")}>
         {inLane("both").map((stage) => (
@@ -246,9 +250,9 @@ export function GeneDiagram({ norm, texts }: GeneDiagramProps): ReactElement {
           texts={texts}
         />
         <section className={classOf(styles, "outside")}>
-          <h3 className={classOf(styles, "laneHeading")}>
+          <h4 className={classOf(styles, "laneHeading")}>
             {texts.say("geneDiagram.outside.heading").node}
-          </h3>
+          </h4>
           <ul role="list" className={classOf(styles, "outsideList")}>
             {outside.map((locus) => (
               <li key={locus} className={classOf(styles, "outsideItem")}>

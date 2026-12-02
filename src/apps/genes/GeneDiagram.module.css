@@ -16,7 +16,9 @@
 }
 
 .caption {
-  font-weight: 600;
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-heading);
 }
 
 .grid {
@@ -277,5 +279,28 @@
   .outsideList {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* In forced colours the backgrounds go and a border's colour is the
+   system's: the lines, drawn as backgrounds, would vanish, and the
+   arrowheads, drawn by borders with transparent sides, would turn into
+   squares. They keep their own drawing, in the system's text colour. */
+@media (forced-colors: active) {
+  .grid::before,
+  .laneArrow {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .grid::after {
+    border-block-start-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .lane::before,
+  .laneArrow::after {
+    border-inline-start-color: CanvasText;
+    forced-color-adjust: none;
   }
 }

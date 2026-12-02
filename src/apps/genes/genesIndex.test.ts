@@ -173,6 +173,15 @@ describe("the index, first open", () => {
         text("geneDiagram.heading", language),
         text("geneDiagram.list.heading", language),
       ]);
+      const h3InFigure = [
+        ...container.querySelectorAll("figure h3, figure h4"),
+      ].map((heading) => `${heading.tagName} ${readText(heading)}`);
+      expect(h3InFigure).toEqual([
+        `H3 ${text("geneDiagram.caption", language)}`,
+        `H4 ${text("geneDiagram.lane.pattern", language)}`,
+        `H4 ${text("geneDiagram.lane.pigment", language)}`,
+        `H4 ${text("geneDiagram.outside.heading", language)}`,
+      ]);
       const last = container.querySelector("main > :last-child");
       expect(last?.textContent).toContain(
         text("geneDiagram.inferred", language).split("{")[0] ?? "",
@@ -316,6 +325,20 @@ describe("after a press", () => {
     expect(showsLine("geneDiagram.twoReasons")).toBe(false);
     expect(announcer.getState().text).toBe(
       "KIT (white), first allele: W, dominant white. Hidden in this cat: Ti (ticked), T (tabby), Sp (spotted), A (agouti), O (orange), C (colour), B (brown), D (dilute) and I (silver).",
+    );
+  });
+
+  test("a press that leaves the hidden loci as they were says the toggle and that the diagram does not change", () => {
+    drawIndex();
+    pressUntil("KIT (white), first allele", "W");
+    pressUntil("KIT (white), second allele", "wg");
+    expect(announcer.getState().text).toBe(
+      "KIT (white), second allele: wg, gloves. The diagram does not change.",
+    );
+    pressUntil("A (agouti), first allele", "a");
+    pressUntil("KIT (white), first allele", "S");
+    expect(announcer.getState().text).toBe(
+      "KIT (white), first allele: S, white spotting. Every locus shows in this cat.",
     );
   });
 

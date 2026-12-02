@@ -198,3 +198,17 @@ Ti<sup>A</sup>/Ti<sup>A</sup> (research 11.3, T); L's line carries
 [by analogy, from the paper's abstract], as on L's page; the line on C
 under white names c<sup>s</sup>/c, blue, and c<sup>b</sup>/c, the
 site's assumption; a comment's citation of research 2.1 is rows 5 and 6.
+
+**After the accessibility review**, 2 December 2026, spec first
+(`60cacd0`): the diagram's caption is a heading level 3 and the lanes'
+and "Outside this order" level 4; a press that leaves the hidden loci
+as they were announces the toggle and "The diagram does not change." /
+"El esquema no cambia." (`geneDiagram.status.same`); in forced colours
+the arrows and the lanes' lines are drawn in the system's text colour,
+`forced-color-adjust: none`, checked in Chromium's emulation, light and
+dark (`screens/genes-index-tortie-aa-forced-colors-1280-en-*.png`).
+WebKit emulates the media query but has no `forced-color-adjust`, so
+the flow checks the arrows in Chromium alone. Checks after it: `npm
+test` 1020 passed; the whole suite in Chromium and WebKit, 324 passed
+and 4 skipped (the forced-colours flow re-run alone after its WebKit
+guard); the 50 screens of the index taken again.

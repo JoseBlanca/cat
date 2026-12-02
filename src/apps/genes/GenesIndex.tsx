@@ -215,10 +215,17 @@ export function GenesIndex({
     pressed: Message,
   ): void {
     setChoice({ genotype, spare });
+    // A press that leaves the hidden loci as they were says so, rather
+    // than the whole list again (diagram.md, section 4).
+    const before = hiddenStatus(norm, texts);
+    const after = hiddenStatus(reactionNorm(genotype), texts);
     announcer.announce(
       texts.say("geneDiagram.status.pressed", {
         toggle: pressed,
-        status: plainMessage(hiddenStatus(reactionNorm(genotype), texts)),
+        status:
+          after === before
+            ? texts.say("geneDiagram.status.same")
+            : plainMessage(after),
       }).text,
     );
   }

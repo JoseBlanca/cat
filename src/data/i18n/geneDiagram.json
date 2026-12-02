@@ -119,6 +119,11 @@
     "en": "The drawing of the cat could not be loaded. Reload the page to see it.",
     "sources": ["research 10.1"]
   },
+  "geneDiagram.status.same": {
+    "es": "El esquema no cambia.",
+    "en": "The diagram does not change.",
+    "sources": ["research 11.3"]
+  },
   "geneDiagram.status.none": {
     "es": "En este gato se ven todos los loci.",
     "en": "Every locus shows in this cat.",

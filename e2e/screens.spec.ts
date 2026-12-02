@@ -461,6 +461,26 @@ for (const indexCat of INDEX_CATS) {
   }
 }
 
+// The index's diagram in the forced colours of Windows, emulated by
+// Chromium: the hatching gone, the dashed borders, the words, the arrows
+// and the lanes' lines kept.
+for (const theme of ["light", "dark"] as const) {
+  test(`genes-index-tortie-aa-forced-colors-1280-en-${theme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme, forcedColors: "active" });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("genes/?lang=en");
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    const tortie = INDEX_CATS.find(({ name }) => name === "tortie-aa");
+    if (tortie === undefined) throw new Error("no tortie-aa");
+    await setCat(page, "en", tortie);
+    await page.locator("main figure").screenshot({
+      path: `screens/genes-index-tortie-aa-forced-colors-1280-en-${theme}.png`,
+    });
+  });
+}
+
 /** The info button of a locus's row, by its name. */
 function infoButton(page: Page, language: Language, locus: string): Locator {
   return page.getByRole("button", {

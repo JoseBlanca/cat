@@ -152,6 +152,7 @@ for (const language of ["en", "es"] as const) {
 
   test(`in ${language}, with forced colours a greyed box keeps its words and its dashed border`, async ({
     page,
+    browserName,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await openIndex(page, language);
@@ -163,6 +164,30 @@ for (const language of ["en", "es"] as const) {
       return [before.borderTopStyle, before.borderTopWidth];
     });
     expect(border).toEqual(["dashed", "2px"]);
+    // The arrows and the lanes' lines keep their colour, the system's
+    // text, rather than losing it with the backgrounds. Forced colours
+    // are Windows's; WebKit emulates the media query and has no
+    // forced-color-adjust, so it is checked in Chromium.
+    if (browserName === "webkit") return;
+    const arrows = await page
+      .locator("main figure [aria-hidden='true']")
+      .evaluateAll((lines) =>
+        lines.map((line) => {
+          const style = getComputedStyle(line);
+          const head = getComputedStyle(line, "::after");
+          return [
+            style.forcedColorAdjust,
+            style.backgroundColor,
+            head.borderInlineStartColor,
+          ];
+        }),
+      );
+    expect(arrows.length).toBe(2);
+    for (const [adjust, line, head] of arrows) {
+      expect(adjust).toBe("none");
+      expect(line).not.toBe("rgba(0, 0, 0, 0)");
+      expect(head).not.toBe("rgba(0, 0, 0, 0)");
+    }
   });
 }
 
