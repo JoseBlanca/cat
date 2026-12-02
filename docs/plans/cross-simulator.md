@@ -217,3 +217,48 @@ that the new test catches:
 
 Checks: format clean, types and lint clean, `npm test` 50 files, 1294
 tests passed.
+
+**Phase 2, the screen.** Commits: `e6cb72d` the shared parts (`LazyCat`,
+its loader and scheduler moved to `src/ui/cat`, the breed list to
+`src/ui/genotype`; the editor's info buttons only when the page listens
+for the locus; a heading, a hint and a note per breed menu; Checkbox,
+RadioGroup and NumberField; seven terms of the glossary, their Wikipedia
+articles checked by `scripts/check-wikipedia.ts`); `c086c00` the page,
+its texts, its flows and its screens; and the commit of this section.
+Checks: format clean, types and lint clean, `npm test` 51 files, 1302
+tests; Playwright in Chromium and WebKit, 394 passed and 6 skipped, on
+the owner's Mac. Firefox was not run.
+
+**Sizes**, the HTML and the scripts and style sheets it names, each
+gzipped at level 6: the cross's first load 184.67 KB, against the budget
+of 200 and the design's estimate of 155 to 185. The builder's 197.21 KB,
+2.82 KB more than at `f1262f7` (194.39), from the seven terms of the
+glossary, which every page loads, and the shared chunks split anew.
+
+**Timings**, the built site on the owner's Mac (M5 Pro), from a click
+made in the page to the second frame after it, five presses each, with
+the cross O/o × O/Y, B/b × b/b<sup>l</sup>, C/c<sup>b</sup> ×
+c<sup>s</sup>/c, W/S × w⁺/w<sup>g</sup>:
+- New sample of 10,000 kittens, four loci in focus by dominance (48
+  rows): WebKit 9 to 30 ms; Chromium slowed six times 75 to 87 ms;
+- the same with 256 rows: WebKit 17 to 33 ms; Chromium ×6 94 to 127 ms;
+- the table of 256 rows made from the grouping by dominance: WebKit 60
+  to 61 ms; Chromium ×6 194 to 197 ms;
+- scrolling those 256 rows from end to end, 83 frames: longest WebKit
+  27 ms; Chromium ×6 46 and 52 ms, one frame over 50 ms in one run of
+  two.
+
+Three of the design's triggers (section 4) are passed in Chromium slowed
+six times, and the table of 256 rows in WebKit too. The core's sample
+takes about 6 ms of it in node: most of the time is the page drawing the
+table again. The design says the cap goes down to 5,000 first, then a
+worker; neither is done, and the owner is asked.
+
+**Decided in phase 2**, where the specs leave it: the χ² term moved out
+of the button that opens the test into `cross.chi.meaning` (axe refuses
+a control inside a control); `cross.breed.hint`, since the breed menu's
+own line says a breed changes the sex chromosomes; the table's box
+scrolls itself with the arrow keys, which WebKit does not do for a
+focused box; each drawing sits on the stage colour; a bar is never
+thinner than 4 px; the kittens of the table and the number formatters
+are made once.
