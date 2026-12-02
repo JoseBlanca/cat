@@ -365,6 +365,42 @@ pairs and the panel still said "in this cat"; and a cat with W and c/c
 shows both, white for two reasons, each enough alone (research,
 section 2.1, rows 2 and 5; section 11.3, O). Each case has its test.
 
+Each allele it gives carries two more facts, since 2 December 2026,
+decided by the owner:
+
+```ts
+/** How sure the research is of what an answer says, where it is not shown in cats. */
+export type InViewMark = "inferred" | "suggested";
+
+export interface AlleleInView<L extends LocusId> {
+  readonly allele: AlleleOf[L];
+  /** Whether the allele shows in the coat; false when it is hidden. */
+  readonly shows: boolean;
+  /**
+   * Whether the allele, hidden in the coat, changes the odds of blue
+   * eyes: the partner of W in W/w+, W/S and W/w^g, when the eyes step
+   * leaves the eyes to the KIT pair (`eyes.kind` is `kitWhite`).
+   */
+  readonly changesEyeOdds: boolean;
+  /**
+   * `suggested` with `changesEyeOdds` (research, section 11.2, KIT;
+   * `docs/specs/data/gene-pages.md`, Decision 14); `inferred` for an
+   * allele of B hidden by a coat orange all over and by no white coat
+   * (research, section 11.3, O); null otherwise.
+   */
+  readonly mark: InViewMark | null;
+}
+```
+
+The flag is read from the eyes step, which names the KIT pair the
+phenotype draws the eyes from, so the reaction norm still holds no
+probability; that the partner W gives other odds than the others is
+`phenotype.json`'s `eyesUnderW.byPartner`, and a test checks that the
+two agree. `shows` keeps its meaning, the coat: an allele with
+`changesEyeOdds` is hidden in the coat, and it is the one exception to
+the property that an allele marked hidden does not change the plan
+(`docs/specs/ui/genotype-editor.md`, section 7, "How it is verified").
+
 ### The TypeScript interface
 
 The coat's colour is shared by a coloured coat and by what a white
