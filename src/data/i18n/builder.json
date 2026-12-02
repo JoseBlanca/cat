@@ -111,9 +111,21 @@
     "es": "¿Por qué?",
     "en": "Why?"
   },
-  "builder.others.whyText": {
-    "es": "Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos.",
-    "en": "The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model."
+  "builder.others.whyText.grade": {
+    "es": "El grado de blanco sale del azar y también de genes que no modelamos.",
+    "en": "The grade of white comes from chance and also from genes we don't model."
+  },
+  "builder.others.whyText.eyes": {
+    "es": "Los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos.",
+    "en": "The eyes of a cat white by {W} come from chance and also from genes we don't model."
+  },
+  "builder.others.whyText.patches": {
+    "es": "Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección.",
+    "en": "The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice."
+  },
+  "builder.others.whyText.warmth": {
+    "es": "La calidez del color sale de genes que no modelamos: el rufismo es poligénico.",
+    "en": "The warmth of the colour comes from genes we don't model: rufism is polygenic."
   },
   "builder.others.trait.grade": {
     "es": "blanco de grado {grade} de 10",

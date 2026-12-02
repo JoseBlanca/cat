@@ -40,7 +40,6 @@ import type { Language } from "../../ui/language.ts";
 import { randomSeeds } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
 import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
-import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import { PictureButton } from "../../ui/widgets/PictureButton.tsx";
@@ -57,6 +56,7 @@ import {
   withOthers,
 } from "./choice.ts";
 import { otherCatName } from "./otherCats.ts";
+import { whyText } from "./whyText.tsx";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {
@@ -316,13 +316,7 @@ export function BuilderApp({
                       {say(builder["builder.others.why"]).node}
                     </summary>
                     <div className={classOf(styles, "whyText")}>
-                      <p>
-                        {
-                          say(builder["builder.others.whyText"], {
-                            W: alleleMessage("KIT", "W"),
-                          }).node
-                        }
-                      </p>
+                      <p>{whyText(plan, language).node}</p>
                       {/* With the row, the notes are here, after the text
                         of "Why?", each its own paragraph (section 9,
                         "The notes inside Why?"). */}

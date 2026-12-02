@@ -46,4 +46,17 @@ describe("the warmth of the coat on the builder's screen (screen.md, section 9)"
       /^Calidez del color 2 de 5,/u,
     );
   });
+
+  test("the white of grade 1 is the paws and a spot on the chest; from grade 2, from the belly and paws up", () => {
+    // S/w+ draws grade 1 with seed 2 and grade 3 with seed 1 (phenotype.md, section 5).
+    expect(describeCat(cat({ KIT: ["S", "wwt"] }, 2), "en")).toContain(
+      "White: the paws and a spot on the chest, grade 1 of 10.",
+    );
+    expect(describeCat(cat({ KIT: ["S", "wwt"] }, 2), "es")).toContain(
+      "Blanco: las patas y una mancha en el pecho, grado 1 de 10.",
+    );
+    expect(describeCat(cat({ KIT: ["S", "wwt"] }, 1), "en")).toContain(
+      "White: from the belly and paws up, grade 3 of 10.",
+    );
+  });
 });
