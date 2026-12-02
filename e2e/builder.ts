@@ -337,6 +337,36 @@ export function gradeTraits(language: Language, grade: number): string {
   });
 }
 
+/**
+ * The warmth of the coat that each seed from 0 to 20 draws, 1 cool to 5
+ * warm, from the stream "warmth" with equal weights; computed with
+ * `src/core/phenotype.ts` on 2 December 2026 (`screen.md`, section 9,
+ * "The warmth of the coat").
+ */
+const WARMTH_OF_SEED = [
+  1, 2, 5, 1, 2, 2, 2, 3, 5, 1, 3, 5, 3, 1, 3, 4, 1, 3, 2, 1, 1,
+] as const;
+
+/** The warmth a seed from 0 to 20 draws. */
+export function warmthOf(seed: number): number {
+  const level = WARMTH_OF_SEED[seed];
+  if (level === undefined)
+    throw new Error(`no warmth known for seed ${String(seed)}`);
+  return level;
+}
+
+/** A small cat's part for its warmth: "warmth 2 of 5". */
+export function warmthTraits(language: Language, level: number): string {
+  return text("builder.others.trait.warmth", language, {
+    level: String(level),
+  });
+}
+
+/** The parts of a small cat's name joined, "white of grade 7 of 10; warmth 2 of 5". */
+export function traits(...parts: readonly string[]): string {
+  return parts.join("; ");
+}
+
 /** The white of a cat as drawn, in percent of the coat. */
 export interface WhiteShares {
   /** The near-white pixels, grey 224 and over. */

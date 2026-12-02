@@ -35,6 +35,9 @@ import {
   text,
   toggle,
   toggleName,
+  traits,
+  warmthOf,
+  warmthTraits,
 } from "./builder.ts";
 import { NAMED_CATS, setCat } from "./cats.ts";
 
@@ -52,11 +55,13 @@ async function axeViolations(
 }
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the first open is the wild type, a male with gold eyes and nothing left to chance`, async ({
+  test(`in ${language}, the first open is the wild type, a male with gold eyes, and four small cats of other warmths`, async ({
     page,
     makeAxeBuilder,
   }) => {
-    await openBuilder(page, language, [2840193]);
+    // Seed 2840193 draws warmth 4 (computed with src/core/phenotype.ts on
+    // 2 December 2026); seeds 1, 2, 7 and 15 draw 2, 5, 3 and 4.
+    await openBuilder(page, language, [2840193, 1, 2, 7, 15]);
     await expect(page).toHaveTitle(text("builder.title", language));
     await expect(
       page.getByRole("heading", {
@@ -71,12 +76,31 @@ for (const language of ["en", "es"] as const) {
     }
     // No seed is printed.
     await expect(page.getByText("2840193")).toHaveCount(0);
+    // The seed draws the warmth of the wild type's banded ground, so the
+    // row shows, with its line and "Why?" (screen.md, section 9, "The
+    // warmth of the coat").
+    expect(await otherNames(page, language)).toEqual(
+      [2, 5, 3, 4].map((level, index) =>
+        otherName(language, index + 1, warmthTraits(language, level)),
+      ),
+    );
+    await expect(newOthersButton(page, language)).toBeVisible();
     await expect(
-      page.getByText(text("builder.eyes.fixed", language)),
+      page.getByText(text("builder.others.about", language)),
     ).toBeVisible();
-    // The wild type leaves nothing to chance: no row of small cats, no
-    // "Four other cats", no line and no "Why?", and no line says so.
-    await expectNoRow(page, language);
+    // The notes, the fixed gold and the warmth, are inside the closed
+    // "Why?", after its text.
+    const notes = [
+      text("builder.eyes.fixed", language),
+      text("builder.note.warmth", language, { level: "4" }),
+    ];
+    expect(await whyParagraphs(page)).toEqual([
+      text("builder.others.whyText", language, { W: "W" }),
+      ...notes,
+    ]);
+    for (const note of notes) {
+      await expect(page.getByText(note, { exact: true })).toBeHidden();
+    }
     await expect(page.getByRole("radiogroup")).toHaveCount(0);
     await expect(page.getByRole("listbox")).toHaveCount(0);
     const complement = text("genotypeEditor.complement", language);
@@ -89,6 +113,14 @@ for (const language of ["en", "es"] as const) {
     await expect(status(page)).toHaveText("");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
   });
+}
+
+/** The paragraphs inside "Why?", in their order. */
+function whyParagraphs(page: Page): Promise<string[]> {
+  return page
+    .locator("details")
+    .locator("p")
+    .evaluateAll((elements) => elements.map((element) => element.textContent));
 }
 
 /** Nothing of the row on the page: no group, no button, no line, no "Why?". */
@@ -107,55 +139,43 @@ async function expectNoRow(page: Page, language: Language): Promise<void> {
 }
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, c/c, wg/wg and W with cs/cs leave nothing to chance and show no row`, async ({
+  test(`in ${language}, a/a XY, c/c and W with cs/cs leave nothing to chance and show no row`, async ({
     page,
   }) => {
     await openBuilder(page, language, [1, 2, 3, 4, 5]);
+    await setPair(page, language, "A", "a", "a");
+    await expectNoRow(page, language);
+    await setPair(page, language, "A", "A", "A");
     await setPair(page, language, "C", "c", "c");
     await expectNoRow(page, language);
     await setPair(page, language, "C", "C", "C");
-    await setPair(page, language, "KIT", "wg", "wg");
-    await expectNoRow(page, language);
     await setPair(page, language, "KIT", "W", "wwt");
     await setPair(page, language, "C", "cs", "cs");
     await expectNoRow(page, language);
   });
 
-  test(`in ${language}, the row appears with W/w+, the second press of KIT, each small cat named by its eyes, and the announcement says so`, async ({
+  test(`in ${language}, the row appears from a/a XY with the press of A that gives an A allele, each small cat named by its warmth, and the announcement says so`, async ({
     page,
     makeAxeBuilder,
   }) => {
     await openBuilder(page, language, [1, 2, 3, 4, 5]);
-    const said = await recordAnnouncements(page);
-    const kit = alleleToggle(page, language, "KIT", 1);
-    await kit.click();
-    await expectShown(kit, language, "KIT", 1, "wg");
-    await expect.poll(said).toHaveLength(1);
+    await setPair(page, language, "A", "a", "a");
     await expectNoRow(page, language);
-    await kit.click();
-    await expectShown(kit, language, "KIT", 1, "W");
+    const said = await recordAnnouncements(page);
+    const agouti = alleleToggle(page, language, "A", 1);
+    await agouti.click();
+    await expectShown(agouti, language, "A", 1, "A");
+    // Seeds 2 to 5 draw warmths 5, 1, 2 and 2.
     await expect(otherCats(page, language)).toHaveCount(4);
-    const eyes = [
-      text("builder.others.trait.eyes", language, {
-        colour: text("eyes.blue", language),
-      }),
-      text("builder.others.trait.eyes", language, {
-        colour: text("eyes.gold", language),
-      }),
-      text("builder.others.trait.eyesOdd", language, {
-        colour: text("eyes.gold", language),
-      }),
-    ];
-    const names = await otherNames(page, language);
-    for (const [index, name] of names.entries()) {
-      const traits = name.slice(otherName(language, index + 1, "").length);
-      expect(eyes, name).toContain(traits);
-    }
-    await expect.poll(said).toHaveLength(2);
-    const last = (await said())[1] ?? "";
-    expect(last).toBe(
-      `${pressSaid(language, "KIT", 1, "W", "changed")} ${text("builder.announce.othersShown", language)}`,
+    expect(await otherNames(page, language)).toEqual(
+      [5, 1, 2, 2].map((level, index) =>
+        otherName(language, index + 1, warmthTraits(language, level)),
+      ),
     );
+    await expect.poll(said).toHaveLength(1);
+    expect(await said()).toEqual([
+      `${pressSaid(language, "A", 1, "A", "changed")} ${text("builder.announce.othersShown", language)}`,
+    ]);
     await expect(otherCats(page, language).first()).toHaveAccessibleDescription(
       text("builder.others.swap", language),
     );
@@ -169,9 +189,10 @@ for (const language of ["en", "es"] as const) {
 test("the wild type, an a/a colourpoint and an a/a tortoiseshell are described as the spec words them", async ({
   page,
 }) => {
+  // Seed 1 draws warmth 2; an a/a coat without orange has no warmth.
   await openBuilder(page, "en");
   expect(await description(page, "en")).toBe(
-    "Coat: a brown ground of banded hairs, with black stripes. Hair: short. Eyes: gold.",
+    "Coat: a brown ground of banded hairs, with black stripes. Warmth of the colour: 2 of 5, from cool to warm. Hair: short. Eyes: gold.",
   );
   await setPair(page, "en", "A", "a", "a");
   await setPair(page, "en", "C", "cs", "cs");
@@ -182,7 +203,7 @@ test("the wild type, an a/a colourpoint and an a/a tortoiseshell are described a
   await setComplement(page, "en", "XX");
   await setX(page, "en", ["O", "o"]);
   expect(await description(page, "en")).toBe(
-    "Coat: patches of two kinds: orange, with darker orange stripes; and solid black, with no stripes. Hair: short. Eyes: gold.",
+    "Coat: patches of two kinds: orange, with darker orange stripes; and solid black, with no stripes. Warmth of the colour: 2 of 5, from cool to warm. Hair: short. Eyes: gold.",
   );
 });
 
@@ -317,7 +338,7 @@ test("no note of an assumed dominance shows in the editor, for any pair of KIT",
 });
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, at first open, the Tab key reaches the home link, then every toggle of the editor in its order, each row's info button after its toggles`, async ({
+  test(`in ${language}, at first open, the Tab key reaches the home link, the four small cats, Four other cats and Why?, then every toggle of the editor in its order, each row's info button after its toggles`, async ({
     page,
     browserName,
   }) => {
@@ -330,7 +351,7 @@ for (const language of ["en", "es"] as const) {
     await openBuilder(page, language);
     await page.locator("body").focus();
     const order: string[] = [];
-    for (let step = 0; step < 34; step += 1) {
+    for (let step = 0; step < 40; step += 1) {
       await page.keyboard.press("Tab");
       order.push(
         await page.evaluate(() => {
@@ -354,6 +375,12 @@ for (const language of ["en", "es"] as const) {
     });
     expect(order).toEqual([
       text("builder.home", language),
+      // Seed 1 for every cat: each small cat of warmth 2.
+      ...[1, 2, 3, 4].map((place) =>
+        otherName(language, place, warmthTraits(language, 2)),
+      ),
+      text("builder.others.new", language),
+      text("builder.others.why", language),
       text("genotypeEditor.complement", language),
       text("genotypeEditor.xOnly", language, locus("O")),
       text("genes.info", language, locus("O")),
@@ -434,25 +461,23 @@ for (const language of ["en", "es"] as const) {
     const before = await description(page, language);
     await first.focus();
     const scrolled = await page.evaluate(() => window.scrollY);
-    // S and W bring the row of four other cats, which the announcement
-    // adds; w+ and wg take it away, which nothing says (screen.md,
-    // section 9).
+    // The wild type's warmth keeps the row of four other cats through
+    // every step, so no announcement adds that it appeared (screen.md,
+    // section 9, "The warmth of the coat").
     const steps = [
-      ["ArrowLeft", "S", "changed", true],
-      ["ArrowRight", "wwt", "changed", false],
-      ["Enter", "wg", "same", false],
-      [" ", "W", "changed", true],
-      ["ArrowUp", "wg", "changed", false],
-      ["ArrowDown", "W", "changed", true],
+      ["ArrowLeft", "S", "changed"],
+      ["ArrowRight", "wwt", "changed"],
+      ["Enter", "wg", "same"],
+      [" ", "W", "changed"],
+      ["ArrowUp", "wg", "changed"],
+      ["ArrowDown", "W", "changed"],
     ] as const;
-    const shown = text("builder.announce.othersShown", language);
     const heard: string[] = [];
-    for (const [key, allele, announced, appears] of steps) {
+    for (const [key, allele, announced] of steps) {
       await page.keyboard.press(key);
       await expectShown(first, language, "KIT", 1, allele);
       await expect(first).toBeFocused();
-      const pressed = pressSaid(language, "KIT", 1, allele, announced);
-      heard.push(appears ? `${pressed} ${shown}` : pressed);
+      heard.push(pressSaid(language, "KIT", 1, allele, announced));
       await expect.poll(said, { message: key }).toEqual(heard);
       // With w+ or wg beside w+ the cat has no white, as at the start.
       if (allele === "wwt" || allele === "wg") {
@@ -580,7 +605,8 @@ for (const language of ["en", "es"] as const) {
     makeAxeBuilder,
   }) => {
     await openBuilder(page, language, [1, 2, 3, 4, 5]);
-    // An S/S calico: the gold eyes, its grade and the larger patches.
+    // An S/S calico: the gold eyes, its grade, the larger patches and
+    // the warmth of seed 1.
     await setPair(page, language, "KIT", "S", "S");
     await setComplement(page, language, "XX");
     await setX(page, language, ["O", "o"]);
@@ -592,15 +618,10 @@ for (const language of ["en", "es"] as const) {
         SS: "S/S",
       }),
       text("builder.note.patchSize", language),
+      text("builder.note.warmth", language, { level: "2" }),
     ];
     const why = page.locator("details");
-    const paragraphs = (): Promise<string[]> =>
-      why
-        .locator("p")
-        .evaluateAll((elements) =>
-          elements.map((element) => element.textContent),
-        );
-    expect(await paragraphs()).toEqual([
+    expect(await whyParagraphs(page)).toEqual([
       text("builder.others.whyText", language, { W: "W" }),
       ...notes,
     ]);
@@ -615,10 +636,11 @@ for (const language of ["en", "es"] as const) {
     }
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
 
-    // cs/cs with w+/w+ and O/O leaves nothing to chance: no "Why?", and
-    // its note of forced eyes under the cat.
+    // a/a cs/cs with w+/w+ and o/o leaves nothing to chance, not even a
+    // warmth: no "Why?", and its note of forced eyes under the cat.
     await setPair(page, language, "KIT", "wwt", "wwt");
-    await setX(page, language, ["O", "O"]);
+    await setX(page, language, ["o", "o"]);
+    await setPair(page, language, "A", "a", "a");
     await setPair(page, language, "C", "cs", "cs");
     await expect(why).toHaveCount(0);
     await expect(
@@ -701,10 +723,24 @@ test("at 320 × 568, with Why? open, a press that keeps the row and adds a note 
   expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
 });
 
-/** The names of four small S/S cats of the grades given. */
-function gradeNames(language: Language, grades: readonly number[]): string[] {
-  return grades.map((grade, index) =>
-    otherName(language, index + 1, gradeTraits(language, grade)),
+/**
+ * The names of four small S/S cats of the wild type's ground, by their
+ * grade and their seed, whose warmth is named after the grade.
+ */
+function vanNames(
+  language: Language,
+  cats: readonly (readonly [grade: number, seed: number])[],
+): string[] {
+  return cats.map(([grade, seed], index) =>
+    otherName(language, index + 1, vanTraits(language, grade, seed)),
+  );
+}
+
+/** The traits of a small S/S cat: "white of grade 7 of 10; warmth 2 of 5". */
+function vanTraits(language: Language, grade: number, seed: number): string {
+  return traits(
+    gradeTraits(language, grade),
+    warmthTraits(language, warmthOf(seed)),
   );
 }
 
@@ -719,7 +755,12 @@ for (const language of ["en", "es"] as const) {
     await setPair(page, language, "KIT", "S", "S");
     await expect(gradeNote(page, language, 7)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
-      gradeNames(language, [4, 6, 8, 9]),
+      vanNames(language, [
+        [4, 2],
+        [6, 3],
+        [8, 4],
+        [9, 5],
+      ]),
     );
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
 
@@ -728,7 +769,12 @@ for (const language of ["en", "es"] as const) {
     await second.click();
     await expect(gradeNote(page, language, 6)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
-      gradeNames(language, [4, 7, 8, 9]),
+      vanNames(language, [
+        [4, 2],
+        [7, 1],
+        [8, 4],
+        [9, 5],
+      ]),
     );
     const swappedSaid = text("builder.announce.swapped", language, {
       n: "2",
@@ -739,7 +785,12 @@ for (const language of ["en", "es"] as const) {
     await second.click();
     await expect(gradeNote(page, language, 7)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
-      gradeNames(language, [4, 6, 8, 9]),
+      vanNames(language, [
+        [4, 2],
+        [6, 3],
+        [8, 4],
+        [9, 5],
+      ]),
     );
     await expect.poll(said).toEqual([swappedSaid, swappedSaid]);
 
@@ -750,7 +801,14 @@ for (const language of ["en", "es"] as const) {
     await others.click();
     await expect
       .poll(() => otherNames(page, language))
-      .toEqual(gradeNames(language, [4, 7, 9, 4]));
+      .toEqual(
+        vanNames(language, [
+          [4, 10],
+          [7, 11],
+          [9, 12],
+          [4, 2],
+        ]),
+      );
     await expect(gradeNote(page, language, 7)).toBeAttached();
     await expect(others).toBeFocused();
     await expect
@@ -788,7 +846,14 @@ test("a change of the genotype keeps the five seeds: B to b leaves the five grad
   await setPair(page, "en", "KIT", "S", "S");
   await setPair(page, "en", "B", "b", "B");
   await expect(gradeNote(page, "en", 7)).toBeAttached();
-  expect(await otherNames(page, "en")).toEqual(gradeNames("en", [4, 6, 8, 9]));
+  expect(await otherNames(page, "en")).toEqual(
+    vanNames("en", [
+      [4, 2],
+      [6, 3],
+      [8, 4],
+      [9, 5],
+    ]),
+  );
 });
 
 for (const language of ["en", "es"] as const) {
@@ -842,7 +907,12 @@ for (const language of ["en", "es"] as const) {
       );
     }
     expect(order).toEqual([
-      ...gradeNames(language, [4, 6, 8, 9]),
+      ...vanNames(language, [
+        [4, 2],
+        [6, 3],
+        [8, 4],
+        [9, 5],
+      ]),
       text("builder.others.new", language),
       text("builder.others.why", language),
       text("genotypeEditor.complement", language),
@@ -913,11 +983,11 @@ test("in Spanish, the eyes and the points put 'de color' before a colour and not
 }) => {
   await openBuilder(page, "es");
   expect(await description(page, "es")).toBe(
-    "Pelaje: fondo marrón de pelos con bandas, con rayas de color negro. Pelo: corto. Ojos: de color dorado.",
+    "Pelaje: fondo marrón de pelos con bandas, con rayas de color negro. Calidez del color: 2 de 5, de fría a cálida. Pelo: corto. Ojos: de color dorado.",
   );
   await setPair(page, "es", "C", "cs", "cs");
   expect(await description(page, "es")).toBe(
-    "Pelaje: cuerpo mucho más pálido que las puntas. Puntas (orejas, cara, patas y cola): fondo marrón de pelos con bandas, con rayas de color marrón oscuro. Pelo: corto. Ojos: de color azul.",
+    "Pelaje: cuerpo mucho más pálido que las puntas. Puntas (orejas, cara, patas y cola): fondo marrón de pelos con bandas, con rayas de color marrón oscuro. Calidez del color: 2 de 5, de fría a cálida. Pelo: corto. Ojos: de color azul.",
   );
   await setPair(page, "es", "A", "a", "a");
   expect(await description(page, "es")).toBe(
@@ -926,7 +996,7 @@ test("in Spanish, the eyes and the points put 'de color' before a colour and not
   await setComplement(page, "es", "XX");
   await setX(page, "es", ["O", "o"]);
   expect(await description(page, "es")).toBe(
-    "Pelaje: cuerpo mucho más pálido que las puntas. Puntas (orejas, cara, patas y cola): manchas de dos clases: naranja, con rayas de un naranja más oscuro; y marrón oscuro liso, sin rayas. Pelo: corto. Ojos: de color azul.",
+    "Pelaje: cuerpo mucho más pálido que las puntas. Puntas (orejas, cara, patas y cola): manchas de dos clases: naranja, con rayas de un naranja más oscuro; y marrón oscuro liso, sin rayas. Calidez del color: 2 de 5, de fría a cálida. Pelo: corto. Ojos: de color azul.",
   );
 });
 
@@ -934,6 +1004,9 @@ test("forced eyes have their sentence in place of the note of the fixed gold", a
   page,
 }) => {
   await openBuilder(page, "en");
+  // On an a/a ground, which draws no warmth, there is no row, so the
+  // notes are under the cat and not inside "Why?".
+  await setPair(page, "en", "A", "a", "a");
   const fixed = page.getByText(text("builder.eyes.fixed", "en"));
   await setPair(page, "en", "C", "cs", "cs");
   await expect(
@@ -1178,7 +1251,7 @@ test("Four other cats redraws a small cat's white as a page opened with its seed
   await newOthersButton(page, "en").click();
   await expect
     .poll(async () => (await otherNames(page, "en"))[0])
-    .toBe(otherName("en", 1, gradeTraits("en", 8)));
+    .toBe(otherName("en", 1, vanTraits("en", 8, GRADE_8_SEED)));
   const direct = await context.newPage();
   await openVan(direct, "en", [1, GRADE_8_SEED, 9, 10, 11]);
   const redrawnCat = otherCats(page, "en").first();
@@ -1236,11 +1309,14 @@ async function sharesOfGrades(page: Page): Promise<number[]> {
 
 // The grades are calibrated on the short-haired coat. On the long-haired
 // one the plume of the tail, which a van keeps coloured, doubles the
-// tail's area, so the share drawn is lower: it must still rise with the
-// grade, and stay within 6 points below the short-haired share, the
-// smallest gap between two grades (plan-cat.md, section 3, decided on
-// 1 December 2026).
-test("on the long-haired coat, the white rises with the grade and stays within 6 points below the short-haired share", async ({
+// tail's area, so the share drawn is mostly lower: it must still rise
+// with the grade, and stay within 6 points below the short-haired share,
+// the smallest gap between two grades (plan-cat.md, section 3, decided on
+// 1 December 2026). It may also lie up to 2 points above it: the belly
+// fringe and the chest ruff whiten with the belly and the chest, and at
+// grade 3 the long coat drew 1.3 to 1.5 points more (plan-cat.md,
+// section 3, decided on 2 December 2026).
+test("on the long-haired coat, the white rises with the grade and stays within 2 points above and 6 below the short-haired share", async ({
   page,
   context,
 }) => {
@@ -1263,13 +1339,10 @@ test("on the long-haired coat, the white rises with the grade and stays within 6
   for (const [index, share] of long.entries()) {
     const grade = `grade ${String(index + 1)}`;
     const below = (short[index] ?? NaN) - share;
-    // At grade 1 the white is the paws and a chest spot, the same on both
-    // coats, and the long one measured 0.1 points above the short in
-    // Chromium on 1 December 2026: half a point is the noise of the edge.
     expect(
       below,
       `${grade}: ${below.toFixed(1)} points below`,
-    ).toBeGreaterThanOrEqual(-0.5);
+    ).toBeGreaterThanOrEqual(-2);
     expect(
       below,
       `${grade}: ${below.toFixed(1)} points below`,
@@ -1296,8 +1369,17 @@ async function focusUncovered(page: Page, whole: boolean): Promise<string> {
     const target = active.closest("label") ?? active;
     const box = target.getBoundingClientRect();
     const name = target.textContent;
+    // The browser scrolls by whole pixels, and a control whose edge falls
+    // on a fraction of one may be brought into view with that fraction
+    // left outside: at 375 × 667, on 2 December 2026, the L locus's toggle
+    // ended 0.19 px below the window in Chromium and WebKit. Less than a
+    // pixel is not a control out of view.
+    const slack = 1;
     const inWindow = (x: number, y: number): boolean =>
-      x >= 0 && y >= 0 && x <= window.innerWidth && y <= window.innerHeight;
+      x >= -slack &&
+      y >= -slack &&
+      x <= window.innerWidth + slack &&
+      y <= window.innerHeight + slack;
     const centre = [
       (box.left + box.right) / 2,
       (box.top + box.bottom) / 2,
