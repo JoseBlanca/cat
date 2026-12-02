@@ -106,6 +106,17 @@ page says so, says what is known instead, and still shows its alleles,
 their dominance as the breeding data or the site's assumption give it,
 and its cats.
 
+**B8. Start from a breed.** The user chooses a breed and a variety,
+"Siamese, seal point", from a menu under the editor, and every locus and
+the sex chromosomes take that breed's genotype. A teacher starts from a
+cat the class knows, has them read its genotype row by row, and changes
+one allele to make another variety, b at B for a chocolate point; or
+shows that a breed is a genotype fixed by selection at some loci and
+free at others. A line under the menu says how sure that genotype is:
+which loci were measured in genotyped cats of the breed, which follow
+the breed standard and which are assumed. Specified on 2 December 2026
+([`docs/specs/ui/breed-menu.md`](specs/ui/breed-menu.md), draft).
+
 ## Later
 
 - **The cross simulator**: two parents give the offspring, with their
