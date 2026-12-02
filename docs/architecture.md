@@ -172,16 +172,24 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)�
     iris of 0.55 and 0.75 (research, section 4.1);
   - the random inactivation of one X in each line of pigment cells,
     which decides where the patches of a tortoiseshell fall (section
-    1.2, O): chance alone.
+    1.2, O): chance alone;
+  - the warmth of the coat, how red the phaeomelanin of the tabby
+    ground and of orange looks, which is polygenic (section 7, problem
+    12): genes the model leaves out (added by the owner's decision of 2
+    December 2026, `docs/specs/core/phenotype.md`, "The warmth of the
+    coat"). Every cat whose coat shows phaeomelanin, the wild type
+    among them, so leaves something to the seed.
 
   So the patches come from chance; the grade of white and the eyes of a
-  white cat from chance and from genes the model leaves out. The name of
+  white cat from chance and from genes the model leaves out; the warmth
+  from genes the model leaves out. The name of
   the type is open: the owner is asked whether to rename it `Residual`,
   and meanwhile it is `Environment` (`docs/specs/core/phenotype.md`,
   Open 2).
 - **Phenotype**: one cat, the reaction norm with the environment
   applied. `phenotype(norm, environment)` draws from the seed the grade
-  of white and the eyes under W, within the ranges of the norm. Where no
+  of white, the eyes under W and the warmth of the coat, a level from 1
+  to 5 and not a colour, within the ranges of the norm. Where no
   locus decides the eyes, they are gold: iris colour outside the
   modelled loci depends on genes the builder does not model (domain
   spec, Colour palette, Eyes; research, table 2.2), so the builder draws
