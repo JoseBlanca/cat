@@ -131,17 +131,18 @@ export function BuilderApp({
   // depends on the genotype alone (section 9).
   const showsOthers = plan.seeded.length > 0;
   const say = formatMessageIn(language);
-  // The control the user pressed when the row appeared or went, and where
-  // it was in the window then (below).
+  // The control the user pressed to change the genotype, and where it
+  // was in the window then (below).
   const anchor = useRef<{ element: Element; top: number } | null>(null);
 
-  // On one column the row is above the editor, so a press of a toggle
-  // that makes it appear pushes the toggle down by the row's height, out
-  // of the window on a phone, and one that removes it pulls the toggle
-  // up. Chromium and Firefox keep the control in place by themselves
-  // (scroll anchoring); WebKit, Safari's engine, does not. So the page
-  // scrolls by what the control moved, before the browser paints; where
-  // the browser kept it in place, that is nothing.
+  // On one column the row and "Why?" with its notes are above the
+  // editor, so a press of a toggle that makes the row appear, or adds a
+  // note inside an open "Why?", pushes the toggle down, out of the window
+  // on a phone; one that removes them pulls it up. Scroll anchoring did
+  // not keep it in place, in WebKit for the row nor in Chromium for a
+  // note (71 px at 320 × 568). So after every change of the choice the
+  // page scrolls by what the control moved, before the browser paints;
+  // where it did not move, that is nothing.
   useLayoutEffect(() => {
     const held = anchor.current;
     anchor.current = null;
@@ -152,7 +153,7 @@ export function BuilderApp({
     if (moved !== 0) {
       window.scrollBy(0, moved);
     }
-  }, [showsOthers]);
+  }, [choice]);
 
   /** "The cat changed." or "The cat looks the same.", by `samePlan`. */
   function catChange(next: CatPlan): Message {
@@ -173,7 +174,7 @@ export function BuilderApp({
   function changeGenotype(next: Choice, pressed: Message): void {
     const nextPlan = mainPlan(next);
     const active = document.activeElement;
-    if (showsOthers !== nextPlan.seeded.length > 0 && active !== null) {
+    if (active !== null) {
       anchor.current = {
         element: active,
         top: active.getBoundingClientRect().top,

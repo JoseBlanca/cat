@@ -674,6 +674,33 @@ function contrastOf(first: string, second: string): number {
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
+test("at 320 × 568, with Why? open, a press that keeps the row and adds a note leaves the pressed toggle where it was", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openBuilder(page, "en", [1, 2, 3, 4, 5]);
+  await setPair(page, "en", "KIT", "S", "S");
+  await setComplement(page, "en", "XX");
+  await setX(page, "en", ["o", "o"]);
+  await page
+    .getByText(text("builder.others.why", "en"), { exact: true })
+    .click();
+  // O/o adds the note of the larger patches inside "Why?", above the editor.
+  const first = toggle(
+    page,
+    text("genotypeEditor.x1", "en", { locus: locusLabel("O", "en") }),
+  );
+  await first.scrollIntoViewIfNeeded();
+  const top = async (): Promise<number> =>
+    (await first.boundingBox())?.y ?? Number.NaN;
+  const before = await top();
+  await first.click();
+  await expect(
+    page.getByText(text("builder.note.patchSize", "en")),
+  ).toBeVisible();
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+});
+
 /** The names of four small S/S cats of the grades given. */
 function gradeNames(language: Language, grades: readonly number[]): string[] {
   return grades.map((grade, index) =>
