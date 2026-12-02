@@ -169,9 +169,11 @@ gold for `sepia` on a coloured cat (approved spec, section 3, step 11).
 
 - **A seed** is an integer from 0 to 2³² − 1. It is not shown on the
   page since the owner's decision after phase 6 of the builder, 1
-  December 2026: the re-roll button stands for it, and the link of the
-  builder's piece 3 will carry it (corrected by the session after the
-  reviews of the live builder, 1 December 2026). It is
+  December 2026: the four small cats under the builder's cat, each with
+  a seed of its own, stand for it (the builder's screen spec, section 9,
+  2 December 2026, in place of the re-roll button), and the link of the
+  builder's piece 3 will carry the main cat's seed (corrected by the
+  session after the reviews of the live builder, 1 December 2026). It is
   the whole environment, `Environment = { seed }`: what the model leaves
   to the seed, developmental noise and the genes it does not model.
 - **The generator** is mulberry32 (domain spec, Stochastic traits),

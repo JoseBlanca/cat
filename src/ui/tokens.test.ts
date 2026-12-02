@@ -81,6 +81,8 @@ const PAIRS: readonly [string, string, number][] = [
   ["--color-focus", "--color-background", 3],
   ["--color-focus", "--color-surface", 3],
   ["--color-focus", "--color-alert", 3],
+  // the focus ring of a small cat of the builder's row, on the stage
+  ["--color-focus-stage", "--color-stage", 3],
   // the disabled text told apart from the text
   ["--color-text-disabled", "--color-text", 3],
 ];

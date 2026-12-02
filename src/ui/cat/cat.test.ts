@@ -237,4 +237,32 @@ describe("Cat, two on one page", () => {
       expect(svg.querySelectorAll("title")).toHaveLength(1);
     }
   });
+
+  test("a cat inside a button is hidden from screen readers, with no name, and its references still resolve inside it", () => {
+    act(() => {
+      root.render(
+        createElement(
+          "div",
+          null,
+          createElement(Cat, {
+            key: "main",
+            plan: CALICO,
+            name: "main",
+            description: "the main cat",
+          }),
+          createElement(Cat, { key: "small", plan: CALICO, inButton: true }),
+        ),
+      );
+    });
+    const [main, small] = cats();
+    expect(main?.getAttribute("role")).toBe("img");
+    expect(main?.hasAttribute("aria-hidden")).toBe(false);
+    expect(small?.getAttribute("aria-hidden")).toBe("true");
+    for (const name of ["role", "aria-labelledby", "aria-describedby"]) {
+      expect(small?.hasAttribute(name), name).toBe(false);
+    }
+    expect(small?.querySelector("title")?.textContent).toBe("");
+    expect(small?.querySelector("desc")?.textContent).toBe("");
+    expectReferencesInside(cats());
+  });
 });

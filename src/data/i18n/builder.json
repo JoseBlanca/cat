@@ -19,33 +19,13 @@
     "es": "Genética del pelaje del gato: inicio",
     "en": "Cat coat genetics: home"
   },
-  "builder.reroll.about": {
-    "es": "Este botón representa el azar y genes que no modelamos.",
-    "en": "This button stands for chance and genes we don't model."
-  },
   "builder.announce.pressed": {
     "es": "{toggle}. {cat}",
     "en": "{toggle}. {cat}"
   },
-  "builder.reroll.why": {
-    "es": "¿Por qué?",
-    "en": "Why?"
-  },
-  "builder.reroll.whyText": {
-    "es": "Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos.",
-    "en": "The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model."
-  },
-  "builder.reroll": {
-    "es": "Otro gato con este genotipo",
-    "en": "Another cat with this genotype"
-  },
-  "builder.reroll.nothing": {
-    "es": "Este genotipo no deja nada al azar.",
-    "en": "This genotype leaves nothing to chance."
-  },
   "builder.eyes.fixed": {
-    "es": "Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color, y el botón no lo cambia.",
-    "en": "The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them, and the button does not change it."
+    "es": "Los ojos se dibujan dorados: aquí el color del iris depende de genes que este constructor no modela, así que dibuja un solo color.",
+    "en": "The eyes are drawn gold: here iris colour depends on genes this builder does not model, so it draws one colour for them."
   },
   "builder.eyes.forced": {
     "es": "Los ojos son de color {colour}: los fija el locus C (<gene>TYR</gene>), {genotype}.",
@@ -98,5 +78,65 @@
   "builder.cat.name": {
     "es": "El gato de este genotipo",
     "en": "The cat of this genotype"
+  },
+  "builder.others.label": {
+    "es": "Otros gatos con este genotipo",
+    "en": "Other cats with this genotype"
+  },
+  "builder.others.about": {
+    "es": "Estos gatos tienen el mismo genotipo; sus diferencias vienen del azar y de genes que no modelamos.",
+    "en": "These cats have the same genotype; their differences come from chance and genes we don't model."
+  },
+  "builder.others.cat": {
+    "es": "Otro gato {n}: {traits}",
+    "en": "Other cat {n}: {traits}"
+  },
+  "builder.others.swap": {
+    "es": "Al pulsarlo pasa a ser el gato principal, y el principal ocupa su lugar.",
+    "en": "Pressing it makes it the main cat, and the main cat takes its place."
+  },
+  "builder.others.new": {
+    "es": "Otros cuatro gatos",
+    "en": "Four other cats"
+  },
+  "builder.others.newAbout": {
+    "es": "Dibuja cuatro gatos nuevos; el principal no cambia.",
+    "en": "Draws four new cats; the main cat stays."
+  },
+  "builder.others.why": {
+    "es": "¿Por qué?",
+    "en": "Why?"
+  },
+  "builder.others.whyText": {
+    "es": "Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos.",
+    "en": "The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model."
+  },
+  "builder.others.trait.grade": {
+    "es": "blanco de grado {grade} de 10",
+    "en": "white of grade {grade} of 10"
+  },
+  "builder.others.trait.eyes": {
+    "es": "ojos de color {colour}",
+    "en": "{colour} eyes"
+  },
+  "builder.others.trait.eyesOdd": {
+    "es": "un ojo azul y otro {colour}",
+    "en": "one blue eye, one {colour}"
+  },
+  "builder.others.trait.patches": {
+    "es": "las manchas en otro sitio",
+    "en": "the patches elsewhere"
+  },
+  "builder.announce.swapped": {
+    "es": "El otro gato {n} es ahora el principal, y el de antes ocupa su lugar. {cat}",
+    "en": "Other cat {n} is now the main cat, and the one before takes its place. {cat}"
+  },
+  "builder.announce.newOthers": {
+    "es": "Otros cuatro gatos con este genotipo.",
+    "en": "Four other cats with this genotype."
+  },
+  "builder.announce.othersShown": {
+    "es": "Ahora hay otros cuatro gatos con este genotipo.",
+    "en": "There are now four other cats with this genotype."
   }
 }

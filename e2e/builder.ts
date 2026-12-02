@@ -7,6 +7,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 // Node, which runs the flows, imports JSON only with its type named.
 import builder from "../src/data/i18n/builder.json" with { type: "json" };
+import catDescription from "../src/data/i18n/catDescription.json" with { type: "json" };
 import genePages from "../src/data/i18n/genePages.json" with { type: "json" };
 import genes from "../src/data/i18n/genes.json" with { type: "json" };
 import genetics from "../src/data/i18n/genetics.json" with { type: "json" };
@@ -57,9 +58,10 @@ function entryOf(file: Readonly<Record<string, Entry>>, key: string): Entry {
   return found;
 }
 
-/** The texts of the builder, the editor, the genetics and the genes, by key. */
+/** The texts of the builder, the cat's description, the editor, the genetics and the genes, by key. */
 export const TEXTS: Readonly<Record<string, Entry>> = {
   ...builder,
+  ...catDescription,
   ...ui,
   ...genetics,
   ...genes,
@@ -107,9 +109,10 @@ export function locusLabel(locus: string, language: Language): string {
 
 /**
  * Fixes the browser's random source for the page: each call of
- * `crypto.getRandomValues` with one 32-bit integer, the builder's new
- * seed, takes the next of `seeds`, and the last one again when they run
- * out. Every other call reaches the browser's own source.
+ * `crypto.getRandomValues` with 32-bit integers, the builder's new
+ * seeds, five at first open and four for "Four other cats", fills them
+ * with the next of `seeds` in order, and with the last one again when
+ * they run out. Every other call reaches the browser's own source.
  */
 export async function fixSeeds(
   page: Page,
@@ -120,9 +123,13 @@ export async function fixSeeds(
       const original = crypto.getRandomValues.bind(crypto);
       let next = 0;
       const fixed = <T extends ArrayBufferView<ArrayBuffer>>(array: T): T => {
-        if (array instanceof Uint32Array && array.length === 1) {
-          array.set([queue[Math.min(next, queue.length - 1)] ?? 0]);
-          next += 1;
+        if (array instanceof Uint32Array) {
+          const drawn = Array.from(
+            { length: array.length },
+            (_, index) => queue[Math.min(next + index, queue.length - 1)] ?? 0,
+          );
+          next += array.length;
+          array.set(drawn);
           return array;
         }
         return original(array);
@@ -286,6 +293,50 @@ export async function recordAnnouncements(
   return () => handle.evaluate((said) => [...said]);
 }
 
+/** The row of small cats, by the name a screen reader hears for it. */
+export function othersGroup(page: Page, language: Language): Locator {
+  return page.getByRole("group", {
+    name: text("builder.others.label", language),
+    exact: true,
+  });
+}
+
+/** The small cats of the row, the buttons in its order. */
+export function otherCats(page: Page, language: Language): Locator {
+  return othersGroup(page, language).getByRole("button");
+}
+
+/** The names of the small cats, in the order of the row. */
+export function otherNames(page: Page, language: Language): Promise<string[]> {
+  return otherCats(page, language).evaluateAll((buttons) =>
+    buttons.map((button) => button.getAttribute("aria-label") ?? ""),
+  );
+}
+
+/** "Four other cats", the button that draws four new small cats. */
+export function newOthersButton(page: Page, language: Language): Locator {
+  return page.getByRole("button", {
+    name: text("builder.others.new", language),
+    exact: true,
+  });
+}
+
+/** The name of the small cat at `place`, from 1, with the traits given. */
+export function otherName(
+  language: Language,
+  place: number,
+  traits: string,
+): string {
+  return text("builder.others.cat", language, { n: String(place), traits });
+}
+
+/** The traits of an S/S cat of a grade: "white of grade 7 of 10". */
+export function gradeTraits(language: Language, grade: number): string {
+  return text("builder.others.trait.grade", language, {
+    grade: String(grade),
+  });
+}
+
 /** The white of a cat as drawn, in percent of the coat. */
 export interface WhiteShares {
   /** The near-white pixels, grey 224 and over. */
@@ -307,7 +358,18 @@ export async function measureWhite(
   page: Page,
   language: Language,
 ): Promise<WhiteShares> {
-  const cat = catImage(page, language);
+  return measureWhiteOf(catImage(page, language));
+}
+
+/**
+ * The shares of white of the cat drawn in `holder`, the main cat's
+ * picture or a small cat's button, as `measureWhite` measures them.
+ */
+export async function measureWhiteOf(holder: Locator): Promise<WhiteShares> {
+  const page = holder.page();
+  const cat = holder.locator(
+    "xpath=(descendant-or-self::*[local-name()='svg'])[1]",
+  );
   await cat.evaluate((svg) => {
     const suffix = svg.id.slice("cat".length);
     const hide = [
@@ -363,6 +425,58 @@ export async function measureWhite(
         partial: (100 * partial) / coat,
       };
     }, png.toString("base64"));
+  } finally {
+    await blank.close();
+  }
+}
+
+/**
+ * The share of pixels, in percent, that differ between two screenshots
+ * of the same size, a pixel counting when its red, green and blue differ
+ * by more than 60 in all. Counted in a canvas of a blank page of the
+ * context of `page`. It compares a cat as drawn, untouched: a measure
+ * that changes the cat's styles first, as `measureWhite` does, makes
+ * WebKit draw it again, and would not see a white left stale.
+ */
+export async function pixelDifference(
+  page: Page,
+  first: Buffer,
+  second: Buffer,
+): Promise<number> {
+  const blank = await page.context().newPage();
+  try {
+    return await blank.evaluate(
+      async ([one, two]) => {
+        const pixels = async (base64: string): Promise<Uint8ClampedArray> => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${base64}`;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          const context = canvas.getContext("2d");
+          if (context === null) throw new Error("no canvas");
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, canvas.width, canvas.height).data;
+        };
+        const a = await pixels(one);
+        const b = await pixels(two);
+        if (a.length !== b.length)
+          throw new Error("screenshots of other sizes");
+        let differ = 0;
+        for (let index = 0; index < a.length; index += 4) {
+          let sum = 0;
+          for (let channel = 0; channel < 3; channel += 1) {
+            sum += Math.abs(
+              (a[index + channel] ?? 0) - (b[index + channel] ?? 0),
+            );
+          }
+          if (sum > 60) differ += 1;
+        }
+        return (100 * differ) / (a.length / 4);
+      },
+      [first.toString("base64"), second.toString("base64")] as const,
+    );
   } finally {
     await blank.close();
   }

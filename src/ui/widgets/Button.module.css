@@ -38,3 +38,12 @@
   cursor: default;
   opacity: 1;
 }
+
+/* A finger's size on one column and on a touch screen, as the toggles
+   and "Why?" (CycleButton.module.css; screen.md, section 9). The query
+   is the builder's breakpoint, 52em, which CycleButton shares. */
+@media (width < 52em), (pointer: coarse) {
+  .button {
+    min-block-size: var(--target-touch);
+  }
+}

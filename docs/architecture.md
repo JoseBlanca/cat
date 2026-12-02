@@ -152,8 +152,13 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)�
   phenotype = reaction norm + environment, with this meaning: in
   quantitative genetics the residual of a model includes the genes it
   leaves out. It is a seed, `Environment = { seed }`, a 32-bit integer
-  the page shows. A "re-roll" button replaces it with a new one, showing
-  another cat with the same genotype. The seed stands for:
+  the page does not show. Under the cat, when the genotype leaves
+  something to chance, the builder draws four small cats of the same
+  genotype, each with a seed of its own; a press of one makes it the main
+  cat, and "Four other cats" draws four new ones (amended on 2 December
+  2026, `docs/specs/apps/builder/screen.md`, section 9, in place of a
+  "re-roll" button that drew one other cat per press). The seed stands
+  for:
   - the migration of the pigment cells from the neural crest, which W and
     S hinder (research, section 9.10). It decides the grade of white of
     a cat with S, which the research calls a "noisy, overlapping"
@@ -521,13 +526,15 @@ language, so that a teacher who copies any link shares the language
 the page instead of stepping through every allele a student tried. The
 rewrites are throttled to at most one every 300 ms, and a failure is
 caught. Safari refuses more than 100 rewrites in 30 seconds with an
-error, which a student re-rolling quickly would reach. A read of the storage that throws, as in
+error, which a student pressing the small cats quickly would reach. A read of the storage that throws, as in
 some private windows, falls back to step 3. Changing the language
 changes nothing else on the page (`.claude/skills/coding/i18n.md`, "The
 language of the page").
 
 **The builder's cat goes in the address**: the genotype with its
-sex-chromosome complement and the environment (the seed), as
+sex-chromosome complement and the environment (the main cat's seed; the
+four small cats under it get new seeds on a reload, as the builder's
+screen spec, section 9, says), as
 parameters of the query, for
 example `?v=1&g=…&s=…`. A temperature for the colourpoint is a
 candidate (Open 8); it would be a second part of the environment,
@@ -648,7 +655,8 @@ three are added by this design.
 2. **The layers import as section 5 allows**, and no application imports
    another.
 3. **One source of truth.** A page holds what the user chose (the
-   genotype, the spare X, the seed) once. The reaction norm, the
+   genotype, the spare X, the five seeds of the builder's main cat and
+   of its four small cats) once. The reaction norm, the
    phenotype, the name, the steps and the plan are derived from it on
    each change and never
    stored. A stored copy could show the cat of one genotype with the

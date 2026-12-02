@@ -1,0 +1,31 @@
+/* The picture is the whole face: no border and no fill of its own, so
+   that the picture stands on the ground of what holds it. Its state is
+   told by the focus ring and a change of opacity, not by colour alone. */
+.button {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity var(--duration-fast);
+}
+
+.button[data-hovered] {
+  opacity: 0.85;
+}
+
+.button[data-pressed] {
+  opacity: 0.7;
+}
+
+/* A picture button stands on the stage, the ground of the cats, so its
+   ring takes the colour that keeps 3:1 against it in both themes: the
+   site's ring was 1.32:1 on the dark stage. */
+.button[data-focus-visible] {
+  outline: 2px solid var(--color-focus-stage);
+  outline-offset: var(--focus-offset);
+}

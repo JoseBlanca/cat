@@ -12,6 +12,7 @@ import { test } from "./axe.ts";
 import {
   GLOSSARY,
   locusLabel,
+  otherCats,
   toggle,
   openBuilder,
   setPair,
@@ -94,12 +95,57 @@ const STATES: readonly State[] = [
     name: "uncertain",
     reach: (page, language) => setPair(page, language, "KIT", "S", "wg"),
   },
-  // The re-roll's line with its "Why?" open (screen.md, section 1).
+  // The row of four other cats (screen.md, section 9): under S/S, with
+  // seeds 1 to 5, the main cat of grade 7 and the small ones of 4, 6, 8
+  // and 9; the line's "Why?" open; under W/w+, the eyes; after a press
+  // of the second small cat; a small cat with the keyboard's focus; and
+  // at the three widths of the spec.
   {
-    name: "reroll-why-open",
+    name: "others-SS",
+    reach: (page, language) => setPair(page, language, "KIT", "S", "S"),
+  },
+  {
+    name: "others-why-open",
     reach: async (page, language) => {
-      await page.getByText(text("builder.reroll.why", language)).click();
+      await setPair(page, language, "KIT", "S", "S");
+      await page.getByText(text("builder.others.why", language)).click();
     },
+  },
+  {
+    name: "others-W-eyes",
+    reach: (page, language) => setPair(page, language, "KIT", "W", "wwt"),
+  },
+  {
+    name: "others-after-swap",
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "S", "S");
+      await otherCats(page, language).nth(1).click();
+    },
+  },
+  {
+    name: "others-focus",
+    asLeft: true,
+    reach: async (page, language) => {
+      await setPair(page, language, "KIT", "S", "S");
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+      });
+      await otherCats(page, language).first().focus();
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+    },
+  },
+  {
+    name: "others-calico-832",
+    width: 832,
+    reach: viaCat("calico"),
+  },
+  {
+    name: "others-calico-320",
+    width: 320,
+    fullPage: true,
+    reach: viaCat("calico"),
   },
   // The toggles (genotype-editor.md, amendment D): C, a locus of four
   // alleles, mid-cycle at cs/C, its first toggle with the focus of the
@@ -191,24 +237,6 @@ const STATES: readonly State[] = [
       await page.getByRole("dialog").getByRole("link").focus();
     },
   },
-  // The re-roll: inactive on the wild type, with the keyboard's focus;
-  // active once chance draws the grade of white.
-  {
-    name: "reroll-inactive-focus",
-    asLeft: true,
-    reach: async (page, language) => {
-      await page.mouse.move(0, 0);
-      await page
-        .getByRole("button", { name: text("builder.reroll", language) })
-        .focus();
-      await page.keyboard.press("Shift+Tab");
-      await page.keyboard.press("Tab");
-    },
-  },
-  {
-    name: "reroll-active",
-    reach: (page, language) => setPair(page, language, "KIT", "S", "S"),
-  },
   {
     name: "narrow-320-summary-open",
     width: 320,
@@ -285,8 +313,9 @@ for (const state of STATES) {
       test(`builder-${state.name}-${language}-${theme}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: theme });
         await page.setViewportSize({ width: state.width ?? 1280, height: 900 });
-        // Seed 1: an S/w+ cat of grade 3, an S/S cat of grade 7.
-        await openBuilder(page, language, [1]);
+        // Seed 1 for the main cat: an S/w+ cat of grade 3, an S/S cat of
+        // grade 7; seeds 2 to 5 for the row.
+        await openBuilder(page, language, [1, 2, 3, 4, 5]);
         await state.reach(page, language);
         // The picture starts at the top of the page, with no hover left
         // by the last control the script chose.

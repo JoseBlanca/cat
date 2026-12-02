@@ -279,7 +279,9 @@ plans for two genotypes that differ at a masked locus, unequal for a
 change of seed on a calico. The screen uses it to say that the cat looks
 the same.
 
-`seeded` lets the screen say when a re-roll can change nothing: the wild
+`seeded` lets the screen show the row of four small cats only when
+another seed can change something (the builder's screen spec, section
+9), and name what the seed decided in each: the wild
 type and a gloved cat give `[]`, a calico `["whiteGrade", "whiteEdge",
 "tortiePatches"]`, a W/w<sup>+</sup> white `["eyes"]`. The ids in the
 plan, `#pattern-mackerel` and the others, are the artwork's own; the
@@ -289,7 +291,13 @@ component gives them the cat's suffix wherever it writes them.
 
 `<Cat plan={plan} name={…} description={…} />`, where the name and the
 description are texts already in the page's language, made by the
-screen (`render.md` is aligned with this in the same branch).
+screen (`render.md` is aligned with this in the same branch). A cat
+drawn inside a button, a small cat of the builder's row, is
+`<Cat plan={plan} inButton />` (added on 2 December 2026 by the
+builder's screen spec, section 9): it has no name and no description of
+its own, its `<title>` and `<desc>` stay empty, and its root `<svg>` is
+`aria-hidden` with no `role`, since the button names it. Each small cat
+has its own copy of the artwork, with its own suffix.
 
 - **The artwork** is imported as text (`cat.svg?raw`) and parsed once per
   page into a template.
@@ -379,10 +387,18 @@ script, so the seed is known.
   points of its target share, less than half the smallest gap between
   two grades (6 points), so a grade drawn as its neighbour, or grade 1
   drawn with no white, fails.
-- **A re-roll redraws the white**: on one page, an S/S cat is re-rolled
-  to a seed of another grade, and its share of white equals, within 1
-  point, that of a page opened directly at that seed. In WebKit this
-  fails without the re-setting of the mask.
+- **A swap and "Four other cats" redraw the white** (the re-roll's
+  test until 2 December 2026, carried over to the row of four small
+  cats): on one page, an S/S cat swapped with a small cat of another
+  grade, and a small cat redrawn by "Four other cats" at a seed of
+  another grade, each look as on a page opened directly at that seed:
+  their screenshots, untouched, differ in under 0.5% of the pixels, and
+  their shares of white within 1 point. In WebKit 26.6 the screenshots
+  differ in 8.7% of the pixels without the re-setting of the mask,
+  measured on 2 December 2026. The share alone does not show it: to
+  measure it the flow changes the cat's styles, which makes WebKit draw
+  the cat again, and the swap's flow with the share alone, as the
+  re-roll's was, passed with the defect present.
 
 ## 8. Not in this spec
 
