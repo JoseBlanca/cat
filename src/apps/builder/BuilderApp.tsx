@@ -1,26 +1,30 @@
 /**
  * The coat builder's screen (`docs/specs/apps/builder/screen.md`): the
- * genotype editor, the cat drawn from it at once, the button that draws
- * another cat of the same genotype, the notes, and the gene panel beside
- * the editor. The seed is not shown: it is the state the button changes,
- * and what the link of piece 3 will carry.
+ * genotype editor, the cat drawn from it at once, the notes, the gene
+ * panel beside the editor, and, when the genotype leaves something to
+ * chance, a row of four small cats of the same genotype under the cat,
+ * each made the main cat by a press (section 9). No seed is shown.
  *
- * The page holds, once, what the user chose: the genotype with its
- * complement, the spare X and the seed (the environment). The builder
- * offers no choice of what its loci do not decide, so the eyes no locus
- * decides are a fixed gold. The reaction norm, the phenotype, the plan,
- * the description and the notes are made from them on each render and
- * never stored (`docs/architecture.md`, invariant 3). Each action changes
- * the state once and makes one announcement.
+ * The page holds, once, what the user chose (`choice.ts`): the genotype
+ * with its complement, the spare X and five seeds, the environments of
+ * the main cat and of the four small ones. The builder offers no choice
+ * of what its loci do not decide, so the eyes no locus decides are a
+ * fixed gold. The reaction norms, the phenotypes, the plans, the
+ * description, the names of the small cats and the notes are made from
+ * them on each render and never stored (`docs/architecture.md`,
+ * invariant 3). Each action changes the state once and makes one
+ * announcement.
  */
-import { type ReactElement, useId, useState } from "react";
+import {
+  type ReactElement,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import builder from "../../data/i18n/builder.json";
 import genes from "../../data/i18n/genes.json";
-import {
-  type Genotype,
-  wildType,
-  type XChromosome,
-} from "../../core/genotype.ts";
+import { type Genotype, wildType } from "../../core/genotype.ts";
 import { type Phenotype, phenotype } from "../../core/phenotype.ts";
 import type { LocusId } from "../../core/loci.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
@@ -33,16 +37,27 @@ import { classOf } from "../../ui/classOf.ts";
 import { GenePanel } from "../../ui/genotype/GenePanel.tsx";
 import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
 import type { Language } from "../../ui/language.ts";
-import { randomSeed } from "../../ui/randomSeed.ts";
+import { randomSeeds } from "../../ui/randomSeed.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
 import { AnnouncerContext } from "../../ui/shell/announcerContext.ts";
 import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
+import { PictureButton } from "../../ui/widgets/PictureButton.tsx";
 import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import { homeHref } from "../../ui/siteLinks.ts";
 import styles from "./BuilderApp.module.css";
 import { catNotes } from "./catNotes.ts";
+import {
+  type Choice,
+  firstChoice,
+  OTHER_PLACES,
+  type OtherPlace,
+  swapped,
+  withGenotype,
+  withOthers,
+} from "./choice.ts";
+import { otherCatName } from "./otherCats.ts";
 
 /** What the screen is drawn with. */
 export interface BuilderAppProps {
@@ -50,16 +65,6 @@ export interface BuilderAppProps {
   readonly language: Language;
   /** The page's status region, where each action is announced. */
   readonly announcer: Announcer;
-}
-
-/** What the user chose, held once by the page. */
-interface Choice {
-  /** The genotype, with its sex-chromosome complement. */
-  readonly genotype: Genotype;
-  /** The second X kept while the cat is XY; null otherwise or when none. */
-  readonly spare: XChromosome | null;
-  /** The seed: the environment. */
-  readonly seed: Seed;
 }
 
 /** What the gene panel shows. */
@@ -77,15 +82,30 @@ interface PanelState {
  */
 const COMPLEMENTS = ["XY", "XX", "XXY"] as const;
 
-/** The cat of a choice: its phenotype and the plan of its drawing. */
-function catOf(choice: Choice): { cat: Phenotype; plan: CatPlan } {
-  const cat = phenotype(reactionNorm(choice.genotype), { seed: choice.seed });
+/** A cat of a genotype in an environment: its phenotype and the plan of its drawing. */
+function catOf(
+  genotype: Genotype,
+  seed: Seed,
+): { cat: Phenotype; plan: CatPlan } {
+  const cat = phenotype(reactionNorm(genotype), { seed });
   return { cat, plan: planCat(cat, catPalette()) };
 }
 
-/** The first choice: the wild type, XY, and a new seed. */
-function firstChoice(): Choice {
-  return { genotype: wildType("XY"), spare: null, seed: randomSeed() };
+/** The plan of the main cat of a choice. */
+function mainPlan(choice: Choice): CatPlan {
+  return catOf(choice.genotype, choice.seed).plan;
+}
+
+/**
+ * The first choice: the wild type, XY, which leaves nothing to chance
+ * (section 7), and five new seeds in one call, the main cat's first.
+ */
+function startingChoice(): Choice {
+  return firstChoice(
+    wildType("XY"),
+    null,
+    randomSeeds(1 + OTHER_PLACES.length),
+  );
 }
 
 /** The coat builder. */
@@ -93,7 +113,7 @@ export function BuilderApp({
   language,
   announcer,
 }: BuilderAppProps): ReactElement {
-  const [choice, setChoice] = useState(firstChoice);
+  const [choice, setChoice] = useState(startingChoice);
   // The locus the gene panel shows is state of the screen: nothing else
   // needs it, and a reload may lose it (genotype-editor.md, section 7).
   const [panel, setPanel] = useState<PanelState>({
@@ -102,33 +122,93 @@ export function BuilderApp({
   });
   const catHeading = useId();
   const genotypeHeading = useId();
-  const rerollAbout = useId();
-  const rerollNothing = useId();
+  const othersAbout = useId();
+  const othersSwap = useId();
+  const othersNewAbout = useId();
   const editorHint = useId();
-  const { cat, plan } = catOf(choice);
+  const { cat, plan } = catOf(choice.genotype, choice.seed);
+  // The row shows when the drawing has something the seed decided, which
+  // depends on the genotype alone (section 9).
+  const showsOthers = plan.seeded.length > 0;
   const say = formatMessageIn(language);
+  // The control the user pressed when the row appeared or went, and where
+  // it was in the window then (below).
+  const anchor = useRef<{ element: Element; top: number } | null>(null);
 
-  /**
-   * Makes one change of the choice, and announces whether the cat changed
-   * or looks the same, by `samePlan`: a masked allele changed, or a press
-   * of the button drew the same cat again. A press of a toggle of the
-   * editor names its new value first, "B (brown), first allele: b,
-   * chocolate. The cat looks the same.", in the same one announcement.
-   */
-  function change(next: Choice, pressed: Message | null): void {
-    const same = samePlan(plan, catOf(next).plan);
-    setChoice(next);
-    const cat = say(
-      same
+  // On one column the row is above the editor, so a press of a toggle
+  // that makes it appear pushes the toggle down by the row's height, out
+  // of the window on a phone, and one that removes it pulls the toggle
+  // up. Chromium and Firefox keep the control in place by themselves
+  // (scroll anchoring); WebKit, Safari's engine, does not. So the page
+  // scrolls by what the control moved, before the browser paints; where
+  // the browser kept it in place, that is nothing.
+  useLayoutEffect(() => {
+    const held = anchor.current;
+    anchor.current = null;
+    if (held?.element.isConnected !== true) {
+      return;
+    }
+    const moved = held.element.getBoundingClientRect().top - held.top;
+    if (moved !== 0) {
+      window.scrollBy(0, moved);
+    }
+  }, [showsOthers]);
+
+  /** "The cat changed." or "The cat looks the same.", by `samePlan`. */
+  function catChange(next: CatPlan): Message {
+    return say(
+      samePlan(plan, next)
         ? builder["builder.announce.same"]
         : builder["builder.announce.changed"],
     );
+  }
+
+  /**
+   * A change of the genotype, from a toggle of the editor: one
+   * announcement, the toggle's new value and whether the cat changed,
+   * "B (brown), first allele: b, chocolate. The cat looks the same.",
+   * and, when the row appears, that there are now four other cats. All
+   * five seeds are kept.
+   */
+  function changeGenotype(next: Choice, pressed: Message): void {
+    const nextPlan = mainPlan(next);
+    const active = document.activeElement;
+    if (showsOthers !== nextPlan.seeded.length > 0 && active !== null) {
+      anchor.current = {
+        element: active,
+        top: active.getBoundingClientRect().top,
+      };
+    }
+    setChoice(next);
+    const said = [
+      say(builder["builder.announce.pressed"], {
+        toggle: pressed,
+        cat: catChange(nextPlan),
+      }).text,
+    ];
+    if (!showsOthers && nextPlan.seeded.length > 0) {
+      said.push(say(builder["builder.announce.othersShown"]).text);
+    }
+    announcer.announce(said.join(" "));
+  }
+
+  /** A press of the small cat at `place`: it and the main cat swap. */
+  function swap(place: OtherPlace): void {
+    const next = swapped(choice, place);
+    const nextPlan = mainPlan(next);
+    setChoice(next);
     announcer.announce(
-      pressed === null
-        ? cat.text
-        : say(builder["builder.announce.pressed"], { toggle: pressed, cat })
-            .text,
+      say(builder["builder.announce.swapped"], {
+        n: new Intl.NumberFormat(language).format(place + 1),
+        cat: catChange(nextPlan),
+      }).text,
     );
+  }
+
+  /** "Four other cats": four new seeds in one call; the main cat stays. */
+  function drawOthers(): void {
+    setChoice(withOthers(choice, randomSeeds(OTHER_PLACES.length)));
+    announcer.announce(say(builder["builder.announce.newOthers"]).text);
   }
 
   // The description of the editor's group, for screen readers alone: how
@@ -142,10 +222,14 @@ export function BuilderApp({
     }),
   }).text;
   const notes = catNotes(cat, language);
-  const reroll = say(builder["builder.reroll"]);
-  // When the genotype leaves nothing to chance, the button is inactive,
-  // which is itself the lesson (use case B2).
-  const nothingToChance = plan.seeded.length === 0;
+  // The small cats are made only when the row shows: none is drawn
+  // otherwise, and their seeds wait in the choice.
+  const others = showsOthers
+    ? OTHER_PLACES.map((place) => ({
+        place,
+        ...catOf(choice.genotype, choice.others[place]),
+      }))
+    : [];
 
   return (
     <AnnouncerContext value={announcer}>
@@ -174,45 +258,70 @@ export function BuilderApp({
                 description={describeCat(cat, language)}
               />
             </div>
-            <div className={classOf(styles, "rerollRow")}>
-              <Button
-                label={reroll}
-                inactive={nothingToChance}
-                onPress={() => {
-                  change({ ...choice, seed: randomSeed() }, null);
-                }}
-                describedBy={
-                  nothingToChance
-                    ? `${rerollNothing} ${rerollAbout}`
-                    : rerollAbout
-                }
-              />
-              {/* The reason is for screen readers: the owner chose colour
-                  alone on the screen. */}
-              <ScreenReaderOnly id={rerollNothing}>
-                {say(builder["builder.reroll.nothing"]).node}
-              </ScreenReaderOnly>
-            </div>
-            {/* What the button stands for, in one sentence that describes
-                it, and the rest behind "Why?", the browser's own
-                disclosure (screen.md, section 1). */}
-            <div className={classOf(styles, "aside")}>
-              <p id={rerollAbout}>
-                {say(builder["builder.reroll.about"]).node}
-              </p>
-              <details className={classOf(styles, "why")}>
-                <summary className={classOf(styles, "whySummary")}>
-                  {say(builder["builder.reroll.why"]).node}
-                </summary>
-                <p>
-                  {
-                    say(builder["builder.reroll.whyText"], {
-                      W: alleleMessage("KIT", "W"),
-                    }).node
-                  }
-                </p>
-              </details>
-            </div>
+            {/* The row of four small cats, "Four other cats", the line
+                that says what they stand for and "Why?", all shown only
+                when the genotype leaves something to chance; no line
+                says when it leaves nothing (section 9). */}
+            {showsOthers && (
+              <div className={classOf(styles, "chance")}>
+                <div className={classOf(styles, "othersStage")}>
+                  <div
+                    role="group"
+                    aria-label={say(builder["builder.others.label"]).text}
+                    aria-describedby={othersAbout}
+                    className={classOf(styles, "others")}
+                  >
+                    {others.map((other) => (
+                      <PictureButton
+                        key={other.place}
+                        name={otherCatName(
+                          other.place,
+                          other.cat,
+                          other.plan,
+                          language,
+                        )}
+                        describedBy={othersSwap}
+                        onPress={() => {
+                          swap(other.place);
+                        }}
+                      >
+                        <Cat plan={other.plan} inButton />
+                      </PictureButton>
+                    ))}
+                  </div>
+                </div>
+                <ScreenReaderOnly id={othersSwap}>
+                  {say(builder["builder.others.swap"]).node}
+                </ScreenReaderOnly>
+                <div className={classOf(styles, "othersNew")}>
+                  <Button
+                    label={say(builder["builder.others.new"])}
+                    onPress={drawOthers}
+                    describedBy={othersNewAbout}
+                  />
+                  <ScreenReaderOnly id={othersNewAbout}>
+                    {say(builder["builder.others.newAbout"]).node}
+                  </ScreenReaderOnly>
+                </div>
+                <div className={classOf(styles, "aside")}>
+                  <p id={othersAbout}>
+                    {say(builder["builder.others.about"]).node}
+                  </p>
+                  <details className={classOf(styles, "why")}>
+                    <summary className={classOf(styles, "whySummary")}>
+                      {say(builder["builder.others.why"]).node}
+                    </summary>
+                    <p>
+                      {
+                        say(builder["builder.others.whyText"], {
+                          W: alleleMessage("KIT", "W"),
+                        }).node
+                      }
+                    </p>
+                  </details>
+                </div>
+              </div>
+            )}
             {notes.length > 0 && (
               <div className={classOf(styles, "notes")}>
                 {notes.map((note) => (
@@ -241,7 +350,7 @@ export function BuilderApp({
               complements={COMPLEMENTS}
               language={language}
               onChange={(genotype, spare, pressed) => {
-                change({ ...choice, genotype, spare }, pressed);
+                changeGenotype(withGenotype(choice, genotype, spare), pressed);
               }}
               describedBy={editorHint}
               onLocusActive={(locus, by) => {

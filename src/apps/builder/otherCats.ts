@@ -11,7 +11,7 @@ import type { Phenotype, PhenotypeEyes } from "../../core/phenotype.ts";
 import type { CatPlan } from "../../render/planCat.ts";
 import { eyeColourName } from "../../ui/cat/describeCat.ts";
 import type { Language } from "../../ui/language.ts";
-import { formatMessage } from "../../ui/text/formatMessage.tsx";
+import { formatMessage, type Message } from "../../ui/text/formatMessage.tsx";
 
 /**
  * What the seed decided in a cat, its parts joined by "; " in the order
@@ -55,11 +55,11 @@ export function otherCatName(
   cat: Phenotype,
   plan: CatPlan,
   language: Language,
-): string {
+): Message {
   return formatMessage(builder["builder.others.cat"], language, {
     n: new Intl.NumberFormat(language).format(place + 1),
     traits: otherCatTraits(cat, plan, language),
-  }).text;
+  });
 }
 
 /** "white of grade 7 of 10"; the plan lists the grade only for a graded white. */

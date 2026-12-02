@@ -16,8 +16,16 @@ import {
   cycleTo,
   description,
   locusLabel,
+  gradeTraits,
   measureWhite,
+  measureWhiteOf,
+  newOthersButton,
   openBuilder,
+  otherCats,
+  otherName,
+  otherNames,
+  othersGroup,
+  pixelDifference,
   recordAnnouncements,
   setComplement,
   setPair,
@@ -66,18 +74,9 @@ for (const language of ["en", "es"] as const) {
     await expect(
       page.getByText(text("builder.eyes.fixed", language)),
     ).toBeVisible();
-    // The button's line describes it, so it is read with it; the wild type
-    // leaves nothing to chance, so the button is inactive and its reason
-    // is read first.
-    const about = text("builder.reroll.about", language);
-    await expect(page.getByText(about)).toBeVisible();
-    const reroll = page.getByRole("button", {
-      name: text("builder.reroll", language),
-    });
-    await expect(reroll).toHaveAttribute("aria-disabled", "true");
-    await expect(reroll).toHaveAccessibleDescription(
-      `${text("builder.reroll.nothing", language)} ${about}`,
-    );
+    // The wild type leaves nothing to chance: no row of small cats, no
+    // "Four other cats", no line and no "Why?", and no line says so.
+    await expectNoRow(page, language);
     await expect(page.getByRole("radiogroup")).toHaveCount(0);
     await expect(page.getByRole("listbox")).toHaveCount(0);
     const complement = text("genotypeEditor.complement", language);
@@ -89,21 +88,81 @@ for (const language of ["en", "es"] as const) {
     ).toBeVisible();
     await expect(status(page)).toHaveText("");
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+  });
+}
 
-    // The rest of the button's line is behind "Why?", closed at first,
-    // and opened by the keyboard; the cat does not change.
-    const why = text("builder.reroll.whyText", language, { W: "W" });
-    await expect(page.getByText(why)).toBeHidden();
-    const summary = page.getByText(text("builder.reroll.why", language), {
-      exact: true,
-    });
-    await summary.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.getByText(why)).toBeVisible();
-    await expect(status(page)).toHaveText("");
+/** Nothing of the row on the page: no group, no button, no line, no "Why?". */
+async function expectNoRow(page: Page, language: Language): Promise<void> {
+  await expect(othersGroup(page, language)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /^(Other cat|Otro gato) / }),
+  ).toHaveCount(0);
+  await expect(newOthersButton(page, language)).toHaveCount(0);
+  await expect(
+    page.getByText(text("builder.others.about", language)),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText(text("builder.others.why", language), { exact: true }),
+  ).toHaveCount(0);
+}
+
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, c/c, wg/wg and W with cs/cs leave nothing to chance and show no row`, async ({
+    page,
+  }) => {
+    await openBuilder(page, language, [1, 2, 3, 4, 5]);
+    await setPair(page, language, "C", "c", "c");
+    await expectNoRow(page, language);
+    await setPair(page, language, "C", "C", "C");
+    await setPair(page, language, "KIT", "wg", "wg");
+    await expectNoRow(page, language);
+    await setPair(page, language, "KIT", "W", "wwt");
+    await setPair(page, language, "C", "cs", "cs");
+    await expectNoRow(page, language);
+  });
+
+  test(`in ${language}, the row appears with W/w+, the second press of KIT, each small cat named by its eyes, and the announcement says so`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await openBuilder(page, language, [1, 2, 3, 4, 5]);
+    const said = await recordAnnouncements(page);
+    const kit = alleleToggle(page, language, "KIT", 1);
+    await kit.click();
+    await expectShown(kit, language, "KIT", 1, "wg");
+    await expect.poll(said).toHaveLength(1);
+    await expectNoRow(page, language);
+    await kit.click();
+    await expectShown(kit, language, "KIT", 1, "W");
+    await expect(otherCats(page, language)).toHaveCount(4);
+    const eyes = [
+      text("builder.others.trait.eyes", language, {
+        colour: text("eyes.blue", language),
+      }),
+      text("builder.others.trait.eyes", language, {
+        colour: text("eyes.gold", language),
+      }),
+      text("builder.others.trait.eyesOdd", language, {
+        colour: text("eyes.gold", language),
+      }),
+    ];
+    const names = await otherNames(page, language);
+    for (const [index, name] of names.entries()) {
+      const traits = name.slice(otherName(language, index + 1, "").length);
+      expect(eyes, name).toContain(traits);
+    }
+    await expect.poll(said).toHaveLength(2);
+    const last = (await said())[1] ?? "";
+    expect(last).toBe(
+      `${pressSaid(language, "KIT", 1, "W", "changed")} ${text("builder.announce.othersShown", language)}`,
+    );
+    await expect(otherCats(page, language).first()).toHaveAccessibleDescription(
+      text("builder.others.swap", language),
+    );
+    await expect(othersGroup(page, language)).toHaveAccessibleDescription(
+      text("builder.others.about", language),
+    );
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
-    await summary.click();
-    await expect(page.getByText(why)).toBeHidden();
   });
 }
 
@@ -144,10 +203,10 @@ test.describe("the named cats", () => {
   }
 });
 
-test("a calico's blobs and white filter on the page are the plan's literals of seed 1", async ({
+test("with a calico's row of four other cats shown, the main cat's blobs and white filter are the plan's literals of seed 1, cut by its own masks", async ({
   page,
 }) => {
-  await openBuilder(page, "en", [1]);
+  await openBuilder(page, "en", [1, 2, 3, 4, 5]);
   const calico = NAMED_CATS.find((cat) => cat.name === "calico");
   if (calico === undefined) throw new Error("no calico among the named cats");
   await setCat(page, "en", calico);
@@ -155,7 +214,14 @@ test("a calico's blobs and white filter on the page are the plan's literals of s
     const suffix = svg.id.slice("cat".length);
     const part = (id: string): Element | null =>
       document.getElementById(id + suffix);
+    const ids = [...document.querySelectorAll("[id]")].map(
+      (element) => element.id,
+    );
     return {
+      duplicates: ids.length - new Set(ids).size,
+      tortieMask: part("layer-tortie")?.getAttribute("mask"),
+      whiteMask: part("layer-white")?.getAttribute("mask"),
+      suffix,
       intercept: part("white-threshold-func")?.getAttribute("intercept"),
       seed: part("white-noise")?.getAttribute("seed"),
       blobs: [...(part("tortie-blobs")?.children ?? [])].map((blob) =>
@@ -163,6 +229,10 @@ test("a calico's blobs and white filter on the page are the plan's literals of s
       ),
     };
   });
+  await expect(otherCats(page, "en")).toHaveCount(4);
+  // No id twice among the five cats, and each mask the main cat's own.
+  expect(read.duplicates).toBe(0);
+  expect(read.whiteMask).toBe(`url(#mask-white${read.suffix})`);
   // The literals of src/render/planCat.test.ts, "seed 1: its seeded parts".
   expect(read.seed).toBe("9390");
   expect(read.intercept).toBe(
@@ -247,7 +317,7 @@ test("no note of an assumed dominance shows in the editor, for any pair of KIT",
 });
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the Tab key reaches the home link, the re-roll, its "Why?", then every toggle of the editor in its order, each row's info button after its toggles`, async ({
+  test(`in ${language}, at first open, the Tab key reaches the home link, then every toggle of the editor in its order, each row's info button after its toggles`, async ({
     page,
     browserName,
   }) => {
@@ -260,7 +330,7 @@ for (const language of ["en", "es"] as const) {
     await openBuilder(page, language);
     await page.locator("body").focus();
     const order: string[] = [];
-    for (let step = 0; step < 36; step += 1) {
+    for (let step = 0; step < 34; step += 1) {
       await page.keyboard.press("Tab");
       order.push(
         await page.evaluate(() => {
@@ -284,8 +354,6 @@ for (const language of ["en", "es"] as const) {
     });
     expect(order).toEqual([
       text("builder.home", language),
-      text("builder.reroll", language),
-      text("builder.reroll.why", language),
       text("genotypeEditor.complement", language),
       text("genotypeEditor.xOnly", language, locus("O")),
       text("genes.info", language, locus("O")),
@@ -366,20 +434,25 @@ for (const language of ["en", "es"] as const) {
     const before = await description(page, language);
     await first.focus();
     const scrolled = await page.evaluate(() => window.scrollY);
+    // S and W bring the row of four other cats, which the announcement
+    // adds; w+ and wg take it away, which nothing says (screen.md,
+    // section 9).
     const steps = [
-      ["ArrowLeft", "S", "changed"],
-      ["ArrowRight", "wwt", "changed"],
-      ["Enter", "wg", "same"],
-      [" ", "W", "changed"],
-      ["ArrowUp", "wg", "changed"],
-      ["ArrowDown", "W", "changed"],
+      ["ArrowLeft", "S", "changed", true],
+      ["ArrowRight", "wwt", "changed", false],
+      ["Enter", "wg", "same", false],
+      [" ", "W", "changed", true],
+      ["ArrowUp", "wg", "changed", false],
+      ["ArrowDown", "W", "changed", true],
     ] as const;
+    const shown = text("builder.announce.othersShown", language);
     const heard: string[] = [];
-    for (const [key, allele, announced] of steps) {
+    for (const [key, allele, announced, appears] of steps) {
       await page.keyboard.press(key);
       await expectShown(first, language, "KIT", 1, allele);
       await expect(first).toBeFocused();
-      heard.push(pressSaid(language, "KIT", 1, allele, announced));
+      const pressed = pressSaid(language, "KIT", 1, allele, announced);
+      heard.push(appears ? `${pressed} ${shown}` : pressed);
       await expect.poll(said, { message: key }).toEqual(heard);
       // With w+ or wg beside w+ the cat has no white, as at the start.
       if (allele === "wwt" || allele === "wg") {
@@ -490,72 +563,212 @@ test("each change of an allele is announced once: changed, or the same", async (
   ]);
 });
 
-test("a press of the re-roll announces that the cat changed, or that it looks the same when it drew the same cat again, and prints no seed", async ({
-  page,
-}) => {
-  // Seed 1 opens the page; then an S/S cat of grade 4, of grade 8, and
-  // of grade 8 again.
-  await openBuilder(page, "en", [1, GRADE_4_SEED, GRADE_8_SEED, GRADE_8_SEED]);
-  await setPair(page, "en", "KIT", "S", "S");
-  const said = await recordAnnouncements(page);
-  const same = text("builder.announce.same", "en");
-  const changed = text("builder.announce.changed", "en");
-  const reroll = page.getByRole("button", {
-    name: text("builder.reroll", "en"),
-  });
-  await expect(reroll).not.toHaveAttribute("aria-disabled", "true");
-  await expect(reroll).toHaveAccessibleDescription(
-    text("builder.reroll.about", "en"),
+/** The note of the main cat's grade, for an S/S cat. */
+function gradeNote(page: Page, language: Language, grade: number): Locator {
+  return page.getByText(
+    text("builder.note.grade", language, {
+      grade: String(grade),
+      Sw: "S/w+",
+      SS: "S/S",
+    }),
   );
-  await reroll.click();
-  await expect.poll(said).toEqual([changed]);
-  await reroll.click();
-  await expect.poll(said).toEqual([changed, changed]);
-  await reroll.click();
-  await expect.poll(said).toEqual([changed, changed, same]);
-  for (const seed of [GRADE_4_SEED, GRADE_8_SEED]) {
-    await expect(page.getByText(String(seed), { exact: true })).toHaveCount(0);
-  }
-});
+}
+
+/** The names of four small S/S cats of the grades given. */
+function gradeNames(language: Language, grades: readonly number[]): string[] {
+  return grades.map((grade, index) =>
+    otherName(language, index + 1, gradeTraits(language, grade)),
+  );
+}
 
 for (const language of ["en", "es"] as const) {
-  test(`in ${language}, the re-roll of a cat that leaves nothing to chance is inactive by its colour, focusable, says why to a screen reader, and does nothing`, async ({
+  test(`in ${language}, an S/S cat with seeds 1 to 5: a press swaps the second small cat with the main cat, a second press swaps them back, and Four other cats draws four new ones`, async ({
     page,
     makeAxeBuilder,
   }) => {
-    await openBuilder(page, language, [1, 2, 3]);
-    const reroll = page.getByRole("button", {
-      name: text("builder.reroll", language),
-    });
-    const colours = (): Promise<string[]> =>
-      reroll.evaluate((element) => {
-        const style = getComputedStyle(element);
-        return [style.backgroundColor, style.color];
-      });
-    await expect(reroll).toHaveAttribute("aria-disabled", "true");
-    const inactive = await colours();
-    const reason = text("builder.reroll.nothing", language);
-    const about = text("builder.reroll.about", language);
-    await expect(reroll).toHaveAccessibleDescription(`${reason} ${about}`);
-    const said = await recordAnnouncements(page);
-    const before = await description(page, language);
-    await reroll.focus();
-    await expect(reroll).toBeFocused();
-    await page.keyboard.press("Enter");
-    await page.keyboard.press(" ");
-    // Playwright waits for an aria-disabled button to be enabled; a real
-    // pointer does not.
-    await reroll.click({ force: true });
-    expect(await said()).toEqual([]);
-    expect(await description(page, language)).toBe(before);
+    // Under S/S, seeds 1 to 5 give grades 7, 4, 6, 8, 9, and seeds 10,
+    // 11, 12 and 2 give 4, 7, 9, 4 (screen.md, section 9).
+    await openBuilder(page, language, [1, 2, 3, 4, 5, 10, 11, 12, 2]);
+    await setPair(page, language, "KIT", "S", "S");
+    await expect(gradeNote(page, language, 7)).toBeVisible();
+    expect(await otherNames(page, language)).toEqual(
+      gradeNames(language, [4, 6, 8, 9]),
+    );
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
 
-    // With white spotting, chance draws the grade: the button is active,
-    // in other colours, and its reason is gone.
-    await setPair(page, language, "KIT", "S", "wwt");
-    await expect(reroll).not.toHaveAttribute("aria-disabled", "true");
-    expect(await colours()).not.toEqual(inactive);
-    await expect(reroll).toHaveAccessibleDescription(about);
+    const said = await recordAnnouncements(page);
+    const second = otherCats(page, language).nth(1);
+    await second.click();
+    await expect(gradeNote(page, language, 6)).toBeVisible();
+    expect(await otherNames(page, language)).toEqual(
+      gradeNames(language, [4, 7, 8, 9]),
+    );
+    const swappedSaid = text("builder.announce.swapped", language, {
+      n: "2",
+      cat: text("builder.announce.changed", language),
+    });
+    await expect.poll(said).toEqual([swappedSaid]);
+    await expect(second).toBeFocused();
+    await second.click();
+    await expect(gradeNote(page, language, 7)).toBeVisible();
+    expect(await otherNames(page, language)).toEqual(
+      gradeNames(language, [4, 6, 8, 9]),
+    );
+    await expect.poll(said).toEqual([swappedSaid, swappedSaid]);
+
+    const others = newOthersButton(page, language);
+    await expect(others).toHaveAccessibleDescription(
+      text("builder.others.newAbout", language),
+    );
+    await others.click();
+    await expect
+      .poll(() => otherNames(page, language))
+      .toEqual(gradeNames(language, [4, 7, 9, 4]));
+    await expect(gradeNote(page, language, 7)).toBeVisible();
+    await expect(others).toBeFocused();
+    await expect
+      .poll(said)
+      .toEqual([
+        swappedSaid,
+        swappedSaid,
+        text("builder.announce.newOthers", language),
+      ]);
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+  });
+}
+
+test("a swap of two cats that look the same says that the cat looks the same", async ({
+  page,
+}) => {
+  // The main cat and the first small cat have the same seed, so the
+  // same drawing.
+  await openBuilder(page, "en", [2, 2, 3, 4, 5]);
+  await setPair(page, "en", "KIT", "S", "S");
+  const said = await recordAnnouncements(page);
+  await otherCats(page, "en").first().click();
+  await expect.poll(said).toEqual([
+    text("builder.announce.swapped", "en", {
+      n: "1",
+      cat: text("builder.announce.same", "en"),
+    }),
+  ]);
+});
+
+test("a change of the genotype keeps the five seeds: B to b leaves the five grades of an S/S cat as they were", async ({
+  page,
+}) => {
+  await openBuilder(page, "en", [1, 2, 3, 4, 5]);
+  await setPair(page, "en", "KIT", "S", "S");
+  await setPair(page, "en", "B", "b", "B");
+  await expect(gradeNote(page, "en", 7)).toBeVisible();
+  expect(await otherNames(page, "en")).toEqual(gradeNames("en", [4, 6, 8, 9]));
+});
+
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, a W/W cat with seeds 1, 4, 13, 2, 16: the main cat has blue eyes, and the small cats' names say odd, gold, blue and gold eyes`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await openBuilder(page, language, [1, 4, 13, 2, 16]);
+    await setPair(page, language, "KIT", "W", "W");
+    const colour = (key: string): string => text(`eyes.${key}`, language);
+    expect(await description(page, language)).toContain(
+      text("builder.describe.eyes.same", language, { colour: colour("blue") }),
+    );
+    const same = (key: string): string =>
+      text("builder.others.trait.eyes", language, { colour: colour(key) });
+    const odd = text("builder.others.trait.eyesOdd", language, {
+      colour: colour("gold"),
+    });
+    expect(await otherNames(page, language)).toEqual(
+      [odd, same("gold"), same("blue"), same("gold")].map((traits, index) =>
+        otherName(language, index + 1, traits),
+      ),
+    );
+    expect(await axeViolations(makeAxeBuilder)).toEqual([]);
+  });
+
+  test(`in ${language}, the Tab key reaches the four small cats, Four other cats and Why? in that order, then the editor; Enter and Space each swap`, async ({
+    page,
+  }) => {
+    await openBuilder(page, language, [1, 2, 3, 4, 5]);
+    await setPair(page, language, "KIT", "S", "S");
+    await page
+      .getByRole("link", { name: text("builder.home", language) })
+      .focus();
+    const order: string[] = [];
+    for (let step = 0; step < 7; step += 1) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(() => {
+          const active = document.activeElement;
+          if (active === null) return "";
+          const labelledBy = active.getAttribute("aria-labelledby");
+          if (labelledBy !== null) {
+            return (
+              document.getElementById(labelledBy)?.textContent.split(": ")[0] ??
+              ""
+            );
+          }
+          return active.getAttribute("aria-label") ?? active.textContent;
+        }),
+      );
+    }
+    expect(order).toEqual([
+      ...gradeNames(language, [4, 6, 8, 9]),
+      text("builder.others.new", language),
+      text("builder.others.why", language),
+      text("genotypeEditor.complement", language),
+    ]);
+
+    const first = otherCats(page, language).first();
+    await first.focus();
+    await page.keyboard.press("Enter");
+    await expect(gradeNote(page, language, 4)).toBeVisible();
+    await expect(first).toBeFocused();
+    await page.keyboard.press(" ");
+    await expect(gradeNote(page, language, 7)).toBeVisible();
+    await expect(first).toBeFocused();
+  });
+
+  test(`in ${language}, the row is one line of four at 1200 and 320 px and two lines of two at 832 px, each small cat 64 to 96 px wide and at least 51 px high, and nothing scrolls sideways`, async ({
+    page,
+  }) => {
+    await openBuilder(page, language, [1, 2, 3, 4, 5]);
+    await setPair(page, language, "KIT", "S", "S");
+    for (const [width, lines] of [
+      [1200, 1],
+      [832, 2],
+      [768, 1],
+      [320, 1],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      const boxes = await otherCats(page, language).evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const box = button.getBoundingClientRect();
+          return {
+            top: Math.round(box.top),
+            width: box.width,
+            height: box.height,
+          };
+        }),
+      );
+      expect(boxes, String(width)).toHaveLength(4);
+      expect(new Set(boxes.map((box) => box.top)).size, String(width)).toBe(
+        lines,
+      );
+      for (const box of boxes) {
+        expect(box.width, String(width)).toBeGreaterThanOrEqual(64);
+        expect(box.width, String(width)).toBeLessThanOrEqual(96);
+        expect(box.height, String(width)).toBeGreaterThanOrEqual(51);
+      }
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow, String(width)).toBeLessThanOrEqual(0);
+    }
   });
 }
 
@@ -635,7 +848,7 @@ for (const language of ["en", "es"] as const) {
     expect(await axeViolations(makeAxeBuilder)).toEqual([]);
   });
 
-  test(`in ${language}, at 320 px nothing scrolls sideways, and the toggles and info buttons are 44 px, a finger's size`, async ({
+  test(`in ${language}, at 320 px nothing scrolls sideways, and the toggles, the info buttons, Four other cats and Why? are 44 px, a finger's size`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
@@ -679,12 +892,10 @@ for (const language of ["en", "es"] as const) {
     expect(overflow).toBeLessThanOrEqual(0);
     const cat = await catImage(page, language).boundingBox();
     expect(cat?.width ?? 0).toBeGreaterThan(250);
-    const button = await page
-      .getByRole("button", { name: text("builder.reroll", language) })
-      .boundingBox();
-    expect(button?.height ?? 0).toBeGreaterThanOrEqual(24);
+    const button = await newOthersButton(page, language).boundingBox();
+    expect(button?.height ?? 0).toBeGreaterThanOrEqual(44);
     const why = await page
-      .getByText(text("builder.reroll.why", language), { exact: true })
+      .getByText(text("builder.others.why", language), { exact: true })
       .boundingBox();
     expect(why?.height ?? 0).toBeGreaterThanOrEqual(44);
 
@@ -781,33 +992,74 @@ async function openVan(
   await setPair(page, language, "KIT", "S", "S");
 }
 
-test("a re-roll on the same page redraws the white as a page opened at the new seed draws it", async ({
+test("a swap on the same page redraws the main cat's white as a page opened at its new seed draws it", async ({
   page,
   context,
 }) => {
-  await openVan(page, "en", [GRADE_4_SEED, GRADE_8_SEED]);
-  await expect(
-    page.getByText(
-      text("builder.note.grade", "en", { grade: "4", Sw: "S/w+", SS: "S/S" }),
-    ),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: text("builder.reroll", "en") })
-    .click();
-  await expect(
-    page.getByText(
-      text("builder.note.grade", "en", { grade: "8", Sw: "S/w+", SS: "S/S" }),
-    ),
-  ).toBeVisible();
-  const rerolled = (await measureWhite(page, "en")).white;
-
+  // The main cat is of grade 4; the first small cat, of grade 8, takes
+  // its place.
+  await openVan(page, "en", [GRADE_4_SEED, GRADE_8_SEED, 3, 5, 6]);
+  await expect(gradeNote(page, "en", 4)).toBeVisible();
+  await otherCats(page, "en").first().click();
+  await expect(gradeNote(page, "en", 8)).toBeVisible();
   const direct = await context.newPage();
   await openVan(direct, "en", [GRADE_8_SEED]);
-  const opened = (await measureWhite(direct, "en")).white;
 
-  expect(Math.abs(rerolled - opened)).toBeLessThanOrEqual(1);
-  // Grade 4's share is 37% and grade 8's 67%: a stale mask would show it.
-  expect(rerolled).toBeGreaterThan(55);
+  // The cats as drawn, untouched: WebKit 26.6 without the re-setting of
+  // the mask (plan-cat.md, section 6) leaves 8.7% of the pixels of the
+  // old white, measured on 2 December 2026; the share of white below
+  // changes the cat's styles first, which makes WebKit draw it again.
+  const swappedPicture = await catImage(page, "en").screenshot();
+  const openedPicture = await catImage(direct, "en").screenshot();
+  expect(
+    await pixelDifference(page, swappedPicture, openedPicture),
+  ).toBeLessThan(0.5);
+
+  const swapped = (await measureWhite(page, "en")).white;
+  const opened = (await measureWhite(direct, "en")).white;
+  expect(Math.abs(swapped - opened)).toBeLessThanOrEqual(1);
+  // Grade 4's share is 37% and grade 8's 67%.
+  expect(swapped).toBeGreaterThan(55);
+});
+
+test("Four other cats redraws a small cat's white as a page opened with its seed in that place draws it", async ({
+  page,
+  context,
+}) => {
+  // The first small cat is of grade 4 (seed 2), and after Four other
+  // cats of grade 8 (seed 4).
+  await openVan(page, "en", [
+    1,
+    GRADE_4_SEED,
+    3,
+    5,
+    6,
+    GRADE_8_SEED,
+    9,
+    10,
+    11,
+  ]);
+  await newOthersButton(page, "en").click();
+  await expect
+    .poll(async () => (await otherNames(page, "en"))[0])
+    .toBe(otherName("en", 1, gradeTraits("en", 8)));
+  const direct = await context.newPage();
+  await openVan(direct, "en", [1, GRADE_8_SEED, 9, 10, 11]);
+  const redrawnCat = otherCats(page, "en").first();
+  const openedCat = otherCats(direct, "en").first();
+
+  expect(
+    await pixelDifference(
+      page,
+      await redrawnCat.screenshot(),
+      await openedCat.screenshot(),
+    ),
+  ).toBeLessThan(0.5);
+
+  const redrawn = (await measureWhiteOf(redrawnCat)).white;
+  const opened = (await measureWhiteOf(openedCat)).white;
+  expect(Math.abs(redrawn - opened)).toBeLessThanOrEqual(1);
+  expect(redrawn).toBeGreaterThan(55);
 });
 
 test("each grade of white draws its share of near-white within 2 points, and almost no half-white", async ({
@@ -984,16 +1236,14 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   await page.setViewportSize({ width: 900, height: 600 });
   await openBuilder(page, "es", [1]);
   await setCalico(page, "es");
-  const reroll = page.getByRole("button", {
-    name: text("builder.reroll", "es"),
-  });
+  const fourOthers = newOthersButton(page, "es");
 
-  // From the top, Tab from the re-roll reaches the sex chromosomes, in
-  // full view.
+  // From the top, Tab from Four other cats reaches the sex chromosomes,
+  // past its "Why?", in full view.
   await page.evaluate(() => {
     window.scrollTo(0, 0);
   });
-  await reroll.focus();
+  await fourOthers.focus();
   await expectFocusUncovered(page, true);
   await page.keyboard.press("Tab");
   await expectFocusUncovered(page, true);
@@ -1013,22 +1263,22 @@ test("in es, at 900 × 600, the cat's picture stays in view beside the editor an
   expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
   expect((box?.y ?? 0) + (box?.height ?? 1000)).toBeLessThanOrEqual(600);
 
-  // With the page scrolled so that the re-roll is under the picture, the
-  // focus reaching it by Shift+Tab from the editor's first control, past
-  // the "Why?" of its line, brings it out from under the picture.
+  // With the page scrolled so that Four other cats is under the picture,
+  // the focus reaching it by Shift+Tab from the editor's first control,
+  // past the "Why?" of its line, brings it out from under the picture.
   await complementToggle(page, "es").focus();
-  await reroll.evaluate((element) => {
+  await fourOthers.evaluate((element) => {
     window.scrollBy(0, element.getBoundingClientRect().top - 120);
   });
   const picture = await catImage(page, "es").boundingBox();
-  const under = await reroll.boundingBox();
+  const under = await fourOthers.boundingBox();
   expect(under?.y ?? 0).toBeLessThan(
     (picture?.y ?? 0) + (picture?.height ?? 0),
   );
   await page.keyboard.press("Shift+Tab");
   await expectFocusUncovered(page, true);
   await page.keyboard.press("Shift+Tab");
-  await expect(reroll).toBeFocused();
+  await expect(fourOthers).toBeFocused();
   await expectFocusUncovered(page, true);
 });
 
@@ -1050,9 +1300,7 @@ for (const language of ["en", "es"] as const) {
         .map((element) => element.querySelector('[role="img"]') !== null),
     );
     expect(kept).toEqual([true]);
-    await page
-      .getByRole("button", { name: text("builder.reroll", language) })
-      .focus();
+    await otherCats(page, language).first().focus();
     for (let step = 0; step < 12; step += 1) {
       await expectFocusUncovered(page, false, `Tab ${String(step)}`);
       await page.keyboard.press("Tab");
@@ -1063,9 +1311,8 @@ for (const language of ["en", "es"] as const) {
         locus: locusLabel("L", language),
       }),
     ).scrollIntoViewIfNeeded();
-    // Shift+Tab from the editor's first toggle reaches the "Why?" and the
-    // re-roll; the home link before them is not in WebKit's order (see the
-    // Tab flow above).
+    // Shift+Tab from the editor's first toggle reaches the "Why?", Four
+    // other cats and the last small cat.
     await complementToggle(page, language).focus();
     for (let step = 0; step < 3; step += 1) {
       await expectFocusUncovered(page, false, `Shift+Tab ${String(step)}`);
@@ -1203,7 +1450,7 @@ test("the O row's one toggle of an XY cat lines up with the first-allele toggles
 test.describe("on a touch screen, at any width", () => {
   test.use({ hasTouch: true });
 
-  test("at 1280 px, the toggles, the info buttons and Why? are 44 px", async ({
+  test("at 1280 px, the toggles, the info buttons, Why? and Four other cats are 44 px", async ({
     page,
     browserName,
   }) => {
@@ -1213,6 +1460,7 @@ test.describe("on a touch screen, at any width", () => {
     );
     await page.setViewportSize({ width: 1280, height: 900 });
     await openBuilder(page, "en");
+    await setPair(page, "en", "KIT", "S", "S");
     expect(
       await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
     ).toBe(true);
@@ -1222,7 +1470,8 @@ test.describe("on a touch screen, at any width", () => {
         name: text("genes.info", "en", { locus: locusLabel("A", "en") }),
         exact: true,
       }),
-      page.getByText(text("builder.reroll.why", "en"), { exact: true }),
+      page.getByText(text("builder.others.why", "en"), { exact: true }),
+      newOthersButton(page, "en"),
     ]) {
       const box = await target.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);

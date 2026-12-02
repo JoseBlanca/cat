@@ -99,10 +99,10 @@ describe("the name of a small cat", () => {
       seed: 1,
     });
     const plan = planCat(cat, CAT_PALETTE);
-    expect(otherCatName(1, cat, plan, "en")).toBe(
+    expect(otherCatName(1, cat, plan, "en").text).toBe(
       "Other cat 2: white of grade 7 of 10",
     );
-    expect(otherCatName(2, cat, plan, "es")).toBe(
+    expect(otherCatName(2, cat, plan, "es").text).toBe(
       "Otro gato 3: blanco de grado 7 de 10",
     );
   });

@@ -14,12 +14,3 @@ import type { Seed } from "../core/rng.ts";
 export function randomSeeds(count: number): Seed[] {
   return [...crypto.getRandomValues(new Uint32Array(count))];
 }
-
-/** One seed, as `randomSeeds(1)` draws it. */
-export function randomSeed(): Seed {
-  const [seed] = randomSeeds(1);
-  if (seed === undefined) {
-    throw new Error("cat_coat defect: getRandomValues gave no value.");
-  }
-  return seed;
-}

@@ -60,8 +60,8 @@
 
 /* Beside the editor, and when the window is tall enough to show the cat
    and a control under it, the picture of the cat stays in view while the
-   editor scrolls. Only the picture: the seed, its line and the
-   notes below it scroll with the page, since the whole column can be
+   editor scrolls. Only the picture: the row of small cats, its line and
+   the notes below it scroll with the page, since the whole column can be
    taller than the window. The column stretches to the height of the
    editor, so that the picture has room to stay. The picture never covers
    a control of the editor, which is in the other column; a control of
@@ -115,11 +115,47 @@
   background: var(--color-stage);
 }
 
-.rerollRow {
+/* What chance leaves open, under the cat: the row of small cats, "Four
+   other cats", and the line with its "Why?" (screen.md, section 9). */
+.chance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The row stands on the same ground as the main cat, as wide as it, so
+   that each small cat's outline keeps 3:1 against it (css.md). The
+   ground is the container the row's query measures. */
+.othersStage {
+  container-type: inline-size;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-stage);
+}
+
+/* Four small cats of 4 to 6rem, 64 to 96 CSS px, centred: a cat of
+   64 px is 51 px high, above a finger's 44 (viewBox 520 × 420). Four on
+   one line where they fit at 4rem; two lines of two where they do not,
+   at 832 px among others (section 9, "The size of the small cats"). */
+.others {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 6rem));
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* 16.75rem is four cats of 4rem and the three gaps of --space-1 between
+   them; a container query cannot read a token. */
+@container (width < 16.75rem) {
+  .others {
+    grid-template-columns: repeat(2, minmax(0, 6rem));
+  }
+}
+
+.othersNew {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
 }
 
 .aside {
@@ -178,9 +214,10 @@
    picture is 30% of the window's height, centred on the stage. The cat's
    column gives its parts to the page's column, so that the picture can
    stay in view along the whole of it; the notes go after the editor, so
-   that the editor starts close under the button. The re-roll's line stays
-   under the button, since its "Why?" takes the focus, and drawn after the
-   editor it would send the Tab key down and back up (screen.md, section 6).
+   that the editor starts close under the row of small cats. The row's line
+   stays under it, since its "Why?" takes the focus, and drawn after the
+   editor it would send the Tab key down and back up (screen.md, sections
+   6 and 9).
    This block comes last, so that it wins over the rules of every width
    above. Every control under the picture keeps a scroll margin the height of
    the picture, so that the browser, when it moves the focus there,
@@ -221,8 +258,8 @@
     order: 1;
   }
 
-  .rerollRow,
-  .rerollRow *,
+  .chance,
+  .chance *,
   .genotypeColumn,
   .genotypeColumn *,
   .aside,
