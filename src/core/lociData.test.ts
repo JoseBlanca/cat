@@ -59,6 +59,27 @@ describe("loci.json", () => {
     });
   });
 
+  test("I's dosage is unshown, and no other locus has a dosage", () => {
+    const read = readLociData(lociJson);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
+    const dosage = Object.fromEntries(
+      LOCI.map((locus) => [locus, read.value[locus].dosage]),
+    );
+    expect(dosage).toEqual({
+      O: null,
+      A: null,
+      B: null,
+      C: null,
+      D: null,
+      I: "unshown",
+      T: null,
+      Ti: null,
+      Sp: null,
+      KIT: null,
+      L: null,
+    });
+  });
+
   test("Sp's dominance is assumed, KIT's S/wg is assumed, and every other order is established", () => {
     const read = readLociData(lociJson);
     if (!read.ok) throw new Error(JSON.stringify(read.error));
@@ -337,6 +358,20 @@ describe("readLociData refuses", () => {
       },
     });
   });
+
+  test.each([["shown"], [true], [null], [""]])(
+    "a dosage other than unshown, %j",
+    (dosage) => {
+      expect(readLociData(withLocus("I", { dosage }))).toEqual({
+        ok: false,
+        error: {
+          kind: "invalidField",
+          path: "I.dosage",
+          found: JSON.stringify(dosage),
+        },
+      });
+    },
+  );
 
   test("a dominance with a misspelt field", () => {
     const json = withLocus("KIT", { dominance: { assumedPair: ["S/wg"] } });
