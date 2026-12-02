@@ -572,16 +572,16 @@ loaded when the menu is first used, and that comes back to the owner.
    the same either way; what changes is what a cross of two such cats
    would give, and that the Abyssinian is "a blotched tabby hidden by
    Ticked", which the research calls a good teaching case.
-   Recommended: keep the research's t<sup>b</sup>/t<sup>b</sup>, marked
-   assumed, since it is the likelier allele by the only data. Meanwhile:
-   t<sup>b</sup>/t<sup>b</sup>. The Maine Coon's t<sup>b</sup> is not in
+   Decided by the owner on 2 December 2026: the research's t<sup>b</sup>/t<sup>b</sup>, marked
+   "from an allele frequency; sample size not read". The Maine Coon's t<sup>b</sup> is not in
    question: it is the classic tabby the entry is named for.
 2. **"Birmano" in the editor.** The C locus's c<sup>b</sup> is named
    "sepia (birmano)", and this menu calls the Burmese "Burmés" and the
    Birman "Sagrado de Birmania". Recommended: rename the allele "sepia
    (burmés)", one text of `genetics.json`, so that one breed has one
-   name on the page. Meanwhile: the menu says "Burmés", the allele is
-   unchanged.
+   name on the page. Settled: the gene pages, approved by the owner on
+   2 December 2026, make that change on their branch, which is merged
+   before this one.
 
 ## 10. Other documents
 
