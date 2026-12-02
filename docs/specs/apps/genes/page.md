@@ -373,7 +373,7 @@ wide; the layout is found in the running application.
 
 Cats per page, the typical variation and the interactions together
 (`gene-pages.md`): O 24, A 18, C 17, KIT 16, Ti 15, T 14, B 13, D 8,
-Sp 8, I 7, L 2. That is 142 drawings over the eleven pages, of 92 cats
+Sp 8, I 7, L 2. That is 142 drawings over the eleven pages, of 91 cats
 in the data, 32 of them in the typical variation: an interaction is
 drawn on the page of each locus it names.
 

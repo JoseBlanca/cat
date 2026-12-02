@@ -149,4 +149,23 @@ which the new tab is decided again (`page.md`, Decision 2).
 
 ## What was done
 
-(Added as the work goes.)
+**Phase 1**, 2 December 2026: 23807b5, 196b1a9, 134d2ba, b824015,
+a3399b5, 6957cda. 807 tests; Playwright Chromium 118 passed, WebKit 114
+passed and 4 skipped; Firefox does not launch on the owner's Mac
+("Could not find profile folder") and runs in CI. Built site, gzipped:
+a locus stub 94.67 KB, the 404 4.10 KB, the builder 178.97 KB (176.50
+at 20fac54: 0.21 KB for the link and the moved code, 0.71 KB for code
+now shared with the gene pages, 1.55 KB for phase 2's glossary terms),
+under its 200 KB. `notFound.json` gained `notFound.heading`, `.home` and
+`.index`, the 404's heading and links. The stubs use the words of
+`home.json` and `shell.json` until phase 3.
+
+**Phase 2**, 2 December 2026: 3586a5b, ea295c3, 2c9c7a1. 293 texts, 91
+cats (32 of the typical variation, 59 of interactions), 24 interactions,
+26 DNA variants, 15 glossary terms; every caption agrees with its cat
+through the chain. `page.md` said 92 cats; the per-page counts give 91,
+and it was corrected. Added to the types: `DrawnCat.eyes`, for the eyes
+a white cat's drawing must show, and `withoutAlikeLine`, for
+`tickedOnSolid`; `src/data/genePages/common.json` holds the marks of the
+two shared intros. Every seed is 1; the patches of the nine
+tortoiseshell cats are looked at in phase 3.
