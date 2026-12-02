@@ -243,7 +243,13 @@ there: its drawn share must rise with the grade and stay within 6
 points below the short-haired share at every grade, 6 being the
 smallest gap between two grades (decided by the session on 1 December
 2026; measured that day, 0 to 5 points below). With the map of 2
-December 2026 the table is calibrated again, to the same targets. The
+December 2026 the table is calibrated again, to the same targets, and
+the long-haired share may also lie up to 2 points above the short one:
+the belly fringe and the chest ruff grow from the belly and the chest
+and whiten with them, so at grade 3 the long coat drew 1.3 to 1.5 points
+more white than the short one, in Chromium 153 and WebKit 26.6 at 352
+px (decided by the session on 2 December 2026; the earlier rule allowed
+half a point above, for the noise of the edge). The
 starting values, before the first calibration, were the README's
 ranges raised to the shares of `phenotype.md`:
 
