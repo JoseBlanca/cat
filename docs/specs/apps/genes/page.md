@@ -683,3 +683,101 @@ it (`gene-pages.md`, section 4). Not taken: the order of action alone.
   until the builder offers them.
 - A page on eye colour (`docs/use-cases.md`, Later).
 - A language switch on the page: the site's, when it comes.
+
+## 12. Amendment of 2 December 2026: one page of explanations
+
+**State: the owner asked for it on 2 December 2026, after reading the
+built pages; the details are the session's, and the address is the
+owner's to confirm (Decision 13, below).** It changes sections 2, 3 and
+6 where they speak of the texts below; what is not named here stays.
+
+**Why.** Every locus page repeated the same explanations: the two
+meanings of "gene", the HGVS notation under the allele table, the
+legend of the marks of certainty, the general paragraph on dominance
+and the one on epistasis. A student reading two pages read them twice,
+and the locus's own content came after them. They move to one page,
+and each locus page links to it where it needs them.
+
+**The page of explanations**, at `/cat_coat/genes/guide/`, file
+`genes/guide/index.html`, entry `src/apps/genes/guide.tsx`; its title
+`How to read the gene pages · Genes · Cat coat genetics`. Under the
+site's header, the heading level 1, then five sections, each a heading
+level 2 with an `id` that a link can reach, in this order:
+
+| `id` | heading es / en | text, unchanged (`gene-pages.md`) |
+|---|---|---|
+| `gene` | Las dos acepciones de «gen» / The two meanings of "gene" | `genes.panel.intro` |
+| `notation` | Cómo se nombran los cambios del ADN / How the changes in the DNA are named | `genePages.alleles.notation` |
+| `certainty` | Cuán seguro es cada dato / How sure each statement is | the legend of section 2, item 8: every mark of `gene-pages.md`, section 3, with its words and its sentence |
+| `dominance` | Por qué un alelo domina sobre otro / Why one allele is dominant over another | `genePages.dominance.intro`, with its marks |
+| `epistasis` | Cómo actúan los loci entre sí / How the loci work together | `genePages.interactions.intro`, with its mark |
+
+The texts keep their sources and marks; only where they are shown
+changes. The page lists the sources its texts cite, as a locus page
+does, and ends with the links to the index and to the builder. It draws
+no cat, so it loads no drawing and no locus data.
+
+**On each locus page:**
+- Item 1: the two meanings of "gene" go; in their place one line, "How
+  to read this page: what a gene is, the names of the changes in the
+  DNA, and how sure each statement is" / "Cómo leer esta página: qué es
+  un gen, los nombres de los cambios del ADN y cuán seguro es cada
+  dato", a link to the page of explanations.
+- Item 4: under the table, the explanation of the notation gives way to
+  a link, "How the changes in the DNA are named" / "Cómo se nombran los
+  cambios del ADN", to `guide/#notation`. The notes of the locus stay.
+- Item 6: the general paragraph gives way to a link, "Why an allele that
+  loses its function is usually recessive" / "Por qué un alelo que
+  pierde su función suele ser recesivo", to `guide/#dominance`; the
+  locus's statements follow.
+- Item 7: the paragraph on epistasis gives way to a link, "How one
+  locus hides another" / "Cómo un locus oculta a otro", to
+  `guide/#epistasis`; the interactions follow.
+- Item 8 goes. Each statement keeps its marks in words, "[by analogy]",
+  which say what they are; the first mark on the page is followed by a
+  link, "what the marks mean" / "qué significan las marcas", to
+  `guide/#certainty`.
+- The glossary's popovers are unchanged.
+
+**On the index:** the two meanings of "gene" give way to the same link
+as item 1, to the page of explanations.
+
+**Links** to the page are built by one function beside `genePageHref`,
+from `BASE_URL`, with `?lang=` and the fragment, so no file writes
+`genes/guide/` by hand. A link with a fragment lands on its heading,
+which is not hidden under anything fixed at the top of the page.
+
+**Its words**, in `genePages.json`:
+
+| key | es | en |
+|---|---|---|
+| `genePages.guide.title` | Cómo leer las páginas de los genes · Genes · Genética del pelaje del gato | How to read the gene pages · Genes · Cat coat genetics |
+| `genePages.guide.heading` | Cómo leer las páginas de los genes | How to read the gene pages |
+| `genePages.guide.link` | Cómo leer esta página: qué es un gen, los nombres de los cambios del ADN y cuán seguro es cada dato | How to read this page: what a gene is, the names of the changes in the DNA, and how sure each statement is |
+| `genePages.guide.gene` | Las dos acepciones de «gen» | The two meanings of "gene" |
+| `genePages.guide.notation` | Cómo se nombran los cambios del ADN | How the changes in the DNA are named |
+| `genePages.guide.certainty` | Cuán seguro es cada dato | How sure each statement is |
+| `genePages.guide.dominance` | Por qué un alelo domina sobre otro | Why one allele is dominant over another |
+| `genePages.guide.epistasis` | Cómo actúan los loci entre sí | How the loci work together |
+| `genePages.guide.toDominance` | Por qué un alelo que pierde su función suele ser recesivo | Why an allele that loses its function is usually recessive |
+| `genePages.guide.toEpistasis` | Cómo un locus oculta a otro | How one locus hides another |
+| `genePages.guide.toMarks` | qué significan las marcas | what the marks mean |
+
+`genePages.certainty.heading` and `genePages.drawings.background`
+stay as they are; `genePages.guide.gene`, `.notation`, `.certainty`,
+`.dominance` replace the headings of the locus page that went.
+
+**How it is verified**, added to section 8: the page of explanations
+has its five sections in order, each with its `id` and its text, in
+both languages, with axe in Playwright; no locus page shows
+`genes.panel.intro`, `genePages.alleles.notation`,
+`genePages.dominance.intro`, `genePages.interactions.intro` or the
+legend; each shows the four links, with `?lang=` and the right
+fragment; a link followed in the browser lands on its heading, in view;
+the HTML file and its entry are in `vite.config.ts`'s inputs.
+
+**Decision 13, the address** (hard to undo, as Decision 1 was).
+`/cat_coat/genes/guide/`, under the index, in English as every address
+of the site is. The other names considered: `/genes/how-to-read/`,
+longer to say aloud; `/genes/about/`, which reads as a page about the
+site. Built meanwhile: `/genes/guide/`.
