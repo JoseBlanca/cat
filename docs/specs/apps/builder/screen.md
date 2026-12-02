@@ -29,7 +29,7 @@ gene panel, and the editor is smaller, its row labels without the word
 **Amended by the owner on 1 December 2026**, after the builder was
 published (`genotype-editor.md`, amendment D): the editor's menus become
 toggles, and the button's line is one sentence with a "Why?" that opens
-the rest. **Amended, draft, 2 December 2026** (section 9): the re-roll
+the rest. **Amended, approved by the owner on 2 December 2026** (section 9): the re-roll
 button gives way to a row of four other cats of the same genotype under
 the cat, shown only when the genotype leaves something to chance. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
@@ -480,10 +480,10 @@ reason for screen readers; no visible line.
 ## 9. Amendment of 2 December 2026: four other cats under the cat
 
 **State: draft, 2 December 2026; revised, 2 December 2026, after a
-spec-reviewer and a first-reader.** Not yet approved. Once approved, it
-replaces what sections 1 to 6 say of the re-roll button, its inactive
-state and its line; until then those sections describe the builder as
-it is published.
+spec-reviewer and a first-reader, and again after a second review;
+approved by the owner on 2 December 2026.** It replaces what sections 1
+to 6 say of the re-roll button, its inactive state and its line; those
+sections describe the builder as it was published before this piece.
 
 ### What changes, and why
 
