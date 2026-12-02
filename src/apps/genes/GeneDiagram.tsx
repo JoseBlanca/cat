@@ -12,7 +12,7 @@
  */
 import type { ReactElement } from "react";
 import type { LocusId } from "../../core/loci.ts";
-import type { HidingMark, ReactionNorm } from "../../core/reactionNorm.ts";
+import type { ReactionNorm } from "../../core/reactionNorm.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { lociData } from "../../ui/lociData.ts";
 import { genePageHref, guideHref } from "../../ui/siteLinks.ts";
@@ -45,6 +45,9 @@ export function stateWords(
   switch (state.kind) {
     case "shows":
       return null;
+    case "actsOnEyes":
+      // As the gene panel says it: C under W (genotype-editor.md, section 7).
+      return withMarks(texts.say("geneDiagram.actsOnEyes"), ["shown"], texts);
     case "hidden":
       return withMarks(texts.say("geneDiagram.hidden"), state.marks, texts);
     case "hiddenIn":
@@ -59,7 +62,7 @@ export function stateWords(
 /** Words followed by their marks in brackets, "hidden in this cat [inferred]". */
 export function withMarks(
   words: Message,
-  marks: readonly HidingMark[],
+  marks: readonly Mark[],
   texts: PageTexts,
 ): Message {
   const marked = marksText(texts, marks);
@@ -97,7 +100,7 @@ function LocusBox({
     ", ",
   );
   const look =
-    state.kind === "shows"
+    state.kind === "shows" || state.kind === "actsOnEyes"
       ? "shows"
       : state.kind === "hidden"
         ? "hidden"

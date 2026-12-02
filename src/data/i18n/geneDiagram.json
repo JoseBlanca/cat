@@ -89,6 +89,11 @@
     "en": "hidden in this cat",
     "sources": ["research 2.1", "research 11.3"]
   },
+  "geneDiagram.actsOnEyes": {
+    "es": "oculto en el pelaje; actúa sobre los ojos",
+    "en": "hidden in the coat; it acts on the eyes",
+    "sources": ["research 2.1", "research 2.3", "research 11.3"]
+  },
   "geneDiagram.hiddenIn.orange": {
     "es": "oculto en las manchas naranjas",
     "en": "hidden in the orange patches",

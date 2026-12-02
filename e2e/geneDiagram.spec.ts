@@ -120,14 +120,14 @@ for (const language of ["en", "es"] as const) {
     expect(stops[34]).toBe(`link /cat_coat/gene/O/?lang=${language}`);
   });
 
-  test(`in ${language}, W/w+ greys nine boxes and the status region says them; XX O/o a/a greys two in the orange patches and three in the others`, async ({
+  test(`in ${language}, W/w+ greys eight boxes and the status region says them; XX O/o a/a greys two in the orange patches and three in the others`, async ({
     page,
     makeAxeBuilder,
   }) => {
     await openIndex(page, language);
     await setPair(page, language, "KIT", "W", "wwt");
     expect(await countState(page, word("geneDiagram.hidden", language))).toBe(
-      9,
+      8,
     );
     await expect(status(page)).toContainText(
       word("geneDiagram.status.hidden", language).split("{")[0] ?? "",

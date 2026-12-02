@@ -110,6 +110,8 @@ function greyed(genotype: Genotype): string[] {
     switch (state.kind) {
       case "shows":
         return [];
+      case "actsOnEyes":
+        return [`${locus} acts on the eyes`];
       case "hidden":
         return [
           [
@@ -132,10 +134,22 @@ function greyed(genotype: Genotype): string[] {
 describe("the loci greyed in each state of section 5", () => {
   const ALL_BUT = (...shown: string[]): string[] =>
     diagramOrder().filter((locus) => !shown.includes(locus));
+  /** Sorts the greyed entries in the order of the diagram, by their locus. */
+  const byOrder = (x: string, y: string): number => {
+    const order: readonly string[] = diagramOrder();
+    return (
+      order.indexOf(x.split(" ")[0] ?? "") -
+      order.indexOf(y.split(" ")[0] ?? "")
+    );
+  };
 
   test.each([
     ["first open: XY, wild type", cat({}), []],
-    ["W/w+", cat({ KIT: ["W", "wwt"] }), ALL_BUT("KIT", "L")],
+    [
+      "W/w+",
+      cat({ KIT: ["W", "wwt"] }),
+      [...ALL_BUT("KIT", "L", "C"), "C acts on the eyes"].sort(byOrder),
+    ],
     [
       "W/w+ cs/cs",
       cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }),
@@ -174,7 +188,16 @@ describe("the loci greyed in each state of section 5", () => {
       ],
     ],
     ["XXY O/o/Y", cat({}, OoY), ["A in orange", "B in orange [inferred]"]],
-    ["XX O/o W/w+", cat({ KIT: ["W", "wwt"] }, Oo), ALL_BUT("KIT", "L")],
+    [
+      "XX O/o W/w+",
+      cat({ KIT: ["W", "wwt"] }, Oo),
+      [...ALL_BUT("KIT", "L", "C"), "C acts on the eyes"].sort(byOrder),
+    ],
+    [
+      "W/w+ C/cs",
+      cat({ KIT: ["W", "wwt"], C: ["C", "cs"] }),
+      [...ALL_BUT("KIT", "L", "C"), "C acts on the eyes"].sort(byOrder),
+    ],
     ["cs/cs, pointed", cat({ C: ["cs", "cs"] }), []],
     ["TiA/Ti+", cat({ Ti: ["TiA", "Tiwt"] }), ["T [assumed]", "Sp [assumed]"]],
     [

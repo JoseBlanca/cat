@@ -5,7 +5,10 @@
  * own (`docs/architecture.md`, invariant 10). A locus is hidden in this
  * cat when no allele it carries shows; hidden in one kind of patch of a
  * tortoiseshell when every allele that shows is hidden there; else it
- * shows.
+ * shows. A locus whose alleles are all hidden in the coat, but one of
+ * which acts on the eyes, C under W, is not hidden: it acts on the eyes,
+ * as the gene panel says (`docs/specs/ui/genotype-editor.md`, section 7,
+ * "C under W acts on the eyes").
  */
 import type { LocusId } from "../../core/loci.ts";
 import {
@@ -19,6 +22,8 @@ import { diagramOrder } from "./diagram.ts";
 /** Where a locus shows in one cat. */
 export type LocusInView =
   | { readonly kind: "shows" }
+  /** Hidden in the coat, and acting on the eyes; shown in cats. */
+  | { readonly kind: "actsOnEyes" }
   | { readonly kind: "hidden"; readonly marks: readonly HidingMark[] }
   | {
       readonly kind: "hiddenIn";
@@ -46,6 +51,9 @@ export function locusInView(norm: ReactionNorm, locus: LocusId): LocusInView {
   const alleles = allelesInView(norm, locus);
   const showing = alleles.filter(({ shows }) => shows);
   if (showing.length === 0) {
+    if (alleles.some(({ actsOnEyes }) => actsOnEyes)) {
+      return { kind: "actsOnEyes" };
+    }
     return {
       kind: "hidden",
       marks: marksOf(alleles.map(({ hiddenMarks }) => hiddenMarks)),
@@ -88,6 +96,7 @@ export function hiddenLoci(norm: ReactionNorm): HiddenLoci {
     const state = locusInView(norm, locus);
     switch (state.kind) {
       case "shows":
+      case "actsOnEyes":
         break;
       case "hidden":
         hidden.push({ locus, marks: state.marks });

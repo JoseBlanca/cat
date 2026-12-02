@@ -237,6 +237,20 @@ this cat, in the diagram's code, by no rule of its own
 - **hidden in one kind of patch**, the orange or the non-orange ones:
   some allele shows, and every allele that shows is hidden in that kind
   of patch, as the new field `hiddenIn` of `allelesInView` says (below);
+- **acts on the eyes**: no allele shows in the coat, and one acts on
+  the eyes, as `actsOnEyes` of `allelesInView` says: C in a cat with W
+  whose eyes TYR does not force. The box is drawn as one that shows,
+  with no dashed border and no hatching, and its state reads "oculto en
+  el pelaje; actúa sobre los ojos [demostrado en gatos]" / "hidden in
+  the coat; it acts on the eyes [shown in cats]"
+  (`geneDiagram.actsOnEyes`), the gene panel's words for the same
+  answer (`docs/specs/ui/genotype-editor.md`, section 7, "C under W
+  acts on the eyes"); the announcement does not name it among the
+  hidden loci. Added on 2 December 2026, when the branches
+  `gene-diagram` and `panel-marks` were merged, so that the diagram
+  and the panel read the same answer; this spec did not say how the
+  case shows. The partner of a single W, which changes the odds of
+  blue eyes, needs no state of its own: W shows, so KIT's box shows;
 - **shows**: otherwise.
 
 ```ts
@@ -246,6 +260,7 @@ export type AreaKind = "orange" | "nonOrange";
 /** Where a locus shows in one cat, gathered from `allelesInView`. */
 export type LocusInView =
   | { readonly kind: "shows" }
+  | { readonly kind: "actsOnEyes" }
   | { readonly kind: "hidden"; readonly marks: readonly HidingMark[] }
   | {
       readonly kind: "hiddenIn";
@@ -434,7 +449,7 @@ it differs.
 | state, else the first cat | the cat | greyed in the diagram | before |
 |---|---|---|---|
 | first open: XY, wild type | short-haired tabby with black stripes | none | |
-| W/w<sup>+</sup> | all white; the line that chance drew its eyes | hidden in this cat: O, A, B, C, D, I, T, Ti, Sp; KIT and L show | |
+| W/w<sup>+</sup> | all white; the line that chance drew its eyes | hidden in this cat: O, A, B, D, I, T, Ti, Sp; KIT and L show; C hidden in the coat, acting on the eyes (section 3, added 2 December 2026) | C hidden in this cat |
 | W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup> | all white, blue eyes | as above, but C shows: it sets the eyes | |
 | W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup> | all white; the line that chance drew its eyes; the line on C under white | as W/w<sup>+</sup>: C hidden, though it shows in W/w<sup>+</sup> c<sup>s</sup>/c<sup>s</sup>. Under W the coat is white whatever C carries, so C shows only through the eyes: c<sup>s</sup>/c<sup>s</sup> forces blue eyes, as c<sup>s</sup>/c does, which table 2.2 of the research draws as point, and c<sup>b</sup>/c<sup>s</sup> aqua (research 2.1, row 1), while for c<sup>b</sup>/c<sup>b</sup> and c<sup>b</sup>/c under W the research has no data, so the site draws the eyes by chance as for C/C (`genotype-and-reaction-norm.md`, section 5, point 4), and C changes nothing drawn. The line `geneDiagram.eyesUnderW` says so to the student | |
 | c/c | albino: white, pale blue eyes | hidden in this cat: KIT, O [inferred], A, B, D, I, T, Ti, Sp; C and L show | |
@@ -614,8 +629,9 @@ section 7, at WCAG 2.2 AA:
 - **Under jsdom**: the index shows, in order, the diagram's section, the
   list under "The eleven pages" and the note at the foot; the editor has
   no info button; the cat is an image named "This cat"; each box links
-  to its gene page with `?lang=`; for W/w<sup>+</sup>, nine boxes say
-  "hidden in this cat"; for XX O/o a/a, two say "hidden in the orange
+  to its gene page with `?lang=`; for W/w<sup>+</sup>, eight boxes say
+  "hidden in this cat", and C's "hidden in the coat; it acts on the
+  eyes [shown in cats]"; for XX O/o a/a, two say "hidden in the orange
   patches" and three "hidden in the non-orange patches", and the line on
   the patches shows, and it does not for XX O/o W/w<sup>+</sup>; the
   line on C under white shows for W/w<sup>+</sup> and

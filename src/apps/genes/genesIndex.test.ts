@@ -317,14 +317,18 @@ describe("the index, first open", () => {
 });
 
 describe("after a press", () => {
-  test("W/w+: nine boxes say hidden in this cat, the line on C under white shows, and the announcement names them", () => {
+  test("W/w+: eight boxes say hidden in this cat, C's that it acts on the eyes, the line on C under white shows, and the announcement names the eight", () => {
     drawIndex();
     pressUntil("KIT (white), first allele", "W");
-    expect(countState(text("geneDiagram.hidden"))).toBe(9);
+    expect(countState(text("geneDiagram.hidden"))).toBe(8);
+    const c = boxes().find((box) => box.dataset["locus"] === "C");
+    expect(c?.getAttribute("aria-label")).toBe(
+      "C (colour), TYR, hidden in the coat; it acts on the eyes [shown in cats]",
+    );
     expect(showsLine("geneDiagram.eyesUnderW")).toBe(true);
     expect(showsLine("geneDiagram.twoReasons")).toBe(false);
     expect(announcer.getState().text).toBe(
-      "KIT (white), first allele: W, dominant white. Hidden in this cat: Ti (ticked), T (tabby), Sp (spotted), A (agouti), O (orange), C (colour), B (brown), D (dilute) and I (silver).",
+      "KIT (white), first allele: W, dominant white. Hidden in this cat: Ti (ticked), T (tabby), Sp (spotted), A (agouti), O (orange), B (brown), D (dilute) and I (silver).",
     );
   });
 
