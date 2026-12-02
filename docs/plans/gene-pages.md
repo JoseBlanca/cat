@@ -174,6 +174,19 @@ review began:
   rest of the page stays, as section 5 of `page.md` says; the 404
   accepting `Gene`, `GENES`, a trailing `index.html` and a doubled
   slash, without a loop;
+- from the ux review: a short list of links to the page's sections
+  under the heading, since a locus page is 9,400 to 10,000 px tall on a
+  wide screen and 18,500 to 19,600 at 320 px; each row of cats in an
+  interaction says what its cats differ at, made from their genotypes
+  ("These differ at O"), so two rows under one heading are read as two
+  comparisons; the "these cats look the same" line kept with its own
+  row; the sources a student reads: only the references, in the order
+  of first citation, with no working notes of the research ("section
+  10.13", "E-utilities"); numbers in the texts written as the language
+  writes them, as `Intl.NumberFormat` writes the positions; the way back
+  "Open the coat builder"; the 404 gaining the link to the builder; O's
+  deletion in the table naming the assembly its coordinates are on;
+  the sepia and mink cats of C checked against their captions;
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
@@ -198,6 +211,12 @@ Screens: the page of explanations; the C and KIT pages; the builder's
 panel for the three cases; both languages and themes.
 
 ## What is left out
+
+The builder's drawing of white spotting shows jagged edges, a hard dark
+band across the chest and a stray dark mark on an O/o a/a S/w<sup>+</sup>
+calico (seen by the ux review on the O and KIT pages); it is the
+builder's drawing, older than this piece, and goes to the render review
+and, if it holds, to its own fix.
 
 The builder's own data files, `lociData.ts`, `catPalette.ts` and
 `phenotype.ts`, also throw while their modules load, so a refused file
