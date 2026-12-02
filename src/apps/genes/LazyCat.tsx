@@ -11,7 +11,6 @@ import { type ReactElement, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { CatPlan } from "../../render/planCat.ts";
 import { classOf } from "../../ui/classOf.ts";
-import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import { loadedCat } from "./catLoader.ts";
 import { drawWhenNear } from "./lazyDrawing.ts";
 import styles from "./LazyCat.module.css";
@@ -59,7 +58,11 @@ export function LazyCat({
         aria-describedby={descriptionId}
         className={classOf(styles, "place")}
       />
-      <ScreenReaderOnly id={descriptionId}>{description}</ScreenReaderOnly>
+      {/* Hidden from everyone: a screen reader reads it once, as the
+          image's description, and not again as text of the page. */}
+      <span id={descriptionId} hidden>
+        {description}
+      </span>
     </>
   );
 }

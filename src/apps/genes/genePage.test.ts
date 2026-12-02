@@ -18,6 +18,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import genePages from "../../data/i18n/genePages.json";
+import genes from "../../data/i18n/genes.json";
 import genetics from "../../data/i18n/genetics.json";
 import ui from "../../data/i18n/ui.json";
 import { ALLELES, LOCI, type LocusId } from "../../core/loci.ts";
@@ -26,6 +27,7 @@ import { LANGUAGES, type Language } from "../../ui/language.ts";
 import { locusPage } from "./content.ts";
 import { GenePage } from "./GenePage.tsx";
 import { GenesIndex } from "./GenesIndex.tsx";
+import { GuidePage } from "./GuidePage.tsx";
 import type { Texts } from "./pageTexts.tsx";
 
 declare global {
@@ -156,7 +158,6 @@ describe("the page of a locus", () => {
             "genePages.drawings.heading",
             "genePages.dominance.heading",
             "genePages.interactions.heading",
-            "genePages.certainty.heading",
             "genePages.sources.heading",
           ] as const
         ).map((key) => `H2 ${common(key, language)}`),
@@ -261,21 +262,13 @@ describe("the index", () => {
   );
 
   test.each([
-    [
-      "es",
-      "C",
-      "Gen TYR, cromosoma D1. Qué se sabe: gen y variante conocidos.",
-    ],
+    ["es", "C", "Gen TYR, cromosoma D1."],
     ["es", "I", "Gen desconocido; situado en el cromosoma D2."],
     ["es", "Sp", "Gen desconocido, y sin situar en ningún cromosoma."],
-    [
-      "en",
-      "C",
-      "Gene TYR, chromosome D1. What is known: gene and variant known.",
-    ],
+    ["en", "C", "Gene TYR, chromosome D1."],
     ["en", "I", "Gene unknown; mapped to chromosome D2."],
   ] as const)(
-    "in %s, the line of %s says its gene, its place and what is known once, each sentence with a capital",
+    "in %s, the line of %s says its gene and its place, and not what is known",
     (language, locus, line) => {
       act(() => {
         root.render(createElement(GenesIndex, { language }));
@@ -286,6 +279,167 @@ describe("the index", () => {
           `${import.meta.env.BASE_URL}gene/${locus}/?lang=${language}`,
       );
       expect(readText(item?.querySelector("span") ?? document.body)).toBe(line);
+    },
+  );
+});
+
+describe("the page of explanations, and the links to it (page.md, sections 12 and 13)", () => {
+  /** The text of an entry with its marks of notation and its terms reduced to words. */
+  const plain = (text: string): string =>
+    text.replace(/<\/?\w+>/g, "").replace(/\{term:(\w+)(:plural)?\}/g, "");
+
+  test.each(LANGUAGES)(
+    "in %s, no locus page shows the explanations, nor what is known; each links to the page of explanations four times",
+    (language) => {
+      for (const locus of LOCI) {
+        drawPage(locus, language);
+        const text = readText(container);
+        expect(text, locus).not.toContain(
+          language === "es" ? "Qué se sabe" : "What is known",
+        );
+        expect(text, locus).not.toContain(
+          plain(genes["genes.panel.intro"][language]).slice(0, 40),
+        );
+        for (const key of [
+          "genePages.alleles.notation",
+          "genePages.dominance.intro",
+          "genePages.interactions.intro",
+          "genePages.certainty.intro",
+        ] as const) {
+          expect(text, `${locus} ${key}`).not.toContain(
+            plain(common(key, language)).slice(0, 40),
+          );
+        }
+        const guide = [...container.querySelectorAll("a")]
+          .map((link) => link.getAttribute("href") ?? "")
+          .filter((href) => href.includes("/guide/"));
+        expect(guide, locus).toEqual(
+          [
+            `/guide/?lang=${language}`,
+            `/guide/?lang=${language}#certainty`,
+            `/guide/?lang=${language}#notation`,
+            `/guide/?lang=${language}#dominance`,
+            `/guide/?lang=${language}#epistasis`,
+          ].map((path) => `${import.meta.env.BASE_URL}${path.slice(1)}`),
+        );
+      }
+    },
+  );
+
+  test.each(LANGUAGES)(
+    "in %s, the page of explanations has its five sections in order, each with its id",
+    (language) => {
+      act(() => {
+        root.render(createElement(GuidePage, { language }));
+      });
+      const sections = [...container.querySelectorAll("h2[id]")].map(
+        (heading) => [heading.id, readText(heading)],
+      );
+      expect(sections).toEqual([
+        ...(
+          ["gene", "notation", "certainty", "dominance", "epistasis"] as const
+        ).map((id) => [id, common(`genePages.guide.${id}`, language)]),
+        ["sources", common("genePages.sources.heading", language)],
+      ]);
+      expect(container.querySelectorAll("figure")).toHaveLength(0);
+    },
+  );
+});
+
+describe("what the code review changed (page.md, section 13)", () => {
+  test("the list of the sections links to every section's heading", () => {
+    drawPage("O", "en");
+    const nav = container.querySelector('nav[aria-label="On this page"]');
+    const targets = [...(nav?.querySelectorAll("a") ?? [])].map((link) =>
+      link.getAttribute("href"),
+    );
+    const ids = [...container.querySelectorAll("h2[id]")].map(
+      (h) => `#${h.id}`,
+    );
+    expect(targets).toEqual(ids);
+    expect(targets).toHaveLength(7);
+  });
+
+  test("each row of an interaction says what its cats differ at", () => {
+    drawPage("O", "en");
+    const block = container
+      .querySelector("#interaction-orangeAgouti")
+      ?.closest("div");
+    const lines = [...(block?.querySelectorAll("p") ?? [])]
+      .map(readText)
+      .filter((line) => line.startsWith("These differ"));
+    expect(lines).toEqual(["These differ at O.", "These differ at A."]);
+    drawPage("O", "es");
+    expect(readText(container)).toContain("Estos gatos difieren en O y en I.");
+  });
+
+  test("the strand is said in words; I's location has its mark; O's line on white has two", () => {
+    drawPage("C", "en");
+    expect(readText(container)).toContain(
+      "It is read from the minus (−) strand.",
+    );
+    drawPage("I", "es");
+    expect(readText(container)).toContain("[demostrado en gatos]");
+    drawPage("O", "en");
+    expect(readText(container)).toMatch(
+      /the KIT \(white\) and C \(colour\) pages show it\. \[shown in cats, inferred\]/,
+    );
+    drawPage("A", "en");
+    expect(readText(container)).toMatch(/pages show it\. \[shown in cats\]/);
+    drawPage("KIT", "en");
+    expect(readText(container)).not.toContain("Like all colour and pattern");
+  });
+
+  test("O's deletion names the assembly its coordinates are on", () => {
+    drawPage("O", "en");
+    expect(readText(container)).toContain("on the previous assembly, felCat9");
+  });
+
+  test("the way back opens the builder in the page's language", () => {
+    drawPage("C", "es");
+    const back = [...container.querySelectorAll("main a")].at(-1);
+    expect(readText(back ?? document.body)).toBe(
+      "Abre el constructor de pelajes",
+    );
+    expect(back?.getAttribute("href")).toBe(
+      `${import.meta.env.BASE_URL}builder/?lang=es`,
+    );
+  });
+
+  test("the sources are references alone, in the order of first citation, with no working notes", () => {
+    drawPage("C", "en");
+    const sources = [
+      ...(document
+        .getElementById("sources")
+        ?.closest("section")
+        ?.querySelectorAll("li") ?? []),
+    ].map(readText);
+    expect(sources.length).toBeGreaterThan(3);
+    for (const source of sources) {
+      expect(source).not.toMatch(
+        /E-utilities|section 10|abstract read|Cited through/,
+      );
+    }
+    // C's location cites R75 first, then UniProt's function comments.
+    expect(sources[0]).toMatch(/^NCBI Gene and RefSeq records/);
+  });
+
+  test.each(LOCI)(
+    "every reference of the %s page is a reader's citation, with no working note of the research",
+    (locus) => {
+      drawPage(locus, "en");
+      const sources = [
+        ...(document
+          .getElementById("sources")
+          ?.closest("section")
+          ?.querySelectorAll("li") ?? []),
+      ].map(readText);
+      for (const source of sources) {
+        expect(source).not.toMatch(
+          /E-utilities|section \d|abstract|Cited through|not read|\((?:cat|mouse|general)/,
+        );
+        expect(source).toMatch(/[./]$/);
+      }
     },
   );
 });

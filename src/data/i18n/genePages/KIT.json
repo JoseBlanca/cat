@@ -15,12 +15,12 @@
     "sources": ["R2", "research 9.10", "research 10.11"]
   },
   "genePages.KIT.extra.wsal.name": {
-    "es": "<en>salmiak</en>",
+    "es": "salmiak",
     "en": "salmiak",
     "sources": ["R19", "research 1.2", "research 10.11"]
   },
   "genePages.KIT.extra.wsal.dna": {
-    "es": "Falta un tramo de unas 95 000 {term:base:plural}, a unas 65 000 bases del gen, fuera de él.",
+    "es": "Falta un tramo de unas 95.000 {term:base:plural}, a unas 65.000 bases del gen, fuera de él.",
     "en": "A stretch of about 95,000 {term:base:plural} is missing, about 65,000 bases from the gene, outside it.",
     "sources": ["R19", "research 10.11"]
   },
@@ -50,8 +50,13 @@
     "sources": ["R85", "research 11.2"]
   },
   "genePages.KIT.dominance.4": {
-    "es": "Para los ojos y el oído, en cambio, {W} queda a medias: en un pedigrí, el 73 % de los gatos {W}/{W} eran sordos y ninguno oía bien, y de los {W}/{wwt} era sordo el 20,8 % y oía bien el 58 %. La dominancia depende del rasgo que se mire.",
-    "en": "For the eyes and hearing, though, {W} falls halfway: in one pedigree 73% of {W}/{W} cats were deaf and none heard normally, while of the {W}/{wwt} cats 20.8% were deaf and 58% heard normally. Dominance depends on the trait scored.",
+    "es": "Para el oído, en cambio, {W} queda a medias: en un pedigrí, el 73 % de los gatos {W}/{W} eran sordos y ninguno oía bien, y de los {W}/{wwt} era sordo el 20,8 % y oía bien el 58 %. La dominancia depende del rasgo que se mire.",
+    "en": "For hearing, though, {W} falls halfway: in one pedigree 73% of {W}/{W} cats were deaf and none heard normally, while of the {W}/{wwt} cats 20.8% were deaf and 58% heard normally. Dominance depends on the trait scored.",
+    "sources": ["R17", "research 4.1", "research 11.2"]
+  },
+  "genePages.KIT.dominance.4eyes": {
+    "es": "Para los ojos puede que también quede a medias: los ojos azules parecen más frecuentes con dos copias de {W} que con una.",
+    "en": "For the eyes it may fall halfway too: blue eyes seem more frequent with two copies of {W} than with one.",
     "sources": ["R17", "research 4.1", "research 11.2"]
   },
   "genePages.KIT.dominance.5": {

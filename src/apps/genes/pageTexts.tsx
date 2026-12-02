@@ -51,6 +51,12 @@ export interface PageTexts {
   readonly has: (key: string) => boolean;
   /** A number as the page's language writes it, "43.917.548" / "43,917,548". */
   readonly number: (value: number) => string;
+  /**
+   * The key of the page's first statement with a mark, whose marks are
+   * followed by the link "what the marks mean" (`page.md`, section 12);
+   * null on a page that has none.
+   */
+  readonly firstMarked: string | null;
 }
 
 /** An allele of `loci.json`'s form drawn in its notation: c<sup>m</sup>. */
@@ -90,6 +96,7 @@ export function pageTexts(
   language: Language,
   locusTexts: Texts,
   extras: readonly ExtraAlleleRow[],
+  firstMarked: string | null = null,
 ): PageTexts {
   const terms = glossaryTerms(language);
   const alleles: MessageValues = {
@@ -114,6 +121,7 @@ export function pageTexts(
       ),
     has,
     number: (value) => numbers.format(value),
+    firstMarked,
   };
 }
 

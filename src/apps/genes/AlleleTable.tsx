@@ -245,6 +245,15 @@ function variantList(
           {variant.g !== null && (
             <code className={classOf(styles, "hgvs")}>{variant.g}</code>
           )}
+          {variant.assembly !== undefined && (
+            <span className={classOf(styles, "facts")}>
+              {
+                texts.say("genePages.alleles.assembly", {
+                  assembly: variant.assembly,
+                }).node
+              }
+            </span>
+          )}
           <VariantFacts variant={variant} texts={texts} />
         </li>
       ))}

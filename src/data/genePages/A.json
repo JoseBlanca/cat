@@ -84,7 +84,7 @@
       "marks": ["inferred"]
     }
   ],
-  "hiddenByWhite": true,
+  "background": "genePages.drawings.background",
   "variation": [
     {
       "genotype": {},

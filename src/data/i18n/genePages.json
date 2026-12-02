@@ -91,7 +91,7 @@
   },
   "genes.C.allele.cb.dominance": {
     "es": "Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
-    "en": "It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
+    "en": "It is {term:dominant} over {c}, though nobody has checked that one copy with {c} looks the same as two copies.",
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.cb.dna": {
@@ -101,7 +101,7 @@
   },
   "genes.C.allele.cs.dominance": {
     "es": "Es {term:dominant} sobre {c}, aunque no se ha comprobado que con {c} se vea igual que con dos copias.",
-    "en": "It is {term:dominant} over {c}, though that it looks the same with {c} as with two copies has not been checked.",
+    "en": "It is {term:dominant} over {c}, though nobody has checked that one copy with {c} looks the same as two copies.",
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.cs.dna": {
@@ -311,6 +311,16 @@
     "en": "On chromosome {chromosome}, from position {start} to {end} of the cat's {term:referenceGenome}, F.catus_Fca126_mat1.0. It is read from the {strand} strand.",
     "sources": ["R75", "research 10.13"]
   },
+  "genePages.strand.plus": {
+    "es": "más (+)",
+    "en": "plus (+)",
+    "sources": ["R75", "research 10.1"]
+  },
+  "genePages.strand.minus": {
+    "es": "menos (−)",
+    "en": "minus (−)",
+    "sources": ["R75", "research 10.1"]
+  },
   "genePages.dominance.intro": {
     "es": "Un alelo que pierde la función suele ser {term:recessive}: con una sola copia buena, la célula tiene bastante proteína y el gato se ve igual. En una cadena de reacciones, la mitad de una enzima apenas cambia el resultado (Kacser y Burns, 1981), y más del 90 % de las mutaciones estudiadas en muchos organismos son recesivas. Un alelo {term:dominant} necesita otra razón: que media proteína no baste, que el gen se encienda donde estaba apagado, o que la proteína alterada estorbe a la normal (Wilkie, 1994).",
     "en": "An allele that loses function is usually {term:recessive}: with one good copy the cell has enough protein, and the cat looks the same. In a chain of reactions, half of one enzyme barely changes the outcome (Kacser and Burns, 1981), and over 90% of the mutations studied in many organisms are recessive. A {term:dominant} allele needs another reason: half the protein is not enough, the gene is switched on where it was silent, or the altered protein gets in the way of the normal one (Wilkie, 1994).",
@@ -360,6 +370,16 @@
     "es": "Encaja con los datos de gatos y nadie propone otra explicación, pero nadie lo ha medido en gatos.",
     "en": "It fits the data on cats and nothing else is proposed, but nobody has measured it in cats.",
     "sources": ["research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.suggested": {
+    "es": "sugerido por los datos",
+    "en": "suggested by the data",
+    "sources": ["research 11.2", "research 9.12", "research 10", "research 11"]
+  },
+  "genePages.mark.suggested.about": {
+    "es": "Los datos de gatos apuntan a ello, pero no lo comparan directamente.",
+    "en": "Cat data point to it, but do not compare it directly.",
+    "sources": ["research 11.2", "research 9.12", "research 10", "research 11"]
   },
   "genePages.mark.analogy": {
     "es": "por analogía",
@@ -736,11 +756,6 @@
     "en": "Coat builder",
     "sources": ["research 10.1"]
   },
-  "genePages.status": {
-    "es": "Qué se sabe: {status}",
-    "en": "What is known: {status}",
-    "sources": ["research 10.1"]
-  },
   "genePages.location.heading": {
     "es": "Dónde está",
     "en": "Where it is",
@@ -787,8 +802,8 @@
     "sources": ["research 10.1"]
   },
   "genePages.builderLink": {
-    "es": "Prueba estos alelos en el constructor de pelajes",
-    "en": "Try these alleles in the coat builder",
+    "es": "Abre el constructor de pelajes",
+    "en": "Open the coat builder",
     "sources": ["research 10.1"]
   },
   "genePages.molecular.length": {
@@ -901,6 +916,11 @@
     "en": "Each cat differs from the others at this locus and in its sex chromosomes alone. At every other locus it carries the {term:wildType}: a short-haired tabby with black stripes.",
     "sources": ["research 10.1"]
   },
+  "genePages.drawings.backgroundC": {
+    "es": "Cada gato difiere de los demás solo en este locus. En los otros loci lleva el {term:wildType}, salvo en A, donde lleva {a}/{a}: es un macho negro de pelo corto, sin rayas, para que se vea el contraste entre el cuerpo y las puntas.",
+    "en": "Each cat differs from the others at this locus alone. At every other locus it carries the {term:wildType}, but at A, where it carries {a}/{a}: a short-haired black male with no stripes, so that the contrast between the body and the points shows.",
+    "sources": ["research 10.1", "research 2.2", "research 3"]
+  },
   "genePages.drawings.one": {
     "es": "Un dibujo vale por todos los genotipos escritos debajo de él: dan el mismo gato.",
     "en": "One drawing stands for every genotype written under it: they give the same cat.",
@@ -937,11 +957,6 @@
     "sources": ["research 10.1"]
   },
   "genePages.index.item": {
-    "es": "{gene}. Qué se sabe: {status}.",
-    "en": "{gene}. What is known: {status}.",
-    "sources": ["research 10.1"]
-  },
-  "genePages.index.itemPlace": {
     "es": "{gene}.",
     "en": "{gene}.",
     "sources": ["research 10.1"]
@@ -1092,9 +1107,14 @@
     "sources": ["R6", "R17", "research 2.1", "research 2.2", "research 4.1"]
   },
   "genePages.interaction.eyesUnderWhite.1": {
-    "es": "{W} hace más frecuentes los ojos azules, pero no los fija: un gato {W}/{wwt} puede tener ojos de otro color. Que lo haga más con dos copias que con una se vio en un estudio de 270 gatos con solo 6 {W}/{W} y 27 {W}/{wwt}.",
-    "en": "{W} makes blue eyes more frequent, but does not fix them: a {W}/{wwt} cat can have eyes of another colour. That it does so more with two copies than with one was seen in a survey of 270 cats with only 6 {W}/{W} and 27 {W}/{wwt} cats.",
+    "es": "{W} hace más frecuentes los ojos azules, pero no los fija: un gato {W}/{wwt} puede tener ojos de otro color.",
+    "en": "{W} makes blue eyes more frequent, but does not fix them: a {W}/{wwt} cat can have eyes of another colour.",
     "sources": ["R17", "research 2.1", "research 4.1"]
+  },
+  "genePages.interaction.eyesUnderWhite.dose": {
+    "es": "Que lo haga más con dos copias que con una lo sugiere un estudio de 270 gatos, con solo 6 {W}/{W} y 27 {W}/{wwt}, que comparó cada genotipo con todos los demás gatos, no los dos entre sí.",
+    "en": "That it does so more with two copies than with one is suggested by a survey of 270 cats, with only 6 {W}/{W} and 27 {W}/{wwt}, which compared each genotype with all the other cats, not the two with each other.",
+    "sources": ["R17", "research 4.1", "research 11.2"]
   },
   "genePages.interaction.eyesUnderWhite.2": {
     "es": "{cs}/{cs} da ojos azules a cualquier gato, blanco o no; por eso un gato blanco {cs}/{cs} tiene siempre los ojos azules: el pelo es blanco por KIT, y los ojos, azules por TYR.",
@@ -1215,5 +1235,85 @@
     "es": "La longitud del pelo la fija otro gen en otra célula, el folículo, no la célula de pigmento: un gato de pelo largo puede llevar cualquier color. Es la explicación general, con datos del ratón; ningún estudio con gatos lo ha comprobado.",
     "en": "Hair length is set by another gene in another cell, the follicle, not the pigment cell: a long-haired cat can carry any colour. This is the general explanation, with data from the mouse; no study of cats has tested it.",
     "sources": ["R86", "research 11.3"]
+  },
+  "genePages.sections.label": {
+    "es": "En esta página",
+    "en": "On this page",
+    "sources": ["research 10.1"]
+  },
+  "genePages.alleles.assembly": {
+    "es": "en el ensamblaje anterior, {assembly}",
+    "en": "on the previous assembly, {assembly}",
+    "sources": ["R78", "research 10.2"]
+  },
+  "genePages.interactions.differ": {
+    "es": "Estos gatos difieren en {loci}.",
+    "en": "These differ at {loci}.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.interactions.and": {
+    "es": "{first} y en {second}",
+    "en": "{first} and {second}",
+    "sources": ["research 10.1"]
+  },
+  "genePages.drawings.failed": {
+    "es": "No se han podido descargar los dibujos de los gatos. Vuelve a cargar la página para verlos.",
+    "en": "The drawings of the cats could not be downloaded. Reload the page to see them.",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.title": {
+    "es": "Cómo leer las páginas de los genes · Genes · Genética del pelaje del gato",
+    "en": "How to read the gene pages · Genes · Cat coat genetics",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.heading": {
+    "es": "Cómo leer las páginas de los genes",
+    "en": "How to read the gene pages",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.link": {
+    "es": "Cómo leer esta página: qué es un gen, los nombres de los cambios del ADN y cuán seguro es cada dato",
+    "en": "How to read this page: what a gene is, the names of the changes in the DNA, and how sure each statement is",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.gene": {
+    "es": "Las dos acepciones de «gen»",
+    "en": "The two meanings of \"gene\"",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.notation": {
+    "es": "Cómo se nombran los cambios del ADN",
+    "en": "How the changes in the DNA are named",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.certainty": {
+    "es": "Cuán seguro es cada dato",
+    "en": "How sure each statement is",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.dominance": {
+    "es": "Por qué un alelo domina sobre otro",
+    "en": "Why one allele is dominant over another",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.epistasis": {
+    "es": "Cómo actúan los loci entre sí",
+    "en": "How the loci work together",
+    "sources": ["research 10.1"]
+  },
+  "genePages.guide.toDominance": {
+    "es": "Por qué un alelo que pierde su función suele ser recesivo",
+    "en": "Why an allele that loses its function is usually recessive",
+    "sources": ["research 11.1"]
+  },
+  "genePages.guide.toEpistasis": {
+    "es": "Cómo un locus oculta a otro",
+    "en": "How one locus hides another",
+    "sources": ["research 11.3"]
+  },
+  "genePages.guide.toMarks": {
+    "es": "qué significan las marcas",
+    "en": "what the marks mean",
+    "sources": ["research 10.1"]
   }
 }

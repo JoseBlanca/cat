@@ -82,7 +82,7 @@
       "marks": ["unverified"]
     }
   ],
-  "hiddenByWhite": true,
+  "background": "genePages.drawings.background",
   "variation": [
     {
       "genotype": {},

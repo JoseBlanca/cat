@@ -30,7 +30,12 @@ import {
 } from "../../core/loci.ts";
 import type { AlleleSymbol } from "../../core/lociData.ts";
 import type { WhiteNameClass } from "../../core/phenotype.ts";
-import { EYE_OUTCOMES, type EyeOutcome } from "../../core/phenotypeData.ts";
+import {
+  EYE_OUTCOMES,
+  type EyeOutcome,
+  WHITE_NAME_CLASSES,
+} from "../../core/phenotypeData.ts";
+import { isSeed, type Seed } from "../../core/rng.ts";
 import { fail, ok, type Result } from "../../core/result.ts";
 
 /** How sure a statement is: the research's own labels (`gene-pages.md`, section 3). */
@@ -39,6 +44,7 @@ export const MARKS = [
   "stated",
   "review",
   "inferred",
+  "suggested",
   "analogy",
   "proposal",
   "registry",
@@ -109,6 +115,8 @@ export interface Variant {
   readonly marks: readonly Mark[];
   /** Where it comes from. */
   readonly sources: readonly SourceId[];
+  /** The assembly of a g. name not on Fca126, O's deletion alone. */
+  readonly assembly?: "felCat9";
 }
 
 /** A row of the allele table for an allele of the builder. */
@@ -158,10 +166,14 @@ export type Location =
   | {
       /** Mapped by linkage alone: `genePages.I.location`. */
       readonly kind: "mappedOnly";
+      /** The marks of that text. */
+      readonly marks: readonly Mark[];
     }
   | {
       /** Not mapped: `genePages.Sp.location`. */
       readonly kind: "unknown";
+      /** The marks of that text. */
+      readonly marks: readonly Mark[];
     };
 
 /** The molecular gene of a locus, as NCBI gives it. */
@@ -203,8 +215,10 @@ export interface DrawnCat {
   readonly also?: readonly CatGenotype[];
   /** The words of its look, `genePages.look.<id>`. */
   readonly look: GenePagesKey;
+  /** The marks of its look, written after it: the W/W cat's eyes. */
+  readonly lookMarks?: readonly Mark[];
   /** The seed of its environment; present when its plan has seeded parts. */
-  readonly seed?: number;
+  readonly seed?: Seed;
   /** The class of white the seed must draw, for a cat with S. */
   readonly white?: WhiteNameClass;
   /** The eyes the seed must draw, for a cat white by W whose caption needs them. */
@@ -229,8 +243,11 @@ export interface LocusPage<L extends LocusId = LocusId> {
   readonly notes: readonly Statement[];
   /** Why one allele is dominant over another. */
   readonly dominance: readonly Statement[];
-  /** Whether a white cat hides this locus: the line of `genePages.interactions.hiddenBy`. */
-  readonly hiddenByWhite: boolean;
+  /**
+   * The sentence above the cats of its typical variation,
+   * `genePages.drawings.background`, O's `.backgroundO`, C's `.backgroundC`.
+   */
+  readonly background: GenePagesKey;
   /** The cats of the typical variation, one per class, in order of dominance. */
   readonly variation: readonly DrawnCat[];
 }
@@ -262,12 +279,35 @@ export interface Interaction {
   readonly rows: readonly InteractionRow[];
 }
 
+/**
+ * The line that says a white cat hides the locus,
+ * `genePages.interactions.hiddenBy`, with its marks on every page, and
+ * the marks of the pages that differ, O's (`gene-pages.md`, section 1).
+ */
+export interface HiddenByLine extends Statement {
+  readonly marksAt: Readonly<Partial<Record<LocusId, readonly Mark[]>>>;
+}
+
 /** The statements every page shows, `src/data/genePages/common.json`. */
 export interface GenePagesCommon {
   /** The general principle of dominance, before the locus's statements. */
   readonly dominanceIntro: Statement;
   /** The sentence on epistasis, before the interactions. */
   readonly interactionsIntro: Statement;
+  /** The line on white, where the core says that white hides the locus. */
+  readonly hiddenBy: HiddenByLine;
+}
+
+/** The seed of a cat with no seed in the data, whose plan has no seeded part. */
+const DEFAULT_SEED: Seed = 1;
+
+/**
+ * The seed a cat is drawn with: the data's, or 1 for a cat whose plan
+ * has no seeded part (`gene-pages.md`, section 1). The page and the data
+ * test both read it here.
+ */
+export function seedOf(cat: DrawnCat): Seed {
+  return cat.seed ?? DEFAULT_SEED;
 }
 
 /**
@@ -356,9 +396,9 @@ export function readLocusPage<L extends LocusId>(
   if (!notes.ok) return notes;
   const dominance = readStatements(json["dominance"], "dominance");
   if (!dominance.ok) return dominance;
-  const hiddenByWhite = json["hiddenByWhite"];
-  if (typeof hiddenByWhite !== "boolean") {
-    return invalid("hiddenByWhite", hiddenByWhite);
+  const background = json["background"];
+  if (!isOneOf(BACKGROUNDS, background)) {
+    return invalid("background", background);
   }
   const variation = readList(json["variation"], "variation", readCat);
   if (!variation.ok) return variation;
@@ -370,7 +410,7 @@ export function readLocusPage<L extends LocusId>(
     alleles: alleles.value,
     notes: notes.value,
     dominance: dominance.value,
-    hiddenByWhite,
+    background,
     variation: variation.value,
   });
 }
@@ -399,10 +439,42 @@ export function readCommon(
     "interactionsIntro",
   );
   if (!interactionsIntro.ok) return interactionsIntro;
+  const hiddenBy = readHiddenBy(json["hiddenBy"]);
+  if (!hiddenBy.ok) return hiddenBy;
   return ok({
     dominanceIntro: dominanceIntro.value,
     interactionsIntro: interactionsIntro.value,
+    hiddenBy: hiddenBy.value,
   });
+}
+
+function readHiddenBy(raw: unknown): Read<HiddenByLine> {
+  const path = "hiddenBy";
+  if (!isObject(raw)) return fail({ kind: "notAnObject", path });
+  const problem = fieldsProblem(
+    raw,
+    ["text", "marks", "marksAt"],
+    [],
+    "hiddenBy.",
+  );
+  if (problem !== null) return fail(problem);
+  const statement = readStatement(
+    { text: raw["text"], marks: raw["marks"] },
+    path,
+  );
+  if (!statement.ok) return statement;
+  const marksAtRaw = raw["marksAt"];
+  if (!isObject(marksAtRaw))
+    return fail({ kind: "notAnObject", path: "hiddenBy.marksAt" });
+  const marksAt: Partial<Record<LocusId, readonly Mark[]>> = {};
+  for (const [locus, marksRaw] of Object.entries(marksAtRaw)) {
+    if (!isOneOf(LOCI, locus))
+      return invalid(at("hiddenBy.marksAt", locus), locus);
+    const marks = readMarks(marksRaw, at("hiddenBy.marksAt", locus));
+    if (!marks.ok) return marks;
+    marksAt[locus] = marks.value;
+  }
+  return ok({ ...statement.value, marksAt });
 }
 
 /** A JSON object, read field by field. */
@@ -419,7 +491,7 @@ const PAGE_FIELDS = [
   "alleles",
   "notes",
   "dominance",
-  "hiddenByWhite",
+  "background",
   "variation",
 ] as const;
 const GENE_FIELDS = [
@@ -462,12 +534,27 @@ const EXTRA_ROW_FIELDS = [
 ] as const;
 const SYMBOL_FIELDS = ["base", "sup"] as const;
 const CAT_FIELDS = ["genotype", "look"] as const;
-const CAT_OPTIONAL = ["also", "seed", "white", "eyes", "notes"] as const;
+const CAT_OPTIONAL = [
+  "also",
+  "lookMarks",
+  "seed",
+  "white",
+  "eyes",
+  "notes",
+] as const;
 const ROW_FIELDS = ["cats", "alike"] as const;
 const INTERACTION_FIELDS = ["id", "loci", "heading", "text", "rows"] as const;
-const COMMON_FIELDS = ["dominanceIntro", "interactionsIntro"] as const;
+const COMMON_FIELDS = [
+  "dominanceIntro",
+  "interactionsIntro",
+  "hiddenBy",
+] as const;
+const BACKGROUNDS = [
+  "genePages.drawings.background",
+  "genePages.drawings.backgroundO",
+  "genePages.drawings.backgroundC",
+] as const;
 const COMPLEMENTS = ["XX", "XY", "XXY"] as const;
-const WHITE_CLASSES = ["low", "bicolour", "high"] as const;
 const RECORDS = ["NM", "XM"] as const;
 const STRANDS = ["+", "-"] as const;
 
@@ -617,8 +704,10 @@ function readLocation(raw: unknown): Read<Location> {
   if (!isObject(raw)) return fail({ kind: "notAnObject", path: "location" });
   const kind = raw["kind"];
   if (kind === "mappedOnly" || kind === "unknown") {
-    const problem = fieldsProblem(raw, ["kind"], [], "location.");
-    return problem === null ? ok({ kind }) : fail(problem);
+    const problem = fieldsProblem(raw, ["kind", "marks"], [], "location.");
+    if (problem !== null) return fail(problem);
+    const marks = readMarks(raw["marks"], "location.marks");
+    return marks.ok ? ok({ kind, marks: marks.value }) : marks;
   }
   if (kind !== "known") return invalid("location.kind", kind);
   const problem = fieldsProblem(raw, KNOWN_FIELDS, [], "location.");
@@ -634,7 +723,7 @@ function readLocation(raw: unknown): Read<Location> {
 
 function readVariant(raw: unknown, path: string): Read<Variant> {
   if (!isObject(raw)) return fail({ kind: "notAnObject", path });
-  const problem = fieldsProblem(raw, VARIANT_FIELDS, [], `${path}.`);
+  const problem = fieldsProblem(raw, VARIANT_FIELDS, ["assembly"], `${path}.`);
   if (problem !== null) return fail(problem);
   const { name, c, g, p, kind, published, omiaVariant, inReference, sources } =
     raw;
@@ -657,7 +746,7 @@ function readVariant(raw: unknown, path: string): Read<Variant> {
   if (!isTextList(sources) || sources.length === 0) {
     return invalid(at(path, "sources"), sources);
   }
-  return ok({
+  const variant: Variant = {
     name,
     c,
     g,
@@ -668,7 +757,11 @@ function readVariant(raw: unknown, path: string): Read<Variant> {
     inReference,
     marks: marks.value,
     sources,
-  });
+  };
+  if (!Object.hasOwn(raw, "assembly")) return ok(variant);
+  const assembly = raw["assembly"];
+  if (assembly !== "felCat9") return invalid(at(path, "assembly"), assembly);
+  return ok({ ...variant, assembly });
 }
 
 function readAlleleRow<L extends LocusId>(
@@ -816,16 +909,21 @@ function readCat(raw: unknown, path: string): Read<DrawnCat> {
     if (!also.ok) return also;
     cat = { ...cat, also: also.value };
   }
+  if (Object.hasOwn(raw, "lookMarks")) {
+    const lookMarks = readMarks(raw["lookMarks"], at(path, "lookMarks"));
+    if (!lookMarks.ok) return lookMarks;
+    cat = { ...cat, lookMarks: lookMarks.value };
+  }
   if (Object.hasOwn(raw, "seed")) {
     const seed = raw["seed"];
-    if (typeof seed !== "number" || !Number.isSafeInteger(seed) || seed < 0) {
+    if (typeof seed !== "number" || !isSeed(seed)) {
       return invalid(at(path, "seed"), seed);
     }
     cat = { ...cat, seed };
   }
   if (Object.hasOwn(raw, "white")) {
     const white = raw["white"];
-    if (!isOneOf(WHITE_CLASSES, white))
+    if (!isOneOf(WHITE_NAME_CLASSES, white))
       return invalid(at(path, "white"), white);
     cat = { ...cat, white };
   }

@@ -1,5 +1,7 @@
 /**
- * The content every gene page reads, checked once when the page loads:
+ * The content every gene page reads, checked the first time a page asks
+ * for it, while it is drawn, under its error boundary, so that a refused
+ * file shows the error bar and not a blank page:
  * the interactions, `src/data/genePages/interactions.json`, and the two
  * statements every page shows, `common.json`; and the reading of a
  * locus's own file, which its entry imports. A file refused is a defect
@@ -30,17 +32,26 @@ function accepted<T>(read: Result<T, GenePagesDataError>, file: string): T {
   return read.value;
 }
 
-/** Every interaction, each shown on the pages of its loci. */
-export const INTERACTIONS: readonly Interaction[] = accepted(
-  readInteractions(interactionsJson),
-  "interactions.json",
-);
+let interactionsRead: readonly Interaction[] | null = null;
+let commonRead: GenePagesCommon | null = null;
 
-/** The statements every page shows. */
-export const COMMON: GenePagesCommon = accepted(
-  readCommon(commonJson),
-  "common.json",
-);
+/**
+ * Every interaction, each shown on the pages of its loci; read the first
+ * time a page asks, while it is drawn, under its error boundary.
+ */
+export function genePagesInteractions(): readonly Interaction[] {
+  interactionsRead ??= accepted(
+    readInteractions(interactionsJson),
+    "interactions.json",
+  );
+  return interactionsRead;
+}
+
+/** The statements every page shows; read the first time a page asks. */
+export function genePagesCommon(): GenePagesCommon {
+  commonRead ??= accepted(readCommon(commonJson), "common.json");
+  return commonRead;
+}
 
 /** The page of `locus`, read from its file `json`; a defect when refused. */
 export function locusPage<L extends LocusId>(

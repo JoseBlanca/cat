@@ -121,7 +121,7 @@
       "abstractOnly": true
     }
   ],
-  "hiddenByWhite": false,
+  "background": "genePages.drawings.background",
   "variation": [
     {
       "genotype": {},

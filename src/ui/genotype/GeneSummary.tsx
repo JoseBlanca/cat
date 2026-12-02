@@ -112,6 +112,7 @@ export function GeneSummary({
           label={heading}
           name={heading}
           newTab={formatMessage(ui["glossary.newTab"], language)}
+          newTabIn="description"
         />
       </Heading>
       <p className={classOf(styles, "thisCat")}>

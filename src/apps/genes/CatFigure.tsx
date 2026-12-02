@@ -6,7 +6,8 @@
  * The drawing inside is one image, named "Drawing 2 of 5", not the
  * caption again, and described by `describeCat` of its phenotype. The cat
  * is drawn from its genotype through the chain with the seed of the
- * data, 1 where the data gives none (`gene-pages.md`, section 1).
+ * data, 1 where the data gives none (`seedOf`, `gene-pages.md`, section
+ * 1); a look with marks, the W/W cat's, is followed by them.
  */
 import type { ReactElement } from "react";
 import { phenotype } from "../../core/phenotype.ts";
@@ -22,14 +23,11 @@ import {
   plainMessage,
 } from "../../ui/text/formatMessage.tsx";
 import type { LocusId } from "../../core/loci.ts";
-import { type CatGenotype, type DrawnCat, genotypeOf } from "./data.ts";
+import { type CatGenotype, type DrawnCat, genotypeOf, seedOf } from "./data.ts";
 import styles from "./GenesPage.module.css";
 import { LazyCat } from "./LazyCat.tsx";
-import type { PageTexts } from "./pageTexts.tsx";
+import { marksText, type PageTexts } from "./pageTexts.tsx";
 import { StatementText } from "./StatementText.tsx";
-
-/** The seed of a cat with no seed in the data: its plan has no seeded part. */
-const DEFAULT_SEED = 1;
 
 /** The line under a cat for each kind of part its seed drew. */
 const CHANCE_LINES: Readonly<Record<SeededPart, string>> = {
@@ -86,7 +84,7 @@ export function CatFigure({
 }: CatFigureProps): ReactElement {
   const { say } = texts;
   const drawn = phenotype(reactionNorm(genotypeOf(cat.genotype)), {
-    seed: cat.seed ?? DEFAULT_SEED,
+    seed: seedOf(cat),
   });
   const plan = planCat(drawn, catPalette());
   const genotypes = joinMessages(
@@ -96,6 +94,7 @@ export function CatFigure({
     ", ",
   );
   const chance = [...new Set(plan.seeded.map((part) => CHANCE_LINES[part]))];
+  const lookMarks = marksText(texts, cat.lookMarks ?? []);
   return (
     <figure className={classOf(styles, "figure")}>
       <div className={classOf(styles, "stage")}>
@@ -116,6 +115,12 @@ export function CatFigure({
             say("genePages.drawings.cat", { genotypes, look: say(cat.look) })
               .node
           }
+          {lookMarks !== null && (
+            <>
+              {" "}
+              <span className={classOf(styles, "marks")}>{lookMarks.node}</span>
+            </>
+          )}
         </p>
         {(cat.notes ?? []).map((note) => (
           <StatementText key={note.text} statement={note} texts={texts} />

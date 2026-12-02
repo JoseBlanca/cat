@@ -170,29 +170,36 @@
       "marks": ["stated", "shown", "unverified"]
     }
   ],
-  "hiddenByWhite": false,
+  "background": "genePages.drawings.backgroundC",
   "variation": [
     {
-      "genotype": {},
+      "genotype": {
+        "A": ["a", "a"]
+      },
       "also": [
         {
+          "A": ["a", "a"],
           "C": ["C", "cb"]
         },
         {
+          "A": ["a", "a"],
           "C": ["C", "cs"]
         },
         {
+          "A": ["a", "a"],
           "C": ["C", "c"]
         }
       ],
-      "look": "genePages.look.tabby"
+      "look": "genePages.look.solidBlack"
     },
     {
       "genotype": {
+        "A": ["a", "a"],
         "C": ["cb", "cb"]
       },
       "also": [
         {
+          "A": ["a", "a"],
           "C": ["cb", "c"]
         }
       ],
@@ -206,20 +213,23 @@
     },
     {
       "genotype": {
+        "A": ["a", "a"],
         "C": ["cb", "cs"]
       },
       "look": "genePages.look.mink"
     },
     {
       "genotype": {
+        "A": ["a", "a"],
         "C": ["cs", "cs"]
       },
       "also": [
         {
+          "A": ["a", "a"],
           "C": ["cs", "c"]
         }
       ],
-      "look": "genePages.look.tabbyPoint",
+      "look": "genePages.look.sealPoint",
       "notes": [
         {
           "text": "genePages.C.dominance.5",
@@ -229,6 +239,7 @@
     },
     {
       "genotype": {
+        "A": ["a", "a"],
         "C": ["c", "c"]
       },
       "look": "genePages.look.albino"

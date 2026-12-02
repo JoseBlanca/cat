@@ -20,14 +20,14 @@ import type { Texts } from "./pageTexts.tsx";
 /**
  * Draws the page of `locus` from its content, `src/data/genePages/<LOCUS>.json`,
  * and its texts, `src/data/i18n/genePages/<LOCUS>.json`. The content is
- * checked first; a file refused is a defect.
+ * checked as the page is drawn; a file refused is a defect, which the
+ * error bar shows.
  */
 export function startGenePage(
   locus: LocusId,
   content: unknown,
   texts: Texts,
 ): void {
-  const page = locusPage(locus, content);
   const title = (language: Language): string =>
     formatMessage(genePages["genePages.page.title"], language, {
       locus: formatMessage(locusLabelEntry(locus), language),
@@ -35,8 +35,16 @@ export function startGenePage(
   mountPage({
     titles: { es: title("es"), en: title("en") },
     heading: (language) => locusHeading(locus, language).text,
+    // The content is read while the page is drawn, under its error
+    // boundary, so that a refused file shows the error bar (page.md,
+    // section 13).
     page: (language) => (
-      <GenePage locus={locus} page={page} texts={texts} language={language} />
+      <GenePage
+        locus={locus}
+        page={locusPage(locus, content)}
+        texts={texts}
+        language={language}
+      />
     ),
   });
 }

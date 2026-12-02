@@ -38,12 +38,16 @@ let frames: FrameRequestCallback[] = [];
 /** How many times the code of the drawing was asked for, and its arrival. */
 let loads = 0;
 let arrive: () => void = () => undefined;
+let failLoad: () => void = () => undefined;
 
 vi.mock("./catLoader.ts", () => ({
   loadCat: (): Promise<void> => {
     loads += 1;
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       arrive = resolve;
+      failLoad = () => {
+        reject(new Error("the download failed"));
+      };
     });
   },
 }));
@@ -145,7 +149,7 @@ describe("the lazy drawing", () => {
     expect(drawn).toBe(false);
   });
 
-  test("a place not near the window waits, and loads nothing", async () => {
+  test("a place reported as not near the window is not drawn and starts no download", async () => {
     const { drawWhenNear } = await scheduler();
     const place = newPlace();
     let drawn = false;
@@ -156,5 +160,65 @@ describe("the lazy drawing", () => {
     expect(frames).toEqual([]);
     expect(loads).toBe(0);
     expect(drawn).toBe(false);
+  });
+
+  test("a download that fails is tried again by the next place to come near", async () => {
+    const { drawWhenNear } = await scheduler();
+    const [first, second] = [newPlace(), newPlace()];
+    const drawn: string[] = [];
+    drawWhenNear(first, () => drawn.push("first"));
+    drawWhenNear(second, () => drawn.push("second"));
+    report?.([{ target: first, isIntersecting: true }]);
+    expect(loads).toBe(1);
+    failLoad();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(frames).toEqual([]);
+    report?.([{ target: second, isIntersecting: true }]);
+    expect(loads).toBe(2);
+    await codeArrives();
+    nextFrame();
+    nextFrame();
+    expect(drawn).toEqual(["first", "second"]);
+  });
+
+  test("once the page has loaded, the code is loaded after a pause, and a failure there is caught", async () => {
+    vi.useFakeTimers();
+    try {
+      const rejections: unknown[] = [];
+      const onRejection = (event: PromiseRejectionEvent): void => {
+        rejections.push(event.reason);
+      };
+      window.addEventListener("unhandledrejection", onRejection);
+      const { drawWhenNear } = await scheduler();
+      drawWhenNear(newPlace(), () => undefined);
+      // jsdom's document has loaded, so the pause starts at once.
+      expect(loads).toBe(0);
+      vi.runAllTimers();
+      expect(loads).toBe(1);
+      failLoad();
+      await vi.runAllTimersAsync();
+      window.removeEventListener("unhandledrejection", onRejection);
+      expect(rejections).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("before the page prints, every place still waiting is drawn at once", async () => {
+    vi.useFakeTimers();
+    try {
+      const { drawWhenNear } = await scheduler();
+      const drawn: number[] = [];
+      for (const index of [0, 1, 2]) {
+        drawWhenNear(newPlace(), () => drawn.push(index));
+      }
+      vi.runAllTimers();
+      await codeArrives();
+      window.dispatchEvent(new Event("beforeprint"));
+      expect(drawn).toEqual([0, 1, 2]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

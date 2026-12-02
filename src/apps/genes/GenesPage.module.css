@@ -156,3 +156,23 @@
 .source {
   overflow-wrap: anywhere;
 }
+
+/* The list of the page's sections, under its heading (page.md, section
+   13): a line of links that wraps. */
+.sectionList ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line that says the drawings could not be downloaded. */
+.failure {
+  max-inline-size: var(--measure);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-alert-border);
+  border-radius: var(--radius-md);
+  background: var(--color-alert);
+}

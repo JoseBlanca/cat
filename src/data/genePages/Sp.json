@@ -1,7 +1,8 @@
 {
   "gene": null,
   "location": {
-    "kind": "unknown"
+    "kind": "unknown",
+    "marks": []
   },
   "omia": [],
   "about": [
@@ -40,7 +41,7 @@
       "marks": ["assumed", "classical"]
     }
   ],
-  "hiddenByWhite": true,
+  "background": "genePages.drawings.background",
   "variation": [
     {
       "genotype": {

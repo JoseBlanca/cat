@@ -1,7 +1,8 @@
 {
   "gene": null,
   "location": {
-    "kind": "mappedOnly"
+    "kind": "mappedOnly",
+    "marks": ["shown"]
   },
   "omia": ["001438-9685", "001584-9685"],
   "about": [
@@ -39,7 +40,7 @@
       "marks": ["unverified"]
     }
   ],
-  "hiddenByWhite": true,
+  "background": "genePages.drawings.background",
   "variation": [
     {
       "genotype": {

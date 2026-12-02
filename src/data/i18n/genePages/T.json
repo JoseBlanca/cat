@@ -50,7 +50,7 @@
     "sources": ["research 10.14", "research 11.5"]
   },
   "genePages.T.dominance.1": {
-    "es": "{TM}/{tb} se ve como {TM}/{TM}, rayado: de los mismos gatos, los 51 rayados llevaban ninguna o una copia de S59* o W841*.",
+    "es": "{TM}/{tb} se ve como {TM}/{TM}, rayado: de los mismos gatos, los 51 rayados no llevaban ninguna copia de S59* o W841*, o llevaban una.",
     "en": "{TM}/{tb} looks like {TM}/{TM}, mackerel: of the same cats, all 51 mackerel ones carried no copy or one of S59* or W841*.",
     "sources": ["R13", "research 11.2"]
   },

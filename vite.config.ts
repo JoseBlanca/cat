@@ -43,6 +43,7 @@ export default defineConfig({
     index: page("index"),
     builder: page("builder"),
     genes: page("genes"),
+    guide: page("guide"),
     ...genePages,
     404: page("404"),
   },

@@ -520,6 +520,10 @@
         "marks": ["shown"]
       },
       {
+        "text": "genePages.interaction.eyesUnderWhite.dose",
+        "marks": ["suggested"]
+      },
+      {
         "text": "genePages.interaction.eyesUnderWhite.2",
         "marks": ["inferred"]
       }

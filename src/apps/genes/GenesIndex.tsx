@@ -1,27 +1,24 @@
 /**
  * The index of the gene pages, at /cat_coat/genes/
- * (`docs/specs/apps/genes/page.md`, section 3): the header, the heading
- * and two paragraphs, the two meanings of "gene" and what a page holds;
+ * (`docs/specs/apps/genes/page.md`, sections 3 and 12): the header, the
+ * heading, the link to the page of explanations and what a page holds;
  * then the loci in the blocks of the builder's editor, each a link named
- * by the locus, with its gene and chromosome and what is known of it. No
- * cat.
+ * by the locus, with its gene and chromosome. No cat.
  */
 import type { ReactElement } from "react";
 import genePages from "../../data/i18n/genePages.json";
-import genes from "../../data/i18n/genes.json";
 import ui from "../../data/i18n/ui.json";
 import type { LocusId } from "../../core/loci.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { LOCUS_BLOCKS } from "../../ui/genotype/blocks.ts";
 import type { Language } from "../../ui/language.ts";
 import { lociData } from "../../ui/lociData.ts";
-import { genePageHref } from "../../ui/siteLinks.ts";
+import { genePageHref, guideHref } from "../../ui/siteLinks.ts";
 import {
   formatMessage,
   type Message,
   type MessageValues,
 } from "../../ui/text/formatMessage.tsx";
-import { glossaryTerms } from "../../ui/text/glossary.tsx";
 import { locusHeading } from "./locusHeading.ts";
 import { GenesHeader } from "./GenesHeader.tsx";
 import styles from "./GenesPage.module.css";
@@ -37,38 +34,32 @@ function geneName(symbol: string): Message {
 }
 
 /**
- * The line of a locus: its gene and chromosome, and, for a locus whose
- * gene is known, what is known of it, "Gene TYR, chromosome D1. What is
- * known: gene and variant known."; for a locus whose gene is not known,
- * the line alone, which already says what is known, "Gene unknown;
- * mapped to chromosome D2."
+ * The line of a locus: its gene and chromosome, "Gene TYR, chromosome
+ * D1.", or, for a locus whose gene is not known, where it is, "Gene
+ * unknown; mapped to chromosome D2."; what is known of it is not on the
+ * index (the owner, 2 December 2026).
  */
 function locusLine(locus: LocusId, language: Language): Message {
-  const { gene, chromosome, status } = lociData()[locus];
+  const { gene, chromosome } = lociData()[locus];
   const say = (
     entry: { es: string; en: string },
     values: MessageValues = {},
   ): Message => formatMessage(entry, language, values);
-  if (gene !== null) {
-    return say(genePages["genePages.index.item"], {
-      gene: say(genePages["genes.line.known"], {
-        gene: geneName(gene),
-        chromosome: chromosome ?? "",
-      }),
-      status: say(genePages[`genes.status.${status}`]),
-    });
-  }
-  return say(genePages["genePages.index.itemPlace"], {
+  return say(genePages["genePages.index.item"], {
     gene:
-      chromosome !== null
-        ? say(genePages["genes.line.mappedOnly"], { chromosome })
-        : say(genePages["genes.line.unknown"]),
+      gene !== null
+        ? say(genePages["genes.line.known"], {
+            gene: geneName(gene),
+            chromosome: chromosome ?? "",
+          })
+        : chromosome !== null
+          ? say(genePages["genes.line.mappedOnly"], { chromosome })
+          : say(genePages["genes.line.unknown"]),
   });
 }
 
 /** The index of the gene pages. */
 export function GenesIndex({ language }: GenesIndexProps): ReactElement {
-  const terms = glossaryTerms(language);
   return (
     <>
       <GenesHeader language={language} onIndex />
@@ -79,10 +70,9 @@ export function GenesIndex({ language }: GenesIndexProps): ReactElement {
             {genePages["genePages.index.heading"][language]}
           </h1>
           <p className={classOf(styles, "text")}>
-            {
-              formatMessage(genes["genes.panel.intro"], language, {}, terms)
-                .node
-            }
+            <a href={guideHref(language)}>
+              {genePages["genePages.guide.link"][language]}
+            </a>
           </p>
           <p className={classOf(styles, "text")}>
             {genePages["genePages.index.intro"][language]}

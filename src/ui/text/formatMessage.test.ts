@@ -22,3 +22,36 @@ describe("the marks of a message", () => {
     );
   });
 });
+
+describe("a term and the punctuation after it", () => {
+  const terms = {
+    term: (id: string) => ({ node: `[${id}]`, text: id }),
+  };
+
+  test("a word joiner keeps the punctuation on the term's line, and the text is unchanged", () => {
+    const message = formatMessage(
+      {
+        es: "un {term:frameshift}: desde ahí",
+        en: "a {term:frameshift}: from there",
+      },
+      "es",
+      {},
+      terms,
+    );
+    expect(message.node).toEqual(["un ", expect.anything(), "⁠: desde ahí"]);
+    expect(message.text).toBe("un frameshift: desde ahí");
+  });
+
+  test("a word after a term is left as it is", () => {
+    const message = formatMessage(
+      {
+        es: "la {term:intron} que sigue",
+        en: "the {term:intron} that follows",
+      },
+      "en",
+      {},
+      terms,
+    );
+    expect(message.node).toEqual(["the ", expect.anything(), " that follows"]);
+  });
+});

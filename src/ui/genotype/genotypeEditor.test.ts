@@ -699,7 +699,7 @@ describe("the locus the user moved to (section 7)", () => {
       aNarrow?.getAttribute("aria-controls") ?? "",
     );
     expect(summary?.querySelector("h4 > a")?.getAttribute("aria-label")).toBe(
-      "Locus A (agouti) (opens in a new tab)",
+      "Locus A (agouti)",
     );
     expect(group("A (agouti)").contains(summary)).toBe(true);
     act(() => {
@@ -846,9 +846,13 @@ describe("the summary of a gene", () => {
       expect(link).toBe(links[0]);
       expect(link?.getAttribute("href")).toBe("/cat_coat/gene/C/?lang=en");
       expect(link?.getAttribute("target")).toBe("_blank");
-      expect(link?.getAttribute("aria-label")).toBe(
-        "Locus C (colour) (opens in a new tab)",
-      );
+      // The heading is announced by the locus's name alone; that the link
+      // opens a tab is its description (page.md, section 13).
+      expect(link?.getAttribute("aria-label")).toBe("Locus C (colour)");
+      expect(
+        document.getElementById(link?.getAttribute("aria-describedby") ?? "")
+          ?.textContent,
+      ).toBe("(opens in a new tab)");
       draw(
         createElement(GeneSummary, {
           locus: "KIT",
@@ -859,9 +863,11 @@ describe("the summary of a gene", () => {
       );
       const spanish = container.querySelector("h4 > a");
       expect(spanish?.getAttribute("href")).toBe("/cat_coat/gene/KIT/?lang=es");
-      expect(spanish?.getAttribute("aria-label")).toBe(
-        "Locus KIT (blanco) (se abre en una pestaña nueva)",
-      );
+      expect(spanish?.getAttribute("aria-label")).toBe("Locus KIT (blanco)");
+      expect(
+        document.getElementById(spanish?.getAttribute("aria-describedby") ?? "")
+          ?.textContent,
+      ).toBe("(se abre en una pestaña nueva)");
     } finally {
       vi.unstubAllEnvs();
     }

@@ -9,7 +9,10 @@
  * 50 ms of a long task; one took 18 ms. The code that draws a cat comes
  * apart from the page's (`catLoader.ts`): its loading starts when the
  * first place comes near the window, or once the page has loaded, and
- * no cat is drawn before it has come.
+ * no cat is drawn before it has come. A download that fails is said by
+ * the page, not as an error of the code, and the next place to come
+ * near tries again; before the page prints, every cat still waiting is
+ * drawn (`page.md`, section 13).
  */
 import { loadCat } from "./catLoader.ts";
 
@@ -28,7 +31,7 @@ let observer: IntersectionObserver | null = null;
 let codeReady = false;
 let codeAwaited = false;
 
-/** Whether the loading after the page's own load is set. */
+/** Whether the loading after the page's own load, and the drawing before printing, are set. */
 let preloadSet = false;
 
 /** The observer of every place, made with the first one. */
@@ -65,12 +68,17 @@ function askFrame(): void {
   if (!codeReady) {
     if (!codeAwaited) {
       codeAwaited = true;
-      // A failure to load reaches the window's unhandledrejection, and the
-      // page's error bar.
-      void loadCat().then(() => {
-        codeReady = true;
-        askFrame();
-      });
+      loadCat().then(
+        () => {
+          codeReady = true;
+          askFrame();
+        },
+        () => {
+          // The page says the download failed (catLoader.ts); the next
+          // place to come near asks again.
+          codeAwaited = false;
+        },
+      );
     }
     return;
   }
@@ -86,13 +94,33 @@ function preloadAfterLoad(): void {
   preloadSet = true;
   const preload = (): void => {
     setTimeout(() => {
-      void loadCat();
+      // A failure is said by the page, from the loader's store.
+      loadCat().then(
+        () => {
+          codeReady = true;
+        },
+        () => undefined,
+      );
     }, 0);
   };
+  window.addEventListener("beforeprint", drawAllNow);
   if (document.readyState === "complete") {
     preload();
   } else {
     window.addEventListener("load", preload, { once: true });
+  }
+}
+
+/**
+ * Before the page prints, draws every place still waiting, at once, so
+ * that a printed page or a PDF has no empty boxes; when the code of the
+ * drawing has not come, there is nothing to draw them with.
+ */
+function drawAllNow(): void {
+  if (!codeReady) return;
+  for (const [place, draw] of [...waiting]) {
+    forget(place);
+    draw();
   }
 }
 

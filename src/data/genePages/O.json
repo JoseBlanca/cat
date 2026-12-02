@@ -37,7 +37,8 @@
           "omiaVariant": 1752,
           "inReference": true,
           "marks": ["stated", "unverified"],
-          "sources": ["R1", "R2", "R78", "research 10.2", "research 10.14"]
+          "sources": ["R1", "R2", "R78", "research 10.2", "research 10.14"],
+          "assembly": "felCat9"
         }
       ]
     },
@@ -78,7 +79,7 @@
       "marks": ["unverified"]
     }
   ],
-  "hiddenByWhite": true,
+  "background": "genePages.drawings.backgroundO",
   "variation": [
     {
       "genotype": {

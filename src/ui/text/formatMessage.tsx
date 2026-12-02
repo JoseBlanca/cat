@@ -162,6 +162,12 @@ function tagNode(tag: Tag, key: number, children: ReactNode): ReactNode {
   }
 }
 
+/** U+2060, a character of no width that forbids a line break beside it. */
+const WORD_JOINER = "\u2060";
+
+/** A text that starts with punctuation, which must not begin a line. */
+const PUNCTUATION = /^[^\s\p{L}\p{N}]/u;
+
 /** The nodes and the text of a list of parts. */
 function build(
   parts: readonly Part[],
@@ -173,7 +179,15 @@ function build(
   parts.forEach((part, index) => {
     switch (part.kind) {
       case "text":
-        nodes.push(part.text);
+        // After a term, a word joiner keeps the punctuation that follows
+        // on the term's line: the term is a button, after which the
+        // browser would otherwise break, and ": desde ahí…" began a line
+        // (page.md, section 13).
+        nodes.push(
+          parts[index - 1]?.kind === "term" && PUNCTUATION.test(part.text)
+            ? `${WORD_JOINER}${part.text}`
+            : part.text,
+        );
         text += part.text;
         return;
       case "placeholder": {

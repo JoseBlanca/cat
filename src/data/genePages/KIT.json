@@ -132,6 +132,10 @@
       "marks": ["shown"]
     },
     {
+      "text": "genePages.KIT.dominance.4eyes",
+      "marks": ["suggested"]
+    },
+    {
       "text": "genePages.KIT.dominance.5",
       "marks": ["shown"]
     },
@@ -153,13 +157,14 @@
       "marks": ["analogy", "unverified"]
     }
   ],
-  "hiddenByWhite": false,
+  "background": "genePages.drawings.background",
   "variation": [
     {
       "genotype": {
         "KIT": ["W", "W"]
       },
       "look": "genePages.look.whiteTwoW",
+      "lookMarks": ["suggested"],
       "seed": 1,
       "eyes": "bothBlue"
     },

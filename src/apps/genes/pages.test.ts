@@ -60,6 +60,18 @@ describe("the HTML files of the gene pages", () => {
     expect(html).toContain('<link rel="icon" href="data:," />');
   });
 
+  test("guide/index.html loads the page of explanations, with its English title", () => {
+    const html = fileText("guide/index.html");
+    expect(html).toContain(
+      `<title>How to read the gene pages · Genes · ${shell["site.name"].en}</title>`,
+    );
+    expect(html).toContain(
+      '<script type="module" src="/src/apps/genes/guide.tsx"></script>',
+    );
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('<link rel="icon" href="data:," />');
+  });
+
   test("the build's inputs hold the index, the page of every locus and the site's 404", () => {
     const inputs = Object.values(viteConfig.input ?? {}).map((path) =>
       path.replace(ROOT.pathname, ""),
@@ -67,6 +79,7 @@ describe("the HTML files of the gene pages", () => {
     expect(inputs).toEqual(
       expect.arrayContaining([
         "genes/index.html",
+        "guide/index.html",
         ...LOCI.map((locus) => `gene/${locus}/index.html`),
         "404.html",
       ]),

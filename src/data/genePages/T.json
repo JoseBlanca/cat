@@ -87,9 +87,9 @@
       "variants": [
         {
           "name": "T139N",
-          "c": "XM_045057763.1:c.416A>C",
-          "g": "NC_058368.1:g.94477515A>C",
-          "p": "p.(N139T)",
+          "c": "XM_045057763.1:c.416=",
+          "g": "NC_058368.1:g.94477515=",
+          "p": "p.(N139=)",
           "kind": "missense",
           "published": "p.(T139N)",
           "omiaVariant": 1429,
@@ -125,7 +125,7 @@
       "marks": ["analogy"]
     }
   ],
-  "hiddenByWhite": true,
+  "background": "genePages.drawings.background",
   "variation": [
     {
       "genotype": {},

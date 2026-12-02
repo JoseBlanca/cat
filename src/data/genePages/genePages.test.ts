@@ -16,6 +16,7 @@ import {
   type CatGenotype,
   type DrawnCat,
   genotypeOf,
+  seedOf,
   type GenePagesCommon,
   type Interaction,
   type LocusPage,
@@ -37,6 +38,14 @@ import {
 } from "../../render/palette.ts";
 import { type CatPlan, planCat, samePlan } from "../../render/planCat.ts";
 import paletteJson from "../palette.json";
+import lociJson from "../loci.json";
+import { readLociData } from "../../core/lociData.ts";
+import { hiddenByWhite } from "../../apps/genes/pageFacts.ts";
+import {
+  coverage,
+  gridOfField,
+  polygon,
+} from "../../render/testing/tortieCoverage.ts";
 import sources from "../sources.json";
 import genePagesTexts from "../i18n/genePages.json";
 import genesTexts from "../i18n/genes.json";
@@ -155,6 +164,7 @@ function keysOf(locus: LocusId): string[] {
     ),
     ...(page.gene === null ? [] : [`genePages.${locus}.geneName`]),
     ...(page.location.kind === "known" ? [] : [`genePages.${locus}.location`]),
+    page.background,
   ];
 }
 
@@ -186,6 +196,7 @@ describe("every locus is covered", () => {
     expect(data.toSorted()).toEqual(
       [
         ...LOCI.map((locus) => `${locus}.json`),
+        "citations.json",
         "common.json",
         "interactions.json",
       ].toSorted(),
@@ -357,7 +368,6 @@ describe("every genotype is valid", () => {
  */
 const NAMED_VALUES: Readonly<Record<string, readonly string[]>> = {
   "genePages.page.title": ["locus"],
-  "genePages.status": ["status"],
   "genePages.molecular.length": ["length"],
   "genePages.links.gene": ["gene"],
   "genePages.links.mrna": ["accession"],
@@ -370,9 +380,11 @@ const NAMED_VALUES: Readonly<Record<string, readonly string[]>> = {
   "genePages.drawings.cat": ["genotypes", "look"],
   "genePages.drawings.image": ["n", "total"],
   "genePages.interactions.hiddenBy": ["cc", "kitPage", "cPage"],
+  "genePages.alleles.assembly": ["assembly"],
+  "genePages.interactions.differ": ["loci"],
+  "genePages.interactions.and": ["first", "second"],
   "genePages.location.known": ["chromosome", "start", "end", "strand"],
-  "genePages.index.item": ["gene", "status"],
-  "genePages.index.itemPlace": ["gene"],
+  "genePages.index.item": ["gene"],
 };
 
 /** The ids an allele placeholder may name: the builder's alleles and the others. */
@@ -636,7 +648,7 @@ const POS = String.raw`\d+(?:[+-]\d+)?`;
 const CHANGE = String.raw`(?:[ACGT]>[ACGT]|delins[ACGT]+|del|dup|ins(?:[ACGT]+|N\[\d+\])|=)`;
 const ONE = `${POS}(?:_${POS})?${CHANGE}`;
 const AA = "(?:[A-Z][a-z]{2}|[A-Z])";
-const PROTEIN_CHANGE = String.raw`(?:fs\*\d+|delins[A-Z]+|insX\[\d+\^\d+\]|ins[A-Z]+|del|dup|[A-Z*])`;
+const PROTEIN_CHANGE = String.raw`(?:fs\*\d+|delins[A-Z]+|insX\[\d+\^\d+\]|ins[A-Z]+|del|dup|[A-Z*=])`;
 const PROTEIN_ONE = String.raw`\(${AA}\d+(?:_${AA}\d+)?(?:${AA}fs\*\d+|${PROTEIN_CHANGE})\)`;
 
 /** The pattern of a c. or g. name on the accession `accession`. */
@@ -681,6 +693,7 @@ describe("the HGVS names", () => {
       "p.(S59*)",
       "p.(E345_H346delinsDN)",
       "p.[(A3G);(A420_D421insX[17^18])]",
+      "p.(N139=)",
     ]) {
       expect(good).toMatch(PROTEIN_NAME);
     }
@@ -884,13 +897,25 @@ const LOOKS: Readonly<Record<string, Expected>> = {
   },
   smoke: { ...PLAIN, colours: ["black"], patterns: ["none"], silver: "smoke" },
   cameo: { ...PLAIN, colours: ["red"], patterns: ["tabby"], silver: "silver" },
-  sepia: { ...PLAIN, restriction: "sepia", eyes: "gold" },
-  mink: { ...PLAIN, restriction: "mink", eyes: "aqua" },
-  tabbyPoint: { ...POINTED, patterns: ["tabby"] },
+  sepia: {
+    ...PLAIN,
+    colours: ["black"],
+    patterns: ["none"],
+    restriction: "sepia",
+    eyes: "gold",
+  },
+  mink: {
+    ...PLAIN,
+    colours: ["black"],
+    patterns: ["none"],
+    restriction: "mink",
+    eyes: "aqua",
+  },
+  tabbyPoint: { ...POINTED, colours: ["black"], patterns: ["tabby"] },
   sealPoint: { ...POINTED, colours: ["black"], patterns: ["none"] },
-  chocolatePoint: { ...POINTED, colours: ["chocolate"] },
+  chocolatePoint: { ...POINTED, colours: ["chocolate"], patterns: ["none"] },
   sealPointGloves: { ...POINTED, colours: ["black"], white: "gloves" },
-  redPoint: { ...POINTED, colours: ["red"] },
+  redPoint: { ...POINTED, colours: ["red"], patterns: ["tabby"] },
   albino: { coat: "albino", white: "all", eyes: "paleBlue" },
   white: { coat: "whiteByW", white: "all" },
   whiteTwoW: { coat: "whiteByW", white: "all" },
@@ -914,8 +939,8 @@ const LOOKS: Readonly<Record<string, Expected>> = {
     white: WHITE_OF_S,
   },
   gloves: { ...PLAIN, colours: ["black"], white: "gloves" },
-  ticked: { ...PLAIN, patterns: ["ticked"] },
-  tickedBars: { ...PLAIN, patterns: ["tickedBars"] },
+  ticked: { ...PLAIN, colours: ["black"], patterns: ["ticked"] },
+  tickedBars: { ...PLAIN, colours: ["black"], patterns: ["tickedBars"] },
   tickedRed: { ...PLAIN, colours: ["red"], patterns: ["ticked"] },
   short: { ...PLAIN, hair: "short" },
   long: { ...PLAIN, hair: "long" },
@@ -955,11 +980,6 @@ function mismatches(facts: Facts, expected: Expected): string[] {
 function drawn(genotype: Genotype, seed: number): [Phenotype, CatPlan] {
   const cat = phenotype(reactionNorm(genotype), { seed });
   return [cat, planCat(cat, PALETTE)];
-}
-
-/** The seed a cat is drawn with: its own, or 1 when its plan has no seeded part. */
-function seedOf(cat: DrawnCat): number {
-  return cat.seed ?? 1;
 }
 
 function planOf(cat: DrawnCat): CatPlan {
@@ -1020,5 +1040,128 @@ describe("every caption against its cat", () => {
         }
       }
     }
+  });
+});
+
+// ------------------------------------------- added after the code review
+
+describe("the pages agree with the builder's data and the core", () => {
+  const lociData = (() => {
+    const read = readLociData(lociJson);
+    if (!read.ok) throw new Error(JSON.stringify(read.error));
+    return read.value;
+  })();
+
+  test.each(LOCI)(
+    "%s: the gene symbol, the chromosome and the kind of location agree with loci.json",
+    (locus) => {
+      const page = pageOf(locus);
+      const data = lociData[locus];
+      expect(page.gene?.symbol ?? null).toBe(data.gene);
+      if (page.location.kind === "known") {
+        expect(page.location.chromosome).toBe(data.chromosome);
+        expect(data.status).toMatch(/^gene/);
+      } else {
+        expect(data.gene).toBeNull();
+        expect(page.location.kind).toBe(
+          data.chromosome === null ? "unknown" : "mappedOnly",
+        );
+      }
+    },
+  );
+
+  test("a white cat hides O, A, B, D, I, T, Ti and Sp, as the core says, and not C, KIT or L", () => {
+    expect(LOCI.filter((locus) => hiddenByWhite(locus))).toEqual([
+      "O",
+      "A",
+      "B",
+      "D",
+      "I",
+      "T",
+      "Ti",
+      "Sp",
+    ]);
+  });
+
+  test("the line on white has its marks, and O's add inferred", () => {
+    expect(COMMON.hiddenBy.text).toBe("genePages.interactions.hiddenBy");
+    expect(COMMON.hiddenBy.marks).toEqual(["shown"]);
+    expect(COMMON.hiddenBy.marksAt).toEqual({ O: ["shown", "inferred"] });
+  });
+
+  test("the background sentence is the common one but on O and on C (Decision 15)", () => {
+    for (const locus of LOCI) {
+      expect(pageOf(locus).background, locus).toBe(
+        locus === "O"
+          ? "genePages.drawings.backgroundO"
+          : locus === "C"
+            ? "genePages.drawings.backgroundC"
+            : "genePages.drawings.background",
+      );
+    }
+    // C's cats are solid, so that the body against the points shows.
+    for (const cat of pageOf("C").variation) {
+      for (const genotype of [cat.genotype, ...(cat.also ?? [])]) {
+        expect(genotype.A).toEqual(["a", "a"]);
+      }
+    }
+  });
+
+  test("I's location is marked shown, Sp's has no mark", () => {
+    expect(pageOf("I").location).toEqual({
+      kind: "mappedOnly",
+      marks: ["shown"],
+    });
+    expect(pageOf("Sp").location).toEqual({ kind: "unknown", marks: [] });
+  });
+
+  test("a seed that is not a Seed of the core is refused", () => {
+    const withSeed = (seed: unknown): unknown => ({
+      ...(parsed(new URL("A.json", DATA_FOLDER)) as object),
+      variation: [{ genotype: {}, look: "genePages.look.tabby", seed }],
+    });
+    expect(readLocusPage("A", withSeed(1)).ok).toBe(true);
+    for (const bad of [-1, 1.5, 2 ** 32, "1"]) {
+      expect(readLocusPage("A", withSeed(bad)).ok, String(bad)).toBe(false);
+    }
+  });
+
+  test("the numbers of the Spanish texts are written as Intl.NumberFormat writes them", () => {
+    const spanish = new Intl.NumberFormat("es");
+    const texts = [
+      ...Object.entries(COMMON_TEXTS),
+      ...LOCI.flatMap((locus) => Object.entries(textsOf(locus))),
+    ];
+    for (const [key, entry] of texts) {
+      // A number of five digits or more, with or without its separators;
+      // a year has fewer digits, and a number inside an accession,
+      // `XM_045057766.1`, or an HGVS name is not one a reader counts.
+      for (const [found] of entry.es.matchAll(
+        /(?<![\w.])(?:\d{1,3}(?:[ .\u00a0]\d{3})+|\d{5,})(?![\w]|\.\d)/gu,
+      )) {
+        const value = Number(found.replace(/[ .\u00a0]/gu, ""));
+        expect(found, key).toBe(spanish.format(value));
+      }
+    }
+  });
+});
+
+describe("each tortoiseshell's patches show both colours", () => {
+  const field = gridOfField(PALETTE.tortiePatches.field);
+  const torties = everyCat().filter(
+    ([, cat]) => planOf(cat).tortieBlobs.length > 0,
+  );
+
+  test("there are the ten tortoiseshell cats of the data", () => {
+    expect(torties).toHaveLength(10);
+  });
+
+  // The patches are one colour over the field and the coat under them
+  // the other; between a fifth and four fifths of the field each colour
+  // shows. The white of a calico, drawn over both, is not subtracted.
+  test.each(torties)("%s", (_where, cat) => {
+    const share = coverage(planOf(cat).tortieBlobs.map(polygon), field);
+    expect(share).toBeGreaterThan(0.2);
+    expect(share).toBeLessThan(0.8);
   });
 });

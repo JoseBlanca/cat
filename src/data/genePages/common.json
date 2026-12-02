@@ -7,5 +7,12 @@
   "interactionsIntro": {
     "text": "genePages.interactions.intro",
     "marks": ["inferred"]
+  },
+  "hiddenBy": {
+    "text": "genePages.interactions.hiddenBy",
+    "marks": ["shown"],
+    "marksAt": {
+      "O": ["shown", "inferred"]
+    }
   }
 }
