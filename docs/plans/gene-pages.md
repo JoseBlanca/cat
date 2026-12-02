@@ -147,6 +147,18 @@ the "more genes" panel, Ensembl and UniProt links, the eye-colour page,
 the breed presets, and the builder's link that holds its cat, after
 which the new tab is decided again (`page.md`, Decision 2).
 
+The index as a diagram is a piece of its own, after the builder's row of
+four cats, decided by the owner on 2 December 2026: the loci drawn in
+the order they act, a lane for the pigment and one for the pattern,
+with KIT over both; the two-allele toggles of the builder and a small
+cat beside it, so that a locus hidden in that cat is greyed, as the
+builder's panel marks it "in this cat, hidden"; each locus a link to
+its page; the list of this piece kept under the diagram, for a screen
+reader, the keyboard and a narrow screen. That the order of action is
+inferred (research 11.3) is said in a note at the foot of the page, not
+on the diagram. It needs a short design, since a diagram is a kind of
+module the site does not have, then its spec.
+
 ## What was done
 
 **Phase 1**, 2 December 2026: 23807b5, 196b1a9, 134d2ba, b824015,
