@@ -243,7 +243,7 @@ VENTRAL_STEPS = 26
 
 # The chest, from the throat to between the front legs, whitens before the flank: a
 # white locket at the lowest grades, as in the owner's reference picture.
-CHEST_PTS = [(152, 222), (150, 256), (160, 290), (184, 316)]
+CHEST_PTS = [(146, 222), (139, 256), (148, 290), (176, 316)]
 CHEST_DMAX = 90
 CHEST_STEPS = 18
 
