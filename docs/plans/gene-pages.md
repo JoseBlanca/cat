@@ -152,6 +152,16 @@ review began:
   summary heading moved from the link's name to its description, so the
   heading is announced by the locus's name alone, and the test that
   finds it by its exact name;
+- from the spec review: tests that fail when the official name or the
+  citations lose `lang="en"`, the location loses its number format, the
+  builder link loses `?lang=`, the lines on what chance decided go, the
+  line "hidden by white" appears on KIT or C, or the lazy drawing's
+  margin of one screen changes; errors collected on the index; the
+  looks `ticked`, `sepia`, `chocolatePoint`, `tabbyPoint` and
+  `redPoint` checked for the colour and pattern their words name;
+  `page.md`, sections 3, 5 and 6, brought to the index's line as built
+  (`genePages.index.item` with "What is known", and `.itemPlace` for I
+  and Sp, whose gene line already says what is known);
 - the fixes of the code review that hold, among them the direction of
   the Ta<sup>as</sup> row, the marks of `genePages.interactions.hiddenBy`
   per locus, the mark of I's location, and the new mark `suggested` of
