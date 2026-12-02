@@ -233,27 +233,32 @@ def ell_grad(gid, cx, cy, rx, ry, pairs):
 # the tail. Each gradient runs on past its part, and under the short body each part is
 # drawn again, grown, so that the locks of the long coat (ruff, fringe, britches, plume)
 # take the values of the part they grow from.
-W_BODY = (130, 350, [(130, 0.92), (185, 0.8), (206, 0.74), (262, 0.6), (305, 0.36), (330, 0.09), (350, 0.0)])
-W_LEGS = (300, 410, [(300, 0.12), (318, 0.1), (390, 0.03), (410, 0.0)])
+W_BODY = (130, 350, [(130, 0.93), (196, 0.905), (224, 0.885), (234, 0.74), (242, 0.66), (300, 0.4), (350, 0.0)])
+W_LEGS = (300, 410, [(300, 0.24), (318, 0.19), (390, 0.02), (410, 0.0)])
 VENTRAL_PTS = [(150, 216), (140, 246), (146, 280), (166, 308), (200, 326), (250, 332), (330, 330),
                (398, 320), (428, 296)]
-VENTRAL_DMAX = 130
-VENTRAL_STEPS = 26
+VENTRAL_DMAX = 96
+VENTRAL_STEPS = 24
 
 
 # The chest, from the throat to between the front legs, whitens before the flank: a
-# white locket at the lowest grades, as in the owner's reference picture.
-CHEST_PTS = [(146, 222), (139, 256), (148, 290), (176, 316)]
-CHEST_DMAX = 90
-CHEST_STEPS = 18
+# white locket at the lowest grades.
+CHEST_PTS = [(150, 224), (144, 256), (153, 290), (179, 316)]
+CHEST_DMAX = 70
+CHEST_STEPS = 14
 
 
 def ventral_value(d):
-    return 0.08 + 0.72 * d / VENTRAL_DMAX
+    # The belly, up to 30 from the line, rises slowly, as slowly as the legs, so that
+    # the grade that whitens the legs whitens the whole belly between them; then
+    # the flank rises faster to the back.
+    if d <= 30:
+        return 0.105 + 0.085 * d / 30
+    return 0.19 + 0.47 * (d - 30) / (VENTRAL_DMAX - 30)
 
 
 def chest_value(d):
-    return 0.03 + 0.77 * d / CHEST_DMAX
+    return 0.02 + 0.61 * d / CHEST_DMAX
 W_HEAD = (40, 260, [(40, 1.0), (112, 1.0), (132, 0.9), (160, 0.8), (200, 0.66), (260, 0.56)])
 # In the coordinates of the frontal head (see hg).
 W_MUZZLE = (200, 214, 46, 30, [(0, 0.12), (1, 0.29), (1.6, 0.4)])

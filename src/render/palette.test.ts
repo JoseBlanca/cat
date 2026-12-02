@@ -110,7 +110,7 @@ describe("palette.json", () => {
     });
     expect(read.artwork.pointBody).toBe("#F1E6D3");
     expect(read.whiteThreshold).toEqual([
-      8, 15, 28, 38, 49, 58, 63, 68, 78, 89,
+      10, 18, 22, 34, 50, 59, 65, 73, 85, 92,
     ]);
     expect(read.tortiePatches.small).toEqual({
       count: 52,
