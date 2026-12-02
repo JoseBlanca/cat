@@ -492,15 +492,18 @@ for (const language of ["en", "es"] as const) {
     const under = row(page, language, "C");
     // The summary's heading, a link to the gene page, then its terms come
     // after the row's info button in the order of the Tab key, the enzyme
-    // of C's line first. WebKit's Tab key passes over links by default.
+    // of C's line first. WebKit's Tab key passes over links on macOS, as
+    // Safari does by default, but not on Linux, where GitHub runs it
+    // (seen on 2 December 2026), so there the link is checked when reached.
     await button.focus();
-    if (browserName !== "webkit") {
-      await page.keyboard.press("Tab");
-      await expect(
-        under.getByRole("heading", { level: 4 }).getByRole("link"),
-      ).toBeFocused();
-    }
+    const headingLink = under
+      .getByRole("heading", { level: 4 })
+      .getByRole("link");
     await page.keyboard.press("Tab");
+    if (browserName !== "webkit" || process.platform === "linux") {
+      await expect(headingLink).toBeFocused();
+      await page.keyboard.press("Tab");
+    }
     await expect(
       under.getByRole("button", {
         name: GLOSSARY["enzyme"]?.word[language] ?? "",
