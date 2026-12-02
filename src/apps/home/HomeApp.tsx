@@ -3,6 +3,7 @@ import home from "../../data/i18n/home.json";
 import shell from "../../data/i18n/shell.json";
 import { classOf } from "../../ui/classOf.ts";
 import type { Language } from "../../ui/language.ts";
+import { genesIndexHref } from "../../ui/siteLinks.ts";
 import styles from "./HomeApp.module.css";
 
 /** The props of the home page. */
@@ -13,7 +14,8 @@ interface HomeAppProps {
 
 /**
  * The home page of the site, at /cat_coat/: the site's name in the page's
- * language, and a link to each application with what it does.
+ * language, and a link to each application, and to the gene pages, with
+ * what each does.
  */
 export function HomeApp({ language }: HomeAppProps): ReactElement {
   return (
@@ -26,6 +28,12 @@ export function HomeApp({ language }: HomeAppProps): ReactElement {
             {home["home.builder.link"][language]}
           </a>
           <p>{home["home.builder.about"][language]}</p>
+        </li>
+        <li>
+          <a href={genesIndexHref(language)}>
+            {home["home.genes.link"][language]}
+          </a>
+          <p>{home["home.genes.about"][language]}</p>
         </li>
       </ul>
     </main>
