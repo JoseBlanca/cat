@@ -15,7 +15,8 @@
  *     npm run build
  *     node scripts/diagramTimings.ts [runs]
  *
- * It serves `dist/` with `vite preview` on a port of its own, 4184, and
+ * It serves `dist/` with `vite preview` on a port of its own, 4184 unless
+ * `TIMINGS_PORT` says another, and
  * prints each press's time, the browser's long tasks during the presses
  * where it reports them (Chromium), and a summary per engine and way;
  * `ONLY_CHROMIUM=1` leaves WebKit out.
@@ -32,7 +33,8 @@ import {
   webkit,
 } from "@playwright/test";
 
-const PORT = 4184;
+// Another worktree's run may hold the usual port: `TIMINGS_PORT` gives another.
+const PORT = Number(process.env["TIMINGS_PORT"] ?? "4184");
 const SITE = `http://127.0.0.1:${String(PORT)}/cat_coat/`;
 const RUNS = Number(process.argv[2] ?? "3");
 

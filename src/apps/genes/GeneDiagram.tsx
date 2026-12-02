@@ -5,17 +5,19 @@
  * and the pigment, each a list of its stages with their loci, then the
  * loci outside the order. It is HTML placed by a CSS grid (the design,
  * section 2), so that the order of the page is the order of action at
- * every width. Each locus is a box that links to its page and says, in
- * words, a dashed border and a hatching, whether it is hidden in this
- * cat, or in one kind of patch of a tortoiseshell, with the marks of the
- * hiding; the state comes from `locusInView`, which reads the core.
+ * every width. Each locus is a box that holds, in order, the link to its
+ * page, its gene, the toggles of its alleles, which the page gives, and
+ * says, in words, a dashed border and a hatching, whether it is hidden in
+ * this cat, or in one kind of patch of a tortoiseshell, with the marks of
+ * the hiding (the amendment of 2 December 2026); the state comes from
+ * `locusInView`, which reads the core.
  */
-import type { ReactElement } from "react";
+import { type ReactElement, type ReactNode, useId } from "react";
 import type { LocusId } from "../../core/loci.ts";
 import type { ReactionNorm } from "../../core/reactionNorm.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { lociData } from "../../ui/lociData.ts";
-import { genePageHref, guideHref } from "../../ui/siteLinks.ts";
+import { genePageHref } from "../../ui/siteLinks.ts";
 import {
   formatMessage,
   joinMessages,
@@ -35,6 +37,15 @@ export interface GeneDiagramProps {
   readonly norm: ReactionNorm;
   /** The texts of the index, the diagram's words among them. */
   readonly texts: PageTexts;
+  /** The toggles of a locus's alleles, drawn in its box. */
+  readonly toggles: (locus: LocusId) => ReactNode;
+}
+
+/** What every box of the diagram is drawn with. */
+interface BoxShared {
+  readonly norm: ReactionNorm;
+  readonly texts: PageTexts;
+  readonly toggles: (locus: LocusId) => ReactNode;
 }
 
 /** The words of a locus's state, with its marks; null when it shows. */
@@ -74,16 +85,22 @@ export function locusLabel(locus: LocusId, texts: PageTexts): Message {
   return formatMessage(locusLabelEntry(locus), texts.language);
 }
 
-/** A locus's box: a link to its page, its label, its gene and its state. */
+/**
+ * A locus's box: the link to its page, named by the locus's label and
+ * described by its gene and its state, so that the Tab key hears "B
+ * (brown), TYRP1, hidden in this cat"; then the gene, the toggles and the
+ * state. The box is not a link, since it holds buttons.
+ */
 function LocusBox({
   locus,
-  norm,
-  texts,
+  shared,
 }: {
   readonly locus: LocusId;
-  readonly norm: ReactionNorm;
-  readonly texts: PageTexts;
+  readonly shared: BoxShared;
 }): ReactElement {
+  const { norm, texts, toggles } = shared;
+  const geneId = useId();
+  const stateId = useId();
   const state = locusInView(norm, locus);
   const label = locusLabel(locus, texts);
   const { gene } = lociData()[locus];
@@ -95,10 +112,6 @@ function LocusBox({
           text: gene,
         };
   const words = stateWords(state, texts);
-  const name = joinMessages(
-    [label, geneWords, ...(words === null ? [] : [words])],
-    ", ",
-  );
   const look =
     state.kind === "shows" || state.kind === "actsOnEyes"
       ? "shows"
@@ -108,30 +121,41 @@ function LocusBox({
           ? "hiddenInOrange"
           : "hiddenInNonOrange";
   return (
-    <a
-      href={genePageHref(locus, texts.language)}
-      aria-label={name.text}
+    <div
       className={`${classOf(styles, "box")} ${classOf(styles, look)}`}
       data-locus={locus}
     >
-      <span className={classOf(styles, "label")}>{label.node}</span>
-      <span className={classOf(styles, "gene")}>{geneWords.node}</span>
+      <a
+        href={genePageHref(locus, texts.language)}
+        aria-describedby={words === null ? geneId : `${geneId} ${stateId}`}
+        className={classOf(styles, "label")}
+      >
+        {label.node}
+      </a>
+      <span id={geneId} className={classOf(styles, "gene")} data-part="gene">
+        {geneWords.node}
+      </span>
+      <span className={classOf(styles, "toggles")}>{toggles(locus)}</span>
       {words !== null && (
-        <span className={classOf(styles, "state")}>{words.node}</span>
+        <span
+          id={stateId}
+          className={classOf(styles, "state")}
+          data-part="state"
+        >
+          {words.node}
+        </span>
       )}
-    </a>
+    </div>
   );
 }
 
 /** The boxes of a stage, a list. */
 function Boxes({
   loci,
-  norm,
-  texts,
+  shared,
 }: {
   readonly loci: readonly LocusId[];
-  readonly norm: ReactionNorm;
-  readonly texts: PageTexts;
+  readonly shared: BoxShared;
 }): ReactElement {
   return (
     // role="list": Safari drops the role of a list whose markers are
@@ -139,7 +163,7 @@ function Boxes({
     <ul role="list" className={classOf(styles, "boxes")}>
       {loci.map((locus) => (
         <li key={locus}>
-          <LocusBox locus={locus} norm={norm} texts={texts} />
+          <LocusBox locus={locus} shared={shared} />
         </li>
       ))}
     </ul>
@@ -149,18 +173,10 @@ function Boxes({
 /** The name of a stage, "3. The kind of pigment is chosen, dark or red". */
 function stageName(stage: Stage, texts: PageTexts): Message {
   if (stage.id !== "cells") return texts.say(`geneDiagram.stage.${stage.id}`);
-  // KIT's stage: its mark, and after it, as the first mark of the page,
-  // the link to their meaning (section 1, "The marks of certainty").
+  // KIT's stage, with its mark; the link to the marks' meaning is at the
+  // foot of the page (the amendment of 2 December 2026).
   return texts.say("geneDiagram.stage.cells", {
     proposal: markWords(texts, "proposal"),
-    toMarks: {
-      node: (
-        <a href={guideHref(texts.language, "certainty")}>
-          {texts.say("genePages.guide.toMarks").node}
-        </a>
-      ),
-      text: texts.say("genePages.guide.toMarks").text,
-    },
   });
 }
 
@@ -187,28 +203,27 @@ function outsideValues(texts: PageTexts): MessageValues {
 function LaneSection({
   lane,
   stages,
-  norm,
-  texts,
+  shared,
 }: {
   readonly lane: "pattern" | "pigment";
   readonly stages: readonly Stage[];
-  readonly norm: ReactionNorm;
-  readonly texts: PageTexts;
+  readonly shared: BoxShared;
 }): ReactElement {
+  const { texts } = shared;
   return (
     <section
       className={`${classOf(styles, "lane")} ${classOf(styles, lane === "pattern" ? "patternLane" : "pigmentLane")}`}
     >
-      <h4 className={classOf(styles, "laneHeading")}>
+      <h3 className={classOf(styles, "laneHeading")}>
         {texts.say(`geneDiagram.lane.${lane}`).node}
-      </h4>
+      </h3>
       <ol role="list" className={classOf(styles, "stages")}>
         {stages.map((stage) => (
           <li key={stage.id} className={classOf(styles, "stage")}>
             <p className={classOf(styles, "stageName")}>
               {stageName(stage, texts).node}
             </p>
-            <Boxes loci={stage.loci} norm={norm} texts={texts} />
+            <Boxes loci={stage.loci} shared={shared} />
           </li>
         ))}
       </ol>
@@ -218,18 +233,23 @@ function LaneSection({
 }
 
 /** The diagram of the order of action, with the state of each locus in the cat of `norm`. */
-export function GeneDiagram({ norm, texts }: GeneDiagramProps): ReactElement {
+export function GeneDiagram({
+  norm,
+  texts,
+  toggles,
+}: GeneDiagramProps): ReactElement {
   const { stages, outside } = diagram();
+  const shared: BoxShared = { norm, texts, toggles };
   const inLane = (lane: Stage["lane"]): Stage[] =>
     stages.filter((stage) => stage.lane === lane);
   return (
     <figure className={classOf(styles, "figure")}>
-      {/* A heading, so that the lanes' headings below it, level 4, are
-          not read as more blocks of the editor (diagram.md, section 1). */}
+      {/* A heading, level 2 under the page's, with the lanes' headings
+          level 3 under it (the amendment of 2 December 2026). */}
       <figcaption>
-        <h3 className={classOf(styles, "caption")}>
+        <h2 className={classOf(styles, "caption")}>
           {texts.say("geneDiagram.caption").node}
-        </h3>
+        </h2>
       </figcaption>
       <div className={classOf(styles, "grid")}>
         {inLane("both").map((stage) => (
@@ -237,29 +257,27 @@ export function GeneDiagram({ norm, texts }: GeneDiagramProps): ReactElement {
             <p className={classOf(styles, "stageName")}>
               {stageName(stage, texts).node}
             </p>
-            <Boxes loci={stage.loci} norm={norm} texts={texts} />
+            <Boxes loci={stage.loci} shared={shared} />
           </div>
         ))}
         <LaneSection
           lane="pattern"
           stages={inLane("pattern")}
-          norm={norm}
-          texts={texts}
+          shared={shared}
         />
         <LaneSection
           lane="pigment"
           stages={inLane("pigment")}
-          norm={norm}
-          texts={texts}
+          shared={shared}
         />
         <section className={classOf(styles, "outside")}>
-          <h4 className={classOf(styles, "laneHeading")}>
+          <h3 className={classOf(styles, "laneHeading")}>
             {texts.say("geneDiagram.outside.heading").node}
-          </h4>
+          </h3>
           <ul role="list" className={classOf(styles, "outsideList")}>
             {outside.map((locus) => (
               <li key={locus} className={classOf(styles, "outsideItem")}>
-                <LocusBox locus={locus} norm={norm} texts={texts} />
+                <LocusBox locus={locus} shared={shared} />
                 <p className={classOf(styles, "why")}>
                   {
                     texts.say(

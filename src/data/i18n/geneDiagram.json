@@ -1,22 +1,12 @@
 {
-  "geneDiagram.heading": {
-    "es": "Cómo actúan los genes, en orden",
-    "en": "How the genes act, in order",
-    "sources": ["research 11.3"]
-  },
-  "geneDiagram.intro": {
-    "es": "Cambia los alelos de este gato y mira en el esquema qué loci se ven en él. El esquema pone cada locus en la etapa en que actúa: primero KIT, que decide si las células de pigmento llegan a la piel {proposal}; después, por un lado, los genes del dibujo y, por otro, los del pigmento. Un locus que no se ve en este gato aparece en un recuadro de borde discontinuo, con las palabras «oculto en este gato». Cada locus es un enlace a su página.",
-    "en": "Change this cat's alleles and see in the diagram which loci show in it. The diagram puts each locus at the stage where it acts: first KIT, which decides whether pigment cells reach the skin {proposal}; then the genes of the pattern on one side, and those of the pigment on the other. A locus that does not show in this cat is drawn in a box with a dashed border, with the words \"hidden in this cat\". Each locus is a link to its page.",
-    "sources": ["research 11.3", "research 11.2", "R17", "R14", "R2"]
-  },
   "geneDiagram.hint.click": {
-    "es": "Pulsa un alelo, o usa las flechas del teclado, para cambiarlo.",
-    "en": "Click an allele, or use the arrow keys, to change it.",
+    "es": "En cada recuadro, pulsa un alelo, o usa las flechas del teclado, para cambiarlo, y mira qué loci se ven en este gato.",
+    "en": "In each box, click an allele, or use the arrow keys, to change it, and see which loci show in this cat.",
     "sources": ["research 10.1"]
   },
   "geneDiagram.hint.tap": {
-    "es": "Toca o pulsa un alelo para cambiarlo.",
-    "en": "Tap or click an allele to change it.",
+    "es": "En cada recuadro, toca o pulsa un alelo para cambiarlo, y mira qué loci se ven en este gato.",
+    "en": "In each box, tap or click an allele to change it, and see which loci show in this cat.",
     "sources": ["research 10.1"]
   },
   "geneDiagram.cat": {
@@ -40,8 +30,8 @@
     "sources": ["research 11.3", "R2"]
   },
   "geneDiagram.stage.cells": {
-    "es": "1. Las células de pigmento llegan a la piel {proposal} {toMarks}",
-    "en": "1. Pigment cells reach the skin {proposal} {toMarks}",
+    "es": "1. Las células de pigmento llegan a la piel {proposal}",
+    "en": "1. Pigment cells reach the skin {proposal}",
     "sources": ["research 11.3", "research 11.2", "R17"]
   },
   "geneDiagram.stage.pattern": {
@@ -154,14 +144,14 @@
     "en": "{toggle}. {status}",
     "sources": ["research 10.1"]
   },
-  "geneDiagram.list.heading": {
-    "es": "Las once páginas",
-    "en": "The eleven pages",
-    "sources": ["research 10.1"]
-  },
   "geneDiagram.inferred": {
     "es": "El orden de este esquema se deduce de cómo unos loci ocultan a otros. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A, y TYR antes que TYRP1.",
     "en": "The order of this diagram is worked out from how some loci hide others. {mark} Within one stage the order of the loci is not known, except that O acts after A, and TYR before TYRP1.",
     "sources": ["research 11.3", "R2", "research 10.4", "research 10.5"]
+  },
+  "geneDiagram.toMarks": {
+    "es": "Qué significan las marcas",
+    "en": "What the marks mean",
+    "sources": ["research 10.1"]
   }
 }

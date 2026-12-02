@@ -112,7 +112,8 @@
   display: none;
 }
 
-/* A locus: the whole box a link. Its own border and background are drawn
+/* A locus: the link to its page, its gene, its toggles and its state
+   (the amendment of 2 December 2026). Its own border and background are drawn
    by two layers under its text, so that a box hidden in one kind of
    patch has the dashed border and the hatching over half of it and the
    solid border over the other half; in forced colours the backgrounds go
@@ -123,11 +124,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-half);
-  min-block-size: var(--target-min);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-text);
-  text-decoration: none;
 }
 
 .box::before,
@@ -138,15 +137,29 @@
   border-radius: var(--radius-md);
 }
 
-.box:focus-visible {
+.label {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-block-size: var(--target-min);
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.label:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-.label {
-  color: var(--color-accent);
-  font-weight: 600;
-  text-decoration: underline;
+/* The toggles of the locus, on one line when they fit, wrapping rather
+   than overflowing the box when they do not. */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block: var(--space-1);
 }
 
 .gene,

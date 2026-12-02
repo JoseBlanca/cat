@@ -1,13 +1,14 @@
 /**
  * The index of the gene pages, at /cat_coat/genes/
  * (`docs/specs/apps/genes/page.md`, sections 3 and 12;
- * `docs/specs/apps/genes/diagram.md`): the header, the heading, the link
- * to the page of explanations and what a page holds; then the diagram's
- * section, the builder's genotype toggles, a small cat and the diagram
- * of the order in which the loci act, each locus marked when that cat
- * hides it; then the list of the eleven pages, in the blocks of the
- * builder's editor, each a link named by the locus with its gene and
- * chromosome; and at the foot, that the order is inferred.
+ * `docs/specs/apps/genes/diagram.md`, with its amendment of 2 December
+ * 2026): the header, the heading and the line on how to change an
+ * allele; the toggle of the sex chromosomes beside a small cat; the
+ * diagram of the order in which the loci act, each locus a box with the
+ * link to its page, its gene, the builder's toggles of its alleles and,
+ * when that cat hides it, its state; and at the foot, that the order is
+ * inferred, then the links to the meaning of the marks and to the page
+ * of explanations.
  *
  * The page holds the genotype and the spare X, once (`docs/architecture.md`,
  * invariant 3); the reaction norm, the cat with the seed of the gene pages, its plan, the
@@ -29,7 +30,6 @@ import {
   wildType,
   type XChromosome,
 } from "../../core/genotype.ts";
-import type { LocusId } from "../../core/loci.ts";
 import { phenotype } from "../../core/phenotype.ts";
 import { type ReactionNorm, reactionNorm } from "../../core/reactionNorm.ts";
 import type { Seed } from "../../core/rng.ts";
@@ -37,17 +37,16 @@ import { planCat } from "../../render/planCat.ts";
 import { catPalette } from "../../ui/cat/catPalette.ts";
 import { describeCat } from "../../ui/cat/describeCat.ts";
 import { classOf } from "../../ui/classOf.ts";
-import { LOCUS_BLOCKS } from "../../ui/genotype/blocks.ts";
-import { GenotypeEditor } from "../../ui/genotype/GenotypeEditor.tsx";
-import type { Language } from "../../ui/language.ts";
-import { lociData } from "../../ui/lociData.ts";
-import type { Announcer } from "../../ui/shell/announcer.ts";
-import { genePageHref, guideHref } from "../../ui/siteLinks.ts";
 import {
-  formatMessage,
+  ComplementToggle,
+  LocusToggles,
+} from "../../ui/genotype/LocusToggles.tsx";
+import type { Language } from "../../ui/language.ts";
+import type { Announcer } from "../../ui/shell/announcer.ts";
+import { guideHref } from "../../ui/siteLinks.ts";
+import {
   joinMessages,
   type Message,
-  type MessageValues,
   plainMessage,
 } from "../../ui/text/formatMessage.tsx";
 import { drawingFailed, onDrawingFailure } from "./catLoader.ts";
@@ -64,7 +63,6 @@ import pageStyles from "./GenesPage.module.css";
 import { GenesHeader } from "./GenesHeader.tsx";
 import { LazyCat } from "./LazyCat.tsx";
 import { type HiddenLocus, hiddenLoci } from "./locusInView.ts";
-import { locusHeading } from "./locusHeading.ts";
 import { type PageTexts, pageTexts } from "./pageTexts.tsx";
 
 /** What the index is drawn with. */
@@ -98,36 +96,6 @@ const LIST_LOCALES: Readonly<Record<Language, string>> = {
 interface Choice {
   readonly genotype: Genotype;
   readonly spare: XChromosome | null;
-}
-
-/** A gene's symbol, which the `<gene>` of the line draws in italics. */
-function geneName(symbol: string): Message {
-  return { node: symbol, text: symbol };
-}
-
-/**
- * The line of a locus in the list: its gene and chromosome, "Gene TYR,
- * chromosome D1.", or, for a locus whose gene is not known, where it is,
- * "Gene unknown; mapped to chromosome D2."; what is known of it is not
- * on the index (the owner, 2 December 2026).
- */
-function locusLine(locus: LocusId, language: Language): Message {
-  const { gene, chromosome } = lociData()[locus];
-  const say = (
-    entry: { es: string; en: string },
-    values: MessageValues = {},
-  ): Message => formatMessage(entry, language, values);
-  return say(genePages["genePages.index.item"], {
-    gene:
-      gene !== null
-        ? say(genePages["genes.line.known"], {
-            gene: geneName(gene),
-            chromosome: chromosome ?? "",
-          })
-        : chromosome !== null
-          ? say(genePages["genes.line.mappedOnly"], { chromosome })
-          : say(genePages["genes.line.unknown"]),
-  });
 }
 
 /**
@@ -205,9 +173,7 @@ export function GenesIndex({
     spare: null,
   }));
   const failed = useSyncExternalStore(onDrawingFailure, drawingFailed);
-  const diagramHeading = useId();
-  const listHeading = useId();
-  const hint = useId();
+  const complementLabel = useId();
   const texts = pageTexts(language, geneDiagramTexts, []);
   const norm = reactionNorm(choice.genotype);
   const cat = phenotype(norm, { seed: SEED });
@@ -247,113 +213,96 @@ export function GenesIndex({
     <>
       <GenesHeader language={language} onIndex />
       <main className={classOf(styles, "main")}>
-        <div className={classOf(pageStyles, "intro")}>
-          {/* Focusable, so that Close of the error bar can give it the focus. */}
-          <h1 tabIndex={-1}>
-            {genePages["genePages.index.heading"][language]}
-          </h1>
-          <p className={classOf(pageStyles, "text")}>
-            <a href={guideHref(language)}>
-              {genePages["genePages.guide.link"][language]}
-            </a>
-          </p>
-          <p className={classOf(pageStyles, "text")}>
-            {genePages["genePages.index.intro"][language]}
-          </p>
+        {/* Focusable, so that Close of the error bar can give it the focus. */}
+        <h1 tabIndex={-1}>{genePages["genePages.index.heading"][language]}</h1>
+        {/* How to change an allele, for a mouse or for a touch screen;
+            the other is not drawn, and so not read. */}
+        <p className={classOf(pageStyles, "text")}>
+          <span className={classOf(styles, "hintClick")}>
+            {texts.say("geneDiagram.hint.click").node}
+          </span>
+          <span className={classOf(styles, "hintTap")}>
+            {texts.say("geneDiagram.hint.tap").node}
+          </span>
+        </p>
+        <div className={classOf(styles, "workbench")}>
+          {/* The sex chromosomes have no locus box: their toggle is
+              here, labelled as the builder's block is. */}
+          <div
+            role="group"
+            aria-labelledby={complementLabel}
+            className={classOf(styles, "complement")}
+          >
+            <span
+              id={complementLabel}
+              className={classOf(styles, "complementLabel")}
+            >
+              {ui["genotypeEditor.block.complement"][language]}
+            </span>
+            <ComplementToggle
+              genotype={choice.genotype}
+              spare={choice.spare}
+              complements={COMPLEMENTS}
+              language={language}
+              onChange={change}
+            />
+          </div>
+          <div className={classOf(styles, "stage")}>
+            <LazyCat
+              plan={plan}
+              name={texts.say("geneDiagram.cat").text}
+              description={describeCat(cat, language)}
+            />
+          </div>
+          <div className={classOf(styles, "catLines")}>
+            {failed && (
+              <p className={classOf(pageStyles, "failure")}>
+                {texts.say("geneDiagram.catFailed").node}
+              </p>
+            )}
+            {chance.map((key) => (
+              <p key={key} className={classOf(pageStyles, "chance")}>
+                {texts.say(key).node}
+              </p>
+            ))}
+          </div>
         </div>
-        <section
-          aria-labelledby={diagramHeading}
-          className={classOf(styles, "diagramSection")}
-        >
-          <h2 id={diagramHeading}>{texts.say("geneDiagram.heading").node}</h2>
-          <p className={classOf(pageStyles, "text")}>
-            {
-              texts.say("geneDiagram.intro", {
-                proposal: markWords(texts, "proposal"),
-              }).node
-            }
-          </p>
-          {/* How to change an allele, for a mouse or for a touch screen;
-              the other is not drawn, so the editor's description, this
-              paragraph, reads only the one shown. */}
-          <p id={hint} className={classOf(pageStyles, "text")}>
-            <span className={classOf(styles, "hintClick")}>
-              {texts.say("geneDiagram.hint.click").node}
-            </span>
-            <span className={classOf(styles, "hintTap")}>
-              {texts.say("geneDiagram.hint.tap").node}
-            </span>
-          </p>
-          <div className={classOf(styles, "workbench")}>
-            <div className={classOf(styles, "editor")}>
-              <GenotypeEditor
-                value={choice.genotype}
+        <div className={classOf(styles, "diagram")}>
+          <GeneDiagram
+            norm={norm}
+            texts={texts}
+            toggles={(locus) => (
+              <LocusToggles
+                locus={locus}
+                genotype={choice.genotype}
                 spare={choice.spare}
-                complements={COMPLEMENTS}
                 language={language}
                 onChange={change}
-                describedBy={hint}
-                infoButtons={false}
               />
-            </div>
-            <div className={classOf(styles, "cat")}>
-              <div className={classOf(styles, "stage")}>
-                <LazyCat
-                  plan={plan}
-                  name={texts.say("geneDiagram.cat").text}
-                  description={describeCat(cat, language)}
-                />
-              </div>
-              <div className={classOf(styles, "catLines")}>
-                {failed && (
-                  <p className={classOf(pageStyles, "failure")}>
-                    {texts.say("geneDiagram.catFailed").node}
-                  </p>
-                )}
-                {chance.map((key) => (
-                  <p key={key} className={classOf(pageStyles, "chance")}>
-                    {texts.say(key).node}
-                  </p>
-                ))}
-              </div>
-            </div>
-            <div className={classOf(styles, "diagram")}>
-              <GeneDiagram norm={norm} texts={texts} />
-              {diagramNotes(norm, texts).map((note) => (
-                <p key={note.text} className={classOf(pageStyles, "text")}>
-                  {note.node}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
-        <section
-          aria-labelledby={listHeading}
-          className={classOf(pageStyles, "section")}
-        >
-          <h2 id={listHeading}>{texts.say("geneDiagram.list.heading").node}</h2>
-          {LOCUS_BLOCKS.map(({ block, loci }) => (
-            <section key={block} className={classOf(pageStyles, "section")}>
-              <h3>{ui[`genotypeEditor.block.${block}`][language]}</h3>
-              <ul className={classOf(pageStyles, "loci")}>
-                {loci.map((locus) => (
-                  <li key={locus} className={classOf(pageStyles, "locusItem")}>
-                    <a href={genePageHref(locus, language)}>
-                      {locusHeading(locus, language).node}
-                    </a>
-                    <span>{locusLine(locus, language).node}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            )}
+          />
+          {diagramNotes(norm, texts).map((note) => (
+            <p key={note.text} className={classOf(pageStyles, "text")}>
+              {note.node}
+            </p>
           ))}
-        </section>
+        </div>
         <p className={classOf(styles, "footNote")}>
           {
             texts.say("geneDiagram.inferred", {
               mark: markWords(texts, "inferred"),
             }).node
           }
+        </p>
+        <p className={classOf(styles, "endLink")}>
+          <a href={guideHref(language, "certainty")}>
+            {texts.say("geneDiagram.toMarks").node}
+          </a>
+        </p>
+        <p className={classOf(styles, "endLink")}>
+          <a href={guideHref(language)}>
+            {genePages["genePages.guide.link"][language]}
+          </a>
         </p>
       </main>
     </>

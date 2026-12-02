@@ -2,8 +2,11 @@
  * The flows of the index's diagram (`docs/specs/apps/genes/diagram.md`,
  * section 8, "In Playwright"), on the built site, in both languages, with
  * axe: the index loads with no error and no violation at 1280 and at 320
- * px, where nothing scrolls sideways; the Tab key goes through the links
- * in the order of section 7; a press of a toggle greys the boxes of its
+ * px, where nothing scrolls sideways; at 1280 px every toggle fits in
+ * its box, and at 320 px each is a finger's size; the Tab key goes
+ * through the sex chromosomes' toggle, then each box's link and toggles
+ * in the order of action, then the two links at the end (the amendment
+ * of 2 December 2026); a press of a toggle greys the boxes of its
  * row of section 5 and the status region says them; with forced colours,
  * a greyed box keeps its words and its dashed border; and the text of a
  * greyed box, whole and half, keeps 4.5:1 against the darkest stripe of
@@ -11,7 +14,6 @@
  */
 // Node, which runs the flows, imports JSON only with its type named.
 import geneDiagram from "../src/data/i18n/geneDiagram.json" with { type: "json" };
-import genePages from "../src/data/i18n/genePages.json" with { type: "json" };
 import type { Locator, Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
@@ -52,17 +54,26 @@ async function openIndex(page: Page, language: Language): Promise<void> {
   });
 }
 
-/** The boxes of the diagram, the links in its figure that name a locus. */
+/** The boxes of the diagram, one per locus, in the order of action. */
 function boxes(page: Page): Locator {
-  return page.locator("main figure a[data-locus]");
+  return page.locator("main figure [data-locus]");
 }
 
-/** How many boxes have `state` in their name. */
+/**
+ * How many boxes have `state` in what their link says to the Tab key: its
+ * words, then its description, the gene and the state.
+ */
 async function countState(page: Page, state: string): Promise<number> {
-  const names = await boxes(page).evaluateAll((links) =>
-    links.map((link) => link.getAttribute("aria-label") ?? ""),
+  const heard = await boxes(page).evaluateAll((all) =>
+    all.map((box) => {
+      const link = box.querySelector("a");
+      const described = (link?.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent ?? "");
+      return [link?.textContent ?? "", ...described].join(", ");
+    }),
   );
-  return names.filter((name) => name.includes(`, ${state}`)).length;
+  return heard.filter((words) => words.includes(`, ${state}`)).length;
 }
 
 for (const language of ["en", "es"] as const) {
@@ -85,7 +96,52 @@ for (const language of ["en", "es"] as const) {
     });
   }
 
-  test(`in ${language}, the Tab key goes from the guide's link through the toggles, the marks' link, the loci in the order of action, then the list`, async ({
+  test(`in ${language} at 1280 px, as a tortoiseshell XXY, every toggle fits in its box and no box's words are cut`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openIndex(page, language);
+    await setComplement(page, language, "XXY");
+    await setX(page, language, ["O", "o"]);
+    await setPair(page, language, "Ti", "TiA", "Tiwt");
+    const misfits = await boxes(page).evaluateAll((all) =>
+      all.flatMap((box) => {
+        const outer = box.getBoundingClientRect();
+        const locus = box.getAttribute("data-locus") ?? "";
+        const out = [...box.querySelectorAll("button, a, [data-part]")]
+          .filter((part) => {
+            const rect = part.getBoundingClientRect();
+            return (
+              rect.left < outer.left - 0.5 ||
+              rect.right > outer.right + 0.5 ||
+              part.scrollWidth > part.clientWidth + 1
+            );
+          })
+          .map((part) => `${locus}: ${part.textContent}`);
+        return box.scrollWidth > box.clientWidth + 1
+          ? [...out, `${locus}: the box scrolls`]
+          : out;
+      }),
+    );
+    expect(misfits).toEqual([]);
+  });
+
+  test(`in ${language} at 320 px, every toggle of the diagram is a finger's size, 44 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openIndex(page, language);
+    const sizes = await page.locator("main button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const rect = button.getBoundingClientRect();
+        return Math.min(rect.width, rect.height);
+      }),
+    );
+    expect(sizes.length).toBe(1 + 21);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
+  });
+
+  test(`in ${language}, the Tab key goes through the sex chromosomes, then each box's link and toggles in the order of action, then the links to the marks and to the page of explanations`, async ({
     page,
     browserName,
   }) => {
@@ -93,31 +149,38 @@ for (const language of ["en", "es"] as const) {
     // system says otherwise; Option-Tab, as in Safari, goes through them.
     const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
     await openIndex(page, language);
-    await page
-      .getByRole("link", { name: genePages["genePages.guide.link"][language] })
-      .focus();
+    await page.getByRole("heading", { level: 1 }).focus();
     const stops: string[] = [];
-    for (let press = 0; press < 50; press += 1) {
+    for (let press = 0; press < 35; press += 1) {
       await page.keyboard.press(tab);
       stops.push(
         await page.evaluate(() => {
           const active = document.activeElement;
           if (active === null) return "";
+          const box = active.closest("[data-locus]");
+          const locus = box?.getAttribute("data-locus");
           if (active instanceof HTMLAnchorElement) {
-            return active.dataset["locus"] !== undefined
-              ? `box ${active.dataset["locus"]}`
+            return locus !== undefined && locus !== null
+              ? `link ${locus}`
               : `link ${active.getAttribute("href") ?? ""}`;
           }
-          return active.tagName === "BUTTON" ? "toggle" : active.tagName;
+          return active.tagName === "BUTTON"
+            ? `toggle ${locus ?? "sex"}`
+            : active.tagName;
         }),
       );
     }
-    // The sex chromosomes, O's one X, and two alleles at each of the ten
-    // autosomal loci.
-    expect(stops.slice(0, 22)).toEqual(Array<string>(22).fill("toggle"));
-    expect(stops[22]).toBe(`link /cat_coat/guide/?lang=${language}#certainty`);
-    expect(stops.slice(23, 34)).toEqual(ORDER.map((locus) => `box ${locus}`));
-    expect(stops[34]).toBe(`link /cat_coat/gene/O/?lang=${language}`);
+    // The sex chromosomes; then each box, its link and its toggles, O's
+    // one for the X of a male; then the two links at the end.
+    expect(stops).toEqual([
+      "toggle sex",
+      ...ORDER.flatMap((locus) => [
+        `link ${locus}`,
+        ...Array<string>(locus === "O" ? 1 : 2).fill(`toggle ${locus}`),
+      ]),
+      `link /cat_coat/guide/?lang=${language}#certainty`,
+      `link /cat_coat/guide/?lang=${language}`,
+    ]);
   });
 
   test(`in ${language}, W/w+ greys eight boxes and the status region says them; XX O/o a/a greys two in the orange patches and three in the others`, async ({
@@ -170,7 +233,7 @@ for (const language of ["en", "es"] as const) {
     // forced-color-adjust, so it is checked in Chromium.
     if (browserName === "webkit") return;
     const arrows = await page
-      .locator("main figure [aria-hidden='true']")
+      .locator("main figure [aria-hidden='true']:empty")
       .evaluateAll((lines) =>
         lines.map((line) => {
           const style = getComputedStyle(line);
@@ -222,13 +285,17 @@ for (const theme of ["light", "dark"] as const) {
     // T is hidden in the whole cat; B in the orange patches, half its box.
     for (const locus of ["T", "B"]) {
       const box = boxes(page).nth(ORDER.indexOf(locus));
-      const colours = await box.evaluate((link) => {
+      const colours = await box.evaluate((element) => {
         const hatch = getComputedStyle(document.documentElement)
           .getPropertyValue("--color-hatch")
           .trim();
-        const texts = [...link.querySelectorAll("span")].map(
-          (span) => getComputedStyle(span).color,
-        );
+        // The words on the hatching: the link, the gene and the state, not
+        // the toggles, which have a background of their own.
+        const texts = [
+          ...element.querySelectorAll(
+            ":scope > a, :scope > [data-part], :scope > [data-part] *",
+          ),
+        ].map((part) => getComputedStyle(part).color);
         return { hatch, texts };
       });
       for (const colour of colours.texts) {

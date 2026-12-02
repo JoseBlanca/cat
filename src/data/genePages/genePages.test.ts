@@ -386,7 +386,6 @@ const NAMED_VALUES: Readonly<Record<string, readonly string[]>> = {
   "genePages.interactions.differ": ["loci"],
   "genePages.interactions.and": ["first", "second"],
   "genePages.location.known": ["chromosome", "start", "end", "strand"],
-  "genePages.index.item": ["gene"],
 };
 
 /** The ids an allele placeholder may name: the builder's alleles and the others. */
