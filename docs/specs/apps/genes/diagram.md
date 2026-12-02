@@ -408,21 +408,19 @@ of the boxes; whether, on a window of 1280 × 800, the toggles, the cat
 and the diagram are seen together once the section's heading is at the
 top.
 
-## 10. Open points
+## 10. Decided
 
-The three of the design, section 8, recommended there; each is the
-owner's, since it changes what a user sees or is told of the genetics.
+The three of the design, section 8. The owner accepted the first on 2
+December 2026; the other two are taken as recommended, the owner
+having said they would answer only to change them.
 
 **Open 1. `allelesInView` gains the three hidings the chain draws, and
-the builder's panel changes with it.** Recommended: yes. Meanwhile, the
-spec is written with them, and the column "today" of section 5 shows
-what the other answer would give.
+the builder's panel changes with it.** Decided by the owner on 2 December 2026. The column "today" of
+section 5 shows what the builder says before the change.
 
-**Open 2. I and L in a row "Outside this order".** Recommended: yes.
-Meanwhile, as written.
+**Open 2. I and L in a row "Outside this order".** As recommended.
 
-**Open 3. A in the pigment lane, stage 3, before O.** Recommended: yes.
-Meanwhile, as written.
+**Open 3. A in the pigment lane, stage 3, before O.** As recommended.
 
 ## 11. Not in this spec
 

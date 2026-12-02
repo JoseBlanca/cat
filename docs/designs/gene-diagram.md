@@ -361,8 +361,9 @@ only what it says, which shows these loci as visible beside a cat that
 does not show them. The hiding of B by O is marked "cat, inferred" in
 research 11.3; the other two are shown in cats or are rules of the
 research's chain. Recommended: the change, in the core, for both
-screens; the plan makes it a phase of its own, with the builder's
-screen seen again.
+screens. Decided by the owner on 2 December 2026: the change. It is built with the review fixes of the
+gene pages, on their branch, since the builder's panel is published
+and wrong today; the diagram then reads it.
 
 **Open 2. I and L, which have no place in the order.** Research 11.3
 does not place I, whose gene is not known, and puts L in the hair
