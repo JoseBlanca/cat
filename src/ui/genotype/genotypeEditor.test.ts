@@ -299,7 +299,13 @@ describe("the builder's editor", () => {
  * The builder's editor with the page's state: each change is kept and
  * drawn again, as the builder does.
  */
-function Stateful({ first }: { readonly first: Genotype }): ReactElement {
+function Stateful({
+  first,
+  language = "en",
+}: {
+  readonly first: Genotype;
+  readonly language?: "es" | "en";
+}): ReactElement {
   const [state, setState] = useState<{
     genotype: Genotype;
     spare: XChromosome | null;
@@ -311,7 +317,7 @@ function Stateful({ first }: { readonly first: Genotype }): ReactElement {
       setState({ genotype, spare });
     },
     complements: ["XY", "XX", "XXY"],
-    language: "en",
+    language,
   });
 }
 
@@ -459,6 +465,110 @@ describe("after a press, on a narrow screen", () => {
     expect(lineOf("C (colour)")).toBeNull();
     expect(lineOf("A (agouti)")).toBe("A agouti · a non-agouti (hidden)");
   });
+
+  /** A wild-type XY cat with an O allele on its X and the pairs given. */
+  function orangeMaleWith(changes: Partial<Genotype["autosomes"]>): Genotype {
+    const genotype = wildType("XY");
+    return {
+      autosomes: { ...genotype.autosomes, ...changes },
+      sexChromosomes: { complement: "XY", x: [{ O: "O" }] },
+    };
+  }
+
+  test.each([
+    [
+      "en",
+      "B (brown), first allele",
+      "B (brown)",
+      "b chocolate (hidden) [inferred] · B black (hidden) [inferred]",
+    ],
+    [
+      "es",
+      "B (marrón), primer alelo",
+      "B (marrón)",
+      "b chocolate (oculto) [deducido] · B negro (oculto) [deducido]",
+    ],
+  ] as const)(
+    "in %s, B hidden by an orange coat carries the mark inferred",
+    (language, toggle, row, line) => {
+      draw(
+        createElement(Stateful, {
+          first: orangeMaleWith({}),
+          language,
+        }),
+      );
+      act(() => {
+        toggleOf(toggle).click();
+      });
+      expect(lineOf(row)).toBe(line);
+    },
+  );
+
+  test.each([
+    [
+      "en",
+      "KIT (white), second allele",
+      "KIT (white)",
+      "W dominant white · w+ no white (hidden in the coat; it changes the odds of blue eyes) [suggested by the data]",
+    ],
+    [
+      "es",
+      "KIT (blanco), segundo alelo",
+      "KIT (blanco)",
+      "W blanco dominante · w+ sin blanco (oculto en el pelaje; cambia la probabilidad de ojos azules) [sugerido por los datos]",
+    ],
+  ] as const)(
+    "in %s, the partner of a single W changes the odds of blue eyes, suggested",
+    (language, toggle, row, line) => {
+      const genotype = wildType("XY");
+      draw(
+        createElement(Stateful, {
+          first: {
+            ...genotype,
+            autosomes: { ...genotype.autosomes, KIT: ["W", "S"] },
+          },
+          language,
+        }),
+      );
+      act(() => {
+        toggleOf(toggle).click();
+      });
+      expect(lineOf(row)).toBe(line);
+    },
+  );
+
+  test.each([
+    [
+      "en",
+      "C (colour), second allele",
+      "C (colour)",
+      "C full colour (hidden in the coat; it acts on the eyes) [shown in cats] · cb sepia (Burmese) (hidden)",
+    ],
+    [
+      "es",
+      "C (color), segundo alelo",
+      "C (color)",
+      "C color completo (oculto en el pelaje; actúa sobre los ojos) [demostrado en gatos] · cb sepia (burmés) (oculto)",
+    ],
+  ] as const)(
+    "in %s, C under W is hidden in the coat and acts on the eyes, shown in cats",
+    (language, toggle, row, line) => {
+      const genotype = wildType("XY");
+      draw(
+        createElement(Stateful, {
+          first: {
+            ...genotype,
+            autosomes: { ...genotype.autosomes, KIT: ["W", "wwt"] },
+          },
+          language,
+        }),
+      );
+      act(() => {
+        toggleOf(toggle).click();
+      });
+      expect(lineOf(row)).toBe(line);
+    },
+  );
 
   test("the line goes when the row's summary opens, and the sex chromosomes leave none", () => {
     draw(createElement(Stateful, { first: wildType("XY") }));
@@ -724,16 +834,31 @@ describe("the locus the user moved to (section 7)", () => {
 });
 
 describe("the summary of a gene", () => {
-  /** Draws the summary of a locus for a genotype, in English. */
-  function drawSummary(locus: LocusId, value: Genotype): void {
+  /** Draws the summary of a locus for a genotype, in English unless said. */
+  function drawSummary(
+    locus: LocusId,
+    value: Genotype,
+    language: "es" | "en" = "en",
+  ): void {
     draw(
       createElement(GeneSummary, {
         locus,
         genotype: value,
-        language: "en",
+        language,
         headingLevel: 3,
       }),
     );
+  }
+
+  /** The mark of each allele marked as this cat's: "b: in this cat, hidden [inferred]". */
+  function marksOf(): string[] {
+    return [...container.querySelectorAll("li")].flatMap((item) => {
+      const head = item.querySelector("p");
+      const [symbol, mark] = [
+        ...(head?.querySelectorAll(":scope > span") ?? []),
+      ].map((span) => span.textContent);
+      return mark === undefined ? [] : [`${symbol ?? ""}: ${mark}`];
+    });
   }
 
   /** A genotype wild type, XY, but at the pairs given. */
@@ -807,6 +932,82 @@ describe("the summary of a gene", () => {
     drawSummary("C", catWith({ C: ["c", "c"] }));
     expect(container.textContent).not.toContain(line);
   });
+
+  test.each([
+    [
+      "en",
+      "w+: in this cat, hidden in the coat; it changes the odds of blue eyes [suggested by the data]",
+    ],
+    [
+      "es",
+      "w+: en este gato, oculto en el pelaje; cambia la probabilidad de ojos azules [sugerido por los datos]",
+    ],
+  ] as const)(
+    "in %s, W/w+ marks w+ hidden in the coat, changing the odds of blue eyes, suggested",
+    (language, partner) => {
+      drawSummary("KIT", catWith({ KIT: ["W", "wwt"] }), language);
+      expect(marksOf()).toEqual([
+        language === "en" ? "W: in this cat" : "W: en este gato",
+        partner,
+      ]);
+    },
+  );
+
+  test.each([
+    [
+      "en",
+      [
+        "C: in this cat, hidden in the coat; it acts on the eyes [shown in cats]",
+        "cs: in this cat, hidden",
+      ],
+    ],
+    [
+      "es",
+      [
+        "C: en este gato, oculto en el pelaje; actúa sobre los ojos [demostrado en gatos]",
+        "cs: en este gato, oculto",
+      ],
+    ],
+  ] as const)(
+    "in %s, W/w+ C/c^s marks C hidden in the coat, acting on the eyes, shown in cats",
+    (language, expected) => {
+      drawSummary(
+        "C",
+        catWith({ KIT: ["W", "wwt"], C: ["C", "cs"] }),
+        language,
+      );
+      expect(marksOf()).toEqual(expected);
+    },
+  );
+
+  test("W/w+ c^s/c^s marks w+ hidden alone, since TYR forces the eyes; W/W marks W", () => {
+    drawSummary("KIT", catWith({ KIT: ["W", "wwt"], C: ["cs", "cs"] }));
+    expect(marksOf()).toEqual(["W: in this cat", "w+: in this cat, hidden"]);
+    drawSummary("KIT", catWith({ KIT: ["W", "W"] }));
+    expect(marksOf()).toEqual(["W: in this cat"]);
+  });
+
+  test.each([
+    ["en", "b: in this cat, hidden [inferred]"],
+    ["es", "b: en este gato, oculto [deducido]"],
+  ] as const)(
+    "in %s, O/Y b/b marks b hidden, inferred; A hidden by orange carries no mark",
+    (language, b) => {
+      const genotype = wildType("XY");
+      const red: Genotype = {
+        autosomes: { ...genotype.autosomes, B: ["b", "b"], A: ["a", "a"] },
+        sexChromosomes: { complement: "XY", x: [{ O: "O" }] },
+      };
+      drawSummary("B", red, language);
+      expect(marksOf()).toEqual([b]);
+      drawSummary("A", red, language);
+      expect(marksOf()).toEqual([
+        language === "en"
+          ? "a: in this cat, hidden"
+          : "a: en este gato, oculto",
+      ]);
+    },
+  );
 
   test("c^s/c marks c hidden", () => {
     drawSummary("C", catWith({ C: ["cs", "c"] }));

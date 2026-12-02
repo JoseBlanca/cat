@@ -5,7 +5,10 @@
  * genotype there, one line on what the gene does, and one short line per
  * allele on what the cat looks like, the alleles this cat carries marked in words, "in this
  * cat" when they show and "in this cat, hidden" when they do not, as
- * `allelesInView` of the core decides; at KIT and C, for a cat with W and
+ * `allelesInView` of the core decides, with the partner of a single W
+ * "hidden in the coat" and changing the odds of blue eyes, C under W
+ * "hidden in the coat" and acting on the eyes, and the
+ * research's mark where the core gives one; at KIT and C, for a cat with W and
  * c/c, the line that says it is white for two reasons. The texts are `genes.json`'s; each
  * technical word is a button that opens its definition. The chromosome,
  * what is known of the gene, the dominance and the DNA wait for the gene
@@ -19,7 +22,11 @@ import genes from "../../data/i18n/genes.json";
 import ui from "../../data/i18n/ui.json";
 import type { Genotype } from "../../core/genotype.ts";
 import { ALLELES, type AlleleOf, type LocusId } from "../../core/loci.ts";
-import { allelesInView, reactionNorm } from "../../core/reactionNorm.ts";
+import {
+  type AlleleInView,
+  allelesInView,
+  reactionNorm,
+} from "../../core/reactionNorm.ts";
 import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
 import {
@@ -86,8 +93,8 @@ export function GeneSummary({
     alleles.map((allele) => [allele, alleleMessage(locus, allele)]),
   );
   const norm = reactionNorm(genotype);
-  const carried = new Map<string, boolean>(
-    allelesInView(norm, locus).map(({ allele, shows }) => [allele, shows]),
+  const carried = new Map<string, AlleleInView<LocusId>>(
+    allelesInView(norm, locus).map((inView) => [inView.allele, inView]),
   );
   // W with c/c: white for two reasons, each enough alone, said by KIT and
   // by C (genotype-editor.md, section 7, "White for two reasons").
@@ -125,27 +132,21 @@ export function GeneSummary({
       <p>{say(`genes.${locus}.molecular`).node}</p>
       <ul className={classOf(styles, "alleles")}>
         {alleles.map((allele) => {
-          const shows = carried.get(allele);
+          const inView = carried.get(allele);
           return (
             <li key={allele} className={classOf(styles, "allele")}>
               <p className={classOf(styles, "alleleHead")}>
                 <span className={classOf(styles, "symbol")}>
                   <AlleleSymbol locus={locus} allele={allele} />
                 </span>
-                {shows !== undefined && (
+                {inView !== undefined && (
                   <span
                     className={classOf(
                       styles,
-                      shows ? "carried" : "carriedHidden",
+                      inView.shows ? "carried" : "carriedHidden",
                     )}
                   >
-                    {
-                      say(
-                        shows
-                          ? "genes.panel.carried"
-                          : "genes.panel.carriedHidden",
-                      ).node
-                    }
+                    {carriedMark(inView, say).node}
                   </span>
                 )}
               </p>
@@ -158,6 +159,35 @@ export function GeneSummary({
       </ul>
     </div>
   );
+}
+
+/**
+ * The words that mark an allele this cat carries: "in this cat", "in this
+ * cat, hidden", or, for the partner of a single W, "in this cat, hidden in
+ * the coat; it changes the odds of blue eyes", and for C under W, "in this
+ * cat, hidden in the coat; it acts on the eyes"; followed by the
+ * research's mark when the core gives one, "[inferred]"
+ * (`genotype-editor.md`, section 7).
+ */
+function carriedMark(
+  inView: AlleleInView<LocusId>,
+  say: (key: string, values?: MessageValues) => Message,
+): Message {
+  const words = say(
+    inView.shows
+      ? "genes.panel.carried"
+      : inView.changesEyeOdds
+        ? "genes.panel.carriedEyes"
+        : inView.actsOnEyes
+          ? "genes.panel.carriedActsOnEyes"
+          : "genes.panel.carriedHidden",
+  );
+  return inView.mark === null
+    ? words
+    : say("genes.panel.marked", {
+        text: words,
+        mark: say(`genes.panel.mark.${inView.mark}`),
+      });
 }
 
 /**

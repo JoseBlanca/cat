@@ -365,6 +365,54 @@ pairs and the panel still said "in this cat"; and a cat with W and c/c
 shows both, white for two reasons, each enough alone (research,
 section 2.1, rows 2 and 5; section 11.3, O). Each case has its test.
 
+Each allele it gives carries three more facts, since 2 December 2026,
+decided by the owner:
+
+```ts
+/** How sure the research is of what an answer says beyond "in this cat" and "hidden". */
+export type InViewMark = "inferred" | "suggested" | "shown";
+
+export interface AlleleInView<L extends LocusId> {
+  readonly allele: AlleleOf[L];
+  /** Whether the allele shows in the coat; false when it is hidden. */
+  readonly shows: boolean;
+  /**
+   * Whether the allele, hidden in the coat, changes the odds of blue
+   * eyes: the partner of W in W/w+, W/S and W/w^g, when the eyes step
+   * leaves the eyes to the KIT pair (`eyes.kind` is `kitWhite`).
+   */
+  readonly changesEyeOdds: boolean;
+  /**
+   * Whether the allele, hidden in the coat, acts on the eyes: C in a cat
+   * with W whose eyes the eyes step leaves to the KIT pair (`eyes.kind`
+   * is `kitWhite`), since C keeps TYR from forcing them.
+   */
+  readonly actsOnEyes: boolean;
+  /**
+   * `suggested` with `changesEyeOdds` (research, section 11.2, KIT;
+   * `docs/specs/data/gene-pages.md`, Decision 14); `shown` with
+   * `actsOnEyes` (research, section 11.3, KIT, "W hides all coat loci,
+   * not TYR's effect on eyes"); `inferred` for an allele of B hidden by
+   * a coat orange all over and by no white coat (research, section 11.3,
+   * O); null otherwise.
+   */
+  readonly mark: InViewMark | null;
+}
+```
+
+The flag is read from the eyes step, which names the KIT pair the
+phenotype draws the eyes from, so the reaction norm still holds no
+probability; that the partner W gives other odds than the others is
+`phenotype.json`'s `eyesUnderW.byPartner`, and a test checks that the
+two agree. `shows` keeps its meaning, the coat: an allele with
+`changesEyeOdds` or `actsOnEyes` is hidden in the coat, and the two are
+the exceptions to the property that an allele marked hidden does not
+change the plan (`docs/specs/ui/genotype-editor.md`, section 7, "How it
+is verified", and "C under W acts on the eyes"). `actsOnEyes` is read
+from the eyes step too: C, when `eyes.kind` is `kitWhite`; not
+c<sup>b</sup> in a white sepia, whose eyes are left to KIT for want of
+data (section 5, point 4).
+
 ### The TypeScript interface
 
 The coat's colour is shared by a coloured coat and by what a white
