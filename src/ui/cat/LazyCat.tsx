@@ -1,5 +1,6 @@
 /**
- * A cat drawn lazily (`docs/specs/apps/genes/page.md`, the design): until
+ * A cat drawn lazily (`docs/specs/apps/genes/page.md`, the design; the
+ * gene pages and the cross simulator): until
  * its place comes within one screen of the window, it is an image of the
  * drawing's size, with the drawing's name and description from the
  * start, so that the page does not jump and a screen reader finds every
@@ -10,14 +11,19 @@
 import { type ReactElement, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { CatPlan } from "../../render/planCat.ts";
-import { classOf } from "../../ui/classOf.ts";
+import { classOf } from "../classOf.ts";
 import { loadedCat } from "./catLoader.ts";
 import { drawWhenNear } from "./lazyDrawing.ts";
 import styles from "./LazyCat.module.css";
 
 /** What a lazy cat is drawn with: the `Cat`'s plan, name and description. */
 export interface LazyCatProps {
-  readonly plan: CatPlan;
+  /**
+   * The plan of the drawing, or the function that makes it when the cat
+   * is drawn, for a page of many cats, the cross's table, which need not
+   * plan the ones never scrolled to.
+   */
+  readonly plan: CatPlan | (() => CatPlan);
   readonly name: string;
   readonly description: string;
 }
@@ -47,7 +53,11 @@ export function LazyCat({
   }, [drawn]);
 
   if (drawn) {
-    return loadedCat({ plan, name, description });
+    return loadedCat({
+      plan: typeof plan === "function" ? plan() : plan,
+      name,
+      description,
+    });
   }
   return (
     <>

@@ -40,6 +40,11 @@ export function builderHref(language: Language): string {
   return `${import.meta.env.BASE_URL}builder/?${LANGUAGE_PARAMETER}=${language}`;
 }
 
+/** The cross simulator, `/cat_coat/cross/?lang=es`. */
+export function crossHref(language: Language): string {
+  return `${import.meta.env.BASE_URL}cross/?${LANGUAGE_PARAMETER}=${language}`;
+}
+
 /**
  * The page of explanations of the gene pages, `/cat_coat/guide/?lang=es`,
  * with the fragment of one of its sections when given, `#notation`

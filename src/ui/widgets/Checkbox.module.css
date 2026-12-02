@@ -1,0 +1,64 @@
+/* A checkbox: its box, at least 24 × 24 CSS px with its label (WCAG
+   2.5.8), its border 3:1 against the surface (WCAG 1.4.11). */
+.field {
+  display: flex;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--indicator-size);
+  block-size: var(--indicator-size);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.tick {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: var(--color-on-accent);
+  stroke-width: 2.5;
+  visibility: hidden;
+}
+
+.checkbox[data-selected] .box {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.checkbox[data-selected] .tick {
+  visibility: visible;
+}
+
+.checkbox[data-hovered] .box {
+  border-color: var(--color-accent);
+}
+
+.checkbox[data-focus-visible] .box {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.checkbox[data-disabled] {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .checkbox {
+    min-block-size: var(--target-touch);
+  }
+}

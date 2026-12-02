@@ -6,7 +6,7 @@
  */
 import { type ReactElement, useSyncExternalStore } from "react";
 import { classOf } from "../../ui/classOf.ts";
-import { drawingFailed, onDrawingFailure } from "./catLoader.ts";
+import { drawingFailed, onDrawingFailure } from "../../ui/cat/catLoader.ts";
 import styles from "./GenesPage.module.css";
 import type { PageTexts } from "./pageTexts.tsx";
 

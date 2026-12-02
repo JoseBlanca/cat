@@ -8,7 +8,8 @@
  * the last going back to the first (amendment D). The rows are grouped in blocks, the
  * sex chromosomes, the colour of the pigment, the pattern, the white and
  * the hair, each a group named by its heading. Each locus's row has an
- * info button, which on a wide screen shows the locus in the gene panel
+ * info button when the page listens for the locus the user is on (the
+ * cross has no gene panel, and none), which on a wide screen shows the locus in the gene panel
  * beside the editor and on a narrow one opens the same summary under the
  * row (section 7).
  *
@@ -96,7 +97,8 @@ export interface GenotypeEditorProps {
   /**
    * The user moved to a locus: a change of one of its alleles (of the
    * complement, for O), a mouse entering its row, or its info button
-   * (section 7); never the focus alone.
+   * (section 7); never the focus alone. Without it the rows have no
+   * info buttons.
    */
   readonly onLocusActive?: (locus: LocusId, by: LocusEvent) => void;
 }
@@ -112,6 +114,8 @@ interface RowShared {
   /** The accessible name of a control: its words, after the instance's prefix. */
   readonly prefixed: (words: Message) => Message;
   readonly onLocusActive: (locus: LocusId, by: LocusEvent) => void;
+  /** Whether the rows have info buttons: only when the page listens for the locus. */
+  readonly infoButtons: boolean;
   /** The number of changes made so far, which cancels a mouse's rest begun before one. */
   readonly changes: { readonly current: number };
   /** The loci whose summary is open under their row, on a narrow screen. */
@@ -195,6 +199,7 @@ export function GenotypeEditor({
     language,
     prefixed,
     onLocusActive: moveTo,
+    infoButtons: onLocusActive !== undefined,
     changes,
     open,
     pressed,
@@ -359,8 +364,16 @@ interface RowProps {
 function Row({ locus, label, shared, line, children }: RowProps): ReactElement {
   const labelId = useId();
   const summaryId = useId();
-  const { genotype, language, prefixed, onLocusActive, changes, open, toggle } =
-    shared;
+  const {
+    genotype,
+    language,
+    prefixed,
+    onLocusActive,
+    infoButtons,
+    changes,
+    open,
+    toggle,
+  } = shared;
   const isOpen = open.has(locus);
   // A popover open in the summary when it closes goes with it, and the
   // focus to the info button that closed it (section 7).
@@ -430,25 +443,31 @@ function Row({ locus, label, shared, line, children }: RowProps): ReactElement {
       </span>
       <span className={classOf(styles, "controls")}>
         {children}
-        {/* One info button per width; the other is not drawn (section 7). */}
-        <span className={classOf(styles, "wideOnly")}>
-          <InfoButton
-            label={info}
-            onPress={() => {
-              onLocusActive(locus, "info");
-            }}
-          />
-        </span>
-        <span className={classOf(styles, "narrowOnly")}>
-          <InfoButton
-            label={info}
-            onPress={() => {
-              toggle(locus);
-            }}
-            buttonRef={narrowInfo}
-            disclosure={{ expanded: isOpen, controls: summaryId }}
-          />
-        </span>
+        {/* One info button per width; the other is not drawn (section 7).
+            None at all when the page does not listen for the locus, as
+            the cross's, which has no gene panel. */}
+        {infoButtons && (
+          <>
+            <span className={classOf(styles, "wideOnly")}>
+              <InfoButton
+                label={info}
+                onPress={() => {
+                  onLocusActive(locus, "info");
+                }}
+              />
+            </span>
+            <span className={classOf(styles, "narrowOnly")}>
+              <InfoButton
+                label={info}
+                onPress={() => {
+                  toggle(locus);
+                }}
+                buttonRef={narrowInfo}
+                disclosure={{ expanded: isOpen, controls: summaryId }}
+              />
+            </span>
+          </>
+        )}
       </span>
       {line !== null && !isOpen && (
         <p className={classOf(styles, "pressedLine")}>{line.node}</p>

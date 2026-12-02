@@ -1,0 +1,53 @@
+/* A group of radio buttons: its label above, its options in a row that
+   wraps, each at least 24 × 24 CSS px with its label (WCAG 2.5.8). */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  cursor: pointer;
+}
+
+.indicator {
+  flex: none;
+  inline-size: var(--indicator-size);
+  block-size: var(--indicator-size);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.radio[data-hovered] .indicator {
+  border-color: var(--color-accent);
+}
+
+.radio[data-selected] .indicator {
+  border: 5px solid var(--color-accent);
+}
+
+.radio[data-focus-visible] .indicator {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (pointer: coarse) {
+  .radio {
+    min-block-size: var(--target-touch);
+  }
+}

@@ -49,7 +49,7 @@ import {
   type Message,
   plainMessage,
 } from "../../ui/text/formatMessage.tsx";
-import { drawingFailed, onDrawingFailure } from "./catLoader.ts";
+import { drawingFailed, onDrawingFailure } from "../../ui/cat/catLoader.ts";
 import { CHANCE_LINES } from "./CatFigure.tsx";
 import { DEFAULT_SEED } from "./data.ts";
 import {
@@ -61,7 +61,7 @@ import {
 import styles from "./GenesIndex.module.css";
 import pageStyles from "./GenesPage.module.css";
 import { GenesHeader } from "./GenesHeader.tsx";
-import { LazyCat } from "./LazyCat.tsx";
+import { LazyCat } from "../../ui/cat/LazyCat.tsx";
 import { type HiddenLocus, hiddenLoci } from "./locusInView.ts";
 import { type PageTexts, pageTexts } from "./pageTexts.tsx";
 

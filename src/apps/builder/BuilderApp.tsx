@@ -67,7 +67,7 @@ import {
   withOthers,
 } from "./choice.ts";
 import { otherCatName } from "./otherCats.ts";
-import { BREED_LIST } from "./breedList.ts";
+import { BREED_LIST } from "../../ui/genotype/breedList.ts";
 import { whyText } from "./whyText.tsx";
 
 /** What the screen is drawn with. */

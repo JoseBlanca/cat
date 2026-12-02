@@ -63,7 +63,8 @@ function draw(...elements: ReactElement[]): void {
 }
 
 /** Draws the mother's and the father's editors, in `language`. */
-function drawParents(language: "es" | "en"): void {
+function drawParents(language: "es" | "en", listening = true): void {
+  const listener = listening ? { onLocusActive: () => undefined } : {};
   draw(
     createElement(GenotypeEditor, {
       value: wildType("XX"),
@@ -75,6 +76,7 @@ function drawParents(language: "es" | "en"): void {
         prefix: plainMessage("Mother"),
       },
       language,
+      ...listener,
     }),
     createElement(GenotypeEditor, {
       value: wildType("XY"),
@@ -86,6 +88,7 @@ function drawParents(language: "es" | "en"): void {
         prefix: plainMessage("Father"),
       },
       language,
+      ...listener,
     }),
   );
 }
@@ -318,6 +321,8 @@ function Stateful({
     },
     complements: ["XY", "XX", "XXY"],
     language,
+    // The builder's page listens for the locus, which gives the info buttons.
+    onLocusActive: () => undefined,
   });
 }
 
@@ -817,6 +822,13 @@ describe("the locus the user moved to (section 7)", () => {
     });
     expect(aNarrow?.getAttribute("aria-expanded")).toBe("false");
     expect(summary?.isConnected).toBe(false);
+  });
+
+  test("an editor whose page does not listen for the locus, the cross's, draws no info button", () => {
+    drawParents("en", false);
+    const { wide, narrow } = infoButtons();
+    expect(wide).toHaveLength(0);
+    expect(narrow).toHaveLength(0);
   });
 
   test("every locus has an info button per width, named after it, unique across two editors", () => {
