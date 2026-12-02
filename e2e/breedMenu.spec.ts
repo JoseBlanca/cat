@@ -84,6 +84,12 @@ async function expectAllele(
   );
 }
 
+/** The line of the Siamese chocolate point, as section 5 writes it. */
+const CHOCOLATE_LINE: Readonly<Record<Language, string>> = {
+  en: "Siamese, chocolate point. Partly established: some loci were measured. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: D (dilute), T (tabby) and Ti (ticked). The rest follows the breed's standard, the rules cat clubs write for it.",
+  es: "Siamés, chocolate point. Establecido en parte: se midieron algunos loci. Medido en el ADN de gatos de la raza, donde 9 de cada 10 o más llevan los alelos de este aspecto: C (color) y KIT (blanco), en 146 gatos. Elegido por el constructor, sin medir: D (diluido), T (atigrado) y Ti (ticked). El resto sigue el estándar de la raza, las reglas que los clubes felinos escriben para ella.",
+};
+
 /** The line of the Siamese seal point, as section 5 writes it. */
 const SIAMESE_LINE: Readonly<Record<Language, string>> = {
   en: "Siamese, seal point. Partly established: some loci were measured. Measured in the DNA of cats of the breed, where 9 in 10 or more carry this look's alleles: C (colour) and KIT (white), in 146 cats. Chosen by the builder, not measured: B (brown), D (dilute), T (tabby) and Ti (ticked). The rest follows the breed's standard, the rules cat clubs write for it.",
@@ -133,6 +139,14 @@ for (const language of ["en", "es"] as const) {
       }),
     ]);
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+
+    // "No breed" changes only the menu, and says so once.
+    const afterNone = await recordAnnouncements(page);
+    await breed.selectOption("");
+    await expect(colour).toBeDisabled();
+    await expect
+      .poll(afterNone)
+      .toEqual([said("breeds.announce.none", language)]);
   });
 
   test(`in ${language}, a press of B's first toggle sets No breed, removes the way back and says so; choosing the Siamese again gives B/B, and its chocolate point b/b`, async ({
@@ -170,11 +184,7 @@ for (const language of ["en", "es"] as const) {
     await expectAllele(page, language, "B", 1, "b");
     await expectAllele(page, language, "B", 2, "b");
     await expect(
-      page.getByText(
-        new RegExp(
-          `^${named("breed", "siamese", language)}, ${named("variety", "chocolatePoint", language)}\\. `,
-        ),
-      ),
+      page.getByText(CHOCOLATE_LINE[language], { exact: true }),
     ).toBeVisible();
   });
 
@@ -195,59 +205,62 @@ for (const language of ["en", "es"] as const) {
   });
 }
 
-test("an XX cat with b/b, then the Siamese and the Burmese, then the way back: the XX cat with b/b, No breed, the focus on Breed, announced", async ({
-  page,
-  makeAxeBuilder,
-}) => {
-  const language = "en";
-  await openBuilder(page, language, [1]);
-  await setComplement(page, language, "XX");
-  await setX(page, language, ["O", "o"]);
-  await setPair(page, language, "B", "b", "b");
-  const breed = breedSelect(page, language);
-  await breed.selectOption({ label: named("breed", "siamese", language) });
-  await breed.selectOption({ label: named("breed", "burmese", language) });
-  await expectAllele(page, language, "C", 1, "cb");
-  const announced = await recordAnnouncements(page);
-  await backButton(page, language).click();
-  await expectAllele(page, language, "B", 1, "b");
-  await expectAllele(page, language, "B", 2, "b");
-  await expectAllele(page, language, "C", 1, "C");
-  const complement = text("genotypeEditor.complement", language);
-  await expect(toggle(page, complement)).toHaveAccessibleName(
-    toggleName(complement, text("complement.XX", language)),
-  );
-  await expect(breed).toHaveValue("");
-  await expect(breed).toBeFocused();
-  await expect(backButton(page, language)).toHaveCount(0);
-  await expect.poll(announced).toEqual([
-    said("breeds.announce.back", language, {
-      cat: text("builder.announce.changed", language),
-    }),
-  ]);
-  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
-});
-
-test("the Tab key reaches Breed after the L row's info button, then Colour, then the way back", async ({
-  page,
-}) => {
-  await openBuilder(page, "en", [1]);
-  await breedSelect(page, "en").selectOption({
-    label: named("breed", "siamese", "en"),
+for (const language of ["en", "es"] as const) {
+  test(`in ${language}, an XX cat with b/b, then the Siamese and the Burmese, then the way back: the XX cat with b/b, No breed, the focus on Breed, announced`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await openBuilder(page, language, [1]);
+    await setComplement(page, language, "XX");
+    await setX(page, language, ["O", "o"]);
+    await setPair(page, language, "B", "b", "b");
+    const breed = breedSelect(page, language);
+    await breed.selectOption({ label: named("breed", "siamese", language) });
+    await breed.selectOption({ label: named("breed", "burmese", language) });
+    await expectAllele(page, language, "C", 1, "cb");
+    const announced = await recordAnnouncements(page);
+    await backButton(page, language).click();
+    await expectAllele(page, language, "B", 1, "b");
+    await expectAllele(page, language, "B", 2, "b");
+    await expectAllele(page, language, "C", 1, "C");
+    const complement = text("genotypeEditor.complement", language);
+    await expect(toggle(page, complement)).toHaveAccessibleName(
+      toggleName(complement, text("complement.XX", language)),
+    );
+    await expect(breed).toHaveValue("");
+    await expect(breed).toBeFocused();
+    await expect(backButton(page, language)).toHaveCount(0);
+    await expect.poll(announced).toEqual([
+      said("breeds.announce.back", language, {
+        cat: text("builder.announce.changed", language),
+      }),
+    ]);
+    expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   });
-  await page
-    .getByRole("button", {
-      name: text("genes.info", "en", { locus: locusLabel("L", "en") }),
-      exact: true,
-    })
-    .focus();
-  await page.keyboard.press("Tab");
-  await expect(breedSelect(page, "en")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(colourSelect(page, "en")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(backButton(page, "en")).toBeFocused();
-});
+
+  test(`in ${language}, the Tab key reaches Breed after the L row's info button, then Colour, then the way back`, async ({
+    page,
+  }) => {
+    await openBuilder(page, language, [1]);
+    await breedSelect(page, language).selectOption({
+      label: named("breed", "siamese", language),
+    });
+    await page
+      .getByRole("button", {
+        name: text("genes.info", language, {
+          locus: locusLabel("L", language),
+        }),
+        exact: true,
+      })
+      .focus();
+    await page.keyboard.press("Tab");
+    await expect(breedSelect(page, language)).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(colourSelect(page, language)).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(backButton(page, language)).toBeFocused();
+  });
+}
 
 test("an arrow key on the focused, closed Breed chooses the next breed, on Linux", async ({
   page,

@@ -20,7 +20,8 @@
  *   locus that is also assumed.
  * - `rating`: `"established"`, `"partly"` and `"standard"` follow from the
  *   marks (`ratingByMarks`); `"example"` and `"model"` are the research's
- *   word for the entry, whatever its marks, and a model assumes KIT.
+ *   word for the entry, whatever its marks, and a model assumes KIT and
+ *   at least one other locus.
  * - `notes`: the ids of the notes of the line, in order.
  */
 
@@ -130,6 +131,7 @@ export type PresetsError =
       readonly expected: Rating;
     }
   | { readonly kind: "modelKitNotAssumed"; readonly preset: string }
+  | { readonly kind: "modelOnlyKitAssumed"; readonly preset: string }
   | { readonly kind: "nothingAssumed"; readonly preset: string }
   | { readonly kind: "duplicateId"; readonly preset: string };
 
@@ -169,7 +171,8 @@ export function ratingByMarks(
  * a missing or extra locus, an allele the locus does not have, an O field
  * that is not one of the three forms, a locus both assumed and measured,
  * a measured O, I or Sp, a measured locus with fewer than 30 cats, a
- * rating its marks contradict, a model whose KIT is not assumed, a preset
+ * rating its marks contradict, a model whose KIT is not assumed or that
+ * assumes nothing but KIT, which its line names apart, a preset
  * with no assumed locus, and two presets with one id; and, naming the
  * path, a field missing, unknown or of the wrong type.
  */
@@ -285,6 +288,10 @@ function readPreset(
   }
   if (rating === "model" && !assumed.value.has("KIT")) {
     return fail({ kind: "modelKitNotAssumed", preset: id });
+  }
+  // A model's line names KIT apart, so it needs another assumed locus.
+  if (rating === "model" && assumed.value.size === 1) {
+    return fail({ kind: "modelOnlyKitAssumed", preset: id });
   }
   if (rating !== "example" && rating !== "model") {
     const expected = ratingByMarks(assumed.value, measured.value);

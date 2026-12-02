@@ -150,8 +150,9 @@ export function BuilderApp({
   /** An entry of the breed menu chosen, or "No breed": one change, one announcement. */
   function choose(preset: Preset | null): void {
     if (preset === null) {
-      // "No breed" changes nothing but the menu, and the cat is the same.
+      // "No breed" changes nothing but the menu, and says so once.
       setChoice(chooseNone(choice));
+      announcer.announce(say(breeds["breeds.announce.none"]).text);
       return;
     }
     const next = chooseEntry(choice, preset);

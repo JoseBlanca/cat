@@ -10,6 +10,7 @@ import {
   sameGenotype,
   wildType,
   withComplement,
+  type XChromosome,
 } from "../../core/genotype.ts";
 import { type Preset, readPresets } from "../../core/presets.ts";
 import {
@@ -89,6 +90,13 @@ describe("a change of the editor", () => {
 });
 
 describe("the way back", () => {
+  test("an XY cat with a spare X, a choice, then back gives the spare X again", () => {
+    const male: Choice = { ...FIRST, spare: { O: "O" } };
+    const back = goBack(chooseEntry(male, presetOf("siamese.sealPoint")));
+    expect(back.spare).toEqual({ O: "O" });
+    expect(back.genotype).toEqual(wildType("XY"));
+  });
+
   test("an XX O/o cat, three choices, then back gives the XX O/o cat, No breed and the same seed", () => {
     const built: Choice = { ...FIRST, genotype: TORTIE_CHOCOLATE };
     const third = [
@@ -130,32 +138,43 @@ describe("whatever the user does", () => {
       fc.constant({ kind: "back" as const }),
     );
     fc.assert(
-      fc.property(fc.array(action, { maxLength: 20 }), (actions) => {
-        let choice = FIRST;
-        for (const step of actions) {
-          switch (step.kind) {
-            case "choose": {
-              const preset = PRESETS[step.index];
-              if (preset !== undefined) choice = chooseEntry(choice, preset);
-              break;
+      fc.property(
+        fc.constantFrom<XChromosome | null>(null, { O: "O" }, { O: "o" }),
+        fc.array(action, { maxLength: 20 }),
+        (spare, actions) => {
+          const first: Choice = { ...FIRST, spare };
+          let choice = first;
+          // The spare X the cat before keeps, which the way back restores.
+          let keptSpare: XChromosome | null = spare;
+          for (const step of actions) {
+            switch (step.kind) {
+              case "choose": {
+                const preset = PRESETS[step.index];
+                if (preset !== undefined) choice = chooseEntry(choice, preset);
+                break;
+              }
+              case "none":
+                choice = chooseNone(choice);
+                break;
+              case "edit":
+                choice = edit(choice, TORTIE_CHOCOLATE, null);
+                keptSpare = null;
+                break;
+              case "back":
+                if (choice.before !== null) {
+                  choice = goBack(choice);
+                  expect(choice.spare).toEqual(keptSpare);
+                }
+                break;
             }
-            case "none":
-              choice = chooseNone(choice);
-              break;
-            case "edit":
-              choice = edit(choice, TORTIE_CHOCOLATE, null);
-              break;
-            case "back":
-              if (choice.before !== null) choice = goBack(choice);
-              break;
+            if (choice.entry !== null) {
+              const shown = presetOf(choice.entry);
+              expect(sameGenotype(shown.genotype, choice.genotype)).toBe(true);
+              expect(choice.before).not.toBeNull();
+            }
           }
-          if (choice.entry !== null) {
-            const shown = presetOf(choice.entry);
-            expect(sameGenotype(shown.genotype, choice.genotype)).toBe(true);
-            expect(choice.before).not.toBeNull();
-          }
-        }
-      }),
+        },
+      ),
     );
   });
 });

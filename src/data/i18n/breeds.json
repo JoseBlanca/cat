@@ -485,5 +485,9 @@
   "breeds.variety.brownMackerelTabby": {
     "es": "atigrado rayado marrón",
     "en": "brown mackerel tabby"
+  },
+  "breeds.announce.none": {
+    "es": "Ninguna raza. El genotipo no ha cambiado.",
+    "en": "No breed. The genotype is unchanged."
   }
 }

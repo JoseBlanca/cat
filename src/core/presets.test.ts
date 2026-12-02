@@ -205,6 +205,18 @@ describe("readPresets", () => {
     });
   });
 
+  test("refuses a model with no assumed locus besides KIT, which its line would leave with none", () => {
+    expect(
+      refusal(
+        siamese({
+          rating: "model",
+          assumed: ["KIT"],
+          measured: { C: 146 },
+        }),
+      ),
+    ).toEqual({ kind: "modelOnlyKitAssumed", preset: "siamese.sealPoint" });
+  });
+
   test("refuses an entry with no assumed locus", () => {
     expect(
       refusal(
