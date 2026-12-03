@@ -253,19 +253,19 @@ cat of each of its pictures. It is shown by work package 4.
 new weights, and 2.1 and 2.3.
 
 **Tasks**
-- [ ] 3.1 The types of section 2, the questions, their answers and the
+- [x] 3.1 The types of section 2, the questions, their answers and the
   units each reads, the tables and their pieces (section 1, "The
   questions and their answers" and "The tables, made after the page
   shows"); deliverable 1.
-- [ ] 3.2 The brute-force part of `test:full`, deliverable 3 without the
+- [x] 3.2 The brute-force part of `test:full`, deliverable 3 without the
   pictures, written before the state it checks, so that the second fact
   of the design is tried on G′, `sepiaOrNone` and `shaded` first.
-- [ ] 3.3 The state: the explanations, applying an answer, the answers
+- [x] 3.3 The state: the explanations, applying an answer, the answers
   kept, the next question, the states, the written sets, the causes,
   reasons, marks and notes, `infer`, `withAnswer`, `questionAt` (section
   1, "The state after some answers" and "What each unit shows");
   deliverable 2 but the pictures, and 3.2 passing.
-- [ ] 3.4 The pictures, the cat of the last screen and `preparing()`
+- [x] 3.4 The pictures, the cat of the last screen and `preparing()`
   (section 1, "The pictures"); the rows of deliverable 2 on pictures and
   the picture part of deliverable 3; deliverable 4.
 
@@ -488,3 +488,32 @@ card is "De los genes al gato", "From genes to cat"; `home-cards`,
 brought to the new name. Task 4.3 adds the finder's card as section 4 of that
 spec gives it, with its picture, `src/apps/home/pictures/infer.webp`,
 made by that piece.
+
+**Work package 3**, on 3 December 2026, `e93b46d` to `8932d43`. The
+second fact of the design holds on G′ at all 512,903 points of the tree
+(363,681 paths of at most 10 answers), `sepiaOrNone` (73,260 points),
+`minkOrSepia` (73,260), `mackerelOrSpotted` (65,919) and `shaded`
+(32,697) among them, so the design's option 2 was not needed. The state
+of `infer` equals the brute force at every point, its explanations, the
+next question, its answers and every picture; a look-ahead blind to the
+hair question, as a control, failed at 149,237 points. The check that a
+changed list of answers is a point of the tree runs on one point in 97,
+since everywhere would take hours. Plain Node refuses the core's JSON
+imports, so `scripts/jsonImports.ts` adds their attribute for
+`test:full`. A combination is indexed by 11 units, the sex states one of
+them. The hiding table of Sp reads Sp, 4,800 combinations, as the
+module spec says, where the design's section 6 said 2,400. Marks and
+notes are given on settled states alone. Four points of the module spec
+were settled by the code and written into it, `4507b20`: `fromReview`,
+`suggested`, `whiteEyes` and the order of a written KIT.
+
+The times, in Node on the Apple M5 Pro, three to five runs: the tables
+67.5 to 78.6 ms cold and 52.2 to 53.6 warm, against the design's 25;
+after the pieces were cut to at most 1,200 combinations, 15 pieces, the
+longest 8.5 to 8.7 ms cold, always the first, which also warms the
+code, and 4.2 to 4.6 warm; a click on the eleven worked paths 0.21 to
+6.41 ms, the first answer the longest, against the design's 1.2. Six
+times slower, the first piece cold is 51 to 61 ms and the rest under
+44; these are measured in the browser in work package 5. `npm test`,
+1,478 passed in 57 files; `npm run test:full`, all properties held in
+272.3 s.
