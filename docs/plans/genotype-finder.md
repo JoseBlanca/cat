@@ -318,7 +318,7 @@ not tell, grouped by the reason; the home page links to it.
 - [ ] 4.3 The home page's link and its test.
 - [ ] 4.4 The flows, axe and the screenshots, with the states added to
   `e2e/screens.spec.ts`.
-- [ ] 4.5 The owner tries the page and accepts it. Two rounds of changes
+- [x] 4.5 The owner tries the page and accepts it. Two rounds of changes
   are expected, each a task with its commit and its screenshots again;
   a change that reaches `src/core` or a claim of genetics goes back to
   the specs. Task 5.1 runs meanwhile on the page as it stands, and again
@@ -551,3 +551,10 @@ tables 48.4 ms cold, the longest piece 6.1. Work package 5 measures
 them in the browser. On the same day the branch was rebased on `main`
 at `15e0b1e`, which holds the home page's cards and the finder's
 picture, `src/apps/home/pictures/infer.webp`.
+
+**Work package 4.** The owner tried the page on 3 December 2026 and
+accepted it as it stood, the colour grid with its tabby pictures (the
+session had offered solid cats), and ordered the refinements the
+session sees fit, then the merge and the deploy. So task 4.5 needs no
+further rounds; the review of the package and work package 5 are the
+refinements before the merge.
