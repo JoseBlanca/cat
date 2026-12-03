@@ -9,13 +9,20 @@ import {
 import {
   type AnswerOf,
   catAnswers,
+  combinationOf,
   hidingOfView,
   isMerged,
   type LocusHiding,
+  makePiece,
   MERGED,
   QUESTIONS,
   type QuestionId,
+  representativeOf,
   SEX_STATES,
+  TABLE_PIECES,
+  tableAnswers,
+  tableHiding,
+  tablesFrom,
 } from "./inference.ts";
 import type { LocusId, OAllele } from "./loci.ts";
 import {
@@ -350,5 +357,100 @@ describe("the hiding of a locus", () => {
     const tortie = cat({ A: ["a", "a"] }, "XX", ["O", "o"]);
     expect(hiding(tortie, "T")).toEqual(inView);
     expect(hiding(tortie, "B")).toEqual(inView);
+  });
+});
+
+describe("combinations and their representatives", () => {
+  test("the wild type's combination: XY o, and the class of each wild-type pair", () => {
+    // sex, B, C, D, I, A, T, Ti, Sp, KIT, L, by their place in SEX_STATES and CLASSES.
+    expect(combinationOf(wildType("XY"))).toEqual([
+      0, 0, 0, 0, 1, 0, 0, 2, 1, 4, 0,
+    ]);
+  });
+
+  test("a combination reads the X chromosomes in either order", () => {
+    expect(combinationOf(cat({}, "XX", ["o", "O"]))[0]).toBe(4);
+    expect(combinationOf(cat({}, "XXY", ["O", "o"]))[0]).toBe(5);
+  });
+
+  test("each class is drawn by its pair with most wild-type alleles, then the first in order of dominance", () => {
+    const genotype = representativeOf(
+      combinationOf(
+        cat(
+          {
+            B: ["b", "bl"],
+            C: ["cb", "c"],
+            I: ["I", "I"],
+            A: ["a", "a"],
+            T: ["tb", "tb"],
+            Ti: ["TiA", "TiA"],
+            Sp: ["Sp", "Sp"],
+            KIT: ["W", "S"],
+            L: ["l", "l"],
+          },
+          "XX",
+          ["O", "o"],
+        ),
+      ),
+    );
+    expect(genotype).toEqual({
+      autosomes: {
+        A: ["a", "a"],
+        B: ["b", "b"],
+        C: ["cb", "cb"],
+        D: ["D", "D"],
+        I: ["I", "i"],
+        T: ["tb", "tb"],
+        Ti: ["TiA", "TiA"],
+        Sp: ["Sp", "sp"],
+        KIT: ["W", "wwt"],
+        L: ["l", "l"],
+      },
+      sexChromosomes: { complement: "XX", x: [{ O: "O" }, { O: "o" }] },
+    });
+    const spotting = representativeOf(combinationOf(cat({ KIT: ["S", "wg"] })));
+    expect(spotting.autosomes.KIT).toEqual(["S", "wwt"]);
+  });
+});
+
+describe("the tables and their pieces", () => {
+  const results = TABLE_PIECES.map(makePiece);
+  const tables = tablesFrom(results);
+
+  test("17,504 combinations in pieces of at most 2,400: 7,352 of the questions, 10,152 of the hidings", () => {
+    const counts = results.map((result) =>
+      result.slices.reduce((sum, slice) => sum + slice.codes.length, 0),
+    );
+    expect(counts.every((count) => count <= 2400)).toBe(true);
+    expect(counts.reduce((sum, count) => sum + count, 0)).toBe(17_504);
+    expect(TABLE_PIECES).toHaveLength(8);
+  });
+
+  test("a piece made twice is the same", () => {
+    const [first] = TABLE_PIECES;
+    expect(first).toBeDefined();
+    if (first !== undefined) expect(makePiece(first)).toEqual(results[0]);
+  });
+
+  test("the tables refuse a missing piece, a defect", () => {
+    expect(() => tablesFrom(results.slice(1))).toThrow(/cat_coat defect/);
+    expect(() => makePiece({ id: "no such piece" })).toThrow(/cat_coat defect/);
+  });
+
+  test("a combination's answers and hidings in the tables are those of its cats", () => {
+    const white = cat({ KIT: ["W", "S"], C: ["cb", "c"] }, "XX", ["O", "o"]);
+    const combination = combinationOf(white);
+    const norm = reactionNorm(white);
+    expect(tableAnswers(tables, "white", combination)).toBe(
+      catAnswers(norm).white,
+    );
+    expect(tableAnswers(tables, "eyes", combination)).toEqual(
+      shown("bothBlue", "odd", "neitherBlue"),
+    );
+    expect(tableAnswers(tables, "sex", combination)).toEqual(shown("female"));
+    expect(tableHiding(tables, "O", combination)).toEqual(hiddenBy(["kit"]));
+    const tortie = combinationOf(cat({ A: ["a", "a"] }, "XX", ["O", "o"]));
+    expect(tableAnswers(tables, "pattern", tortie)).toEqual(shown("mackerel"));
+    expect(tableHiding(tables, "T", tortie)).toEqual(inView);
   });
 });

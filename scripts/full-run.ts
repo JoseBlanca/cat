@@ -9,7 +9,11 @@
  * each one's reversal, every pair and the two X in the other order,
  * which `canonical` turns back into it. At every locus, `hiddenBy` of
  * `allelesInView` is checked too (`docs/specs/core/inference.md`,
- * section 2). It takes over a minute,
+ * section 2). And the genotype finder's tables: for every genotype, each
+ * question's answers and each locus's hiding equal those of the
+ * genotype's combination of classes in its table, so they depend on the
+ * genotype only through the units the table declares (`inference.md`,
+ * section 4, "Every answer against every genotype"). It takes minutes,
  * so it is a script of its own, run before a release, and not part of
  * `npm test`, which samples 100,000 genotypes instead.
  *
@@ -31,12 +35,26 @@ import {
   type Alleles,
   type AutosomalLocus,
   LOCI,
+  type LocusId,
 } from "../src/core/loci.ts";
 import {
+  type AlleleInView,
   allelesInView,
   type ReactionNorm,
   reactionNorm,
 } from "../src/core/reactionNorm.ts";
+import {
+  catAnswers,
+  combinationOf,
+  hidingOfView,
+  makePiece,
+  QUESTIONS,
+  TABLE_PIECES,
+  tableAnswers,
+  tableHiding,
+  type Tables,
+  tablesFrom,
+} from "../src/core/inference.ts";
 
 /** 3⁷ × 6 × 10 × 10 canonical autosomal genotypes, times 8 X combinations. */
 const EXPECTED_GENOTYPES = 10_497_600;
@@ -220,11 +238,14 @@ function stepsCarryTheirAlleles(
  * `kit` or `albino` outside a white coat of that cause, or a rule of an
  * area outside a coloured coat.
  */
-function hiddenByHoldsItsProperty(norm: ReactionNorm): void {
+function hiddenByHoldsItsProperty(
+  norm: ReactionNorm,
+  views: readonly (readonly AlleleInView<LocusId>[])[],
+): void {
   const { coat } = norm;
   const causes: readonly string[] = coat.kind === "white" ? coat.causes : [];
-  for (const locus of LOCI) {
-    const inView = allelesInView(norm, locus);
+  for (const [index, locus] of LOCI.entries()) {
+    const inView = views[index] ?? [];
     const showsEverywhere = inView.some(
       ({ shows, hiddenIn }) => shows && hiddenIn === null,
     );
@@ -243,6 +264,34 @@ function hiddenByHoldsItsProperty(norm: ReactionNorm): void {
           `the cause ${cause} of ${allele} at ${locus}`,
         );
       }
+    }
+  }
+}
+
+/**
+ * Throws when a question's answers or a locus's hiding, read from the
+ * genotype's reaction norm, are not those of its combination in the
+ * finder's tables. The same answers and hidings are one object, so `!==`
+ * finds a difference, and `deepStrictEqual` names it.
+ */
+function answersAgreeWithTheTables(
+  genotype: Genotype,
+  norm: ReactionNorm,
+  views: readonly (readonly AlleleInView<LocusId>[])[],
+): void {
+  const combination = combinationOf(genotype);
+  const answers = catAnswers(norm);
+  for (const question of QUESTIONS) {
+    const fromTable = tableAnswers(tables, question, combination);
+    if (answers[question] !== fromTable) {
+      deepStrictEqual(answers[question], fromTable, `answers to ${question}`);
+    }
+  }
+  for (const [index, locus] of LOCI.entries()) {
+    const hiding = hidingOfView(views[index] ?? []);
+    const fromTable = tableHiding(tables, locus, combination);
+    if (hiding !== fromTable) {
+      deepStrictEqual(hiding, fromTable, `the hiding of ${locus}`);
     }
   }
 }
@@ -276,7 +325,9 @@ function check(genotype: Genotype): boolean {
     deepStrictEqual(reactionNorm(reversed), norm);
     stepsAgreeWithTheCoat(genotype, norm);
     stepsCarryTheirAlleles(genotype, norm);
-    hiddenByHoldsItsProperty(norm);
+    const views = LOCI.map((locus) => allelesInView(norm, locus));
+    hiddenByHoldsItsProperty(norm, views);
+    answersAgreeWithTheTables(genotype, norm, views);
     return norm.coat.kind === "white";
   } catch (error) {
     throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {
@@ -284,6 +335,34 @@ function check(genotype: Genotype): boolean {
     });
   }
 }
+
+/**
+ * The finder's tables, made piece by piece as the page makes them, with
+ * the time of each piece and of all; twice, the first cold.
+ */
+function timedTables(): { tables: Tables; text: string } {
+  const start = performance.now();
+  let longest = { ms: 0, id: "" };
+  const results = TABLE_PIECES.map((piece) => {
+    const pieceStart = performance.now();
+    const result = makePiece(piece);
+    const ms = performance.now() - pieceStart;
+    if (ms > longest.ms) longest = { ms, id: piece.id };
+    return result;
+  });
+  const made = tablesFrom(results);
+  const ms = performance.now() - start;
+  return {
+    tables: made,
+    text: `${String(TABLE_PIECES.length)} pieces in ${ms.toFixed(1)} ms, the longest ${longest.ms.toFixed(1)} ms (${longest.id})`,
+  };
+}
+
+const cold = timedTables();
+const warm = timedTables();
+const tables = warm.tables;
+console.log(`finder tables, cold: ${cold.text}`);
+console.log(`finder tables, warm: ${warm.text}`);
 
 const start = performance.now();
 let numGenotypes = 0;
@@ -311,6 +390,6 @@ deepStrictEqual(
 
 const machine = `${cpus()[0]?.model ?? "unknown CPU"} ${arch()}`;
 console.log(
-  `full run: ${String(numGenotypes)} genotypes, ${String(numWhite)} white, all properties hold`,
+  `full run: ${String(numGenotypes)} genotypes, ${String(numWhite)} white, all properties hold; the finder's answers and hidings are those of the tables`,
 );
 console.log(`${seconds.toFixed(1)} s on ${machine}, Node ${process.version}`);

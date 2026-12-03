@@ -11,23 +11,42 @@
  * phenotype class is, each with its source in the research.
  */
 
-import type { Complement, Genotype } from "./genotype.ts";
-import type { LocusId, OAllele } from "./loci.ts";
-import { LOCUS_ORDER } from "./loci.ts";
+import {
+  type Complement,
+  type Genotype,
+  type SexChromosomes,
+  wildType,
+} from "./genotype.ts";
+import {
+  type AlleleOf,
+  ALLELES,
+  type Alleles,
+  type AutosomalLocus,
+  CLASSES,
+  classOf,
+  dominanceRank,
+  type LocusId,
+  LOCUS_ORDER,
+  type OAllele,
+} from "./loci.ts";
 import { phenotypeData } from "./phenotype.ts";
 import { EYE_OUTCOMES } from "./phenotypeData.ts";
 import {
+  type AnyPairPart,
   type Mark,
   phenotypeClass,
   type PhenotypeClass,
+  representativePair,
 } from "./phenotypeClass.ts";
-import type {
-  AlleleInView,
-  Eyes,
-  ForcedEyeColour,
-  HidingCause,
-  HidingMark,
-  ReactionNorm,
+import {
+  type AlleleInView,
+  allelesInView,
+  type Eyes,
+  type ForcedEyeColour,
+  type HidingCause,
+  type HidingMark,
+  type ReactionNorm,
+  reactionNorm,
 } from "./reactionNorm.ts";
 import type { Seed } from "./rng.ts";
 
@@ -797,4 +816,564 @@ export function hidingOfView<L extends LocusId>(
   inView: readonly AlleleInView<L>[],
 ): LocusHiding {
   return hidingOfCode(hidingCode(inView));
+}
+
+// -- The units each question and each hiding reads ---------------------------
+
+/** A unit of a combination: the sex states, or an autosomal locus. */
+export type TableUnit = "sex" | AutosomalLocus;
+
+/** The units of a combination: the sex states, then the autosomal loci of `LOCUS_ORDER`. */
+export const TABLE_UNITS: readonly TableUnit[] = [
+  "sex",
+  "B",
+  "C",
+  "D",
+  "I",
+  "A",
+  "T",
+  "Ti",
+  "Sp",
+  "KIT",
+  "L",
+];
+
+/**
+ * The units each question's answers read (`docs/specs/core/inference.md`,
+ * section 1, "The questions and their answers"): its visibility and its
+ * answers depend on the genotype through these alone, which the full run
+ * checks over every genotype.
+ */
+export const QUESTION_UNITS: Readonly<
+  Record<QuestionId, readonly TableUnit[]>
+> = {
+  white: ["C", "KIT"],
+  eyes: ["C", "KIT"],
+  sex: ["sex", "C", "KIT"],
+  orange: ["sex", "C", "KIT"],
+  points: ["C", "KIT"],
+  colour: ["sex", "B", "C", "D", "KIT"],
+  tabby: ["sex", "C", "I", "A", "KIT"],
+  pattern: ["sex", "C", "A", "T", "Ti", "Sp", "KIT"],
+  roots: ["C", "I", "KIT"],
+  whiteSpotting: ["C", "KIT"],
+  hair: ["L"],
+};
+
+/**
+ * The units each locus's hiding reads (`docs/specs/core/inference.md`,
+ * section 1, "The tables, made after the page shows"), checked as those
+ * of the questions.
+ */
+export const HIDING_UNITS: Readonly<Record<LocusId, readonly TableUnit[]>> = {
+  O: ["sex", "C", "KIT"],
+  B: ["sex", "B", "C", "KIT"],
+  C: ["C", "KIT"],
+  D: ["C", "D", "KIT"],
+  I: ["C", "I", "KIT"],
+  A: ["sex", "C", "I", "A", "KIT"],
+  T: ["sex", "C", "A", "T", "Ti", "KIT"],
+  Ti: ["sex", "C", "A", "Ti", "KIT"],
+  Sp: ["sex", "C", "A", "T", "Ti", "Sp", "KIT"],
+  KIT: ["C", "KIT"],
+  L: ["L"],
+};
+
+// -- Combinations and their representatives ----------------------------------
+
+/**
+ * A combination of classes, one value per unit of `TABLE_UNITS`: the
+ * index of its sex state in `SEX_STATES`, and of each locus's class in
+ * `CLASSES`. The 10,497,600 genotypes fall into 115,200 combinations.
+ */
+export type Combination = readonly number[];
+
+/** The number of values of a unit. */
+function sizeOf(unit: TableUnit): number {
+  return unit === "sex" ? SEX_STATES.length : CLASSES[unit].length;
+}
+
+/** The place of each unit in a combination. */
+const UNIT_INDEX: Readonly<Record<TableUnit, number>> = {
+  sex: 0,
+  B: 1,
+  C: 2,
+  D: 3,
+  I: 4,
+  A: 5,
+  T: 6,
+  Ti: 7,
+  Sp: 8,
+  KIT: 9,
+  L: 10,
+};
+
+/** The element at `index`, which the code makes present; a defect when it is not. */
+function at<T>(list: readonly T[], index: number): T {
+  const found = list[index];
+  if (found === undefined) {
+    throw new Error(`cat_coat defect: nothing at ${String(index)}.`);
+  }
+  return found;
+}
+
+/** The index of a value in its list; a defect when it is not there. */
+function indexIn<T>(list: readonly T[], value: T): number {
+  const index = list.indexOf(value);
+  if (index < 0) {
+    throw new Error(`cat_coat defect: ${String(value)} is not in its list.`);
+  }
+  return index;
+}
+
+/** The index of a locus's class in `CLASSES`. */
+function classIndex(locus: AutosomalLocus, cls: string): number {
+  const classes: readonly string[] = CLASSES[locus];
+  return indexIn(classes, cls);
+}
+
+/**
+ * The combination of a genotype: its sex state, and the class of each
+ * autosomal locus.
+ */
+export function combinationOf(genotype: Genotype): Combination {
+  const { autosomes, sexChromosomes } = genotype;
+  const o = sexChromosomes.x
+    .map((x) => x.O)
+    .toSorted((a, b) => dominanceRank("O", a) - dominanceRank("O", b));
+  const sex = SEX_STATES.findIndex(
+    (state) =>
+      state.complement === sexChromosomes.complement &&
+      state.o.length === o.length &&
+      state.o.every((allele, i) => allele === o[i]),
+  );
+  if (sex < 0) {
+    throw new Error("cat_coat defect: sex chromosomes of no sex state.");
+  }
+  return [
+    sex,
+    classIndex("B", classOf("B", autosomes.B)),
+    classIndex("C", classOf("C", autosomes.C)),
+    classIndex("D", classOf("D", autosomes.D)),
+    classIndex("I", classOf("I", autosomes.I)),
+    classIndex("A", classOf("A", autosomes.A)),
+    classIndex("T", classOf("T", autosomes.T)),
+    classIndex("Ti", classOf("Ti", autosomes.Ti)),
+    classIndex("Sp", classOf("Sp", autosomes.Sp)),
+    classIndex("KIT", classOf("KIT", autosomes.KIT)),
+    classIndex("L", classOf("L", autosomes.L)),
+  ];
+}
+
+/**
+ * The pair of each class of a locus, in the order of its class list,
+ * chosen as the cross chooses its representative (`representativePair`):
+ * most wild-type alleles, then the first in order of dominance.
+ */
+function representativesOf<X extends string, C extends string>(
+  alleles: readonly X[],
+  classes: readonly C[],
+  classOfPair: (pair: Alleles<X>) => C,
+  partOf: (pair: Alleles<X>) => AnyPairPart,
+): readonly Alleles<X>[] {
+  const pairs = alleles.flatMap((first, i) =>
+    alleles.slice(i).map((second): Alleles<X> => [first, second]),
+  );
+  return classes.map((cls) => {
+    const ofClass = pairs.filter((pair) => classOfPair(pair) === cls);
+    const parts = ofClass.map(partOf);
+    return at(ofClass, parts.indexOf(representativePair(parts)));
+  });
+}
+
+/** The representative pair of each class of each autosomal locus. */
+type Representatives = {
+  readonly [L in AutosomalLocus]: readonly Alleles<AlleleOf[L]>[];
+};
+
+let representatives: Representatives | null = null;
+
+/** The representatives, made the first time they are asked for. */
+function representativesNow(): Representatives {
+  representatives ??= {
+    A: representativesOf(
+      ALLELES.A,
+      CLASSES.A,
+      (pair) => classOf("A", pair),
+      (pair) => ({ kind: "pair", locus: "A", pair }),
+    ),
+    B: representativesOf(
+      ALLELES.B,
+      CLASSES.B,
+      (pair) => classOf("B", pair),
+      (pair) => ({ kind: "pair", locus: "B", pair }),
+    ),
+    C: representativesOf(
+      ALLELES.C,
+      CLASSES.C,
+      (pair) => classOf("C", pair),
+      (pair) => ({ kind: "pair", locus: "C", pair }),
+    ),
+    D: representativesOf(
+      ALLELES.D,
+      CLASSES.D,
+      (pair) => classOf("D", pair),
+      (pair) => ({ kind: "pair", locus: "D", pair }),
+    ),
+    I: representativesOf(
+      ALLELES.I,
+      CLASSES.I,
+      (pair) => classOf("I", pair),
+      (pair) => ({ kind: "pair", locus: "I", pair }),
+    ),
+    T: representativesOf(
+      ALLELES.T,
+      CLASSES.T,
+      (pair) => classOf("T", pair),
+      (pair) => ({ kind: "pair", locus: "T", pair }),
+    ),
+    Ti: representativesOf(
+      ALLELES.Ti,
+      CLASSES.Ti,
+      (pair) => classOf("Ti", pair),
+      (pair) => ({ kind: "pair", locus: "Ti", pair }),
+    ),
+    Sp: representativesOf(
+      ALLELES.Sp,
+      CLASSES.Sp,
+      (pair) => classOf("Sp", pair),
+      (pair) => ({ kind: "pair", locus: "Sp", pair }),
+    ),
+    KIT: representativesOf(
+      ALLELES.KIT,
+      CLASSES.KIT,
+      (pair) => classOf("KIT", pair),
+      (pair) => ({ kind: "pair", locus: "KIT", pair }),
+    ),
+    L: representativesOf(
+      ALLELES.L,
+      CLASSES.L,
+      (pair) => classOf("L", pair),
+      (pair) => ({ kind: "pair", locus: "L", pair }),
+    ),
+  };
+  return representatives;
+}
+
+/** The sex chromosomes of a sex state. */
+function sexChromosomesOf({ complement, o }: SexState): SexChromosomes {
+  const first = { O: at(o, 0) };
+  switch (complement) {
+    case "XY":
+      return { complement, x: [first] };
+    case "XX":
+    case "XXY":
+      return { complement, x: [first, { O: at(o, 1) }] };
+  }
+}
+
+/**
+ * The genotype that draws a combination: its sex state, and each class at
+ * its representative pair, as the cross chooses it: C/C for full colour,
+ * S/w⁺ for one copy of S, W/w⁺ for white.
+ */
+export function representativeOf(combination: Combination): Genotype {
+  const r = representativesNow();
+  const digit = (unit: TableUnit): number => at(combination, UNIT_INDEX[unit]);
+  return {
+    autosomes: {
+      A: at(r.A, digit("A")),
+      B: at(r.B, digit("B")),
+      C: at(r.C, digit("C")),
+      D: at(r.D, digit("D")),
+      I: at(r.I, digit("I")),
+      T: at(r.T, digit("T")),
+      Ti: at(r.Ti, digit("Ti")),
+      Sp: at(r.Sp, digit("Sp")),
+      KIT: at(r.KIT, digit("KIT")),
+      L: at(r.L, digit("L")),
+    },
+    sexChromosomes: sexChromosomesOf(at(SEX_STATES, digit("sex"))),
+  };
+}
+
+/**
+ * The combination of the wild type, a male XY o: the starting point of
+ * every table, whose units outside the table stay at it.
+ */
+function wildCombination(): number[] {
+  return [...combinationOf(wildType("XY"))];
+}
+
+// -- The tables and their pieces ---------------------------------------------
+
+/** A table: of a question's answers, or of a locus's hiding. */
+type TableKey = QuestionId | `hiding.${LocusId}`;
+
+/** What a table holds for each combination of its units. */
+interface TableSpec {
+  /** The question or the locus. */
+  readonly key: TableKey;
+  /** The units it reads, in the order of `TABLE_UNITS`. */
+  readonly units: readonly TableUnit[];
+  /** The number of combinations of its units. */
+  readonly size: number;
+  /** Its code for a reaction norm. */
+  readonly code: (norm: ReactionNorm) => number;
+}
+
+/** A table of the units `units`, which must be in the order of `TABLE_UNITS`. */
+function tableSpec(
+  key: TableKey,
+  units: readonly TableUnit[],
+  code: (norm: ReactionNorm) => number,
+): TableSpec {
+  const ordered = TABLE_UNITS.filter((unit) => units.includes(unit));
+  if (ordered.length !== units.length) {
+    throw new Error(`cat_coat defect: the units of ${key} repeat one.`);
+  }
+  const size = ordered.reduce((product, unit) => product * sizeOf(unit), 1);
+  return { key, units: ordered, size, code };
+}
+
+/** The code of a question's answers, for the table. */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- Q ties the rule to the answers it codes
+function questionCode<Q extends QuestionId>(
+  question: Q,
+): (norm: ReactionNorm) => number {
+  const rule: AnswerRule<Q> = ANSWER_RULES[question];
+  return (norm) => answersCode(question, rule(norm, phenotypeClass(norm)));
+}
+
+/**
+ * Every table: each question's, in the order of `QUESTIONS`, then each
+ * locus's hiding, in `LOCUS_ORDER`.
+ */
+const TABLES: readonly TableSpec[] = [
+  ...QUESTIONS.map((question) =>
+    tableSpec(question, QUESTION_UNITS[question], questionCode(question)),
+  ),
+  ...LOCUS_ORDER.map((locus) =>
+    tableSpec(`hiding.${locus}`, HIDING_UNITS[locus], (norm) =>
+      hidingCode(allelesInView(norm, locus)),
+    ),
+  ),
+];
+
+/** The table of a key. */
+function tableOf(key: TableKey): TableSpec {
+  const table = TABLES.find((t) => t.key === key);
+  if (table === undefined) throw new Error(`cat_coat defect: no table ${key}.`);
+  return table;
+}
+
+/**
+ * The most combinations a piece makes: about 5 ms in Node on the owner's
+ * Mac, one frame's work after the page shows (`docs/designs/genotype-finder.md`,
+ * section 6, "The choice").
+ */
+const MAX_PIECE = 2400;
+
+/** Part of a table, the combinations from `start` up to `end`. */
+interface Slice {
+  readonly key: TableKey;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** The tables cut into pieces of at most `MAX_PIECE` combinations, in order. */
+function piecesOf(tables: readonly TableSpec[]): readonly (readonly Slice[])[] {
+  const pieces: Slice[][] = [];
+  let current: Slice[] = [];
+  let room = MAX_PIECE;
+  for (const { key, size } of tables) {
+    let start = 0;
+    while (start < size) {
+      const end = Math.min(size, start + room);
+      current.push({ key, start, end });
+      room -= end - start;
+      start = end;
+      if (room === 0) {
+        pieces.push(current);
+        current = [];
+        room = MAX_PIECE;
+      }
+    }
+  }
+  if (current.length > 0) pieces.push(current);
+  return pieces;
+}
+
+/** A piece's id: its slices, a whole table by its key. */
+function pieceId(slices: readonly Slice[]): string {
+  return slices
+    .map(({ key, start, end }) =>
+      start === 0 && end === tableOf(key).size
+        ? key
+        : `${key}:${String(start)}-${String(end)}`,
+    )
+    .join("+");
+}
+
+/** The slices of each piece, by its id. */
+const PIECE_SLICES: ReadonlyMap<string, readonly Slice[]> = new Map(
+  piecesOf(TABLES).map((slices) => [pieceId(slices), slices]),
+);
+
+/** One piece of the work of making the tables, at most 2,400 combinations. */
+export interface TablePiece {
+  /** Which piece: the tables it makes, and the part of each. */
+  readonly id: string;
+}
+
+/** Every piece of the tables, in the order the page makes them. */
+export const TABLE_PIECES: readonly TablePiece[] = [...PIECE_SLICES.keys()].map(
+  (id) => ({ id }),
+);
+
+/** What one piece made: opaque beyond its id, read by `tablesFrom` alone. */
+export interface PieceResult {
+  /** The piece's id. */
+  readonly id: string;
+  /** The codes of each slice, one per combination. */
+  readonly slices: readonly {
+    readonly key: TableKey;
+    readonly start: number;
+    readonly codes: readonly number[];
+  }[];
+}
+
+/**
+ * The combination of index `index` in a table: its units read from the
+ * index, the last unit fastest, and the wild type's elsewhere.
+ */
+function combinationAt(table: TableSpec, index: number): number[] {
+  const combination = wildCombination();
+  let rest = index;
+  for (const unit of table.units.toReversed()) {
+    const size = sizeOf(unit);
+    combination[UNIT_INDEX[unit]] = rest % size;
+    rest = Math.floor(rest / size);
+  }
+  return combination;
+}
+
+/** The index of a combination in a table. */
+function indexAt(table: TableSpec, combination: Combination): number {
+  let index = 0;
+  for (const unit of table.units) {
+    index = index * sizeOf(unit) + at(combination, UNIT_INDEX[unit]);
+  }
+  return index;
+}
+
+/**
+ * Makes one piece: for each combination of its part of each table, the
+ * code of the reaction norm of the combination's representative, the
+ * wild type at the units the table does not read. Pure. Throws for a
+ * piece not in `TABLE_PIECES`, a defect.
+ */
+export function makePiece(piece: TablePiece): PieceResult {
+  const slices = PIECE_SLICES.get(piece.id);
+  if (slices === undefined) {
+    throw new Error(`cat_coat defect: no piece ${piece.id}.`);
+  }
+  return {
+    id: piece.id,
+    slices: slices.map(({ key, start, end }) => {
+      const table = tableOf(key);
+      const codes: number[] = [];
+      for (let index = start; index < end; index += 1) {
+        const genotype = representativeOf(combinationAt(table, index));
+        codes.push(table.code(reactionNorm(genotype)));
+      }
+      return { key, start, codes };
+    }),
+  };
+}
+
+/** The tables, made from every piece: opaque, read by the finder alone. */
+export interface Tables {
+  /** Made. */
+  readonly ready: true;
+  /** The codes of each table, by its key, one per combination of its units. */
+  readonly codes: ReadonlyMap<TableKey, readonly number[]>;
+}
+
+/**
+ * The tables from the result of every piece, in any order. Throws when
+ * one is missing, or a slice is not its piece's: a defect.
+ */
+export function tablesFrom(results: readonly PieceResult[]): Tables {
+  const byId = new Map(results.map((result) => [result.id, result]));
+  const codes = new Map<TableKey, number[]>(
+    TABLES.map((table) => [table.key, []]),
+  );
+  for (const [id, slices] of PIECE_SLICES) {
+    const result = byId.get(id);
+    if (result === undefined) {
+      throw new Error(`cat_coat defect: the piece ${id} is missing.`);
+    }
+    slices.forEach(({ key, start, end }, i) => {
+      const made = result.slices[i];
+      const table = codes.get(key);
+      if (
+        made?.key !== key ||
+        made.start !== start ||
+        made.codes.length !== end - start ||
+        table === undefined
+      ) {
+        throw new Error(`cat_coat defect: the piece ${id} is not whole.`);
+      }
+      made.codes.forEach((code, j) => {
+        table[start + j] = code;
+      });
+    });
+  }
+  for (const table of TABLES) {
+    const made = codes.get(table.key) ?? [];
+    if (made.length !== table.size || made.includes(Number.NaN)) {
+      throw new Error(`cat_coat defect: the table ${table.key} is not whole.`);
+    }
+  }
+  return { ready: true, codes };
+}
+
+/** The code of a combination in a table. */
+function codeIn(
+  tables: Tables,
+  key: TableKey,
+  combination: Combination,
+): number {
+  const codes = tables.codes.get(key);
+  if (codes === undefined) {
+    throw new Error(`cat_coat defect: no table ${key}.`);
+  }
+  return at(codes, indexAt(tableOf(key), combination));
+}
+
+/**
+ * What the cats of a combination answer to a question, from its table:
+ * the same object as `catAnswers` gives for any genotype of the
+ * combination, which the full run checks.
+ */
+export function tableAnswers<Q extends QuestionId>(
+  tables: Tables,
+  question: Q,
+  combination: Combination,
+): CatAnswers<Q> {
+  return internedOfCode(question, codeIn(tables, question, combination));
+}
+
+/**
+ * Whether a locus shows in the cats of a combination, from its table:
+ * the same object as `hidingOfView` gives for any genotype of the
+ * combination, which the full run checks.
+ */
+export function tableHiding(
+  tables: Tables,
+  locus: LocusId,
+  combination: Combination,
+): LocusHiding {
+  return hidingOfCode(codeIn(tables, `hiding.${locus}`, combination));
 }

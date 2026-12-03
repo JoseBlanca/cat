@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:full": "node scripts/full-run.ts",
+    "test:full": "node --import ./scripts/jsonImports.ts scripts/full-run.ts",
     "test:e2e": "npm run build && playwright test --project=chromium --project=firefox --project=webkit",
     "screens": "npm run build && playwright test --project=screens",
     "art:home": "node tools/home-art/make.ts"
