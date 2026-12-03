@@ -382,3 +382,59 @@ of the glossary; the builder measured after the page; the property of
 by W; the cross's representative and marks moved, not copied; the
 cross's downloaded file. Then to the `first-reader`, whose missing terms
 were added at the top.
+
+**Work package 1**, on 3 December 2026. The owner approved the plan
+the same day, `9627dc9`.
+
+Before the change, on the code of `5da80f4` (the commits after it
+touched documents alone): `npm run test:e2e` in Chromium and WebKit,
+442 passed and 6 skipped (Firefox does not launch on the owner's Mac);
+`npm run test:full`, all properties held over 10,497,600 genotypes in
+178.8 s. Two states were added to the builder's screenshots first,
+`6ffcafc`, each with its own five seeds, found by drawing grades with
+both sets of weights: `others-SS-low-tail`, S/S at seeds 86, 10, 50,
+90 and 147, grades 3, 4, 3, 3 and 3 before and 1, 2, 2, 1 and 1 after;
+and `others-Swt-van-tail`, S/w⁺ at seeds 255, 159, 78, 294 and 345,
+grade 7 in every cat before and 10, 9, 8, 10 and 10 after. Every
+screenshot of `npm run screens`, 470, was taken before and after and
+compared pixel by pixel, a pixel counted as changed when a channel
+moved by more than 60 of 255 (below that, the differences were the
+antialiasing of text, up to 18).
+
+What changed: 52 of the 470, all on the builder, and no picture of
+the gene pages or of the cross. In 44 the only cat that changed is
+the first small cat, seed 2, which as an S/S cat went from grade 4 to
+3: `spotted-with-white-van`, `long-hair-van`, `others-SS`,
+`others-why-open`, `others-after-swap`, `others-focus`,
+`calico-long-tabby`, and the Turkish Van and the Ragdoll bicolour of
+the breed menu at 1200 and 320 pixels, in both languages and both
+themes. The other 8 are the two new rows, where all five cats changed.
+`spotted-with-white-low`, S/w⁺ with seeds 1 to 5, did not change, nor
+did seeds 0, 1, 7 and 14 in either row, which a test now holds. The
+pairs, side by side, for the owner's acceptance (task 1.3), are under
+`screens-wp1/compare/` in the worktree, which git ignores, with every
+picture before and after in `screens-wp1/before-all/` and
+`screens-wp1/after/`.
+
+The change: `phenotype.json` at version 3 with the weights and sources
+of `phenotype.md`, section 3, test first; 8 tests failed before it and
+passed after (the pinned S/w⁺ grade at seed 2³² − 1, now 8; the grade
+drawn alone from its stream; the shapes of both rows, every grade 1 to
+10; S/S seed 86 at grade 1, class `low`; S/w⁺ seed 255 at grade 10;
+S/w<sup>g</sup> graded as S/w⁺ seed by seed; the data file read), and
+4 tests of the four kept seeds pass on both. The end-to-end flows of
+the builder that read a grade from seeds 2 and 10 were brought to the
+new grades: an S/S cat at seed 2 now has grade 3, at seed 10 grade 2.
+The same numbers were stale in the builder's screen spec,
+`docs/specs/apps/builder/screen.md`, section 9's checks, and were
+corrected there with the date. After the change: `npm test`, 1,386
+passed; `npm run test:full`, all properties held in 192.4 s;
+`npm run test:e2e` in Chromium and WebKit, 442 passed and 6 skipped;
+the builder's first load, by node's gzip at level 6 over its HTML and
+every script and style sheet it names, 196.49 KB, against 200.
+
+`npm run screens` fails on four states before and after the change
+alike, `builder-popover-open` in both languages and themes: the dialog
+of a term's popover does not open from the keyboard in that script.
+It is not of this change, and is left for the review of work
+package 4, which adds states to the same script.
