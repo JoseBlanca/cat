@@ -157,7 +157,7 @@ gets grade 1 or 2 in 4 seeds of 100, an S/w⁺ cat grade 8 to 10 in 4 of
 - [ ] 1.2 The weights, the version and the tests (`phenotype.md`,
   sections 1, "The grade of white", 3 and 5, and section 8), test first;
   the screenshots after, beside the ones before.
-- [ ] 1.3 The owner accepts what the builder now draws, from the pairs
+- [x] 1.3 The owner accepts what the builder now draws, from the pairs
   of screenshots. Work packages 2 and 3 go on meanwhile.
 
 **What could go wrong.** An end-to-end test of the builder that reads a
@@ -438,3 +438,9 @@ alike, `builder-popover-open` in both languages and themes: the dialog
 of a term's popover does not open from the keyboard in that script.
 It is not of this change, and is left for the review of work
 package 4, which adds states to the same script.
+
+The owner accepted the pairs of task 1.3 on 3 December 2026. The
+branch was rebased the same day on `main` at `8aecb9d`, which serves
+the site under `/cat/` after the repository was renamed, and the
+finder's documents were brought to the address `/cat/infer/`,
+`eeacc72`.
