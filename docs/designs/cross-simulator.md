@@ -17,7 +17,7 @@ the address `/cat_coat/cross/`. It revises sections 1, 2, 5, 6, 7, 12,
 section 6 below; those revisions were made there on approval.
 **Amended on 2 December 2026, after the owner tried the page**,
 revised 2 December 2026 by an architecture-reviewer, a spec-reviewer
-and a first-reader, awaiting the owner's approval: section 9 replaces the loci in focus of D1 and its cap, D6, the
+and a first-reader, and approved by the owner on 3 December 2026: section 9 replaces the loci in focus of D1 and its cap, D6, the
 table of any size of D8, D9 and the state of D10, and adds a download
 and a module of the core; read it before those sections. The
 module spec is
@@ -565,10 +565,12 @@ split classes by the seed. A function of the reaction norm reads the
 chain once and is pure; it is chosen. It lives in its own module
 because the problems for class will ask the same question of a
 genotype without a cross. Where the line is drawn, part by part, is in
-the module spec, section 1, with the research it rests on; three rules
-are open there (Open 1, white kittens with c/c or with eyes TYR forces;
-Open 2, red silver tabby against red smoke; Open 3, one copy of S
-against two).
+the module spec, section 1, with the research it rests on. Three rules
+the owner decided on 3 December 2026 (module spec, section 6): a white
+kitten with c/c is albino, and white kittens are one class whatever
+their eyes; a red silver tabby and a red smoke are one class, "silver
+or smoke"; one copy of S and two are two classes, marked as
+overlapping.
 
 A class by phenotype is not a product of the units, so the cross makes
 it from the combinations of the units' classes of dominance, a kitten's
@@ -604,7 +606,7 @@ The options, by what they take and what they cost:
 | 2,048 | eleven loci of two classes by phenotype (2,048 combinations) | 45 to 78 ms |
 | none, the work over frames | any, to 559,872 | a state "computing" for every cross |
 
-1,024 is taken meanwhile: it admits the exercises with up to six loci
+1,024 is taken until phase 4 measures it: it admits the exercises with up to six loci
 segregating, refuses no cross a class works by hand, and keeps the
 estimate under the limit. The other way to avoid the cost, computing
 the classes only when the download is pressed, would still freeze the
@@ -647,7 +649,7 @@ file to keep.
 - **`docs/architecture.md`, on approval**: section 1, the paragraph on
   the cross, which groups by phenotype class of the reaction norm or by
   genotype at the loci the kittens differ at, S/w⁺ × S/w⁺ giving 1:2:1
-  in both views while Open 3 of the module spec stands; section 2, the cap of 1,024 for
+  in both views (module spec, decision 7); section 2, the cap of 1,024 for
   time and file; section 5, `phenotypeClass.ts`, and `cross.ts` without
   "its χ² test" on the page; section 10, the download as a capability
   the floor has; section 14, the cross's first load measured again,

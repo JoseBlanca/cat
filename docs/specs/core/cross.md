@@ -16,7 +16,8 @@ Written on 2 December 2026. State: approved by the owner on 2 December
 spec-reviewer and a first-reader; **amended on 2 December 2026 after the
 owner tried the page** (section 5, decisions 1 to 4), revised 2 December
 2026 by a spec-reviewer, an architecture-reviewer and a first-reader,
-awaiting the owner's approval. The code
+and approved by the owner on 3 December 2026, who decided its three
+open rules of the phenotype classes (section 6). The code
 of the approved version exists, `src/core/cross.ts` and
 `src/core/fraction.ts`; the amendment changes `cross.ts` and adds
 `src/core/phenotypeClass.ts`. It develops the design
@@ -168,22 +169,22 @@ classes when the chain gives it different values that the drawing shows
 differently; what chance draws within one value, the grade of white,
 the eyes of a cat white by W, the warmth, the patches of a
 tortoiseshell, splits nothing. A part the chain hides in a cat is left
-out of that cat's class. Two rules are open, where the owner's words or
-the research point the other way: the white kittens (**Open 1**) and
-the red silver against the red smoke (**Open 2**); a third, S/S against
-S/w⁺, is **Open 3**.
+out of that cat's class. Three rules, where the owner's words or the
+research pointed two ways, were decided by the owner on 3 December 2026
+(section 6): the white kittens (**decision 5**), the red silver against
+the red smoke (**decision 6**), and S/S against S/w⁺ (**decision 7**).
 
 | part | what the class holds | when it is left out | source |
 |---|---|---|---|
-| white coat | `white` when W makes the coat white and c/c does not; `albino` when c/c does, with or without W (**Open 1**). Nothing else of the coat but the hair | — | research, section 2.1, rows 1 and 2; section 11.3, KIT and C |
+| white coat | `white` when W makes the coat white and c/c does not; `albino` when c/c does, with or without W (**decision 5**). Nothing else of the coat but the hair | — | research, section 2.1, rows 1 and 2; section 11.3, KIT and C |
 | orange | none, full, or tortoiseshell; the size of a tortoiseshell's patches follows the white spotting, so it splits nothing of its own | — | research, sections 1.2 O and 2.1, row 3 |
 | eumelanin | black, chocolate or cinnamon | when the coat is orange all over: orange hides B (cat, inferred) | research, section 11.3, O and B |
 | dilute | dense or dilute | never: D acts on both pigments | research, section 11.3, D |
-| agouti | agouti or not | when the coat is orange all over: orange hides A; with silver too, meanwhile, since the red silver tabby and the red smoke "look alike" (**Open 2**) | research, section 11.3, O and A; executive summary, item 16 |
+| agouti | agouti or not | when the coat is orange all over: orange hides A; with silver too, since the red silver tabby and the red smoke "look alike" (**decision 6**) | research, section 11.3, O and A; executive summary, item 16 |
 | pattern | mackerel, blotched, spotted, ticked, ticked with bars on the legs and tail, as `reactionNorm` combines Ti, T and Sp; and where it shows, the whole coat or, on a tortoiseshell a/a, its orange patches alone, read from `areas` | when no area of the coat shows it: a non-orange coat that is a/a, smoke among them | research, section 2.1, rows 5 and 6; section 11.3, A, T, Ti, Sp |
-| silver | none, silver or smoke; on a coat orange all over, silver and smoke are one value, written "silver or smoke", meanwhile (**Open 2**) | — | research, section 2.1, row 7; section 11.3, A and I |
+| silver | none, silver or smoke; on a coat orange all over, silver and smoke are one value, written "silver or smoke" (**decision 6**) | — | research, section 2.1, row 7; section 11.3, A and I |
 | restriction | full colour, sepia, mink or point | — | research, table 2.2 |
-| white spotting | none; gloves; white spotting of one copy of S, S/w⁺ and S/w<sup>g</sup>, `spottingLow`; white spotting of two, S/S, `spottingHigh` (**Open 3**). The two of S overlap: the chain draws the grade by chance from two distributions that share grades 3 to 7 (`phenotype.md`, "The grade of white"), and a class of S carries the mark `whiteOverlaps` | — | research, sections 11.2 and 11.4 (S incompletely dominant), 4.5 ("a noisy, overlapping function of genotype") and 7, problem 12 |
+| white spotting | none; gloves; white spotting of one copy of S, S/w⁺ and S/w<sup>g</sup>, `spottingLow`; white spotting of two, S/S, `spottingHigh` (**decision 7**). The two of S overlap: the chain draws the grade by chance from two distributions that share grades 3 to 7 (`phenotype.md`, "The grade of white"), and a class of S carries the mark `whiteOverlaps` | — | research, sections 11.2 and 11.4 (S incompletely dominant), 4.5 ("a noisy, overlapping function of genotype") and 7, problem 12 |
 | hair | short or long | never: the length shows on a white cat too | research, section 11.3, L |
 
 Three consequences, each worked in section 4:
@@ -195,21 +196,21 @@ Three consequences, each worked in section 4:
   × A/a T<sup>M</sup>/t<sup>b</sup> mackerel tabby, classic tabby and
   solid in 9:3:4 (research, section 7, problem 7);
 - **S/w⁺ × S/w⁺ gives 1:2:1** by phenotype as by genotype, much white,
-  some white and none, meanwhile (**Open 3**): S is incompletely
+  some white and none (**decision 7**): S is incompletely
   dominant (research, sections 11.2 and 11.4), though a kitten cannot
   always be scored S/S or S/w⁺ by its white (section 4.5), which the
   mark `whiteOverlaps` says.
 
-The eyes split no class meanwhile. Where a coloured coat's eyes are
+The eyes split no class. Where a coloured coat's eyes are
 forced, the restriction already decides them (blue for point, aqua for
 mink, gold for sepia); where nothing decides them they are gold. Under
 W they are drawn by chance from the KIT pair, or forced by TYR: a W
 c<sup>s</sup>/c<sup>s</sup> kitten always has blue eyes, which a W C/C
 kitten can also have by chance, and a W c<sup>b</sup>/c<sup>s</sup>
 kitten aqua ones, which no W C/– kitten has (research, section 11.3, C;
-`phenotype.md`, "The eyes of a white cat by W"). Whether the forced eyes
-split the white class is **Open 1**; meanwhile they do not, as the
-owner put it, "every W kitten is one class, white".
+`phenotype.md`, "The eyes of a white cat by W"). The forced eyes do not
+split the white class (**decision 5**), as the owner put it, "every W
+kitten is one class, white".
 
 **The marks of a hiding.** A phenotype class that joins kittens which
 differ at a locus in the table, because the chain hides that locus in
@@ -323,7 +324,7 @@ limit, and 23 to 39 ms for 1,024. These leave out part of a click's
 work, the phenotype classes, their marks and representatives, and the
 drawing of the screen, and come from a warm loop in Node, where the
 first click after the page loads runs code not yet optimised. So 1,024
-meanwhile, which takes every cross with up to six loci heterozygous in
+until measured, which takes every cross with up to six loci heterozygous in
 both parents by genotype (729 classes) and every cross by phenotype
 with ten loci of two classes each. 256, the approved cap, would refuse
 those six loci; computing the classes only when the download is pressed
@@ -411,11 +412,11 @@ export type PhenotypeClass =
       readonly orange: Orange["kind"];          // "none" | "full" | "tortie"
       readonly eumelanin: Eumelanin | null;     // null when orange is "full"
       readonly dilute: boolean;
-      readonly agouti: boolean | null;          // null when orange is "full" (Open 2)
+      readonly agouti: boolean | null;          // null when orange is "full" (decision 6)
       readonly pattern: Pattern | null;         // null when no area shows the pattern
       /** Where it shows: the whole coat, or the orange patches alone of an a/a tortoiseshell; null with `pattern`. */
       readonly patternIn: "coat" | "orangePatches" | null;
-      readonly silver: Silver;                  // never "smoke" when orange is "full" (Open 2)
+      readonly silver: Silver;                  // never "smoke" when orange is "full" (decision 6)
       readonly tyr: Restriction;
       readonly white: WhiteOfClass;
       readonly longHair: boolean;
@@ -611,9 +612,9 @@ tabby, since orange shows the pattern even on a/a; research, section
 | a/a W/w⁺ B/b × a/a W/w⁺ B/b, dominant epistasis | white 12/16 = 3/4, black 3/16, chocolate 1/16 | W/– 3/4 is white whatever B; w⁺/w⁺ 1/4 splits by B: 1/4 × 3/4 = 3/16 black, 1/4 × 1/4 = 1/16 chocolate. 12:3:1 |
 | a/a C/c B/b × a/a C/c B/b, recessive epistasis | black 9/16, albino 4/16 = 1/4, chocolate 3/16 | C/– 3/4 splits by B: 9/16, 3/16; c/c 1/4 is albino whatever B. 9:3:4 |
 | A/a T<sup>M</sup>/t<sup>b</sup> × A/a T<sup>M</sup>/t<sup>b</sup>, recessive epistasis | black mackerel tabby 9/16, black classic tabby 3/16, black 4/16 | A/– 3/4 splits by T: 3/4 × 3/4, 3/4 × 1/4; a/a 1/4 is solid whatever T. 9:3:4 |
-| a/a W/w⁺ C/c × a/a W/w⁺ C/c | white 9/16, black 3/16, albino 4/16 (meanwhile, **Open 1**; 12/16 white, 3/16 black, 1/16 albino if W c/c is white) | W/– C/– 3/4 × 3/4 = 9/16; w⁺/w⁺ C/– 1/4 × 3/4 = 3/16; c/c 1/4, with W or not. Under the other answer: W/– 3/4 white, w⁺/w⁺ C/– 3/16, w⁺/w⁺ c/c 1/16 |
-| a/a W/w⁺ c<sup>s</sup>/c<sup>s</sup> × a/a w⁺/w⁺ c<sup>s</sup>/c<sup>s</sup> | white 1/2, black, colourpoint 1/2 | W/w⁺ 1/2, every kitten c<sup>s</sup>/c<sup>s</sup>; the white kittens' eyes are blue by TYR, and they stay in the class white (**Open 1**) |
-| S/w⁺ × S/w⁺ | black mackerel tabby, with much white 1/4; black mackerel tabby, with some white 1/2; black mackerel tabby 1/4; both white classes marked `whiteOverlaps` | S/S 1/4, S/w⁺ 1/2, w⁺/w⁺ 1/4; under Open 3 (b), 3/4 and 1/4 |
+| a/a W/w⁺ C/c × a/a W/w⁺ C/c | white 9/16, black 3/16, albino 4/16 (**decision 5**) | W/– C/– 3/4 × 3/4 = 9/16; w⁺/w⁺ C/– 1/4 × 3/4 = 3/16; c/c 1/4, with W or not |
+| a/a W/w⁺ c<sup>s</sup>/c<sup>s</sup> × a/a w⁺/w⁺ c<sup>s</sup>/c<sup>s</sup> | white 1/2, black, colourpoint 1/2 | W/w⁺ 1/2, every kitten c<sup>s</sup>/c<sup>s</sup>; the white kittens' eyes are blue by TYR, and they stay in the class white (**decision 5**) |
+| S/w⁺ × S/w⁺ | black mackerel tabby, with much white 1/4; black mackerel tabby, with some white 1/2; black mackerel tabby 1/4; both white classes marked `whiteOverlaps` | S/S 1/4, S/w⁺ 1/2, w⁺/w⁺ 1/4 (**decision 7**) |
 | a/a O/o × a/a o/Y | female: tortoiseshell, black and red, mackerel tabby in the red patches only 1/4; female: black 1/4; male: red mackerel tabby 1/4; male: black 1/4 | daughters O/o, o/o; sons O/Y, o/Y; each 1/4 (research 7, problem 4). The tortoiseshell a/a shows its pattern in its orange patches |
 | a/a o/o × a/a O/Y | female: tortoiseshell, black and red, mackerel tabby in the red patches only 1/2; male: black 1/2 | o/o × O/Y: every daughter O/o, every son o/Y |
 | O/O B/b × O/Y B/b | red mackerel tabby 1, with a hidden mark on B `inferred` | O is fixed; B is in the table and hidden by orange in every kitten |
@@ -645,9 +646,7 @@ w⁺ l with 73/200 each, S l or w⁺ L with 27/200 each.
   w⁺ l, in either order, 2 × 27 × 73 = 3,942; short 16,058.
 
 The six sum to 40,000. Under independent assortment, KIT 1/4, 1/2, 1/4
-times L 3/4, 1/4. As whole percentages, 23, 2, 40, 10, 12 and 13. Under
-Open 3 (b) the two classes of white join: short 25,329/40,000, long
-4,671/40,000.
+times L 3/4, 1/4. As whole percentages, 23, 2, 40, 10, 12 and 13.
 
 **At `phenotypeClass`**, the first test, one row per genotype, wild
 type at every locus not named, an XY male:
@@ -656,12 +655,12 @@ type at every locus not named, an XY male:
 |---|---|
 | wild type | coloured: orange none, black, dense, agouti, mackerel, no silver, full colour, no white, short |
 | W/w⁺ | white, short |
-| W/w⁺ c/c | albino, short (**Open 1** (a)) |
+| W/w⁺ c/c | albino, short (**decision 5**) |
 | c/c | albino, short |
 | a/a | coloured, black, not agouti, pattern null |
 | O/Y b/b | coloured, orange full, eumelanin null, agouti null, mackerel |
-| O/Y I/i | as O/Y, silver "silver", agouti null (**Open 2** (b)); the screen writes it "silver or smoke" |
-| O/Y a/a I/i | the same class as O/Y I/i: on a coat orange all over, smoke is silver (**Open 2** (b)) |
+| O/Y I/i | as O/Y, silver "silver", agouti null (**decision 6**); the screen writes it "silver or smoke" |
+| O/Y a/a I/i | the same class as O/Y I/i: on a coat orange all over, smoke is silver (**decision 6**) |
 | O/o a/a (XX) | tortie, not agouti, mackerel |
 | Ti<sup>A</sup>/Ti<sup>A</sup> t<sup>b</sup>/t<sup>b</sup> | ticked, the same class as Ti<sup>A</sup>/Ti<sup>A</sup> |
 | t<sup>b</sup>/t<sup>b</sup> Sp/sp | blotched |
@@ -688,8 +687,8 @@ B/b 1/8 and W/w⁺ B/B 1/8).
   same phenotype class; and two that differ at one locus only, with a
   different class of dominance there and some allele of that locus
   shown in both, have different classes, but for C under W where TYR
-  forces the eyes (**Open 1**) and A on a silver coat orange all over
-  (**Open 2**);
+  forces the eyes (**decision 5**) and A on a silver coat orange all over
+  (**decision 6**);
 - each class's `independent` equals the probability under r = 1/2;
   `linkageMatters` is true exactly when some class's `probability`
   differs from its `independent`;
@@ -739,74 +738,55 @@ section 9):
    spec). Here it moves the cap: 1,024, for the computation and the
    file, until measured.
 
-## 6. Open points
+## 6. The rules of the phenotype classes, decided on 3 December 2026
 
-**Open 1. The white kittens: W with c/c, and W with the eyes TYR
-forces.** The owner wrote "every W kitten is one class, white; every
-c/c kitten one class, albino", and a W c/c kitten is both. Its coat is
-white either way; its eyes are the albino's, pale blue, since TYR sets
-the eyes under W (research, executive summary, item 15; section 11.3,
-C), so it looks like an albino. The same rule raises a second
-question: a W c<sup>s</sup>/c<sup>s</sup> kitten always has blue eyes
-and a W c<sup>b</sup>/c<sup>s</sup> one aqua eyes, while a W C/– kitten
-has blue, odd or gold eyes by chance.
-- (a) W c/c is albino; the forced eyes of W c<sup>s</sup>/c<sup>s</sup>
-  and W c<sup>b</sup>/c<sup>s</sup> split nothing. W/w⁺ C/c × W/w⁺ C/c
-  gives 9:3:4, white, coloured, albino.
-- (b) W c/c is white, as KIT stops the chain first; W/w⁺ C/c × W/w⁺
-  C/c gives 12:3:1, and the class white holds kittens with albino eyes.
-- (c) As (a), and the white with forced eyes are classes of their own,
-  "white with aqua eyes" for W c<sup>b</sup>/c<sup>s</sup>. Blue eyes
-  would not split, since a W C/– kitten can have them by chance.
+Three rules of the phenotype classes were open when the amendment was
+revised, where the owner's words or the research pointed two ways. The
+owner decided each on 3 December 2026, as recommended; they are
+numbered after the four decisions of section 5.
 
-Recommended: (a). It keeps the white class whole, as the owner asked,
-and puts W c/c with the albino it looks like; but it also joins the
-aqua-eyed W c<sup>b</sup>/c<sup>s</sup> to the white kittens, which (c)
-would not, at the cost of a class for one rare genotype. (b) puts in
-one class kittens a person tells apart by their eyes, the albino's pale
-blue against the white cat's blue, odd or gold. What a student sees:
-under (a) and (c) one row of albinos with pale eyes; under (b) albinos
-born of W parents among the white. Meanwhile (a); the answer
-changes one rule of `phenotypeClass` and the rows of section 4 marked
-Open 1.
-
-**Open 2. A red silver tabby and a red smoke.** In a coat orange all
-over, A is hidden; with I it decides silver against smoke, and the
-chain and the drawing tell them apart (the smoke over a white
-undercoat). The research says of O with I: A/– is a red silver tabby,
-a/a a red smoke, and "they look alike, but registries name them
-differently" (executive summary, item 16; section 2.1, row 7).
-- (a) Two classes, as the chain and the drawing have them: a student
-  sees "red mackerel tabby, silver" and "red mackerel tabby, smoke" as
-  two rows of two drawings;
-- (b) one class, "red mackerel tabby, silver or smoke", with A hidden
-  as without I: one row, drawn as its commonest kitten, which may be
-  either.
-
-Recommended: (b), since the research says the two look alike, and a
-class of phenotype is what can be told apart by looking; the gene
-diagram, which shows A on an orange silver cat, is not changed by it.
-Meanwhile (b); the answer changes one condition of the part "agouti"
-and the exceptions of the property of section 4.
-
-**Open 3. White spotting of one copy of S and of two.** The reaction
-norm separates S/w⁺ and S/S, and the research calls S incompletely
-dominant (sections 11.2, 11.4), as the domain spec and the gene page of
-KIT teach; but their amounts of white overlap widely, so a person
-cannot always score a kitten by its white (section 4.5; section 7,
-problem 12).
-- (a) Two classes, "with much white" for S/S and "with some white" for
-  S/w⁺ and S/w<sup>g</sup>, marked `whiteOverlaps`: S/w⁺ × S/w⁺ gives
-  1:2:1 by phenotype, as the gene page teaches;
-- (b) one class, "with white spotting": 3:1, which agrees with scoring
-  kittens by look and disagrees with the gene page's incomplete
-  dominance.
-
-Recommended: (a), so that the cross and the gene page teach the same
-dominance, and the mark tells the student that the two overlap. The
-owner's own rule, classes made by the reaction norm, points to it too.
-Meanwhile (a); the answer changes one row of the table of parts, two
-words of the screen and the rows of section 4 marked Open 3.
+5. **The white kittens: W with c/c, and W with the eyes TYR forces.**
+   The owner wrote "every W kitten is one class, white; every c/c kitten
+   one class, albino", and a W c/c kitten is both. Its coat is white
+   either way; its eyes are the albino's, pale blue, since TYR sets the
+   eyes under W (research, executive summary, item 15; section 11.3,
+   C), so it looks like an albino. A W c<sup>s</sup>/c<sup>s</sup> kitten
+   always has blue eyes and a W c<sup>b</sup>/c<sup>s</sup> one aqua
+   eyes, while a W C/– kitten has blue, odd or gold eyes by chance.
+   **Decided by the owner on 3 December 2026: W c/c is albino, and
+   white cats are one class whatever their eyes**, so the forced eyes
+   of W c<sup>s</sup>/c<sup>s</sup> and W c<sup>b</sup>/c<sup>s</sup>
+   split nothing. W/w⁺ C/c × W/w⁺ C/c gives 9:3:4, white, coloured,
+   albino. Not taken: W c/c in the class white, as KIT stops the chain
+   first, which gives 12:3:1 and puts kittens with albino eyes among the
+   white; and the white kittens with forced eyes as classes of their
+   own, "white with aqua eyes" for W c<sup>b</sup>/c<sup>s</sup>, a class
+   for one rare genotype.
+6. **A red silver tabby and a red smoke.** In a coat orange all over, A
+   is hidden; with I it decides silver against smoke, and the chain and
+   the drawing tell them apart (the smoke over a white undercoat). The
+   research says of O with I: A/– is a red silver tabby, a/a a red
+   smoke, and "they look alike, but registries name them differently"
+   (executive summary, item 16; section 2.1, row 7). **Decided by the
+   owner on 3 December 2026: one class, "red mackerel tabby, silver or
+   smoke", with A hidden as without I**, drawn as its commonest kitten,
+   which may be either, since a class of phenotype is what can be told
+   apart by looking. The gene diagram, which shows A on an orange silver
+   cat, is not changed by it. Not taken: two classes, as the chain and
+   the drawing have them, "red mackerel tabby, silver" and "red mackerel
+   tabby, smoke".
+7. **White spotting of one copy of S and of two.** The reaction norm
+   separates S/w⁺ and S/S, and the research calls S incompletely
+   dominant (sections 11.2, 11.4), as the domain spec and the gene page
+   of KIT teach; but their amounts of white overlap widely, so a person
+   cannot always score a kitten by its white (section 4.5; section 7,
+   problem 12). **Decided by the owner on 3 December 2026: two classes,
+   "with much white" for S/S and "with some white" for S/w⁺ and
+   S/w<sup>g</sup>, marked `whiteOverlaps`, the note that the amounts
+   overlap**: S/w⁺ × S/w⁺ gives 1:2:1 by phenotype, as the gene page
+   teaches. Not taken: one class, "with white spotting", 3:1, which
+   agrees with scoring kittens by look and disagrees with the gene
+   page's incomplete dominance.
 
 ## 7. Not in this spec
 

@@ -311,8 +311,12 @@ The owner tried the built page, not deployed, and decided four changes
 before it is: the loci in the table found by the core, the views by
 phenotype and by genotype, no χ² test on the page, and a download of the
 table, which replaces the table past 16 rows (design, section 9; module
-spec and screen spec, amended the same day). The specs are amended
-first and approved before this work starts. The work, as phase 4:
+spec and screen spec, amended the same day). The amended specs were
+approved by the owner on 3 December 2026, who decided the three rules
+of the phenotype classes the module spec had left open (its section
+6): a white kitten with c/c is albino, a red silver and a red smoke are
+one class, and S/S and S/w⁺ are two classes, marked as overlapping.
+The work, as phase 4:
 
 - **The core.** `src/core/phenotypeClass.ts`, new, test first: the
   table of parts of the module spec, section 1, with its properties.

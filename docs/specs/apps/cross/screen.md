@@ -14,7 +14,8 @@ Written on 2 December 2026. State: approved by the owner on 2 December
 2026, after revision the same day by an architecture-reviewer, a
 spec-reviewer and a first-reader; **amended on 2 December 2026 after the
 owner tried the page**, revised 2 December 2026 by a spec-reviewer, an
-architecture-reviewer and a first-reader, awaiting the owner's approval: the loci found and not chosen, the
+architecture-reviewer and a first-reader, and approved by the owner on
+3 December 2026: the loci found and not chosen, the
 views by phenotype and by genotype, the χ² test off the page, and the
 download (section 10, decisions 10 to 13). The page exists,
 `cross/index.html` with `src/apps/cross/`, at
@@ -28,8 +29,10 @@ shows comes from the module spec
 [`docs/specs/core/cross.md`](../../core/cross.md), whose terms it uses
 too: the **loci in the table**, those the kittens can differ at; the
 **fixed loci**, at which every kitten has the same genotype; a
-**phenotype class**; and the core's **Open 1 to Open 3**, which decide
-three rules of the phenotype classes.
+**phenotype class**; and the core spec's **decisions 5 to 7**, made by
+the owner on 3 December 2026, which settle three rules of the phenotype
+classes: a white kitten with c/c is albino, a red silver and a red
+smoke are one class, and one copy of S and two are two classes.
 
 It reuses parts the builder already has: the **genotype editor**, the
 rows of toggles with which a user sets the two alleles of each locus
@@ -228,7 +231,7 @@ short-haired, full-coloured cat with no white is its colour alone,
 after a comma: "black mackerel tabby, silver, with some white, long
 hair" / "negro atigrado rayado, plateado, con algo de blanco, pelo
 largo". "Some white" is one copy of S, "much white" two, as the core
-spec decides meanwhile (its Open 3).
+spec's decision 7 has it.
 
 | part | key | es | en |
 |---|---|---|---|
@@ -242,7 +245,7 @@ spec decides meanwhile (its Open 3).
 | tortoiseshell with pattern | `cross.pheno.tortiePatterned` | {tortie}, {pattern} | {tortie}, {pattern} |
 | tortoiseshell a/a | `cross.pheno.tortieOrangeOnly` | {tortie}, {pattern} solo en las manchas de color {p} | {tortie}, {pattern} in the {p} patches only |
 | silver | `cross.pheno.silver` / `.smoke` | plateado / humo | silver / smoke |
-| silver on a coat red or cream all over, while the core's Open 2 is (b) | `cross.pheno.silverOrSmoke` | plateado o humo | silver or smoke |
+| silver on a coat red or cream all over (the core spec's decision 6) | `cross.pheno.silverOrSmoke` | plateado o humo | silver or smoke |
 | restriction | `cross.pheno.tyr.{sepia,mink,point}` | sepia; <en>mink</en>; colorpoint | sepia; mink; colourpoint |
 | white spotting | `cross.pheno.white.{spottingLow,spottingHigh,gloves}` | con algo de blanco; con mucho blanco; con guantes | with some white; with much white; with gloves |
 | hair | `cross.pheno.longHair` | pelo largo | long hair |
