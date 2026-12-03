@@ -1237,6 +1237,18 @@ describe("sampleCounts", () => {
     );
   });
 
+  test("the offspring of other parents is a defect, though its count of classes is the same", () => {
+    const o = cross(dihybrid, "phenotype");
+    // C/C × C/C and c^s/c^s × C/C both leave C fixed: the same classes.
+    const other = parents(
+      mother({ B: ["B", "b"], D: ["D", "d"], C: ["cs", "cs"] }),
+      father({ B: ["B", "b"], D: ["D", "d"] }),
+    );
+    expect(() => sampleCounts(other, o, 10, 1)).toThrow("cat_coat defect");
+    expect(() => sampler(other, o, 1)).toThrow("cat_coat defect");
+    expect(() => sampleCounts(dihybrid, o, 10, 1)).not.toThrow();
+  });
+
   test("a fixed seed, parents and size give fixed counts", () => {
     const o = cross(dihybrid, "phenotype");
     expect(sampleCounts(dihybrid, o, 200, 12345)).toEqual(PINNED_DIHYBRID_200);

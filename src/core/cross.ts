@@ -237,6 +237,8 @@ export type FixedPair<L extends AutosomalLocus = AutosomalLocus> = {
 export interface Offspring {
   /** The view of the classes. */
   readonly view: View;
+  /** The parents it was made from, as given, so that a sample can check them. */
+  readonly parents: Parents;
   /** The loci the kittens can differ at, in the editor's order. */
   readonly loci: readonly LocusId[];
   /** Every other locus, with the genotype every kitten has there. */
@@ -302,6 +304,7 @@ export function offspring(
   const data = lociData();
   return ok({
     view,
+    parents: p,
     loci,
     fixed: fixedLoci(analysis),
     classes,
@@ -367,6 +370,11 @@ export interface Sampler {
  * parents are not XX and XY, or when `o` is not the offspring of `p`.
  */
 export function sampler(p: Parents, o: Offspring, seed: Seed): Sampler {
+  if (parentsKey(p) !== parentsKey(o.parents)) {
+    throw new Error(
+      "cat_coat defect: the offspring given are not those of these parents",
+    );
+  }
   const { units, perUnit } = analyse(p, o.view);
   const count = perUnit.reduce((product, list) => product * list.length, 1);
   const toClass = o.classOfCombination;
@@ -421,6 +429,23 @@ export function sampler(p: Parents, o: Offspring, seed: Seed): Sampler {
     drawn: () => drawn,
     counts: () => [...counts],
   };
+}
+
+/**
+ * The parents as text, every locus in the order of parent of origin, which
+ * is the phase: two parents give the same text exactly when they are the
+ * same genotypes.
+ */
+function parentsKey(p: Parents): string {
+  const one = (g: Genotype): string =>
+    [
+      g.sexChromosomes.complement,
+      g.sexChromosomes.x.map((chromosome) => chromosome.O).join("/"),
+      ...LOCUS_ORDER.flatMap((locus) =>
+        locus === "O" ? [] : [g.autosomes[locus].join("/")],
+      ),
+    ].join(" ");
+  return `${one(p.mother)} | ${one(p.father)}`;
 }
 
 /** The chi-square test of a sample against the probabilities of its classes. */
