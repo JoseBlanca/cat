@@ -8,8 +8,8 @@ cross simulator and the gene pages. A fourth, for the genotype finder,
 comes with the finder's page. Its picture is made here, and its card is
 added by the finder's own piece. Written on 3 December 2026 from what
 the owner asked that day; revised the same day after the
-`spec-reviewer` and the `first-reader`. State: revised, waiting for the
-owner's approval. It changes no module of the genetics or of the
+`spec-reviewer` and the `first-reader`. State: approved by the owner
+on 3 December 2026, with open point 1 as recommended. It changes no module of the genetics or of the
 drawing of the cat, and it adds one kind of file to the site, a picture
 fetched by the page (section 3).
 
@@ -188,13 +188,14 @@ written together:
 
 ## 6. Open points
 
-1. **The heading of the builder's card.** "From genes to coat" mirrors
+1. **The heading of the builder's card.** Decided by the owner on 3
+   December 2026: "From genes to coat", as recommended; not taken,
+   "Coat builder". "From genes to coat" mirrors
    the finder's "From coat to genes", and the pair says that the two
    tools go opposite ways. Until the finder is live, the builder's card
    stands alone, and "Coat builder", the name of its page, would read as
    well. Recommended: "From genes to coat" now, so that the card does not
    change when the finder comes, with the builder's name in its line.
-   Meanwhile the spec is written with it.
 
 ## 7. Left for the running application, and not in this spec
 
