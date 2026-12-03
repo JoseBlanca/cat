@@ -31,6 +31,16 @@ import {
   testCross,
 } from "./cross.ts";
 import { drawAll } from "./genePages.ts";
+import {
+  answerPath,
+  CALICO,
+  openInfer,
+  questionHeading,
+  said as finderSaid,
+  type Step as FinderStep,
+  TO_PATTERN,
+  WHITE_MALE,
+} from "./infer.ts";
 import { PAGES_SITE } from "./sites.ts";
 
 /** The cats of the states, by name. */
@@ -243,7 +253,17 @@ const STATES: readonly State[] = [
       await page.mouse.move(0, 0);
       await infoButton(page, language, "B").focus();
       await page.keyboard.press("Enter");
-      await page.keyboard.press("Tab");
+      // The first term of B's panel, enzyme, opened from the keyboard: the
+      // Tab after the info button reached another control, so no dialog
+      // opened (known since work package 1 of the finder's plan).
+      const term = page
+        .getByRole("region", { name: text("genes.panel.heading", language) })
+        .getByRole("button", {
+          name: GLOSSARY["enzyme"]?.word[language] ?? "",
+          exact: true,
+        })
+        .first();
+      await term.focus();
       await page.keyboard.press("Enter");
       await page.getByRole("dialog").waitFor();
     },
@@ -853,6 +873,170 @@ for (const state of CROSS_STATES) {
           fullPage: width === 1280,
         });
       });
+    }
+  }
+}
+
+/**
+ * The states of the genotype finder (`docs/specs/apps/infer/screen.md`,
+ * section 2), each reached by a path of answers in the order of the
+ * questions, at 1280 and 320 CSS pixels, the whole page.
+ */
+interface FinderState {
+  readonly name: string;
+  readonly path: readonly FinderStep[];
+  /** What is done after the path: a press of "Your answers", or none. */
+  readonly then?: (page: Page, language: Language) => Promise<void>;
+  /** Frames held back, so that the page stays as it is while its tables are made. */
+  readonly holdFrames?: boolean;
+}
+
+const BLACK_TO_COLOUR: readonly FinderStep[] = [
+  ["white", "notWhite"],
+  ["sex", "male"],
+  ["orange", "none"],
+  ["points", "full"],
+];
+
+const FINDER_STATES: readonly FinderState[] = [
+  { name: "preparing", path: [], holdFrames: true },
+  { name: "first-open", path: [] },
+  { name: "white", path: [["white", "white"]] },
+  {
+    name: "white-or-albino",
+    path: [
+      ["white", "white"],
+      ["eyes", "bothBlue"],
+    ],
+  },
+  { name: "white-cannot-tell", path: [["white", "cannotTell"]] },
+  { name: "colour-grid", path: BLACK_TO_COLOUR },
+  {
+    name: "masked-black",
+    path: [...BLACK_TO_COLOUR, ["colour", "black"], ["tabby", "oneColour"]],
+  },
+  {
+    name: "masked-red",
+    path: [
+      ["white", "notWhite"],
+      ["sex", "male"],
+      ["orange", "full"],
+      ["points", "full"],
+      ["colour", "red"],
+    ],
+  },
+  { name: "uncertain-half-white", path: CALICO.slice(0, 9) },
+  {
+    name: "red-silver",
+    path: [
+      ["white", "notWhite"],
+      ["sex", "male"],
+      ["orange", "full"],
+      ["points", "full"],
+      ["colour", "red"],
+      ["pattern", "mackerel"],
+      ["roots", "white"],
+    ],
+  },
+  {
+    name: "tortie-male",
+    path: [
+      ["white", "notWhite"],
+      ["sex", "male"],
+      ["orange", "patches"],
+    ],
+  },
+  {
+    name: "points",
+    path: [
+      ["white", "notWhite"],
+      ["sex", "male"],
+      ["orange", "none"],
+      ["points", "point"],
+    ],
+  },
+  { name: "pattern", path: TO_PATTERN },
+  {
+    name: "shaded",
+    path: [...BLACK_TO_COLOUR, ["colour", "black"], ["tabby", "shaded"]],
+  },
+  {
+    name: "cannot-tell-orange",
+    path: [
+      ["white", "notWhite"],
+      ["sex", "female"],
+      ["orange", "cannotTell"],
+    ],
+  },
+  { name: "last-white-male", path: WHITE_MALE },
+  { name: "last-calico", path: CALICO },
+  {
+    name: "changing-colour",
+    path: CALICO.slice(0, 7),
+    then: async (page, language) => {
+      await page
+        .getByRole("button", {
+          name: new RegExp(
+            `^${finderSaid("infer.q.colour.short", language)}: `,
+          ),
+        })
+        .click();
+      await questionHeading(page, "colour", language).waitFor();
+    },
+  },
+];
+
+/** Scrolls through the page so that every lazy cat is drawn, then back to the top. */
+async function drawFinderCats(page: Page): Promise<void> {
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  const step = page.viewportSize()?.height ?? 600;
+  for (let top = 0; top <= height; top += step) {
+    await page.evaluate((y) => {
+      window.scrollTo(0, y);
+    }, top);
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll("main div[role='img']").length === 0 ||
+        document.querySelectorAll("main svg[role='img']").length > 0,
+    );
+  }
+  await expect(page.locator("main div[role='img']")).toHaveCount(0);
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+}
+
+for (const state of FINDER_STATES) {
+  for (const width of [1280, 320]) {
+    for (const language of ["es", "en"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        const name = `infer-${state.name}-${String(width)}-${language}-${theme}`;
+        test(name, async ({ page }) => {
+          await page.emulateMedia({ colorScheme: theme });
+          await page.setViewportSize({ width, height: 900 });
+          if (state.holdFrames === true) {
+            // No frame of the browser runs: the tables are never made,
+            // and the answers stay as they are while preparing.
+            await page.addInitScript(() => {
+              window.requestAnimationFrame = () => 0;
+            });
+            await page.goto(`infer/?lang=${language}`);
+            await page
+              .getByText(finderSaid("infer.preparing", language))
+              .waitFor();
+          } else {
+            await openInfer(page, language);
+            await answerPath(page, language, state.path);
+            await state.then?.(page, language);
+            await page.mouse.move(0, 0);
+            await drawFinderCats(page);
+          }
+          await page.screenshot({
+            path: `screens/${name}.png`,
+            fullPage: true,
+          });
+        });
+      }
     }
   }
 }
