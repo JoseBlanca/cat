@@ -199,11 +199,20 @@ export function stateSentence(report: UnitReport, words: InferWords): Message {
   }
 }
 
-/** The sentences of a report's marks, then of its notes. */
+/**
+ * The sentences of a report's marks, then of its notes. After the answer
+ * "white paws only", the note on two copies of S has words of its own,
+ * without the site's figure for white on the chest or the belly (screen
+ * spec, section 4, "The notes").
+ */
 export function marksAndNotes(
   report: UnitReport,
   words: InferWords,
+  answers: readonly Answer[],
 ): readonly { readonly key: string; readonly message: Message }[] {
+  const paws = answers.some(
+    (a) => a.question === "whiteSpotting" && a.answer === "paws",
+  );
   return [
     ...report.marks.map((mark) => ({
       key: `mark-${mark}`,
@@ -211,7 +220,11 @@ export function marksAndNotes(
     })),
     ...report.notes.map((note) => ({
       key: `note-${note}`,
-      message: words.say(noteKey(note)),
+      message: words.say(
+        note === "twoSRare" && paws
+          ? "infer.note.twoSRare.paws"
+          : noteKey(note),
+      ),
     })),
   ];
 }

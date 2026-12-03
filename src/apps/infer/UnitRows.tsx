@@ -10,6 +10,7 @@
  */
 import type { ReactElement } from "react";
 import type {
+  Answer,
   Explanation,
   Inference,
   UnitReport,
@@ -31,9 +32,11 @@ import {
 /** The row of one unit. */
 function UnitRow({
   report,
+  answers,
   words,
 }: {
   readonly report: UnitReport;
+  readonly answers: readonly Answer[];
   readonly words: InferWords;
 }): ReactElement {
   const badge =
@@ -69,7 +72,7 @@ function UnitRow({
       <p className={classOf(styles, "sentence")}>
         {stateSentence(report, words).node}
       </p>
-      {marksAndNotes(report, words).map(({ key, message }) => (
+      {marksAndNotes(report, words, answers).map(({ key, message }) => (
         <p key={key} className={classOf(styles, "mark")}>
           {message.node}
         </p>
@@ -81,15 +84,22 @@ function UnitRow({
 /** The rows of one explanation. */
 function Rows({
   explanation,
+  answers,
   words,
 }: {
   readonly explanation: Explanation;
+  readonly answers: readonly Answer[];
   readonly words: InferWords;
 }): ReactElement {
   return (
     <ul className={classOf(styles, "rows")}>
       {explanation.units.map((report) => (
-        <UnitRow key={report.unit} report={report} words={words} />
+        <UnitRow
+          key={report.unit}
+          report={report}
+          answers={answers}
+          words={words}
+        />
       ))}
     </ul>
   );
@@ -157,12 +167,18 @@ export function UnitRows({
               <h3 id={`units-${explanation.coat}`}>
                 {explanationHeading(explanation.coat, words).node}
               </h3>
-              <Rows explanation={explanation} words={words} />
+              <Rows
+                explanation={explanation}
+                answers={inference.answers}
+                words={words}
+              />
             </section>
           ))}
         </>
       ) : (
-        first !== undefined && <Rows explanation={first} words={words} />
+        first !== undefined && (
+          <Rows explanation={first} answers={inference.answers} words={words} />
+        )
       )}
     </section>
   );

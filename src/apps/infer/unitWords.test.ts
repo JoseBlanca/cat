@@ -8,7 +8,11 @@ import {
   tablesFrom,
 } from "../../core/inference.ts";
 import { inferWords } from "./inferWords.tsx";
-import { answeredQuestion, changeAnnouncement } from "./unitWords.tsx";
+import {
+  answeredQuestion,
+  changeAnnouncement,
+  marksAndNotes,
+} from "./unitWords.tsx";
 
 const tables = tablesFrom(TABLE_PIECES.map((piece) => makePiece(piece)));
 const en = inferWords("en");
@@ -80,5 +84,38 @@ describe("the name of a question in “Your answers”", () => {
     expect(answeredQuestion("sex", es).text).toBe("El sexo");
     expect(answeredQuestion("white", es).text).toBe("Blanco del todo");
     expect(answeredQuestion("tabby", en).text).toBe("Tabby or one colour");
+  });
+});
+
+describe("the note on two copies of S", () => {
+  const toWhite: Answer[] = [
+    { question: "white", answer: "notWhite" },
+    { question: "sex", answer: "male" },
+    { question: "orange", answer: "none" },
+    { question: "points", answer: "full" },
+    { question: "colour", answer: "black" },
+    { question: "tabby", answer: "oneColour" },
+    { question: "roots", answer: "notWhite" },
+  ];
+  function kitNotes(answer: "paws" | "little"): string[] {
+    const answers: Answer[] = [
+      ...toWhite,
+      { question: "whiteSpotting", answer },
+    ];
+    const kit = after(answers).explanations[0]?.units.find(
+      (r) => r.unit === "KIT",
+    );
+    if (kit === undefined) throw new Error("no KIT");
+    return marksAndNotes(kit, en, answers).map((n) => n.message.text);
+  }
+
+  test("after white paws, it gives no figure of white on the chest or belly", () => {
+    const notes = kitNotes("paws");
+    expect(notes).toContain(en.say("infer.note.twoSRare.paws").text);
+    expect(notes).not.toContain(en.say("infer.note.twoSRare").text);
+  });
+
+  test("after a little white, it gives the site's figure", () => {
+    expect(kitNotes("little")).toContain(en.say("infer.note.twoSRare").text);
   });
 });
