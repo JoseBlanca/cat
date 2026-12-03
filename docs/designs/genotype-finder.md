@@ -10,7 +10,8 @@ browser. Its goal, the owner's, is not to find one genotype: a white
 cat ends with most of its genotype out of reach, and that is the lesson.
 Written on 3 December 2026, on the branch `genotype-finder`, made from
 the branch `crosses` at the approved amendment of its specs. State:
-**draft**. It adds an application and a module of the core, which
+**revised, awaiting the owner's approval**, 3 December 2026, after an
+architecture-reviewer and a first-reader; a draft before that. It adds an application and a module of the core, which
 sections 5, 6, 7, 8, 12, 13 and 14 of
 [`docs/architecture.md`](../architecture.md) would name on approval
 (section 9 below); it changes no invariant of section 11. It relies on
@@ -44,14 +45,30 @@ Of the genetics and the code, in the order they are used:
 - `allelesInView` is the core's function that says, for each allele a
   cat carries at one locus, whether it shows in the cat or is hidden,
   and, when the hiding rests on a rule the research does not show in
-  cats, the **marks** of that rule: inferred, classical, unverified,
-  stated or assumed (`reactionNorm.ts`; the gene diagram uses it);
+  cats, the **marks** of that rule, the site's words for how sure it
+  is: inferred, it follows from what is known but nobody compared the
+  cats; classical, from breeding studies made before DNA; unverified, no
+  source shows it; stated, the source says it without the count that
+  shows it; assumed, assumed by the site so as to draw the cat
+  (`reactionNorm.ts`; the gene diagram uses it);
+- the **eyes** of a reaction norm say whether TYR, the C locus, forces
+  their colour (blue for point, aqua for mink, pale blue for albino),
+  or, in a cat white by W, leave it to chance; the core's `eyesOf` sets
+  them, and `phenotype.json`, the file of the builder's illustrative
+  ranges, holds in `eyesUnderW` the odds of both blue, one blue and
+  neither blue for each KIT pair. The same file holds the **grades** of
+  white, the breeders' scale from 1, a few white hairs, to 10, almost all
+  white, with the odds of each grade for one copy of S and for two;
 - a **unit** is one of the twelve parts of the genotype the finder
   reports on: the sex-chromosome complement, XX, XY or XXY; the alleles
   of O on the X chromosomes; and each of the ten autosomal loci, A, B,
   C, D, I, T, Ti, Sp, KIT and L. The complement and O are reported
   apart, since a student learns one from "female or male" and the other
-  from the orange;
+  from the orange, but computed together, as the **sex chromosomes**,
+  one of eight states (XX with O/O, O/o or o/o; XY with O or o; XXY with
+  O/O, O/o or o/o): held apart, they would allow an XY cat with O/o,
+  which the types of the genotype cannot write (architecture, invariant
+  9);
 - the **model** is the site's genetics: the eleven loci, their alleles
   and the chain. A real cat can carry genes the model leaves out, which
   the builder calls "genes we don't model";
@@ -60,12 +77,20 @@ Of the genetics and the code, in the order they are used:
 - the cats **still possible** after some answers are the genotypes of
   the model whose phenotype class could give every answer so far;
 - a unit is **settled** when no question still to come could change
-  which of its genotypes are still possible;
+  which of its genotypes are still possible. A unit not yet settled is
+  "not yet seen" on the screen; a settled one is known, one allele
+  known, hidden, not told apart, or "not answered" (section 3);
+- the **tree of questions** is every sequence of answers the order of
+  section 4 allows, each sequence a path from the first question to the
+  last; a **point** of the tree is the state after some of the answers;
+- the **spike** is a throwaway script, written to measure, and not part
+  of the site (designing skill, "Measuring before choosing");
 - a **long task** is work that keeps the browser from answering a click
   for more than 50 ms, the browser's own measure; **Chromium slowed six
   times** is the engine of Chrome with its processor throttled, the
   stand-in for a school laptop that `docs/architecture.md`, section 12,
-  uses.
+  uses. A **frame** is one redraw of the screen, about 17 ms apart; work
+  split one piece per frame leaves the page answering between pieces.
 
 ## 1. The problem, and what forces a design
 
@@ -120,8 +145,8 @@ subject is visible (section 4).
 | # | question | picture answers | what each answer allows | source |
 |---|---|---|---|---|
 | 1 | Is the cat white all over? | white all over; has colour somewhere | white: W/– at KIT, or c/c at C (albino, with or without W). Colour: no W, and not c/c | research 2.1 rows 1 and 2; 11.3 KIT, 33 of 33 W carriers white [R17]; 11.3 C [R8] |
-| 2 | (white cats) What colour are its eyes? | both blue; one blue, one not; neither blue | both blue: any white or albino cat (blue by chance under W, forced by c<sup>s</sup>/c<sup>s</sup> or c<sup>s</sup>/c, pale blue when albino). One blue: W/–, C not point, mink or albino. Neither: W/–, C not point or albino; mink's aqua could be called either | research 2.1 row 1, table 2.2; 11.3 C, "cat, from a review" [R12]; Open point 4 |
-| 3 | Is it female or male? | female; male (words and symbols, no cat: the drawing does not show the sex) | female: XX. Male: XY or XXY | `docs/architecture.md`, section 2 |
+| 2 | (white cats) What colour are its eyes? | both blue; one blue, one not; neither blue | both blue: any white or albino cat (blue by chance under W, forced by c<sup>s</sup>/c<sup>s</sup> or c<sup>s</sup>/c, pale blue when albino). One blue: W/–, C not point, mink or albino. Neither: W/–, C not point or albino; mink's aqua could be called either | read from the reaction norm's eyes, not from the phenotype class, which leaves them out; which answers W allows, from the outcomes of `eyesUnderW` in `phenotype.json` whose weight is above zero; research 2.1 row 1, table 2.2; 11.3 C, "cat, from a review" [R12]; Open point 4 |
+| 3 | Is it female or male? | female; male (words and symbols, no cat: the drawing does not show the sex) | female: XX. Male: XY or XXY | read from the reaction norm's complement; `docs/architecture.md`, section 2 |
 | 4 | Are the face, ears, paws and tail darker than the body? | no; a little (as a Burmese); clearly, softly (as a Tonkinese); strongly, with blue eyes (as a Siamese) | full colour C/–; sepia c<sup>b</sup>/c<sup>b</sup> or c<sup>b</sup>/c; mink c<sup>b</sup>/c<sup>s</sup>; point c<sup>s</sup>/c<sup>s</sup> or c<sup>s</sup>/c | research table 2.2; Open point 7 |
 | 5 | Is there orange (red or cream) in the coat? | none; all over; in patches with black or grey (tortoiseshell, calico) | none: no X carries O. All over: every X carries O. Patches: O/o, so two X: a female, or an XXY male in the model | research 1.2 O [R1, R2]; 11.2 O; 4.2; Open point 6 |
 | 6 | (parts not orange) Which colour? | black, blue, chocolate, lilac, cinnamon, fawn; drawn as points after a "point" answer to question 4 | B and D: black B/– D/–, blue B/– d/d, chocolate b/b or b/b<sup>l</sup> with D/–, lilac the same with d/d, cinnamon b<sup>l</sup>/b<sup>l</sup> D/–, fawn b<sup>l</sup>/b<sup>l</sup> d/d | research 1.1; 10.6; 11.3 B and D |
@@ -129,7 +154,7 @@ subject is visible (section 4).
 | 8 | (parts not orange) Striped, spotted or ticked, or one colour? | tabby; one colour | A/– or a/a. Faint "ghost" stripes, mostly in kittens, count as one colour | research 11.3 A [R13], shown in cats; 2.1 row 6 |
 | 9 | (where a pattern shows) Which pattern? | mackerel; blotched (classic); spotted; ticked all over; ticked with bars on the legs and tail | mackerel: Ti⁺/Ti⁺, T<sup>M</sup>/–, sp/sp. Blotched: Ti⁺/Ti⁺, t<sup>b</sup>/t<sup>b</sup>, Sp hidden. Spotted: Ti⁺/Ti⁺, T<sup>M</sup>/–, Sp/–. Ticked: Ti<sup>A</sup>/Ti<sup>A</sup>, T and Sp hidden. Ticked with bars: Ti<sup>A</sup>/Ti⁺, T and Sp hidden | research 2.1 row 5; 11.3 Ti, T, Sp [R14, R16]; marks below |
 | 10 | Are the roots of the hairs white (silver or smoke)? A picture shows how to part the fur | yes; no | I/– or i/i. On a coat orange all over, silver and smoke are one answer, so A stays out of reach | research 1.2 I; 2.1 row 7; executive summary, item 16; Open point 5 |
-| 11 | How much white? | none; white paws only; a little (chest, belly); about half; mostly white, colour on the head and tail | none: w⁺/w⁺ or w⁺/w<sup>g</sup>. Paws only: w<sup>g</sup>/w<sup>g</sup>, and S/– meanwhile (Open point 1). A little, half or mostly: S/–, one copy or two | research 1.2 KIT; 4.5 [R18]; 11.2 KIT [R17]; Open points 1 to 3 |
+| 11 | How much white? | none; white paws only; a little (chest, belly: grades 1 and 2); about half (grades 3 to 5); mostly white, colour on the head and tail (grades 6 to 10) | none: w⁺/w⁺ or w⁺/w<sup>g</sup>. Paws only: w<sup>g</sup>/w<sup>g</sup>, and S/– meanwhile (Open point 1). An amount: the classes of S whose weight in `phenotype.json` is above zero at some grade of that amount: today a little, S/w⁺ or S/w<sup>g</sup>; about half and mostly, S/S, S/w⁺ or S/w<sup>g</sup> | research 1.2 KIT; 4.5 [R18]; 11.2 KIT [R17]; Open points 1 to 3 |
 | 12 | Short hair or long? | short; long | L/– or l/l | research 1.2 L; 11.2 L [R21] |
 
 The marks of the site go with the answers that rest on them, as the
@@ -162,8 +187,10 @@ by blotched, are assumed; B hidden by an orange coat is inferred.
   and "I can't tell" leaves I as it was. The research describes smoke as
   a solid cat with pale hair bases [R12];
 - a slight darkening of the points of a sepia cat: Open point 7;
-- the amount of white: never read as one copy of S or two (Open point
-  2);
+- the amount of white: read from the same weights the builder draws
+  from, so the two pages never disagree about which amounts a genotype
+  can give; whether those weights should let every amount come from one
+  copy of S or two is Open point 2;
 - semi-long hair: "I can't tell".
 
 ## 3. What each unit shows
@@ -180,15 +207,18 @@ or its place on the screen alone.
 | **hidden** | `allelesInView` says the locus shows in none of the cats still possible | T, Ti, Sp in a solid black cat | the locus that hides it, the rule (W, c/c, a/a, orange, ticking, blotched) and its marks |
 | **not told apart** | settled, not hidden, and more than one class still possible | KIT S/S or S/w⁺; complement XY or XXY | why the looks overlap: the amount of white is partly chance (research 4.5); a second X shows only in a tortoiseshell; the eyes of a white cat are partly chance |
 | **not yet seen** | a question still to come could narrow it | D before question 6 | the question that will ask |
-| **not answered** | the student answered "I can't tell" to every question that could narrow it | I after "I can't tell" to question 10 | the question that was skipped |
+| **not answered** | no question still to come can narrow it, because the student answered "I can't tell" to a question that could, or to one it depends on | I after "I can't tell" to question 10; the colour, after "I can't tell" to the orange, since question 6 is asked only of a cat known to have parts that are not orange | the question that was skipped |
 
-**Two explanations.** A white cat with blue eyes can be white by W or
+**Explanations.** A white cat with blue eyes can be white by W or
 albino by c/c, and nothing a student can see tells them apart. The cats
-still possible then fall into two groups, one per phenotype class,
-white and albino, and the page shows both: "white because of W at KIT,
-or albino because of c/c at C; blue eyes fit both". KIT and C are shown
-per explanation; every other unit is the same in both. These are the
-only two groups the questions can leave (section 6, the second fact).
+still possible then fall into two groups, by the coat of their phenotype
+class, white and albino, and the page shows both: "white because of W at
+KIT, or albino because of c/c at C; blue eyes fit both". KIT and C are
+shown per explanation; every other unit is the same in both. After "I
+can't tell" to the first question there is a third, a coloured coat; the
+page then says that the coat may be white, albino or coloured, and shows
+each unit's state across the three. No other grouping is needed
+(section 6, the second fact).
 
 The words of each state, in Spanish and in English, with the source of
 each reason, are in the data, as every text of the site
@@ -257,16 +287,20 @@ its answers those the cat gives.
   questions they would make pointless.
 - **B asks "white all over?" first**, with a score of 3.5 units, against
   1 for the hair and 0.5 for the sex: a white answer settles 7 of the 12
-  units at once, a coloured one none. After that, B's order changes with
+  units at once and a coloured one none, (7 + 0) / 2; long hair or short
+  settles L either way, (1 + 1) / 2; female settles the complement and
+  male nothing yet, (1 + 0) / 2. After that, B's order changes with
   the details of the measure: it asked the points second, and the sex
   anywhere from sixth to last.
 - **C is useless here**: every question has an answer that settles
   nothing at first, so C ties everywhere and asks the hair and the sex
   first.
 - **How fast the units settle**, summed over the six coloured paths of
-  section 5, after six questions: 49 units by B; 51 by A with the sex
-  first and the points eighth; 45 by A as recommended below, with the
-  points fourth.
+  section 5, after six questions, out of 72 (six paths of twelve units):
+  49 units by B; 51 by A with the sex first and the points eighth; 45 by
+  A as recommended below, with the points fourth. The difference is
+  about one unit per cat that becomes known one question later; every
+  path ends with the same states.
 - **Cost.** B scores each candidate question by looking one question
   further for each of its answers. In the spike, written plainly, that
   took 0.6 to 1.3 s per choice. Even with the computation of section 6,
@@ -276,6 +310,11 @@ its answers those the cat gives.
   A costs nothing at run time.
 
 ### The choice: A, with the points fourth
+
+This departs from the owner's decision that the questions that narrow
+most come first: it keeps that rule for the first question, where B's
+choice is clear, and replaces it after that by the chain's order, for
+the reasons below. Open point 8 asks the owner to confirm it.
 
 The order is: 1 white all over; 2 the eyes, for a white cat; 3 the sex;
 4 the points; 5 the orange; 6 the colour of the parts that are not
@@ -376,15 +415,21 @@ December 2026 in the spike of section 4.
    locus is hidden depends on them too, since `allelesInView` reads the
    reaction norm.
 2. **Within one explanation, the cats still possible are always every
-   combination of the classes still possible at each unit.** Grouping
-   the cats still possible by their phenotype class's coat, coloured,
-   white or albino, each group was found to be exactly the product of
-   its twelve sets of classes at every one of the 184,390 points of the
-   tree of questions in the order of section 4, with "I can't tell"
-   allowed at each question: 128,025 complete paths, 11.8 s in Node. So
-   the state can be held as twelve small sets per explanation, and a
-   unit's state read from its set alone, with no hidden link between
-   units. This is the fact that limits the explanations to two.
+   combination of the classes still possible at each unit, with the sex
+   chromosomes as one unit of eight states.** Grouping the cats still
+   possible by the coat of their phenotype class, coloured, white or
+   albino, each group was found to be exactly the product of its eleven
+   sets, the eight states of the sex chromosomes and the classes of each
+   autosomal locus, at every one of the 185,801 points of the tree of
+   questions in the order of section 4, with "I can't tell" allowed at
+   each question (counted by the architecture-reviewer; 184,390 in the
+   spike's earlier order, 128,025 complete paths, 11.8 s in Node). With
+   the complement and O as two sets instead, the check fails at the
+   very first point: their product holds 3 × 5 = 15 pairs of a
+   complement and an O genotype, of which only 8 exist; XY with O/o is
+   one of those that do not. So the state is held as eleven small sets per
+   explanation, the complement and O read apart from the first only on
+   the screen, and a unit's state is read from its set alone.
 3. **Each question's answer reads only a few units.** Found by
    comparing every combination with its neighbours one class apart:
    the white question reads C and KIT; the pattern question, the most,
@@ -413,7 +458,7 @@ December 2026 in the spike of section 4.
   the chain changes.
 - **4. The chain run backwards**, from a phenotype class to its
   genotypes, written by hand. The same second copy, harder to check.
-- **5. Twelve sets per explanation, and per question a small table of
+- **5. Eleven sets per explanation, and per question a small table of
   the units it reads.** Each question's table holds its answer for each
   combination of the classes of the units it reads, made from
   `reactionNorm` and `phenotypeClass` of a genotype with those classes
@@ -423,7 +468,10 @@ December 2026 in the spike of section 4.
   for each question still to come. Measured: the tables of all twelve
   questions are 7,160 reaction norms, 7.6 to 12.1 ms in Node, the
   largest, the pattern's, two thirds of that; an answer with the look
-  ahead over the eleven other questions takes 0.2 to 1.0 ms. Whether a
+  ahead over the eleven other questions takes 0.2 to 1.2 ms, for either
+  answer to question 1. The white answer was measured with all its cats
+  in one group, not yet split into its two explanations, which the
+  split should make faster, not slower. Whether a
   locus is hidden is read the same way, from `allelesInView`, over the
   units that can change it (at most 2,400 combinations, for Sp).
 
@@ -433,11 +481,16 @@ It is exact, by the second fact, and each click costs about a
 millisecond in Node, a few at six times slower; it downloads nothing
 beyond the code; and every answer and every hiding comes from the
 chain's own functions, so a change to the chain changes the finder with
-it. Each question's table is made when the question before it is shown,
-one question per frame, so no frame holds more than the pattern's 4,800
-reaction norms, about 5 to 8 ms in Node and 30 to 50 ms at six times
-slower; if the built site shows more than 50 ms, the pattern's table is
-made in two frames.
+it. The look ahead needs the tables of every question still to come,
+and the states need those of every locus's hiding, 4,726 combinations
+more, so the first answer needs them all: made at once, they took 22.6
+to 25.4 ms in Node, cold (measured by the architecture-reviewer), about
+135 to 150 ms at six times slower. So they are made after the page
+shows, one table per frame, the pattern's split over two frames, and
+the answers of the first question can be pressed once they are done,
+about twenty frames, a third of a second; until then the answers show
+but cannot be pressed, and the words "preparing" say why. The built site is timed for
+this (section 8).
 
 Option 2 would win if the second fact failed for some order of
 questions, since its table holds any set of combinations; it would then
@@ -449,7 +502,10 @@ It reuses `reactionNorm`, `phenotypeClass`, `allelesInView`, the class
 tables of `loci.ts`, `phenotype` and the drawing of the cat, unchanged.
 It adds one module to the core, `src/core/inference.ts`: the twelve
 questions, each with its answers, the units it reads, and which answers
-each phenotype class can give; and the function that turns a list of
+each reaction norm can give, read from its phenotype class for ten of
+them, from its eyes for question 2 and from its complement for question
+3; the eyes that TYR forces come from the norm's eyes, which the chain's
+`eyesOf` sets, never from a rule in `inference.ts`; and the function that turns a list of
 answers into the state of each unit, per explanation, and names the
 next question. The units a question reads are declared in the module,
 not found at run time, and the tests check every declaration against
@@ -464,7 +520,18 @@ unit at its class nearest the wild type: after "point" the picture of
 only" is a cat with gloves and no other white. Where the answer is
 about what chance draws, the amount of white or the eyes of a white cat,
 the picture's seed is the first, counting from 1, whose cat falls in
-that answer, so every browser draws the same picture (invariant 4).
+that answer, so every browser draws the same picture (invariant 4). The
+search stops after 1,000 seeds; it cannot reach that, since the
+representative is taken from a class whose weight in that answer's
+grades is above zero, at least 3% per grade in `phenotype.json`, but
+the cap keeps a later change of the weights from hanging the page.
+
+**Changing an answer.** The answers given so far are a list, each of
+which can be pressed to go back to its question. A new answer keeps the
+later answers that still allow some cat, in their order, and drops the
+others, whose questions come back; the state is then made again from
+the list. A test checks that no list of answers leaves no cat
+possible.
 
 ## 7. The invariants
 
@@ -479,9 +546,14 @@ All eleven of `docs/architecture.md`, section 11, are kept:
 - **5 and 6, every text in the data, with its source**: the questions,
   the answers' words, the six states and every reason, in both
   languages, each reason with its source and its mark.
+- **9, an impossible complement cannot be written**: the sex
+  chromosomes are one unit of eight states, so no state holds XY with
+  O/o.
 - **10, the screen holds no rule of genetics**: every answer is read
-  from `phenotypeClass(reactionNorm(g))` and every hiding from
-  `allelesInView`. The declared lists of units a question reads are a
+  from the reaction norm, its phenotype class, its eyes or its
+  complement, and every hiding from `allelesInView`; which amounts of
+  white and which eyes chance can give come from the weights of
+  `phenotype.json` that the builder draws from. The declared lists of units a question reads are a
   shortcut for speed, not a rule: one that leaves out a unit fails the
   full test before any screen shows a wrong inference.
 
@@ -495,14 +567,22 @@ All eleven of `docs/architecture.md`, section 11, are kept:
   questions of section 5, with "I can't tell" allowed, the sets of each
   unit equal those found by filtering all 115,200 combinations, and each
   explanation is the product of its sets (`test:full`, about 12 s).
+- **The units each locus's hiding reads**, checked like those of the
+  questions, over every combination of classes.
+- **The states against a full search**: at every point of that tree,
+  each unit's state, settled or not yet seen, equals what a search of
+  every sequence of the questions still to come finds.
+- **No dead end**: no list of answers, kept or changed as section 6
+  says, leaves no cat possible.
 - **The worked paths of section 5** as tests in the ordinary run, each
   state and reason checked.
 - **Each mark** of section 2 reaches the state it belongs to: Sp/– with
   its assumed dominance, I/– with its unshown dosage, S/– with its
   overlap.
-- **The time of a click on the built site**, from the press of an answer
-  to the next question painted with its first picture, in WebKit on the
-  owner's Mac and in Chromium slowed six times, as the cross is timed.
+- **The time on the built site**, in WebKit on the owner's Mac and in
+  Chromium slowed six times, as the cross is timed: the longest frame
+  while the tables are made after load, and a click, from the press of
+  an answer to the next question painted with its first picture.
 
 What would send the design back:
 - the second fact failing for some order or some later question: the
@@ -532,32 +612,40 @@ costs below.
 
 - **Download.** The page loads the code shared by the site's pages,
   86.9 KB gzipped at the last measure (architecture, section 14), and
-  cached once for the whole site; React Aria's radio buttons, already
-  in the cross's chunk; the core with `inference.ts`, estimated at under
+  cached once for the whole site; React Aria's buttons, already in the
+  shared code; the core with `inference.ts`, estimated at under
   10 KB; and the page's words in both languages, estimated at 8 to 12
   KB. Estimated first load 130 to 160 KB gzipped, against the budget of
   200 KB per page; not measured, since there is no code. The code that
   draws the cat, 38.3 KB, loads after the first question is shown, as
   on the gene pages. No table is downloaded.
-- **The page frozen.** A click costs 0.2 to 1.0 ms in Node, as measured
-  above; a question's table, at most 5 to 8 ms in Node, one per frame.
+- **The page frozen.** A click costs 0.2 to 1.2 ms in Node, as measured
+  above; the tables, about 25 ms in Node in all, are made after load
+  one per frame, the longest about 5 ms in Node.
   The pictures, up to six for question 6, are drawn one per frame as
   they come into the window, as on the gene pages, where one cat took 18
   ms in WebKit on the owner's Mac (architecture, section 9).
-- **The browsers.** Nothing beyond what the site already uses: typed
-  arrays, `requestAnimationFrame`, React Aria's radio group. No web
-  worker.
+- **The browsers.** Nothing beyond what the site already uses: arrays
+  of small integers, the browser's call that runs a piece of work before
+  the next frame, and the buttons of React Aria, the library of
+  accessible controls the site uses. No web worker, the second thread a
+  page can run long work on.
 - **GitHub Pages.** Nothing the host does not allow.
-- **Accessibility**, WCAG 2.2 AA. Each question is a group of radio
-  buttons whose label is the answer's words, "orange in patches with
-  black or grey: tortoiseshell or calico"; the picture beside it
-  repeats the words and is hidden from screen readers, so no answer
-  rests on its picture alone, and none on colour alone (success
-  criterion 1.4.1). Arrow keys move between answers and Enter confirms
-  (2.1.1); "I can't tell" is an answer like the others. The answers
+- **Accessibility**, WCAG 2.2 AA, the accessibility standard the site
+  meets. Each answer is a button whose label
+  is the answer's words, "orange in patches with black or grey:
+  tortoiseshell or calico"; the picture inside it repeats the words and
+  is hidden from screen readers, so no answer rests on its picture
+  alone, and none on colour alone, as the standard asks. A button, not a
+  radio button: in a group of radio buttons the arrow keys also choose,
+  so a student using the keyboard would answer with every answer the
+  arrow passed, which the standard forbids (a control must not change
+  the page merely by being reached). The Tab key moves between the
+  answers and Enter or the space bar answers; the keyboard's place on
+  the page then moves to the next question's heading. "I can't tell" is an answer like the others. The answers
   given so far are a list of buttons, each of which goes back to its
-  question to change it. After each answer, a polite announcement
-  names the units that changed and their new state, "C: c<sup>s</sup>/–,
+  question to change it. After each answer, a screen reader is told,
+  once it has finished what it was reading, the units that changed and their new state, "C: c<sup>s</sup>/–,
   from the points", read as words, not symbols.
 - **What is lost when the tab is closed**: the answers, and with them
   everything on the page. A reload starts again. Open point 10.
@@ -579,9 +667,13 @@ Each has a recommendation, followed meanwhile.
    data overlap further: 2 of 42 S/S cats had no white (research 11.2),
    and a harlequin crossed with a cat with no white gave 13.2% van or
    harlequin kittens, where S/S would give none (research 4.5).
-   Recommended: every amount allows S/S, S/w⁺ and S/w<sup>g</sup>, and
+   The finder reads the same weights as the builder, so that the two
+   never disagree. Recommended: widen the weights in `phenotype.json`,
+   giving S/S a small weight at grades 1 and 2 and S/w⁺ at 8 to 10, so
+   that every amount allows S/S, S/w⁺ and S/w<sup>g</sup> on both pages;
    the page says that cats with two copies "generally carry more white,
-   with wide overlap" (research 11.2).
+   with wide overlap" (research 11.2). Meanwhile "a little" says S/w⁺
+   or S/w<sup>g</sup>, marked as the builder's illustrative ranges.
 3. **No white does not prove w⁺/w⁺.** In the model it does; in David et
    al. 2014, 3 of 96 cats with S showed no white (research 11.2).
    Recommended: KIT is w⁺/– as the model says, with that note.
@@ -611,9 +703,24 @@ Each has a recommendation, followed meanwhile.
    with "I can't tell", and watch for it when students try the page; the
    other option, "no darker points" also allowing sepia, would leave
    every ordinary cat at "C/– or sepia".
-8. **The order.** Recommended: section 4, white first, the sex third,
-   the points fourth; the owner's example began with the sex.
-9. **The name and the address**, hard to undo. Recommended: "From coat
+8. **The order.** The owner asked for the questions that narrow most
+   first. The design keeps that for the first question, white all over,
+   and then follows the chain, with the sex third and the points fourth
+   (section 4): on the eleven paths tried it asks as many questions as
+   the narrowest-first rule, settles the units a little more slowly
+   after six questions (45 units against 49 over the six coloured
+   paths), draws a colourpoint's later pictures as points, and costs no
+   computation per click, where the other rule costs a long task on
+   every click. What the owner gives up: after the first question the
+   page no longer picks the most telling question for each cat, so a
+   unit can become known one question later than it could; and the
+   order does not adapt by itself when a question is added.
+   Recommended: confirm the fixed order; the owner's example began with
+   the sex.
+9. **The name and the address**, hard to undo: a teacher writes the
+   address on a board or in a class's notes and a student bookmarks it,
+   and a changed address breaks those, unless the site's 404 page sends
+   the old one on. Recommended: "From coat
    to genes" / "Del pelaje a los genes", at `/cat_coat/infer/`: the
    name says the direction, the reverse of the builder's, without
    promising one genotype, which "finder" does; the address is a verb
