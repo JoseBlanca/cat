@@ -1,7 +1,7 @@
 {
   "site.name": {
-    "es": "Genética del pelaje del gato",
-    "en": "Cat coat genetics"
+    "es": "Genética gatuna",
+    "en": "Cat genetics"
   },
   "errorBar.message": {
     "es": "La aplicación ha tenido un error en su propio código, no en nada que hayas hecho. Para avisar del error, copia sus detalles y abre {issues}: allí, con una cuenta de GitHub, crea una incidencia nueva, que es un aviso de un problema, y pega los detalles con unas palabras sobre lo que estabas haciendo. Después vuelve a cargar la página para seguir.",

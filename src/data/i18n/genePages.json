@@ -732,8 +732,8 @@
     "sources": ["R21", "research 1.2"]
   },
   "genePages.page.title": {
-    "es": "Locus {locus} · Genes · Genética del pelaje del gato",
-    "en": "Locus {locus} · Genes · Cat coat genetics",
+    "es": "Locus {locus} · Genes · Genética gatuna",
+    "en": "Locus {locus} · Genes · Cat genetics",
     "sources": ["research 10.1"]
   },
   "genePages.nav.label": {
@@ -942,8 +942,8 @@
     "sources": ["research 10.1"]
   },
   "genePages.index.title": {
-    "es": "Genes · Genética del pelaje del gato",
-    "en": "Genes · Cat coat genetics",
+    "es": "Genes · Genética gatuna",
+    "en": "Genes · Cat genetics",
     "sources": ["research 10.1"]
   },
   "genePages.index.heading": {
@@ -1252,8 +1252,8 @@
     "sources": ["research 10.1"]
   },
   "genePages.guide.title": {
-    "es": "Cómo leer las páginas de los genes · Genes · Genética del pelaje del gato",
-    "en": "How to read the gene pages · Genes · Cat coat genetics",
+    "es": "Cómo leer las páginas de los genes · Genes · Genética gatuna",
+    "en": "How to read the gene pages · Genes · Cat genetics",
     "sources": ["research 10.1"]
   },
   "genePages.guide.heading": {

@@ -1,7 +1,7 @@
 {
   "builder.title": {
-    "es": "Constructor de pelajes · Genética del pelaje del gato",
-    "en": "Coat builder · Cat coat genetics"
+    "es": "Constructor de pelajes · Genética gatuna",
+    "en": "Coat builder · Cat genetics"
   },
   "builder.heading": {
     "es": "Constructor de pelajes",
@@ -16,8 +16,8 @@
     "en": "The genotype"
   },
   "builder.home": {
-    "es": "Genética del pelaje del gato: inicio",
-    "en": "Cat coat genetics: home"
+    "es": "Genética gatuna: inicio",
+    "en": "Cat genetics: home"
   },
   "builder.announce.pressed": {
     "es": "{toggle}. {cat}",
