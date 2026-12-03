@@ -177,9 +177,11 @@ let data: PhenotypeData | null = null;
  * The data of `phenotype.json`, read the first time a cat is made, so
  * that a refusal, a defect of the build, is thrown while a page draws
  * its cat, under the page's error boundary, and not while the module
- * loads.
+ * loads. The genotype finder reads the same weights, to know which
+ * amounts of white and which eyes under W a class can give
+ * (`docs/specs/core/inference.md`, section 1).
  */
-function phenotypeData(): PhenotypeData {
+export function phenotypeData(): PhenotypeData {
   data ??= readData();
   return data;
 }

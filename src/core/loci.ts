@@ -399,6 +399,29 @@ const CLASS_TABLES: {
 };
 
 /**
+ * The classes of each autosomal locus in order of dominance, as the class
+ * types list them: for KIT, white, two copies of S, one, gloves, none.
+ * The genotype finder indexes its tables by a class's place here, and
+ * counts its nearness to the wild type's class in it
+ * (`docs/specs/core/inference.md`, section 1, "The pictures"). A test
+ * checks that each list holds the classes of its table once.
+ */
+export const CLASSES: {
+  readonly [L in AutosomalLocus]: readonly ClassOf[L][];
+} = {
+  A: ["agouti", "nonAgouti"],
+  B: ["black", "chocolate", "cinnamon"],
+  C: ["full", "sepia", "mink", "point", "albino"],
+  D: ["dense", "dilute"],
+  I: ["silver", "none"],
+  T: ["mackerel", "blotched"],
+  Ti: ["ticked", "tickedResidual", "none"],
+  Sp: ["spotted", "none"],
+  KIT: ["white", "spottingHigh", "spottingLow", "gloves", "none"],
+  L: ["short", "long"],
+};
+
+/**
  * Where an allele stands in its locus's order of dominance, 0 for the
  * most dominant. Throws a defect for an allele of another locus, which
  * the types make impossible.

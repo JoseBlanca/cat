@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { ALLELES, AUTOSOMAL_LOCI, classOf, LOCI, WILD_TYPE } from "./loci.ts";
+import {
+  ALLELES,
+  AUTOSOMAL_LOCI,
+  CLASSES,
+  classOf,
+  LOCI,
+  WILD_TYPE,
+} from "./loci.ts";
 
 describe("the loci and their alleles", () => {
   test("the alleles of each locus are those of the spec, in order of dominance", () => {
@@ -109,6 +116,27 @@ describe("the classes within a locus", () => {
       expect(classOfRow(locus, second, first)).toBe(expected);
     },
   );
+
+  test("the class list of each locus holds the classes of its rows once, in order of dominance", () => {
+    expect(CLASSES).toEqual({
+      A: ["agouti", "nonAgouti"],
+      B: ["black", "chocolate", "cinnamon"],
+      C: ["full", "sepia", "mink", "point", "albino"],
+      D: ["dense", "dilute"],
+      I: ["silver", "none"],
+      T: ["mackerel", "blotched"],
+      Ti: ["ticked", "tickedResidual", "none"],
+      Sp: ["spotted", "none"],
+      KIT: ["white", "spottingHigh", "spottingLow", "gloves", "none"],
+      L: ["short", "long"],
+    });
+    for (const locus of AUTOSOMAL_LOCI) {
+      const ofRows = new Set(
+        ROWS.filter((row) => row[0] === locus).map((row) => row[3]),
+      );
+      expect(new Set<string>(CLASSES[locus])).toEqual(ofRows);
+    }
+  });
 });
 
 test("classOf called with a union of loci refuses, at compile time, a pair mixed from two of them", () => {
