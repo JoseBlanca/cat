@@ -95,6 +95,8 @@
   --measure: 40rem;
   /* the home page: three cards in a row, each picture about 200px wide */
   --home-max: 48rem;
+  /* the widest a picture of a card is drawn, 260px */
+  --home-picture-max: 16.25rem;
   --page-max: 75rem;
   --cat-column: 26rem;
   /* a gene page: its column, and the width of a cat in a row of them */

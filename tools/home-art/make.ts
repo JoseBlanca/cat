@@ -56,18 +56,28 @@ const QUALITY = 0.45;
 const FIRST_CROP = [56, 18, 372, 432] as const;
 
 /**
- * The height in pixels of a cat, twice the about 110 CSS pixels it is
- * shown at on a card, so that it stays sharp on a screen of high
- * density; its width follows from the crop.
+ * The pixels of a picture for each unit of the page's drawing, whose
+ * `viewBox` is 400 × 240 (`src/apps/home/HomePictures.tsx`). The page
+ * shows the drawing at most 260 CSS pixels wide, 0.65 of a pixel to the
+ * unit, so 1.3 is twice that: sharp on a screen of density 2.
  */
-const CAT_HEIGHT = 220;
+const PIXELS_PER_UNIT = 1.3;
+
+/** A length of the drawing, in pixels of a picture. */
+function px(units: number): number {
+  return Math.round(units * PIXELS_PER_UNIT);
+}
+
+/** The height of a cat in the drawing, 220 units; its width follows from the crop. */
+const CAT_HEIGHT = px(220);
 
 /**
- * The cats of the cross are a little smaller, so that the two, with
- * room between them for the × the page draws, fit in 400 pixels.
+ * The cats of the cross are a little smaller, 204 units, so that the
+ * two, with 44 units between them for the × the page draws, fit in the
+ * drawing's 400.
  */
-const CROSS_CAT_HEIGHT = 204;
-const CROSS_GAP = 44;
+const CROSS_CAT_HEIGHT = px(204);
+const CROSS_GAP = px(44);
 
 /** The width of a cat of a height, from the crop. */
 function widthOf(height: number): number {

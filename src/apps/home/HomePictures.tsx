@@ -175,7 +175,7 @@ function CatHelix({ centre }: { readonly centre: number }): ReactElement {
   );
 }
 
-/** The box of a sitting cat, 189 × 220 pixels as `npm run art:home` makes it. */
+/** The box of a sitting cat in the drawing, 189 × 220 units; its picture has 1.3 pixels to the unit (`tools/home-art/make.ts`). */
 const CAT_WIDTH = 189;
 const CAT_HEIGHT = 220;
 const CAT_TOP = (HEIGHT - CAT_HEIGHT) / 2;
@@ -223,7 +223,7 @@ export function GenesAndCat({
   );
 }
 
-/** The cross's two cats, 396 × 204 pixels in one picture, with a × between them. */
+/** The cross's two cats, 396 × 204 units in one picture, with a × between them. */
 export function CatCrossCat({
   cats,
 }: {

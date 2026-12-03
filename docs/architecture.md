@@ -690,7 +690,7 @@ of `tools/home-art/`, which draws the cats with `planCat` and the
 palette on the first cat, the one sitting face on, read from commit
 `5b44e9b`, and encodes them with Chromium's canvas through Playwright.
 When the palette or an artwork changes, the script is run again. A
-Vitest test keeps each picture under 12 KB and 400 pixels wide, and
+Vitest test keeps each picture under 16 KB and 520 pixels wide, and
 those the page shows under 30 KB together. The helices, the arrows and
 the × around the cats are inline SVG drawn by the page
 (`src/apps/home/HomePictures.tsx`), coloured by tokens that stay the

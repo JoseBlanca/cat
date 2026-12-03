@@ -190,6 +190,24 @@ for (const language of ["es", "en"] as const) {
       expect(await cover()).toEqual({ style: "solid", spans: true });
     });
 
+    test("a drawing is at most 260 px wide, so its cats have two pixels to a CSS pixel", async ({
+      page,
+    }) => {
+      for (const width of [320, 600, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`./?lang=${language}`);
+        const widths = await page
+          .locator("li svg")
+          .evaluateAll((svgs) =>
+            svgs.map((svg) => svg.getBoundingClientRect().width),
+          );
+        expect(widths).toHaveLength(CARDS.length);
+        for (const drawn of widths) {
+          expect(drawn).toBeLessThanOrEqual(260);
+        }
+      }
+    });
+
     test("at 320 px the cards are one column with no scroll to the side", async ({
       page,
     }) => {

@@ -1,7 +1,7 @@
 /**
  * The size of the pictures of the home page's cards
  * (`docs/specs/apps/home/cards.md`, sections 3 and 5): each WebP file of
- * `pictures/` at most 12 KB and 400 pixels wide, and the two the page
+ * `pictures/` at most 16 KB and 520 pixels wide, and the two the page
  * shows, the builder's cat and the cross's, at most 30 KB together, so
  * that the page's first load stays under 125 KB. The pictures hold the
  * cats alone; the page draws the helices, the arrows and the ×. A kilobyte
@@ -15,13 +15,16 @@ import { describe, expect, test } from "vitest";
 const FOLDER = join(import.meta.dirname, "pictures");
 
 /** The largest a picture may be, in bytes. */
-const MAX_BYTES = 12_000;
+const MAX_BYTES = 16_000;
 
 /** The largest the three pictures shown may be together, in bytes. */
 const MAX_SHOWN_BYTES = 30_000;
 
-/** The widest a picture may be, in pixels. */
-const MAX_WIDTH = 400;
+/**
+ * The widest a picture may be, in pixels: twice the 260 CSS pixels the
+ * page shows a drawing at most, the cross's two cats nearly all of it.
+ */
+const MAX_WIDTH = 520;
 
 /** The pictures the home page shows; the finder's is shown with its card. */
 const SHOWN = ["builder.webp", "cross.webp"];
@@ -64,11 +67,11 @@ describe("the pictures of the home page's cards", () => {
     expect(readdirSync(FOLDER).sort()).toEqual([...ALL].sort());
   });
 
-  test.each(ALL)("%s is a WebP file of at most 12 KB", (name) => {
+  test.each(ALL)("%s is a WebP file of at most 16 KB", (name) => {
     expect(bytesOf(name).length).toBeLessThanOrEqual(MAX_BYTES);
   });
 
-  test.each(ALL)("%s is at most 400 pixels wide", (name) => {
+  test.each(ALL)("%s is at most 520 pixels wide", (name) => {
     const width = webpWidth(bytesOf(name));
     expect(width).toBeGreaterThan(0);
     expect(width).toBeLessThanOrEqual(MAX_WIDTH);

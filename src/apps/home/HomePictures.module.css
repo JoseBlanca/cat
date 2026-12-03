@@ -1,9 +1,13 @@
 /* The pictures of the cards, drawn on the light panel, whose colours do
    not follow the theme (tokens.css, "what the home page draws"). */
+/* At most 260 CSS pixels wide, centred on the panel: the pictures of the
+   cats have twice that, so they stay sharp on a screen of density 2. */
 .picture {
   display: block;
   inline-size: 100%;
+  max-inline-size: var(--home-picture-max);
   block-size: auto;
+  margin-inline: auto;
 }
 
 .line,
