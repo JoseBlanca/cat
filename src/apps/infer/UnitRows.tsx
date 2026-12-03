@@ -50,9 +50,11 @@ function UnitRow({
             {badge.message.node}
           </span>
         )}
-        <span className={classOf(styles, "stateWord")}>
-          {stateWord(report, words).node}
-        </span>
+      </p>
+      {/* The state on a line of its own in every row, so that a long
+          badge, I's or Sp's, never splits it from its row's others. */}
+      <p className={classOf(styles, "stateWord")}>
+        {stateWord(report, words).node}
       </p>
       <p className={classOf(styles, "sentence")}>
         {stateSentence(report, words).node}
