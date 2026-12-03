@@ -43,9 +43,12 @@ jobs:
   # reactionNorm on every genotype of the v1 loci, 10,497,600 of them, with the
   # properties of the chain's spec, section 4: too long for npm test, which
   # samples 100,000 (testing.md).
+  # 45 since 3 December 2026 (15 before): the brute force of the genotype
+  # finder, which walks the tree of its questions, took the run past 15
+  # minutes on GitHub's runner; it takes 274 s on the owner's M5 Pro.
   full:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
