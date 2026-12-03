@@ -32,6 +32,7 @@ import {
 } from "./cross.ts";
 import { drawAll } from "./genePages.ts";
 import {
+  answeredQuestion,
   answerPath,
   CALICO,
   openInfer,
@@ -976,9 +977,7 @@ const FINDER_STATES: readonly FinderState[] = [
     then: async (page, language) => {
       await page
         .getByRole("button", {
-          name: new RegExp(
-            `^${finderSaid("infer.q.colour.short", language)}: `,
-          ),
+          name: new RegExp(`^${answeredQuestion("colour", language)}: `),
         })
         .click();
       await questionHeading(page, "colour", language).waitFor();

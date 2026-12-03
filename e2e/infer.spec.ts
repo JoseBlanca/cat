@@ -13,6 +13,7 @@ import { expect, test } from "./axe.ts";
 import { locusLabel, text } from "./builder.ts";
 import {
   answerButton,
+  answeredQuestion,
   answerName,
   answerPath,
   CALICO,
@@ -61,9 +62,10 @@ for (const language of ["en", "es"] as const) {
         said("infer.announce.ready", language),
       );
       await expect(
-        page.getByText(said("infer.state.notYetAsked", language), {
-          exact: true,
-        }),
+        page.getByText(
+          `${said("infer.row.stateLabel", language)} ${said("infer.state.notYetAsked", language)}`,
+          { exact: true },
+        ),
       ).toHaveCount(12);
       await noViolations(makeAxeBuilder);
     });
@@ -126,19 +128,21 @@ for (const language of ["en", "es"] as const) {
     }) => {
       await openInfer(page, language);
       await answerButton(page, "white", "white", language).click();
-      const status = page.getByRole("status");
-      await expect(status).toContainText(
-        said("infer.announce.changed", language, { list: "" }).replace(
-          /[.:]\s*$/,
-          "",
-        ),
+      // In the white explanation, W hides seven loci and KIT is W/–; the
+      // albino explanation, which the eyes may still drop, and O, which
+      // the sex may still tell, are not yet asked, and not said.
+      const hidden = ["B", "D", "I", "A", "T", "Ti", "Sp"].map(
+        (locus) =>
+          `${locusLabel(locus, language)}, ${said("infer.state.hidden", language)}`,
       );
-      // Two explanations, white by W and albino; B hidden in each.
-      await expect(status).toContainText(
-        `${locusLabel("B", language)}, ${said("infer.state.hidden", language)}`,
-      );
-      await expect(status).toContainText(
-        said("infer.explanation.albino", language),
+      const kit = `${locusLabel("KIT", language)}, ${said("infer.state.oneAllele", language)}: W/–`;
+      await expect(page.getByRole("status")).toHaveText(
+        said("infer.announce.changed", language, {
+          list: said("infer.announce.inExplanation", language, {
+            explanation: said("infer.explanation.white", language),
+            list: [...hidden, kit].join("; "),
+          }),
+        }),
       );
     });
 
@@ -149,8 +153,12 @@ for (const language of ["en", "es"] as const) {
       await openInfer(page, language);
       await answerPath(page, language, CALICO.slice(0, 7));
       const colourItem = page.getByRole("button", {
-        name: `${said("infer.q.colour.short", language)}: `,
+        name: `${answeredQuestion("colour", language)}: `,
       });
+      // The question's name starts with a capital: "The colour: Black and red".
+      await expect(colourItem).toHaveText(
+        new RegExp(`^${answeredQuestion("colour", language)}: `),
+      );
       await colourItem.click();
       await expect(questionHeading(page, "colour", language)).toBeFocused();
       // The present answer is marked, and the way back without a change offered.
@@ -165,13 +173,13 @@ for (const language of ["en", "es"] as const) {
       await expect(questionHeading(page, "roots", language)).toBeFocused();
       await expect(
         page.getByRole("button", {
-          name: `${said("infer.q.pattern.short", language)}: ${answerName("pattern", "mackerel", language)}. `,
+          name: `${answeredQuestion("pattern", language)}: ${answerName("pattern", "mackerel", language)}. `,
         }),
       ).toBeVisible();
       // Back to the colour again, then back without a change.
       await page
         .getByRole("button", {
-          name: `${said("infer.q.colour.short", language)}: `,
+          name: `${answeredQuestion("colour", language)}: `,
         })
         .click();
       await page

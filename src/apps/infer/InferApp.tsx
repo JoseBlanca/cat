@@ -31,12 +31,16 @@ import type { Announcer } from "../../ui/shell/announcer.ts";
 import { homeHref } from "../../ui/siteLinks.ts";
 import { Button } from "../../ui/widgets/Button.tsx";
 import styles from "./InferApp.module.css";
-import { inferWords, shortKey } from "./inferWords.tsx";
+import { inferWords } from "./inferWords.tsx";
 import { LastScreen } from "./LastScreen.tsx";
 import { QuestionView } from "./QuestionView.tsx";
 import { madeTables, makeTables } from "./tables.ts";
 import { UnitRows } from "./UnitRows.tsx";
-import { answerWords, changeAnnouncement } from "./unitWords.tsx";
+import {
+  answeredQuestion,
+  answerWords,
+  changeAnnouncement,
+} from "./unitWords.tsx";
 
 /** What the page is drawn with. */
 export interface InferAppProps {
@@ -206,7 +210,7 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
                 <ol className={classOf(styles, "answerList")}>
                   {answers.map((given, index) => {
                     const values = {
-                      question: words.say(shortKey(given.question)),
+                      question: answeredQuestion(given.question, words),
                       answer: answerWords(
                         given,
                         answers.slice(0, index),

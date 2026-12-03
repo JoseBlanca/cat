@@ -11,6 +11,7 @@ import type {
   Answer,
   Explanation,
   Inference,
+  QuestionId,
   ReportUnit,
   UnitReport,
   Written,
@@ -349,4 +350,16 @@ function unitAnnouncement(report: UnitReport, words: InferWords): Message {
   return genotype === null
     ? words.say("infer.announce.unitHidden", { unit, state })
     : words.say("infer.announce.unit", { unit, state, genotype });
+}
+
+/**
+ * The short name of a question at the head of a button of "Your answers",
+ * its first letter a capital, "The sex: Female", "El sexo: Hembra". The
+ * short names are plain words, with no tag, so the text is the message.
+ */
+export function answeredQuestion(q: QuestionId, words: InferWords): Message {
+  const { text } = words.say(shortKey(q));
+  return plainMessage(
+    text.charAt(0).toLocaleUpperCase(words.language) + text.slice(1),
+  );
 }

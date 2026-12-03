@@ -135,3 +135,12 @@ export const CALICO: readonly Step[] = [
   ["whiteSpotting", "half"],
   ["hair", "short"],
 ];
+
+/**
+ * The short name of a question as "Your answers" writes it, its first
+ * letter a capital: "The colour", "El color".
+ */
+export function answeredQuestion(question: string, language: Language): string {
+  const short = said(`infer.q.${question}.short` as InferKey, language);
+  return short.charAt(0).toLocaleUpperCase(language) + short.slice(1);
+}
