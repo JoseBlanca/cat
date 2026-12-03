@@ -14,14 +14,10 @@ import type {
   UnitReport,
 } from "../../core/inference.ts";
 import { LOCUS_ORDER, type LocusId } from "../../core/loci.ts";
-import { phenotype } from "../../core/phenotype.ts";
 import { phenotypeClass } from "../../core/phenotypeClass.ts";
 import { reactionNorm } from "../../core/reactionNorm.ts";
-import { planCat } from "../../render/planCat.ts";
-import { catPalette } from "../../ui/cat/catPalette.ts";
-import { describeCat } from "../../ui/cat/describeCat.ts";
-import { LazyCat } from "../../ui/cat/LazyCat.tsx";
 import { classOf } from "../../ui/classOf.ts";
+import { ErrorBoundary } from "../../ui/shell/ErrorBoundary.tsx";
 import { lociData } from "../../ui/lociData.ts";
 import { phenotypeWords } from "../../ui/phenotypeWords.tsx";
 import { crossHref } from "../../ui/siteLinks.ts";
@@ -32,6 +28,7 @@ import {
 } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import styles from "./InferApp.module.css";
+import { SeededCat } from "./SeededCat.tsx";
 import {
   CAUSE_KEYS,
   type InferKey,
@@ -313,7 +310,6 @@ export function LastScreen({
     (a) => a.question === "sex" && a.answer === "female",
   );
   const norm = reactionNorm(inference.cat.genotype);
-  const cat = phenotype(norm, { seed: inference.cat.seed });
   const description = phenotypeWords(phenotypeClass(norm), words, female);
   const several = inference.explanations.length > 1;
   return (
@@ -325,11 +321,16 @@ export function LastScreen({
         {/* The drawing is hidden from screen readers: the sentence beside
             it describes the cat (screen spec, section 5). */}
         <div aria-hidden="true" className={classOf(styles, "pictureCat")}>
-          <LazyCat
-            plan={() => planCat(cat, catPalette())}
-            name={description.text}
-            description={describeCat(cat, words.language)}
-          />
+          {/* A cat that throws while it is drawn leaves its place empty,
+              and the rest of the last screen on the page. */}
+          <ErrorBoundary heading="" fallback={null}>
+            <SeededCat
+              genotype={inference.cat.genotype}
+              seed={inference.cat.seed}
+              name={description.text}
+              words={words}
+            />
+          </ErrorBoundary>
         </div>
         <p>
           {

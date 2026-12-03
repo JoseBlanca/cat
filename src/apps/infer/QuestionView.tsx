@@ -13,18 +13,14 @@ import type {
   Picture,
   QuestionId,
 } from "../../core/inference.ts";
-import { phenotype } from "../../core/phenotype.ts";
-import { reactionNorm } from "../../core/reactionNorm.ts";
-import { planCat } from "../../render/planCat.ts";
-import { catPalette } from "../../ui/cat/catPalette.ts";
-import { describeCat } from "../../ui/cat/describeCat.ts";
-import { LazyCat } from "../../ui/cat/LazyCat.tsx";
 import { classOf } from "../../ui/classOf.ts";
+import { ErrorBoundary } from "../../ui/shell/ErrorBoundary.tsx";
 import { joinMessages, type Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import { PictureButton } from "../../ui/widgets/PictureButton.tsx";
 import { classes } from "./classes.ts";
 import styles from "./InferApp.module.css";
+import { SeededCat } from "./SeededCat.tsx";
 import { headingKey, type InferKey, type InferWords } from "./inferWords.tsx";
 import { answerWords, hasPoints, orangeOf } from "./unitWords.tsx";
 
@@ -100,16 +96,20 @@ function PictureCat({
   readonly name: string;
   readonly words: InferWords;
 }): ReactElement {
-  const cat = phenotype(reactionNorm(picture.genotype), { seed: picture.seed });
   return (
     // The picture is hidden from screen readers: the button's name says
     // the answer, which never rests on the picture (screen spec, section 5).
+    // A cat that throws while it is drawn leaves its place empty, and the
+    // question and its answers on the page; the error goes to the bar.
     <div aria-hidden="true" className={classOf(styles, "pictureCat")}>
-      <LazyCat
-        plan={() => planCat(cat, catPalette())}
-        name={name}
-        description={describeCat(cat, words.language)}
-      />
+      <ErrorBoundary heading="" fallback={null}>
+        <SeededCat
+          genotype={picture.genotype}
+          seed={picture.seed}
+          name={name}
+          words={words}
+        />
+      </ErrorBoundary>
     </div>
   );
 }
