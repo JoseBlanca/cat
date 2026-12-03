@@ -10,6 +10,7 @@
     "playwright.config.ts",
     "eslint.config.test.ts",
     "e2e",
-    "scripts"
+    "scripts",
+    "tools/home-art"
   ]
 }

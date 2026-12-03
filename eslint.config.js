@@ -333,7 +333,7 @@ export default defineConfig(
   },
   {
     // The scripts run in Node and report on the terminal.
-    files: ["scripts/**/*.ts"],
+    files: ["scripts/**/*.ts", "tools/home-art/**/*.ts"],
     rules: { "no-console": "off" },
   },
   {

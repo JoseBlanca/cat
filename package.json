@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:full": "node scripts/full-run.ts",
     "test:e2e": "npm run build && playwright test --project=chromium --project=firefox --project=webkit",
-    "screens": "npm run build && playwright test --project=screens"
+    "screens": "npm run build && playwright test --project=screens",
+    "art:home": "node tools/home-art/make.ts"
   },
   "dependencies": {
     "react": "19.3.0",
