@@ -41,10 +41,10 @@ import {
   compareRanks,
   type Holds,
   lociData,
-  type LocusPair,
+  type AnyPairPart,
   type Mark,
   marksOfPair,
-  type PairOf,
+  type PairPart,
   type Part,
   partKey,
   type PhenotypeClass,
@@ -673,7 +673,7 @@ function locusPair<L extends AutosomalLocus>(
   locus: L,
   first: AlleleOf[L],
   second: AlleleOf[L],
-): PairOf<L> {
+): PairPart<L> {
   return {
     kind: "pair",
     locus,
@@ -836,7 +836,7 @@ function unitClasses(
       const representative = commonest(genotypes);
       const pairs = genotypes
         .flatMap((genotype) => genotype.parts)
-        .filter((part): part is LocusPair => part.kind === "pair");
+        .filter((part): part is AnyPairPart => part.kind === "pair");
       return {
         genotypes,
         representative,
@@ -913,7 +913,7 @@ function labelOf(part: Part): Label {
   return { ...pairLabel(part), marks: marksOfPair(part) };
 }
 
-function pairLabel<L extends AutosomalLocus>(part: PairOf<L>): PairLabel<L> {
+function pairLabel<L extends AutosomalLocus>(part: PairPart<L>): PairLabel<L> {
   return { kind: "pair", locus: part.locus, alleles: part.pair };
 }
 
@@ -1150,7 +1150,7 @@ function fixedLoci(analysis: Analysis): readonly FixedLocus[] {
   );
 }
 
-function fixedPair<L extends AutosomalLocus>(part: PairOf<L>): FixedPair<L> {
+function fixedPair<L extends AutosomalLocus>(part: PairPart<L>): FixedPair<L> {
   return { locus: part.locus, alleles: part.pair };
 }
 
@@ -1255,7 +1255,7 @@ function genotypeOf(genotypes: readonly UnitGenotype[]): Genotype {
 
 function withPair(
   autosomes: Partial<Autosomes>,
-  part: LocusPair,
+  part: AnyPairPart,
 ): Partial<Autosomes> {
   switch (part.locus) {
     case "A":

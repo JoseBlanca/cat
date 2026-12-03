@@ -7,7 +7,7 @@ import {
   compareAsRepresentative,
   type Holds,
   marksOfPair,
-  type PairOf,
+  type PairPart,
   type Part,
   type PhenotypeClass,
   phenotypeClass,
@@ -336,7 +336,7 @@ describe("phenotypeClass, over random genotypes", () => {
 });
 
 describe('the representative of a class (cross.md, section 1, "The kitten that draws a class")', () => {
-  const kit = (first: KitAllele, second: KitAllele): PairOf<"KIT"> => ({
+  const kit = (first: KitAllele, second: KitAllele): PairPart<"KIT"> => ({
     kind: "pair",
     locus: "KIT",
     pair: [first, second],
@@ -364,7 +364,7 @@ describe('the representative of a class (cross.md, section 1, "The kitten that d
   });
 
   test("with as many wild-type alleles, the first in order of dominance: B/b before B/b^l", () => {
-    const b = (second: "b" | "bl"): PairOf<"B"> => ({
+    const b = (second: "b" | "bl"): PairPart<"B"> => ({
       kind: "pair",
       locus: "B",
       pair: ["B", second],
@@ -385,7 +385,7 @@ describe('the representative of a class (cross.md, section 1, "The kitten that d
         kit("W", "wg"),
       ]),
     ).toEqual(kit("W", "wwt"));
-    const c = (second: "C" | "cb" | "cs" | "c"): PairOf<"C"> => ({
+    const c = (second: "C" | "cb" | "cs" | "c"): PairPart<"C"> => ({
       kind: "pair",
       locus: "C",
       pair: ["C", second],
@@ -393,7 +393,7 @@ describe('the representative of a class (cross.md, section 1, "The kitten that d
     expect(representativePair([c("C"), c("cb"), c("cs"), c("c")])).toEqual(
       c("C"),
     );
-    const silver: PairOf<"I">[] = [
+    const silver: PairPart<"I">[] = [
       { kind: "pair", locus: "I", pair: ["I", "I"] },
       { kind: "pair", locus: "I", pair: ["I", "i"] },
     ];

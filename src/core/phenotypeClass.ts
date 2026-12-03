@@ -173,18 +173,23 @@ export function phenotypeClassKey(c: PhenotypeClass): string {
 /** The sex chromosomes' alleles at O: two X for a female, one for a male. */
 export type XAlleles = readonly [OAllele, OAllele] | readonly [OAllele];
 
-/** A pair at the autosomal locus `L`, in order of dominance. */
-export type PairOf<L extends AutosomalLocus = AutosomalLocus> = {
+/**
+ * A part of a genotype that is a pair at the autosomal locus `L`, in
+ * order of dominance, with its locus: `{ kind: "pair", locus: "B", pair:
+ * ["B", "b"] }`. For a union of loci, a union of parts, each of one locus.
+ */
+export type PairPart<L extends AutosomalLocus = AutosomalLocus> = {
   [K in L]: {
     readonly kind: "pair";
     readonly locus: K;
     readonly pair: Alleles<AlleleOf[K]>;
   };
 }[L];
-export type LocusPair = PairOf;
+/** A pair part at any autosomal locus. */
+export type AnyPairPart = PairPart;
 
 /** A genotype at one part: the alleles at O, or one autosomal pair. */
-export type Part = { readonly kind: "x"; readonly x: XAlleles } | LocusPair;
+export type Part = { readonly kind: "x"; readonly x: XAlleles } | AnyPairPart;
 
 /** A part's sorting ranks: for the X, female 0 or male 1 first, then the dominance ranks of its alleles. */
 export function ranksOf(part: Part): readonly number[] {
@@ -252,7 +257,7 @@ export function compareAsRepresentative(
  * (`docs/specs/core/inference.md`, section 1, "The pictures"). Throws for
  * no pairs, a defect.
  */
-export function representativePair<P extends LocusPair>(
+export function representativePair<P extends AnyPairPart>(
   pairs: readonly P[],
 ): P {
   const [first, ...rest] = pairs;
@@ -300,7 +305,7 @@ export type Mark =
   "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "whiteOverlaps";
 
 /** A heterozygote of a locus whose dominance is assumed: Sp/sp. */
-export function assumedHeterozygote(part: LocusPair): boolean {
+export function assumedHeterozygote(part: AnyPairPart): boolean {
   return (
     lociData()[part.locus].dominance === "assumed" &&
     part.pair[0] !== part.pair[1]
@@ -308,7 +313,7 @@ export function assumedHeterozygote(part: LocusPair): boolean {
 }
 
 /** A pair whose dominance `loci.json` names as assumed: S/w<sup>g</sup>. */
-export function assumedPair(part: LocusPair): boolean {
+export function assumedPair(part: AnyPairPart): boolean {
   const { dominance } = lociData()[part.locus];
   return (
     typeof dominance === "object" &&
@@ -317,7 +322,7 @@ export function assumedPair(part: LocusPair): boolean {
 }
 
 /** A heterozygote drawn as the dominant homozygote: I/i. */
-export function unshownDosage(part: LocusPair): boolean {
+export function unshownDosage(part: AnyPairPart): boolean {
   return (
     lociData()[part.locus].dosage === "unshown" && part.pair[0] !== part.pair[1]
   );
@@ -327,7 +332,7 @@ export function unshownDosage(part: LocusPair): boolean {
  * The marks of a pair by genotype, from `loci.json` (`cross.md`, section
  * 1, "The marks of an assumption"): Sp/sp, S/w<sup>g</sup>, I/i.
  */
-export function marksOfPair(part: LocusPair): Mark[] {
+export function marksOfPair(part: AnyPairPart): Mark[] {
   const marks: Mark[] = [];
   if (assumedHeterozygote(part)) marks.push("dominanceAssumed");
   if (assumedPair(part)) marks.push("pairAssumed");
