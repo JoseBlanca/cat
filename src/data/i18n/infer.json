@@ -470,12 +470,12 @@
     "en": "hidden"
   },
   "infer.state.hidden.text": {
-    "es": "Oculto por {term:epistasis}: {causes}.",
-    "en": "Hidden by {term:epistasis}: {causes}."
+    "es": "Lo oculta otro gen ({term:epistasis}): {causes}.",
+    "en": "Hidden by another gene ({term:epistasis}): {causes}."
   },
   "infer.state.overlap": {
-    "es": "los aspectos se solapan",
-    "en": "the looks overlap"
+    "es": "se ven igual",
+    "en": "they look the same"
   },
   "infer.state.overlap.text": {
     "es": "{genotype}. {reason}",
@@ -589,7 +589,7 @@
     "sources": ["research 11.5"]
   },
   "infer.mark.stated": {
-    "es": "La fuente lo afirma sin dar el recuento de gatos que lo muestre.",
+    "es": "La fuente lo afirma, pero no dice en cuántos gatos se ha visto.",
     "en": "The source states it without the count of cats that would show it.",
     "sources": ["research 11.3"]
   },
@@ -600,7 +600,7 @@
   },
   "infer.mark.breedersModel": {
     "es": "Que un gato con las patas blancas por S sea S/w⁺ es el modelo de los criadores, no un resultado: no está comprobado.",
-    "en": "That a mitted cat with S is S/w⁺ is the breeders' model, not a finding: it has not been checked.",
+    "en": "That a cat whose white paws come from S is S/w⁺ is the breeders' model, not a finding: it has not been checked.",
     "sources": ["research 12"]
   },
   "infer.mark.fromReview": {
@@ -609,8 +609,8 @@
     "sources": ["research 11.3", "R12"]
   },
   "infer.mark.suggested": {
-    "es": "Los datos lo sugieren, pero no comparan directamente W/W con W/w⁺.",
-    "en": "The data suggest it, but do not compare W/W with W/w⁺ directly.",
+    "es": "Los datos sugieren que el otro alelo de W hace más o menos probable que los ojos sean azules, pero no comparan directamente W/W con W/w⁺.",
+    "en": "The data suggest that W's other allele changes the odds of blue eyes, but they do not compare W/W with W/w⁺ directly.",
     "sources": ["research 11.2", "R17"]
   },
   "infer.note.sWithoutWhite": {
@@ -634,17 +634,17 @@
     "sources": ["research 4.2", "R25"]
   },
   "infer.note.twoSRare": {
-    "es": "Con dos copias de S tan poco blanco es raro: en un estudio, 2 de 42 gatos S/S no tenían nada de blanco, y este sitio dibuja un gato S/S con solo un poco de blanco, en el pecho o la tripa, en 4 de cada 100, una cifra ilustrativa.",
-    "en": "So little white with two copies of S is rare: in one study, 2 of 42 S/S cats had no white at all, and this site draws an S/S cat with only a little white, on the chest or the belly, in 4 of every 100, an illustrative figure.",
+    "es": "Con dos copias de S tan poco blanco es raro: en un estudio, 2 de 42 gatos S/S no tenían nada de blanco. En el modelo de este sitio, 4 de cada 100 gatos S/S tienen solo un poco de blanco, en el pecho o la tripa: una cifra ilustrativa.",
+    "en": "So little white with two copies of S is rare: in one study, 2 of 42 S/S cats had no white at all. In this site's model, 4 of every 100 S/S cats have only a little white, on the chest or the belly: an illustrative figure.",
     "sources": ["research 11.2", "R17"]
   },
   "infer.note.eyeOdds": {
-    "es": "El otro alelo de W no se ve en el pelo, pero cambia la probabilidad de que los ojos sean azules y de que el gato sea sordo.",
+    "es": "El otro alelo de W no se ve en el pelo, pero hace más o menos probable que el gato tenga los ojos azules o sea sordo.",
     "en": "W's other allele does not show in the coat, but it changes the odds of blue eyes and of deafness.",
     "sources": ["research 11.2", "research 4.1", "R17"]
   },
   "infer.explanations.intro": {
-    "es": "Tus respuestas encajan con más de una explicación, y nada de lo que se ve las distingue.",
+    "es": "Tus respuestas encajan con más de una explicación, y mirando al gato no se pueden distinguir.",
     "en": "Your answers fit more than one explanation, and nothing a person can see tells them apart."
   },
   "infer.explanations.whiteOrAlbino": {
@@ -696,8 +696,8 @@
     "en": "What the coat cannot tell, and why"
   },
   "infer.last.epistasis": {
-    "es": "Ocultos por {term:epistasis}",
-    "en": "Hidden by {term:epistasis}"
+    "es": "Ocultos por otro gen ({term:epistasis})",
+    "en": "Hidden by another gene ({term:epistasis})"
   },
   "infer.last.dominance": {
     "es": "Ocultos por la dominancia",
@@ -709,8 +709,8 @@
     "sources": ["research 1.2"]
   },
   "infer.last.overlap": {
-    "es": "Aspectos que se solapan",
-    "en": "Looks that overlap"
+    "es": "Genotipos que se ven igual",
+    "en": "Genotypes that look the same"
   },
   "infer.last.overlapItem": {
     "es": "{unit}: {genotype}. {reason}",
@@ -747,8 +747,8 @@
     "en": "What this site does not model"
   },
   "infer.last.outside.intro": {
-    "es": "Todo esto vale dentro de los once loci de este sitio. Un gato real puede llevar genes que no modelamos:",
-    "en": "All of this holds within this site's eleven loci. A real cat can carry genes we don't model:"
+    "es": "Todo esto vale dentro de los loci que modela este sitio. Un gato real puede llevar genes que no modelamos:",
+    "en": "All of this holds within the loci this site models. A real cat can carry genes we don't model:"
   },
   "infer.last.outside.spotting": {
     "es": "manchas blancas sin S: en un estudio, 1 de 94 gatos con manchas blancas no llevaba S;",
@@ -756,7 +756,7 @@
     "sources": ["research 1.2", "R17"]
   },
   "infer.last.outside.silver": {
-    "es": "gatos plateados sin las variantes que busca la prueba comercial de plateado;",
+    "es": "gatos plateados que no llevan las variantes que detecta el test genético de plateado que ofrecen los laboratorios;",
     "en": "silver cats without the variants the commercial silver test looks for;",
     "sources": ["research 1.2", "R12"]
   },

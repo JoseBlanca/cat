@@ -82,9 +82,9 @@ describe("the finder's words for every kind of the core", () => {
   test("a message with a term is written in both languages", () => {
     expect(
       inferWords("en").say("infer.state.hidden.text", { causes: "x" }).text,
-    ).toBe("Hidden by epistasis: x.");
+    ).toBe("Hidden by another gene (epistasis): x.");
     expect(
       inferWords("es").say("infer.state.hidden.text", { causes: "x" }).text,
-    ).toBe("Oculto por epistasia: x.");
+    ).toBe("Lo oculta otro gen (epistasia): x.");
   });
 });
