@@ -13,7 +13,10 @@ December 2026**, with the owner's answers of that day recorded in
 section 8 (one question per screen, "shaded or chinchilla" in words,
 S/S allowed for white paws); revised before that, the same day, after a
 spec-reviewer and a first-reader reading as a student, in both
-languages; a draft before that. There is no code yet. It
+languages; a draft before that. On 3 December 2026, after the code
+review of work package 2, the sex before a description was named
+`pheno.ofSex.*`, so that no key ends in `.female` but a twin's
+(section 4). It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -556,9 +559,12 @@ rayada solo en las manchas de color rojo". A cat of unknown sex, when
 the student answered "I can't tell" to the sex, is described in the
 masculine, the Spanish generic. The `.female` twins exist in
 `cross.json` on `main` since the cross simulator was merged, on 3
-December 2026, `cross.pheno.sex.female` among them, and the cross's
-screen spec has them (its section 4); the move takes them all as they
-are. `cross.mark.whiteOverlaps.file`, the words of the mark in the file
+December 2026, and the cross's screen spec has them (its section 4);
+the move takes them all as they are. The sex before a description of
+the cross, `cross.pheno.sex.female` and `cross.pheno.sex.male`, "hembra:
+{d}" and "macho: {d}", moves as `pheno.ofSex.female` and
+`pheno.ofSex.male`: they are not twins, and a key ending in `.female`
+is kept for a twin. `cross.mark.whiteOverlaps.file`, the words of the mark in the file
 the cross downloads, stays in `cross.json`.
 
 ### The glossary
