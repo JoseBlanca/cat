@@ -152,6 +152,98 @@ function words(question: string, answer: string): string {
 
 test.setTimeout(240_000);
 
+/**
+ * The load of a page, for the finder, the builder and the cross alike: the
+ * longest gap between two frames in the 3 s after its heading of the
+ * first level shows, and in Chromium the longest task then, as the
+ * browser's long tasks report it; and the same before the heading, the
+ * page's start.
+ */
+async function pageLoad(
+  page: Page,
+  engine: string,
+  path: string,
+): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      load_: { frames: number[]; shown: number; tasks: [number, number][] };
+    };
+    const load = {
+      frames: [] as number[],
+      shown: -1,
+      tasks: [] as [number, number][],
+    };
+    w.load_ = load;
+    if (
+      typeof PerformanceObserver !== "undefined" &&
+      PerformanceObserver.supportedEntryTypes.includes("longtask")
+    ) {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          load.tasks.push([entry.startTime, entry.duration]);
+        }
+      }).observe({ type: "longtask", buffered: true });
+    }
+    const step = (now: number): void => {
+      load.frames.push(now);
+      if (load.shown < 0 && document.querySelector("h1") !== null) {
+        load.shown = now;
+      }
+      if (load.shown < 0 || now - load.shown < 3000) {
+        requestAnimationFrame(step);
+      }
+    };
+    requestAnimationFrame(step);
+  });
+  await slowDown(page, engine);
+  await page.goto(path);
+  await page.waitForFunction(
+    () => {
+      const load = (
+        window as unknown as { load_: { frames: number[]; shown: number } }
+      ).load_;
+      const last = load.frames.at(-1) ?? 0;
+      return load.shown >= 0 && last - load.shown >= 3000;
+    },
+    undefined,
+    { timeout: 60_000 },
+  );
+  const load = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          load_: { frames: number[]; shown: number; tasks: [number, number][] };
+        }
+      ).load_,
+  );
+  const gaps = load.frames
+    .slice(1)
+    .map((t, i): [number, number] => [t, t - (load.frames[i] ?? t)]);
+  const after = gaps.filter(([t]) => t > load.shown).map(([, gap]) => gap);
+  const name = path.split("/")[0] ?? path;
+  record(engine, `${name} frame-after-heading`, Math.max(0, ...after));
+  if (engine === "chromium") {
+    const tasksAfter = load.tasks
+      .filter(([start]) => start >= load.shown)
+      .map(([, duration]) => duration);
+    const tasksBefore = load.tasks
+      .filter(([start]) => start < load.shown)
+      .map(([, duration]) => duration);
+    record(engine, `${name} task-after-heading`, Math.max(0, ...tasksAfter));
+    record(engine, `${name} task-before-heading`, Math.max(0, ...tasksBefore));
+  }
+}
+
+for (let run = 0; run < RUNS; run += 1) {
+  for (const path of ["infer/?lang=en", "builder/?lang=en", "cross/?lang=en"]) {
+    test(`page load ${path}, run ${String(run + 1)}`, async ({
+      page,
+    }, info) => {
+      await pageLoad(page, info.project.name, path);
+    });
+  }
+}
+
 for (let run = 0; run < RUNS; run += 1) {
   test(`load, run ${String(run + 1)}`, async ({ page }, info) => {
     await page.addInitScript(() => {
@@ -308,10 +400,10 @@ for (let run = 0; run < RUNS; run += 1) {
       let painted = 0;
       let pictured = 0;
       let longest = 0;
-      for (const [index, [region, name, next]] of kase.presses.entries()) {
+      for (const [region, name, next] of kase.presses) {
         // A student reads a question before pressing: a second, in which
         // the page makes the inferences of its answers ahead.
-        if (index > 0) await page.waitForTimeout(1000);
+        await page.waitForTimeout(1000);
         const press = await timePress(page, region, name, next);
         painted = Math.max(painted, press.painted);
         pictured = Math.max(pictured, press.pictured);
