@@ -154,3 +154,9 @@ describe("the reason the eyes of a white cat overlap", () => {
     }
   });
 });
+
+describe("the first view", () => {
+  test("preparing() is the inference of no answers, so the tables need none of their own", () => {
+    expect(preparing()).toEqual(after([]));
+  });
+});

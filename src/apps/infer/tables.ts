@@ -22,6 +22,17 @@ import {
   tablesFrom,
 } from "../../core/inference.ts";
 
+/**
+ * The value of `work`, its time recorded as the browser's measure `name`,
+ * which the timing script reads (scripts/inferTimings.spec.ts).
+ */
+export function timed<T>(name: string, work: () => T): T {
+  const start = performance.now();
+  const value = work();
+  performance.measure(name, { start });
+  return value;
+}
+
 /** The pieces made so far, in the order of `TABLE_PIECES`. */
 const made: PieceResult[] = [];
 
@@ -56,7 +67,7 @@ export function makeTables(onReady: (tables: Tables) => void): () => void {
       frame = requestAnimationFrame(step);
       return;
     }
-    made.push(makePiece(piece));
+    made.push(timed("infer:piece", () => makePiece(piece)));
     frame = requestAnimationFrame(step);
   }
   return () => {

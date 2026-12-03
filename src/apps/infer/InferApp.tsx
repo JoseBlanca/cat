@@ -42,7 +42,7 @@ import styles from "./InferApp.module.css";
 import { inferWords } from "./inferWords.tsx";
 import { LastScreen } from "./LastScreen.tsx";
 import { QuestionView } from "./QuestionView.tsx";
-import { madeTables, makeTables } from "./tables.ts";
+import { madeTables, makeTables, timed } from "./tables.ts";
 import { UnitRows } from "./UnitRows.tsx";
 import {
   answeredQuestion,
@@ -68,16 +68,21 @@ interface Shown {
 
 /**
  * The first view: question 1 and every unit not asked yet, from
- * `preparing()` while the tables are made, or from `infer` when they were
- * made before, by an earlier mount of the page.
+ * `preparing()`, which is `infer` with no answers made before the tables
+ * (`docs/specs/core/inference.md`, section 2), so that the tables, once
+ * made, need no inference of their own; a test holds the two equal.
  */
 function firstShown(): Shown {
-  const tables = madeTables();
-  return {
-    answers: NO_ANSWERS,
-    inference: tables === null ? preparing() : infer(NO_ANSWERS, tables),
-  };
+  return { answers: NO_ANSWERS, inference: preparing() };
 }
+
+/** The key of a list of answers, for the inferences made ahead. */
+function keyOf(answers: readonly Answer[]): string {
+  return JSON.stringify(answers);
+}
+
+/** How many inferences made ahead are kept: the answers of one question and more. */
+const AHEAD_MAX = 16;
 
 /** The genotype finder. */
 export function InferApp({ language, announcer }: InferAppProps): ReactElement {
@@ -103,14 +108,55 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
   // thing outside React that runs while the page is on the screen.
   useEffect(() => {
     if (tables !== null) return undefined;
-    // The readiness, the first `infer` with the tables, in the frame that
-    // follows the last piece, a frame of its own.
+    // The readiness: the answers of question 1 can be pressed, in the
+    // frame after the one that puts the tables together. The view of no
+    // answers is preparing()'s, the same as infer's (firstShown).
     return makeTables((made) => {
-      setShown({ answers: NO_ANSWERS, inference: infer(NO_ANSWERS, made) });
       setTables(made);
       announcer.announce(latestWords.current.say("infer.announce.ready").text);
     });
   }, [tables, announcer]);
+
+  // The inferences of the answers the question shown offers, made ahead,
+  // one per task while the page waits for a press, by the list of answers
+  // each gives: a click then only draws (the plan, work package 5).
+  const ahead = useRef(new Map<string, Inference>());
+  useEffect(() => {
+    if (tables === null) return undefined;
+    const asked =
+      changing !== null
+        ? questionAt(answers, changing, tables)
+        : inference.next;
+    if (asked === null) return undefined;
+    const lists = [...asked.offered, "cannotTell"].map((value) =>
+      // An answer offered by the question belongs to it.
+      withAnswer(
+        answers,
+        { question: asked.question, answer: value } as Answer,
+        tables,
+      ),
+    );
+    let timer = 0;
+    const next = (index: number): void => {
+      const list = lists[index];
+      if (list === undefined) return;
+      timer = window.setTimeout(() => {
+        const key = keyOf(list);
+        if (!ahead.current.has(key)) {
+          if (ahead.current.size >= AHEAD_MAX) ahead.current.clear();
+          ahead.current.set(
+            key,
+            timed("infer:ahead", () => infer(list, tables)),
+          );
+        }
+        next(index + 1);
+      }, 0);
+    };
+    next(0);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [tables, answers, changing, inference]);
 
   const shown =
     changing !== null && tables !== null
@@ -134,7 +180,9 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
   function answer(given: Answer): void {
     if (tables === null) return;
     const next = withAnswer(answers, given, tables);
-    const after = infer(next, tables);
+    const after =
+      ahead.current.get(keyOf(next)) ??
+      timed("infer:click", () => infer(next, tables));
     flushSync(() => {
       setShown({ answers: next, inference: after });
       setChanging(null);
@@ -163,7 +211,7 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
   /** Start again with another cat: no answers. */
   function again(): void {
     if (tables === null) return;
-    const after = infer(NO_ANSWERS, tables);
+    const after = preparing();
     flushSync(() => {
       setShown({ answers: NO_ANSWERS, inference: after });
       setChanging(null);
