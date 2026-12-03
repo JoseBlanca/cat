@@ -155,8 +155,7 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
       setChanging(null);
     });
     focusHeading();
-    const said = changeAnnouncement(inference, after, words);
-    if (said !== null) announcer.announce(said);
+    announcer.announce(words.say("infer.announce.again").text);
   }
 
   return (

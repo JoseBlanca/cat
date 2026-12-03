@@ -261,9 +261,17 @@ export function hasPoints(answers: readonly Answer[]): boolean {
   );
 }
 
-/** A key for a state, for telling a changed state from one that did not change. */
-function stateKey(report: UnitReport): string {
-  return JSON.stringify(report.state);
+/**
+ * Whether a unit's state changed as the status region tells it: its kind
+ * of state or the genotypes it shows; a unit not asked yet before and
+ * after has not (screen spec, section 4, "The announcements").
+ */
+function changedUnit(was: UnitReport, now: UnitReport): boolean {
+  if (was.state.kind === "notYetAsked" && now.state.kind === "notYetAsked") {
+    return false;
+  }
+  if (was.state.kind !== now.state.kind) return true;
+  return reportWritten(was, "en")?.text !== reportWritten(now, "en")?.text;
 }
 
 /** The heading of an explanation, "If it is albino, because of c/c at C". */
@@ -282,10 +290,12 @@ export function explanationHeading(
 
 /**
  * What the status region says after an answer (screen spec, section 4,
- * "The announcements"): the units whose state changed, each with its
- * short word and its genotypes, none for a hidden unit; with more than
- * one explanation, the changes of each under its heading; on the last
- * screen, that no question is left. Null when nothing changed.
+ * "The announcements"): the units whose kind of state or genotypes
+ * changed, each with its short word and its genotypes, none for a hidden
+ * unit or one not asked yet; with more than one explanation, the changes
+ * of each under its heading, and an explanation that appears by its
+ * heading alone; on the last screen, that no question is left. Null when
+ * nothing changed.
  */
 export function changeAnnouncement(
   before: Inference,
@@ -295,9 +305,11 @@ export function changeAnnouncement(
   const several = after.explanations.length > 1;
   const lists = after.explanations.flatMap((explanation) => {
     const old = before.explanations.find((e) => e.coat === explanation.coat);
+    // An explanation that was not there is named by its heading alone.
+    if (old === undefined) return [explanationHeading(explanation.coat, words)];
     const changed = explanation.units.filter((report, i) => {
-      const was = old?.units[i];
-      return was === undefined || stateKey(was) !== stateKey(report);
+      const was = old.units[i];
+      return was === undefined || changedUnit(was, report);
     });
     if (changed.length === 0) return [];
     const list = joinMessages(
