@@ -199,6 +199,7 @@
     },
     "status": "mappedOnly",
     "dominance": "established",
+    "dosage": "unshown",
     "sources": ["R11", "R12", "research 1.1", "research 1.2", "research 6"],
     "alleles": [
       {

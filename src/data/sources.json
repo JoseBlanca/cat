@@ -371,6 +371,10 @@
     "kind": "reference",
     "citation": "GCCF, Asian Standard of Points, May 2024 (the Bombay as the black Asian Self), https://www.gccfcats.org/wp-content/uploads/2024/07/Asian-SOP.May2024.pdf."
   },
+  "R94": {
+    "kind": "reference",
+    "citation": "Cochran WG. 1954. Some methods for strengthening the common χ² tests. *Biometrics* 10(4):417–451. doi:10.2307/3001616. (statistics, not genetics; title, journal, volume, issue, first page and year confirmed in Crossref on 2026-12-02; the last page, 451, as commonly cited, not confirmed; paper not read)"
+  },
   "research 1": {
     "kind": "section",
     "title": "Locus-by-locus verification"

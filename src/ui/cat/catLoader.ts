@@ -11,7 +11,7 @@
  * downloaded.
  */
 import { createElement, type ReactElement } from "react";
-import type { CatProps } from "../../ui/cat/Cat.tsx";
+import type { CatProps } from "./Cat.tsx";
 
 /** The component that draws a cat, once its code has come. */
 let loaded: ((props: CatProps) => ReactElement) | null = null;
@@ -35,7 +35,7 @@ function setFailed(value: boolean): void {
  * after which the next call tries again.
  */
 export function loadCat(): Promise<void> {
-  loading ??= import("../../ui/cat/Cat.tsx").then(
+  loading ??= import("./Cat.tsx").then(
     (module) => {
       loaded = module.Cat;
       setFailed(false);

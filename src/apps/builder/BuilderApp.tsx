@@ -67,7 +67,7 @@ import {
   withOthers,
 } from "./choice.ts";
 import { otherCatName } from "./otherCats.ts";
-import { BREED_LIST } from "./breedList.ts";
+import { BREED_LIST } from "../../ui/genotype/breedList.ts";
 import { whyText } from "./whyText.tsx";
 
 /** What the screen is drawn with. */
@@ -238,6 +238,10 @@ export function BuilderApp({
    * All five seeds are kept.
    */
   function changeGenotype(next: Choice, pressed: Message): void {
+    // An edit drops a breed still waiting for its data, which would
+    // otherwise overwrite it when the data arrives (breed-menu.md, the
+    // state "loading", as amended on 2 December 2026).
+    setPending(null);
     const nextPlan = mainPlan(next);
     holdFocused();
     setChoice(next);

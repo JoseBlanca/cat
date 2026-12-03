@@ -41,9 +41,16 @@ export interface Term {
 /** The terms of the glossary, by id. */
 export const GLOSSARY: Readonly<Record<string, Term>> = glossary;
 
-/** The term `id`; a defect when the glossary lacks it. */
-function termOf(id: string): Term {
-  const found = Object.hasOwn(GLOSSARY, id) ? GLOSSARY[id] : undefined;
+/**
+ * The term `id`, of the page's own terms or of the site's; a defect when
+ * neither has it.
+ */
+function termOf(id: string, own: Readonly<Record<string, Term>>): Term {
+  const found = Object.hasOwn(own, id)
+    ? own[id]
+    : Object.hasOwn(GLOSSARY, id)
+      ? GLOSSARY[id]
+      : undefined;
   if (found === undefined) {
     throw new Error(`cat_coat defect: the glossary has no term ${id}.`);
   }
@@ -79,12 +86,17 @@ function wordOf(term: Term, plural: boolean, language: Language): Message {
  * The terms of the glossary in `language`: each use of a term is a button
  * with its word, which opens a popover with the term's word as its
  * heading, its definition and a link to its Wikipedia article, in a new
- * tab. Its text is the word alone.
+ * tab. Its text is the word alone. A page with terms of its own, the
+ * cross's in `glossary/cross.json`, passes them as `own`, so that they
+ * are downloaded with that page alone.
  */
-export function glossaryTerms(language: Language): Terms {
+export function glossaryTerms(
+  language: Language,
+  own: Readonly<Record<string, Term>> = {},
+): Terms {
   return {
     term(id, plural) {
-      const term = termOf(id);
+      const term = termOf(id, own);
       const label = wordOf(term, plural, language);
       const title = wordOf(term, false, language);
       return {

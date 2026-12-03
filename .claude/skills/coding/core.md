@@ -21,8 +21,9 @@ settles them, and this file follows it where the two differ.
 | `genotype.ts` | the genotype of a cat, its canonical form, the reader of a genotype from a link |
 | `reactionNorm.ts` | the chain: a genotype to its reaction norm, what its genes give when they interact, with the steps of its explanation |
 | `phenotype.ts` | the phenotype: one cat, the reaction norm with the environment (the seed: chance and genes the model does not include, which draws the grade of white and the eyes under W) |
-| `naming.ts` | the name of a phenotype in a registry, from its naming table, the class name of a reaction norm for the cross, and the code of FIFe's EMS |
-| `cross.ts` | the offspring of two parents, exactly as fractions, or drawn when they are too many |
+| `naming.ts` | the name of a phenotype in a registry, from its naming table, and the code of FIFe's EMS |
+| `cross.ts` | the offspring of two parents at the loci they can differ at, by phenotype or by genotype, as exact fractions; a seeded sample of them; the χ² test of a sample |
+| `phenotypeClass.ts` | what of a reaction norm a cat shows, every hidden part left out: the class of a kitten by phenotype |
 | `fraction.ts` | exact fractions of safe integers |
 | `rng.ts` | the seeded generator and its streams |
 | `result.ts` | the `Result` of `typescript.md` |
@@ -198,30 +199,48 @@ steps are those of the research, and are the spec's to change.
 
 ## The cross
 
-- **Each locus gives its offspring alone**, as exact fractions: an
-  autosomal locus by the Punnett square of the two parents; O by the
-  sexes, a son taking his mother's X alone and a daughter one X of each
-  parent (domain spec, Cross mode). Sex is drawn 1:1.
-- **Only the loci that segregate are combined**, and their product is
-  counted before it is made. Above `MAX_EXACT_CLASSES`, 10⁵ (domain spec,
-  Computing ratios), the offspring are drawn instead, from a stream of
-  their own, and the result says so in its type:
+Rewritten on 2 December 2026 for the cross simulator, and again on 3
+December 2026 for its amendment; the module spec,
+`docs/specs/core/cross.md`, and the design,
+`docs/designs/cross-simulator.md` (section 9), hold the reasons.
 
-  ```ts
-  type Offspring =
-    | { readonly kind: "exact"; readonly classes: readonly OffspringClass[] }
-    | { readonly kind: "drawn"; readonly numDraws: number;
-        readonly classes: readonly OffspringClass[] };
-  ```
-
-  so that a screen cannot show a drawn ratio as an exact one.
-- **The classes are grouped by name and sex**, and what is drawn at
-  random in the drawing, the patches and the white, does not split a
-  class (domain spec, Computing ratios, step 4).
-- **The loci assort independently** until the owner decides on linkage
-  (research, open question 2). KIT and FGF5 lie about 33 cM apart
-  (research, section 6); modelling them needs a design, since the
-  fractions stop being exact.
+- **The genotype is inherited in units**, each computed alone by its
+  Punnett square, as exact fractions: each autosomal locus but KIT and L;
+  KIT and L together, linked on chromosome B1 with r = 27/100, each
+  parent's order of parent of origin being its phase (research, section
+  6); and the sex chromosomes with O, a son taking his mother's X alone
+  and a daughter one X of each parent (domain spec, Cross mode). The
+  units are independent, so a combination of the units' classes has the
+  product of their probabilities.
+- **The loci in the table are found, not chosen**: a locus is in the
+  table when the kittens can differ at it, an autosomal locus when a
+  parent is heterozygous, O when the X chromosomes carry two alleles;
+  every other locus is fixed, given with the genotype every kitten has.
+  KIT and L are judged one by one. The sex is in a class only with O.
+- **Two views.** By genotype, a class is one genotype at the loci in the
+  table. By phenotype, a class is `phenotypeClass(reactionNorm(g))` of
+  `phenotypeClass.ts`, what of the reaction norm a cat shows, with every
+  part the chain hides left out; the classes are made from the
+  combinations of the units' classes of dominance, each combination's
+  kittens sharing one phenotype class, and a class's probability is the
+  sum of its combinations'. Nothing random splits a class.
+- **The count is known before any class is made**: by genotype the
+  number of classes, by phenotype the number of combinations. Above
+  `MAX_CLASSES`, 512 in both views (measured in phase 4 and kept by the
+  owner on 3 December 2026), `offspring` returns the count as an error.
+  Nothing is ever drawn at random to make a class.
+- **A class carries its marks**: of an assumption of `loci.json`, Sp/sp,
+  S/w<sup>g</sup>, I/i, and by phenotype the overlapping white of S; and,
+  by phenotype, of a hiding the research does not show in cats, read
+  from `allelesInView`. The screen says each in words.
+- **The sample** draws 22 integers per kitten from the stream
+  `"litter"`, in a fixed order, so the same seed gives the same counts in
+  every engine and in both views, and a larger sample keeps the kittens
+  of a smaller one. Changing that order changes every sample for a seed.
+- **The χ² test** stays in the core, unused by the page since 2
+  December 2026, for the problems for class. It is the one place of the
+  core that uses `Math.exp` and `Math.log`: its p-value comes from no
+  seed.
 
 ## Fractions
 
@@ -230,7 +249,14 @@ safe integers: 3/16 is what a student checks against their Punnett
 square, and 0.1875 is not. The arithmetic is in `fraction.ts`, and every
 result is checked with `Number.isSafeInteger`; a fraction that would
 pass 2^53 is a defect, which the bound on the exact classes keeps away.
-A percentage is made by the screen, for the screen alone.
+A whole percentage, for the linked proportions shown "≈ 37 %", is made
+by `wholePercent` of `fraction.ts`, in integer arithmetic, since
+floating point rounds 29/200, 14.5 %, down to 14; a percentage to two
+decimals, "18.75 %", is formatted by the screen from the fraction. A
+table writes its fractions over one common denominator, 12/16, 3/16,
+1/16, as the owner decided on 3 December 2026; `overCommonDenominator`
+of `fraction.ts` gives the numerators and the denominator, and the
+`Fraction` itself stays in lowest terms.
 
 ## The seeded generator
 

@@ -38,6 +38,27 @@ export type LocusId = AutosomalLocus | "O";
 /** Every locus, O first, then the autosomal loci. */
 export const LOCI: readonly LocusId[] = ["O", ...AUTOSOMAL_LOCI];
 
+/**
+ * The loci in the order of the genotype editor, as the student meets them:
+ * the pigment, O, B, C, D, I; the pattern, A, T, Ti, Sp; the white, KIT;
+ * the hair, L. The cross lists its loci in the table and its fixed loci
+ * in it, the file of the cross writes the parents in it, and the editor's
+ * blocks hold the loci in it (`docs/specs/core/cross.md`, section 1).
+ */
+export const LOCUS_ORDER: readonly LocusId[] = [
+  "O",
+  "B",
+  "C",
+  "D",
+  "I",
+  "A",
+  "T",
+  "Ti",
+  "Sp",
+  "KIT",
+  "L",
+];
+
 /** Orange, *ARHGAP36*, on the X chromosome (research, section 1.1). */
 export const O_ALLELES = ["O", "o"] as const;
 /** An allele of Orange: O, or the wild type o. */

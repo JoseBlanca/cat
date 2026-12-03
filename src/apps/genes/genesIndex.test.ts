@@ -31,7 +31,7 @@ declare global {
 /** Whether the download of the drawing's code failed, as the test sets it. */
 let downloadFailed = false;
 
-vi.mock("./catLoader.ts", () => ({
+vi.mock("../../ui/cat/catLoader.ts", () => ({
   loadCat: (): Promise<void> => new Promise(() => undefined),
   drawingFailed: (): boolean => downloadFailed,
   onDrawingFailure: (): (() => void) => () => undefined,

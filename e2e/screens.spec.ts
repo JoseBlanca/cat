@@ -9,7 +9,7 @@
 import type { Locator, Page } from "@playwright/test";
 import breeds from "../src/data/i18n/breeds.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
-import { test } from "./axe.ts";
+import { expect, test } from "./axe.ts";
 import {
   GLOSSARY,
   locusLabel,
@@ -21,6 +21,15 @@ import {
   text,
 } from "./builder.ts";
 import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
+import {
+  choose as crossChoose,
+  openCross,
+  said as crossSaid,
+  setBoth,
+  setParentX,
+  setSize,
+  testCross,
+} from "./cross.ts";
 import { drawAll } from "./genePages.ts";
 import { PAGES_SITE } from "./sites.ts";
 
@@ -639,5 +648,148 @@ for (const language of ["es", "en"] as const) {
         path: `screens/gene-O-top-${language}-${theme}.png`,
       });
     });
+  }
+}
+
+/**
+ * The cross simulator (`docs/specs/apps/cross/screen.md`, section 2): the
+ * first open, by phenotype, with its fixed loci listed; by genotype; a
+ * sample of 200; a cross of 27 classes by genotype, offered as a file;
+ * one past the cap; the linked test cross by phenotype and by genotype; a
+ * black mother and a red father, the classes split by sex; T hidden by
+ * Ti, with its notes; W/w+ B/b × W/w+ B/b, 12/16, 3/16, 1/16; the code of
+ * the drawings refused by the network; and the first open at 320 px, the
+ * table scrolled into the window.
+ */
+const CROSS_STATES: readonly {
+  readonly name: string;
+  readonly width?: number;
+  /** What is done before the page opens. */
+  readonly before?: (page: Page) => Promise<void>;
+  readonly reach: (page: Page, language: Language) => Promise<void>;
+}[] = [
+  { name: "first-open", reach: () => Promise.resolve() },
+  {
+    name: "by-genotype",
+    reach: (page, language) =>
+      crossChoose(page, "cross.view.genotype", language),
+  },
+  {
+    name: "sample-200",
+    reach: async (page, language) => {
+      await crossChoose(page, "cross.view.sample", language);
+      await setSize(page, language, "200");
+    },
+  },
+  {
+    name: "many-download",
+    reach: async (page, language) => {
+      await setBoth(page, language, [["L", "L", "l"]]);
+      await crossChoose(page, "cross.view.genotype", language);
+    },
+  },
+  {
+    name: "too-many",
+    reach: async (page, language) => {
+      await setBoth(page, language, [
+        ["A", "A", "a"],
+        ["I", "I", "i"],
+        ["T", "TM", "tb"],
+        ["Ti", "TiA", "Tiwt"],
+        ["Sp", "Sp", "sp"],
+        ["L", "L", "l"],
+      ]);
+      await crossChoose(page, "cross.view.genotype", language);
+    },
+  },
+  { name: "linked-test-cross", reach: testCross },
+  {
+    name: "linked-by-genotype",
+    reach: async (page, language) => {
+      await testCross(page, language);
+      await crossChoose(page, "cross.view.genotype", language);
+    },
+  },
+  {
+    name: "red-father-by-sex",
+    reach: async (page, language) => {
+      await setBoth(page, language, [
+        ["B", "B", "B"],
+        ["D", "D", "D"],
+      ]);
+      await setParentX(page, language, "father", ["O"]);
+    },
+  },
+  {
+    name: "ticked-hides-T",
+    reach: (page, language) =>
+      setBoth(page, language, [
+        ["A", "A", "A"],
+        ["B", "B", "B"],
+        ["D", "D", "D"],
+        ["Ti", "TiA", "Tiwt"],
+        ["T", "TM", "tb"],
+      ]),
+  },
+  {
+    name: "white-12-16",
+    reach: (page, language) =>
+      setBoth(page, language, [
+        ["D", "D", "D"],
+        ["KIT", "W", "wwt"],
+      ]),
+  },
+  {
+    name: "drawing-failed",
+    before: async (page) => {
+      await page.route(/\/assets\/Cat-[^/]+\.js$/, (route) => route.abort());
+    },
+    reach: async (page, language) => {
+      await expect(
+        page.getByText(crossSaid("cross.drawing.failed", language)),
+      ).toBeVisible();
+    },
+  },
+  { name: "first-open", width: 320, reach: () => Promise.resolve() },
+];
+
+for (const state of CROSS_STATES) {
+  for (const language of ["es", "en"] as const) {
+    for (const theme of ["light", "dark"] as const) {
+      const width = state.width ?? 1280;
+      test(`cross-${state.name}-${String(width)}-${language}-${theme}`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        // Tall enough that every drawing of a full-page picture lies
+        // within the screen around the window where drawings are kept.
+        await page.setViewportSize({
+          width,
+          height: width === 1280 ? 1400 : 900,
+        });
+        await state.before?.(page);
+        await openCross(page, language, 12345);
+        await state.reach(page, language);
+        await page.mouse.move(0, 0);
+        const table = page.getByRole("table");
+        if ((await table.count()) > 0 && state.before === undefined) {
+          await table.scrollIntoViewIfNeeded();
+          // Every drawing of the table made, no place left waiting.
+          await expect(table.locator("div[role='img']")).toHaveCount(0);
+          await expect(table.locator("tbody tr svg[role='img']")).toHaveCount(
+            await table.locator("tbody tr").count(),
+          );
+        }
+        if (width === 1280) {
+          await page.evaluate(() => {
+            window.scrollTo(0, 0);
+          });
+        }
+        await page.screenshot({
+          path: `screens/cross-${state.name}-${String(width)}-${language}-${theme}.png`,
+          fullPage: width === 1280,
+        });
+      });
+    }
   }
 }

@@ -25,7 +25,7 @@ import {
 import type { LocusId } from "../../core/loci.ts";
 import { type CatGenotype, type DrawnCat, genotypeOf, seedOf } from "./data.ts";
 import styles from "./GenesPage.module.css";
-import { LazyCat } from "./LazyCat.tsx";
+import { LazyCat } from "../../ui/cat/LazyCat.tsx";
 import { marksText, type PageTexts } from "./pageTexts.tsx";
 import { StatementText } from "./StatementText.tsx";
 

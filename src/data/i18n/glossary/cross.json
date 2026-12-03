@@ -1,0 +1,115 @@
+{
+  "meiosis": {
+    "word": {
+      "es": "meiosis",
+      "en": "meiosis"
+    },
+    "gloss": {
+      "es": "la división celular que forma los gametos: cada gameto recibe un solo cromosoma de cada par",
+      "en": "the cell division that makes the gametes: each gamete gets one chromosome of each pair"
+    },
+    "wikipedia": {
+      "es": "Meiosis",
+      "en": "Meiosis"
+    },
+    "checked": "2026-12-02"
+  },
+  "homozygous": {
+    "word": {
+      "es": "homocigoto",
+      "en": "homozygous"
+    },
+    "plural": {
+      "es": "homocigotos",
+      "en": "homozygous"
+    },
+    "gloss": {
+      "es": "con el mismo alelo en los dos cromosomas de un par",
+      "en": "with the same allele on both chromosomes of a pair"
+    },
+    "wikipedia": {
+      "es": "Cigosidad",
+      "en": "Zygosity"
+    },
+    "checked": "2026-12-02"
+  },
+  "heterozygous": {
+    "word": {
+      "es": "heterocigoto",
+      "en": "heterozygous"
+    },
+    "gloss": {
+      "es": "con dos alelos distintos en los dos cromosomas de un par",
+      "en": "with two different alleles on the two chromosomes of a pair"
+    },
+    "wikipedia": {
+      "es": "Cigosidad",
+      "en": "Zygosity"
+    },
+    "checked": "2026-12-02"
+  },
+  "phase": {
+    "word": {
+      "es": "fase",
+      "en": "phase"
+    },
+    "gloss": {
+      "es": "en un individuo heterocigoto en dos loci del mismo cromosoma, qué alelo de uno va en el mismo cromosoma que qué alelo del otro",
+      "en": "in an individual heterozygous at two loci on one chromosome, which allele of one sits on the same chromosome as which allele of the other"
+    },
+    "wikipedia": {
+      "es": "Haplotipo",
+      "en": "Haplotype"
+    },
+    "checked": "2026-12-02"
+  },
+  "recombinant": {
+    "word": {
+      "es": "recombinante",
+      "en": "recombinant"
+    },
+    "gloss": {
+      "es": "un cromosoma que sale de la meiosis con alelos de los dos cromosomas del progenitor, porque se cruzaron entre los dos loci",
+      "en": "a chromosome that leaves meiosis with alleles from both of the parent's chromosomes, because they crossed over between the two loci"
+    },
+    "wikipedia": {
+      "es": "Recombinación genética",
+      "en": "Genetic recombination"
+    },
+    "checked": "2026-12-02"
+  },
+  "phenotype": {
+    "word": {
+      "es": "fenotipo",
+      "en": "phenotype"
+    },
+    "gloss": {
+      "es": "lo que se ve de un individuo, que sale de su genotipo y del ambiente. Aquí, el ambiente es el azar y genes que no modelamos",
+      "en": "what can be seen of an individual, which comes from its genotype and its environment. Here, the environment is chance and genes we don't model"
+    },
+    "wikipedia": {
+      "es": "Fenotipo",
+      "en": "Phenotype"
+    },
+    "checked": "2026-12-03"
+  },
+  "genotype": {
+    "word": {
+      "es": "genotipo",
+      "en": "genotype"
+    },
+    "plural": {
+      "es": "genotipos",
+      "en": "genotypes"
+    },
+    "gloss": {
+      "es": "los alelos que lleva un individuo en cada locus",
+      "en": "the alleles an individual carries at each locus"
+    },
+    "wikipedia": {
+      "es": "Genotipo",
+      "en": "Genotype"
+    },
+    "checked": "2026-12-03"
+  }
+}

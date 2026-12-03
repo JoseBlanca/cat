@@ -95,3 +95,26 @@ export function genotypeMessage<L extends LocusId>(
     text: texts.join("/"),
   };
 }
+
+/**
+ * An allele in its plain form with a caret, for where markup cannot go,
+ * a file the page saves: "c^s", "w^+", "B" (i18n.md, "The notation").
+ */
+export function alleleCaret<L extends LocusId>(
+  locus: L,
+  allele: AlleleOf[L],
+): string {
+  const { base, sup } = symbolOf(locus, allele);
+  return sup === null ? base : `${base}^${sup}`;
+}
+
+/** Alleles of one locus in the caret form, with a slash: "c^s/c", "O/Y". */
+export function genotypeCaret<L extends LocusId>(
+  locus: L,
+  alleles: readonly AlleleOf[L][],
+  withY = false,
+): string {
+  const parts = alleles.map((allele) => alleleCaret(locus, allele));
+  if (withY) parts.push("Y");
+  return parts.join("/");
+}

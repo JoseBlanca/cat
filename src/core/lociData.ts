@@ -31,6 +31,11 @@
  *   pairs, each written as a key of `loci.ts`'s class tables, the more
  *   dominant allele first: KIT's `"S/wg"`, which the research leaves
  *   untested (executive summary, item 12).
+ * - `dosage`, optional: `"unshown"` when a heterozygote is drawn as the
+ *   homozygote of the dominant allele although no difference between them
+ *   has been shown, as I/i is drawn as I/I (research, section 1.2 I: a
+ *   dosage effect "has not been substantiated"); absent otherwise. The
+ *   cross marks such a class (`docs/specs/core/cross.md`, Marks).
  * - `sources`: the ids of `src/data/sources.json` the locus rests on,
  *   references `"R17"` and sections `"research 1.2"`; at least one.
  * - `alleles`: each allele as `{ id, symbol, wildType }`, in the order of
@@ -41,7 +46,8 @@
  *   written `wt`. `wildType` is true for one allele, the wild type of
  *   `loci.ts`.
  *
- * No other field is allowed, so that a misspelt one is found. How a locus
+ * No other field is allowed, so that a misspelt one is found; every field
+ * but `dosage` is required. How a locus
  * is inherited is not a field: the locus id fixes it, O on the X and the
  * others on autosomes (`loci.ts`). Sp, whose chromosome is unknown, is
  * taken as autosomal by assumption (`docs/architecture.md`, section 3).
@@ -115,6 +121,11 @@ export interface LocusData<L extends LocusId> {
   readonly status: Status;
   /** Whether the order of dominance is established, assumed, or assumed for some pairs. */
   readonly dominance: Dominance;
+  /**
+   * `"unshown"` when the heterozygote is drawn as the dominant homozygote
+   * with no difference between them shown (I); `null` otherwise.
+   */
+  readonly dosage: "unshown" | null;
   /** The ids of `sources.json` it rests on. */
   readonly sources: readonly string[];
   /** The alleles, in the order of dominance of `loci.ts`. */
@@ -237,6 +248,8 @@ const LOCUS_FIELDS = [
   "sources",
   "alleles",
 ] as const;
+/** The fields of a locus that may be absent. */
+const OPTIONAL_LOCUS_FIELDS = ["dosage"] as const;
 const POSITION_FIELDS = ["assembly", "startMb", "endMb", "certainty"] as const;
 const ALLELE_FIELDS = ["id", "symbol", "wildType"] as const;
 const SYMBOL_FIELDS = ["base", "sup"] as const;
@@ -258,7 +271,12 @@ function readLocus<L extends LocusId>(
   raw: unknown,
 ): Result<LocusData<L>, LociDataError> {
   if (!isObject(raw)) return fail({ kind: "notAnObject", path: locus });
-  const problem = fieldsProblem(raw, LOCUS_FIELDS, `${locus}.`);
+  const problem = fieldsProblem(
+    raw,
+    LOCUS_FIELDS,
+    `${locus}.`,
+    OPTIONAL_LOCUS_FIELDS,
+  );
   if (problem !== null) return fail(problem);
   const at = (field: string): string => `${locus}.${field}`;
 
@@ -299,6 +317,12 @@ function readLocus<L extends LocusId>(
   }
   const alleles = readAlleles(locus, raw["alleles"]);
   if (!alleles.ok) return alleles;
+  // Absent, or "unshown": a null written out says nothing the absence does not.
+  const present = Object.hasOwn(raw, "dosage");
+  if (present && raw["dosage"] !== "unshown") {
+    return invalid(at("dosage"), raw["dosage"]);
+  }
+  const dosage = present ? "unshown" : null;
 
   return ok({
     gene,
@@ -306,6 +330,7 @@ function readLocus<L extends LocusId>(
     position: position.value,
     status,
     dominance: readDominance.value,
+    dosage,
     sources,
     alleles: alleles.value,
   });
@@ -456,13 +481,19 @@ function idOfSymbol({ base, sup }: AlleleSymbol): string {
   return sup === "+" ? `${base}wt` : `${base}${sup}`;
 }
 
-/** The first field of `object` not in `fields`, or the first of `fields` it lacks. */
+/**
+ * The first field of `object` in neither `fields` nor `optional`, or the
+ * first of `fields` it lacks.
+ */
 function fieldsProblem(
   object: JsonObject,
   fields: readonly string[],
   prefix: string,
+  optional: readonly string[] = [],
 ): LociDataError | null {
-  const unknown = Object.keys(object).find((key) => !fields.includes(key));
+  const unknown = Object.keys(object).find(
+    (key) => !fields.includes(key) && !optional.includes(key),
+  );
   if (unknown !== undefined)
     return { kind: "unknownField", path: `${prefix}${unknown}` };
   const missing = fields.find((field) => !Object.hasOwn(object, field));

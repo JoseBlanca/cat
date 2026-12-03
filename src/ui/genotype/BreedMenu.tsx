@@ -22,6 +22,7 @@ import { type ReactElement, useId } from "react";
 import type { BreedListing, Preset } from "../../core/presets.ts";
 import { classOf } from "../classOf.ts";
 import type { Language } from "../language.ts";
+import type { Message } from "../text/formatMessage.tsx";
 import styles from "./BreedMenu.module.css";
 import type { BreedData } from "./breedData.ts";
 import { breedLine, breedName, menuWord, varietyName } from "./breedLine.ts";
@@ -47,6 +48,16 @@ export interface BreedMenuProps {
   readonly onChoose: (entry: string | null) => void;
   /** The language of the page. */
   readonly language: Language;
+  /**
+   * The menu's heading when there are several on a page, the cross's
+   * "Mother's breed" and "Father's breed", so that the two share no name;
+   * "Breed" otherwise.
+   */
+  readonly heading?: Message;
+  /** A line of the page's own under the menu's, the cross's for the mother; none otherwise. */
+  readonly note?: Message;
+  /** The line before any choice, when the page's differs: the cross keeps the sex chromosomes. */
+  readonly hint?: Message;
 }
 
 /** The value of "No breed" in Breed, which no breed id can be. */
@@ -62,11 +73,22 @@ export function BreedMenu({
   onWarm,
   onChoose,
   language,
+  heading,
+  note,
+  hint,
 }: BreedMenuProps): ReactElement {
   const breedId = useId();
   const colourId = useId();
   const lineId = useId();
   const headingId = useId();
+  const breedLabelId = useId();
+  const colourLabelId = useId();
+  // With a heading of its own, each select is named after it too,
+  // "Mother's breed, Breed", so that two menus on a page share no name.
+  const named = (labelId: string): { "aria-labelledby"?: string } =>
+    heading === undefined
+      ? {}
+      : { "aria-labelledby": `${headingId} ${labelId}` };
 
   // The breeds sorted by name in the page's language, for the screen alone.
   const collator = new Intl.Collator(language);
@@ -93,11 +115,15 @@ export function BreedMenu({
   return (
     <section aria-labelledby={headingId} className={classOf(styles, "menu")}>
       <h3 id={headingId} className={classOf(styles, "heading")}>
-        {menuWord("breeds.heading", language).node}
+        {(heading ?? menuWord("breeds.heading", language)).node}
       </h3>
       <div className={classOf(styles, "selects")}>
         <div className={classOf(styles, "field")}>
-          <label htmlFor={breedId} className={classOf(styles, "label")}>
+          <label
+            id={breedLabelId}
+            htmlFor={breedId}
+            className={classOf(styles, "label")}
+          >
             {menuWord("breeds.breedLabel", language).node}
           </label>
           <span className={classOf(styles, "selectBox")}>
@@ -106,6 +132,7 @@ export function BreedMenu({
               className={classOf(styles, "select")}
               value={shownBreed?.id ?? NO_BREED}
               aria-describedby={lineId}
+              {...named(breedLabelId)}
               {...warm}
               onChange={(event) => {
                 const breed = event.currentTarget.value;
@@ -126,7 +153,11 @@ export function BreedMenu({
           </span>
         </div>
         <div className={classOf(styles, "field")}>
-          <label htmlFor={colourId} className={classOf(styles, "label")}>
+          <label
+            id={colourLabelId}
+            htmlFor={colourId}
+            className={classOf(styles, "label")}
+          >
             {menuWord("breeds.colourLabel", language).node}
           </label>
           <span className={classOf(styles, "selectBox")}>
@@ -136,6 +167,7 @@ export function BreedMenu({
               value={shown ?? ""}
               disabled={colourOff}
               aria-describedby={lineId}
+              {...named(colourLabelId)}
               {...warm}
               onChange={(event) => {
                 onChoose(event.currentTarget.value);
@@ -169,8 +201,9 @@ export function BreedMenu({
         ) : shown !== null ? (
           <p>{menuWord("breeds.loading", language).node}</p>
         ) : (
-          <p>{menuWord("breeds.hint", language).node}</p>
+          <p>{(hint ?? menuWord("breeds.hint", language)).node}</p>
         )}
+        {note !== undefined && <p>{note.node}</p>}
       </div>
       {applied !== null && data !== null && !failed && (
         <details className={classOf(styles, "meaning")}>

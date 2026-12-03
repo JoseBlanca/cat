@@ -14,5 +14,13 @@
   "home.genes.about": {
     "es": "Una página por gen: su ADN, sus alelos y los gatos que dan.",
     "en": "A page per gene: its DNA, its alleles and the cats they give."
+  },
+  "home.cross.link": {
+    "es": "Simulador de cruces",
+    "en": "Cross simulator"
+  },
+  "home.cross.about": {
+    "es": "Elige una madre y un padre y mira en qué proporciones salen sus crías, o una muestra al azar de ellas.",
+    "en": "Choose a mother and a father and see the proportions of their kittens, or a random sample of them."
   }
 }

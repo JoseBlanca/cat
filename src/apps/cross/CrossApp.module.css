@@ -1,0 +1,307 @@
+.header {
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.nav {
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+.intro {
+  max-inline-size: var(--measure);
+}
+
+.sectionHeading {
+  font-size: var(--text-lg);
+}
+
+.muted {
+  max-inline-size: var(--measure);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+}
+
+.helpSummary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.helpSummary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* The two parents side by side once their editors fit, one under the
+   other on a phone. */
+.parents {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--editor-min)), 1fr)
+  );
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.parent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.phase {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.phaseHeading {
+  font-size: var(--text-base);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The two choices one above the other at every width, each with its
+   lines under it: side by side they wrapped, and the second jumped when
+   its sample's controls appeared (screen spec, section 1). */
+.radios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.view,
+.sampleControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.counting {
+  font-style: italic;
+}
+
+.warning {
+  max-inline-size: var(--measure);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 4px solid var(--color-alert-border);
+  background: var(--color-surface);
+}
+
+/* The line that says the drawings could not be downloaded, as the gene
+   pages draw it. */
+.failure {
+  max-inline-size: var(--measure);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-alert-border);
+  border-radius: var(--radius-md);
+  background: var(--color-alert);
+}
+
+.linkage,
+.fixed,
+.many {
+  max-inline-size: var(--measure);
+}
+
+/* What each view of the classes groups, under its two radio buttons. */
+.viewsAbout {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: var(--measure);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.viewsAbout dt {
+  font-weight: 600;
+}
+
+.viewsAbout dd {
+  margin-inline-start: 0;
+}
+
+.download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+/* The box of the table: it scrolls sideways when the table is wider than
+   the window, and takes the focus so that the keyboard can scroll it
+   (WCAG 2.1.1, 1.4.10). */
+.tableBox {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.tableBox:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.table {
+  border-collapse: collapse;
+}
+
+/* The caption stays at the start of the box when the table scrolls
+   sideways, so that it is always read with the rows. */
+.caption {
+  position: sticky;
+  inset-inline-start: 0;
+  padding-block-end: var(--space-2);
+  text-align: start;
+  font-weight: 600;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.table thead th {
+  font-size: var(--text-sm);
+}
+
+/* The class, and the header of its column, stay at the start of the
+   box when the table scrolls sideways on a phone, over the page's
+   background, so that a count is never seen without its class. */
+.classCell,
+.classHeader {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-background);
+}
+
+/* A description wraps in its cell: on a phone the column stays at the
+   start of the box, and must leave room for the numbers beside it. */
+.classCell {
+  min-inline-size: 8rem;
+  max-inline-size: 16rem;
+  font-weight: 400;
+}
+
+.catCell {
+  inline-size: 6rem;
+}
+
+/* The drawing on the stage's colour, as on the builder and the gene
+   pages, so that a black cat shows in the dark theme. */
+.drawing {
+  inline-size: 6rem;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-stage);
+}
+
+/* Below a window of 25em, 400 CSS pixels, the drawing is narrower, so
+   that "9/16 (56,25 %)" fits beside the class at 320 (screen spec,
+   section 1). */
+@media (width < 25em) {
+  .catCell,
+  .drawing {
+    inline-size: 4rem;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: var(--space-1);
+  }
+
+  .classCell {
+    min-inline-size: 6rem;
+  }
+}
+
+.number {
+  display: block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  display: block;
+  inline-size: 10rem;
+  block-size: 0.75rem;
+  margin-block-start: var(--space-1);
+}
+
+/* A bar is never thinner than its two borders, so that a small share is
+   still seen; the number beside it says how small. */
+.barFilled,
+.barOutlined {
+  display: block;
+  box-sizing: border-box;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+}
+
+/* A small share keeps its kind: the filled bar a thin solid line, the
+   outlined one a hollow box wide enough to show its hollow, so that the
+   observed and the expected stay apart by more than their colour. */
+.barFilled {
+  min-inline-size: 3px;
+}
+
+.barOutlined {
+  min-inline-size: 10px;
+}
+
+.barFilled {
+  background: var(--color-accent);
+}
+
+.barOutlined {
+  border: 2px solid var(--color-accent);
+}
+
+.noteMark {
+  padding-inline-start: 0;
+}
+
+.notes {
+  max-inline-size: var(--measure);
+  padding-inline-start: var(--space-6);
+  font-size: var(--text-sm);
+}

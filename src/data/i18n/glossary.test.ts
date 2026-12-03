@@ -9,7 +9,15 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { GLOSSARY, wikipediaUrl } from "../../ui/text/glossary.tsx";
+import {
+  GLOSSARY as SITE,
+  type Term,
+  wikipediaUrl,
+} from "../../ui/text/glossary.tsx";
+import crossTerms from "./glossary/cross.json";
+
+/** Every term: the site's, and those of a page that loads its own. */
+const GLOSSARY: Readonly<Record<string, Term>> = { ...SITE, ...crossTerms };
 
 const LANGUAGES = ["es", "en"] as const;
 

@@ -1,0 +1,718 @@
+{
+  "cross.title": {
+    "es": "Simulador de cruces · Genética del pelaje del gato",
+    "en": "Cross simulator · Cat coat genetics"
+  },
+  "cross.heading": {
+    "es": "Simulador de cruces",
+    "en": "Cross simulator"
+  },
+  "cross.home": {
+    "es": "Inicio",
+    "en": "Home"
+  },
+  "cross.intro": {
+    "es": "Elige el genotipo de una madre y de un padre: verás qué crías pueden tener y en qué proporción.",
+    "en": "Choose the genotypes of a mother and a father: you will see which kittens they can have, and in what proportions."
+  },
+  "cross.mother.heading": {
+    "es": "La madre (XX)",
+    "en": "The mother (XX)"
+  },
+  "cross.father.heading": {
+    "es": "El padre (XY)",
+    "en": "The father (XY)"
+  },
+  "cross.mother.editor": {
+    "es": "Genotipo de la madre",
+    "en": "Mother's genotype"
+  },
+  "cross.mother.prefix": {
+    "es": "Madre",
+    "en": "Mother"
+  },
+  "cross.father.editor": {
+    "es": "Genotipo del padre",
+    "en": "Father's genotype"
+  },
+  "cross.father.prefix": {
+    "es": "Padre",
+    "en": "Father"
+  },
+  "cross.mother.breed": {
+    "es": "Raza de la madre",
+    "en": "Mother's breed"
+  },
+  "cross.father.breed": {
+    "es": "Raza del padre",
+    "en": "Father's breed"
+  },
+  "cross.parents.note": {
+    "es": "La madre es XX y el padre XY. Un macho XXY no puede ser progenitor aquí, porque suele ser estéril. Las crías son XX o XY: una cría XXY nace de un error en la {term:meiosis}, que este simulador no modela.",
+    "en": "The mother is XX and the father XY. An XXY male cannot be a parent here, because such males are usually sterile. The kittens are XX or XY: an XXY kitten comes from an error in {term:meiosis}, which this simulator does not model.",
+    "sources": ["research 2.1", "research 4.2"]
+  },
+  "cross.breed.mother": {
+    "es": "Las variedades de raza están descritas como machos: la madre recibe el cromosoma X del macho dos veces, así que tiene el mismo alelo en sus dos X y su genotipo en O es {term:homozygous}. Cambia uno de sus alelos de O si quieres otra cosa.",
+    "en": "Breed varieties are described as males: the mother takes the male's X chromosome twice, so she has the same allele on both her X, {term:homozygous} at O. Change one of her O alleles for anything else."
+  },
+  "cross.phase.mother": {
+    "es": "Los dos cromosomas B1 de la madre",
+    "en": "The mother's two chromosomes B1",
+    "sources": ["research 6"]
+  },
+  "cross.phase.father": {
+    "es": "Los dos cromosomas B1 del padre",
+    "en": "The father's two chromosomes B1",
+    "sources": ["research 6"]
+  },
+  "cross.phase.value": {
+    "es": "{kit1} y {l1} en un cromosoma; {kit2} y {l2} en el otro.",
+    "en": "{kit1} and {l1} on one chromosome; {kit2} and {l2} on the other.",
+    "sources": ["research 6"]
+  },
+  "cross.phase.swap.mother": {
+    "es": "Intercambiar los alelos de L entre los dos cromosomas de la madre",
+    "en": "Swap the alleles of L between the mother's two chromosomes",
+    "sources": ["research 6"]
+  },
+  "cross.phase.swap.father": {
+    "es": "Intercambiar los alelos de L entre los dos cromosomas del padre",
+    "en": "Swap the alleles of L between the father's two chromosomes",
+    "sources": ["research 6"]
+  },
+  "cross.phase.why": {
+    "es": "KIT y L (<gene>FGF5</gene>) están en el mismo cromosoma, el B1. En un gato {term:heterozygous} en los dos, qué alelos van juntos en cada cromosoma, la {term:phase}, cambia las proporciones de las crías.",
+    "en": "KIT and L (<gene>FGF5</gene>) lie on the same chromosome, B1. In a cat {term:heterozygous} at both, which alleles sit together on each chromosome, the {term:phase}, changes the proportions among the kittens.",
+    "sources": ["research 6"]
+  },
+  "cross.view.heading": {
+    "es": "Mostrar",
+    "en": "Show"
+  },
+  "cross.view.expected": {
+    "es": "Las proporciones esperadas",
+    "en": "The expected proportions"
+  },
+  "cross.view.sample": {
+    "es": "Una muestra al azar",
+    "en": "A random sample"
+  },
+  "cross.sample.size": {
+    "es": "Número de crías",
+    "en": "Number of kittens"
+  },
+  "cross.sample.size.range": {
+    "es": "Escribe un número entero de 1 a {max}.",
+    "en": "Type a whole number from 1 to {max}."
+  },
+  "cross.sample.new": {
+    "es": "Otra muestra",
+    "en": "New sample"
+  },
+  "cross.sample.note": {
+    "es": "Cada muestra es un reparto al azar distinto, como lo serían las crías de otros cruces iguales; las proporciones esperadas no cambian.",
+    "en": "Each sample is a different chance outcome, as the kittens of another, identical cross would be; the expected proportions do not change."
+  },
+  "cross.tooMany": {
+    "es": "Este cruce da demasiadas clases para calcularlas aquí: {count}. Un locus sale de la tabla cuando los dos progenitores son {term:homozygous:plural} en él: haz que lo sean en algún locus, o elige Por fenotipo.",
+    "en": "This cross gives too many classes to work out here: {count}. A locus leaves the table when both parents are {term:homozygous:plural} at it: make both parents homozygous at some locus, or choose By phenotype."
+  },
+  "cross.results.heading": {
+    "es": "Las crías",
+    "en": "The kittens"
+  },
+  "cross.table.captionAll": {
+    "es": "Todas las crías: sus genotipos solo se diferencian en los cromosomas sexuales",
+    "en": "All the kittens: their genotypes differ only in the sex chromosomes"
+  },
+  "cross.table.region": {
+    "es": "Tabla de las crías",
+    "en": "Table of the kittens"
+  },
+  "cross.col.cat": {
+    "es": "Cría",
+    "en": "Kitten"
+  },
+  "cross.col.class": {
+    "es": "Clase",
+    "en": "Class"
+  },
+  "cross.col.proportion": {
+    "es": "Proporción esperada",
+    "en": "Expected proportion"
+  },
+  "cross.col.observed": {
+    "es": "Crías en la muestra",
+    "en": "Kittens in the sample"
+  },
+  "cross.col.expected": {
+    "es": "Crías esperadas",
+    "en": "Kittens expected"
+  },
+  "cross.col.independent": {
+    "es": "Esperadas si KIT y L se heredaran por separado",
+    "en": "Expected if KIT and L were inherited independently",
+    "sources": ["research 6"]
+  },
+  "cross.class.all": {
+    "es": "Todas las crías",
+    "en": "All kittens"
+  },
+  "cross.exact": {
+    "es": "{fraction} ({percent})",
+    "en": "{fraction} ({percent})"
+  },
+  "cross.approx": {
+    "es": "≈ {percent} (aprox.)",
+    "en": "≈ {percent} (approx.)",
+    "sources": ["research 6"]
+  },
+  "cross.drawing.name": {
+    "es": "Una cría de esta clase: {description}",
+    "en": "One kitten of this class: {description}"
+  },
+  "cross.drawing.note": {
+    "es": "Cada dibujo muestra el genotipo más frecuente entre las crías de su clase. Todos se dibujan con el mismo resultado del azar y de los genes que no modelamos, así que dos dibujos solo se diferencian por su genotipo; un gato con manchas blancas se dibuja con una de las cantidades de blanco posibles.",
+    "en": "Each drawing shows the commonest genotype among the kittens of its class. All are drawn with the same outcome of chance and of the genes we don't model, so two drawings differ only by their genotypes; a cat with white spotting is drawn with one of the amounts of white it could have.",
+    "sources": ["research 4.5"]
+  },
+  "cross.mark.dominanceAssumed": {
+    "es": "Que Sp domine sobre sp se supone; no está demostrado.",
+    "en": "That Sp is dominant over sp is assumed; it has not been demonstrated.",
+    "sources": ["research 1.2"]
+  },
+  "cross.mark.pairAssumed": {
+    "es": "Que S domine sobre w<sup>g</sup> se supone; no está demostrado.",
+    "en": "That S is dominant over w<sup>g</sup> is assumed; it has not been demonstrated.",
+    "sources": ["research 1.2"]
+  },
+  "cross.mark.dosageUnshown": {
+    "es": "I/I e I/i se dibujan iguales: no se ha demostrado ninguna diferencia entre ellos.",
+    "en": "I/I and I/i are drawn alike: no difference between them has been demonstrated.",
+    "sources": ["R12", "research 1.2"]
+  },
+  "cross.mark.independenceAssumed": {
+    "es": "No se conocen ni el gen ni el cromosoma de Sp. Aquí se modela como un solo locus que se hereda con independencia de los demás, aunque el moteado puede depender de más de un locus.",
+    "en": "Neither the gene nor the chromosome of Sp is known. It is modelled here as one locus, inherited independently of the others, though spotting may depend on more than one locus.",
+    "sources": ["R16", "research 1.2"]
+  },
+  "cross.mark.link": {
+    "es": "Nota {number}",
+    "en": "Note {number}"
+  },
+  "cross.linkage.note": {
+    "es": "Las proporciones «aprox.» dependen del {term:linkage} entre KIT y L (<gene>FGF5</gene>), que están en el mismo cromosoma, el B1. Un progenitor transmite un cromosoma {term:recombinant}, con el alelo de KIT de uno de sus cromosomas y el de L del otro, con una probabilidad estimada de 0,27, que podría estar entre 0,14 y 0,38: se ha calculado a partir de la distancia entre los dos genes, no se ha medido en cruces de gatos. Como están redondeados, estos porcentajes pueden no sumar 100.",
+    "en": "The proportions marked \"approx.\" depend on the {term:linkage} of KIT and L (<gene>FGF5</gene>), which lie on the same chromosome, B1. A parent passes on a {term:recombinant} chromosome, with the KIT allele of one of its chromosomes and the L allele of the other, with an estimated probability of 0.27, which could be anywhere from 0.14 to 0.38: it was worked out from the distance between the two genes, not measured in crosses of cats. Being rounded, these percentages need not add up to 100.",
+    "sources": ["research 6"]
+  },
+  "cross.help.heading": {
+    "es": "Cómo funciona un cruce",
+    "en": "How a cross works"
+  },
+  "cross.help.body": {
+    "es": "Cada progenitor da a cada cría un alelo de cada locus, al azar. Los loci de cromosomas distintos se heredan por separado; KIT y L, que están en el mismo cromosoma, no del todo. Ti (<gene>DKK4</gene>) también está en el cromosoma B1, pero tan lejos de L que se hereda como si estuviera en otro. O está en el cromosoma X: un hijo recibe el X de su madre y el Y de su padre, y una hija un X de cada uno. Por eso un padre rojo y una madre negra tienen hijas carey e hijos negros.",
+    "en": "Each parent gives each kitten one allele of each locus, at random. Loci on different chromosomes are inherited independently; KIT and L, on the same chromosome, not quite. Ti (<gene>DKK4</gene>) is on chromosome B1 too, but so far from L that it is inherited as if it were on another. O is on the X chromosome: a son gets his mother's X and his father's Y, a daughter one X from each. So a red father and a black mother have tortoiseshell daughters and black sons.",
+    "sources": ["research 6", "research 7"]
+  },
+  "cross.announce.classes": {
+    "es": "{count} clases de crías.",
+    "en": "{count} classes of kittens."
+  },
+  "cross.announce.one": {
+    "es": "Una sola clase de crías.",
+    "en": "One class of kittens."
+  },
+  "cross.announce.tooMany": {
+    "es": "Demasiadas clases para calcularlas: {count}.",
+    "en": "Too many classes to work out: {count}."
+  },
+  "cross.breed.hint": {
+    "es": "Si eliges una raza, cambian todos sus alelos; la madre sigue siendo XX y el padre XY.",
+    "en": "Choosing a breed replaces every allele; the mother stays XX and the father XY."
+  },
+  "cross.sample.drawing": {
+    "es": "Contando las crías de la muestra…",
+    "en": "Counting the kittens of the sample…"
+  },
+  "cross.sample.size.set": {
+    "es": "El número de crías tiene que estar entre 1 y {max}: se ha puesto en {size}.",
+    "en": "The number of kittens must be from 1 to {max}: it was set to {size}."
+  },
+  "cross.results.link": {
+    "es": "Ver las crías",
+    "en": "See the kittens"
+  },
+  "cross.announce.after": {
+    "es": "{action}. {result}",
+    "en": "{action}. {result}"
+  },
+  "cross.tooMany.phenotype": {
+    "es": "Este cruce da demasiadas combinaciones de los alelos de los progenitores para calcularlo aquí: {count}. Un locus sale de la tabla cuando los dos progenitores son {term:homozygous:plural} en él: haz que lo sean en algún locus.",
+    "en": "This cross gives too many combinations of the parents' alleles to work out here: {count}. A locus leaves the table when both parents are {term:homozygous:plural} at it: make both parents homozygous at some locus."
+  },
+  "cross.table.caption.phenotype": {
+    "es": "Las crías, por fenotipo",
+    "en": "The kittens, by phenotype"
+  },
+  "cross.table.caption.genotype": {
+    "es": "Las crías, por genotipo en {loci}",
+    "en": "The kittens, by genotype at {loci}"
+  },
+  "cross.announce.tooMany.phenotype": {
+    "es": "Demasiadas combinaciones de alelos para calcularlas: {count}.",
+    "en": "Too many combinations of alleles to work out: {count}."
+  },
+  "cross.announce.many": {
+    "es": "{count} clases de crías: demasiadas para la tabla; puedes descargarla.",
+    "en": "{count} classes of kittens: too many for the table; you can download it."
+  },
+  "cross.announce.download": {
+    "es": "Tabla preparada para descargar: {file}.",
+    "en": "Table made for download: {file}."
+  },
+  "cross.view.classes": {
+    "es": "Clases de crías",
+    "en": "Classes of kittens"
+  },
+  "cross.view.phenotype": {
+    "es": "Por fenotipo",
+    "en": "By phenotype"
+  },
+  "cross.view.phenotype.about": {
+    "es": "Cómo se ve la cría según sus genes: van juntas las crías que se ven iguales, aunque sus {term:genotype:plural} sean distintos.",
+    "en": "How the kitten looks, as its genes decide it: kittens that look alike go together, though their {term:genotype:plural} differ."
+  },
+  "cross.view.genotype": {
+    "es": "Por genotipo",
+    "en": "By genotype"
+  },
+  "cross.view.genotype.about": {
+    "es": "Los alelos de la cría en cada locus que aparece en la tabla.",
+    "en": "The kitten's alleles at each locus shown in the table."
+  },
+  "cross.view.chance": {
+    "es": "El azar y los genes que no modelamos no separan las clases. Por eso dos crías de una fila pueden diferir en la cantidad exacta de blanco, en el color de los ojos de la mayoría de los gatos blancos, en si el color es más frío o más cálido, o en el dibujo de las manchas de una carey. Una fila de crías blancas junta también crías cuyos ojos no los decide el azar sino el locus C: azules con c<sup>s</sup>/c<sup>s</sup> y aguamarina con c<sup>b</sup>/c<sup>s</sup>.",
+    "en": "Chance and the genes we don't model do not split the classes. So two kittens of one row can differ in the exact amount of white, the eye colour of most white cats, how warm or cool the colour is, or where the patches of a tortoiseshell fall. A row of white kittens also holds kittens whose eyes are set by the C locus, not by chance: blue with c<sup>s</sup>/c<sup>s</sup>, aqua with c<sup>b</sup>/c<sup>s</sup>.",
+    "sources": ["research 4.5", "research 2.1", "research 7", "research 11.3"]
+  },
+  "cross.pheno.white": {
+    "es": "blanco",
+    "en": "white",
+    "sources": ["research 2.1"]
+  },
+  "cross.pheno.albino": {
+    "es": "albino",
+    "en": "albino",
+    "sources": ["research 11.3"]
+  },
+  "cross.pheno.colour.black": {
+    "es": "negro",
+    "en": "black",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.blue": {
+    "es": "azul",
+    "en": "blue",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.chocolate": {
+    "es": "chocolate",
+    "en": "chocolate",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.lilac": {
+    "es": "lila",
+    "en": "lilac",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.cinnamon": {
+    "es": "canela",
+    "en": "cinnamon",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.fawn": {
+    "es": "<en>fawn</en>",
+    "en": "fawn",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.red": {
+    "es": "rojo",
+    "en": "red",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.cream": {
+    "es": "crema",
+    "en": "cream",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.tortie": {
+    "es": "carey {e} y {p}",
+    "en": "tortoiseshell, {e} and {p}",
+    "sources": ["research 3.1"]
+  },
+  "cross.pheno.pattern.mackerel": {
+    "es": "atigrado rayado",
+    "en": "mackerel tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.blotched": {
+    "es": "atigrado clásico",
+    "en": "classic tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.spotted": {
+    "es": "atigrado moteado",
+    "en": "spotted tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.ticked": {
+    "es": "atigrado <en>ticked</en>",
+    "en": "ticked tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.tickedResidual": {
+    "es": "atigrado <en>ticked</en> con barras en las patas y la cola",
+    "en": "ticked tabby with bars on the legs and tail",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.patterned": {
+    "es": "{colour} {pattern}",
+    "en": "{colour} {pattern}"
+  },
+  "cross.pheno.tortiePatterned": {
+    "es": "{tortie}, {pattern}",
+    "en": "{tortie}, {pattern}"
+  },
+  "cross.pheno.tortieOrangeOnly": {
+    "es": "{tortie}, {pattern} solo en las manchas de color {p}",
+    "en": "{tortie}, {pattern} in the {p} patches only",
+    "sources": ["research 11.3"]
+  },
+  "cross.pheno.silver": {
+    "es": "plateado",
+    "en": "silver",
+    "sources": ["research 2.1"]
+  },
+  "cross.pheno.smoke": {
+    "es": "humo",
+    "en": "smoke",
+    "sources": ["research 2.1"]
+  },
+  "cross.pheno.silverOrSmoke": {
+    "es": "plateado o humo",
+    "en": "silver or smoke",
+    "sources": ["research 2.1"]
+  },
+  "cross.pheno.tyr.sepia": {
+    "es": "sepia",
+    "en": "sepia",
+    "sources": ["research 2.2"]
+  },
+  "cross.pheno.tyr.mink": {
+    "es": "<en>mink</en>",
+    "en": "mink",
+    "sources": ["research 2.2"]
+  },
+  "cross.pheno.tyr.point": {
+    "es": "colorpoint",
+    "en": "colourpoint",
+    "sources": ["research 2.2"]
+  },
+  "cross.pheno.white.spottingLow": {
+    "es": "con algo de blanco",
+    "en": "with some white",
+    "sources": ["research 11.2", "research 4.5"]
+  },
+  "cross.pheno.white.spottingHigh": {
+    "es": "con mucho blanco",
+    "en": "with a lot of white",
+    "sources": ["research 11.2", "research 4.5"]
+  },
+  "cross.pheno.white.gloves": {
+    "es": "con guantes",
+    "en": "with gloves",
+    "sources": ["research 1.2"]
+  },
+  "cross.pheno.longHair": {
+    "es": "de pelo largo",
+    "en": "long hair",
+    "sources": ["research 1.2"]
+  },
+  "cross.pheno.sex.female": {
+    "es": "hembra: {d}",
+    "en": "female: {d}"
+  },
+  "cross.pheno.sex.male": {
+    "es": "macho: {d}",
+    "en": "male: {d}"
+  },
+  "cross.pheno.join": {
+    "es": "{a}, {b}",
+    "en": "{a}, {b}"
+  },
+  "cross.hidden.B.inferred": {
+    "es": "En estas crías O oculta B: B solo cambia el pigmento oscuro, y el pelo de un gato todo rojo fabrica pigmento rojo. Se deduce de lo que se sabe de la enzima; no se encontró ningún estudio que compare gatos rojos b/b con gatos rojos B/B.",
+    "en": "In these kittens O hides B: B changes only the dark pigment, and the hair of a cat red all over makes red pigment. This is inferred from what is known of the enzyme; no study was found that compares red b/b cats with red B/B ones.",
+    "sources": ["research 11.3"]
+  },
+  "cross.hidden.O.inferred": {
+    "es": "En estas crías c/c oculta O: sin tirosinasa no se fabrica ni el pigmento oscuro ni el rojo. Se deduce del papel de la enzima; no se encontró ninguna observación en gatos.",
+    "en": "In these kittens c/c hides O: without tyrosinase neither the dark nor the red pigment is made. This is inferred from the enzyme's role; no observation in cats was found.",
+    "sources": ["research 11.3"]
+  },
+  "cross.hidden.T.stated": {
+    "es": "En estas crías Ti<sup>A</sup>/Ti<sup>A</sup> oculta T: el atigrado rayado o clásico solo se ve en un gato sin <en>ticked</en>. Lo afirman Kaelin y colaboradores a partir de razas y pedigríes, sin contar las crías de un cruce.",
+    "en": "In these kittens Ti<sup>A</sup>/Ti<sup>A</sup> hides T: mackerel or classic tabby shows only on a cat that is not ticked. Kaelin and colleagues state it from breeds and pedigrees, without counting the kittens of a cross.",
+    "sources": ["R14", "research 11.3"]
+  },
+  "cross.hidden.T.assumed": {
+    "es": "En estas crías Ti<sup>A</sup>/Ti<sup>+</sup> oculta T: solo quedan barras en las patas y la cola, y este sitio las dibuja iguales sea cual sea T. Es una suposición de este sitio para dibujar el gato.",
+    "en": "In these kittens Ti<sup>A</sup>/Ti<sup>+</sup> hides T: only bars on the legs and tail are left, and this site draws them alike whatever T is. This is an assumption of this site, made to draw the cat.",
+    "sources": ["research 2.1"]
+  },
+  "cross.hidden.Sp.assumed": {
+    "es": "En estas crías no se ve Sp: este sitio supone que Sp solo convierte en motas las rayas del atigrado rayado, así que no lo dibuja sobre el clásico ni sobre un <en>ticked</en> con barras. Los criadores describen motas que salen del clásico, pero no está comprobado.",
+    "en": "In these kittens Sp does not show: this site assumes that Sp only breaks the stripes of a mackerel tabby into spots, so it does not draw it on a classic tabby or on a ticked one with bars. Breeders describe spots that come from a classic tabby, but this has not been checked.",
+    "sources": ["research 2.1", "research 11.4"]
+  },
+  "cross.hidden.Sp.classical": {
+    "es": "En estas crías Ti<sup>A</sup>/Ti<sup>A</sup> oculta Sp. Viene de estudios de cría clásicos, en los que el abisinio dominaba al moteado; no se ha comprobado con los loci que se conocen hoy.",
+    "en": "In these kittens Ti<sup>A</sup>/Ti<sup>A</sup> hides Sp. This comes from classical breeding studies, in which Abyssinian was dominant over spotted; it has not been tested with the loci known today.",
+    "sources": ["research 11.3"]
+  },
+  "cross.mark.whiteOverlaps": {
+    "es": "Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. El dibujo muestra una cantidad posible.",
+    "en": "With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. The drawing shows one possible amount.",
+    "sources": ["R18", "research 4.5", "research 7"]
+  },
+  "cross.many": {
+    "es": "Este cruce da {count} clases de crías, demasiadas para una tabla en la página. Descarga la tabla para abrirla en una hoja de cálculo.",
+    "en": "This cross gives {count} classes of kittens, too many for a table on the page. Download the table to open it in a spreadsheet."
+  },
+  "cross.download": {
+    "es": "Descargar la tabla (CSV)",
+    "en": "Download the table (CSV)"
+  },
+  "cross.download.hint": {
+    "es": "Un archivo CSV, que se abre con Excel, LibreOffice Calc o Google Sheets.",
+    "en": "A CSV file, which opens in Excel, LibreOffice Calc or Google Sheets."
+  },
+  "cross.fixed": {
+    "es": "En estos loci los dos progenitores son {term:homozygous:plural}, así que todas las crías tienen el mismo genotipo en ellos, y estos loci no aparecen en la tabla.",
+    "en": "At these loci both parents are {term:homozygous:plural}, so every kitten has the same genotype there, and these loci are left out of the table.",
+    "sources": ["research 7"]
+  },
+  "cross.fixed.list": {
+    "es": "Todas las crías: {list}.",
+    "en": "Every kitten: {list}."
+  },
+  "cross.fixed.o": {
+    "es": "En O, la madre es homocigota y el X del padre lleva el mismo alelo: {daughters} en las hembras y {sons} en los machos.",
+    "en": "At O, the mother is homozygous and the father's X carries the same allele: {daughters} in the daughters and {sons} in the sons.",
+    "sources": ["research 7"]
+  },
+  "cross.help.views": {
+    "es": "Por {term:phenotype}, la tabla junta las crías que se ven iguales. Un gato con W es blanco tenga los alelos que tenga en B: W oculta B, una {term:epistasis}, y por eso W/w<sup>+</sup> B/b × W/w<sup>+</sup> B/b da blanco, negro y chocolate en 12:3:1. Por genotipo, cada combinación de alelos tiene su fila, aunque dos se vean iguales.",
+    "en": "By {term:phenotype}, the table puts together the kittens that look alike. A cat with W is white whatever its alleles at B: W hides B, an {term:epistasis}, and so W/w<sup>+</sup> B/b × W/w<sup>+</sup> B/b gives white, black and chocolate in 12:3:1. By genotype, each combination of alleles has its row, even when two look alike.",
+    "sources": ["research 11.3", "research 7"]
+  },
+  "cross.csv.number": {
+    "es": "N.º",
+    "en": "No."
+  },
+  "cross.csv.phenotype": {
+    "es": "Fenotipo",
+    "en": "Phenotype"
+  },
+  "cross.csv.numerator": {
+    "es": "Numerador",
+    "en": "Numerator"
+  },
+  "cross.csv.denominator": {
+    "es": "Denominador",
+    "en": "Denominator"
+  },
+  "cross.csv.proportion": {
+    "es": "Proporción",
+    "en": "Proportion"
+  },
+  "cross.csv.independent.numerator": {
+    "es": "Numerador si KIT y L se heredaran por separado",
+    "en": "Numerator if KIT and L were inherited independently"
+  },
+  "cross.csv.independent.denominator": {
+    "es": "Denominador si KIT y L se heredaran por separado",
+    "en": "Denominator if KIT and L were inherited independently"
+  },
+  "cross.csv.independent.proportion": {
+    "es": "Proporción si KIT y L se heredaran por separado",
+    "en": "Proportion if KIT and L were inherited independently"
+  },
+  "cross.csv.notes": {
+    "es": "Notas",
+    "en": "Notes"
+  },
+  "cross.csv.mother": {
+    "es": "Madre",
+    "en": "Mother"
+  },
+  "cross.csv.father": {
+    "es": "Padre",
+    "en": "Father"
+  },
+  "cross.csv.fixed": {
+    "es": "Todas las crías",
+    "en": "Every kitten"
+  },
+  "cross.csv.sample": {
+    "es": "Muestra",
+    "en": "Sample"
+  },
+  "cross.csv.note": {
+    "es": "Nota {number}",
+    "en": "Note {number}"
+  },
+  "cross.csv.name.phenotype": {
+    "es": "cruce-por-fenotipo",
+    "en": "cross-by-phenotype"
+  },
+  "cross.csv.name.genotype": {
+    "es": "cruce-por-genotipo",
+    "en": "cross-by-genotype"
+  },
+  "cross.csv.name.sample": {
+    "es": "-muestra-{n}",
+    "en": "-sample-{n}"
+  },
+  "cross.csv.phase.mother": {
+    "es": "Fase de la madre",
+    "en": "Mother's phase",
+    "sources": ["research 6"]
+  },
+  "cross.csv.phase.father": {
+    "es": "Fase del padre",
+    "en": "Father's phase",
+    "sources": ["research 6"]
+  },
+  "cross.mark.whiteOverlaps.file": {
+    "es": "Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S.",
+    "en": "With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one.",
+    "sources": ["R18", "research 4.5", "research 7"]
+  },
+  "cross.pheno.colour.seal": {
+    "es": "<en>seal</en>",
+    "en": "seal",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "cross.pheno.colour.sable": {
+    "es": "<en>sable</en>",
+    "en": "sable",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "cross.pheno.colour.natural": {
+    "es": "natural",
+    "en": "natural",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "cross.pheno.white.female": {
+    "es": "blanca",
+    "en": "white",
+    "sources": ["research 2.1"]
+  },
+  "cross.pheno.albino.female": {
+    "es": "albina",
+    "en": "albino",
+    "sources": ["research 11.3"]
+  },
+  "cross.pheno.colour.black.female": {
+    "es": "negra",
+    "en": "black",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.colour.red.female": {
+    "es": "roja",
+    "en": "red",
+    "sources": ["research 3.2"]
+  },
+  "cross.pheno.pattern.mackerel.female": {
+    "es": "atigrada rayada",
+    "en": "mackerel tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.blotched.female": {
+    "es": "atigrada clásica",
+    "en": "classic tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.spotted.female": {
+    "es": "atigrada moteada",
+    "en": "spotted tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.ticked.female": {
+    "es": "atigrada <en>ticked</en>",
+    "en": "ticked tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.pattern.tickedResidual.female": {
+    "es": "atigrada <en>ticked</en> con barras en las patas y la cola",
+    "en": "ticked tabby with bars on the legs and tail",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "cross.pheno.silver.female": {
+    "es": "plateada",
+    "en": "silver",
+    "sources": ["research 2.1"]
+  },
+  "cross.pheno.silverOrSmoke.female": {
+    "es": "plateada o humo",
+    "en": "silver or smoke",
+    "sources": ["research 2.1"]
+  },
+  "cross.many.genotype": {
+    "es": "Este cruce da {count} clases de crías, demasiadas para una tabla en la página. Descarga la tabla para abrirla en una hoja de cálculo, o elige Por fenotipo, que junta las crías que se ven iguales.",
+    "en": "This cross gives {count} classes of kittens, too many for a table on the page. Download the table to open it in a spreadsheet, or choose By phenotype, which puts together the kittens that look alike."
+  },
+  "cross.linkage.note.file": {
+    "es": "Las proporciones de esta tabla dependen del {term:linkage} entre KIT y L (<gene>FGF5</gene>), que están en el mismo cromosoma, el B1. Un progenitor transmite un cromosoma {term:recombinant}, con el alelo de KIT de uno de sus cromosomas y el de L del otro, con una probabilidad estimada de 0,27, que podría estar entre 0,14 y 0,38: se ha calculado a partir de la distancia entre los dos genes, no se ha medido en cruces de gatos.",
+    "en": "The proportions of this table depend on the {term:linkage} of KIT and L (<gene>FGF5</gene>), which lie on the same chromosome, B1. A parent passes on a {term:recombinant} chromosome, with the KIT allele of one of its chromosomes and the L allele of the other, with an estimated probability of 0.27, which could be anywhere from 0.14 to 0.38: it was worked out from the distance between the two genes, not measured in crosses of cats.",
+    "sources": ["research 6"]
+  },
+  "cross.announce.sample.one": {
+    "es": "Nueva muestra de {n} cría.",
+    "en": "New sample of {n} kitten."
+  },
+  "cross.announce.sample.other": {
+    "es": "Nueva muestra de {n} crías.",
+    "en": "New sample of {n} kittens."
+  },
+  "cross.sample.size.kept.one": {
+    "es": "Sin un número, la muestra sigue siendo de {size} cría.",
+    "en": "With no number, the sample stays at {size} kitten."
+  },
+  "cross.sample.size.kept.other": {
+    "es": "Sin un número, la muestra sigue siendo de {size} crías.",
+    "en": "With no number, the sample stays at {size} kittens."
+  },
+  "cross.drawing.failed": {
+    "es": "No se han podido descargar los dibujos de los gatos. Vuelve a cargar la página para verlos.",
+    "en": "The drawings of the cats could not be downloaded. Reload the page to see them."
+  },
+  "cross.download.failed": {
+    "es": "Este navegador no ha dejado que la página prepare el archivo. Vuelve a pulsar el botón, o prueba con otro navegador.",
+    "en": "This browser did not let the page make the file. Press the button again, or try another browser."
+  },
+  "cross.about.both": {
+    "es": "Sobre las clases y los dibujos",
+    "en": "About the classes and the drawings"
+  },
+  "cross.about.drawings": {
+    "es": "Sobre los dibujos",
+    "en": "About the drawings"
+  },
+  "cross.about.classes": {
+    "es": "Sobre las clases",
+    "en": "About the classes"
+  }
+}
