@@ -49,16 +49,18 @@ would add the cat's drawing, about 35 KB, to what it loads.
 
 The cats are the site's own:
 
-- **The builder's cat**, and the finder's, is the site's present cat,
-  the three-quarter kawaii cat of `assets/cat/cat.svg`. It is a calico:
-  female, a/a, O/o, S/w⁺, wild type elsewhere, so mackerel tabby at T.
-  Its black patches are solid, since a/a hides the tabby pattern in
-  black. Its orange patches show the mackerel stripes, since a/a does
-  not hide the pattern in orange. Its white is the white spotting of one
-  copy of S. It shows three loci at once, and it is the owner's example
-  for the finder: a calico is heterozygous at O, so it has two X
-  chromosomes (research, sections 1.2, O, and 11.3, A). The domain
-  spec's table of names calls the same genotype a calico.
+- **The builder's cat**, and the finder's, is the site's first cat,
+  which sat facing the viewer, as the cross's two cats are: the owner
+  asked on 3 December 2026, after seeing the pictures, for sitting cats
+  in every card, instead of the present three-quarter cat. It is a
+  calico: female, a/a, O/o, S/w⁺, wild type elsewhere, so mackerel
+  tabby at T. Its black patches are solid, since a/a hides the tabby
+  pattern in black. Its orange patches show the mackerel stripes, since
+  a/a does not hide the pattern in orange. Its white is the white
+  spotting of one copy of S. It shows three loci at once, and it is the
+  owner's example for the finder: a calico is heterozygous at O, so it
+  has two X chromosomes (research, sections 1.2, O, and 11.3, A). The
+  domain spec's table of names calls the same genotype a calico.
 - **The cross's two cats** are the site's first cat, which sat facing
   the viewer: the owner asked for "the old pose, sitting". It was
   replaced on 1 December 2026, and its file is in the history of the
@@ -79,12 +81,17 @@ one base pair, which has a different colour in each, standing for a
 different allele of the same gene. Which colour stands for which base
 carries nothing a user has to read.
 
-### The light panel
+### The light panel, and the card's shadow
 
 Each picture sits on a light panel of its own, in both themes. The
 site's dark theme is chosen by a switch on the page, and a fixed image
 cannot follow it, so a cat's dark outline would vanish on the dark
 background without the panel.
+
+Each card has a soft, diffuse shadow, which sets it off the page as
+something to touch, as the owner asked on 3 December 2026. In the dark
+theme, where a shadow barely shows, the card is a little lighter than
+the page instead.
 
 ### The cards and the keyboard
 
