@@ -17,6 +17,7 @@ import { genotypeCaret } from "../../ui/text/AlleleSymbol.tsx";
 import {
   classNotes,
   classWords,
+  type CrossKey,
   type CrossWords,
   formatter,
   independentProportions,
@@ -63,6 +64,15 @@ const PROPORTION_DIGITS = 12;
 const AUTOSOMAL_ORDER: readonly AutosomalLocus[] = LOCUS_ORDER.filter(
   (locus): locus is AutosomalLocus => locus !== "O",
 );
+
+/**
+ * The notes with words of their own in the file: the file holds no
+ * drawing and marks no proportion "approx." (screen spec, section 5).
+ */
+const FILE_WORDS: ReadonlyMap<CrossKey, CrossKey> = new Map([
+  ["cross.mark.whiteOverlaps", "cross.mark.whiteOverlaps.file"],
+  ["cross.linkage.note", "cross.linkage.note.file"],
+]);
 
 /** A field, quoted when it holds the separator, a quote or a line break, its quotes doubled. */
 function field(value: string, separator: string): string {
@@ -246,7 +256,7 @@ export function crossFile(input: FileInput): CrossFile {
   noteKeys.forEach((key, index) => {
     about.push([
       words.file("cross.csv.note", { number: String(index + 1) }),
-      words.file(key),
+      words.file(FILE_WORDS.get(key) ?? key),
     ]);
   });
 

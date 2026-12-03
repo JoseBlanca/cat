@@ -255,7 +255,7 @@ test("a/a B/b D/d L/l in both: 27 classes by genotype, too many for the table, w
   await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(8);
   await view(page, "genotype", "en");
   await expect(
-    page.getByText(said("cross.many", "en", { count: "27" })),
+    page.getByText(said("cross.many.genotype", "en", { count: "27" })),
   ).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);
   await expect(
@@ -371,7 +371,7 @@ test("a fixed seed and 200 kittens give the counts of the core in every engine; 
   await expect(
     page
       .getByRole("main")
-      .getByText(said("cross.sample.size.kept", "en", { size: "200" })),
+      .getByText(said("cross.sample.size.kept.other", "en", { size: "200" })),
   ).toBeVisible();
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });
@@ -429,7 +429,7 @@ test("a change of the view says the number of classes; New sample announces itse
     .click();
   await expect
     .poll(announced)
-    .toContain(said("cross.announce.sample", "en", { n: "100" }));
+    .toContain(said("cross.announce.sample.other", "en", { n: "100" }));
 });
 
 test("at 320 px the page does not scroll sideways, and the table's box scrolls from the keyboard", async ({
@@ -499,7 +499,7 @@ test("while a sample is counted, no old counts stand against the new proportions
   expect(await announced()).toEqual([]);
   await expect
     .poll(announced)
-    .toContain(said("cross.announce.sample", "en", { n: "10,000" }));
+    .toContain(said("cross.announce.sample.other", "en", { n: "10,000" }));
   await expect(
     page.getByRole("columnheader", { name: said("cross.col.observed", "en") }),
   ).toHaveCount(1);

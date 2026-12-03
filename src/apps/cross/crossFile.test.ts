@@ -253,7 +253,9 @@ describe("the file of the table (screen spec, section 5)", () => {
     ]);
     const notes = rows.filter((row) => row[0]?.startsWith("Note ") === true);
     expect(notes.map((row) => row[0])).toEqual(["Note 1", "Note 2"]);
-    expect(notes[1]?.[1]).toMatch(/^The proportions marked "approx\." depend/);
+    // The file marks no proportion "approx.": its note on linkage says so.
+    expect(notes[1]?.[1]).toMatch(/^The proportions of this table depend/);
+    expect(notes[1]?.[1]).not.toContain("approx.");
     noFormula(rows);
   });
 

@@ -77,6 +77,27 @@ export function crossWords(language: Language): CrossWords {
   };
 }
 
+/** The messages that have a form for one and a form for more. */
+type CountedKey = "cross.announce.sample" | "cross.sample.size.kept";
+
+/**
+ * The message `key` for `count`, its form chosen by the plural rules of
+ * the language, `.one` or `.other`: "1 cría", "2 crías" (i18n.md,
+ * "Plurals").
+ */
+export function sayCount(
+  words: CrossWords,
+  key: CountedKey,
+  count: number,
+  values: MessageValues,
+): Message {
+  const form =
+    new Intl.PluralRules(LOCALES[words.language]).select(count) === "one"
+      ? "one"
+      : "other";
+  return words.say(`${key}.${form}`, values);
+}
+
 /** The locale of the numbers of each language. */
 const LOCALES: Readonly<Record<Language, string>> = {
   es: "es-ES",
@@ -258,8 +279,15 @@ const WHITE_KEYS = {
  * solid, short-haired, full-coloured cat with no white is its colour
  * alone (screen spec, section 4, "The phenotype classes").
  */
-export function phenotypeWords(c: PhenotypeClass, words: CrossWords): Message {
-  const { say } = words;
+export function phenotypeWords(
+  c: PhenotypeClass,
+  words: CrossWords,
+  female = false,
+): Message {
+  // A row of daughters takes the feminine form of each part that has one:
+  // "negra atigrada rayada" (screen spec, section 4).
+  const say = (key: CrossKey, values?: MessageValues): Message =>
+    words.say(female ? feminine(key) : key, values);
   const hair = c.longHair ? [say("cross.pheno.longHair")] : [];
   if (c.kind !== "coloured") {
     return joinParts(
@@ -270,12 +298,14 @@ export function phenotypeWords(c: PhenotypeClass, words: CrossWords): Message {
       words,
     );
   }
-  const dilute = c.dilute ? 1 : 0;
-  const pheo = say(
-    c.dilute ? "cross.pheno.colour.cream" : "cross.pheno.colour.red",
-  );
+  const pheoKey = c.dilute
+    ? "cross.pheno.colour.cream"
+    : "cross.pheno.colour.red";
+  const pheo = say(pheoKey);
   const eu =
-    c.eumelanin === null ? null : say(EUMELANIN_KEYS[c.eumelanin][dilute]);
+    c.eumelanin === null
+      ? null
+      : say(eumelaninKey(c.eumelanin, c.dilute, c.tyr));
   const pattern = c.pattern === null ? null : say(PATTERN_KEYS[c.pattern]);
   let colour: Message;
   if (c.orange === "tortie") {
@@ -284,7 +314,12 @@ export function phenotypeWords(c: PhenotypeClass, words: CrossWords): Message {
       pattern === null
         ? tortie
         : c.patternIn === "orangePatches"
-          ? say("cross.pheno.tortieOrangeOnly", { tortie, pattern, p: pheo })
+          ? // After "de color" the colour is a noun, masculine: "de color rojo".
+            say("cross.pheno.tortieOrangeOnly", {
+              tortie,
+              pattern,
+              p: words.say(pheoKey),
+            })
           : say("cross.pheno.tortiePatterned", { tortie, pattern });
   } else {
     const base = c.orange === "full" || eu === null ? pheo : eu;
@@ -297,6 +332,40 @@ export function phenotypeWords(c: PhenotypeClass, words: CrossWords): Message {
   const tyr = c.tyr === "full" ? [] : [say(TYR_KEYS[c.tyr])];
   const white = c.white === "none" ? [] : [say(WHITE_KEYS[c.white])];
   return joinParts([colour, ...silver, ...tyr, ...white, ...hair], words);
+}
+
+/**
+ * The key of the dark colour: by eumelanin, dense or dilute; a dense
+ * black under a restriction of TYR named as the breeds name it, seal under
+ * point, sable under sepia, natural under mink (research, executive
+ * summary, item 17; table 2.2).
+ */
+function eumelaninKey(
+  eumelanin: keyof typeof EUMELANIN_KEYS,
+  dilute: boolean,
+  tyr: keyof typeof RESTRICTED_BLACK_KEYS | "full",
+): CrossKey {
+  if (eumelanin === "black" && !dilute && tyr !== "full") {
+    return RESTRICTED_BLACK_KEYS[tyr];
+  }
+  return EUMELANIN_KEYS[eumelanin][dilute ? 1 : 0];
+}
+
+/** The names of a dense black under each restriction of TYR. */
+const RESTRICTED_BLACK_KEYS = {
+  point: "cross.pheno.colour.seal",
+  sepia: "cross.pheno.colour.sable",
+  mink: "cross.pheno.colour.natural",
+} as const satisfies Record<string, CrossKey>;
+
+/** The feminine form of a key, its `.female` entry, or the key itself when its Spanish has one form. */
+function feminine(key: CrossKey): CrossKey {
+  const female = `${key}.female`;
+  return isCrossKey(female) ? female : key;
+}
+
+function isCrossKey(key: string): key is CrossKey {
+  return Object.hasOwn(cross, key);
 }
 
 /** Parts joined as the language joins them: "a, b". */
@@ -320,7 +389,7 @@ export function classWords(
   if (c.view === "genotype") {
     return joinMessages(c.labels.map(labelWords), " ");
   }
-  const description = phenotypeWords(c.phenotype, words);
+  const description = phenotypeWords(c.phenotype, words, c.sex === "female");
   switch (c.sex) {
     case null:
       return description;
@@ -438,10 +507,12 @@ export function lociList(loci: readonly LocusId[], language: Language): string {
 export function fixedWords(o: Offspring, words: CrossWords): Message | null {
   const autosomal = o.fixed.flatMap((f) => (f.locus === "O" ? [] : [f]));
   const atO = o.fixed.flatMap((f) => (f.locus === "O" ? [f] : []))[0];
-  if (autosomal.length === 0 && atO === undefined) return null;
-  const parts: Message[] = [words.say("cross.fixed")];
+  const parts: Message[] = [];
+  // "Both parents are homozygous" holds of the autosomal loci alone: at O
+  // the father has one X, so O alone has its own sentence.
   if (autosomal.length > 0) {
     parts.push(
+      words.say("cross.fixed"),
       words.say("cross.fixed.list", {
         list: joinMessages(
           autosomal.map((f) => genotypeMessage(f.locus, f.alleles)),
@@ -458,5 +529,5 @@ export function fixedWords(o: Offspring, words: CrossWords): Message | null {
       }),
     );
   }
-  return joinMessages(parts, " ");
+  return parts.length === 0 ? null : joinMessages(parts, " ");
 }

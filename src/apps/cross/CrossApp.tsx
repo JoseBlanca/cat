@@ -66,6 +66,7 @@ import {
   type CrossWords,
   crossWords,
   fixedWords,
+  sayCount,
   tableNotes,
   wholeNumber,
 } from "./crossWords.tsx";
@@ -398,7 +399,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     };
     return note.kind === "set"
       ? say("cross.sample.size.set", values)
-      : say("cross.sample.size.kept", values);
+      : sayCount(words, "cross.sample.size.kept", note.size, values);
   }
 
   // What the user can do to a parent, one object for the page's life, so
@@ -425,8 +426,9 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
 
   /** "New sample of 10,000 kittens." */
   function sampleAnnouncement(size: number): string {
-    return say("cross.announce.sample", { n: wholeNumber(size, language) })
-      .text;
+    return sayCount(words, "cross.announce.sample", size, {
+      n: wholeNumber(size, language),
+    }).text;
   }
 
   /**
@@ -511,7 +513,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
         if (announceSample.current) {
           announceSample.current = false;
           announcer.announce(
-            words.say("cross.announce.sample", {
+            sayCount(words, "cross.announce.sample", size, {
               n: wholeNumber(size, words.language),
             }).text,
           );
@@ -708,9 +710,14 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
               {grouped.classes.length > MAX_ROWS ? (
                 <p className={classOf(styles, "many")}>
                   {
-                    say("cross.many", {
-                      count: wholeNumber(grouped.classes.length, language),
-                    }).node
+                    say(
+                      state.view === "genotype"
+                        ? "cross.many.genotype"
+                        : "cross.many",
+                      {
+                        count: wholeNumber(grouped.classes.length, language),
+                      },
+                    ).node
                   }
                 </p>
               ) : (

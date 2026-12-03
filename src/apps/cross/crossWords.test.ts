@@ -9,6 +9,7 @@ import {
 import { fraction } from "../../core/fraction.ts";
 import { type Genotype, wildType } from "../../core/genotype.ts";
 import { AUTOSOMAL_LOCI } from "../../core/loci.ts";
+import type { PhenotypeClass } from "../../core/phenotypeClass.ts";
 import { genotypeArbitrary } from "../../core/testSupport.ts";
 import {
   classWords,
@@ -16,6 +17,8 @@ import {
   decimal,
   fixedWords,
   formatter,
+  phenotypeWords,
+  sayCount,
   proportionWords,
   tableNotes,
   tableProportions,
@@ -114,7 +117,7 @@ describe("the words of a class by phenotype (screen spec, section 4)", () => {
       "male: black",
     ]);
     expect(names(o, es)[0]).toBe(
-      "hembra: carey negro y rojo, atigrado rayado solo en las manchas de color rojo",
+      "hembra: carey negra y roja, atigrada rayada solo en las manchas de color rojo",
     );
   });
 
@@ -132,11 +135,11 @@ describe("the words of a class by phenotype (screen spec, section 4)", () => {
     });
     const o = cross(m, f, "phenotype");
     expect(names(o)).toEqual([
-      "black mackerel tabby, silver, colourpoint, with some white, long hair",
-      "black mackerel tabby, silver, colourpoint, long hair",
+      "seal mackerel tabby, silver, colourpoint, with some white, long hair",
+      "seal mackerel tabby, silver, colourpoint, long hair",
     ]);
     expect(names(o, es)[0]).toBe(
-      "negro atigrado rayado, plateado, colorpoint, con algo de blanco, pelo largo",
+      "seal atigrado rayado, plateado, colorpoint, con algo de blanco, de pelo largo",
     );
   });
 
@@ -215,12 +218,136 @@ describe("the notes of a table", () => {
   });
 });
 
+describe("the names of a dense black under TYR (research, table 2.2)", () => {
+  test("seal under point, sable under sepia, natural under mink; blue keeps its name", () => {
+    const at = (c: Genotype["autosomes"]["C"], d: boolean) => {
+      const parent = with_(wildType("XX"), {
+        A: ["a", "a"],
+        B: ["B", "b"],
+        C: c,
+        D: d ? ["d", "d"] : ["D", "D"],
+      });
+      return names(cross(parent, orange(parent, ["o"]), "phenotype"))[0];
+    };
+    expect(at(["cs", "cs"], false)).toBe("seal, colourpoint");
+    expect(at(["cs", "c"], false)).toBe("seal, colourpoint");
+    expect(at(["cb", "cb"], false)).toBe("sable, sepia");
+    const mink = cross(
+      with_(wildType("XX"), { A: ["a", "a"], B: ["B", "b"], C: ["cb", "cb"] }),
+      with_(wildType("XY"), { A: ["a", "a"], B: ["B", "b"], C: ["cs", "cs"] }),
+      "phenotype",
+    );
+    expect(names(mink)[0]).toBe("natural, mink");
+    expect(at(["cs", "cs"], true)).toBe("blue, colourpoint");
+  });
+
+  test("two copies of S are with a lot of white", () => {
+    const parent = with_(wildType("XX"), {
+      A: ["a", "a"],
+      B: ["B", "b"],
+      KIT: ["S", "S"],
+    });
+    expect(names(cross(parent, orange(parent, ["o"]), "phenotype"))[0]).toBe(
+      "black, with a lot of white",
+    );
+  });
+});
+
+describe("the feminine forms of a row of daughters, in Spanish", () => {
+  test("every class written for a daughter has no masculine adjective, and the English is the male's", () => {
+    const colouredParts = {
+      orange: ["none", "full", "tortie"],
+      eumelanin: ["black", "chocolate", "cinnamon"],
+      dilute: [false, true],
+      pattern: [
+        null,
+        "mackerel",
+        "blotched",
+        "spotted",
+        "ticked",
+        "tickedResidual",
+      ],
+      silver: ["none", "silver", "smoke", "silverOrSmoke"],
+      tyr: ["full", "sepia", "mink", "point"],
+      white: ["none", "gloves", "spottingLow", "spottingHigh"],
+      longHair: [false, true],
+    } as const;
+    const classes: PhenotypeClass[] = [
+      { kind: "white", longHair: true },
+      { kind: "albino", longHair: false },
+    ];
+    for (const orangeKind of colouredParts.orange)
+      for (const eumelanin of colouredParts.eumelanin)
+        for (const dilute of colouredParts.dilute)
+          for (const pattern of colouredParts.pattern)
+            for (const silver of colouredParts.silver)
+              for (const tyr of colouredParts.tyr)
+                for (const white of colouredParts.white)
+                  for (const longHair of colouredParts.longHair)
+                    classes.push({
+                      kind: "coloured",
+                      orange: orangeKind,
+                      eumelanin: orangeKind === "full" ? null : eumelanin,
+                      dilute,
+                      agouti: orangeKind === "full" ? null : pattern !== null,
+                      pattern,
+                      patternIn:
+                        pattern === null
+                          ? null
+                          : orangeKind === "tortie"
+                            ? "orangePatches"
+                            : "coat",
+                      silver,
+                      tyr,
+                      white,
+                      longHair,
+                    });
+    const masculine = /\b(negro|rojo|blanco|albino|atigrado|plateado)\b/;
+    for (const c of classes) {
+      const female = phenotypeWords(c, es, true).text;
+      // "de color rojo" names the colour, and "blanco" in the white spotting
+      // is a noun.
+      const adjectives = female
+        .replace(/de color \S+/g, "")
+        .replace(/con (algo de|mucho) blanco/g, "");
+      expect(adjectives, female).not.toMatch(masculine);
+      expect(phenotypeWords(c, en, true).text).toBe(
+        phenotypeWords(c, en, false).text,
+      );
+    }
+    expect(classes.length).toBeGreaterThan(10_000);
+  });
+});
+
 describe("the sentence of the fixed loci", () => {
   test("why, the autosomal loci in the editor's order, and O's daughters and sons", () => {
     const parent = with_(wildType("XX"), { B: ["B", "b"], D: ["D", "d"] });
     const o = cross(parent, orange(parent, ["o"]), "genotype");
     expect(fixedWords(o, en)?.text).toBe(
       "At these loci both parents are homozygous, so every kitten has the same genotype there, and these loci are left out of the table. Every kitten: C/C, i/i, A/A, TM/TM, Ti+/Ti+, sp/sp, w+/w+, L/L. At O, the mother is homozygous and the father's X carries the same allele: o/o in the daughters and o/Y in the sons.",
+    );
+  });
+
+  test("O alone fixed is its own sentence, without the homozygous parents", () => {
+    const m = with_(wildType("XX"), {
+      A: ["A", "a"],
+      B: ["B", "b"],
+      C: ["C", "c"],
+      D: ["D", "d"],
+      I: ["I", "i"],
+      T: ["TM", "tb"],
+      Ti: ["TiA", "Tiwt"],
+      Sp: ["Sp", "sp"],
+      KIT: ["S", "wwt"],
+      L: ["L", "l"],
+    });
+    const result = offspring(
+      { mother: phased(m), father: phased(wildType("XY")) },
+      "phenotype",
+    );
+    if (!result.ok) throw new Error("too many");
+    expect(fixedWords(result.value, en)?.text).toBe(
+      "At O, the mother is homozygous and the father's X carries the same allele: o/o in the daughters and o/Y in the sons.",
     );
   });
 
@@ -313,5 +440,22 @@ describe("the formatters of numbers", () => {
     expect(one.format(0.1234)).toBe("0.1");
     expect(three.format(0.1234)).toBe("0.123");
     expect(formatter("en", { maximumFractionDigits: 1 })).toBe(one);
+  });
+});
+
+describe("the messages with a plural", () => {
+  test("one kitten and ten thousand, in both languages", () => {
+    expect(sayCount(en, "cross.announce.sample", 1, { n: "1" }).text).toBe(
+      "New sample of 1 kitten.",
+    );
+    expect(sayCount(es, "cross.announce.sample", 1, { n: "1" }).text).toBe(
+      "Nueva muestra de 1 cría.",
+    );
+    expect(
+      sayCount(en, "cross.sample.size.kept", 10_000, { size: "10,000" }).text,
+    ).toBe("With no number, the sample stays at 10,000 kittens.");
+    expect(sayCount(es, "cross.sample.size.kept", 1, { size: "1" }).text).toBe(
+      "Sin un número, la muestra sigue siendo de 1 cría.",
+    );
   });
 });
