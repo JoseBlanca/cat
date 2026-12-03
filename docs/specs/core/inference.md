@@ -7,7 +7,7 @@ out of reach or cannot be told apart: known, one allele known with the
 other hidden by dominance, hidden by another locus, the looks overlap,
 not yet asked, or "you could not tell". It also names the next question
 and the cat to draw for each of its answers. The page "From coat to
-genes" / "Del pelaje a los genes", at `/cat/infer/`, reads nothing
+genes" / "Del gato a los genes", at `/cat/infer/`, reads nothing
 else of genetics ([`docs/specs/apps/infer/screen.md`](../apps/infer/screen.md)).
 
 Written on 3 December 2026. State: **approved by the owner on 3

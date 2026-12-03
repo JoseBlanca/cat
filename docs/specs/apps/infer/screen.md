@@ -1,6 +1,6 @@
-# Screen spec: From coat to genes
+# Screen spec: From cat to genes
 
-"From coat to genes" / "Del pelaje a los genes", at
+"From cat to genes" / "Del gato a los genes", at
 `jblanca.net/cat/infer/`, asks a student about a cat they can see,
 one question at a time, most answered with a picture, and shows after
 each answer what the coat so far tells of the cat's genotype at each
@@ -136,7 +136,7 @@ Spanish uses « » for a quotation, English “ ”.
 
 | key | es | en |
 |---|---|---|
-| `infer.title` | Del pelaje a los genes | From coat to genes |
+| `infer.title` | Del gato a los genes | From cat to genes |
 | `infer.intro` | Mira a tu gato, o una foto suya, y responde lo que ves. Tras cada respuesta verás qué dice el pelaje de su {term:genotype} en cada locus, y qué no puede decir, y por qué. Que el pelaje no baste para saber todo el genotipo es parte de lo que se aprende aquí. | Look at your cat, or a photo of it, and answer what you see. After each answer you will see what the coat says of its {term:genotype} at each locus, and what it cannot say, and why. That the coat is not enough to know the whole genotype is part of what you learn here. |
 | `infer.preparing` | Preparando las preguntas… | Preparing the questions… |
 | `infer.cannotTell` | No sabría decirlo | I can't tell |

@@ -33,7 +33,7 @@ since 3 December 2026, in `src/core/phenotypeClass.ts`. Its use case is F1 to F3
 [`docs/use-cases.md`](../use-cases.md), approved with it.
 
 "Genotype finder" is the working name, the branch's. The page is "From
-coat to genes" / "Del pelaje a los genes", at `/cat/infer/`
+coat to genes" / "Del gato a los genes", at `/cat/infer/`
 (section 11, point 9).
 
 ## Terms
@@ -851,7 +851,7 @@ are merged or said to be uncertain, which settles the sepia's points
    each shows, with no claim of genetics, and the last screen says that
    the shape of the white is not modelled. Not taken: a picture for each
    shape, which the research does not cover.
-9. **The name and the address**: "From coat to genes" / "Del pelaje a
+9. **The name and the address**: "From cat to genes" / "Del pelaje a
    los genes", at `/cat/infer/`. Not taken: `/cat/finder/`,
    the branch's name, and `/cat/your-cat/`, English alone.
 10. **No link with the answers** for now: a reload starts again. Not

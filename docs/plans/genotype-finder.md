@@ -1,7 +1,7 @@
-# Plan: the genotype finder, "From coat to genes"
+# Plan: the genotype finder, "From cat to genes"
 
-This plan builds the site's third application, "From coat to genes" /
-"Del pelaje a los genes", at `/cat/infer/`: a student answers
+This plan builds the site's third application, "From cat to genes" /
+"Del gato a los genes", at `/cat/infer/`: a student answers
 questions about a cat they can see, most of them by choosing a picture,
 and after each answer the page shows, for the sex chromosomes and each
 of the eleven loci, what the coat tells of the genotype and what stays
@@ -480,3 +480,12 @@ WebKit, 442 passed and 6 skipped; the builder's first load 196.69 KB;
 the cross's 42 downloaded files identical byte for byte to those before
 the package, and of its 48 screenshots 44 identical and 4 differing by
 at most 1 of 255 in one small cat, as two runs of one build do.
+
+On 3 December 2026 the owner renamed the finder "Del gato a los genes",
+in English "From cat to genes", with the home page's cards (the builder's
+card is "De los genes al gato", "From genes to cat"; `home-cards`,
+`docs/specs/apps/home/cards.md`). The documents of the finder were
+brought to the new name; the design keeps the old one where it records
+what was decided. Task 4.3 adds the finder's card as section 4 of that
+spec gives it, with its picture, `src/apps/home/pictures/infer.webp`,
+made by that piece.
