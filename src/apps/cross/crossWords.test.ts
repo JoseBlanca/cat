@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
   type Offspring,
@@ -7,6 +8,8 @@ import {
 } from "../../core/cross.ts";
 import { fraction } from "../../core/fraction.ts";
 import { type Genotype, wildType } from "../../core/genotype.ts";
+import { AUTOSOMAL_LOCI } from "../../core/loci.ts";
+import { genotypeArbitrary } from "../../core/testSupport.ts";
 import {
   classWords,
   crossWords,
@@ -250,5 +253,54 @@ describe("the numbers", () => {
   test("a decimal as each language writes it", () => {
     expect(decimal(56.25, 1, "es")).toBe("56,3");
     expect(decimal(56.25, 1, "en")).toBe("56.3");
+  });
+});
+
+/** A genotype from `g` at the loci of `kept`, wild type elsewhere, with the complement given. */
+function partly(
+  g: Genotype,
+  kept: readonly string[],
+  complement: "XX" | "XY",
+): Genotype {
+  const wild = wildType(complement);
+  const autosomes = { ...wild.autosomes };
+  for (const locus of AUTOSOMAL_LOCI) {
+    if (kept.includes(locus)) {
+      Object.assign(autosomes, { [locus]: g.autosomes[locus] });
+    }
+  }
+  const [first, second] = g.sexChromosomes.x;
+  return {
+    autosomes,
+    sexChromosomes:
+      complement === "XX"
+        ? { complement, x: [first, second ?? first] }
+        : { complement, x: [first] },
+  };
+}
+
+describe("the notes of a hiding, over random crosses", () => {
+  test("every mark of a hiding the core gives has its note, or is said by another on purpose", () => {
+    const loci = fc.subarray([...AUTOSOMAL_LOCI], { maxLength: 5 });
+    fc.assert(
+      fc.property(
+        genotypeArbitrary,
+        genotypeArbitrary,
+        loci,
+        loci,
+        (m, f, mLoci, fLoci) => {
+          const result = offspring(
+            {
+              mother: phased(partly(m, mLoci, "XX")),
+              father: phased(partly(f, fLoci, "XY")),
+            },
+            "phenotype",
+          );
+          if (!result.ok) return;
+          expect(() => tableNotes(result.value)).not.toThrow();
+        },
+      ),
+      { numRuns: 400 },
+    );
   });
 });

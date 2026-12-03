@@ -4,6 +4,7 @@ import {
   chiSquare,
   classCount,
   type FixedLocus,
+  type HiddenMark,
   type Label,
   type Mark,
   MAX_CLASSES,
@@ -31,7 +32,7 @@ import {
   type OAllele,
 } from "./loci.ts";
 import { type PhenotypeClass, phenotypeClass } from "./phenotypeClass.ts";
-import { reactionNorm } from "./reactionNorm.ts";
+import { allelesInView, reactionNorm } from "./reactionNorm.ts";
 import { nextBelow, stream } from "./rng.ts";
 import {
   genotypeArbitrary,
@@ -948,6 +949,43 @@ describe("offspring, the cases a reader might not expect (module spec, section 3
     expect(cross(p, "phenotype").classOfCombination).toHaveLength(96);
   });
 
+  test("at the cap: 2⁹ = 512 classes by genotype are given; the father C/c makes 2⁸ × 4 = 1,024, refused with the count", () => {
+    const heterozygous: Partial<Autosomes> = {
+      A: ["A", "a"],
+      B: ["B", "b"],
+      C: ["C", "cs"],
+      D: ["D", "d"],
+      I: ["I", "i"],
+      T: ["TM", "tb"],
+      Ti: ["TiA", "Tiwt"],
+      Sp: ["Sp", "sp"],
+      L: ["L", "l"],
+    };
+    const homozygous: Partial<Autosomes> = {
+      A: ["A", "A"],
+      B: ["B", "B"],
+      C: ["C", "C"],
+      D: ["D", "D"],
+      I: ["i", "i"],
+      T: ["TM", "TM"],
+      Ti: ["Tiwt", "Tiwt"],
+      Sp: ["sp", "sp"],
+      L: ["L", "L"],
+    };
+    const atCap = parents(mother(heterozygous), father(homozygous));
+    expect(classCount(atCap, "genotype")).toBe(512);
+    const given = offspring(atCap, "genotype");
+    expect(given.ok && given.value.classes.length).toBe(512);
+    const over = parents(
+      mother(heterozygous),
+      father({ ...homozygous, C: ["C", "c"] }),
+    );
+    expect(offspring(over, "genotype")).toEqual({
+      ok: false,
+      error: { kind: "tooManyClasses", count: 1024 },
+    });
+  });
+
   test("a mother who is not XX, or a father who is not XY, is a defect", () => {
     const male = father({});
     const female = mother({});
@@ -1086,6 +1124,51 @@ describe("offspring, over random parents", () => {
           0,
         );
         expect(sum).toBeCloseTo(1, 12);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  test("a class's marks of a hiding are the union of allelesInView's over every kitten genotype of the class", () => {
+    fc.assert(
+      fc.property(parentsArbitrary, (p) => {
+        const byPhenotype = offspring(p, "phenotype");
+        const byGenotype = offspring(p, "genotype");
+        if (!byPhenotype.ok || !byGenotype.ok) return;
+        const pheno = byPhenotype.value;
+        const inTable = new Set<LocusId>(pheno.loci);
+        // Each class by genotype is one kitten genotype, at every locus.
+        const expected = pheno.classes.map(
+          () => new Map<HiddenMark["locus"], Set<string>>(),
+        );
+        for (const c of byGenotype.value.classes) {
+          const g = c.representative;
+          const norm = reactionNorm(g);
+          const marks = expected[classOfGenotype(pheno, g)];
+          if (marks === undefined) throw new Error("a kitten of no class");
+          for (const locus of ["O", "B", "T", "Sp"] as const) {
+            if (!inTable.has(locus)) continue;
+            const found = allelesInView(norm, locus)
+              .filter((allele) => !allele.shows)
+              .flatMap((allele) => allele.hiddenMarks);
+            if (found.length === 0) continue;
+            const set = marks.get(locus) ?? new Set<string>();
+            for (const mark of found) set.add(mark);
+            marks.set(locus, set);
+          }
+        }
+        pheno.classes.forEach((c, i) => {
+          if (c.view !== "phenotype") throw new Error("not by phenotype");
+          const got = Object.fromEntries(
+            c.hidden.map((h) => [h.locus, [...h.marks].sort()]),
+          );
+          const want = Object.fromEntries(
+            [...(expected[i] ?? new Map<string, Set<string>>())].map(
+              ([locus, set]) => [locus, [...set].sort()],
+            ),
+          );
+          expect(got).toEqual(want);
+        });
       }),
       { numRuns: 300 },
     );

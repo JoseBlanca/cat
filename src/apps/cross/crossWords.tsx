@@ -25,6 +25,7 @@ import {
 } from "../../core/fraction.ts";
 import type { LocusId } from "../../core/loci.ts";
 import type { PhenotypeClass } from "../../core/phenotypeClass.ts";
+import type { HidingMark } from "../../core/reactionNorm.ts";
 import type { Language } from "../../ui/language.ts";
 import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { glossaryTerms, type Term } from "../../ui/text/glossary.tsx";
@@ -344,24 +345,50 @@ const MARK_KEYS: Readonly<Record<Mark, CrossKey>> = {
 
 /**
  * The note of each mark of a hiding, by locus and mark (screen spec,
- * section 4, "The notes of a hiding"). Sp hidden by Ti<sup>A</sup>/Ti<sup>A</sup>
- * is `classical` and `unverified` at once, one note.
+ * section 4, "The notes of a hiding"), every pair written out, so that a
+ * mark added to the core fails the type check here:
+ * - a key, the note of that pair;
+ * - `merged`, a mark said by another pair's note on purpose: Sp hidden
+ *   by Ti<sup>A</sup>/Ti<sup>A</sup> is `classical` and `unverified` at
+ *   once, one note;
+ * - `never`, a pair `allelesInView` does not give (the property test of
+ *   `cross.test.ts`, the marks of a hiding), a defect if it comes.
  */
-const HIDDEN_KEYS: Readonly<Record<string, CrossKey>> = {
+const HIDDEN_KEYS: Readonly<
+  Record<`${HiddenMark["locus"]}:${HidingMark}`, CrossKey | "merged" | "never">
+> = {
   "B:inferred": "cross.hidden.B.inferred",
+  "B:classical": "never",
+  "B:unverified": "never",
+  "B:stated": "never",
+  "B:assumed": "never",
   "O:inferred": "cross.hidden.O.inferred",
+  "O:classical": "never",
+  "O:unverified": "never",
+  "O:stated": "never",
+  "O:assumed": "never",
+  "T:inferred": "never",
+  "T:classical": "never",
+  "T:unverified": "never",
   "T:stated": "cross.hidden.T.stated",
   "T:assumed": "cross.hidden.T.assumed",
-  "Sp:assumed": "cross.hidden.Sp.assumed",
+  "Sp:inferred": "never",
   "Sp:classical": "cross.hidden.Sp.classical",
+  "Sp:unverified": "merged",
+  "Sp:stated": "never",
+  "Sp:assumed": "cross.hidden.Sp.assumed",
 };
 
 /** The notes of a hiding of one locus. */
 function hiddenNotes(hidden: HiddenMark): Note[] {
   return hidden.marks.flatMap((mark) => {
-    const id = `${hidden.locus}:${mark}`;
-    const key = Object.hasOwn(HIDDEN_KEYS, id) ? HIDDEN_KEYS[id] : undefined;
-    return key === undefined
+    const key = HIDDEN_KEYS[`${hidden.locus}:${mark}`];
+    if (key === "never") {
+      throw new Error(
+        `cat_coat defect: a hiding of ${hidden.locus} marked ${mark}, which no note says`,
+      );
+    }
+    return key === "merged"
       ? []
       : [{ id: `hidden-${hidden.locus}-${mark}`, key }];
   });
