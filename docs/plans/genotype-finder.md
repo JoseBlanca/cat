@@ -1,7 +1,7 @@
 # Plan: the genotype finder, "From coat to genes"
 
 This plan builds the site's third application, "From coat to genes" /
-"Del pelaje a los genes", at `/cat_coat/infer/`: a student answers
+"Del pelaje a los genes", at `/cat/infer/`: a student answers
 questions about a cat they can see, most of them by choosing a picture,
 and after each answer the page shows, for the sex chromosomes and each
 of the eleven loci, what the coat tells of the genotype and what stays
@@ -291,7 +291,7 @@ not tell, grouped by the reason; the home page links to it.
    every key in both languages, every kind of `UnitState`,
    `OverlapReason`, `HidingCause`, `FinderMark` and `UnitNote` and every
    answer with its key, every `infer.q.*` with `.heading` and `.short`.
-2. The page at `/cat_coat/infer/`, built under the base. Check: the
+2. The page at `/cat/infer/`, built under the base. Check: the
    Playwright flows of the screen spec, section 6, in Chromium and
    WebKit: the keyboard alone through the white male of the design's
    section 5 to the last screen, the announcements of one answer, axe on
@@ -342,7 +342,7 @@ holds on a school laptop, and the lasting record.
    the colour grid, the last answer and a change of an earlier answer.
    Check: each against 50 ms (design, section 8), printed by the timing
    script.
-2. The first load of `/cat_coat/infer/` gzipped, by Vite's count and
+2. The first load of `/cat/infer/` gzipped, by Vite's count and
    with its style sheets, against the budget of 200 KB and the design's
    estimate of 130 to 160 KB, made before there was code; the builder's
    and the cross's first loads measured again, the builder's against

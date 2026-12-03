@@ -178,7 +178,7 @@ gives 9:3:4, black, chocolate and albino, a recessive one.
 **Approved by the owner on 3 December 2026**, with the design
 [`docs/designs/genotype-finder.md`](designs/genotype-finder.md). The
 page is "From coat to genes" / "Del pelaje a los genes", at
-`/cat_coat/infer/`. The student answers questions about a
+`/cat/infer/`. The student answers questions about a
 cat they can see, each answer a picture, and after each answer the page
 shows, for the sex chromosomes and each of the eleven loci, what the
 coat so far tells of the genotype and what stays out of reach, and why:

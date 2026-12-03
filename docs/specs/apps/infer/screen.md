@@ -1,7 +1,7 @@
 # Screen spec: From coat to genes
 
 "From coat to genes" / "Del pelaje a los genes", at
-`jblanca.net/cat_coat/infer/`, asks a student about a cat they can see,
+`jblanca.net/cat/infer/`, asks a student about a cat they can see,
 one question at a time, most answered with a picture, and shows after
 each answer what the coat so far tells of the cat's genotype at each
 locus, what it cannot tell, and why. It ends on a screen of what the
