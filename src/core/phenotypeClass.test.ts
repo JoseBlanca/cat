@@ -462,6 +462,14 @@ describe("the marks of an assumption (cross.md, section 1)", () => {
     );
   });
 
+  test("pairAssumed never on two copies of S: an S/S class holding S/w^g kittens is marked whiteOverlaps alone", () => {
+    expect(
+      assumptionsOf(classOfCat(cat({ KIT: ["S", "S"] })), [
+        { ...NONE, assumedPair: true },
+      ]),
+    ).toEqual(["whiteOverlaps"]);
+  });
+
   test("dosageUnshown: a silver or smoke class holding I/i; not a class without silver", () => {
     const holds = [{ ...NONE, unshownDosage: true }];
     expect(assumptionsOf(classOfCat(cat({ I: ["I", "i"] })), holds)).toEqual([
