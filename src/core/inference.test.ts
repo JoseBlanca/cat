@@ -429,13 +429,13 @@ describe("the tables and their pieces", () => {
   const results = TABLE_PIECES.map(makePiece);
   const tables = tablesFrom(results);
 
-  test("17,504 combinations in pieces of at most 2,400: 7,352 of the questions, 10,152 of the hidings", () => {
+  test("17,504 combinations in 15 pieces of at most 1,200: 7,352 of the questions, 10,152 of the hidings", () => {
     const counts = results.map((result) =>
       result.slices.reduce((sum, slice) => sum + slice.codes.length, 0),
     );
-    expect(counts.every((count) => count <= 2400)).toBe(true);
+    expect(counts.every((count) => count <= 1200)).toBe(true);
     expect(counts.reduce((sum, count) => sum + count, 0)).toBe(17_504);
-    expect(TABLE_PIECES).toHaveLength(8);
+    expect(TABLE_PIECES).toHaveLength(15);
   });
 
   test("a piece made twice is the same", () => {

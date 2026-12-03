@@ -1196,11 +1196,13 @@ function tableOf(key: TableKey): TableSpec {
 }
 
 /**
- * The most combinations a piece makes: about 5 ms in Node on the owner's
- * Mac, one frame's work after the page shows (`docs/designs/genotype-finder.md`,
- * section 6, "The choice").
+ * The most combinations a piece makes, one frame's work after the page
+ * shows (`docs/designs/genotype-finder.md`, section 6, "The choice").
+ * At the spec's 2,400 the longest piece took 13.8 ms cold in Node on the
+ * owner's Mac, about 83 ms six times slower, over the 50 ms of a long
+ * task; at 1,200 a piece holds half as many.
  */
-const MAX_PIECE = 2400;
+const MAX_PIECE = 1200;
 
 /** Part of a table, the combinations from `start` up to `end`. */
 interface Slice {
@@ -1248,7 +1250,7 @@ const PIECE_SLICES: ReadonlyMap<string, readonly Slice[]> = new Map(
   piecesOf(TABLES).map((slices) => [pieceId(slices), slices]),
 );
 
-/** One piece of the work of making the tables, at most 2,400 combinations. */
+/** One piece of the work of making the tables, at most 1,200 combinations. */
 export interface TablePiece {
   /** Which piece: the tables it makes, and the part of each. */
   readonly id: string;
