@@ -63,8 +63,9 @@ no picture shows a coat that no genotype gives:
   orange mackerel tabby male, O/Y, wild type elsewhere. Two cats that differ at a glance, so that the ×
   reads as "these two are crossed".
 
-The helices are drawn in the style of the gene pages' diagram
-(`docs/specs/apps/genes/diagram.md`). In the genes card, the three
+The site draws no helix today, so the helices are new, drawn simply:
+two strands that wind round each other, joined by rungs, the base
+pairs, in a few colours. In the genes card, the three
 helices are the same apart from one base pair, which has a different
 colour in each. That shows the idea of the gene pages: alleles are
 variants of the same sequence. The colour of a base pair carries no
@@ -154,8 +155,7 @@ that they are sharp on a high-density screen.
 
 The size of the pictures on the screen, the layout of the cards, two
 columns or one, and whether a card's picture sits above its heading or
-beside it. The style of the helices and the arrow beyond "the gene
-pages' style".
+beside it. The style of the helices and of the arrow.
 
 ## 6. Not in this spec
 
