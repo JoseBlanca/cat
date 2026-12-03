@@ -237,33 +237,71 @@ export const SEX_STATES: readonly SexState[] = [
 
 // -- The state of a unit -------------------------------------------------------
 
-/** A part of a written set: x/– , or one pair. */
-export type Written =
+export type { HidingCause, HidingMark } from "./reactionNorm.ts";
+export type { Mark } from "./phenotypeClass.ts";
+
+/** A part of a written set of a locus: x/–, or one pair, in order of dominance. */
+export type LocusWritten<L extends AutosomalLocus> =
   | {
       /** x/–: every pair of one class with x, the dash an allele hidden by dominance. */
       readonly kind: "dash";
       /** The allele before the dash. */
-      readonly allele: string;
+      readonly allele: AlleleOf[L];
     }
   | {
       /** One pair, written whole. */
       readonly kind: "pair";
-      /** Two alleles; for O, the alleles of the X and "Y". */
-      readonly alleles: readonly string[];
+      /** Its two alleles, in order of dominance. */
+      readonly alleles: Alleles<AlleleOf[L]>;
     };
 
+/** A complement still possible. */
+export interface ComplementWritten {
+  /** A complement. */
+  readonly kind: "complement";
+  /** XX, XY or XXY. */
+  readonly complement: Complement;
+}
+
+/** The alleles of O of a sex state, one per X, and whether it has a Y: O/o, o/Y, O/o/Y. */
+export interface XWritten {
+  /** The X chromosomes of a sex state. */
+  readonly kind: "x";
+  /** One allele of O per X, O first. */
+  readonly o: readonly OAllele[];
+  /** Whether the sex state has a Y. */
+  readonly y: boolean;
+}
+
+/** The written parts of a unit. */
+export type WrittenOf<U extends ReportUnit> = U extends "complement"
+  ? ComplementWritten
+  : U extends "O"
+    ? XWritten
+    : U extends AutosomalLocus
+      ? LocusWritten<U>
+      : never;
+
+/** A written part of any unit. */
+export type Written = WrittenOf<ReportUnit>;
+
 /**
- * Why two or more classes of a unit look alike
- * (`docs/specs/core/inference.md`, section 1, "Why the looks overlap").
+ * Why two or more classes of a unit look alike, in the order a state
+ * lists them (`docs/specs/core/inference.md`, section 1, "Why the looks
+ * overlap").
  */
-export type OverlapReason =
-  | "whiteAmount"
-  | "paws"
-  | "whiteEyes"
-  | "merged"
-  | "silverOrSmoke"
-  | "albinoAndW"
-  | "sameLook";
+export const OVERLAP_REASONS = [
+  "whiteAmount",
+  "paws",
+  "whiteEyes",
+  "merged",
+  "silverOrSmoke",
+  "albinoAndW",
+  "sameLook",
+] as const;
+
+/** A reason the looks of a unit overlap. */
+export type OverlapReason = (typeof OVERLAP_REASONS)[number];
 
 /**
  * A mark of a state: of a hiding, of an assumption, or of the finder's
@@ -272,27 +310,47 @@ export type OverlapReason =
 export type FinderMark =
   HidingMark | Mark | "breedersModel" | "fromReview" | "suggested";
 
-/** A fact the screen adds to a state (`inference.md`, section 1, "The notes"). */
-export type UnitNote =
-  | "sWithoutWhite"
-  | "wgWithoutGloves"
-  | "mostMalesXY"
-  | "tortieMale"
-  | "eyeOdds"
-  | "twoSRare";
+/** Every mark, in the order a state lists them. */
+export const FINDER_MARKS: readonly FinderMark[] = [
+  "inferred",
+  "classical",
+  "unverified",
+  "stated",
+  "assumed",
+  "dominanceAssumed",
+  "pairAssumed",
+  "dosageUnshown",
+  "whiteOverlaps",
+  "breedersModel",
+  "fromReview",
+  "suggested",
+];
+
+/** The facts the screen adds to a state (`inference.md`, section 1, "The notes"). */
+export const UNIT_NOTES = [
+  "sWithoutWhite",
+  "wgWithoutGloves",
+  "mostMalesXY",
+  "tortieMale",
+  "eyeOdds",
+  "twoSRare",
+] as const;
+
+/** A fact the screen adds to a state. */
+export type UnitNote = (typeof UNIT_NOTES)[number];
 
 /**
  * The state of a unit in an explanation (`docs/specs/core/inference.md`,
- * section 1, "What each unit shows").
+ * section 1, "What each unit shows"), its genotypes written as `W`.
  */
-export type UnitState =
+export type UnitState<W = Written> =
   | {
-      /** A question still to come could change the unit's set. */
+      /** A question still to come could change the unit's set, or whether it is hidden. */
       readonly kind: "notYetAsked";
-      /** The question that will ask. */
+      /** The question that will ask: the first still to come whose subject the unit is. */
       readonly question: QuestionId;
       /** The genotypes still possible. */
-      readonly written: readonly Written[];
+      readonly written: readonly W[];
     }
   | {
       /** No allele of the locus shows in any cat still possible. */
@@ -304,13 +362,13 @@ export type UnitState =
       /** One genotype is still possible. */
       readonly kind: "known";
       /** That genotype. */
-      readonly written: readonly Written[];
+      readonly written: readonly W[];
     }
   | {
       /** One class, one allele known, the others hidden by dominance. */
       readonly kind: "oneAllele";
       /** The genotypes still possible. */
-      readonly written: readonly Written[];
+      readonly written: readonly W[];
     }
   | {
       /**
@@ -323,28 +381,34 @@ export type UnitState =
       /** What the student answered to it. */
       readonly because: "cannotTell" | "shaded";
       /** The genotypes still possible. */
-      readonly written: readonly Written[];
+      readonly written: readonly W[];
     }
   | {
       /** More than one class still possible, and their looks overlap. */
       readonly kind: "overlap";
-      /** Why. */
+      /** Why, in the order of `OVERLAP_REASONS`. */
       readonly reasons: readonly OverlapReason[];
       /** The genotypes still possible. */
-      readonly written: readonly Written[];
+      readonly written: readonly W[];
     };
 
-/** A unit's state in an explanation, with its marks and notes. */
-export interface UnitReport {
-  /** The unit. */
-  readonly unit: ReportUnit;
-  /** Its state. */
-  readonly state: UnitState;
-  /** The marks of the state. */
+/** A state with its marks and notes, as a report gives them. */
+interface Described<W> {
+  /** The state. */
+  readonly state: UnitState<W>;
+  /** The marks of the state, in the order of `FINDER_MARKS`. */
   readonly marks: readonly FinderMark[];
-  /** The notes of the state. */
+  /** The notes of the state, in the order of `UNIT_NOTES`. */
   readonly notes: readonly UnitNote[];
 }
+
+/** A unit's state in an explanation, with its marks and notes, typed by its unit. */
+export type UnitReport = {
+  [U in ReportUnit]: Described<WrittenOf<U>> & {
+    /** The unit. */
+    readonly unit: U;
+  };
+}[ReportUnit];
 
 /** The cats still possible of one coat, and each unit's state in them. */
 export interface Explanation {
@@ -373,6 +437,8 @@ export type NextQuestion = {
     readonly offered: readonly AnswerOf[Q][];
     /** One per offered answer that has a picture (section 1, "The pictures"). */
     readonly pictures: readonly Picture<Q>[];
+    /** The offered answers that join two pictures, in the order of `offered`. */
+    readonly merged: readonly AnswerOf[Q][];
   };
 }[QuestionId];
 
@@ -1907,64 +1973,128 @@ function partsIn(
 }
 
 /**
- * The pairs of one class written (`inference.md`, section 1, "How a set
- * is written"): x/– when they are every pair x/y with y at or below x in
- * order of dominance, more than one; each pair otherwise.
+ * The pairs of each class of a locus written (`inference.md`, section 1,
+ * "How a set is written"), in the order of the class list: x/– when they
+ * are every pair x/y with y at or below x in order of dominance, more
+ * than one; each pair otherwise.
  */
-function writtenClass(
-  locus: AutosomalLocus,
-  parts: readonly AnyPairPart[],
-): Written[] {
-  const pairs = parts.map((part): readonly string[] => part.pair);
-  const first = pairs[0]?.[0];
-  const alleles: readonly string[] = ALLELES[locus];
-  const below =
-    first === undefined ? 0 : alleles.length - alleles.indexOf(first);
-  const dash =
-    first !== undefined &&
-    pairs.length > 1 &&
-    pairs.length === below &&
-    pairs.every((pair) => pair[0] === first);
-  return dash
-    ? [{ kind: "dash", allele: first }]
-    : pairs.map((pair) => ({ kind: "pair", alleles: pair }));
+function writtenByClass<X extends string, C extends string>(
+  alleles: readonly X[],
+  classes: readonly C[],
+  classOfPair: (pair: Alleles<X>) => C,
+): readonly (readonly (
+  | { readonly kind: "dash"; readonly allele: X }
+  | { readonly kind: "pair"; readonly alleles: Alleles<X> }
+)[])[] {
+  const pairs = alleles.flatMap((first, i) =>
+    alleles.slice(i).map((second): Alleles<X> => [first, second]),
+  );
+  return classes.map((cls) => {
+    const ofClass = pairs.filter((pair) => classOfPair(pair) === cls);
+    const first = ofClass[0]?.[0];
+    const dash =
+      first !== undefined &&
+      ofClass.length > 1 &&
+      ofClass.length === alleles.length - alleles.indexOf(first) &&
+      ofClass.every((pair) => pair[0] === first);
+    return dash
+      ? [{ kind: "dash", allele: first }]
+      : ofClass.map((pair) => ({ kind: "pair", alleles: pair }));
+  });
 }
 
-/** The genotypes still possible at a report unit, written, and their count. */
-function writtenOf(
+/** The written parts of each class of each autosomal locus. */
+type WrittenByClass = {
+  readonly [L in AutosomalLocus]: readonly (readonly LocusWritten<L>[])[];
+};
+
+let writtenTable: WrittenByClass | null = null;
+
+/** The written parts by class, made the first time they are asked for. */
+function writtenNow(): WrittenByClass {
+  writtenTable ??= {
+    A: writtenByClass(ALLELES.A, CLASSES.A, (p) => classOf("A", p)),
+    B: writtenByClass(ALLELES.B, CLASSES.B, (p) => classOf("B", p)),
+    C: writtenByClass(ALLELES.C, CLASSES.C, (p) => classOf("C", p)),
+    D: writtenByClass(ALLELES.D, CLASSES.D, (p) => classOf("D", p)),
+    I: writtenByClass(ALLELES.I, CLASSES.I, (p) => classOf("I", p)),
+    T: writtenByClass(ALLELES.T, CLASSES.T, (p) => classOf("T", p)),
+    Ti: writtenByClass(ALLELES.Ti, CLASSES.Ti, (p) => classOf("Ti", p)),
+    Sp: writtenByClass(ALLELES.Sp, CLASSES.Sp, (p) => classOf("Sp", p)),
+    KIT: writtenByClass(ALLELES.KIT, CLASSES.KIT, (p) => classOf("KIT", p)),
+    L: writtenByClass(ALLELES.L, CLASSES.L, (p) => classOf("L", p)),
+  };
+  return writtenTable;
+}
+
+/** The written parts of the classes in `bits`. */
+function writtenIn<W>(byClass: readonly (readonly W[])[], bits: number): W[] {
+  return bitIndices(bits).flatMap((i) => at(byClass, i));
+}
+
+/** The number of genotypes still possible at a report unit. */
+function genotypeCount(unit: ReportUnit, sets: readonly number[]): number {
+  if (unit === "complement" || unit === "O") {
+    return bitIndices(unitBits(unit, sets)).length;
+  }
+  return partsIn(unit, sets).reduce((sum, parts) => sum + parts.length, 0);
+}
+
+/** The complements still possible. */
+function complementsWritten(sets: readonly number[]): ComplementWritten[] {
+  return bitIndices(unitBits("complement", sets)).map((i) => ({
+    kind: "complement",
+    complement: at(COMPLEMENTS, i),
+  }));
+}
+
+/** The alleles of O of each sex state still possible. */
+function xWritten(sets: readonly number[]): XWritten[] {
+  return bitIndices(unitBits("O", sets)).map((i) => {
+    const { complement, o } = at(SEX_STATES, i);
+    return { kind: "x", o, y: complement !== "XX" };
+  });
+}
+
+/** A state and its marks and notes from a unit's written genotypes and their count. */
+type Describe = <W>(written: readonly W[], count: number) => Described<W>;
+
+/** The report of a unit, its genotypes written by the unit's own type. */
+function reportFor(
   unit: ReportUnit,
   sets: readonly number[],
-): { readonly written: readonly Written[]; readonly count: number } {
-  if (unit === "complement") {
-    const written = bitIndices(unitBits(unit, sets)).map((i): Written => ({
-      kind: "pair",
-      alleles: COMPLEMENT_LETTERS[at(COMPLEMENTS, i)],
-    }));
-    return { written, count: written.length };
+  describe: Describe,
+): UnitReport {
+  const count = genotypeCount(unit, sets);
+  const w = writtenNow();
+  const bits = (locus: AutosomalLocus): number => at(sets, UNIT_INDEX[locus]);
+  switch (unit) {
+    case "complement":
+      return { unit, ...describe(complementsWritten(sets), count) };
+    case "O":
+      return { unit, ...describe(xWritten(sets), count) };
+    case "A":
+      return { unit, ...describe(writtenIn(w.A, bits(unit)), count) };
+    case "B":
+      return { unit, ...describe(writtenIn(w.B, bits(unit)), count) };
+    case "C":
+      return { unit, ...describe(writtenIn(w.C, bits(unit)), count) };
+    case "D":
+      return { unit, ...describe(writtenIn(w.D, bits(unit)), count) };
+    case "I":
+      return { unit, ...describe(writtenIn(w.I, bits(unit)), count) };
+    case "T":
+      return { unit, ...describe(writtenIn(w.T, bits(unit)), count) };
+    case "Ti":
+      return { unit, ...describe(writtenIn(w.Ti, bits(unit)), count) };
+    case "Sp":
+      return { unit, ...describe(writtenIn(w.Sp, bits(unit)), count) };
+    case "KIT":
+      return { unit, ...describe(writtenIn(w.KIT, bits(unit)), count) };
+    case "L":
+      return { unit, ...describe(writtenIn(w.L, bits(unit)), count) };
   }
-  if (unit === "O") {
-    const written = bitIndices(unitBits(unit, sets)).map((i): Written => {
-      const { complement, o } = at(SEX_STATES, i);
-      return {
-        kind: "pair",
-        alleles: complement === "XX" ? [...o] : [...o, "Y"],
-      };
-    });
-    return { written, count: written.length };
-  }
-  const byClass = partsIn(unit, sets);
-  return {
-    written: byClass.flatMap((parts) => writtenClass(unit, parts)),
-    count: byClass.reduce((sum, parts) => sum + parts.length, 0),
-  };
 }
-
-/** The sex chromosomes of each complement, written. */
-const COMPLEMENT_LETTERS: Readonly<Record<Complement, readonly string[]>> = {
-  XY: ["X", "Y"],
-  XX: ["X", "X"],
-  XXY: ["X", "X", "Y"],
-};
 
 /** The number of genotype classes still possible at a report unit. */
 function classCount(unit: ReportUnit, sets: readonly number[]): number {
@@ -2175,18 +2305,8 @@ function answerReasons(
       }
     }
   }
-  return REASON_ORDER.filter((reason) => reasons.has(reason));
+  return OVERLAP_REASONS.filter((reason) => reasons.has(reason));
 }
-
-const REASON_ORDER: readonly OverlapReason[] = [
-  "whiteAmount",
-  "paws",
-  "whiteEyes",
-  "merged",
-  "silverOrSmoke",
-  "albinoAndW",
-  "sameLook",
-];
 
 /** The reasons read from the phenotype class for the looks of a unit to overlap. */
 function classReasons(
@@ -2250,7 +2370,7 @@ type NotTold = "cannotTell" | "shaded";
 function marksOf(
   unit: ReportUnit,
   held: Held,
-  state: UnitState,
+  state: UnitState<unknown>,
   answers: readonly Answer[],
   tables: Tables,
 ): FinderMark[] {
@@ -2319,23 +2439,8 @@ function marksOf(
   ) {
     marks.add("suggested");
   }
-  return MARK_ORDER.filter((mark) => marks.has(mark));
+  return FINDER_MARKS.filter((mark) => marks.has(mark));
 }
-
-const MARK_ORDER: readonly FinderMark[] = [
-  "inferred",
-  "classical",
-  "unverified",
-  "stated",
-  "assumed",
-  "dominanceAssumed",
-  "pairAssumed",
-  "dosageUnshown",
-  "whiteOverlaps",
-  "breedersModel",
-  "fromReview",
-  "suggested",
-];
 
 /** The notes of a settled state (`inference.md`, section 1, "The notes"). */
 function notesOf(
@@ -2381,20 +2486,20 @@ function notesOf(
   return notes;
 }
 
-/** The report of a unit in an explanation. */
-function reportOf(
+/** The state of a unit in an explanation, with its marks and notes. */
+function describeUnit<W>(
   unit: ReportUnit,
+  written: readonly W[],
+  count: number,
   held: Held,
   answers: readonly Answer[],
   ahead: LookAhead,
   tables: Tables,
-): UnitReport {
-  const { written, count } = writtenOf(unit, held.sets);
+): Described<W> {
   const changer = ahead.changedBy.get(`${held.coat}.${unit}`);
   if (changer !== undefined) {
     const question = ahead.toCome.find((q) => isSubject(q, unit)) ?? changer;
     return {
-      unit,
       state: { kind: "notYetAsked", question, written },
       marks: [],
       notes: [],
@@ -2404,15 +2509,13 @@ function reportOf(
     const hidden = hiddenIn(unit, held, tables);
     if (hidden !== null) {
       return {
-        unit,
         state: { kind: "hidden", by: hidden.by },
         marks: hidden.marks,
         notes: [],
       };
     }
   }
-  const settled = (state: UnitState): UnitReport => ({
-    unit,
+  const settled = (state: UnitState<W>): Described<W> => ({
     state,
     marks: marksOf(unit, held, state, answers, tables),
     notes: notesOf(unit, held, answers),
@@ -2448,7 +2551,9 @@ function explanationsOf(
   return held.map((explanation) => ({
     coat: explanation.coat,
     units: REPORT_UNITS.map((unit) =>
-      reportOf(unit, explanation, answers, ahead, tables),
+      reportFor(unit, explanation.sets, (written, count) =>
+        describeUnit(unit, written, count, explanation, answers, ahead, tables),
+      ),
     ),
   }));
 }
@@ -2627,6 +2732,7 @@ function typedNext<Q extends QuestionId>(
   readonly question: Q;
   readonly offered: readonly AnswerOf[Q][];
   readonly pictures: readonly Picture<Q>[];
+  readonly merged: readonly AnswerOf[Q][];
 } {
   const offered = ANSWERS[question].filter((answer) =>
     next.offered.includes(answer),
@@ -2634,6 +2740,9 @@ function typedNext<Q extends QuestionId>(
   return {
     question,
     offered,
+    merged: offered.filter(
+      (answer) => mergedPair(answerOf(question, answer)) !== null,
+    ),
     pictures: offered.flatMap((answer) =>
       pictures
         .filter((picture) => picture.answer === answer)
@@ -2753,18 +2862,13 @@ export function preparing(): Inference {
     answers: [],
     explanations: held.map((explanation) => ({
       coat: explanation.coat,
-      units: REPORT_UNITS.map((unit): UnitReport => {
+      units: REPORT_UNITS.map((unit) => {
         const question = QUESTIONS.find((q) => isSubject(q, unit)) ?? "white";
-        return {
-          unit,
-          state: {
-            kind: "notYetAsked",
-            question,
-            written: writtenOf(unit, explanation.sets).written,
-          },
+        return reportFor(unit, explanation.sets, (written) => ({
+          state: { kind: "notYetAsked", question, written },
           marks: [],
           notes: [],
-        };
+        }));
       }),
     })),
     next: nextQuestionOf(first, held, [], codesOfCats),

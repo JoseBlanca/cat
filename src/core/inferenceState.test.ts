@@ -3,6 +3,9 @@ import {
   type Answer,
   type AnswerOf,
   type Explanation,
+  FINDER_MARKS,
+  OVERLAP_REASONS,
+  UNIT_NOTES,
   type Inference,
   infer,
   makePiece,
@@ -39,27 +42,34 @@ function given(...answers: readonly Answer[]): readonly Answer[] {
 }
 
 /** A written set as text: "B/–", "S/S, S/wwt", "XXY", "O/o/Y". */
-function writtenText(unit: string, written: readonly Written[]): string {
+function writtenText(written: readonly Written[]): string {
   return written
-    .map((w) =>
-      w.kind === "dash"
-        ? `${w.allele}/–`
-        : w.alleles.join(unit === "complement" ? "" : "/"),
-    )
+    .map((w) => {
+      switch (w.kind) {
+        case "dash":
+          return `${w.allele}/–`;
+        case "pair":
+          return w.alleles.join("/");
+        case "complement":
+          return w.complement;
+        case "x":
+          return [...w.o, ...(w.y ? ["Y"] : [])].join("/");
+      }
+    })
     .join(", ");
 }
 
 /** A unit's report as one line: "kind question written [reasons] {marks} <notes>". */
-function line({ unit, state, marks, notes }: UnitReport): string {
+function line({ state, marks, notes }: UnitReport): string {
   const parts: string[] = [state.kind];
   switch (state.kind) {
     case "notYetAsked":
-      parts.push(state.question, writtenText(unit, state.written));
+      parts.push(state.question, writtenText(state.written));
       break;
     case "couldNotTell":
       parts.push(
         `${state.question}/${state.because}`,
-        writtenText(unit, state.written),
+        writtenText(state.written),
       );
       break;
     case "hidden":
@@ -67,13 +77,10 @@ function line({ unit, state, marks, notes }: UnitReport): string {
       break;
     case "known":
     case "oneAllele":
-      parts.push(writtenText(unit, state.written));
+      parts.push(writtenText(state.written));
       break;
     case "overlap":
-      parts.push(
-        writtenText(unit, state.written),
-        `[${state.reasons.join(",")}]`,
-      );
+      parts.push(writtenText(state.written), `[${state.reasons.join(",")}]`);
       break;
   }
   if (marks.length > 0) parts.push(`{${marks.join(",")}}`);
@@ -572,6 +579,82 @@ describe("the look-ahead and the precedence of the states", () => {
     const result = path(a("white", "notWhite"), a("sex", "male"));
     const all = result.explanations.flatMap((e) => e.units.map(line));
     expect(all.some((text) => text.includes("sameLook"))).toBe(false);
+  });
+});
+
+describe("the shapes the page reads", () => {
+  test("a written part is typed by its unit: the complement, the X, a pair of the locus", () => {
+    const result = path(
+      a("white", "notWhite"),
+      a("sex", "female"),
+      a("orange", "patches"),
+    );
+    const units = result.explanations[0]?.units ?? [];
+    const complement = units.find((u) => u.unit === "complement");
+    const o = units.find((u) => u.unit === "O");
+    expect(complement?.state).toEqual({
+      kind: "known",
+      written: [{ kind: "complement", complement: "XX" }],
+    });
+    expect(o?.state).toEqual({
+      kind: "known",
+      written: [{ kind: "x", o: ["O", "o"], y: false }],
+    });
+    for (const report of units) {
+      if (report.unit === "B" && report.state.kind === "notYetAsked") {
+        const [first] = report.state.written;
+        if (first?.kind === "pair") {
+          // @ts-expect-error -- a pair of B holds no allele of C.
+          const wrong: "cs" = first.alleles[0];
+          expect(wrong).not.toBe("cs");
+        }
+      }
+    }
+  });
+
+  test("the next question lists its merged answers", () => {
+    const points = path(
+      a("white", "notWhite"),
+      a("sex", "female"),
+      a("orange", "none"),
+    ).next;
+    expect(points?.question).toBe("points");
+    expect(points?.merged).toEqual(["minkOrSepia", "sepiaOrNone"]);
+    expect(path(a("white", "notWhite")).next?.merged).toEqual([]);
+  });
+
+  test("the kinds of reasons, marks and notes are lists for the page", () => {
+    expect(OVERLAP_REASONS).toEqual([
+      "whiteAmount",
+      "paws",
+      "whiteEyes",
+      "merged",
+      "silverOrSmoke",
+      "albinoAndW",
+      "sameLook",
+    ]);
+    expect(UNIT_NOTES).toEqual([
+      "sWithoutWhite",
+      "wgWithoutGloves",
+      "mostMalesXY",
+      "tortieMale",
+      "eyeOdds",
+      "twoSRare",
+    ]);
+    expect(FINDER_MARKS).toEqual([
+      "inferred",
+      "classical",
+      "unverified",
+      "stated",
+      "assumed",
+      "dominanceAssumed",
+      "pairAssumed",
+      "dosageUnshown",
+      "whiteOverlaps",
+      "breedersModel",
+      "fromReview",
+      "suggested",
+    ]);
   });
 });
 
