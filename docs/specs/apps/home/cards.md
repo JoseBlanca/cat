@@ -1,88 +1,103 @@
 # The home page: a card for each application
 
 The home page, at `jblanca.net/cat/`, shows today the site's name and
-three links, each with a line of text (`src/apps/home/HomeApp.tsx`).
-This spec replaces the links with cards. Each card has a small picture
-and a heading, and its line says what a user does there. The cards are
-the coat builder, the cross simulator and the gene pages. A fourth card,
-for the genotype finder, is made here and shown only once that page is
-live. Written on 3 December 2026 from what the owner asked that day.
-State: draft. No code yet. It develops section 7 of
-`docs/architecture.md`, on the pages and their addresses. It changes no
-module of `src/core` or `src/render`.
+three links, each with a line of text under it. This spec replaces the
+links with cards: a small picture, a heading, and a line that says what
+a user does there. There are three cards, for the coat builder, the
+cross simulator and the gene pages. A fourth, for the genotype finder,
+comes with the finder's page. Its picture is made here, and its card is
+added by the finder's own piece. Written on 3 December 2026 from what
+the owner asked that day; revised the same day after the
+`spec-reviewer` and the `first-reader`. State: revised, waiting for the
+owner's approval. It changes no module of the genetics or of the
+drawing of the cat, and it adds one kind of file to the site, a picture
+fetched by the page (section 3).
 
-It serves the first moment of every use case of `docs/use-cases.md`, a
-student, a teacher or a visitor who arrives at the site and chooses
-where to go. The case "A visitor at an outreach event, often on a
-tablet, with a minute or two" sets the two constraints the owner gave:
-a picture that says what the tool does before the text is read, and a
-page that loads fast on a school's network.
+It serves the first moment of every use case of `docs/use-cases.md`: a
+student, a teacher or a visitor arrives at the site and chooses where to
+go. The visitor at an outreach event, "often on a tablet at a stand,
+with no genetics and a minute or two", sets the two constraints the
+owner gave: a picture that says what each tool does before the text is
+read, and a page that loads fast on a school's network.
 
 ## 1. What it shows
 
-Under the site's name, as today, a list of cards in this order:
+Under the site's name, as today, a list of cards:
 
-| card | heading, en / es | picture | goes to |
-|---|---|---|---|
-| builder | From genes to coat / De los genes al pelaje | a DNA double helix, an arrow, a cat | `builderHref` |
-| finder | From coat to genes / Del pelaje a los genes | the same cat, an arrow, a helix: the builder's picture reversed | the finder's address, `/cat/infer/` |
-| cross | Crosses / Cruces | two seated cats of different coats, with × between them | `crossHref` |
-| genes | The genes of the coat / Los genes del pelaje | three short helices, the same but for the colour of one base pair | `genesIndexHref` |
+| card | heading, en / es | picture |
+|---|---|---|
+| builder | From genes to coat / De los genes al pelaje | a DNA double helix, an arrow, a cat |
+| cross | Crosses / Cruces | two seated cats of different coats, with × between them |
+| genes | The genes of the coat / Los genes del pelaje | three short helices, the same but for one base pair |
 
-The order puts the two tools that turn genes into a coat, and back,
-first, side by side. The finder's card waits for the finder's page
-(below, "The finder's card").
+Each card goes to its page in the page's language, as today's links do.
 
-The heading of the builder's card is "From genes to coat", not "Coat
-builder", the name of its page, so that it mirrors the finder's name,
-"From coat to genes", which the owner approved on 3 December 2026
-(`docs/specs/apps/infer/screen.md`). The line under it names the
-builder, so that a user who arrives at a page called "Coat builder"
-knows they are where the card sent them.
+When the finder is live, its card goes second, after the builder's:
+"From coat to genes" / "Del pelaje a los genes", with the builder's
+picture reversed, the cat first and the helix last (section 4).
+
+The builder's card is headed "From genes to coat", which is not the
+name of its page, "Coat builder" (**Open 1**, below). The line under the
+heading names the builder, so that a user who arrives at a page called
+"Coat builder" knows the card sent them there.
 
 ### The pictures
 
-Each picture is a small fixed image, drawn once and saved in the
-repository. The page does not draw a cat with code. The two cats of the
-builder and the finder are the site's present cat, the three-quarter
-kawaii cat of `assets/cat/cat.svg`. The two cats of the cross are the
-site's first cat, which sat facing the viewer: the owner asked for "the
-old pose, sitting". Its file is in the history of the repository, at
-commit `5b44e9b`.
+Each picture is a small fixed image, made once by a script and saved in
+the repository. The home page does not draw a cat with code, which
+would add the cat's drawing, about 35 KB, to what it loads.
 
-Each cat has the colours a real genotype gives in the builder, so that
-no picture shows a coat that no genotype gives:
+The cats are the site's own:
 
-- **The builder's and the finder's cat**: a calico, a tortoiseshell
-  with white: female, A/A, T<sup>m</sup>/T<sup>m</sup> (a mackerel
-  tabby), O/o, S/w⁺, wild type elsewhere. It shows three loci at a
-  glance, orange, white spotting and the tabby pattern, and it is the
-  owner's example for the finder: a calico is heterozygous at O, so it
-  has two X chromosomes (research, section 1.2, O).
-- **The cross's two cats**: a solid black female, a/a o/o, and an
-  orange mackerel tabby male, O/Y, wild type elsewhere. Two cats that differ at a glance, so that the ×
-  reads as "these two are crossed".
+- **The builder's cat**, and the finder's, is the site's present cat,
+  the three-quarter kawaii cat of `assets/cat/cat.svg`. It is a calico:
+  female, a/a, O/o, S/w⁺, wild type elsewhere, so mackerel tabby at T.
+  Its black patches are solid, since a/a hides the tabby pattern in
+  black. Its orange patches show the mackerel stripes, since a/a does
+  not hide the pattern in orange. Its white is the white spotting of one
+  copy of S. It shows three loci at once, and it is the owner's example
+  for the finder: a calico is heterozygous at O, so it has two X
+  chromosomes (research, sections 1.2, O, and 11.3, A). The domain
+  spec's table of names calls the same genotype a calico.
+- **The cross's two cats** are the site's first cat, which sat facing
+  the viewer: the owner asked for "the old pose, sitting". It was
+  replaced on 1 December 2026, and its file is in the history of the
+  repository, at commit `5b44e9b`. One is a solid black female, a/a o/o;
+  the other an orange mackerel tabby male, O/Y, wild type elsewhere. They
+  differ at a glance, so the × between them reads as "these two are
+  crossed".
 
-The site draws no helix today, so the helices are new, drawn simply:
-two strands that wind round each other, joined by rungs, the base
-pairs, in a few colours. In the genes card, the three
-helices are the same apart from one base pair, which has a different
-colour in each. That shows the idea of the gene pages: alleles are
-variants of the same sequence. The colour of a base pair carries no
-meaning a user needs to read.
+Each cat has the colours the builder gives its genotype, taken from the
+site's palette, `src/data/palette.json`, by the script that makes the
+pictures. So no picture shows a coat that no genotype gives. When the
+palette changes, the script is run again.
 
-The pictures are decorative: the heading and the line of the card say
-everything a user needs. So each has an empty text alternative, and a
-screen reader reads the card as its heading and its line (WCAG 2.2,
-success criterion 1.1.1, decorative images).
+The helices are new: the site draws none today. Each is two strands
+that wind round each other, joined by rungs, the base pairs, in a few
+colours. In the genes card, the three helices are identical except for
+one base pair, which has a different colour in each, standing for a
+different allele of the same gene. Which colour stands for which base
+carries nothing a user has to read.
 
-### The cards
+### The light panel
 
-A card is one link: the picture, the heading and the line together, so
-that a touch anywhere on it follows it. The link's accessible name is
-the heading, and the line is its description. The cards are a list, as
-today. The heading of a card is a level-2 heading under the page's
-level-1 heading.
+Each picture sits on a light panel of its own, in both themes. The
+site's dark theme is chosen by a switch on the page, and a fixed image
+cannot follow it, so a cat's dark outline would vanish on the dark
+background without the panel.
+
+### The cards and the keyboard
+
+The heading of a card is a link, and the link covers the whole card, so
+that a touch or a click anywhere on it follows it. A screen reader then
+reads the link as its heading alone, "From genes to coat, link", and the
+line as the text after it. Each heading is a heading of the second
+level, under the page's name, so that a user who moves by headings
+finds the cards. When the Tab key reaches a card, the whole card is
+outlined (WCAG 2.2, success criterion 2.4.7). The pictures are
+decorative: the heading and the line say everything a user needs. So
+each picture has an empty text alternative, and a screen reader skips
+it (success criterion 1.1.1).
 
 ### The words
 
@@ -90,76 +105,102 @@ level-1 heading.
 |---|---|---|
 | `home.builder.title` | De los genes al pelaje | From genes to coat |
 | `home.builder.about` | El constructor de pelajes: elige los alelos de cada locus y mira el gato que dan. | The coat builder: choose the alleles at each locus and see the cat they give. |
-| `home.infer.title` | Del pelaje a los genes | From coat to genes |
-| `home.infer.about` | Responde unas preguntas sobre un gato que veas y descubre qué parte de su genotipo se puede saber por su pelaje, y qué parte no. | Answer a few questions about a cat you can see, and find out which part of its genotype its coat reveals and which part it does not. |
 | `home.cross.title` | Cruces | Crosses |
 | `home.cross.about` | Elige una madre y un padre y mira en qué proporciones salen sus crías, o una muestra al azar de ellas. | Choose a mother and a father and see the proportions of their kittens, or a random sample of them. |
 | `home.genes.title` | Los genes del pelaje | The genes of the coat |
 | `home.genes.about` | Una página por gen: su ADN, sus alelos y los gatos que dan. | A page per gene: its DNA, its alleles and the cats they give. |
 
-The lines of the cross and the genes are today's, unchanged. The keys
-`home.*.link` become `home.*.title`, since they are no longer the text
-of a bare link.
-
-### The finder's card
-
-The finder's card is made in this piece, with its picture, its words
-and its address in `src/ui/siteLinks.ts`, and hidden until the finder
-is live: the owner decided on 3 December 2026 that the home page shows
-no "coming soon" card. The piece of the finder, work package 4 of
-`docs/plans/genotype-finder.md`, shows it, as its task 4.3, "the home
-page's link", says. Until then nothing of the finder's card reaches
-the page: neither its picture nor its words are in what the page loads.
+The lines of the cross and of the genes are those the home page shows
+today. The builder's line is today's, "Choose the alleles at each locus
+and see the cat they give", with the builder's name before it. The keys
+`home.*.link` become `home.*.title`.
 
 ## 2. The states
 
 | state | what the user sees |
 |---|---|
 | first open | the site's name and three cards, in the language chosen as today (`docs/architecture.md`, section 8) |
-| the other language | the same three cards, the headings and lines in that language; the pictures carry no text and are the same |
-| narrow, 320 px | the cards in one column, each picture above its heading or beside it, nothing cut and no scroll to the side |
-| dark theme | the same pictures, which stay legible on the dark background: their outlines do not vanish into it |
-| a picture fails to load | the card keeps its heading and its line, and still works as a link; the picture's empty alternative shows nothing |
+| the other language | the same cards, the headings and lines in that language; the pictures carry no text and are the same |
+| narrow, 320 px | the cards in one column, nothing cut and no scroll to the side |
+| dark theme | the same pictures on their light panels |
+| a picture fails to load | the card keeps its panel, its heading and its line, and still works as a link |
 
-Masked, uncertain and error states do not apply: the page shows no
-genotype.
+The states of a genotype, masked, uncertain, and a link with an allele
+the data lacks, do not apply: the page shows no genotype.
 
-## 3. The cost of the pictures
+## 3. The pictures as files, and their cost
 
-The home page loads today 90.40 KB gzipped, almost all of it React
-(measured by the bundle reviewer on 3 December 2026, the build of
-`84f95e1`). The four pictures together, as served, are no more than
-30 KB, and none more than 10 KB. The home page's first load, pictures
-included, stays under 125 KB. That is 75 KB under the 200 KB budget of
-a page (`docs/architecture.md`, section 14). The finder's picture is
-not loaded until its card is shown.
+The pictures are WebP images, one per card. A WebP image of a drawn cat
+is a few kilobytes, and the drawings as SVG are not: 35.3 KB gzipped
+for the present cat and 26.4 KB for the first, measured on 3 December
+2026. A picture is shown about 200 CSS pixels wide, and the file is 400
+pixels wide, so that it stays sharp on a screen of high density. The
+files are in `src/apps/home/pictures/`, made by a script in
+`tools/home-art/`, which draws the cats with the site's palette and
+composes each picture. The page imports them, so the build gives each
+file a name that changes when it changes, as it does for the scripts.
 
-The pictures are at least twice the size at which they are shown, so
-that they are sharp on a high-density screen.
+This is a new kind of file for the site: the artwork of the cat is
+inside the script of a page (`docs/architecture.md`, section 9), while
+these pictures are fetched by the page. Section 9 is revised in this
+piece to say so.
 
-## 4. How it is verified
+The home page loads today 90.40 KB gzipped, almost all of it React, the
+library that builds the page, measured on 3 December 2026 on the
+build of commit `84f95e1`. Each picture is no more than 12 KB, and the
+three shown no more than 30 KB together, so the home page's first load
+stays under 125 KB, 75 KB under the budget of 200 KB of any page of the
+site (`docs/architecture.md`, section 14). The finder's picture is in
+the repository and in no page until its card is added.
 
-- `e2e/home.spec.ts`, in both languages: three cards, each a link with
-  the heading as its name, each going to its page; no finder card; the
-  axe check with no violations.
-- A test of the texts: each key of the table exists in both languages.
-  The texts test of `src/data/i18n/` does it already.
-- The build: the size of each picture, and the home page's first load
-  with its pictures, against the figures of section 3.
+## 4. The finder's card
+
+The owner decided on 3 December 2026 that the home page shows the
+finder's card only when the finder is live, and no "coming soon" card.
+So this piece makes only the finder's picture. Its card, its words and
+its link are added by task 4.3 of the finder's plan,
+`docs/plans/genotype-finder.md`, which that plan is changed to say. The
+words that task will add, given here so that the four cards are
+written together:
+
+| key | es | en |
+|---|---|---|
+| `home.infer.title` | Del pelaje a los genes | From coat to genes |
+| `home.infer.about` | Responde unas preguntas sobre un gato que veas y descubre qué parte de su genotipo se puede saber por su pelaje, y qué parte no. | Answer a few questions about a cat you can see, and find out which part of its genotype its coat reveals and which part it does not. |
+
+## 5. How it is verified
+
+- The end-to-end test of the home page, `e2e/home.spec.ts`, in both
+  languages: three links, each named by its heading alone and going to
+  its page; three headings of the second level; each picture with an
+  empty text alternative; and the automatic accessibility check, axe,
+  with no violations. Task 4.3 of the finder's plan adds its card to
+  this test.
+- The test of the texts, which checks every key of `src/data/i18n/` in
+  both languages, covers the new keys.
+- A Vitest test reads the files of `src/apps/home/pictures/` and checks
+  that each is no more than 12 KB and 400 pixels wide.
+- The build: the home page's first load, its scripts, its style sheets
+  and the three pictures, gzipped, against 125 KB, recorded in the plan.
 - The screen, seen in Chromium and WebKit, in both languages and both
-  themes, at 1280 and 320 pixels of width, as
-  `.claude/skills/coding/testing.md` says, with the screenshots of
-  `npm run screens`.
+  themes, at 1280 and 320 pixels of width, with the screenshots of
+  `npm run screens`, as `.claude/skills/coding/testing.md` says.
 
-## 5. Left for the running application
+## 6. Open points
 
-The size of the pictures on the screen, the layout of the cards, two
-columns or one, and whether a card's picture sits above its heading or
-beside it. The style of the helices and of the arrow.
+1. **The heading of the builder's card.** "From genes to coat" mirrors
+   the finder's "From coat to genes", and the pair says that the two
+   tools go opposite ways. Until the finder is live, the builder's card
+   stands alone, and "Coat builder", the name of its page, would read as
+   well. Recommended: "From genes to coat" now, so that the card does not
+   change when the finder comes, with the builder's name in its line.
+   Meanwhile the spec is written with it.
 
-## 6. Not in this spec
+## 7. Left for the running application, and not in this spec
 
-- The finder's page, and the showing of its card, which are work
-  package 4 of the finder's plan.
-- A page of problems for class, which will need its own card when it
-  exists.
+The layout of the cards, one column or two, and the size and style of
+the helices and of the arrow are found in the running application.
+
+The finder's page and the showing of its card are work package 4 of
+the finder's plan. A page of problems for class will need its own card
+when it exists.
