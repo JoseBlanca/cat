@@ -173,6 +173,37 @@ drawn; by genotype, the white kittens split into rows drawn alike. W/w⁺
 B/b × W/w⁺ B/b gives 12:3:1, a dominant epistasis; C/c B/b × C/c B/b
 gives 9:3:4, black, chocolate and albino, a recessive one.
 
+## The genotype finder
+
+**Draft**, 3 December 2026, with the design
+[`docs/designs/genotype-finder.md`](designs/genotype-finder.md),
+awaiting the owner's approval. The student answers questions about a
+cat they can see, each answer a picture, and after each answer the page
+shows, for the sex chromosomes and each of the eleven loci, what the
+coat so far tells of the genotype and what stays out of reach, and why:
+dominance, epistasis, X-linkage, or two genotypes whose looks overlap.
+It does not name one genotype.
+
+**F1. Find out what a pet's coat says of its genes.** A student looks
+at their own cat, or a photograph of it, and answers: white all over or
+not, the sex, the points, the orange, the colour, the pattern, silver,
+the white, the hair. They see O/o and XX follow from a calico, B/– from
+a black coat with the other allele hidden by dominance, and the pattern
+loci hidden by a/a in a solid cat; and that the amount of white does not
+say whether the cat has one copy of S or two. They can go back and
+change an answer.
+
+**F2. See epistasis from the other side.** A student with a white cat
+answers one question and sees eight of the loci hidden by W, with the
+reason, and the eyes still telling something of C through the white.
+A teacher has the class do F1 with their own cats and compares, on the
+board, which loci each coat left out of reach and which locus hid them.
+
+**F3. A visitor's cat at a stand.** A visitor with no genetics answers
+four to ten picture questions about the cat they have at home, in a
+minute or two, and reads, in words, which of its genes the coat shows
+and which it keeps hidden.
+
 ## Later
 
 - **The problems**: genetics exercises for class, which a student solves
