@@ -562,9 +562,14 @@
     "sources": ["research 12", "research 3.2"]
   },
   "infer.reason.whiteEyes": {
-    "es": "En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. Tras «Los dos azules», este sitio mantiene el genotipo del tonquinés, por si unos ojos aguamarina se respondieron como azules.",
-    "en": "In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. After “Both blue” this site still keeps the Tonkinese genotype, in case aqua eyes were answered as blue.",
+    "es": "En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina.",
+    "en": "In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua.",
     "sources": ["research 2.1", "research 11.3", "R12", "research 11.2", "R17"]
+  },
+  "infer.reason.whiteEyes.bothBlue": {
+    "es": "Tras «Los dos azules», este sitio mantiene el genotipo del tonquinés, por si unos ojos aguamarina se respondieron como azules.",
+    "en": "After “Both blue” this site still keeps the Tonkinese genotype, in case aqua eyes were answered as blue.",
+    "sources": ["research 2.2", "research 11.3", "R12"]
   },
   "infer.reason.merged": {
     "es": "Elegiste una respuesta que vale por dos imágenes, porque un gato real puede parecerse a las dos.",

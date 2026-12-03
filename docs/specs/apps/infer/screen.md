@@ -33,8 +33,8 @@ announcements"), and a row's badge and state are told apart for a
 screen reader (section 5); and the last screen gives each locus its own
 marks (section 4, "The last screen"); and I after "shaded or
 chinchilla" has the mark `classicalHypothesis` (section 4, "The marks");
-the reason `whiteEyes` says why the Tonkinese genotype is kept after
-"both blue", the silver test is one laboratory's, the eyes left to many
+the reason `whiteEyes` is followed, after "both blue" alone, by
+`.bothBlue`, which says why the Tonkinese genotype is kept, the silver test is one laboratory's, the eyes left to many
 genes are those of a cat without points, and every allele with a
 superscript is written with `<sup>`; and two copies of S after white
 paws have a note of their own, `infer.note.twoSRare.paws`; and section
@@ -411,11 +411,17 @@ locus that hides and how:
 |---|---|---|---|
 | `infer.reason.whiteAmount` | La cantidad de blanco depende en parte del azar y de genes que no modelamos: con una copia de S el gato suele tener menos blanco que con dos, pero los dos grupos se solapan mucho. | The amount of white depends partly on chance and on genes we don't model: with one copy of S a cat usually has less white than with two, but the two groups overlap widely. | research 4.5 [R18]; 11.2 KIT [R17] |
 | `infer.reason.paws` | Unas patas blancas pueden venir de dos alelos w<sup>g</sup>, como los guantes del sagrado de Birmania, o quizá de un poco de blanco por S, con una copia o, rara vez, con dos: la mayoría de los ragdoll llevan S, pero no se ha medido qué genotipo da sus patas blancas. | White paws can come from two w<sup>g</sup> alleles, as the gloves of the Birman do, or perhaps from a little white by S, with one copy or, rarely, two: most Ragdolls carry S, but which genotype gives their white paws has not been measured. | research 12, Birman and Ragdoll; 3.2, EMS 04 |
-| `infer.reason.whiteEyes` | En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. Tras «Los dos azules», este sitio mantiene el genotipo del tonquinés, por si unos ojos aguamarina se respondieron como azules. | In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. After “Both blue” this site still keeps the Tonkinese genotype, in case aqua eyes were answered as blue. | research 2.1 row 1; 11.3 C [R12]; 11.2 KIT [R17] |
+| `infer.reason.whiteEyes` | En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. | In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. | research 2.1 row 1; 11.3 C [R12]; 11.2 KIT [R17] |
+| `infer.reason.whiteEyes.bothBlue` | Tras «Los dos azules», este sitio mantiene el genotipo del tonquinés, por si unos ojos aguamarina se respondieron como azules. | After “Both blue” this site still keeps the Tonkinese genotype, in case aqua eyes were answered as blue. | design, section 11, point 3 |
 | `infer.reason.merged` | Elegiste una respuesta que vale por dos imágenes, porque un gato real puede parecerse a las dos. | You chose an answer that stands for two pictures, because a real cat can look like either. | design, section 2, "Look-alikes" |
 | `infer.reason.silverOrSmoke` | En un gato rojo o crema con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales. | On a red or cream cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike. | research, executive summary, item 16 |
 | `infer.reason.albinoAndW` | Un gato albino es blanco lleve o no W en <gene>KIT</gene>, así que su pelaje no dice si lo lleva. | An albino cat is white whether or not it carries W at <gene>KIT</gene>, so its coat cannot say which. | research 2.1 rows 1 and 2; `cross.md`, its Open 1 decided |
 | `infer.reason.sameLook` | Estos genotipos dan gatos que se ven iguales. | These genotypes give cats that look the same. | — |
+
+After the answer "both blue" alone, `infer.reason.whiteEyes` is
+followed by `.bothBlue`; after "one blue" or "neither blue" it is not,
+since the Tonkinese genotype is then kept by the answer itself (revised
+after the owner saw the page, 3 December 2026).
 
 **The marks**, a sentence each, after the state's sentence:
 
