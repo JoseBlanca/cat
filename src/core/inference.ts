@@ -308,12 +308,18 @@ export type OverlapReason = (typeof OVERLAP_REASONS)[number];
  * own answers (`docs/specs/core/inference.md`, section 1, "The marks").
  */
 export type FinderMark =
-  HidingMark | Mark | "breedersModel" | "fromReview" | "suggested";
+  | HidingMark
+  | Mark
+  | "breedersModel"
+  | "fromReview"
+  | "suggested"
+  | "classicalHypothesis";
 
 /** Every mark, in the order a state lists them. */
 export const FINDER_MARKS: readonly FinderMark[] = [
   "inferred",
   "classical",
+  "classicalHypothesis",
   "unverified",
   "stated",
   "assumed",
@@ -2529,8 +2535,11 @@ function marksOf(
     marks.add("assumed");
   }
   // Silver with a wide band is the classical explanation of shaded and
-  // chinchilla, a hypothesis (research 9.6; 12, Korat; table 12.9).
-  if (unit === "I" && answered("tabby", "shaded")) marks.add("classical");
+  // chinchilla, which "remains a hypothesis" (research 9.6; 12, Korat;
+  // table 12.9): a mark of its own, not classical breeding studies.
+  if (unit === "I" && answered("tabby", "shaded")) {
+    marks.add("classicalHypothesis");
+  }
   // c^s/c and c^b/c are drawn as the homozygotes; whether they are
   // lighter is UNVERIFIED (research table 2.2; 11.2 C; 11.4; 11.5).
   if (

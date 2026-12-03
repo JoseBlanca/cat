@@ -568,7 +568,7 @@ describe("the look-ahead and the precedence of the states", () => {
     expect(result.next).toBeNull();
     const units = lines(result.explanations[0]);
     expect(units.A).toBe("couldNotTell tabby/shaded A/–, a/a");
-    expect(units.I).toBe("oneAllele I/– {classical,dosageUnshown}");
+    expect(units.I).toBe("oneAllele I/– {classicalHypothesis,dosageUnshown}");
     expect(units.T).toMatch(/^couldNotTell tabby\/shaded/);
     expect(units.Ti).toMatch(/^couldNotTell tabby\/shaded/);
     expect(units.Sp).toMatch(/^couldNotTell tabby\/shaded/);
@@ -644,6 +644,7 @@ describe("the shapes the page reads", () => {
     expect(FINDER_MARKS).toEqual([
       "inferred",
       "classical",
+      "classicalHypothesis",
       "unverified",
       "stated",
       "assumed",
