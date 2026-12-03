@@ -4,8 +4,8 @@
  * `docs/designs/genotype-finder.md`, section 6): one piece of
  * `TABLE_PIECES` per frame of the browser, at most 1,200 combinations
  * each, then the tables put together in a frame of their own, and the
- * page's first `infer` with no answers, the readiness, in the task after
- * it. Made at once they took 48 ms in Node, cold, about six times that on
+ * page's first `infer` with no answers, the readiness, `onReady`, in the
+ * frame after that. Made at once they took 48 ms in Node, cold, about six times that on
  * a school laptop; the longest piece 6 to 9 ms, and the readiness 8 to
  * 11 ms (the plan's "What was done", work package 3).
  *
@@ -34,8 +34,9 @@ export function madeTables(): Tables | null {
 }
 
 /**
- * Makes the tables one piece per frame, and calls `onReady` with them in
- * the frame after the last piece. Returns the function that stops the
+ * Makes the tables one piece per frame, puts them together in the next,
+ * and calls `onReady` with them in the frame after that, where the page
+ * makes its first inference with them. Returns the function that stops the
  * work, which a later call takes up again. An error of the core, a
  * defect, is thrown from the frame's callback, where the window's error
  * listener of the shell sees it.
@@ -50,7 +51,9 @@ export function makeTables(onReady: (tables: Tables) => void): () => void {
     const piece = TABLE_PIECES[made.length];
     if (piece === undefined) {
       tables = tablesFrom(made);
-      onReady(tables);
+      // The readiness, which takes 8 to 11 ms in Node, about 49 to 68 ms
+      // six times slower, in a frame of its own.
+      frame = requestAnimationFrame(step);
       return;
     }
     made.push(makePiece(piece));

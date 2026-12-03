@@ -45,36 +45,35 @@ export interface InferAppProps {
   readonly announcer: Announcer;
 }
 
-/**
- * The inference before the tables are made: question 1, every unit not
- * asked yet. Made once, while the page is first drawn, under its error
- * boundary.
- */
-let preparingInference: Inference | null = null;
+/** The list of no answers, one list for every start, so that its inference is made once. */
+const NO_ANSWERS: readonly Answer[] = [];
 
-function preparingOnce(): Inference {
-  preparingInference ??= preparing();
-  return preparingInference;
+/** The answers kept and what they tell, made together by the handler that changes them. */
+interface Shown {
+  readonly answers: readonly Answer[];
+  readonly inference: Inference;
 }
 
 /**
- * The last inference made, by the list it was made from: the handler that
- * announces the change and the render that draws it ask for the same,
- * and a click's inference took up to 8 ms in Node, about 49 ms six times
- * slower (the plan, work package 3).
+ * The first view: question 1 and every unit not asked yet, from
+ * `preparing()` while the tables are made, or from `infer` when they were
+ * made before, by an earlier mount of the page.
  */
-let last: { answers: readonly Answer[]; inference: Inference } | null = null;
-
-function inferenceOf(answers: readonly Answer[], tables: Tables): Inference {
-  if (last?.answers === answers) return last.inference;
-  const inference = infer(answers, tables);
-  last = { answers, inference };
-  return inference;
+function firstShown(): Shown {
+  const tables = madeTables();
+  return {
+    answers: NO_ANSWERS,
+    inference: tables === null ? preparing() : infer(NO_ANSWERS, tables),
+  };
 }
 
 /** The genotype finder. */
 export function InferApp({ language, announcer }: InferAppProps): ReactElement {
-  const [answers, setAnswers] = useState<readonly Answer[]>([]);
+  // The answers and their inference are set together by the handlers, and
+  // the inference is made there once, a click's work, up to 8 ms in Node
+  // and about 49 ms six times slower (the plan, work package 3): the
+  // render only reads it.
+  const [{ answers, inference }, setShown] = useState<Shown>(firstShown);
   const [changing, setChanging] = useState<QuestionId | null>(null);
   const [tables, setTables] = useState<Tables | null>(madeTables);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -90,14 +89,15 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
   // thing outside React that runs while the page is on the screen.
   useEffect(() => {
     if (tables !== null) return undefined;
+    // The readiness, the first `infer` with the tables, in the frame that
+    // follows the last piece, a frame of its own.
     return makeTables((made) => {
+      setShown({ answers: NO_ANSWERS, inference: infer(NO_ANSWERS, made) });
       setTables(made);
       announcer.announce(latestWords.current.say("infer.announce.ready").text);
     });
   }, [tables, announcer]);
 
-  const inference =
-    tables === null ? preparingOnce() : inferenceOf(answers, tables);
   const shown =
     changing !== null && tables !== null
       ? questionAt(answers, changing, tables)
@@ -120,9 +120,9 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
   function answer(given: Answer): void {
     if (tables === null) return;
     const next = withAnswer(answers, given, tables);
-    const after = inferenceOf(next, tables);
+    const after = infer(next, tables);
     flushSync(() => {
-      setAnswers(next);
+      setShown({ answers: next, inference: after });
       setChanging(null);
     });
     focusHeading();
@@ -149,9 +149,9 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
   /** Start again with another cat: no answers. */
   function again(): void {
     if (tables === null) return;
-    const after = inferenceOf([], tables);
+    const after = infer(NO_ANSWERS, tables);
     flushSync(() => {
-      setAnswers([]);
+      setShown({ answers: NO_ANSWERS, inference: after });
       setChanging(null);
     });
     focusHeading();
