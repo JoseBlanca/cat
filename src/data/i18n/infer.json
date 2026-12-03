@@ -52,6 +52,14 @@
     "en": "Sex chromosomes",
     "sources": ["research 4.2"]
   },
+  "infer.row.knownLabel": {
+    "es": "Lo que se sabe del locus:",
+    "en": "What is known of the locus:"
+  },
+  "infer.row.stateLabel": {
+    "es": "Este gato:",
+    "en": "This cat:"
+  },
   "infer.q.white.heading": {
     "es": "¿Tu gato es blanco del todo?",
     "en": "Is your cat white all over?"

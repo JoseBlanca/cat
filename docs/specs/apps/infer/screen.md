@@ -29,7 +29,8 @@ entries of section 4 say the same in plainer words. On 3 December
 finder's own words, without the sentence on the drawing. After the
 code review of 3 December 2026, the announcements leave out what did not
 change and say a start again in one sentence (section 4, "The
-announcements"). It
+announcements"), and a row's badge and state are told apart for a
+screen reader (section 5). It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -160,6 +161,8 @@ Spanish uses « » for a quotation, English “ ”.
 | `infer.answers.change` | {question}: {answer}. Cambiar esta respuesta | {question}: {answer}. Change this answer |
 | `infer.units.heading` | Lo que el pelaje dice hasta ahora | What the coat says so far |
 | `infer.unit.complement` | Cromosomas sexuales | Sex chromosomes |
+| `infer.row.knownLabel` | Lo que se sabe del locus: | What is known of the locus: |
+| `infer.row.stateLabel` | Este gato: | This cat: |
 
 `infer.answers.item` is what the button shows, `infer.answers.change`
 its name for a screen reader, which starts with the visible text (WCAG
@@ -624,7 +627,11 @@ What this screen asks beyond what React Aria gives:
   whose state changed, then the next question, as in section 4 (4.1.3).
 - **A state is said in words**, its short word and its sentence, never
   by its colour or its place alone (1.4.1). A genotype is read as the
-  site's allele component reads it.
+  site's allele component reads it. A row's badge and its state, which
+  stand side by side or one above the other, are read with words before
+  each that only a screen reader says, `infer.row.knownLabel` and
+  `infer.row.stateLabel`, so that "gene and variant known" and "known"
+  are not run together.
 - **The cat of the last screen** is described in words by
   `infer.last.cat`; the drawing is hidden from screen readers.
 - **The language**: "<en>…</en>" in a Spanish text is read in English
