@@ -43,8 +43,12 @@ heading names the builder, so that a user who arrives at a page called
 
 ### The pictures
 
-Each picture is a small fixed image, made once by a script and saved in
-the repository. The home page does not draw a cat with code, which
+The cats are small fixed images, made once by a script and saved in the
+repository. The helices, the arrows and the × are drawn by the page
+itself, in SVG, the site's vector drawing format, with the colours of
+the theme: they are a few lines, sharper and smaller drawn than as an
+image (decided by the owner on 3 December 2026, after the first
+pictures, which held them in the images). The home page does not draw a cat with code, which
 would add the cat's drawing, about 35 KB, to what it loads.
 
 The cats are the site's own:
@@ -137,7 +141,7 @@ the data lacks, do not apply: the page shows no genotype.
 
 ## 3. The pictures as files, and their cost
 
-The pictures are WebP images, one per card. A WebP image of a drawn cat
+The cats are WebP images; the genes card has no image. A WebP image of a drawn cat
 is a few kilobytes, and the drawings as SVG are not: 35.3 KB gzipped
 for the present cat and 26.4 KB for the first, measured on 3 December
 2026. A picture is shown about 200 CSS pixels wide, and the file is 400
@@ -155,7 +159,7 @@ piece to say so.
 The home page loads today 90.40 KB gzipped, almost all of it React, the
 library that builds the page, measured on 3 December 2026 on the
 build of commit `84f95e1`. Each picture is no more than 12 KB, and the
-three shown no more than 30 KB together, so the home page's first load
+images shown no more than 30 KB together, so the home page's first load
 stays under 125 KB, 75 KB under the budget of 200 KB of any page of the
 site (`docs/architecture.md`, section 14). The finder's picture is in
 the repository and in no page until its card is added.
