@@ -22,6 +22,8 @@ import {
   tableNotes,
   tableProportions,
 } from "./crossWords.tsx";
+import crossTexts from "../../data/i18n/cross.json";
+import phenotypeClassWords from "../../data/i18n/phenotypeClass.json";
 import { phenotypeWords } from "../../ui/phenotypeWords.tsx";
 
 const en = crossWords("en");
@@ -51,6 +53,15 @@ function cross(m: Genotype, f: Genotype, view: View): Offspring {
 function names(o: Offspring, words = en): string[] {
   return o.classes.map((c) => classWords(c, o, words).text);
 }
+
+describe("the files the cross's words are merged from", () => {
+  test("cross.json and phenotypeClass.json share no key, so the merge overwrites none", () => {
+    const shared = Object.keys(crossTexts).filter((key) =>
+      Object.hasOwn(phenotypeClassWords, key),
+    );
+    expect(shared).toEqual([]);
+  });
+});
 
 describe("the words of a proportion", () => {
   test("an exact one is its fraction and its percentage, as each language writes it", () => {
