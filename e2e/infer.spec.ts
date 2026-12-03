@@ -10,7 +10,7 @@ import type AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import type { Language } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
-import { locusLabel } from "./builder.ts";
+import { locusLabel, text } from "./builder.ts";
 import {
   answerButton,
   answerName,
@@ -102,6 +102,23 @@ for (const language of ["en", "es"] as const) {
         page.getByText(said("infer.last.couldNot", language), { exact: true }),
       ).toBeVisible();
       await noViolations(makeAxeBuilder);
+    });
+
+    test("a row's badge and state are read with words that tell them apart", async ({
+      page,
+    }) => {
+      await openInfer(page, language);
+      const row = page
+        .getByRole("region", { name: said("infer.units.heading", language) })
+        .getByRole("listitem")
+        .filter({ hasText: locusLabel("B", language) });
+      const content = (await row.textContent()) ?? "";
+      expect(content).toContain(
+        `${said("infer.row.knownLabel", language)} ${text("badge.geneAndVariant", language)}`,
+      );
+      expect(content).toContain(
+        `${said("infer.row.stateLabel", language)} ${said("infer.state.notYetAsked", language)}`,
+      );
     });
 
     test("one answer is announced: the units whose state changed, with their state", async ({

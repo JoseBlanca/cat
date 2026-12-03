@@ -15,6 +15,7 @@ import type {
   UnitReport,
 } from "../../core/inference.ts";
 import { classOf } from "../../ui/classOf.ts";
+import { ScreenReaderOnly } from "../../ui/widgets/ScreenReaderOnly.tsx";
 import { classes } from "./classes.ts";
 import styles from "./InferApp.module.css";
 import type { InferWords } from "./inferWords.tsx";
@@ -46,14 +47,23 @@ function UnitRow({
           {unitName(report.unit, words).node}
         </span>
         {badge !== null && (
-          <span className={classes("badge", `badge-${badge.status}`)}>
-            {badge.message.node}
-          </span>
+          <>
+            {" "}
+            <ScreenReaderOnly>
+              {words.say("infer.row.knownLabel").node}{" "}
+            </ScreenReaderOnly>
+            <span className={classes("badge", `badge-${badge.status}`)}>
+              {badge.message.node}
+            </span>
+          </>
         )}
       </p>
       {/* The state on a line of its own in every row, so that a long
           badge, I's or Sp's, never splits it from its row's others. */}
       <p className={classOf(styles, "stateWord")}>
+        <ScreenReaderOnly>
+          {words.say("infer.row.stateLabel").node}{" "}
+        </ScreenReaderOnly>
         {stateWord(report, words).node}
       </p>
       <p className={classOf(styles, "sentence")}>
