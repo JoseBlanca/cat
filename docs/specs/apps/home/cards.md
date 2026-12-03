@@ -26,17 +26,17 @@ Under the site's name, as today, a list of cards:
 
 | card | heading, en / es | picture |
 |---|---|---|
-| builder | From genes to coat / De los genes al pelaje | a DNA double helix, an arrow, a cat |
+| builder | From genes to cat / De los genes al gato | a DNA double helix, an arrow, a cat |
 | cross | Crosses / Cruces | two seated cats of different coats, with × between them |
 | genes | The genes of the coat / Los genes del pelaje | three short helices, the same but for one base pair |
 
 Each card goes to its page in the page's language, as today's links do.
 
 When the finder is live, its card goes second, after the builder's:
-"From coat to genes" / "Del pelaje a los genes", with the builder's
+"From cat to genes" / "Del gato a los genes", with the builder's
 picture reversed, the cat first and the helix last (section 4).
 
-The builder's card is headed "From genes to coat", which is not the
+The builder's card is headed "From genes to cat", which is not the
 name of its page, "Coat builder" (**Open 1**, below). The line under the
 heading names the builder, so that a user who arrives at a page called
 "Coat builder" knows the card sent them there.
@@ -97,7 +97,7 @@ the page instead.
 
 The heading of a card is a link, and the link covers the whole card, so
 that a touch or a click anywhere on it follows it. A screen reader then
-reads the link as its heading alone, "From genes to coat, link", and the
+reads the link as its heading alone, "From genes to cat, link", and the
 line as the text after it. Each heading is a heading of the second
 level, under the page's name, so that a user who moves by headings
 finds the cards. When the Tab key reaches a card, the whole card is
@@ -110,7 +110,7 @@ it (success criterion 1.1.1).
 
 | key | es | en |
 |---|---|---|
-| `home.builder.title` | De los genes al pelaje | From genes to coat |
+| `home.builder.title` | De los genes al gato | From genes to cat |
 | `home.builder.about` | El constructor de pelajes: elige los alelos de cada locus y mira el gato que dan. | The coat builder: choose the alleles at each locus and see the cat they give. |
 | `home.cross.title` | Cruces | Crosses |
 | `home.cross.about` | Elige una madre y un padre y mira en qué proporciones salen sus crías, o una muestra al azar de ellas. | Choose a mother and a father and see the proportions of their kittens, or a random sample of them. |
@@ -172,7 +172,7 @@ written together:
 
 | key | es | en |
 |---|---|---|
-| `home.infer.title` | Del pelaje a los genes | From coat to genes |
+| `home.infer.title` | Del gato a los genes | From cat to genes |
 | `home.infer.about` | Responde unas preguntas sobre un gato que veas y descubre qué parte de su genotipo se puede saber por su pelaje, y qué parte no. | Answer a few questions about a cat you can see, and find out which part of its genotype its coat reveals and which part it does not. |
 
 ## 5. How it is verified
@@ -197,7 +197,10 @@ written together:
 
 1. **The heading of the builder's card.** Decided by the owner on 3
    December 2026: "From genes to coat", as recommended; not taken,
-   "Coat builder". "From genes to coat" mirrors
+   "Coat builder". Changed by the owner the same day, after the first
+   pictures, to "De los genes al gato", and the finder's card to "Del
+   gato a los genes"; the English follows, "From genes to cat" and
+   "From cat to genes", and the finder's page takes the same name. "From genes to coat" mirrors
    the finder's "From coat to genes", and the pair says that the two
    tools go opposite ways. Until the finder is live, the builder's card
    stands alone, and "Coat builder", the name of its page, would read as
