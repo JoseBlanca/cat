@@ -13,7 +13,14 @@
  * rows and the next question with its pictures; `withAnswer` the new list
  * when an answer is pressed (screen spec, section 3).
  */
-import { type ReactElement, useEffect, useId, useRef, useState } from "react";
+import {
+  type ReactElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 import {
   type Answer,
@@ -25,6 +32,7 @@ import {
   type Tables,
   withAnswer,
 } from "../../core/inference.ts";
+import { drawingFailed, onDrawingFailure } from "../../ui/cat/catLoader.ts";
 import { classOf } from "../../ui/classOf.ts";
 import type { Language } from "../../ui/language.ts";
 import type { Announcer } from "../../ui/shell/announcer.ts";
@@ -82,6 +90,8 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
   const [tables, setTables] = useState<Tables | null>(madeTables);
   const heading = useRef<HTMLHeadingElement>(null);
   const preparingId = useId();
+  // Whether the code that draws the cats could not be downloaded.
+  const drawingsFailed = useSyncExternalStore(onDrawingFailure, drawingFailed);
   const words = inferWords(language);
   // The words of the last render, for the frame that ends the tables.
   const latestWords = useRef(words);
@@ -177,6 +187,11 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
         </p>
         <div className={classOf(styles, "layout")}>
           <div className={classOf(styles, "ask")}>
+            {drawingsFailed && (
+              <p role="alert" className={classOf(styles, "failure")}>
+                {words.say("infer.drawing.failed").node}
+              </p>
+            )}
             {shown === null ? (
               <LastScreen
                 inference={inference}

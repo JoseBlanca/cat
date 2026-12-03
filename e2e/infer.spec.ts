@@ -123,6 +123,20 @@ for (const language of ["en", "es"] as const) {
       );
     });
 
+    test("when the drawings cannot be downloaded, the page says so above the question, and the answers still work", async ({
+      page,
+    }) => {
+      await page.route(/\/assets\/Cat-[^/]+\.js$/, (route) => route.abort());
+      await openInfer(page, language);
+      await expect(
+        page
+          .getByRole("alert")
+          .filter({ hasText: said("infer.drawing.failed", language) }),
+      ).toBeVisible();
+      await answerButton(page, "white", "notWhite", language).click();
+      await expect(questionHeading(page, "sex", language)).toBeFocused();
+    });
+
     test("one answer is announced: the units whose state changed, with their state", async ({
       page,
     }) => {
