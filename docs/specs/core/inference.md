@@ -10,7 +10,9 @@ and the cat to draw for each of its answers. The page "From coat to
 genes" / "Del pelaje a los genes", at `/cat_coat/infer/`, reads nothing
 else of genetics ([`docs/specs/apps/infer/screen.md`](../apps/infer/screen.md)).
 
-Written on 3 December 2026. State: **draft**. There is no code yet. It
+Written on 3 December 2026. State: **revised, awaiting the owner's
+approval**, 3 December 2026, after two spec-reviewers and two
+first-readers; a draft before that, the same day. There is no code yet. It
 develops the design
 [`docs/designs/genotype-finder.md`](../../designs/genotype-finder.md),
 approved by the owner on 3 December 2026, whose terms it uses: section
@@ -37,6 +39,10 @@ adds `src/core/inference.ts` and one field to `allelesInView` of
   T, Ti, Sp, KIT, L.
 
 Terms, in the order they are used:
+- **G′** is the design's name for the order of the questions the owner
+  chose on 3 December 2026 (design, section 4), the order of section 1
+  below; a **path** of it is a sequence of answers asked in that order,
+  and its **tree** every such path;
 - a **unit** is one of the twelve parts the finder reports on: the
   sex-chromosome **complement**, XX, XY or XXY; the alleles of O on the
   X chromosomes; and each of the ten autosomal loci;
@@ -86,7 +92,7 @@ are.
 |---|---|---|---|
 | `white`, white all over? | every coat | C, KIT | `white` for a class white or albino; `notWhite` for a coloured class |
 | `eyes`, the eyes of a white cat | a class white or albino | C, KIT | from the norm's eyes: forced blue or pale blue, `bothBlue`; forced aqua, `bothBlue` and `neitherBlue` (design, section 11, point 3); left to the KIT pair, each outcome whose weight in `eyesUnderW.byPartner` of that pair is above zero, today all three |
-| `sex` | every coat | sex states, C, KIT | XX, `female`; XY, `male`; XXY, `male` when the class is coloured with orange in patches, and none otherwise (section 11, point 5 of the design) |
+| `sex` | every coat | sex states, C, KIT | XX, `female`; XY, `male`; XXY, `male` when the class is coloured with orange in patches, and no answer otherwise (section 11, point 5 of the design) |
 | `orange` | a coloured class | sex states, C, KIT | `none`, `full` or `patches`, from the class's orange |
 | `points` | a coloured class | C, KIT | `full`, `sepia`, `mink` or `point`, from the class's restriction |
 | `colour` | a coloured class | sex states, B, C, D, KIT | on a coat orange all over, `red` or `cream` by dilution; otherwise the type of black pigment by dilution, `black`, `blue`, `chocolate`, `lilac`, `cinnamon` or `fawn`. On a tortoiseshell, `black` is the black and red pair |
@@ -108,7 +114,8 @@ Three answers rest on a decision, not on the chain, and carry it:
 - **`paws`** allows the classes of S as well as gloves, since mitted
   Ragdolls carry the KIT insertion; that the mitted pattern is S/w⁺ is
   the breeders' model, not a finding (research 12, Ragdoll, UNVERIFIED),
-  and the answer carries the mark `breedersModel`;
+  and the answer carries the mark `breedersModel`. Whether it allows S/S
+  too is **Open 1**;
 - **`shaded`** allows every class with silver or smoke, whatever its
   agouti class, and counts as "I can't tell" for the questions that
   depend on `tabby` (below): the tipping of a shaded or chinchilla cat
@@ -136,16 +143,23 @@ enumerated; those whose cats can give the answer are kept, and each read
 unit's set becomes the classes found among the kept ones. An
 explanation with none kept is dropped. "I can't tell" changes nothing.
 The design measured that the kept combinations are always the product
-of those sets, so nothing is lost by keeping the sets alone; the tests
-check it (section 4).
+of those sets along every path of option A and of option G with its
+first two merged answers; G′, `sepiaOrNone` and `shaded` were not
+measured, and the tests check them (section 4).
 
-**The answers kept.** The page holds the list of answers given, in the
-order given, once (`docs/architecture.md`, invariant 3). `withAnswer`
-puts a new answer in place of its question's earlier one, or at the
-end; then each answer of the list, in order, is kept when applying it
-to the answers kept before it leaves some cat, and dropped otherwise,
-its question coming back. Everything else is made from the list on each
-change.
+**The answers kept.** The page holds the list of answers given once
+(`docs/architecture.md`, invariant 3). `withAnswer` puts a new answer in
+place of its question's earlier one, or adds it; then the questions are
+walked in the order above, from no answers, as the page asks them: at
+each question that would be asked there (the next question, below), its
+answer in the list is kept when that question offers it, and the walk
+goes on, the state updated with each answer kept before the next
+question is found; a question with no answer, or whose answer is no longer
+offered, ends the walk, and the answers after it are dropped, their
+questions coming back. So every list the page holds is a path of the
+order G′, which the tests walk whole (section 4): a list kept out of
+that order could hold an answer whose allowed cats are not a product of
+the sets. Everything else is made from the list on each change.
 
 **The next question** is the first, in the order above, that is not
 answered, is visible on every cat still possible, and is not
@@ -157,18 +171,26 @@ question is left, the page shows its last screen.
 
 ### What each unit shows
 
-A question is **still to come** when it is not answered, and is visible
-on every cat still possible or depends on a question still to come.
+A question is **still to come** when it is not answered and either is
+visible on every cat still possible, or becomes so after some answer of
+a question still to come, applied now. The second part is repeated until
+no question is added: after "I can't tell" to `orange`, `colour` is
+still to come, its answer `red`, applied alone to the present state,
+makes `pattern` visible on every cat,
+and `black` makes `tabby` visible, so both are still to come; after "I
+can't tell" to `white`, no answer of `sex` or `hair` removes the white
+cats, so no question of the colour is.
 The state of a unit in an explanation is the first of these that holds:
 
 | state | when |
 |---|---|
-| `notYetAsked` | some answer offered by a question still to come, applied now, would change the unit's set in this explanation; it names the first such question |
+| `notYetAsked` | some answer offered by a question still to come, applied alone to the present state, would change the unit's set in this explanation, or drop the explanation; it names the first question still to come, in the order, that reads the unit, or else the first that would change it. `preparing()` follows the same rule |
 | `hidden` | in every cat still possible in this explanation, no allele of the locus shows: every answer of `allelesInView` has `shows` false and `actsOnEyes` false. Never for the complement |
 | `known` | one genotype is still possible at the unit |
 | `oneAllele` | more than one genotype, all of one class of dominance, all carrying one allele, the others hidden by dominance: B/– for black |
+| `overlap`, by an answer | more than one class still possible, and an answer kept that reads the unit gives a reason for it (below) |
 | `couldNotTell` | the student answered "I can't tell", or `shaded`, to a question that reads the unit, or to a question that such a question depends on; it names that question |
-| `overlap` | more than one class still possible, by the reasons below |
+| `overlap` | more than one class still possible, by the reasons below read from the phenotype class |
 
 The **genotypes** of a unit are every pair of the classes still
 possible, in order of dominance; of the complement, the complements of
@@ -176,19 +198,25 @@ the sex states; of O, the alleles of O of each sex state, written O/o,
 o/Y, O/o/Y. They are given with every state but `hidden`, so that the
 screen can write them.
 
-**How a set is written.** A set of pairs that holds every pair x/y with
-y at or below x in order of dominance, and more than one, is written
-x/–: B/– for B/B, B/b and B/b<sup>l</sup>; S/– for S/S, S/w⁺ and
-S/w<sup>g</sup>; w⁺/– for w⁺/w⁺ and w⁺/w<sup>g</sup>. The pairs that
-remain are written one by one. So C/C to c<sup>b</sup>/c becomes "C/– or
-c<sup>b</sup>/–", and the white spotting of one copy of S, S/w⁺ and
-S/w<sup>g</sup>, is written so, not S/–, which would include S/S. The
-core gives the parts, a dash or a pair; the screen writes them.
+**How a set is written.** The pairs of one class of dominance that are
+every pair x/y with y at or below x in order of dominance, more than
+one, are written x/–, the dash standing for an allele hidden by
+dominance: B/– for B/B, B/b and B/b<sup>l</sup>; C/– for the four pairs
+of full colour; w⁺/– for w⁺/w⁺ and w⁺/w<sup>g</sup>; c<sup>s</sup>/– for
+c<sup>s</sup>/c<sup>s</sup> and c<sup>s</sup>/c. A dash never joins two
+classes, since a student reads x/– as dominance: S/S, S/w⁺ and
+S/w<sup>g</sup> are written as three pairs, S being incompletely
+dominant, and sepia with mink as c<sup>b</sup>/c<sup>b</sup>,
+c<sup>b</sup>/c<sup>s</sup> and c<sup>b</sup>/c. The other pairs are
+written one by one. The core gives the parts, a dash or a pair; the
+screen writes them.
 
-**Why a unit is hidden.** The causes are the union, over the cats still
-possible, of `hiddenBy` of `allelesInView` (section 2), with the marks
-of each: W at KIT, c/c at C, a/a, an orange coat, ticking, ticking with
-bars, blotched. Where both W and c/c make a cat white, both are causes.
+**Why a unit is hidden.** The causes are those of `hiddenBy` of
+`allelesInView` (section 2) common to every cat still possible in the
+explanation, or, when none is common to all, their union; each with its
+marks: W at KIT, c/c at C, a/a, an orange coat, ticking, ticking with
+bars, blotched. So B in the albino explanation is hidden by c/c alone,
+though some albinos carry W too.
 
 **Why the looks overlap.** Each reason comes from an answer kept that
 reads the unit, or from the phenotype class:
@@ -221,6 +249,8 @@ reads the unit, or from the phenotype class:
 - `sWithoutWhite` on KIT w⁺/– after the answer `none`: in David et al.
   2014, 3 of 96 cats with S showed no white (research 11.2; design,
   section 11, point 2);
+- `wgWithoutGloves` with it: 18 of 84 Chartreux were w<sup>g</sup>/w<sup>g</sup>
+  without gloves (research 12, Chartreux [R87]);
 - `mostMalesXY` on the complement XY after `male`;
 - `tortieMale` on the complement XXY after `male` and `patches`: of 11
   tortoiseshell males karyotyped, 6 were XX/XY chimeras or mosaics and 2
@@ -230,17 +260,25 @@ reads the unit, or from the phenotype class:
 
 ### The pictures
 
-Each answer the next question offers, but a merged answer and "I can't
-tell", has a **picture**: a genotype and a seed. The genotype is a cat
+Each answer the next question offers has a **picture**, a genotype and
+a seed, but these, which are buttons of words: a merged answer, "I
+can't tell", `female` and `male` (the drawing does not show the sex),
+and `shaded` (the drawing has no tipping; design, section 11, point
+7). The genotype is a cat
 still possible that gives that answer, the first by these rules: the
-explanations in the order coloured, white, albino; within one, each
-unit at the class nearest the wild type's, unit by unit in the order
-sex states, then the loci of `LOCUS_ORDER`. A class is nearer the wild
-type's the fewer places it stands from it in the class list of
-`loci.ts`, in order of dominance: for KIT, none, gloves, one copy of S,
-two, white. The sex states are taken in the order XY o, XX o/o, XXY
+explanations in the order coloured, white, albino; within the first
+that holds a combination giving the answer, the smallest such
+combination when combinations are compared unit by unit, in the order
+sex states, then the loci of `LOCUS_ORDER`, by the nearness of each
+unit's class to the wild type's: a lexicographic minimum over the
+combinations that give the answer, not a choice made unit by unit. A
+class's nearness is the number of places between it and the wild
+type's class in the class list of `loci.ts`, in order of dominance,
+either side, a tie going to the earlier: for KIT, none, gloves, one
+copy of S, two, white. The sex states are taken in the order XY o, XX o/o, XXY
 o/o, XY O, XX O/o, XXY O/o, XX O/O, XXY O/O. Each class is drawn as its
-pair with most wild-type alleles, then the first in order of dominance,
+pair with most wild-type alleles, and among those the first in the
+order of `ALLELES`,
 as the cross chooses its representative (`cross.md`, section 1). So
 after "colourpoint" the picture of `blue` is a blue point, and after
 "no orange" the picture of `paws` is a cat with gloves and no other
@@ -254,6 +292,18 @@ names, or its eyes' outcome. Every browser draws the same picture
 and throws, a defect: with the weights of `phenotype.md`, section 8, the
 smallest share of an answer in a class allowed to give it is 4%, so the
 search ends within 1,000 seeds with a probability above 1 − 10⁻¹⁷.
+
+**The last screen's cat**, `cat`, is chosen by the same rules over all
+the cats still possible, and its seed is the first from 1 whose cat
+agrees with every answer kept about chance, an amount of white and the
+eyes of a white cat, so that a cat answered "both blue" is never drawn
+with gold eyes. The same cap holds.
+
+**Before the tables are made**, `preparing()` gives the inference of no
+answers: question 1 with its two pictures, made from that question's
+table alone, 25 combinations of C and KIT, made at once in well under a
+millisecond, and every unit `notYetAsked`, naming the first question
+that reads it.
 
 ### The tables, made after the page shows
 
@@ -358,7 +408,7 @@ export type Written =
 export type OverlapReason =
   "whiteAmount" | "paws" | "whiteEyes" | "merged" | "silverOrSmoke" | "albinoAndW" | "sameLook";
 export type FinderMark = HidingMark | Mark | "breedersModel" | "fromReview" | "suggested";
-export type UnitNote = "sWithoutWhite" | "mostMalesXY" | "tortieMale" | "eyeOdds";
+export type UnitNote = "sWithoutWhite" | "wgWithoutGloves" | "mostMalesXY" | "tortieMale" | "eyeOdds";
 
 export type UnitState =
   | { readonly kind: "notYetAsked"; readonly question: QuestionId; readonly written: readonly Written[] }
@@ -396,7 +446,7 @@ export type NextQuestion = {
     readonly question: Q;
     /** The answers that allow some cat still possible, pictures first, in the order of `AnswerOf`. */
     readonly offered: readonly AnswerOf[Q][];
-    /** One per offered answer that is not merged. */
+    /** One per offered answer that has a picture (section 1, "The pictures"). */
     readonly pictures: readonly Picture<Q>[];
   };
 }[QuestionId];
@@ -422,14 +472,23 @@ export interface Inference {
   readonly explanations: readonly Explanation[];
   /** Null when no question is left. */
   readonly next: NextQuestion | null;
-  /** The cat still possible nearest the wild type, by the rules of the pictures, seed 1: the last screen's cat. */
+  /** The cat still possible nearest the wild type, by the rules of the pictures, with the first seed from 1 whose cat agrees with every answer kept about chance: the last screen's cat. */
   readonly cat: { readonly genotype: Genotype; readonly seed: Seed };
 }
 
 /** What the answers tell. Pure; never throws for answers made by `withAnswer`. */
 export function infer(answers: readonly Answer[], tables: Tables): Inference;
 
-/** The list with `answer` in place of its question's, the answers that no longer allow any cat dropped. */
+/** The inference of no answers, before the tables are made: question 1, its pictures, every unit not yet asked. */
+export function preparing(): Inference;
+
+/**
+ * A question kept in the list, as it was offered: the `next` of the answers
+ * before it in the list, so that the page can show it again to change it.
+ */
+export function questionAt(answers: readonly Answer[], question: QuestionId, tables: Tables): NextQuestion;
+
+/** The list with `answer` in place of its question's, kept as a path of the order G′ (section 1, "The answers kept"). */
 export function withAnswer(answers: readonly Answer[], answer: Answer, tables: Tables): readonly Answer[];
 ```
 
@@ -443,8 +502,13 @@ pin. Beyond them:
   out unless the coat has orange patches.
 - **A white cat's C is not hidden** when its eyes are left to the KIT
   pair, since C keeps TYR from forcing them (`actsOnEyes`); so after
-  "neither blue" C is "C/– or c<sup>b</sup>/–", with the reason
+  "neither blue" C is "C/–, c<sup>b</sup>/c<sup>b</sup>,
+  c<sup>b</sup>/c<sup>s</sup> or c<sup>b</sup>/c", with the reason
   `whiteEyes`, and not "hidden by W".
+- **After "white all over" and "both blue"**, in the white explanation C
+  is every class but albino, full, sepia, mink and point, `overlap` by
+  `whiteEyes` with the mark `fromReview`; KIT is W/– with the note
+  `eyeOdds`.
 - **A white female with blue eyes has two explanations**, white by W and
   albino; KIT is W/– in the first and `overlap`, `albinoAndW`, in the
   second.
@@ -483,10 +547,22 @@ questions still to come, asked in order, changes its set. If this fails
 for the one-question look-ahead of section 1, the look-ahead is replaced
 by a search over those sequences, and the click is timed again.
 
-**No dead end**: from every point of the tree, every offered answer
-leaves some cat, and `withAnswer` with any answer of any earlier
-question gives a list that `infer` accepts, whose every answer allows
-some cat.
+**No dead end, and every kept list a path**: from every point of the
+tree, every offered answer leaves some cat; and `withAnswer` with any
+answer of any earlier question gives a list that is itself a point of
+the tree, so the checks above cover it. The case the spec review found
+on 3 December 2026 is one row: female, `patches`, `black`, tabby "I
+can't tell", `mackerel`, then orange changed to "I can't tell": the
+walk no longer reaches `pattern`, so `mackerel` is dropped.
+
+**The look-ahead**, one row each: after orange "I can't tell" and
+`colour` not yet answered, A and T are `notYetAsked`; after `white` "I
+can't tell", B is `couldNotTell` in the coloured explanation; at first
+open every unit is `notYetAsked`. **The precedence of the states**:
+orange "I can't tell", `black`, tabby `tabby`, `mackerelOrSpotted`
+gives Sp `overlap`, `merged`, not `couldNotTell`. **The cat of the last
+screen**: a white cat answered `bothBlue` is drawn with both eyes blue;
+one answered `mostly` with a grade of 6 or more.
 
 **The worked paths**, in the ordinary run, at `infer`: the eleven cats
 of the design, section 5, the seven of its table and the four in a line,
@@ -536,8 +612,21 @@ Decided by the session within the design, 3 December 2026:
 
 ## 6. Open points
 
-None. The genetics this module reads is settled by the design's
-decisions of 3 December 2026 and by `cross.md`.
+**Open 1. Do white paws allow two copies of S?** The design, approved
+on 3 December 2026, lets `paws` allow S/– with the gloves, "as in the
+mitted Ragdolls" (its section 2). The research gives the mitted Ragdoll
+as S/w⁺, and only as the breeders' model (research 12, Ragdoll,
+UNVERIFIED); nothing in it shows an S/S cat with white on the paws
+alone, and the model draws S/S at grade 1 or 2, the least white it
+gives, in 4 seeds of 100, as more than paws.
+- (a) `paws` allows gloves and one copy of S, S/w⁺ and S/w<sup>g</sup>:
+  KIT after "white paws only" is w<sup>g</sup>/w<sup>g</sup>, S/w⁺ or
+  S/w<sup>g</sup>;
+- (b) as the design: gloves and both classes of S.
+
+Recommended: (a), which keeps to what the breeders' model says and adds
+no claim of its own. Meanwhile (b), as approved; the answer changes one
+row of the answers of `whiteSpotting` and one row of the tests.
 
 ## 7. Not in this spec
 

@@ -53,7 +53,8 @@ seed is the environment. **Amended by the owner's decision of 2
 December 2026**: the environment also draws the warmth of the coat
 (section 1, "The warmth of the coat"; sections 2 to 5), so that nearly
 every cat leaves something to chance. **Amended by the owner's decision
-of 3 December 2026**, draft of 3 December 2026: the weights of the grade
+of 3 December 2026**, revised and awaiting the owner's approval, 3
+December 2026: the weights of the grade
 of white are widened so that every amount of white allows one copy of S
 and two (section 1, "The grade of white"; section 8, what the builder
 draws differently), for the genotype finder
@@ -565,9 +566,10 @@ weights are in section 1. What a user sees change:
   keep their grades in both rows (S/w<sup>+</sup> 2, 3, 2, 3; S/S 6, 7,
   6, 6), so the cats of the gene pages (`KIT.json`, `interactions.json`,
   seeds 1, 7 and 14) and the classes of the cross, drawn with seed 7,
-  are unchanged. Seed 2 gives S/S grade 3 instead of 4, and seed
-  2³² − 1 gives S/w<sup>+</sup> grade 8 instead of 7, so the pinned
-  literals of section 5 for those seeds change.
+  are unchanged. Seed 2³² − 1 gives S/w<sup>+</sup> grade 8
+  instead of 7, so its pinned literal of section 5 changes
+  (`phenotype.test.ts`); seed 2, not pinned, gives S/S grade 3 instead
+  of 4.
 - **The names**: the class for names of an S/S cat can now be `low`, a
   name of white spotting of less than a quarter of the coat, which the
   names of piece 2 read from the grade, not from the genotype.
