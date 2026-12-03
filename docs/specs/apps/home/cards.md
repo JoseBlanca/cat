@@ -20,6 +20,13 @@ with no genetics and a minute or two", sets the two constraints the
 owner gave: a picture that says what each tool does before the text is
 read, and a page that loads fast on a school's network.
 
+The owner renamed the site on 3 December 2026, "Genética gatuna" in
+Spanish and "Cat genetics" in English (until then "Genética del pelaje
+del gato" and "Cat coat genetics"). The name heads the home page and
+ends the title of every page; the specs of the builder and of the gene
+pages were brought to it, and the words of the home page's cards are
+in this spec alone.
+
 ## 1. What it shows
 
 Under the site's name, as today, a list of cards:

@@ -234,13 +234,11 @@ filled by the screen, and an allele or a genotype in it is drawn by
 
 | key | es | en |
 |---|---|---|
-| `builder.title` (the tab's title) | Constructor de pelajes · Genética del pelaje del gato | Coat builder · Cat coat genetics |
+| `builder.title` (the tab's title) | Constructor de pelajes · Genética gatuna | Coat builder · Cat genetics |
 | `builder.heading` | Constructor de pelajes | Coat builder |
 | `builder.cat.heading` | El gato | The cat |
 | `builder.genotype.heading` | El genotipo | The genotype |
-| `builder.home` | Genética del pelaje del gato: inicio | Cat coat genetics: home |
-| `home.builder.link` | Constructor de pelajes | Coat builder |
-| `home.builder.about` | Elige los alelos de cada locus y mira el gato que dan. | Choose the alleles at each locus and see the cat they give. |
+| `builder.home` | Genética gatuna: inicio | Cat genetics: home |
 | `builder.reroll.about` | Este botón representa el azar y genes que no modelamos. | This button stands for chance and genes we don't model. |
 | `builder.reroll.why` | ¿Por qué? | Why? |
 | `builder.reroll.whyText` | Las manchas de un pelaje carey salen del azar: en cada célula de pigmento temprana se apaga uno de los dos X, y las células que descienden de ella mantienen esa elección. El grado de blanco y los ojos de un gato blanco por {W} salen del azar y también de genes que no modelamos. | The patches of a tortoiseshell come from chance: in each early pigment cell one of the two X is switched off, and the cells that descend from it keep that choice. The grade of white and the eyes of a cat white by {W} come from chance and also from genes we don't model. |

@@ -288,7 +288,7 @@ repair, which would mean the code writes addresses by hand.
 The language is the site's: the `lang` parameter of the address, then
 the browser's storage, then the browser's languages, then English
 (`docs/architecture.md`, section 8). The static `<title>` of each file
-is English, `Locus C (colour) · Genes · Cat coat genetics`, and the page
+is English, `Locus C (colour) · Genes · Cat genetics`, and the page
 sets it, and `<html lang>`, to the chosen language on load.
 
 ## 2. A gene page
@@ -452,7 +452,7 @@ At `/cat/genes/`:
   only. The locus's label in a row of the editor stays text.
 - **The home page** gains a link to the index, "The genes of the coat"
   / "Los genes del pelaje", with a line on what is there
-  (`home.genes.link`, `home.genes.about`).
+  (`home.genes.title`, `home.genes.about`).
 - **The builder's texts**: c<sup>b</sup> becomes "sepia (burmés)" in
   Spanish in `genetics.json` and `genes.json` (`gene-pages.md`, Decision 6).
 
@@ -488,7 +488,7 @@ the builder does.
 
 | key | es | en |
 |---|---|---|
-| `genePages.page.title` | Locus {locus} · Genes · Genética del pelaje del gato | Locus {locus} · Genes · Cat coat genetics |
+| `genePages.page.title` | Locus {locus} · Genes · Genética gatuna | Locus {locus} · Genes · Cat genetics |
 | `genePages.nav.label` | Navegación del sitio | Site navigation |
 | `genePages.nav.home` | Inicio | Home |
 | `genePages.nav.index` | Todos los genes | All the genes |
@@ -529,7 +529,7 @@ the builder does.
 | `genePages.interactions.pair` | Cada gato difiere de los demás de su fila solo en los loci que se nombran; todo lo demás es el {term:wildType}. | Each cat differs from the others in its row only at the loci named; everything else is the {term:wildType}. |
 | `genePages.interactions.alike` | Estos gatos se ven iguales: la diferencia de genotipo solo se vería en sus crías. | These cats look the same: the difference in genotype would show only in their kittens. |
 | `genePages.interactions.hiddenBy` | Como todo el color y el dibujo, este locus no se ve en un gato blanco por {W}, ni en un albino, {cc}: lo muestran las páginas de {kitPage} y de {cPage}. | Like all colour and pattern, this locus does not show in a cat white by {W}, nor in an albino, {cc}: the {kitPage} and {cPage} pages show it. |
-| `notFound.title` | Página no encontrada · Genética del pelaje del gato | Page not found · Cat coat genetics |
+| `notFound.title` | Página no encontrada · Genética gatuna | Page not found · Cat genetics |
 | `notFound.text` | Esta página no existe. Puedes ir al inicio, a la lista de los genes o al constructor de pelajes. | This page does not exist. You can go to the home page, to the list of the genes or to the coat builder. |
 
 In `genePages.interactions.hiddenBy`, `{W}` and `{cc}` are the allele W
@@ -548,12 +548,12 @@ The index and the home page:
 
 | key | es | en |
 |---|---|---|
-| `genePages.index.title` | Genes · Genética del pelaje del gato | Genes · Cat coat genetics |
+| `genePages.index.title` | Genes · Genética gatuna | Genes · Cat genetics |
 | `genePages.index.heading` | Los genes del pelaje | The genes of the coat |
 | `genePages.index.intro` | Una página por locus: dónde está su gen, qué hace su proteína, qué cambio del ADN da cada alelo, cómo es el gato de cada genotipo, por qué un alelo domina sobre otro y cómo actúa con los demás loci. | One page per locus: where its gene is, what its protein does, which change in the DNA makes each allele, what the cat of each genotype looks like, why one allele is dominant over another, and how it works with the other loci. |
 | `genePages.index.item` | {gene}. | {gene}. |
-| `home.genes.link` | Los genes del pelaje | The genes of the coat |
-| `home.genes.about` | Una página por gen: su ADN, sus alelos y los gatos que dan. | A page per gene: its DNA, its alleles and the cats they give. |
+| `home.genes.title` | Los genes del pelaje | The genes of the coat |
+| `home.genes.about` | Los genes, su ADN, sus alelos y sus interacciones. | The genes, their DNA, their alleles and how they interact. |
 
 ## 7. Accessibility
 
@@ -714,7 +714,7 @@ and each locus page links to it where it needs them.
 
 **The page of explanations**, at `/cat/guide/`, file
 `guide/index.html`, entry `src/apps/genes/guide.tsx`; its title
-`How to read the gene pages · Genes · Cat coat genetics`. Under the
+`How to read the gene pages · Genes · Cat genetics`. Under the
 site's header, the heading level 1, then five sections, each a heading
 level 2 with an `id` that a link can reach, in this order:
 
@@ -765,7 +765,7 @@ which is not hidden under anything fixed at the top of the page.
 
 | key | es | en |
 |---|---|---|
-| `genePages.guide.title` | Cómo leer las páginas de los genes · Genes · Genética del pelaje del gato | How to read the gene pages · Genes · Cat coat genetics |
+| `genePages.guide.title` | Cómo leer las páginas de los genes · Genes · Genética gatuna | How to read the gene pages · Genes · Cat genetics |
 | `genePages.guide.heading` | Cómo leer las páginas de los genes | How to read the gene pages |
 | `genePages.guide.link` | Cómo leer esta página: qué es un gen, los nombres de los cambios del ADN y cuán seguro es cada dato | How to read this page: what a gene is, the names of the changes in the DNA, and how sure each statement is |
 | `genePages.guide.gene` | Las dos acepciones de «gen» | The two meanings of "gene" |
