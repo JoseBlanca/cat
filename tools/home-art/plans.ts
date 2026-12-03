@@ -12,12 +12,17 @@ import paletteJson from "../../src/data/palette.json";
 import { type Genotype, wildType } from "../../src/core/genotype.ts";
 import { phenotype } from "../../src/core/phenotype.ts";
 import { reactionNorm } from "../../src/core/reactionNorm.ts";
-import { type Palette, readPalette } from "../../src/render/palette.ts";
+import {
+  type FieldEllipse,
+  type Palette,
+  readPalette,
+} from "../../src/render/palette.ts";
 import { type CatPlan, planCat } from "../../src/render/planCat.ts";
+import { tortieBlobs } from "../../src/render/tortieBlobs.ts";
 
 /** The plans of the three cats the pictures draw. */
 export interface CatPlans {
-  /** The calico of the builder's and the finder's pictures, on the present cat. */
+  /** The calico of the builder's and the finder's pictures, on the first cat. */
   readonly calico: CatPlan;
   /** The solid black female of the cross's picture, on the first cat. */
   readonly blackFemale: CatPlan;
@@ -63,6 +68,23 @@ function orangeMaleGenotype(): Genotype {
   };
 }
 
+/**
+ * The field of the tortoiseshell patches on the first cat, which sat
+ * facing the viewer in a 440 × 460 `viewBox`: ellipses whose union
+ * covers its silhouette, the head, the body, the two haunches with the
+ * hind feet, the front legs and the tail, from the landmarks of its
+ * README at commit 5b44e9b. The palette's field covers the present cat,
+ * whose body stands elsewhere; the blobs are drawn from this field by
+ * the same function, `tortieBlobs`, with the same seed and patch size.
+ */
+const FIRST_CAT_FIELD: readonly FieldEllipse[] = [
+  { cx: 200, cy: 140, rx: 135, ry: 115 },
+  { cx: 200, cy: 320, rx: 105, ry: 125 },
+  { cx: 118, cy: 385, rx: 70, ry: 60 },
+  { cx: 282, cy: 385, rx: 70, ry: 60 },
+  { cx: 370, cy: 330, rx: 60, ry: 110 },
+];
+
 /** The palette of the file; a refusal stops the script. */
 function filePalette(): Palette {
   const read = readPalette(paletteJson);
@@ -73,7 +95,8 @@ function filePalette(): Palette {
 }
 
 /**
- * The plans of the three cats for these seeds. The black female draws
+ * The plans of the three cats for these seeds, all three on the first,
+ * sitting cat. The black female draws
  * nothing from her seed, a solid a/a coat with no white and no orange,
  * so she takes the orange male's.
  */
@@ -82,9 +105,30 @@ export function catPlans(seeds: CatSeeds): CatPlans {
   const plan = (genotype: Genotype, seed: number): CatPlan =>
     planCat(phenotype(reactionNorm(genotype), { seed }), palette);
   return {
-    calico: plan(calicoGenotype(), seeds.calico),
+    calico: onFirstCat(
+      plan(calicoGenotype(), seeds.calico),
+      seeds.calico,
+      palette,
+    ),
     blackFemale: plan(blackFemaleGenotype(), seeds.orangeMale),
     orangeMale: plan(orangeMaleGenotype(), seeds.orangeMale),
+  };
+}
+
+/**
+ * A calico's plan moved onto the first cat: the same colours, layers,
+ * pattern and white, and its patches drawn over the first cat's body.
+ * planCat draws a calico's patches large, since it has white spotting
+ * (`src/core/reactionNorm.ts`, `Orange`).
+ */
+function onFirstCat(plan: CatPlan, seed: number, palette: Palette): CatPlan {
+  return {
+    ...plan,
+    tortieBlobs: tortieBlobs(
+      seed,
+      palette.tortiePatches.large,
+      FIRST_CAT_FIELD,
+    ),
   };
 }
 

@@ -5,9 +5,9 @@
  * `docs/plans/home-cards.md`, phase 1). Run it with `npm run art:home`,
  * again whenever the palette or an artwork changes.
  *
- * - builder: a helix, an arrow, the calico on the present cat;
- * - infer, the finder's: the same reversed, the calico mirrored to face
- *   the arrow, an arrow, a helix;
+ * - builder: a helix, an arrow, the calico on the first cat;
+ * - infer, the finder's: the same reversed, the calico mirrored so that
+ *   its tail is away from the arrow, an arrow, a helix;
  * - cross: the first cat twice, a solid black female and an orange
  *   mackerel tabby male, with a × between them; the female is mirrored,
  *   so the two tails are on the outside;
@@ -26,7 +26,7 @@
  * 2026; it is read from the history of the repository, at commit 5b44e9b.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { runnerImport } from "vite";
@@ -37,14 +37,15 @@ const ROOT = join(import.meta.dirname, "..", "..");
 const OUT = join(ROOT, "src", "apps", "home", "pictures");
 
 /**
- * The seeds of the cats. The calico's, 100, was chosen among the seeds
+ * The seeds of the cats. The calico's, 102, was chosen among the seeds
  * 1 to 200 by counting the pixels of the drawn cat that are its black,
- * its orange and its white: its rarest colour is a third of the three,
- * more than with any other seed, so all three show clearly. The orange
+ * its orange and its white: its rarest colour is 31% of the three, more
+ * than with any other seed, so all three show clearly; its white is the
+ * chest, the belly, the front legs and the paws. The orange
  * male's, 7, draws the middle warmth, whose red is the palette's own
  * (`src/render/planCat.test.ts`).
  */
-const SEEDS: CatSeeds = { calico: 100, orangeMale: 7 };
+const SEEDS: CatSeeds = { calico: 102, orangeMale: 7 };
 
 /** The size of every picture in pixels: 400 wide, shown about 200 CSS pixels wide. */
 const SIZE = [400, 240] as const;
@@ -52,16 +53,14 @@ const SIZE = [400, 240] as const;
 /**
  * The quality of the WebP encoder. The transparency of a picture is
  * encoded without loss whatever the quality, and takes about 4 KB of
- * each; 0.5 keeps the builder's, the cross's and the genes' pictures
- * under 30 KB together (0.6 did not), and showed no artefact when the
- * pictures were looked at, 400 and 200 pixels wide.
+ * each; 0.45 keeps the builder's, the cross's and the genes' pictures
+ * under 30 KB together with about 1 KB to spare (0.5 left 0.1 KB), and
+ * showed no artefact when the pictures were looked at, 400 and 200
+ * pixels wide.
  */
-const QUALITY = 0.5;
+const QUALITY = 0.45;
 
-/** The part of the present cat's 520 × 420 artwork that holds the cat: x, y, width, height. */
-const PRESENT_CROP = [66, 62, 444, 346] as const;
-
-/** The part of the first cat's 440 × 460 artwork that holds the cat. */
+/** The part of the first cat's 440 × 460 artwork that holds the cat: x, y, width, height. */
 const FIRST_CROP = [56, 18, 372, 432] as const;
 
 /** The colours of the rungs, the base pairs; which is which carries no meaning. */
@@ -221,9 +220,6 @@ async function main(): Promise<void> {
   );
   const plans = module.catPlans(SEEDS);
   const line = module.lineColour();
-  const present = readFileSync(join(ROOT, "assets", "cat", "cat.svg"), {
-    encoding: "utf8",
-  });
   const first = execFileSync("git", ["show", "5b44e9b:assets/cat/cat.svg"], {
     cwd: ROOT,
     encoding: "utf8",
@@ -231,9 +227,9 @@ async function main(): Promise<void> {
 
   const [width, height] = SIZE;
   const middle = height / 2;
-  const presentHeight = 206;
-  const presentWidth = (presentHeight * PRESENT_CROP[2]) / PRESENT_CROP[3];
-  const presentTop = (height - presentHeight) / 2;
+  const calicoHeight = 220;
+  const calicoWidth = (calicoHeight * FIRST_CROP[2]) / FIRST_CROP[3];
+  const calicoTop = (height - calicoHeight) / 2;
   const helixHeight = 200;
   const helixTop = (height - helixHeight) / 2;
   const plain = rungColours(RUNGS, null);
@@ -254,31 +250,31 @@ async function main(): Promise<void> {
   const builder: PicturePart[] = [
     {
       kind: "markup",
-      markup: builderHelix(40),
+      markup: builderHelix(62),
     },
-    { kind: "markup", markup: arrow(84, 134, middle, line) },
+    { kind: "markup", markup: arrow(110, 176, middle, line) },
     {
       kind: "cat",
-      artwork: present,
+      artwork: first,
       plan: plans.calico,
-      crop: PRESENT_CROP,
-      box: [width - presentWidth, presentTop, presentWidth, presentHeight],
+      crop: FIRST_CROP,
+      box: [width - calicoWidth, calicoTop, calicoWidth, calicoHeight],
       mirrored: false,
     },
   ];
   const infer: PicturePart[] = [
     {
       kind: "cat",
-      artwork: present,
+      artwork: first,
       plan: plans.calico,
-      crop: PRESENT_CROP,
-      box: [0, presentTop, presentWidth, presentHeight],
+      crop: FIRST_CROP,
+      box: [0, calicoTop, calicoWidth, calicoHeight],
       mirrored: true,
     },
-    { kind: "markup", markup: arrow(width - 134, width - 84, middle, line) },
+    { kind: "markup", markup: arrow(width - 176, width - 110, middle, line) },
     {
       kind: "markup",
-      markup: builderHelix(width - 40),
+      markup: builderHelix(width - 62),
     },
   ];
   const firstHeight = 210;
