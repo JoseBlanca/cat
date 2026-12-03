@@ -74,3 +74,41 @@ The finder's card, its words and its link, which task 4.3 of
 branch to say so, with the words of section 4 of the spec.
 
 ## What was done
+
+On 3 December 2026. The owner approved the spec the same day, then
+changed after seeing the first pictures: sitting cats in every card, a
+soft shadow on the cards, the headings "De los genes al gato" / "From
+genes to cat" (and the finder's "Del gato a los genes"), the genes
+line "Los genes, su ADN, sus alelos y sus interacciones", the site's
+name "Genética gatuna" / "Cat genetics" on every page, and the
+helices, arrows and × drawn by the page, the images holding the cats
+alone. Each change went into the spec first.
+
+Phase 1, `89732bf` to `db60d25`, and phase 2, `961cdd4` to `88f5804`:
+the WebP images are encoded by Chromium's canvas through Playwright,
+with no new dependency; the cats come from `planCat` and the palette,
+the calico with seed 102 and the first, sitting cat's patches made by
+the builder's own function; the cross's two cats are one file, smaller
+than two; a picture that fails is removed, since Chromium draws a
+broken-image icon otherwise.
+
+The review sent accessibility, ux, browser, react with i18n, and spec
+with tests; bundle and errors were covered by them (the load measured
+by two reviewers, the failed picture tried in both browsers). Eleven
+findings held, fixed in `2a470d2` to `1fa2988` and by the session in
+the specs: the panel kept in forced colours; the focus ring on the
+keyboard alone, drawn on the link's `::after`, since `:has()` is newer
+than Firefox 115; the drawings capped at 260 CSS pixels with the cats
+at twice that, sharp on a phone; one column or three, never two and
+one; a failed cat leaving the empty panel; tests that each card shows
+its own picture, that the panel and the shadow are there, and that the
+drawn cats have the spec's genotypes; the builder's and genes' specs
+brought to the new name and keys. Not taken: the card's line cannot be
+selected with the mouse under the stretched link, the spec's choice.
+
+After the fixes: `npm test`, 1,394 passed; Chromium and WebKit, 482
+passed and 6 skipped; the images 9,652 bytes (builder), 13,598
+(cross), 9,494 (finder, in no page); the home page's first load 116.05
+KB gzipped, against 125. Seen in Chromium and WebKit, in both
+languages and both themes, at 1280, 600 and 320 pixels; Firefox does
+not launch on the owner's Mac.
