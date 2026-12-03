@@ -101,7 +101,22 @@ export async function answerPath(
   for (const [question, answer] of path) {
     await expect(questionHeading(page, question, language)).toBeVisible();
     await answerButton(page, question, answer, language).click();
+    // The answer is kept: "Your answers" names its question.
+    await expect(
+      page
+        .getByRole("button", {
+          name: new RegExp(
+            `^${escaped(answeredQuestion(question, language))}: `,
+          ),
+        })
+        .first(),
+    ).toBeVisible();
   }
+}
+
+/** A text as a regular expression that matches it alone. */
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** The design's white male, eyes not blue (section 5): four answers to the last screen. */
