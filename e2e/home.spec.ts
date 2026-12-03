@@ -87,18 +87,19 @@ const PANEL = "rgb(247, 241, 227)";
 /** The cards of the home page, in order, with the path each goes to. */
 const CARDS = [
   { title: home["home.builder.title"], path: "/cat/builder/" },
+  { title: home["home.infer.title"], path: "/cat/infer/" },
   { title: home["home.cross.title"], path: "/cat/cross/" },
   { title: home["home.genes.title"], path: "/cat/genes/" },
 ] as const;
 
 for (const language of ["es", "en"] as const) {
   test.describe(`the cards, in ${language}`, () => {
-    test("are three headings of the second level, each a link named by its heading alone, with a decorative picture", async ({
+    test("are four headings of the second level, each a link named by its heading alone, with a decorative picture", async ({
       page,
       makeAxeBuilder,
     }) => {
-      // The two pictures of cats the page shows come from the server.
-      const cats = ["builder", "cross"].map((name) =>
+      // The three pictures of cats the page shows come from the server.
+      const cats = ["builder", "infer", "cross"].map((name) =>
         page.waitForResponse(
           (response) =>
             new URL(response.url()).pathname.startsWith(
@@ -145,9 +146,12 @@ for (const language of ["es", "en"] as const) {
         expect.stringMatching(/^\/cat\/assets\/builder-/),
       ]);
       expect(hrefs[1]).toEqual([
+        expect.stringMatching(/^\/cat\/assets\/infer-/),
+      ]);
+      expect(hrefs[2]).toEqual([
         expect.stringMatching(/^\/cat\/assets\/cross-/),
       ]);
-      expect(hrefs[2]).toEqual([]);
+      expect(hrefs[3]).toEqual([]);
       expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
     });
 
@@ -243,15 +247,15 @@ for (const language of ["es", "en"] as const) {
       expect(shadow).not.toBe("none");
     });
 
-    test("the cards are one column, or three in a row, never two", async ({
+    test("the four cards are one column, or two in a row, never three", async ({
       page,
     }) => {
       for (const [width, columns] of [
         [320, 1],
         [600, 1],
         [687, 1],
-        [688, 3],
-        [1280, 3],
+        [688, 2],
+        [1280, 2],
       ] as const) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`./?lang=${language}`);
@@ -287,19 +291,21 @@ for (const language of ["es", "en"] as const) {
     }) => {
       await page.route("**/*.webp", (route) => route.abort());
       await page.goto(`./?lang=${language}`);
-      const card = page.getByRole("listitem").nth(1);
+      const card = page.getByRole("listitem").nth(2);
       const panel = card.locator("svg").locator("..");
       await expect(panel).toHaveCSS("background-color", PANEL);
       const box = await panel.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThan(50);
       // No sign of a broken image is drawn on the panel, and no helix,
       // arrow or × points at a cat that is not there: the drawings of
-      // the builder's and the cross's cards are empty, the genes' whole.
+      // the builder's, the finder's and the cross's cards are empty, the
+      // genes' whole.
       await expect(page.locator("image")).toHaveCount(0);
       const cards = page.getByRole("listitem");
       await expect(cards.nth(0).locator("svg > *")).toHaveCount(0);
       await expect(cards.nth(1).locator("svg > *")).toHaveCount(0);
-      await expect(cards.nth(2).locator("svg > *")).not.toHaveCount(0);
+      await expect(cards.nth(2).locator("svg > *")).toHaveCount(0);
+      await expect(cards.nth(3).locator("svg > *")).not.toHaveCount(0);
       await expect(
         card.getByText(home["home.cross.about"][language]),
       ).toBeVisible();

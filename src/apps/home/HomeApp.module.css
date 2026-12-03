@@ -7,9 +7,10 @@
   padding: var(--space-4);
 }
 
-/* One column, or three cards in a row from the width where three of
-   13rem fit with their gaps and the page's padding, 43rem: never two and
-   one, which would leave a hole beside the third. */
+/* One column, or two cards in a row from 43rem, the width where three
+   of 13rem fit with their gaps and the page's padding: the four cards
+   then make two full rows, with no hole beside the last, as three in a
+   row would leave (the finder's card, added on 3 December 2026). */
 .cards {
   display: grid;
   grid-template-columns: 1fr;
@@ -21,7 +22,7 @@
 
 @media (width >= 43rem) {
   .cards {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 

@@ -7,6 +7,14 @@
     "es": "El constructor de pelajes: elige los alelos de cada locus y mira el gato que dan.",
     "en": "The coat builder: choose the alleles at each locus and see the cat they give."
   },
+  "home.infer.title": {
+    "es": "Del gato a los genes",
+    "en": "From cat to genes"
+  },
+  "home.infer.about": {
+    "es": "Responde unas preguntas sobre un gato que veas y descubre qué parte de su genotipo se puede saber por su pelaje, y qué parte no.",
+    "en": "Answer a few questions about a cat you can see, and find out which part of its genotype its coat reveals and which part it does not."
+  },
   "home.cross.title": {
     "es": "Cruces",
     "en": "Crosses"
