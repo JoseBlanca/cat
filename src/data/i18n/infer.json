@@ -867,5 +867,9 @@
   "infer.announce.ready": {
     "es": "Las preguntas están listas.",
     "en": "The questions are ready."
+  },
+  "infer.announce.again": {
+    "es": "Empiezas con otro gato: se han borrado todas las respuestas.",
+    "en": "Starting with another cat: every answer is cleared."
   }
 }

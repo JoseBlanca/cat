@@ -26,7 +26,10 @@ the state of genotypes that look alike is "se ven igual" / "they look
 the same", a hiding by epistasis says "another gene", and nine more
 entries of section 4 say the same in plainer words. On 3 December
 2026, after the owner saw the page, the mark `whiteOverlaps` took the
-finder's own words, without the sentence on the drawing. It
+finder's own words, without the sentence on the drawing. After the
+code review of 3 December 2026, the announcements leave out what did not
+change and say a start again in one sentence (section 4, "The
+announcements"). It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -528,12 +531,18 @@ was reading (WCAG 2.2, success criterion 4.1.3).
 | `infer.announce.inExplanation` | {explanation}: {list} | {explanation}: {list} |
 | `infer.announce.last` | No quedan preguntas: aquí está lo que el pelaje dice y lo que no puede decir. | No questions are left: here is what the coat tells and what it cannot. |
 | `infer.announce.ready` | Las preguntas están listas. | The questions are ready. |
+| `infer.announce.unitHidden` | {unit}, {state} | {unit}, {state} |
+| `infer.announce.again` | Empiezas con otro gato: se han borrado todas las respuestas. | Starting with another cat: every answer is cleared. |
 
-`{list}` is the units whose state changed, each `infer.announce.unit`
-with the short word of its state and its genotypes read as the allele
-component reads them (none for a hidden unit), joined by "; "; with
-more than one explanation, one `.inExplanation` per explanation whose
-units changed. The next question is not announced: the keyboard's place
+`{list}` is the units whose state changed, that is whose kind of state
+or genotypes shown changed, a unit not asked yet before and after left
+out; each `infer.announce.unit` with the short word of its state and its
+genotypes read as the allele component reads them, or
+`.unitHidden`, with no genotypes, for a hidden unit and one not asked
+yet; joined by "; ". With more than one explanation, one
+`.inExplanation` per explanation whose units changed, and an explanation
+that was not there before named by its heading alone, not unit by unit.
+"Start with another cat" says `infer.announce.again` alone. The next question is not announced: the keyboard's place
 moves to its heading, which the screen reader then reads. Example: "Ha cambiado: B (marrón),
 un alelo conocido; D (diluido), un alelo conocido."
 
