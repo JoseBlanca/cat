@@ -207,12 +207,12 @@ and can run side by side, one of them alone running the build and
 Playwright at a time.
 
 **Tasks**
-- [ ] 2.1 `hiddenBy`: the exported `Rule` names and the two causes of a
+- [x] 2.1 `hiddenBy`: the exported `Rule` names and the two causes of a
   white coat, in `reactionNorm.ts`, with its own commit, since a cause
   given to the wrong allele would be silent.
-- [ ] 2.2 The words and the function moved, and the glossary's two
+- [x] 2.2 The words and the function moved, and the glossary's two
   entries; the cross and its downloaded file read them from there.
-- [ ] 2.3 The representative and the marks of an assumption moved from
+- [x] 2.3 The representative and the marks of an assumption moved from
   `cross.ts` to `phenotypeClass.ts`; a move, so its commit says that no
   test could fail before it.
 
@@ -444,3 +444,39 @@ branch was rebased the same day on `main` at `8aecb9d`, which serves
 the site under `/cat/` after the repository was renamed, and the
 finder's documents were brought to the address `/cat/infer/`,
 `eeacc72`.
+
+**Work package 2**, on 3 December 2026, `d8c7f9f` to `6e4f228`, on
+`84f95e1` (the rebase onto `main` rewrote the hashes; `5da80f4` of the
+deliverables is its copy on the old line). `hiddenBy` names every rule
+in force where the locus is hidden, in the order of the rules, and an
+allele hidden by dominance names its locus's causes where they act; the
+plan's row "a/a under W" is tested as A/a under W, since a homozygote is
+not hidden by dominance. Of the cross's `better`, only the tie rule
+moved, as `compareAsRepresentative` with `representativePair`, since its
+probability rule needs the cross's probabilities; `assumptionsOf` takes
+`Holds[]`, made by `holdsOf`. The builder's first load grew 0.217 KB,
+17 bytes over the 0.2 of the deliverable: 196 bytes are the two terms
+of the glossary the screen spec moves, 21 `hiddenBy`. The session
+accepted it.
+
+The review sent ten categories: spec, tests, science, api,
+architecture, react, i18n, errors and bundle found 11 findings that
+held, all fixed in `54dbd5a` to `fcded01`: the comment and the spec
+of `hiddenBy` for a tortoiseshell's b; `pheno.sex.*` renamed
+`pheno.ofSex.*`, since they are not `.female` twins; the part types
+renamed `PairPart` and `AnyPairPart`; `holdsOf` exported; `wildCount`
+private and the reader of `loci.json` in `src/core/lociData.ts`;
+`docs/architecture.md` sections 5, 6 and 14 and the cross's screen spec
+brought to the moved keys; tests that the cross's two word files share
+no key, that the downloaded file keeps its own note on white, and that
+an S/S class never gets the mark of S/w<sup>g</sup>; the tests of the
+feminine forms beside `phenotypeWords`. Science, react and bundle found
+nothing. Not sent: state, accessibility, ux, render and browser, since
+nothing a user sees changed.
+
+After the fixes: `npm test`, 1,417 passed in 55 files;
+`npm run test:full`, all properties held in 237.8 s; Chromium and
+WebKit, 442 passed and 6 skipped; the builder's first load 196.69 KB;
+the cross's 42 downloaded files identical byte for byte to those before
+the package, and of its 48 screenshots 44 identical and 4 differing by
+at most 1 of 255 in one small cat, as two runs of one build do.
