@@ -3,7 +3,8 @@
  * work package 3, deliverable 4): the tables, each piece and all of them,
  * cold, as the first thing the process does, and warm; and a click,
  * `withAnswer` then `infer`, at each answer of the eleven worked paths of
- * the design, section 5. The design's limits are 25 ms for the tables in
+ * the design, section 5, and of two paths of "I can't tell"; and `infer`
+ * of no answers, which the page runs once the tables are made. The design's limits are 25 ms for the tables in
  * Node, about 5 ms a piece, and 0.2 to 1.2 ms a click; on the built site a
  * frame or a click over 50 ms in Chromium slowed six times sends the
  * design back (its section 8).
@@ -41,6 +42,11 @@ function timedTables(): { tables: Tables; pieces: number[]; all: number } {
 
 const ms = (value: number): string => value.toFixed(2);
 
+const median = (values: readonly number[]): number => {
+  const sorted = values.toSorted((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+};
+
 const cold = timedTables();
 console.log(
   `tables, cold: ${ms(cold.all)} ms; pieces ${cold.pieces.map(ms).join(", ")}`,
@@ -55,6 +61,21 @@ TABLE_PIECES.forEach((piece, i) => {
 });
 
 const tables = warm.tables;
+
+// The state the page shows once the tables are made: infer of no answers,
+// cold, as the first call, then warm.
+{
+  const times: number[] = [];
+  for (let run = 0; run <= runs; run += 1) {
+    const start = performance.now();
+    infer([], tables);
+    times.push(performance.now() - start);
+  }
+  const [first = 0, ...rest] = times;
+  console.log(
+    `infer of no answers: ${ms(first)} ms cold, ${ms(median(rest))} ms warm`,
+  );
+}
 
 /** An answer of the worked paths, written "question.answer". */
 function parse(text: string): Answer {
@@ -158,6 +179,21 @@ const PATHS: Readonly<Record<string, readonly string[]>> = {
     "whiteSpotting.none",
     "hair.short",
   ],
+  "I can't tell to every question": [
+    "white.cannotTell",
+    "sex.cannotTell",
+    "hair.cannotTell",
+  ],
+  "not white, then I can't tell to every question": [
+    "white.notWhite",
+    "sex.cannotTell",
+    "orange.cannotTell",
+    "points.cannotTell",
+    "colour.cannotTell",
+    "roots.cannotTell",
+    "whiteSpotting.cannotTell",
+    "hair.cannotTell",
+  ],
   "tortoiseshell male": [
     "white.notWhite",
     "sex.male",
@@ -170,11 +206,6 @@ const PATHS: Readonly<Record<string, readonly string[]>> = {
     "whiteSpotting.none",
     "hair.short",
   ],
-};
-
-const median = (values: readonly number[]): number => {
-  const sorted = values.toSorted((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
 let longest = { ms: 0, where: "" };

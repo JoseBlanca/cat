@@ -924,6 +924,34 @@ describe("the pictures and the cat of the last screen", () => {
     expect(blue?.genotype.autosomes.D).toEqual(["d", "d"]);
   });
 
+  test("the merged answers of the points and of the pattern are offered, with no picture", () => {
+    const points = path(
+      a("white", "notWhite"),
+      a("sex", "female"),
+      a("orange", "none"),
+    ).next;
+    expect(points?.offered).toContain("sepiaOrNone");
+    expect(points?.merged).toEqual(["minkOrSepia", "sepiaOrNone"]);
+    expect(points?.pictures.map((p) => p.answer)).toEqual([
+      "full",
+      "sepia",
+      "mink",
+      "point",
+    ]);
+    const pattern = path(
+      a("white", "notWhite"),
+      a("sex", "female"),
+      a("orange", "none"),
+      a("points", "full"),
+      a("colour", "black"),
+      a("tabby", "tabby"),
+    ).next;
+    expect(pattern?.merged).toEqual(["mackerelOrSpotted"]);
+    expect(pattern?.pictures.map((p) => p.answer)).not.toContain(
+      "mackerelOrSpotted",
+    );
+  });
+
   test("merged answers, I can't tell, the sex and shaded have no picture", () => {
     expect(
       infer(given(a("white", "notWhite")), tables).next?.pictures.map(

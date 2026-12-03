@@ -52,7 +52,7 @@ const SIZES = TABLE_UNITS.map((unit) =>
   unit === "sex" ? SEX_STATES.length : CLASSES[unit].length,
 );
 
-/** 8 sex states × 2 × 3 × 5 × 2 × 2 × 2 × 2 × 3 × 2 × 5 × 2. */
+/** The sizes of `TABLE_UNITS` multiplied: 8 sex states × 3 × 5 × 2 × 2 × 2 × 2 × 3 × 2 × 5 × 2 = 115,200. */
 const NUM_COMBINATIONS = SIZES.reduce((product, size) => product * size, 1);
 
 /** The bit of the visibility in a code of answers. */

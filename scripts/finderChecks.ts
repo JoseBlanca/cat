@@ -13,7 +13,8 @@
  *   answer, at a seed that draws it, and so is the last screen's cat for
  *   every answer kept about chance;
  * and, at one point in `SAMPLE`, every list `withAnswer` makes from it,
- * with any offered answer of any question kept, is itself a point.
+ * with any offered answer of any question kept, is itself a point and
+ * holds the answer it was given.
  */
 
 import {
@@ -23,6 +24,7 @@ import {
   explanationSets,
   infer,
   type Inference,
+  MERGED,
   QUESTIONS,
   questionAt,
   type Tables,
@@ -99,7 +101,10 @@ function drawsAnswer(
     ];
     return amount === answer.answer;
   }
-  return gives.includes(answer.answer) || answer.answer.includes("Or");
+  const merged: Readonly<Partial<Record<string, readonly string[]>>> =
+    MERGED[answer.question];
+  const pictures = merged[answer.answer] ?? [answer.answer];
+  return pictures.some((picture) => gives.includes(picture));
 }
 
 /** Walks the tree and checks the finder's state at each point. */
@@ -185,6 +190,15 @@ export function checkFinder(tables: Tables): ChecksResult {
     }
 
     // The pictures and the cat.
+    if (
+      (result.next?.pictures ?? []).some(
+        (picture) =>
+          result.next?.merged.some((merged) => merged === picture.answer) ===
+          true,
+      )
+    ) {
+      fail("mergedPicture", answers);
+    }
     for (const picture of result.next?.pictures ?? []) {
       const answer = {
         question: result.next?.question,
@@ -217,14 +231,11 @@ export function checkFinder(tables: Tables): ChecksResult {
       const asked = questionAt(answers, kept.question, tables);
       const options: readonly string[] = [...asked.offered, "cannotTell"];
       for (const option of options) {
-        const changed = withAnswer(
-          answers,
-          // An answer `questionAt` offers for that question.
-          { question: kept.question, answer: option } as Answer,
-          tables,
-        );
+        // An answer `questionAt` offers for that question.
+        const answer = { question: kept.question, answer: option } as Answer;
+        const changed = withAnswer(answers, answer, tables);
         keptLists += 1;
-        if (!points.has(keyOf(changed))) {
+        if (!points.has(keyOf(changed)) || !changed.includes(answer)) {
           fail("keptList", answers, `${kept.question}.${option}`);
         }
       }
