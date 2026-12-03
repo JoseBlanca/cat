@@ -208,6 +208,27 @@ for (const language of ["es", "en"] as const) {
       }
     });
 
+    test("the cards are one column, or three in a row, never two", async ({
+      page,
+    }) => {
+      for (const [width, columns] of [
+        [320, 1],
+        [600, 1],
+        [687, 1],
+        [688, 3],
+        [1280, 3],
+      ] as const) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`./?lang=${language}`);
+        const lefts = await page
+          .getByRole("listitem")
+          .evaluateAll((items) =>
+            items.map((item) => Math.round(item.getBoundingClientRect().left)),
+          );
+        expect(new Set(lefts).size, `at ${String(width)} px`).toBe(columns);
+      }
+    });
+
     test("at 320 px the cards are one column with no scroll to the side", async ({
       page,
     }) => {

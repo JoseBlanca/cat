@@ -7,14 +7,22 @@
   padding: var(--space-4);
 }
 
-/* Three cards in a row at the width of the home page, one on a phone. */
+/* One column, or three cards in a row from the width where three of
+   13rem fit with their gaps and the page's padding, 43rem: never two and
+   one, which would leave a hole beside the third. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (width >= 43rem) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* The card holds the link's cover. */

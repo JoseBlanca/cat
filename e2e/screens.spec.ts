@@ -405,7 +405,7 @@ for (const state of STATES) {
 
 /**
  * The home page in the states of its spec (`docs/specs/apps/home/cards.md`,
- * section 2), at 1280 and 320 px: as it opens, with the first card's link
+ * section 2), at 1280, 600 and 320 px: as it opens, with the first card's link
  * given the focus by the keyboard, and with the pictures failing to load.
  */
 const HOME_STATES: readonly {
@@ -430,7 +430,7 @@ const HOME_STATES: readonly {
 ];
 
 for (const state of HOME_STATES) {
-  for (const width of [1280, 320]) {
+  for (const width of [1280, 600, 320]) {
     for (const language of ["es", "en"] as const) {
       for (const theme of ["light", "dark"] as const) {
         const name = `home-${state.name}-${String(width)}-${language}-${theme}`;
