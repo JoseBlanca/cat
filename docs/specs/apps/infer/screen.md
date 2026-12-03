@@ -36,7 +36,8 @@ chinchilla" has the mark `classicalHypothesis` (section 4, "The marks");
 the reason `whiteEyes` says why the Tonkinese genotype is kept after
 "both blue", the silver test is one laboratory's, the eyes left to many
 genes are those of a cat without points, and every allele with a
-superscript is written with `<sup>`. It
+superscript is written with `<sup>`; and two copies of S after white
+paws have a note of their own, `infer.note.twoSRare.paws`. It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -437,7 +438,13 @@ screen, as the cross's downloaded file has its own,
 | `infer.note.mostMalesXY` | La mayoría de los machos son XY. | Most males are XY. | research 4.2; design, section 11, point 5 |
 | `infer.note.tortieMale` | Un macho carey necesita dos X distintos. En este modelo es XXY; en los gatos reales la mayoría son {term:chimera:plural} XX/XY: de 11 machos carey estudiados, 6 eran quimeras o mosaicos y 2 eran XXY. | A tortoiseshell male needs two different X chromosomes. In this model he is XXY; in real cats most are XX/XY {term:chimera:plural}: of 11 tortoiseshell males studied, 6 were chimeras or mosaics and 2 were XXY. | research 4.2 [R25] |
 | `infer.note.twoSRare` | Con dos copias de S tan poco blanco es raro: en un estudio, 2 de 42 gatos S/S no tenían nada de blanco. En el modelo de este sitio, 4 de cada 100 gatos S/S tienen solo un poco de blanco, en el pecho o la tripa: una cifra ilustrativa. | So little white with two copies of S is rare: in one study, 2 of 42 S/S cats had no white at all. In this site's model, 4 of every 100 S/S cats have only a little white, on the chest or the belly: an illustrative figure. | research 11.2 KIT [R17]; `docs/specs/core/phenotype.md`, section 8; design, section 11, point 13 |
+| `infer.note.twoSRare.paws` | Con dos copias de S tan poco blanco es raro: no se ha encontrado ningún recuento de gatos S/S con blanco solo en las patas, y en un estudio, 2 de 42 gatos S/S no tenían nada de blanco. | So little white with two copies of S is rare: no count of S/S cats with white on the paws alone was found, and in one study, 2 of 42 S/S cats had no white at all. | research 11.2 KIT [R17] |
 | `infer.note.eyeOdds` | El otro alelo de W no se ve en el pelo, pero hace más o menos probable que el gato tenga los ojos azules o sea sordo. | W's other allele does not show in the coat, but it changes the odds of blue eyes and of deafness. | research 11.2 KIT and 4.1 [R17], the eyes with the mark `suggested` |
+
+After the answer `paws`, `twoSRare` is said by `.paws`: the figure of
+`infer.note.twoSRare` is of white on the chest or the belly, which a
+cat with white paws alone does not show (after the code review of 3
+December 2026, finding 10).
 
 ### The explanations
 

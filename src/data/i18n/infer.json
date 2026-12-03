@@ -656,6 +656,11 @@
     "en": "So little white with two copies of S is rare: in one study, 2 of 42 S/S cats had no white at all. In this site's model, 4 of every 100 S/S cats have only a little white, on the chest or the belly: an illustrative figure.",
     "sources": ["research 11.2", "R17"]
   },
+  "infer.note.twoSRare.paws": {
+    "es": "Con dos copias de S tan poco blanco es raro: no se ha encontrado ningún recuento de gatos S/S con blanco solo en las patas, y en un estudio, 2 de 42 gatos S/S no tenían nada de blanco.",
+    "en": "So little white with two copies of S is rare: no count of S/S cats with white on the paws alone was found, and in one study, 2 of 42 S/S cats had no white at all.",
+    "sources": ["research 11.2", "R17"]
+  },
   "infer.note.eyeOdds": {
     "es": "El otro alelo de W no se ve en el pelo, pero hace más o menos probable que el gato tenga los ojos azules o sea sordo.",
     "en": "W's other allele does not show in the coat, but it changes the odds of blue eyes and of deafness.",
