@@ -232,7 +232,7 @@ reads the unit, or from the phenotype class:
 |---|---|---|
 | `whiteAmount` | KIT | an amount of white, `little`, `half` or `mostly`: the amount of white is partly chance, and the ranges of one copy of S and two overlap (research 4.5, 11.2) |
 | `paws` | KIT | `paws`: a gloved cat and a mitted cat with S look alike, the mitted being the breeders' model |
-| `whiteEyes` | C, KIT | an answer of `eyes`: the eyes of a cat white by W are partly chance, and TYR forces them in some (research 11.3 C, 11.2 KIT) |
+| `whiteEyes` | C, KIT, in the white explanation alone (an albino's KIT is `albinoAndW`) | an answer of `eyes`: the eyes of a cat white by W are partly chance, and TYR forces them in some (research 11.3 C, 11.2 KIT) |
 | `merged` | C, Sp | a merged answer: two pictures were joined |
 | `silverOrSmoke` | A | every cat still possible has a coat orange all over with silver or smoke: a red silver tabby and a red smoke look alike (research, executive summary, item 16; design, section 11, point 4) |
 | `albinoAndW` | KIT | the albino explanation: an albino looks the same with W at KIT or without (`cross.md`, decided point of its Open 1) |
@@ -246,9 +246,12 @@ reads the unit, or from the phenotype class:
   `pairAssumed` when they hold S/w<sup>g</sup>; `dosageUnshown` when they
   hold I/i; `whiteOverlaps` when they hold a class of S;
 - of the finder: `breedersModel` with the answer `paws`; `fromReview` on
-  C when an answer of `eyes` narrowed it, since that TYR sets the eyes
+  C whenever its overlap has the reason `whiteEyes`, after any answer of
+  `eyes`, "both blue" included (decided on 3 December 2026, when the
+  code found that "narrowed" left out section 3's "both blue"), since that TYR sets the eyes
   under W is "cat, from a review" [R12] (research 11.3 C); `suggested`
-  on KIT W/– in a cat whose eyes are left to the KIT pair, since the
+  on KIT W/– when some cat still possible has its eyes left to the KIT
+  pair, since the
   partner of W changes the odds of blue eyes, as the data suggest
   (`changesEyeOdds` of `allelesInView`; research 11.2 KIT).
 
@@ -596,7 +599,7 @@ gives, one row each:
 |---|---|---|
 | W/w⁺ c<sup>s</sup>/c<sup>s</sup> | eyes | offers `bothBlue` among its pictures; `odd` leaves no c<sup>s</sup>/c<sup>s</sup> |
 | W/w⁺ c<sup>b</sup>/c<sup>s</sup> | eyes | `bothBlue` and `neitherBlue` both keep mink; `odd` drops it |
-| S/S, any seed | whiteSpotting | `little`, `half`, `mostly` and `paws` all keep S/S (`phenotype.md`, section 8); after `paws`, KIT is w<sup>g</sup>/w<sup>g</sup>, S/S, S/w⁺ or S/w<sup>g</sup>, `overlap` by `paws`, with the mark `breedersModel` and the note `twoSRare` |
+| S/S, any seed | whiteSpotting | `little`, `half`, `mostly` and `paws` all keep S/S (`phenotype.md`, section 8); after `paws`, KIT is S/S, S/w⁺, S/w<sup>g</sup> or w<sup>g</sup>/w<sup>g</sup>, in the order of the class list, `overlap` by `paws`, with the mark `breedersModel` and the note `twoSRare` |
 | w⁺/w<sup>g</sup> | whiteSpotting | `none`; KIT w⁺/–, note `sWithoutWhite` |
 | Sp/sp T<sup>M</sup>/T<sup>M</sup> A/A | pattern | `spotted`; Sp is Sp/–, mark `dominanceAssumed` |
 | I/i a/a O/Y | roots | `white`; A `overlap` by `silverOrSmoke` |
