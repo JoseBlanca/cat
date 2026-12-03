@@ -782,7 +782,10 @@ export function allelesInView<L extends LocusId>(
       // a white sepia's eyes are left to KIT for want of data, and cb
       // says nothing of them (research, section 11.3, C and KIT).
       const actsOnEyes = locus === "C" && allele === "C" && eyesLeftToKit;
-      const eyesAndMark = {
+      const causesAndEyes = {
+        // The rules other than dominance hide every allele of the locus,
+        // so one hidden by dominance names them too.
+        hiddenBy: where.kind === "shows" ? [] : where.by,
         changesEyeOdds,
         actsOnEyes,
         mark: changesEyeOdds
@@ -793,17 +796,13 @@ export function allelesInView<L extends LocusId>(
               ? ("inferred" as const)
               : null,
       };
-      // The rules other than dominance hide every allele of the locus,
-      // so one hidden by dominance names them too.
-      const hiddenBy = where.kind === "shows" ? [] : where.by;
       if (hiddenByDominance.has(allele)) {
         return {
           allele,
           shows: false,
           hiddenIn: null,
           hiddenMarks: [],
-          hiddenBy,
-          ...eyesAndMark,
+          ...causesAndEyes,
         };
       }
       switch (where.kind) {
@@ -813,8 +812,7 @@ export function allelesInView<L extends LocusId>(
             shows: true,
             hiddenIn: null,
             hiddenMarks: [],
-            hiddenBy,
-            ...eyesAndMark,
+            ...causesAndEyes,
           };
         case "hidden":
           return {
@@ -822,8 +820,7 @@ export function allelesInView<L extends LocusId>(
             shows: false,
             hiddenIn: null,
             hiddenMarks: where.marks,
-            hiddenBy,
-            ...eyesAndMark,
+            ...causesAndEyes,
           };
         case "hiddenIn":
           return {
@@ -831,8 +828,7 @@ export function allelesInView<L extends LocusId>(
             shows: true,
             hiddenIn: where.area,
             hiddenMarks: where.marks,
-            hiddenBy,
-            ...eyesAndMark,
+            ...causesAndEyes,
           };
       }
     });
@@ -919,37 +915,31 @@ function hidingOf(norm: ReactionNorm, locus: LocusId): Hiding {
       by: coat.causes,
     };
   }
-  const inAreas = areas(coat).map((area) => {
-    const rules = rulesIn(norm, locus, area);
-    return {
-      kind: area.orange ? ("orange" as const) : ("nonOrange" as const),
-      marks: marksOfRules(rules),
-      rules,
-    };
-  });
-  const hiddenAreas = inAreas.flatMap((area) =>
-    area.marks === null
-      ? []
-      : [{ kind: area.kind, marks: area.marks, rules: area.rules }],
-  );
+  const inAreas = areas(coat).map((area) => ({
+    kind: area.orange ? ("orange" as const) : ("nonOrange" as const),
+    rules: rulesIn(norm, locus, area),
+  }));
+  const hiddenAreas = inAreas.filter((area) => area.rules.length > 0);
   const [first] = hiddenAreas;
   if (first === undefined) {
     return { kind: "shows" };
   }
+  const by = RULES.filter((rule) =>
+    hiddenAreas.some((area) => area.rules.includes(rule)),
+  );
   if (hiddenAreas.length < inAreas.length) {
     return {
       kind: "hiddenIn",
       area: first.kind,
-      marks: first.marks,
-      by: RULES.filter((rule) => first.rules.includes(rule)),
+      marks: marksOfRules(first.rules),
+      by,
     };
   }
-  const marks = hiddenAreas.flatMap((area) => area.marks);
-  const rules = hiddenAreas.flatMap((area) => area.rules);
+  const marks = hiddenAreas.flatMap((area) => marksOfRules(area.rules));
   return {
     kind: "hidden",
     marks: RULE_MARK_ORDER.filter((mark) => marks.includes(mark)),
-    by: RULES.filter((rule) => rules.includes(rule)),
+    by,
   };
 }
 
@@ -963,11 +953,10 @@ const RULE_MARK_ORDER: readonly HidingMark[] = [
 ];
 
 /**
- * The marks of the surest of `rules`: none when a rule with no mark is
- * among them, else those of the first; null when no rule is in force.
+ * The marks of the surest of `rules`, at least one: none when a rule with
+ * no mark is among them, else those of the first.
  */
-function marksOfRules(rules: readonly Rule[]): readonly HidingMark[] | null {
-  if (rules.length === 0) return null;
+function marksOfRules(rules: readonly Rule[]): readonly HidingMark[] {
   if (rules.some((rule) => RULE_MARKS[rule].length === 0)) return [];
   const first = RULES.find((rule) => rules.includes(rule));
   return first === undefined ? [] : RULE_MARKS[first];
