@@ -53,21 +53,10 @@
   outline: none;
 }
 
-/* A fixed light ground in both themes, since a picture cannot follow
-   the theme; it keeps its size when the picture fails to load. */
+/* A fixed light ground in both themes, since the cats cannot follow
+   the theme; it keeps its size when a cat fails to load. */
 .panel {
   aspect-ratio: 400 / 240;
   border-radius: var(--radius-sm);
   background: var(--color-picture-panel);
-}
-
-.picture {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 400 / 240;
-}
-
-.picture[hidden] {
-  display: none;
 }

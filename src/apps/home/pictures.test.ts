@@ -1,9 +1,10 @@
 /**
  * The size of the pictures of the home page's cards
  * (`docs/specs/apps/home/cards.md`, sections 3 and 5): each WebP file of
- * `pictures/` at most 12 KB and 400 pixels wide, and the three the page
- * shows, the builder's, the cross's and the genes', at most 30 KB
- * together, so that the page's first load stays under 125 KB. A kilobyte
+ * `pictures/` at most 12 KB and 400 pixels wide, and the two the page
+ * shows, the builder's cat and the cross's, at most 30 KB together, so
+ * that the page's first load stays under 125 KB. The pictures hold the
+ * cats alone; the page draws the helices, the arrows and the ×. A kilobyte
  * is 1,000 bytes, as Vite's report of the build counts it. The pictures
  * are made by `npm run art:home`.
  */
@@ -23,10 +24,10 @@ const MAX_SHOWN_BYTES = 30_000;
 const MAX_WIDTH = 400;
 
 /** The pictures the home page shows; the finder's is shown with its card. */
-const SHOWN = ["builder.webp", "cross.webp", "genes.webp"];
+const SHOWN = ["builder.webp", "cross.webp"];
 
 /** Every picture the piece makes. */
-const ALL = ["builder.webp", "infer.webp", "cross.webp", "genes.webp"];
+const ALL = ["builder.webp", "infer.webp", "cross.webp"];
 
 /** The bytes of a picture. */
 function bytesOf(name: string): Buffer {
@@ -59,7 +60,7 @@ function webpWidth(bytes: Buffer): number {
 }
 
 describe("the pictures of the home page's cards", () => {
-  test("are the four the piece makes, and nothing else", () => {
+  test("are the three the piece makes, and nothing else", () => {
     expect(readdirSync(FOLDER).sort()).toEqual([...ALL].sort());
   });
 
@@ -73,7 +74,7 @@ describe("the pictures of the home page's cards", () => {
     expect(width).toBeLessThanOrEqual(MAX_WIDTH);
   });
 
-  test("the three shown are at most 30 KB together", () => {
+  test("the pictures shown are at most 30 KB together", () => {
     const total = SHOWN.reduce((sum, name) => sum + bytesOf(name).length, 0);
     expect(total).toBeLessThanOrEqual(MAX_SHOWN_BYTES);
   });

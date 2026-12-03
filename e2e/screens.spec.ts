@@ -440,17 +440,8 @@ for (const state of HOME_STATES) {
           await page.goto(`./?lang=${language}`);
           await page.getByRole("heading", { level: 1 }).waitFor();
           await state.reach(page);
-          if (state.name !== "pictures-failed") {
-            for (const image of await page.locator("img").all()) {
-              await expect
-                .poll(() =>
-                  image.evaluate((img) =>
-                    img instanceof HTMLImageElement ? img.naturalWidth : 0,
-                  ),
-                )
-                .toBe(400);
-            }
-          }
+          // Every picture of a cat that is to come has come.
+          await page.waitForLoadState("load");
           await page.screenshot({
             path: `screens/${name}.png`,
             fullPage: true,

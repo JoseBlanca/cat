@@ -1,0 +1,46 @@
+/* The pictures of the cards, drawn on the light panel, whose colours do
+   not follow the theme (tokens.css, "what the home page draws"). */
+.picture {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.line,
+.back,
+.rung1,
+.rung2,
+.rung3,
+.rung4 {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  stroke: var(--color-art-line);
+}
+
+.back {
+  stroke: var(--color-art-line-back);
+}
+
+.rung1 {
+  stroke: var(--color-art-rung-1);
+}
+
+.rung2 {
+  stroke: var(--color-art-rung-2);
+}
+
+.rung3 {
+  stroke: var(--color-art-rung-3);
+}
+
+.rung4 {
+  stroke: var(--color-art-rung-4);
+}
+
+.band {
+  fill: var(--color-art-band);
+}

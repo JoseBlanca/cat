@@ -1,6 +1,6 @@
 /**
  * The drawing of one picture, run inside Chromium by `make.ts`: it
- * composes the picture as one SVG, the cats with their plans applied
+ * composes the picture as one SVG of its cats, with their plans applied
  * as `src/ui/cat/Cat.tsx` applies them, draws it on a canvas, and
  * encodes the canvas as WebP with the browser's own encoder.
  *
@@ -24,14 +24,8 @@ export interface PictureCat {
   readonly mirrored: boolean;
 }
 
-/** Markup of the picture's own, the helices, the arrow, the ×, in its coordinates. */
-export interface PictureMarkup {
-  readonly kind: "markup";
-  readonly markup: string;
-}
-
 /** What a picture holds, drawn in this order, the first at the bottom. */
-export type PicturePart = PictureCat | PictureMarkup;
+export type PicturePart = PictureCat;
 
 /** A picture to draw. */
 export interface Picture {
@@ -177,15 +171,7 @@ export async function drawPicture(picture: Picture): Promise<string> {
   root.setAttribute("height", String(height));
   root.setAttribute("viewBox", `0 0 ${String(width)} ${String(height)}`);
   picture.parts.forEach((spec, index) => {
-    if (spec.kind === "cat") {
-      root.append(cat(spec, `-c${String(index)}`));
-    } else {
-      const parsed = new DOMParser().parseFromString(
-        `<g xmlns="${SVG_NS}">${spec.markup}</g>`,
-        "image/svg+xml",
-      );
-      root.append(document.importNode(parsed.documentElement, true));
-    }
+    root.append(cat(spec, `-c${String(index)}`));
   });
 
   const markup = new XMLSerializer().serializeToString(root);

@@ -94,7 +94,19 @@ for (const language of ["es", "en"] as const) {
       page,
       makeAxeBuilder,
     }) => {
+      // The two pictures of cats the page shows come from the server.
+      const cats = ["builder", "cross"].map((name) =>
+        page.waitForResponse(
+          (response) =>
+            new URL(response.url()).pathname.startsWith(
+              `/cat/assets/${name}-`,
+            ) &&
+            response.url().endsWith(".webp") &&
+            response.ok(),
+        ),
+      );
       await page.goto(`./?lang=${language}`);
+      await Promise.all(cats);
       const cards = page.getByRole("listitem");
       await expect(cards).toHaveCount(CARDS.length);
       await expect(page.getByRole("heading", { level: 2 })).toHaveText(
@@ -109,23 +121,14 @@ for (const language of ["es", "en"] as const) {
         await expect(link).toBeVisible();
         const href = await link.getAttribute("href");
         expect(new URL(href ?? "", page.url()).pathname).toBe(card.path);
-        await expect(cards.nth(index).locator("img")).toHaveAttribute(
-          "alt",
-          "",
-        );
+        // One decorative picture, hidden from screen readers, untitled.
+        const picture = cards.nth(index).locator("svg");
+        await expect(picture).toHaveCount(1);
+        await expect(picture).toHaveAttribute("aria-hidden", "true");
+        await expect(picture.locator("title")).toHaveCount(0);
       }
       // The pictures are skipped by a screen reader: no image in the tree.
       await expect(page.getByRole("img")).toHaveCount(0);
-      // Every picture has come, at its size.
-      for (const image of await page.locator("img").all()) {
-        await expect
-          .poll(() =>
-            image.evaluate((img) =>
-              img instanceof HTMLImageElement ? img.naturalWidth : 0,
-            ),
-          )
-          .toBe(400);
-      }
       expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
     });
 
@@ -182,11 +185,10 @@ for (const language of ["es", "en"] as const) {
       await page.route("**/*.webp", (route) => route.abort());
       await page.goto(`./?lang=${language}`);
       const card = page.getByRole("listitem").nth(1);
-      const panel = card.locator("img").locator("..");
-      const box = await panel.boundingBox();
+      const box = await card.locator("svg").boundingBox();
       expect(box?.height ?? 0).toBeGreaterThan(50);
       // No sign of a broken image is drawn on the panel.
-      await expect(card.locator("img")).toBeHidden();
+      await expect(page.locator("image")).toHaveCount(0);
       await expect(
         card.getByText(home["home.cross.about"][language]),
       ).toBeVisible();

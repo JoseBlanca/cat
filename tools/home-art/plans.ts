@@ -131,8 +131,3 @@ function onFirstCat(plan: CatPlan, seed: number, palette: Palette): CatPlan {
     ),
   };
 }
-
-/** The colour of the lines of the artwork, for the helices, the arrow and the ×. */
-export function lineColour(): string {
-  return filePalette().artwork.outline;
-}

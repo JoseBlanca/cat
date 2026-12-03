@@ -680,18 +680,21 @@ A realistic cat with the same contract and `viewBox` is kept in
 does not use it.
 
 **The pictures of the home page.** The home page draws no cat with
-code: its cards show fixed pictures, WebP files of 400 × 240 pixels in
+code: the cats of its cards are fixed pictures, WebP files in
 `src/apps/home/pictures/`, which the page imports, so that Vite gives
 each a name that changes with its content and the page fetches it as a
 file of its own (`docs/specs/apps/home/cards.md`, section 3). Each is
 over Vite's limit for putting a file inside the script, 4 KB, and the
 build keeps them apart. They are made by `npm run art:home`, the script
 of `tools/home-art/`, which draws the cats with `planCat` and the
-palette, the calico on `cat.svg` and the two cats of the cross on the
-first cat, read from commit `5b44e9b`, and encodes them with Chromium's
-canvas through Playwright. When the palette or an artwork changes, the
-script is run again. A Vitest test keeps each picture under 12 KB and
-400 pixels wide, and the three the page shows under 30 KB together.
+palette on the first cat, the one sitting face on, read from commit
+`5b44e9b`, and encodes them with Chromium's canvas through Playwright.
+When the palette or an artwork changes, the script is run again. A
+Vitest test keeps each picture under 12 KB and 400 pixels wide, and
+those the page shows under 30 KB together. The helices, the arrows and
+the × around the cats are inline SVG drawn by the page
+(`src/apps/home/HomePictures.tsx`), coloured by tokens that stay the
+same in both themes, like the light panel they are drawn on.
 
 **What was revised** (home page's cards, 3 December 2026). This section
 said that the artwork is never fetched alone, inside the script of a
@@ -928,10 +931,10 @@ sheets the builder loads come to 183.3 KB, each file gzipped at level
 - **The home page's download.** Measured on 3 December 2026, on the
   branch `home-cards`, each file gzipped at node's default level, as
   the gene pages' and the cross's are: the HTML and the scripts and
-  style sheets it names, 91.21 KB, and the three pictures of its cards,
-  28.42 KB (29.08 KB as files, since WebP hardly compresses), 119.63 KB
-  in all. The spec of the cards set 125 KB for it, 75 KB under the
-  budget of 200 KB of any page; it was 90.40 KB before the cards, by
+  style sheets it names, 92.98 KB, and the two pictures of cats it
+  shows, 17.45 KB (17.72 KB as files, since WebP hardly compresses),
+  110.42 KB in all. The spec of the cards set 125 KB for it, 75 KB under
+  the budget of 200 KB of any page; it was 90.40 KB before the cards, by
   the spec's count. The finder's picture, `infer.webp`, is in no page
   and not in the build until its card is added.
 - **The gene pages' download**: the shared code, cached across the

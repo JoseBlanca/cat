@@ -94,6 +94,15 @@ const PAIRS: readonly [string, string, number][] = [
   ["--color-border", "--color-hatch", 3],
   // the link "what the marks mean" in KIT's stage of that diagram
   ["--color-accent", "--color-block-white", 4.5],
+  // what the home page draws on the light panel of its pictures: the
+  // strands, the arrows, the × and the rungs, each a graphic part
+  ...["line", "line-back", "rung-1", "rung-2", "rung-3", "rung-4"].map(
+    (part): [string, string, number] => [
+      `--color-art-${part}`,
+      "--color-picture-panel",
+      3,
+    ],
+  ),
 ];
 
 describe("tokens.css", () => {
