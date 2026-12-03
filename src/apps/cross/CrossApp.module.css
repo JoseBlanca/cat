@@ -243,6 +243,15 @@
   .drawing {
     inline-size: 4rem;
   }
+
+  .table th,
+  .table td {
+    padding-inline: var(--space-1);
+  }
+
+  .classCell {
+    min-inline-size: 6rem;
+  }
 }
 
 .number {

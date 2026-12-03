@@ -24,6 +24,7 @@ import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
 import {
   choose as crossChoose,
   openCross,
+  said as crossSaid,
   setBoth,
   setParentX,
   setSize,
@@ -656,12 +657,15 @@ for (const language of ["es", "en"] as const) {
  * sample of 200; a cross of 27 classes by genotype, offered as a file;
  * one past the cap; the linked test cross by phenotype and by genotype; a
  * black mother and a red father, the classes split by sex; T hidden by
- * Ti, with its notes; and the first open at 320 px, the table scrolled
- * into the window.
+ * Ti, with its notes; W/w+ B/b × W/w+ B/b, 12/16, 3/16, 1/16; the code of
+ * the drawings refused by the network; and the first open at 320 px, the
+ * table scrolled into the window.
  */
 const CROSS_STATES: readonly {
   readonly name: string;
   readonly width?: number;
+  /** What is done before the page opens. */
+  readonly before?: (page: Page) => Promise<void>;
   readonly reach: (page: Page, language: Language) => Promise<void>;
 }[] = [
   { name: "first-open", reach: () => Promise.resolve() },
@@ -727,6 +731,25 @@ const CROSS_STATES: readonly {
         ["T", "TM", "tb"],
       ]),
   },
+  {
+    name: "white-12-16",
+    reach: (page, language) =>
+      setBoth(page, language, [
+        ["D", "D", "D"],
+        ["KIT", "W", "wwt"],
+      ]),
+  },
+  {
+    name: "drawing-failed",
+    before: async (page) => {
+      await page.route(/\/assets\/Cat-[^/]+\.js$/, (route) => route.abort());
+    },
+    reach: async (page, language) => {
+      await expect(
+        page.getByText(crossSaid("cross.drawing.failed", language)),
+      ).toBeVisible();
+    },
+  },
   { name: "first-open", width: 320, reach: () => Promise.resolve() },
 ];
 
@@ -744,11 +767,12 @@ for (const state of CROSS_STATES) {
           width,
           height: width === 1280 ? 1400 : 900,
         });
+        await state.before?.(page);
         await openCross(page, language, 12345);
         await state.reach(page, language);
         await page.mouse.move(0, 0);
         const table = page.getByRole("table");
-        if ((await table.count()) > 0) {
+        if ((await table.count()) > 0 && state.before === undefined) {
           await table.scrollIntoViewIfNeeded();
           // Every drawing of the table made, no place left waiting.
           await expect(table.locator("div[role='img']")).toHaveCount(0);
