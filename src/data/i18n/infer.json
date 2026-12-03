@@ -613,6 +613,11 @@
     "en": "The data suggest that W's other allele changes the odds of blue eyes, but they do not compare W/W with W/w⁺ directly.",
     "sources": ["research 11.2", "R17"]
   },
+  "infer.mark.whiteOverlaps": {
+    "es": "Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S.",
+    "en": "With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one.",
+    "sources": ["R18", "research 4.5", "research 7"]
+  },
   "infer.note.sWithoutWhite": {
     "es": "Casi siempre: en un estudio, 3 de 96 gatos con S no tenían nada de blanco.",
     "en": "Almost always: in one study, 3 of 96 cats with S had no white at all.",

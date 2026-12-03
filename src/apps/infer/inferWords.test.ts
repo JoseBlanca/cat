@@ -79,6 +79,15 @@ describe("the finder's words for every kind of the core", () => {
     expect(markKey("inferred")).toBe("infer.mark.inferred");
   });
 
+  test("the mark that one copy of S and two overlap says nothing of a drawing, which no row shows", () => {
+    expect(markKey("whiteOverlaps")).toBe("infer.mark.whiteOverlaps");
+    for (const language of ["en", "es"] as const) {
+      const text = inferWords(language).say(markKey("whiteOverlaps")).text;
+      expect(text).toMatch(/S\/S/);
+      expect(text).not.toMatch(/drawing|dibujo/);
+    }
+  });
+
   test("a message with a term is written in both languages", () => {
     expect(
       inferWords("en").say("infer.state.hidden.text", { causes: "x" }).text,

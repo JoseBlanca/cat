@@ -24,7 +24,9 @@ answers about chance; the merged answers are `next.merged`; a state
 section 2). Its words revised after the first reader, 3 December 2026:
 the state of genotypes that look alike is "se ven igual" / "they look
 the same", a hiding by epistasis says "another gene", and nine more
-entries of section 4 say the same in plainer words. It
+entries of section 4 say the same in plainer words. On 3 December
+2026, after the owner saw the page, the mark `whiteOverlaps` took the
+finder's own words, without the sentence on the drawing. It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -403,10 +405,15 @@ locus that hides and how:
 | `infer.mark.breedersModel` | Que un gato con las patas blancas por S sea S/w⁺ es el modelo de los criadores, no un resultado: no está comprobado. | That a cat whose white paws come from S is S/w⁺ is the breeders' model, not a finding: it has not been checked. | research 12, Ragdoll, UNVERIFIED |
 | `infer.mark.fromReview` | Que <gene>TYR</gene>, el locus C, decida los ojos bajo W viene de una revisión, no de un recuento de gatos. | That <gene>TYR</gene>, the C locus, sets the eyes under W comes from a review, not from a count of cats. | research 11.3 C [R12] |
 | `infer.mark.suggested` | Los datos sugieren que el otro alelo de W hace más o menos probable que los ojos sean azules, pero no comparan directamente W/W con W/w⁺. | The data suggest that W's other allele changes the odds of blue eyes, but they do not compare W/W with W/w⁺ directly. | research 11.2 KIT [R17] |
+| `infer.mark.whiteOverlaps` | Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. | With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. | research 4.5 [R18]; 7 |
 
-The four marks of an assumption, `dominanceAssumed`, `pairAssumed`,
-`dosageUnshown` and `whiteOverlaps`, keep the cross's words, which say
-nothing of kittens, moved to the shared file (below).
+The marks of an assumption `dominanceAssumed`, `pairAssumed` and
+`dosageUnshown` keep the cross's words, which say nothing of kittens,
+moved to the shared file (below). `whiteOverlaps` has the finder's own,
+`infer.mark.whiteOverlaps`: the shared words end "The drawing shows one
+possible amount", and no drawing of the cat a row speaks of is on the
+screen, as the cross's downloaded file has its own,
+`cross.mark.whiteOverlaps.file`, for the same reason.
 
 **The notes**:
 

@@ -169,9 +169,14 @@ export function noteKey(note: UnitNote): InferKey {
 /**
  * The sentence of a mark: the finder's own, `infer.mark.*`, or one of the
  * four marks of an assumption, in the words the cross shares,
- * `pheno.mark.*` (screen spec, section 4, "The marks").
+ * `pheno.mark.*`, but `whiteOverlaps`, whose shared words speak of a
+ * drawing the finder's rows do not show (screen spec, section 4, "The
+ * marks").
  */
 export function markKey(mark: FinderMark): InferKey {
+  // The shared words of whiteOverlaps end with a sentence on the drawing,
+  // and no drawing of the cat a row speaks of is on the screen.
+  if (mark === "whiteOverlaps") return "infer.mark.whiteOverlaps";
   return isAssumption(mark) ? MARK_KEYS[mark] : `infer.mark.${mark}`;
 }
 
