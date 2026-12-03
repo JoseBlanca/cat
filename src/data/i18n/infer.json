@@ -1,0 +1,866 @@
+{
+  "infer.pageTitle": {
+    "es": "Del gato a los genes · Genética gatuna",
+    "en": "From cat to genes · Cat genetics"
+  },
+  "infer.home": {
+    "es": "Genética gatuna: inicio",
+    "en": "Cat genetics: home"
+  },
+  "infer.title": {
+    "es": "Del gato a los genes",
+    "en": "From cat to genes"
+  },
+  "infer.intro": {
+    "es": "Mira a tu gato, o una foto suya, y responde lo que ves. Tras cada respuesta verás qué dice el pelaje de su {term:genotype} en cada locus, y qué no puede decir, y por qué. Que el pelaje no baste para saber todo el genotipo es parte de lo que se aprende aquí.",
+    "en": "Look at your cat, or a photo of it, and answer what you see. After each answer you will see what the coat says of its {term:genotype} at each locus, and what it cannot say, and why. That the coat is not enough to know the whole genotype is part of what you learn here."
+  },
+  "infer.preparing": {
+    "es": "Preparando las preguntas…",
+    "en": "Preparing the questions…"
+  },
+  "infer.cannotTell": {
+    "es": "No sabría decirlo",
+    "en": "I can't tell"
+  },
+  "infer.answers.heading": {
+    "es": "Tus respuestas",
+    "en": "Your answers"
+  },
+  "infer.answers.item": {
+    "es": "{question}: {answer}",
+    "en": "{question}: {answer}"
+  },
+  "infer.answers.change": {
+    "es": "{question}: {answer}. Cambiar esta respuesta",
+    "en": "{question}: {answer}. Change this answer"
+  },
+  "infer.answers.current": {
+    "es": "Tu respuesta",
+    "en": "Your answer"
+  },
+  "infer.answers.keep": {
+    "es": "Volver a la siguiente pregunta sin cambiar nada",
+    "en": "Back to the next question without changing anything"
+  },
+  "infer.units.heading": {
+    "es": "Lo que el pelaje dice hasta ahora",
+    "en": "What the coat says so far"
+  },
+  "infer.unit.complement": {
+    "es": "Cromosomas sexuales",
+    "en": "Sex chromosomes",
+    "sources": ["research 4.2"]
+  },
+  "infer.q.white.heading": {
+    "es": "¿Tu gato es blanco del todo?",
+    "en": "Is your cat white all over?"
+  },
+  "infer.q.white.short": {
+    "es": "blanco del todo",
+    "en": "white all over"
+  },
+  "infer.q.white.hint": {
+    "es": "Mira todo el pelaje: la cabeza, la cola y las patas.",
+    "en": "Look at the whole coat: the head, the tail and the paws."
+  },
+  "infer.a.white.white": {
+    "es": "Sí, todo blanco",
+    "en": "Yes, white all over",
+    "sources": ["research 2.1", "research 11.3"]
+  },
+  "infer.a.white.notWhite": {
+    "es": "No, tiene algo de color",
+    "en": "No, it has some colour",
+    "sources": ["research 2.1", "research 11.3"]
+  },
+  "infer.q.eyes.heading": {
+    "es": "¿De qué color tiene los ojos?",
+    "en": "What colour are its eyes?"
+  },
+  "infer.q.eyes.short": {
+    "es": "los ojos",
+    "en": "the eyes"
+  },
+  "infer.q.eyes.hint": {
+    "es": "En un gato blanco, los ojos pueden decir algo de un locus que el blanco oculta en el pelo.",
+    "en": "In a white cat, the eyes can tell something of a locus that the white hides in the coat.",
+    "sources": ["research 2.1", "research 2.2", "research 11.3", "R12"]
+  },
+  "infer.a.eyes.bothBlue": {
+    "es": "Los dos azules",
+    "en": "Both blue",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "infer.a.eyes.odd": {
+    "es": "Uno azul y el otro no",
+    "en": "One blue, the other not",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "infer.a.eyes.neitherBlue": {
+    "es": "Ninguno azul: dorados, verdes, cobrizos o aguamarina",
+    "en": "Neither blue: gold, green, copper or aqua",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "infer.q.sex.heading": {
+    "es": "¿Es hembra o macho?",
+    "en": "Is it female or male?"
+  },
+  "infer.q.sex.short": {
+    "es": "el sexo",
+    "en": "the sex"
+  },
+  "infer.q.sex.hint": {
+    "es": "El dibujo no muestra el sexo, así que esta pregunta no tiene imágenes.",
+    "en": "The drawing does not show the sex, so this question has no pictures."
+  },
+  "infer.a.sex.female": {
+    "es": "Hembra",
+    "en": "Female",
+    "sources": ["research 4.2"]
+  },
+  "infer.a.sex.male": {
+    "es": "Macho",
+    "en": "Male",
+    "sources": ["research 4.2"]
+  },
+  "infer.symbol.female": {
+    "es": "♀",
+    "en": "♀"
+  },
+  "infer.symbol.male": {
+    "es": "♂",
+    "en": "♂"
+  },
+  "infer.q.orange.heading": {
+    "es": "¿Dónde tiene el pelo rojo o crema?",
+    "en": "Where is its coat red or cream?"
+  },
+  "infer.q.orange.short": {
+    "es": "el rojo",
+    "en": "the red"
+  },
+  "infer.q.orange.hint": {
+    "es": "Los genetistas llaman naranja a este color: el rojo de un gato atigrado rojo, o el crema, su versión diluida. En un gato con la cara, las orejas, las patas y la cola más oscuras, el rojo puede verse solo en ellas.",
+    "en": "Geneticists call this colour orange: the red of a red tabby, or cream, its dilute version. On a cat whose face, ears, paws and tail are darker, the red may show on them alone.",
+    "sources": ["research 1.2", "R1", "R2", "research 2.2"]
+  },
+  "infer.a.orange.none": {
+    "es": "En ninguna parte",
+    "en": "Nowhere",
+    "sources": ["research 1.2", "research 4.2"]
+  },
+  "infer.a.orange.full": {
+    "es": "Por todo el cuerpo: es rojo o crema",
+    "en": "All over: it is red or cream",
+    "sources": ["research 1.2", "research 4.2"]
+  },
+  "infer.a.orange.patches": {
+    "es": "En manchas, junto a manchas de otro color: es carey, o calicó si además tiene blanco",
+    "en": "In patches, beside patches of another colour: a tortoiseshell, or a calico if it also has white",
+    "sources": ["research 1.2", "R1", "R2", "research 4.2"]
+  },
+  "infer.q.points.heading": {
+    "es": "¿Tiene la cara, las orejas, las patas y la cola más oscuras que el cuerpo?",
+    "en": "Are its face, ears, paws and tail darker than its body?"
+  },
+  "infer.q.points.short": {
+    "es": "las puntas",
+    "en": "the points"
+  },
+  "infer.q.points.hint": {
+    "es": "Compara con las imágenes: las razas solo son ejemplos, y tu gato no tiene por qué ser de raza.",
+    "en": "Compare with the pictures: the breeds are only examples, and your cat need not be of any breed."
+  },
+  "infer.a.points.full": {
+    "es": "No: el mismo color en todo el cuerpo",
+    "en": "No: the same colour all over the body",
+    "sources": ["research 2.2"]
+  },
+  "infer.a.points.sepia": {
+    "es": "Apenas un poco más oscuras, ojos dorados, como un burmés",
+    "en": "Only a little darker, gold eyes, as in a Burmese",
+    "sources": ["research 2.2"]
+  },
+  "infer.a.points.mink": {
+    "es": "Algo más oscuras, ojos aguamarina, como un tonquinés",
+    "en": "Somewhat darker, aqua eyes, as in a Tonkinese",
+    "sources": ["research 2.2"]
+  },
+  "infer.a.points.point": {
+    "es": "Mucho más oscuras, ojos azules, como un siamés",
+    "en": "Much darker, blue eyes, as in a Siamese",
+    "sources": ["research 2.2"]
+  },
+  "infer.a.points.minkOrSepia": {
+    "es": "Algo más oscuras, y no sé si como un tonquinés o como un burmés",
+    "en": "Somewhat darker, and I can't tell whether as in a Tonkinese or a Burmese",
+    "sources": ["research 2.2"]
+  },
+  "infer.a.points.sepiaOrNone": {
+    "es": "Quizá un poco más oscuras: no sé si como un burmés o nada",
+    "en": "Perhaps a little darker: I can't tell whether as in a Burmese or not at all",
+    "sources": ["research 2.2"]
+  },
+  "infer.q.colour.heading": {
+    "es": "¿De qué color es?",
+    "en": "What colour is it?"
+  },
+  "infer.q.colour.short": {
+    "es": "el color",
+    "en": "the colour"
+  },
+  "infer.q.colour.hint": {
+    "es": "Los colores intensos son negro, chocolate y canela; los diluidos, más claros y apagados, son azul, lila y <en>fawn</en>.",
+    "en": "The dense colours are black, chocolate and cinnamon; the dilute ones, paler and greyer, are blue, lilac and fawn.",
+    "sources": ["research 1.1", "research 1.2", "research 3.2", "research 10.6"]
+  },
+  "infer.q.colour.hint.full": {
+    "es": "El rojo es el color intenso; el crema, su versión diluida, más clara.",
+    "en": "Red is the dense colour; cream, its dilute version, is paler.",
+    "sources": ["research 11.3", "research 3.2"]
+  },
+  "infer.q.colour.hint.patches": {
+    "es": "Mira las manchas que no son rojas ni crema: su color decide también el de las otras.",
+    "en": "Look at the patches that are not red or cream: their colour decides the others' too.",
+    "sources": ["research 11.3"]
+  },
+  "infer.q.colour.hint.points": {
+    "es": "En un gato con puntas, mira el color de las puntas. El negro se ve en ellas marrón muy oscuro.",
+    "en": "On a cat with points, look at the colour of the points. Black looks very dark brown on them.",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "infer.a.colour.black": {
+    "es": "Negro",
+    "en": "Black",
+    "sources": ["research 1.2", "research 3.2"]
+  },
+  "infer.a.colour.blue": {
+    "es": "Azul (gris)",
+    "en": "Blue (grey)",
+    "sources": ["research 1.2", "research 3.2"]
+  },
+  "infer.a.colour.chocolate": {
+    "es": "Chocolate",
+    "en": "Chocolate",
+    "sources": ["research 1.2", "research 3.2"]
+  },
+  "infer.a.colour.lilac": {
+    "es": "Lila (gris rosado)",
+    "en": "Lilac (pinkish grey)",
+    "sources": ["research 1.2", "research 3.2"]
+  },
+  "infer.a.colour.cinnamon": {
+    "es": "Canela",
+    "en": "Cinnamon",
+    "sources": ["research 1.2", "research 3.2"]
+  },
+  "infer.a.colour.fawn": {
+    "es": "<en>Fawn</en> (beis rosado)",
+    "en": "Fawn (pinkish beige)",
+    "sources": ["research 1.2", "research 3.2"]
+  },
+  "infer.a.colour.red": {
+    "es": "Rojo",
+    "en": "Red",
+    "sources": ["research 3.2", "research 11.3"]
+  },
+  "infer.a.colour.cream": {
+    "es": "Crema",
+    "en": "Cream",
+    "sources": ["research 3.2", "research 11.3"]
+  },
+  "infer.a.colour.patches": {
+    "es": "{colour} y {orange}",
+    "en": "{colour} and {orange}",
+    "sources": ["research 3.2", "research 11.3"]
+  },
+  "infer.q.tabby.heading": {
+    "es": "¿Es atigrado o de un solo color?",
+    "en": "Is it a tabby, or one colour?"
+  },
+  "infer.q.tabby.short": {
+    "es": "atigrado o liso",
+    "en": "tabby or one colour"
+  },
+  "infer.q.tabby.hint": {
+    "es": "Un atigrado tiene rayas, motas o pelos con bandas de color, como los de un conejo.",
+    "en": "A tabby has stripes, spots, or hairs banded in colour like a rabbit's.",
+    "sources": ["research 11.3", "R13"]
+  },
+  "infer.q.tabby.hint.patches": {
+    "es": "Mira las manchas que no son rojas ni crema: en las rojas se ve siempre el dibujo.",
+    "en": "Look at the patches that are not red or cream: the red ones always show a pattern.",
+    "sources": ["research 11.3", "R2", "R28"]
+  },
+  "infer.q.tabby.hint.points": {
+    "es": "Mira las puntas: un gato con puntas atigradas es un <en>lynx point</en>.",
+    "en": "Look at the points: a cat with striped points is a lynx point.",
+    "sources": ["research 3.1"]
+  },
+  "infer.a.tabby.tabby": {
+    "es": "Atigrado: rayas, motas o pelos con bandas",
+    "en": "Tabby: stripes, spots or banded hairs",
+    "sources": ["research 11.3", "R13"]
+  },
+  "infer.a.tabby.oneColour": {
+    "es": "De un solo color, sin dibujo",
+    "en": "One colour, with no pattern",
+    "sources": ["research 11.3", "R13"]
+  },
+  "infer.a.tabby.shaded": {
+    "es": "Blanco o plateado, con solo la punta del pelo oscura: sombreado o chinchilla",
+    "en": "White or silver, with only the tips of the hairs dark: shaded or chinchilla",
+    "sources": ["research 9.6", "research 11.3", "R12"]
+  },
+  "infer.q.pattern.heading": {
+    "es": "¿Qué dibujo tiene?",
+    "en": "Which pattern does it have?"
+  },
+  "infer.q.pattern.short": {
+    "es": "el dibujo",
+    "en": "the pattern"
+  },
+  "infer.q.pattern.hint.orangePatches": {
+    "es": "Mira las manchas rojas o crema: en ellas se ve el dibujo.",
+    "en": "Look at the red or cream patches: the pattern shows there.",
+    "sources": ["research 11.3", "R2"]
+  },
+  "infer.a.pattern.mackerel": {
+    "es": "Rayado: rayas finas y paralelas, como un tigre",
+    "en": "Mackerel: thin parallel stripes, like a tiger's",
+    "sources": ["research 2.1", "research 1.2", "research 11.3", "R14"]
+  },
+  "infer.a.pattern.blotched": {
+    "es": "Clásico: grandes remolinos en los costados",
+    "en": "Classic: large swirls on the sides",
+    "sources": ["research 2.1", "research 1.2", "research 11.3", "R14"]
+  },
+  "infer.a.pattern.spotted": {
+    "es": "Moteado: motas por el cuerpo",
+    "en": "Spotted: spots over the body",
+    "sources": ["research 1.2", "research 11.3", "R16"]
+  },
+  "infer.a.pattern.ticked": {
+    "es": "<en>Ticked</en>: sin rayas en el cuerpo, cada pelo con bandas",
+    "en": "Ticked: no stripes on the body, each hair banded",
+    "sources": ["research 1.2", "research 11.3", "R14"]
+  },
+  "infer.a.pattern.tickedResidual": {
+    "es": "<en>Ticked</en>, con barras en las patas y la cola",
+    "en": "Ticked, with bars on the legs and tail",
+    "sources": ["research 2.1", "research 1.2"]
+  },
+  "infer.a.pattern.mackerelOrSpotted": {
+    "es": "Rayas rotas en trozos: rayado o moteado, no sé cuál",
+    "en": "Stripes broken into bars: mackerel or spotted, I can't tell which",
+    "sources": ["research 11.3", "R16"]
+  },
+  "infer.q.roots.heading": {
+    "es": "¿Tiene blanca la base del pelo?",
+    "en": "Are the roots of its hairs white?"
+  },
+  "infer.q.roots.short": {
+    "es": "la base del pelo",
+    "en": "the roots of the hair"
+  },
+  "infer.q.roots.hint": {
+    "es": "Separa el pelo del lomo con los dedos y mira junto a la piel. Un gato plateado tiene la base del pelo blanca, y también un humo, que es un gato de un solo color con la base blanca.",
+    "en": "Part the fur on its back with your fingers and look next to the skin. A silver cat has white roots, and so does a smoke, a cat of one colour with white roots.",
+    "sources": ["research 1.2", "research 2.1", "research 3.1"]
+  },
+  "infer.a.roots.white": {
+    "es": "Sí: la base es blanca o plateada",
+    "en": "Yes: the roots are white or silvery",
+    "sources": ["research 1.2", "research 2.1"]
+  },
+  "infer.a.roots.notWhite": {
+    "es": "No: el pelo tiene color hasta la piel",
+    "en": "No: the hair is coloured down to the skin",
+    "sources": ["research 1.2", "research 2.1"]
+  },
+  "infer.q.whiteSpotting.heading": {
+    "es": "¿Cuánto blanco tiene?",
+    "en": "How much white does it have?"
+  },
+  "infer.q.whiteSpotting.short": {
+    "es": "el blanco",
+    "en": "the white"
+  },
+  "infer.q.whiteSpotting.hint": {
+    "es": "Si el blanco forma un dibujo con nombre, un medallón en el pecho, un esmoquin, una máscara, cuenta solo cuánto blanco hay: aquí no se modela dónde está.",
+    "en": "If the white makes a shape with a name, a locket on the chest, a tuxedo, a mask, count only how much white there is: where it lies is not modelled here.",
+    "sources": ["research 4.5", "R18"]
+  },
+  "infer.a.whiteSpotting.none": {
+    "es": "Nada de blanco",
+    "en": "No white at all",
+    "sources": ["research 1.2", "research 11.2", "R17"]
+  },
+  "infer.a.whiteSpotting.paws": {
+    "es": "Solo las patas blancas, como guantes o calcetines",
+    "en": "White paws only, like gloves or socks",
+    "sources": ["research 3.2", "research 12"]
+  },
+  "infer.a.whiteSpotting.little": {
+    "es": "Un poco: en el pecho, la tripa o una mancha en la garganta",
+    "en": "A little: on the chest, the belly, or a spot on the throat",
+    "sources": ["research 3.2", "research 4.5", "R18"]
+  },
+  "infer.a.whiteSpotting.half": {
+    "es": "Más o menos la mitad del cuerpo",
+    "en": "About half the body",
+    "sources": ["research 3.2", "research 4.5", "R18"]
+  },
+  "infer.a.whiteSpotting.mostly": {
+    "es": "Casi todo blanco, con color solo en la cabeza y la cola",
+    "en": "Mostly white, with colour only on the head and tail",
+    "sources": ["research 3.2", "research 4.5", "R18"]
+  },
+  "infer.q.hair.heading": {
+    "es": "¿Tiene el pelo corto o largo?",
+    "en": "Is its hair short or long?"
+  },
+  "infer.q.hair.short": {
+    "es": "el pelo",
+    "en": "the hair"
+  },
+  "infer.a.hair.short": {
+    "es": "Corto",
+    "en": "Short",
+    "sources": ["research 1.2", "research 11.2", "R21"]
+  },
+  "infer.a.hair.long": {
+    "es": "Largo",
+    "en": "Long",
+    "sources": ["research 1.2", "research 11.2", "R21"]
+  },
+  "infer.state.notYetAsked": {
+    "es": "aún no preguntado",
+    "en": "not asked yet"
+  },
+  "infer.state.notYetAsked.text": {
+    "es": "«{question}» puede decir más.",
+    "en": "“{question}” may tell more."
+  },
+  "infer.state.known": {
+    "es": "conocido",
+    "en": "known"
+  },
+  "infer.state.known.text": {
+    "es": "{genotype}",
+    "en": "{genotype}"
+  },
+  "infer.state.oneAllele": {
+    "es": "un alelo conocido",
+    "en": "one allele known"
+  },
+  "infer.state.oneAllele.text": {
+    "es": "{genotype}. La raya, –, está en lugar del segundo alelo, que no se ve: un alelo {term:dominant} se ve sea cual sea el otro, así que el pelaje no dice cuál es.",
+    "en": "{genotype}. The dash, –, stands for the second allele, which does not show: a {term:dominant} allele shows whatever its partner is, so the coat cannot say what the partner is.",
+    "sources": ["research 1.2"]
+  },
+  "infer.state.oneAllele.pairs": {
+    "es": "{genotype}. Todos estos genotipos llevan el mismo alelo {term:dominant}, y el pelaje no dice cuál es el otro.",
+    "en": "{genotype}. All these genotypes carry the same {term:dominant} allele, and the coat cannot say what the other is.",
+    "sources": ["research 1.2"]
+  },
+  "infer.state.hidden": {
+    "es": "oculto",
+    "en": "hidden"
+  },
+  "infer.state.hidden.text": {
+    "es": "Oculto por {term:epistasis}: {causes}.",
+    "en": "Hidden by {term:epistasis}: {causes}."
+  },
+  "infer.state.overlap": {
+    "es": "los aspectos se solapan",
+    "en": "the looks overlap"
+  },
+  "infer.state.overlap.text": {
+    "es": "{genotype}. {reason}",
+    "en": "{genotype}. {reason}"
+  },
+  "infer.state.couldNotTell": {
+    "es": "no pudiste decirlo",
+    "en": "you could not tell"
+  },
+  "infer.state.couldNotTell.text": {
+    "es": "{genotype}. Respondiste «No sabría decirlo» a «{question}»; otra mirada al gato puede responderlo.",
+    "en": "{genotype}. You answered “I can't tell” to “{question}”; another look at the cat may answer it."
+  },
+  "infer.state.couldNotTell.shaded": {
+    "es": "{genotype}. Respondiste «sombreado o chinchilla», y este sitio no modela las puntas oscuras del pelo, así que no puede decir si debajo hay un atigrado ni qué dibujo tiene.",
+    "en": "{genotype}. You answered “shaded or chinchilla”, and this site does not model the dark tips of the hair, so it cannot tell whether there is a tabby underneath, nor its pattern.",
+    "sources": ["research 9.6"]
+  },
+  "infer.cause.kit": {
+    "es": "W en <gene>KIT</gene> hace blanco el pelaje digan lo que digan los demás loci (los 33 gatos con W de un estudio eran blancos); se propone que impide que las células de pigmento lleguen a la piel",
+    "en": "W at <gene>KIT</gene> makes the coat white whatever the other loci say (all 33 cats with W in one study were white); it is proposed that it keeps the pigment cells from reaching the skin",
+    "sources": ["research 11.3", "research 11.2", "R17"]
+  },
+  "infer.cause.albino": {
+    "es": "c/c en C no fabrica tirosinasa, la enzima que inicia los dos pigmentos, y el gato es albino",
+    "en": "c/c at C makes no tyrosinase, the enzyme that starts both pigments, so the cat is albino",
+    "sources": ["research 11.3", "R8"]
+  },
+  "infer.cause.solidHidesPattern": {
+    "es": "a/a en A oculta el dibujo donde el pelo no es rojo: las rayas están, pero oscuras sobre un fondo igual de oscuro",
+    "en": "a/a at A hides the pattern where the coat is not red: the stripes are there, but dark on a ground just as dark",
+    "sources": ["research 11.3", "R13"]
+  },
+  "infer.cause.orangeHidesB": {
+    "es": "el naranja oculta B: B solo cambia el pigmento oscuro, y un gato todo rojo fabrica pigmento rojo",
+    "en": "orange hides B: B changes only the dark pigment, and a cat red all over makes red pigment",
+    "sources": ["research 11.3"]
+  },
+  "infer.cause.orangeHidesA": {
+    "es": "el naranja oculta A: actúa después del gen agutí, que decide entre pelo con bandas y pelo liso, así que en un gato todo rojo A no cambia nada",
+    "en": "orange hides A: it acts after the agouti gene, which decides between banded and plain hair, so on a cat red all over A changes nothing",
+    "sources": ["research 11.3", "R2", "R28"]
+  },
+  "infer.cause.tickedHidesT": {
+    "es": "Ti<sup>A</sup>/Ti<sup>A</sup> oculta T: el rayado o el clásico solo se ven en un gato sin <en>ticked</en>",
+    "en": "Ti<sup>A</sup>/Ti<sup>A</sup> hides T: mackerel or classic shows only on a cat that is not ticked",
+    "sources": ["research 11.3", "R14"]
+  },
+  "infer.cause.tickedHidesSp": {
+    "es": "Ti<sup>A</sup>/Ti<sup>A</sup> oculta Sp",
+    "en": "Ti<sup>A</sup>/Ti<sup>A</sup> hides Sp",
+    "sources": ["research 11.3"]
+  },
+  "infer.cause.residualHidesTAndSp": {
+    "es": "Ti<sup>A</sup>/Ti⁺ deja solo barras en las patas y la cola, y este sitio las dibuja igual con cualquier genotipo de {locus}",
+    "en": "Ti<sup>A</sup>/Ti⁺ leaves only bars on the legs and tail, and this site draws them the same with any genotype at {locus}",
+    "sources": ["research 2.1"]
+  },
+  "infer.cause.blotchedHidesSp": {
+    "es": "el atigrado clásico oculta Sp: este sitio supone que Sp solo rompe en motas las rayas del rayado",
+    "en": "classic tabby hides Sp: this site assumes that Sp only breaks the stripes of a mackerel tabby into spots",
+    "sources": ["research 11.4", "research 1.2"]
+  },
+  "infer.reason.whiteAmount": {
+    "es": "La cantidad de blanco depende en parte del azar y de genes que no modelamos: con una copia de S el gato suele tener menos blanco que con dos, pero los dos grupos se solapan mucho.",
+    "en": "The amount of white depends partly on chance and on genes we don't model: with one copy of S a cat usually has less white than with two, but the two groups overlap widely.",
+    "sources": ["research 4.5", "R18", "research 11.2", "R17"]
+  },
+  "infer.reason.paws": {
+    "es": "Unas patas blancas pueden venir de dos alelos w<sup>g</sup>, como los guantes del sagrado de Birmania, o quizá de un poco de blanco por S, con una copia o, rara vez, con dos: la mayoría de los ragdoll llevan S, pero no se ha medido qué genotipo da sus patas blancas.",
+    "en": "White paws can come from two w<sup>g</sup> alleles, as the gloves of the Birman do, or perhaps from a little white by S, with one copy or, rarely, two: most Ragdolls carry S, but which genotype gives their white paws has not been measured.",
+    "sources": ["research 12", "research 3.2"]
+  },
+  "infer.reason.whiteEyes": {
+    "es": "En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina.",
+    "en": "In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua.",
+    "sources": ["research 2.1", "research 11.3", "R12", "research 11.2", "R17"]
+  },
+  "infer.reason.merged": {
+    "es": "Elegiste una respuesta que vale por dos imágenes, porque un gato real puede parecerse a las dos.",
+    "en": "You chose an answer that stands for two pictures, because a real cat can look like either.",
+    "sources": ["research 2.2", "research 11.3", "R16"]
+  },
+  "infer.reason.silverOrSmoke": {
+    "es": "En un gato rojo o crema con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales.",
+    "en": "On a red or cream cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike.",
+    "sources": ["research 3.1"]
+  },
+  "infer.reason.albinoAndW": {
+    "es": "Un gato albino es blanco lleve o no W en <gene>KIT</gene>, así que su pelaje no dice si lo lleva.",
+    "en": "An albino cat is white whether or not it carries W at <gene>KIT</gene>, so its coat cannot say which.",
+    "sources": ["research 2.1"]
+  },
+  "infer.reason.sameLook": {
+    "es": "Estos genotipos dan gatos que se ven iguales.",
+    "en": "These genotypes give cats that look the same."
+  },
+  "infer.mark.inferred": {
+    "es": "Se deduce de lo que se sabe; no se encontró ningún estudio que lo compruebe comparando gatos.",
+    "en": "Inferred from what is known; no study was found that checks it by comparing cats.",
+    "sources": ["research 11"]
+  },
+  "infer.mark.classical": {
+    "es": "Viene de estudios de cría clásicos, anteriores al ADN.",
+    "en": "It comes from classical breeding studies, made before DNA.",
+    "sources": ["research 11.3"]
+  },
+  "infer.mark.unverified": {
+    "es": "No se encontró ninguna fuente que lo muestre.",
+    "en": "No source was found that shows it.",
+    "sources": ["research 11.5"]
+  },
+  "infer.mark.stated": {
+    "es": "La fuente lo afirma sin dar el recuento de gatos que lo muestre.",
+    "en": "The source states it without the count of cats that would show it.",
+    "sources": ["research 11.3"]
+  },
+  "infer.mark.assumed": {
+    "es": "Lo supone este sitio para poder dibujar el gato.",
+    "en": "This site assumes it, so as to draw the cat.",
+    "sources": ["research 2.1", "research 11.4"]
+  },
+  "infer.mark.breedersModel": {
+    "es": "Que un gato con las patas blancas por S sea S/w⁺ es el modelo de los criadores, no un resultado: no está comprobado.",
+    "en": "That a mitted cat with S is S/w⁺ is the breeders' model, not a finding: it has not been checked.",
+    "sources": ["research 12"]
+  },
+  "infer.mark.fromReview": {
+    "es": "Que <gene>TYR</gene>, el locus C, decida los ojos bajo W viene de una revisión, no de un recuento de gatos.",
+    "en": "That <gene>TYR</gene>, the C locus, sets the eyes under W comes from a review, not from a count of cats.",
+    "sources": ["research 11.3", "R12"]
+  },
+  "infer.mark.suggested": {
+    "es": "Los datos lo sugieren, pero no comparan directamente W/W con W/w⁺.",
+    "en": "The data suggest it, but do not compare W/W with W/w⁺ directly.",
+    "sources": ["research 11.2", "R17"]
+  },
+  "infer.note.sWithoutWhite": {
+    "es": "Casi siempre: en un estudio, 3 de 96 gatos con S no tenían nada de blanco.",
+    "en": "Almost always: in one study, 3 of 96 cats with S had no white at all.",
+    "sources": ["research 11.2", "R17"]
+  },
+  "infer.note.wgWithoutGloves": {
+    "es": "Y no siempre se ven los guantes: 18 de 84 cartujos eran w<sup>g</sup>/w<sup>g</sup> sin guantes.",
+    "en": "Nor do gloves always show: 18 of 84 Chartreux were w<sup>g</sup>/w<sup>g</sup> without gloves.",
+    "sources": ["research 12", "R87"]
+  },
+  "infer.note.mostMalesXY": {
+    "es": "La mayoría de los machos son XY.",
+    "en": "Most males are XY.",
+    "sources": ["research 4.2"]
+  },
+  "infer.note.tortieMale": {
+    "es": "Un macho carey necesita dos X distintos. En este modelo es XXY; en los gatos reales la mayoría son {term:chimera:plural} XX/XY: de 11 machos carey estudiados, 6 eran quimeras o mosaicos y 2 eran XXY.",
+    "en": "A tortoiseshell male needs two different X chromosomes. In this model he is XXY; in real cats most are XX/XY {term:chimera:plural}: of 11 tortoiseshell males studied, 6 were chimeras or mosaics and 2 were XXY.",
+    "sources": ["research 4.2", "R25"]
+  },
+  "infer.note.twoSRare": {
+    "es": "Con dos copias de S tan poco blanco es raro: en un estudio, 2 de 42 gatos S/S no tenían nada de blanco, y este sitio dibuja un gato S/S con solo un poco de blanco, en el pecho o la tripa, en 4 de cada 100, una cifra ilustrativa.",
+    "en": "So little white with two copies of S is rare: in one study, 2 of 42 S/S cats had no white at all, and this site draws an S/S cat with only a little white, on the chest or the belly, in 4 of every 100, an illustrative figure.",
+    "sources": ["research 11.2", "R17"]
+  },
+  "infer.note.eyeOdds": {
+    "es": "El otro alelo de W no se ve en el pelo, pero cambia la probabilidad de que los ojos sean azules y de que el gato sea sordo.",
+    "en": "W's other allele does not show in the coat, but it changes the odds of blue eyes and of deafness.",
+    "sources": ["research 11.2", "research 4.1", "R17"]
+  },
+  "infer.explanations.intro": {
+    "es": "Tus respuestas encajan con más de una explicación, y nada de lo que se ve las distingue.",
+    "en": "Your answers fit more than one explanation, and nothing a person can see tells them apart."
+  },
+  "infer.explanations.whiteOrAlbino": {
+    "es": "Puede ser blanco por W en <gene>KIT</gene> o albino por c/c en C: unos ojos azules encajan con los dos.",
+    "en": "It can be white because of W at <gene>KIT</gene>, or albino because of c/c at C: blue eyes fit both.",
+    "sources": ["research 2.1", "research 11.3"]
+  },
+  "infer.explanations.anyCoat": {
+    "es": "Respondiste «No sabría decirlo» a si es blanco del todo: puede ser blanco, albino o tener color, y cada locus se muestra para los tres casos.",
+    "en": "You answered “I can't tell” to whether it is white all over: it may be white, albino or coloured, and each locus is shown for the three.",
+    "sources": ["research 2.1", "research 11.3"]
+  },
+  "infer.explanation.white": {
+    "es": "Si es blanco por W en <gene>KIT</gene>",
+    "en": "If it is white because of W at <gene>KIT</gene>",
+    "sources": ["research 2.1", "research 11.3"]
+  },
+  "infer.explanation.albino": {
+    "es": "Si es albino, por c/c en C",
+    "en": "If it is albino, because of c/c at C",
+    "sources": ["research 2.1", "research 11.3"]
+  },
+  "infer.explanation.coloured": {
+    "es": "Si su pelaje tiene color",
+    "en": "If its coat has colour"
+  },
+  "infer.last.heading": {
+    "es": "Lo que el pelaje dice, y lo que no puede decir",
+    "en": "What the coat tells, and what it cannot"
+  },
+  "infer.last.cat": {
+    "es": "Un gato que encaja con tus respuestas: {description}. Tu gato puede ser distinto en lo que no se preguntó.",
+    "en": "A cat that fits your answers: {description}. Yours may differ in what was not asked."
+  },
+  "infer.last.cat.female": {
+    "es": "Una gata que encaja con tus respuestas: {description}. Tu gata puede ser distinta en lo que no se preguntó.",
+    "en": "A cat that fits your answers: {description}. Yours may differ in what was not asked."
+  },
+  "infer.last.told": {
+    "es": "Lo que el pelaje dijo",
+    "en": "What the coat told"
+  },
+  "infer.last.toldItem": {
+    "es": "{unit}: {genotype}",
+    "en": "{unit}: {genotype}"
+  },
+  "infer.last.couldNot": {
+    "es": "Lo que el pelaje no puede decir, y por qué",
+    "en": "What the coat cannot tell, and why"
+  },
+  "infer.last.epistasis": {
+    "es": "Ocultos por {term:epistasis}",
+    "en": "Hidden by {term:epistasis}"
+  },
+  "infer.last.dominance": {
+    "es": "Ocultos por la dominancia",
+    "en": "Hidden by dominance"
+  },
+  "infer.last.dominance.text": {
+    "es": "En {loci} se ve un alelo {term:dominant}; el otro, el que ocupa la raya, no se ve.",
+    "en": "At {loci} a {term:dominant} allele shows; the other, the one the dash stands for, does not.",
+    "sources": ["research 1.2"]
+  },
+  "infer.last.overlap": {
+    "es": "Aspectos que se solapan",
+    "en": "Looks that overlap"
+  },
+  "infer.last.overlapItem": {
+    "es": "{unit}: {genotype}. {reason}",
+    "en": "{unit}: {genotype}. {reason}"
+  },
+  "infer.last.couldNotTell": {
+    "es": "Lo que no pudiste decir",
+    "en": "What you could not tell"
+  },
+  "infer.last.couldNotTell.text": {
+    "es": "{loci}: otra mirada al gato puede decirlo.",
+    "en": "{loci}: another look at the cat may tell."
+  },
+  "infer.last.learnMore": {
+    "es": "Para saber más",
+    "en": "To learn more"
+  },
+  "infer.last.learnMore.cross": {
+    "es": "Las crías de un cruce muestran alelos que el padre o la madre ocultan.",
+    "en": "The kittens of a cross show alleles that a parent hides.",
+    "sources": ["research 11.3"]
+  },
+  "infer.last.learnMore.crossLink": {
+    "es": "Probar un cruce",
+    "en": "Try a cross"
+  },
+  "infer.last.learnMore.dna": {
+    "es": "En {loci} se conoce el cambio en el ADN que hace cada alelo, así que el genotipo puede leerse en el ADN del gato.",
+    "en": "At {loci} the change in the DNA that makes each allele is known, so the genotype can be read from the cat's DNA.",
+    "sources": ["research 1.1"]
+  },
+  "infer.last.outside": {
+    "es": "Lo que este sitio no modela",
+    "en": "What this site does not model"
+  },
+  "infer.last.outside.intro": {
+    "es": "Todo esto vale dentro de los once loci de este sitio. Un gato real puede llevar genes que no modelamos:",
+    "en": "All of this holds within this site's eleven loci. A real cat can carry genes we don't model:"
+  },
+  "infer.last.outside.spotting": {
+    "es": "manchas blancas sin S: en un estudio, 1 de 94 gatos con manchas blancas no llevaba S;",
+    "en": "white spotting without S: in one study, 1 of 94 white-spotted cats did not carry S;",
+    "sources": ["research 1.2", "R17"]
+  },
+  "infer.last.outside.silver": {
+    "es": "gatos plateados sin las variantes que busca la prueba comercial de plateado;",
+    "en": "silver cats without the variants the commercial silver test looks for;",
+    "sources": ["research 1.2", "R12"]
+  },
+  "infer.last.outside.rosettes": {
+    "es": "las rosetas de un bengalí;",
+    "en": "the rosettes of a Bengal;",
+    "sources": ["research 12"]
+  },
+  "infer.last.outside.tipping": {
+    "es": "las puntas oscuras del pelo de un sombreado o un chinchilla, que podría explicar otro gen, <gene>CORIN</gene>;",
+    "en": "the dark tips of a shaded or chinchilla cat, which another gene, <gene>CORIN</gene>, may explain;",
+    "sources": ["research 9.6"]
+  },
+  "infer.last.outside.chimera": {
+    "es": "un macho carey que es una quimera y no XXY;",
+    "en": "a tortoiseshell male that is a chimera, not XXY;",
+    "sources": ["research 4.2"]
+  },
+  "infer.last.outside.whiteShape": {
+    "es": "dónde está el blanco, un medallón o un esmoquin: aquí solo cuenta cuánto hay;",
+    "en": "where the white lies, a locket or a tuxedo: here only how much there is counts;",
+    "sources": ["research 4.5"]
+  },
+  "infer.last.outside.eyes": {
+    "es": "el color de los ojos de un gato con color, que depende de muchos genes;",
+    "en": "the eye colour of a coloured cat, which depends on many genes;",
+    "sources": ["research 2.2"]
+  },
+  "infer.last.outside.warmth": {
+    "es": "lo cálido que es el rojo de su pelo, que también depende de muchos genes.",
+    "en": "how warm the red of its coat is, which also depends on many genes.",
+    "sources": ["research 7"]
+  },
+  "infer.last.again": {
+    "es": "Empezar con otro gato",
+    "en": "Start with another cat"
+  },
+  "infer.last.cause.kit": {
+    "es": "W en <gene>KIT</gene> oculta {loci}: un gato blanco tiene un genotipo de color completo, pero su pelaje no lo muestra.",
+    "en": "W at <gene>KIT</gene> hides {loci}: a white cat has a full colour genotype, but its coat does not show it.",
+    "sources": ["research 11.3", "R12", "R17"]
+  },
+  "infer.last.cause.albino": {
+    "es": "c/c en C oculta {loci}: un albino tiene un genotipo de color como cualquier gato, pero no puede fabricar pigmento para mostrarlo.",
+    "en": "c/c at C hides {loci}: an albino has a colour genotype like any other cat, but cannot make pigment to show it.",
+    "sources": ["research 11.3"]
+  },
+  "infer.last.cause.solidHidesPattern": {
+    "es": "a/a oculta {loci}: un gato de un solo color sigue teniendo un genotipo de atigrado; las rayas están, oscuras sobre oscuro.",
+    "en": "a/a hides {loci}: a cat of one colour still has a tabby genotype; the stripes are there, dark on dark.",
+    "sources": ["research 11.3", "R13"]
+  },
+  "infer.last.cause.orangeHidesB": {
+    "es": "El naranja oculta {loci}: un gato rojo puede llevar chocolate sin mostrarlo; una hermana carey con el mismo alelo lo mostraría en sus manchas oscuras.",
+    "en": "Orange hides {loci}: a red cat can carry chocolate without showing it; a tortoiseshell sister with the same allele would show it in her dark patches.",
+    "sources": ["research 11.3"]
+  },
+  "infer.last.cause.orangeHidesA": {
+    "es": "El naranja oculta {loci}: actúa después del gen agutí, así que un gato rojo muestra sus rayas sea A/– o a/a.",
+    "en": "Orange hides {loci}: it acts after the agouti gene, so a red cat shows its stripes whether it is A/– or a/a.",
+    "sources": ["research 11.3", "R2", "R28"]
+  },
+  "infer.last.cause.tickedHidesT": {
+    "es": "El <en>ticked</en> oculta {loci}: un gato <en>ticked</en> sigue teniendo un genotipo de atigrado, que solo se ve en sus crías sin <en>ticked</en>.",
+    "en": "Ticking hides {loci}: a ticked cat still has a tabby genotype, which shows only in its kittens that are not ticked.",
+    "sources": ["research 11.3", "R14"]
+  },
+  "infer.last.cause.tickedHidesSp": {
+    "es": "El <en>ticked</en> oculta {loci}.",
+    "en": "Ticking hides {loci}.",
+    "sources": ["research 11.3"]
+  },
+  "infer.last.cause.residualHidesTAndSp": {
+    "es": "Ti<sup>A</sup>/Ti⁺ oculta {loci}: solo deja barras en las patas y la cola.",
+    "en": "Ti<sup>A</sup>/Ti⁺ hides {loci}: it leaves only bars on the legs and tail.",
+    "sources": ["research 2.1"]
+  },
+  "infer.last.cause.blotchedHidesSp": {
+    "es": "El atigrado clásico oculta {loci}.",
+    "en": "Classic tabby hides {loci}.",
+    "sources": ["research 11.4", "research 1.2"]
+  },
+  "infer.announce.changed": {
+    "es": "Ha cambiado: {list}.",
+    "en": "Changed: {list}."
+  },
+  "infer.announce.unit": {
+    "es": "{unit}, {state}: {genotype}",
+    "en": "{unit}, {state}: {genotype}"
+  },
+  "infer.announce.unitHidden": {
+    "es": "{unit}, {state}",
+    "en": "{unit}, {state}"
+  },
+  "infer.announce.inExplanation": {
+    "es": "{explanation}: {list}",
+    "en": "{explanation}: {list}"
+  },
+  "infer.announce.last": {
+    "es": "No quedan preguntas: aquí está lo que el pelaje dice y lo que no puede decir.",
+    "en": "No questions are left: here is what the coat tells and what it cannot."
+  },
+  "infer.announce.ready": {
+    "es": "Las preguntas están listas.",
+    "en": "The questions are ready."
+  }
+}

@@ -529,6 +529,10 @@
       "es": "quimera",
       "en": "chimera"
     },
+    "plural": {
+      "es": "quimeras",
+      "en": "chimeras"
+    },
     "gloss": {
       "es": "un individuo hecho de dos embriones que se fundieron muy pronto",
       "en": "an individual made of two embryos that fused very early"
