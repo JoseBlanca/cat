@@ -49,7 +49,11 @@ const HELIX_TOP = 20;
 const HELIX_HEIGHT = 200;
 
 /** The decorative SVG of a picture. */
-function Picture({ children }: { readonly children: ReactNode }): ReactElement {
+function Picture({
+  children,
+}: {
+  readonly children?: ReactNode;
+}): ReactElement {
   return (
     <svg
       className={classOf(styles, "picture")}
@@ -122,28 +126,22 @@ function Arrow({
   );
 }
 
-/**
- * A picture of cats, in its box of the picture. One that fails to load
- * is removed, so that the panel stays empty rather than showing the
- * browser's sign of a broken image; the card still works.
- */
+/** A picture of cats, in its box of the drawing; `onError` when it fails to load. */
 function CatImage({
   href,
   x,
   y,
   width,
   height,
+  onError,
 }: {
   readonly href: string;
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
-}): ReactElement | null {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return null;
-  }
+  readonly onError: () => void;
+}): ReactElement {
   return (
     <image
       href={href}
@@ -151,9 +149,7 @@ function CatImage({
       y={y}
       width={width}
       height={height}
-      onError={() => {
-        setFailed(true);
-      }}
+      onError={onError}
     />
   );
 }
@@ -183,7 +179,10 @@ const CAT_TOP = (HEIGHT - CAT_HEIGHT) / 2;
 /**
  * A helix, an arrow and a cat: from genes to the cat, the builder's
  * card; or the reverse, the cat first, for the finder's card, whose cat
- * is mirrored to face the arrow (`pictures/infer.webp`).
+ * is mirrored to face the arrow (`pictures/infer.webp`). When the cat
+ * fails to load, the drawing is empty: no helix and no arrow point at a
+ * cat that is not there, and no browser draws its sign of a broken
+ * image; the panel keeps its size and the card still works.
  */
 export function GenesAndCat({
   cat,
@@ -193,6 +192,13 @@ export function GenesAndCat({
   readonly cat: string;
   readonly order: "genesFirst" | "catFirst";
 }): ReactElement {
+  const [failed, setFailed] = useState(false);
+  const fail = (): void => {
+    setFailed(true);
+  };
+  if (failed) {
+    return <Picture />;
+  }
   if (order === "genesFirst") {
     return (
       <Picture>
@@ -204,6 +210,7 @@ export function GenesAndCat({
           y={CAT_TOP}
           width={CAT_WIDTH}
           height={CAT_HEIGHT}
+          onError={fail}
         />
       </Picture>
     );
@@ -216,6 +223,7 @@ export function GenesAndCat({
         y={CAT_TOP}
         width={CAT_WIDTH}
         height={CAT_HEIGHT}
+        onError={fail}
       />
       <Arrow x1={WIDTH - 176} x2={WIDTH - 110} />
       <CatHelix centre={WIDTH - 62} />
@@ -223,7 +231,10 @@ export function GenesAndCat({
   );
 }
 
-/** The cross's two cats, 396 × 204 units in one picture, with a × between them. */
+/**
+ * The cross's two cats, 396 × 204 units in one picture, with a × between
+ * them; an empty drawing when the picture fails to load, as above.
+ */
 export function CatCrossCat({
   cats,
 }: {
@@ -236,6 +247,10 @@ export function CatCrossCat({
   const x = WIDTH / 2;
   const y = HEIGHT / 2 + 20;
   const r = 11;
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <Picture />;
+  }
   return (
     <Picture>
       <CatImage
@@ -244,6 +259,9 @@ export function CatCrossCat({
         y={top}
         width={width}
         height={height}
+        onError={() => {
+          setFailed(true);
+        }}
       />
       <path
         className={classOf(styles, "line")}

@@ -247,7 +247,7 @@ for (const language of ["es", "en"] as const) {
       expect(widths.scroll).toBeLessThanOrEqual(widths.client);
     });
 
-    test("when the pictures fail to load, each card keeps its panel, its heading and its line, and still works", async ({
+    test("when the pictures fail to load, each card keeps its panel, its heading and its line, and still works; a drawing whose cat failed is empty", async ({
       page,
     }) => {
       await page.route("**/*.webp", (route) => route.abort());
@@ -255,8 +255,14 @@ for (const language of ["es", "en"] as const) {
       const card = page.getByRole("listitem").nth(1);
       const box = await card.locator("svg").boundingBox();
       expect(box?.height ?? 0).toBeGreaterThan(50);
-      // No sign of a broken image is drawn on the panel.
+      // No sign of a broken image is drawn on the panel, and no helix,
+      // arrow or × points at a cat that is not there: the drawings of
+      // the builder's and the cross's cards are empty, the genes' whole.
       await expect(page.locator("image")).toHaveCount(0);
+      const cards = page.getByRole("listitem");
+      await expect(cards.nth(0).locator("svg > *")).toHaveCount(0);
+      await expect(cards.nth(1).locator("svg > *")).toHaveCount(0);
+      await expect(cards.nth(2).locator("svg > *")).not.toHaveCount(0);
       await expect(
         card.getByText(home["home.cross.about"][language]),
       ).toBeVisible();
