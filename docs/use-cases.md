@@ -175,9 +175,10 @@ gives 9:3:4, black, chocolate and albino, a recessive one.
 
 ## The genotype finder
 
-**Draft**, 3 December 2026, with the design
-[`docs/designs/genotype-finder.md`](designs/genotype-finder.md),
-awaiting the owner's approval. The student answers questions about a
+**Approved by the owner on 3 December 2026**, with the design
+[`docs/designs/genotype-finder.md`](designs/genotype-finder.md). The
+page is "From coat to genes" / "Del pelaje a los genes", at
+`/cat_coat/infer/`. The student answers questions about a
 cat they can see, each answer a picture, and after each answer the page
 shows, for the sex chromosomes and each of the eleven loci, what the
 coat so far tells of the genotype and what stays out of reach, and why:
@@ -185,10 +186,11 @@ dominance, epistasis, X-linkage, or two genotypes whose looks overlap.
 It does not name one genotype.
 
 **F1. Find out what a pet's coat says of its genes.** A student looks
-at their own cat, or a photograph of it, and answers a few grids of
-pictures, "which of these looks like your cat?": the coat, the look,
-the colour, the white; and short questions on the sex, the roots of the
-hair and its length. They see O/o and XX follow from a calico, B/– from
+at their own cat, or a photograph of it, and answers a few questions
+of pictures, "which of these looks like your cat?": whether it is white
+all over, the orange, the points, the colour, tabby or one colour, the
+pattern, the white, the hair; and short questions on the sex and the
+roots of the hair. They see O/o and XX follow from a calico, B/– from
 a black coat with the other allele hidden by dominance, and the pattern
 loci hidden by a/a in a solid cat; and that the amount of white does not
 say whether the cat has one copy of S or two. The last screen tells
