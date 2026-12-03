@@ -17,8 +17,7 @@
   list-style: none;
 }
 
-/* The card holds the link's cover, and is outlined when the link has
-   the focus (WCAG 2.2, 2.4.7). */
+/* The card holds the link's cover. */
 .card {
   position: relative;
   display: flex;
@@ -31,17 +30,14 @@
   box-shadow: var(--shadow-card);
 }
 
-.card:focus-within {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
 .title {
   font-size: var(--text-lg);
 }
 
-/* The link covers the whole card, so that a touch anywhere follows it;
-   its own ring is the card's. */
+/* The link covers the whole card, so that a touch anywhere follows it.
+   When the keyboard gives it the focus, its cover draws the ring round
+   the whole card (WCAG 2.2, 2.4.7); a press of the pointer draws none.
+   Not .card:has(:focus-visible), which Firefox 115, the floor, lacks. */
 .link::after {
   content: "";
   position: absolute;
@@ -51,6 +47,11 @@
 
 .link:focus-visible {
   outline: none;
+}
+
+.link:focus-visible::after {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 /* A fixed light ground in both themes, since the cats cannot follow

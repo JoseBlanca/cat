@@ -148,17 +148,46 @@ for (const language of ["es", "en"] as const) {
       });
     }
 
-    test("a card whose link has the focus is outlined whole", async ({
+    test("the Tab key outlines the whole card, and a press of the pointer does not", async ({
       page,
+      browserName,
     }) => {
       await page.goto(`./?lang=${language}`);
-      const first = page.getByRole("link", {
+      const link = page.getByRole("link", {
         name: CARDS[0].title[language],
       });
-      await first.focus();
       const card = page.getByRole("listitem").first();
-      await expect(card).toHaveCSS("outline-style", "solid");
-      await expect(card).toHaveCSS("outline-width", "2px");
+      /**
+       * The outline of the link's cover, and whether the cover spans the
+       * card inside its border of 1 px.
+       */
+      const cover = (): Promise<{ style: string; spans: boolean }> =>
+        link.evaluate((a) => {
+          const style = getComputedStyle(a, "::after");
+          const box = a.closest("li")?.getBoundingClientRect();
+          return {
+            style: style.outlineStyle,
+            spans:
+              Math.abs(
+                Number.parseFloat(style.width) - ((box?.width ?? 0) - 2),
+              ) < 0.5,
+          };
+        });
+      // With the pointer: pressed and held on the picture, so that the
+      // link takes the focus, in Chromium (WebKit gives a link none on a
+      // press), but is not followed.
+      const box = await card.boundingBox();
+      await page.mouse.move((box?.x ?? 0) + 24, (box?.y ?? 0) + 24);
+      await page.mouse.down();
+      expect((await cover()).style).toBe("none");
+      await expect(card).toHaveCSS("outline-style", "none");
+      // With the keyboard: Tab from the page's heading; Option-Tab in
+      // WebKit, where Tab alone skips the links, as in Safari.
+      await page.goto(`./?lang=${language}`);
+      await page.getByRole("heading", { level: 1 }).focus();
+      await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+      await expect(link).toBeFocused();
+      expect(await cover()).toEqual({ style: "solid", spans: true });
     });
 
     test("at 320 px the cards are one column with no scroll to the side", async ({
