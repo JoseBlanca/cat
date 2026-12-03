@@ -806,6 +806,50 @@ describe("the answers kept", () => {
   });
 });
 
+describe("lists that are not paths", () => {
+  const list = given(
+    a("white", "notWhite"),
+    a("sex", "female"),
+    a("orange", "none"),
+  );
+
+  test("infer refuses a list that is not a path of G′: a question twice, out of order, or an answer replaced in place", () => {
+    expect(() => infer([...list, a("orange", "full")], tables)).toThrow(
+      /cat_coat defect: the answers .* are not a path of G′/,
+    );
+    expect(() =>
+      infer([a("sex", "female"), a("white", "notWhite")], tables),
+    ).toThrow(/not a path of G′/);
+    expect(() =>
+      infer(
+        [
+          a("white", "notWhite"),
+          a("sex", "female"),
+          a("orange", "patches"),
+          a("points", "full"),
+          a("colour", "red"),
+        ],
+        tables,
+      ),
+    ).toThrow(/not a path of G′/);
+  });
+
+  test("withAnswer refuses an answer it cannot keep, naming it", () => {
+    expect(() => withAnswer(list, a("pattern", "mackerel"), tables)).toThrow(
+      /cat_coat defect: withAnswer cannot keep pattern\.mackerel/,
+    );
+    const red = given(
+      a("white", "notWhite"),
+      a("sex", "female"),
+      a("orange", "none"),
+      a("points", "full"),
+    );
+    expect(() => withAnswer(red, a("colour", "red"), tables)).toThrow(
+      /cannot keep colour\.red/,
+    );
+  });
+});
+
 describe("the pictures and the cat of the last screen", () => {
   test("the first question: white is a white W/w+ C/C cat, not white the wild type", () => {
     const pictures = infer([], tables).next?.pictures ?? [];

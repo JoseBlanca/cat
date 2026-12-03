@@ -460,7 +460,12 @@ export interface Inference {
 
 // -- What a cat answers ------------------------------------------------------
 
-/** What a cat answers to one question. */
+/**
+ * What a cat answers to one question.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
+ */
 export interface CatAnswers<Q extends QuestionId = QuestionId> {
   /** Whether the question's subject is visible on the cat. */
   readonly visible: boolean;
@@ -478,7 +483,12 @@ export interface CatAnswers<Q extends QuestionId = QuestionId> {
   readonly byChance: boolean;
 }
 
-/** What a cat answers to each question. */
+/**
+ * What a cat answers to each question.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
+ */
 export type AllAnswers = { readonly [Q in QuestionId]: CatAnswers<Q> };
 
 /**
@@ -487,6 +497,9 @@ export type AllAnswers = { readonly [Q in QuestionId]: CatAnswers<Q> };
  * (`docs/specs/core/inference.md`, section 1, "The questions and their
  * answers"). The same answers are one object, so that two can be
  * compared with `===`. Never throws for a norm made by `reactionNorm`.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export function catAnswers(norm: ReactionNorm): AllAnswers {
   const cls = phenotypeClass(norm);
@@ -731,11 +744,31 @@ function givenOf<Q extends QuestionId>(question: Q): readonly AnswerOf[Q][] {
   return ANSWERS[question].filter((a) => !Object.hasOwn(merged, a));
 }
 
+/** The most answers a question's code holds, one bit each, below the bits of the visibility and of chance. */
+const ANSWER_BITS = 12;
+
 /** The bit of the visibility in a code of answers, above every answer's. */
-const VISIBLE_BIT = 1 << 8;
+const VISIBLE_BIT = 1 << ANSWER_BITS;
 
 /** The bit of an answer left to chance, above the visibility's. */
-const CHANCE_BIT = 1 << 9;
+const CHANCE_BIT = 1 << (ANSWER_BITS + 1);
+
+/**
+ * Whether lists of answers fit the code of a question's answers, each
+ * answer below the bits of the visibility and of chance. For the checks
+ * only, and for the guard below.
+ */
+export function answersFit(lists: readonly (readonly string[])[]): boolean {
+  return lists.every((list) => list.length <= ANSWER_BITS);
+}
+
+// A question with more answers than bits would mix its answers with the
+// visibility: a defect of this module, thrown as soon as it loads.
+if (!answersFit(Object.values(GIVEN))) {
+  throw new Error(
+    `cat_coat defect: a question has more than ${String(ANSWER_BITS)} answers, more than its code holds.`,
+  );
+}
 
 /** The code of a cat's answers: a bit per given answer, and the visibility. */
 function answersCode<Q extends QuestionId>(
@@ -811,6 +844,9 @@ function internedOfCode<Q extends QuestionId>(
  * Whether a locus shows in a cat, read from `allelesInView`: `inView` when
  * some allele shows somewhere or acts on the eyes; `hidden` otherwise,
  * with the causes and the marks of the hiding.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export type LocusHiding =
   | {
@@ -910,6 +946,9 @@ function hidingOfCode(code: number): LocusHiding {
  * when every allele has `shows` and `actsOnEyes` false, with the causes
  * of `hiddenBy` and the marks of `hiddenMarks` of its alleles. The same
  * hidings are one object, so that two can be compared with `===`.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export function hidingOfView<L extends LocusId>(
   inView: readonly AlleleInView<L>[],
@@ -919,10 +958,20 @@ export function hidingOfView<L extends LocusId>(
 
 // -- The units each question and each hiding reads ---------------------------
 
-/** A unit of a combination: the sex states, or an autosomal locus. */
+/**
+ * A unit of a combination: the sex states, or an autosomal locus.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
+ */
 export type TableUnit = "sex" | AutosomalLocus;
 
-/** The units of a combination: the sex states, then the autosomal loci of `LOCUS_ORDER`. */
+/**
+ * The units of a combination: the sex states, then the autosomal loci of `LOCUS_ORDER`.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
+ */
 export const TABLE_UNITS: readonly TableUnit[] = [
   "sex",
   "B",
@@ -943,9 +992,7 @@ export const TABLE_UNITS: readonly TableUnit[] = [
  * answers depend on the genotype through these alone, which the full run
  * checks over every genotype.
  */
-export const QUESTION_UNITS: Readonly<
-  Record<QuestionId, readonly TableUnit[]>
-> = {
+const QUESTION_UNITS: Readonly<Record<QuestionId, readonly TableUnit[]>> = {
   white: ["C", "KIT"],
   eyes: ["C", "KIT"],
   sex: ["sex", "C", "KIT"],
@@ -964,7 +1011,7 @@ export const QUESTION_UNITS: Readonly<
  * section 1, "The tables, made after the page shows"), checked as those
  * of the questions.
  */
-export const HIDING_UNITS: Readonly<Record<LocusId, readonly TableUnit[]>> = {
+const HIDING_UNITS: Readonly<Record<LocusId, readonly TableUnit[]>> = {
   O: ["sex", "C", "KIT"],
   B: ["sex", "B", "C", "KIT"],
   C: ["C", "KIT"],
@@ -984,6 +1031,9 @@ export const HIDING_UNITS: Readonly<Record<LocusId, readonly TableUnit[]>> = {
  * A combination of classes, one value per unit of `TABLE_UNITS`: the
  * index of its sex state in `SEX_STATES`, and of each locus's class in
  * `CLASSES`. The 10,497,600 genotypes fall into 115,200 combinations.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export type Combination = readonly number[];
 
@@ -1011,7 +1061,9 @@ const UNIT_INDEX: Readonly<Record<TableUnit, number>> = {
 function at<T>(list: readonly T[], index: number): T {
   const found = list[index];
   if (found === undefined) {
-    throw new Error(`cat_coat defect: nothing at ${String(index)}.`);
+    throw new Error(
+      `cat_coat defect: nothing at ${String(index)} of ${JSON.stringify(list)}.`,
+    );
   }
   return found;
 }
@@ -1020,7 +1072,9 @@ function at<T>(list: readonly T[], index: number): T {
 function indexIn<T>(list: readonly T[], value: T): number {
   const index = list.indexOf(value);
   if (index < 0) {
-    throw new Error(`cat_coat defect: ${String(value)} is not in its list.`);
+    throw new Error(
+      `cat_coat defect: ${String(value)} is not in ${JSON.stringify(list)}.`,
+    );
   }
   return index;
 }
@@ -1034,6 +1088,9 @@ function classIndex(locus: AutosomalLocus, cls: string): number {
 /**
  * The combination of a genotype: its sex state, and the class of each
  * autosomal locus.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export function combinationOf(genotype: Genotype): Combination {
   const { autosomes, sexChromosomes } = genotype;
@@ -1047,7 +1104,9 @@ export function combinationOf(genotype: Genotype): Combination {
       state.o.every((allele, i) => allele === o[i]),
   );
   if (sex < 0) {
-    throw new Error("cat_coat defect: sex chromosomes of no sex state.");
+    throw new Error(
+      `cat_coat defect: the sex chromosomes ${JSON.stringify(sexChromosomes)} are of no sex state.`,
+    );
   }
   return [
     sex,
@@ -1175,6 +1234,9 @@ function sexChromosomesOf({ complement, o }: SexState): SexChromosomes {
  * The genotype that draws a combination: its sex state, and each class at
  * its representative pair, as the cross chooses it: C/C for full colour,
  * S/w⁺ for one copy of S, W/w⁺ for white.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export function representativeOf(combination: Combination): Genotype {
   const r = representativesNow();
@@ -1327,22 +1389,32 @@ export interface TablePiece {
   readonly id: string;
 }
 
+/** The number of combinations a piece makes. For the checks only. */
+export function combinationsIn(piece: TablePiece): number {
+  const slices = PIECE_SLICES.get(piece.id) ?? [];
+  return slices.reduce((sum, { start, end }) => sum + end - start, 0);
+}
+
 /** Every piece of the tables, in the order the page makes them. */
 export const TABLE_PIECES: readonly TablePiece[] = [...PIECE_SLICES.keys()].map(
   (id) => ({ id }),
 );
 
-/** What one piece made: opaque beyond its id, read by `tablesFrom` alone. */
+/** What one piece made: opaque beyond its id; what it made is held by this module, read by `tablesFrom` alone. */
 export interface PieceResult {
   /** The piece's id. */
   readonly id: string;
-  /** The codes of each slice, one per combination. */
-  readonly slices: readonly {
-    readonly key: TableKey;
-    readonly start: number;
-    readonly codes: readonly number[];
-  }[];
 }
+
+/** The codes of a slice, one per combination from its start. */
+interface MadeSlice {
+  readonly key: TableKey;
+  readonly start: number;
+  readonly codes: readonly number[];
+}
+
+/** What each piece's result made, by the result. */
+const MADE = new WeakMap<PieceResult, readonly MadeSlice[]>();
 
 /**
  * The combination of index `index` in a table: its units read from the
@@ -1379,9 +1451,10 @@ export function makePiece(piece: TablePiece): PieceResult {
   if (slices === undefined) {
     throw new Error(`cat_coat defect: no piece ${piece.id}.`);
   }
-  return {
-    id: piece.id,
-    slices: slices.map(({ key, start, end }) => {
+  const result: PieceResult = { id: piece.id };
+  MADE.set(
+    result,
+    slices.map(({ key, start, end }) => {
       const table = tableOf(key);
       const codes: number[] = [];
       for (let index = start; index < end; index += 1) {
@@ -1390,15 +1463,29 @@ export function makePiece(piece: TablePiece): PieceResult {
       }
       return { key, start, codes };
     }),
-  };
+  );
+  return result;
 }
 
-/** The tables, made from every piece: opaque, read by the finder alone. */
+/** The tables, made from every piece: opaque; the tables are held by this module, read by the finder alone. */
 export interface Tables {
   /** Made. */
   readonly ready: true;
-  /** The codes of each table, by its key, one per combination of its units. */
-  readonly codes: ReadonlyMap<TableKey, readonly number[]>;
+}
+
+/** The codes of each table, by its key, one per combination of its units, by the tables. */
+const TABLE_CODES = new WeakMap<
+  Tables,
+  ReadonlyMap<TableKey, readonly number[]>
+>();
+
+/** The codes of the tables; a defect for tables `tablesFrom` did not make. */
+function codesOf(tables: Tables): ReadonlyMap<TableKey, readonly number[]> {
+  const codes = TABLE_CODES.get(tables);
+  if (codes === undefined) {
+    throw new Error("cat_coat defect: tables not made by tablesFrom.");
+  }
+  return codes;
 }
 
 /**
@@ -1407,16 +1494,26 @@ export interface Tables {
  */
 export function tablesFrom(results: readonly PieceResult[]): Tables {
   const byId = new Map(results.map((result) => [result.id, result]));
+  // Every code is 0 or more: -1 marks a combination no piece made.
   const codes = new Map<TableKey, number[]>(
-    TABLES.map((table) => [table.key, []]),
+    TABLES.map((table) => [
+      table.key,
+      Array.from({ length: table.size }, () => -1),
+    ]),
   );
   for (const [id, slices] of PIECE_SLICES) {
     const result = byId.get(id);
     if (result === undefined) {
       throw new Error(`cat_coat defect: the piece ${id} is missing.`);
     }
+    const madeSlices = MADE.get(result);
+    if (madeSlices === undefined) {
+      throw new Error(
+        `cat_coat defect: the piece ${id} was not made by makePiece.`,
+      );
+    }
     slices.forEach(({ key, start, end }, i) => {
-      const made = result.slices[i];
+      const made = madeSlices[i];
       const table = codes.get(key);
       if (
         made?.key !== key ||
@@ -1433,11 +1530,13 @@ export function tablesFrom(results: readonly PieceResult[]): Tables {
   }
   for (const table of TABLES) {
     const made = codes.get(table.key) ?? [];
-    if (made.length !== table.size || made.includes(Number.NaN)) {
+    if (made.length !== table.size || made.includes(-1)) {
       throw new Error(`cat_coat defect: the table ${table.key} is not whole.`);
     }
   }
-  return { ready: true, codes };
+  const tables: Tables = { ready: true };
+  TABLE_CODES.set(tables, codes);
+  return tables;
 }
 
 /** The code of a combination in a table. */
@@ -1446,7 +1545,7 @@ function codeIn(
   key: TableKey,
   combination: Combination,
 ): number {
-  const codes = tables.codes.get(key);
+  const codes = codesOf(tables).get(key);
   if (codes === undefined) {
     throw new Error(`cat_coat defect: no table ${key}.`);
   }
@@ -1457,6 +1556,9 @@ function codeIn(
  * What the cats of a combination answer to a question, from its table:
  * the same object as `catAnswers` gives for any genotype of the
  * combination, which the full run checks.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export function tableAnswers<Q extends QuestionId>(
   tables: Tables,
@@ -1470,6 +1572,9 @@ export function tableAnswers<Q extends QuestionId>(
  * Whether a locus shows in the cats of a combination, from its table:
  * the same object as `hidingOfView` gives for any genotype of the
  * combination, which the full run checks.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export function tableHiding(
   tables: Tables,
@@ -1585,7 +1690,7 @@ function codesIn(
   visit: (code: number, combination: Combination) => void,
 ): void {
   const table = tableOf(question);
-  const codes = tables.codes.get(question) ?? [];
+  const codes = codesOf(tables).get(question) ?? [];
   forEachIn(table.units, held.sets, (combination) => {
     visit(at(codes, indexAt(table, combination)), combination);
   });
@@ -1681,7 +1786,9 @@ function pick<A extends string>(
   if (text === "cannotTell") return "cannotTell";
   const found = answers.find((answer) => answer === text);
   if (found === undefined) {
-    throw new Error(`cat_coat defect: no answer ${text}.`);
+    throw new Error(
+      `cat_coat defect: no answer ${text} among ${answers.join(", ")}.`,
+    );
   }
   return found;
 }
@@ -1786,7 +1893,9 @@ function walked(
 /**
  * The list with `answer` in place of its question's, or added, kept as a
  * path of the order G′ (`inference.md`, section 1, "The answers kept"):
- * the answers the walk no longer reaches are dropped.
+ * the answers the walk no longer reaches are dropped. Throws a defect
+ * when the walk does not keep `answer` itself: an answer not offered
+ * where its question is asked, or a question the walk does not reach.
  */
 export function withAnswer(
   answers: readonly Answer[],
@@ -1798,7 +1907,20 @@ export function withAnswer(
         given.question === answer.question ? answer : given,
       )
     : [...answers, answer];
-  return walked(replaced, tables).kept;
+  const { kept } = walked(replaced, tables);
+  if (!kept.includes(answer)) {
+    throw new Error(
+      `cat_coat defect: withAnswer cannot keep ${answer.question}.${answer.answer} after ${keyOf(answers)}: not offered where its question is asked, or a question the walk does not reach.`,
+    );
+  }
+  return kept;
+}
+
+/** Answers as one line, for a defect: "white.notWhite sex.female". */
+function keyOf(answers: readonly Answer[]): string {
+  return answers.length === 0
+    ? "no answers"
+    : answers.map((a) => `${a.question}.${a.answer}`).join(" ");
 }
 
 // -- What each unit shows ----------------------------------------------------
@@ -1823,6 +1945,9 @@ const DEPENDS_ON: Readonly<Record<QuestionId, readonly QuestionId[]>> = {
  * names it for (`inference.md`, section 1, "The questions and their
  * answers"): apart from the units its table reads, many of which it
  * reads only to know whether its subject is visible.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export const SUBJECTS: Readonly<Record<QuestionId, readonly ReportUnit[]>> = {
   white: ["C", "KIT"],
@@ -2116,7 +2241,7 @@ function hiddenIn(
 } | null {
   const key: TableKey = `hiding.${locus}`;
   const table = tableOf(key);
-  const codes = tables.codes.get(key) ?? [];
+  const codes = codesOf(tables).get(key) ?? [];
   const seen = { hidden: true, common: -1, union: 0 };
   forEachIn(table.units, held.sets, (combination) => {
     const code = at(codes, indexAt(table, combination));
@@ -2708,7 +2833,7 @@ function picturesOf(
       );
       if (combination === null) {
         throw new Error(
-          `cat_coat defect: no cat gives the offered answer ${answer}.`,
+          `cat_coat defect: no cat gives ${next.question}.${answer}, offered after ${keyOf(answers)}.`,
         );
       }
       const genotype = representativeOf(combination);
@@ -2793,7 +2918,9 @@ function catOf(
 ): { readonly genotype: Genotype; readonly seed: Seed } {
   const combination = nearestGiving(held, null, 0, codeOf);
   if (combination === null) {
-    throw new Error("cat_coat defect: no cat is still possible.");
+    throw new Error(
+      `cat_coat defect: no cat is still possible after ${keyOf(answers)}.`,
+    );
   }
   const genotype = representativeOf(combination);
   return { genotype, seed: seedFor(genotype, answers) };
@@ -2813,12 +2940,20 @@ function heldAfter(
 /**
  * What the answers tell (`inference.md`, section 1): the explanations
  * with each unit's state, the next question with its pictures, and the
- * last screen's cat. Pure; never throws for answers made by `withAnswer`.
+ * last screen's cat. Pure; never throws for answers made by `withAnswer`,
+ * and throws a defect for a list that is not a path of G′, as
+ * `withAnswer` makes them.
  */
 export function infer(answers: readonly Answer[], tables: Tables): Inference {
-  const held = heldAfter(answers, tables);
-  const answered = new Set(answers.map((a) => a.question));
-  const next = nextOf(held, answered, tables);
+  const { kept, held, next } = walked(answers, tables);
+  if (
+    kept.length !== answers.length ||
+    kept.some((answer, i) => answer !== answers[i])
+  ) {
+    throw new Error(
+      `cat_coat defect: the answers ${keyOf(answers)} are not a path of G′; make them with withAnswer.`,
+    );
+  }
   const codeOf = codesOfTables(tables);
   return {
     answers,
@@ -2881,6 +3016,9 @@ export function preparing(): Inference {
  * explanation's coat and the bits of the values still possible at each
  * unit of `TABLE_UNITS`: the state the finder holds, which the full run
  * checks against a brute force over every combination.
+ *
+ * For the checks only: the tests and `npm run test:full`; the page
+ * reads `infer` and its types.
  */
 export function explanationSets(
   answers: readonly Answer[],

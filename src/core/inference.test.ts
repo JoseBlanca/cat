@@ -10,7 +10,10 @@ import {
   type AnswerOf,
   catAnswers,
   combinationOf,
+  combinationsIn,
   hidingOfView,
+  answersFit,
+  ANSWERS,
   isMerged,
   type LocusHiding,
   makePiece,
@@ -430,9 +433,7 @@ describe("the tables and their pieces", () => {
   const tables = tablesFrom(results);
 
   test("17,504 combinations in 15 pieces of at most 1,200: 7,352 of the questions, 10,152 of the hidings", () => {
-    const counts = results.map((result) =>
-      result.slices.reduce((sum, slice) => sum + slice.codes.length, 0),
-    );
+    const counts = TABLE_PIECES.map(combinationsIn);
     expect(counts.every((count) => count <= 1200)).toBe(true);
     expect(counts.reduce((sum, count) => sum + count, 0)).toBe(17_504);
     expect(TABLE_PIECES).toHaveLength(15);
@@ -447,6 +448,22 @@ describe("the tables and their pieces", () => {
   test("the tables refuse a missing piece, a defect", () => {
     expect(() => tablesFrom(results.slice(1))).toThrow(/cat_coat defect/);
     expect(() => makePiece({ id: "no such piece" })).toThrow(/cat_coat defect/);
+  });
+
+  test("the tables and a piece's result are opaque, and a result not made by makePiece is refused", () => {
+    expect(Object.keys(tables)).toEqual(["ready"]);
+    const [first, ...rest] = results;
+    expect(first === undefined ? [] : Object.keys(first)).toEqual(["id"]);
+    const forged = { id: first?.id ?? "" };
+    expect(() => tablesFrom([forged, ...rest])).toThrow(
+      /cat_coat defect: the piece .* was not made by makePiece/,
+    );
+  });
+
+  test("every question's answers fit below the bits of the visibility and of chance", () => {
+    expect(answersFit(Object.values(ANSWERS))).toBe(true);
+    const thirteen = Array.from({ length: 13 }, (_, i) => `answer${String(i)}`);
+    expect(answersFit([thirteen])).toBe(false);
   });
 
   test("a combination's answers and hidings in the tables are those of its cats", () => {
