@@ -115,10 +115,10 @@ it (success criterion 1.1.1).
 | `home.cross.title` | Cruces | Crosses |
 | `home.cross.about` | Elige una madre y un padre y mira en qué proporciones salen sus crías, o una muestra al azar de ellas. | Choose a mother and a father and see the proportions of their kittens, or a random sample of them. |
 | `home.genes.title` | Los genes del pelaje | The genes of the coat |
-| `home.genes.about` | Una página por gen: su ADN, sus alelos y los gatos que dan. | A page per gene: its DNA, its alleles and the cats they give. |
+| `home.genes.about` | Los genes, su ADN, sus alelos y sus interacciones. | The genes, their DNA, their alleles and how they interact. |
 
-The lines of the cross and of the genes are those the home page shows
-today. The builder's line is today's, "Choose the alleles at each locus
+The line of the cross is the one the home page shows today; the line
+of the genes is the owner's, of 3 December 2026. The builder's line is today's, "Choose the alleles at each locus
 and see the cat they give", with the builder's name before it. The keys
 `home.*.link` become `home.*.title`.
 
