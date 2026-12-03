@@ -29,7 +29,8 @@ of the class list; and the pieces hold at most 1,200 combinations. The
 same day, from the same review, the marks of the finder's own
 assumptions on Sp, T, I and C, `whiteOverlaps` where white spotting was
 seen, and the note `twoSRare` after `little` as well, as the owner
-decided. It
+decided. After the code review of 3 December 2026 of the page, the mark
+of I after `shaded` is `classicalHypothesis`, its own, not `classical`. It
 develops the design
 [`docs/designs/genotype-finder.md`](../../designs/genotype-finder.md),
 approved by the owner on 3 December 2026, whose terms it uses: section
@@ -273,11 +274,13 @@ reads the unit, or from the phenotype class:
   of `pattern` decided it, since Sp's dominance is the spec's model,
   UNVERIFIED (research 1.2 Sp, 11.4, 11.5); `assumed` on T after the
   answer `spotted` or `mackerelOrSpotted`, since that Sp acts on T<sup>M</sup>
-  alone is UNVERIFIED (research 11.4, T and Sp; 11.5); `classical` on I
-  after `shaded`, since silver with a wide band is the classical
-  explanation of shaded and chinchilla, a hypothesis, and the silver
-  tipping of some blue breeds has no known cause (research 9.6; 12,
-  Korat and table 12.9); `assumed` on C when its genotypes hold
+  alone is UNVERIFIED (research 11.4, T and Sp; 11.5);
+  `classicalHypothesis` on I after `shaded`, since silver with a wide
+  band is the classical explanation of shaded and chinchilla, which
+  "remains a hypothesis", and the silver tipping of some blue breeds has
+  no known cause (research 9.6; 12, Korat and table 12.9). It was
+  `classical` until the code review of 3 December 2026, whose screen
+  words, "from classical breeding studies", say something else; `assumed` on C when its genotypes hold
   c<sup>s</sup>/c or c<sup>b</sup>/c, drawn as the homozygotes, whether
   they are lighter being UNVERIFIED (research table 2.2; 11.2 C; 11.4;
   11.5);
@@ -495,7 +498,8 @@ export const OVERLAP_REASONS = [
   "whiteAmount", "paws", "whiteEyes", "merged", "silverOrSmoke", "albinoAndW", "sameLook",
 ] as const;
 export type OverlapReason = (typeof OVERLAP_REASONS)[number];
-export type FinderMark = HidingMark | Mark | "breedersModel" | "fromReview" | "suggested";
+export type FinderMark =
+  | HidingMark | Mark | "breedersModel" | "fromReview" | "suggested" | "classicalHypothesis";
 /** Every mark, in the order a state lists them. */
 export const FINDER_MARKS: readonly FinderMark[];
 export const UNIT_NOTES = [
