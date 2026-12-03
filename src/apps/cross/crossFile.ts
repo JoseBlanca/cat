@@ -126,12 +126,12 @@ export function crossFile(input: FileInput): CrossFile {
   const { language } = words;
   const separator = SEPARATOR[language];
   const proportion = (f: Fraction): string =>
-    formatter(language, "file12", {
+    formatter(language, {
       useGrouping: false,
       maximumFractionDigits: PROPORTION_DIGITS,
     }).format(f.num / f.den);
   const twoPlaces = (n: number): string =>
-    formatter(language, "file2", {
+    formatter(language, {
       useGrouping: false,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,

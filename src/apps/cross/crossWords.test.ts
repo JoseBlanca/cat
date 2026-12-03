@@ -15,6 +15,7 @@ import {
   crossWords,
   decimal,
   fixedWords,
+  formatter,
   proportionWords,
   tableNotes,
   tableProportions,
@@ -302,5 +303,15 @@ describe("the notes of a hiding, over random crosses", () => {
       ),
       { numRuns: 400 },
     );
+  });
+});
+
+describe("the formatters of numbers", () => {
+  test("two calls with different options give different formatters", () => {
+    const one = formatter("en", { maximumFractionDigits: 1 });
+    const three = formatter("en", { maximumFractionDigits: 3 });
+    expect(one.format(0.1234)).toBe("0.1");
+    expect(three.format(0.1234)).toBe("0.123");
+    expect(formatter("en", { maximumFractionDigits: 1 })).toBe(one);
   });
 });

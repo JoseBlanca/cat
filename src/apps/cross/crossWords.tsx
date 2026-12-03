@@ -89,16 +89,18 @@ const LIST_LOCALES: Readonly<Record<Language, string>> = {
   en: "en-GB",
 };
 
-/** The formatters of numbers, made once per language and kind: making one is slow. */
+/** The formatters of numbers, made once per language and options: making one is slow. */
 const formatters = new Map<string, Intl.NumberFormat>();
 
-/** The formatter of numbers of `kind` in `language`. */
+/**
+ * The formatter of numbers with `options` in `language`, kept by both, so
+ * that two calls with different options never share one.
+ */
 export function formatter(
   language: Language,
-  kind: string,
   options: Intl.NumberFormatOptions,
 ): Intl.NumberFormat {
-  const key = `${language}:${kind}`;
+  const key = `${language}:${JSON.stringify(options)}`;
   let found = formatters.get(key);
   if (found === undefined) {
     found = new Intl.NumberFormat(LOCALES[language], options);
@@ -109,12 +111,12 @@ export function formatter(
 
 /** A whole number as the language writes it: "1000" and "10.000", "1,000" and "10,000". */
 export function wholeNumber(n: number, language: Language): string {
-  return formatter(language, "whole", { maximumFractionDigits: 0 }).format(n);
+  return formatter(language, { maximumFractionDigits: 0 }).format(n);
 }
 
 /** A number to `digits` decimals, exactly that many: "56,3", "56.3". */
 export function decimal(n: number, digits: number, language: Language): string {
-  return formatter(language, `decimal${String(digits)}`, {
+  return formatter(language, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(n);
@@ -130,7 +132,7 @@ export function fractionText(f: WrittenFraction): string {
  * "18.75%" (`i18n.md`, "Numbers").
  */
 export function exactPercent(f: Fraction, language: Language): string {
-  return formatter(language, "percent2", {
+  return formatter(language, {
     style: "percent",
     maximumFractionDigits: 2,
   }).format(toNumber(f));
@@ -142,7 +144,7 @@ export function exactPercent(f: Fraction, language: Language): string {
  * "37 %", 29/200 "15 %".
  */
 export function roughPercent(f: Fraction, language: Language): string {
-  return formatter(language, "percent0", {
+  return formatter(language, {
     style: "percent",
     maximumFractionDigits: 0,
   }).format(wholePercent(f) / 100);
