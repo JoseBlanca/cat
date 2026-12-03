@@ -8,7 +8,7 @@
  * every row is "not asked yet", once. A state is said in words, never by
  * its colour or its place alone (section 5).
  */
-import type { ReactElement } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import type {
   Answer,
   Explanation,
@@ -139,26 +139,59 @@ export function explanationsIntro(
   );
 }
 
-/** What the coat says so far. */
+/**
+ * What the coat says so far. The rows are drawn after the question, at a
+ * lower priority (`InferApp`), and with several explanations one
+ * explanation per frame, so that no frame draws 36 rows: in Chromium
+ * slowed six times a frame of three explanations took 92 to 100 ms (the
+ * plan, work package 5). While they are drawn, `updating`, the region says
+ * so to screen readers with `aria-busy` and is dimmed; once settled the
+ * rows are those of the answers (`docs/architecture.md`, invariant 3).
+ */
 export function UnitRows({
   inference,
+  updating,
   words,
 }: {
   readonly inference: Inference;
+  /** Whether the rows still show an earlier list of answers. */
+  readonly updating: boolean;
   readonly words: InferWords;
 }): ReactElement {
   const [first] = inference.explanations;
   const several = inference.explanations.length > 1 && !nothingAsked(inference);
+  // How many explanations are drawn, one more each frame, from one again
+  // for each new inference (react.dev, "Adjusting some state when a prop
+  // changes").
+  const [drawn, setDrawn] = useState({ inference, count: 1 });
+  if (drawn.inference !== inference) {
+    setDrawn({ inference, count: 1 });
+  }
+  const total = several ? inference.explanations.length : 1;
+  const count = drawn.inference === inference ? drawn.count : 1;
+  useEffect(() => {
+    if (count >= total) return undefined;
+    const frame = requestAnimationFrame(() => {
+      setDrawn((now) =>
+        now.inference === inference ? { inference, count: now.count + 1 } : now,
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [count, total, inference]);
+  const busy = updating || count < total;
   return (
     <section
-      className={classOf(styles, "units")}
+      className={busy ? classes("units", "updating") : classOf(styles, "units")}
       aria-labelledby="units-heading"
+      aria-busy={busy}
     >
       <h2 id="units-heading">{words.say("infer.units.heading").node}</h2>
       {several ? (
         <>
           {explanationsIntro(inference, words)}
-          {inference.explanations.map((explanation) => (
+          {inference.explanations.slice(0, count).map((explanation) => (
             <section
               key={explanation.coat}
               aria-labelledby={`units-${explanation.coat}`}

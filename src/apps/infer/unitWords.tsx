@@ -324,6 +324,13 @@ export function hasPoints(answers: readonly Answer[]): boolean {
   );
 }
 
+/** The genotypes a state shows, as a key; none for a hidden unit. */
+function writtenKey(report: UnitReport): string {
+  return report.state.kind === "hidden"
+    ? ""
+    : JSON.stringify(report.state.written);
+}
+
 /**
  * Whether a unit's state changed as the status region tells it: its kind
  * of state or the genotypes it shows; a unit not asked yet before and
@@ -334,7 +341,8 @@ function changedUnit(was: UnitReport, now: UnitReport): boolean {
     return false;
   }
   if (was.state.kind !== now.state.kind) return true;
-  return reportWritten(was, "en")?.text !== reportWritten(now, "en")?.text;
+  // The genotypes shown, compared as the core gives them, not written out.
+  return writtenKey(was) !== writtenKey(now);
 }
 
 /** The heading of an explanation, "If it is albino, because of c/c at C". */

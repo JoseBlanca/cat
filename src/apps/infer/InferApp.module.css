@@ -279,3 +279,10 @@
   border-radius: var(--radius-md);
   background: var(--color-alert);
 }
+
+/* The rows while they are drawn after an answer: dimmed a little, and
+   said busy to screen readers, until they match the answers. */
+.updating {
+  opacity: 0.6;
+  transition: opacity var(--duration-fast);
+}

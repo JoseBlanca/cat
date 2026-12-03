@@ -18,6 +18,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useDeferredValue,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -81,6 +82,13 @@ function keyOf(answers: readonly Answer[]): string {
   return JSON.stringify(answers);
 }
 
+/**
+ * How long after a press the inferences of the next question's answers
+ * start: after the rows, drawn one explanation per frame, at most three
+ * frames; before anyone reads a question and presses again.
+ */
+const AHEAD_WAIT_MS = 250;
+
 /** How many inferences made ahead are kept: the answers of one question and more. */
 const AHEAD_MAX = 16;
 
@@ -128,35 +136,50 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
         ? questionAt(answers, changing, tables)
         : inference.next;
     if (asked === null) return undefined;
-    const lists = [...asked.offered, "cannotTell"].map((value) =>
-      // An answer offered by the question belongs to it.
-      withAnswer(
-        answers,
-        { question: asked.question, answer: value } as Answer,
-        tables,
-      ),
-    );
+    const values: readonly string[] = [...asked.offered, "cannotTell"];
+    // One inference per frame, each in a task after the frame, starting
+    // once the rows of the last press are drawn, AHEAD_WAIT_MS later, so
+    // that none shares a frame with what a press shows.
+    let frame = 0;
     let timer = 0;
     const next = (index: number): void => {
-      const list = lists[index];
-      if (list === undefined) return;
-      timer = window.setTimeout(() => {
-        const key = keyOf(list);
-        if (!ahead.current.has(key)) {
-          if (ahead.current.size >= AHEAD_MAX) ahead.current.clear();
-          ahead.current.set(
-            key,
-            timed("infer:ahead", () => infer(list, tables)),
+      const value = values[index];
+      if (value === undefined) return;
+      frame = requestAnimationFrame(() => {
+        timer = window.setTimeout(() => {
+          // The list is made here too, not when the effect runs: after a
+          // press React runs this effect within the press's own task.
+          const list = withAnswer(
+            answers,
+            // An answer offered by the question belongs to it.
+            { question: asked.question, answer: value } as Answer,
+            tables,
           );
-        }
-        next(index + 1);
-      }, 0);
+          const key = keyOf(list);
+          if (!ahead.current.has(key)) {
+            if (ahead.current.size >= AHEAD_MAX) ahead.current.clear();
+            ahead.current.set(
+              key,
+              timed("infer:ahead", () => infer(list, tables)),
+            );
+          }
+          next(index + 1);
+        }, 0);
+      });
     };
-    next(0);
+    timer = window.setTimeout(() => {
+      next(0);
+    }, AHEAD_WAIT_MS);
     return () => {
+      cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
   }, [tables, answers, changing, inference]);
+
+  // The rows read the inference at a lower priority than the question, so
+  // that a press paints the next question first and the rows follow; the
+  // status region speaks of the new inference meanwhile.
+  const rows = useDeferredValue(inference);
 
   const shown =
     changing !== null && tables !== null
@@ -188,8 +211,16 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
       setChanging(null);
     });
     focusHeading();
-    const said = changeAnnouncement(inference, after, words);
-    if (said !== null) announcer.announce(said);
+    // Said after the next question is painted: the words of the changes
+    // took up to 39 ms of the press in Chromium slowed six times (the
+    // plan, work package 5), and a screen reader reads the heading first.
+    const before = inference;
+    requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        const said = changeAnnouncement(before, after, words);
+        if (said !== null) announcer.announce(said);
+      }, 0);
+    });
   }
 
   /** A button of "Your answers": its question comes back to be changed. */
@@ -296,7 +327,11 @@ export function InferApp({ language, announcer }: InferAppProps): ReactElement {
               </section>
             )}
           </div>
-          <UnitRows inference={inference} words={words} />
+          <UnitRows
+            inference={rows}
+            updating={rows !== inference}
+            words={words}
+          />
         </div>
       </main>
     </>

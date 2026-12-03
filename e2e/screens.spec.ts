@@ -1000,6 +1000,8 @@ async function drawFinderCats(page: Page): Promise<void> {
     );
   }
   await expect(page.locator("main div[role='img']")).toHaveCount(0);
+  // The rows, drawn after the question, settled.
+  await expect(page.locator("main section[aria-busy='true']")).toHaveCount(0);
   await page.evaluate(() => {
     window.scrollTo(0, 0);
   });
