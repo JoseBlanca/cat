@@ -54,9 +54,12 @@
 }
 
 /* A fixed light ground in both themes, since the cats cannot follow
-   the theme; it keeps its size when a cat fails to load. */
+   the theme; it keeps its size when a cat fails to load. Forced colours
+   leave it as it is: they would drop the ground and leave the dark
+   strokes of the helices and the cats on black, at 1.5:1. */
 .panel {
   aspect-ratio: 400 / 240;
   border-radius: var(--radius-sm);
   background: var(--color-picture-panel);
+  forced-color-adjust: none;
 }
