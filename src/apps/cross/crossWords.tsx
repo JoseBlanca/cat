@@ -1,7 +1,8 @@
 /**
  * The words of the cross simulator made from what the core gives
  * (`docs/specs/apps/cross/screen.md`, section 4): a class by phenotype as
- * its description, "black mackerel tabby, with some white", a class by
+ * its description, "black mackerel tabby, with some white", in the words
+ * it shares with the finder (`src/ui/phenotypeWords.tsx`), a class by
  * genotype as its genotypes in the notation of genetics, the notes of
  * its marks, the sentence of the fixed loci, an exact proportion as its
  * fraction and percentage, a linked one as a whole percentage marked
@@ -13,7 +14,6 @@ import crossGlossary from "../../data/i18n/glossary/cross.json";
 import type {
   HiddenMark,
   Label,
-  Mark,
   Offspring,
   OffspringClass,
 } from "../../core/cross.ts";
@@ -24,9 +24,14 @@ import {
   wholePercent,
 } from "../../core/fraction.ts";
 import type { LocusId } from "../../core/loci.ts";
-import type { PhenotypeClass } from "../../core/phenotypeClass.ts";
 import type { HidingMark } from "../../core/reactionNorm.ts";
 import type { Language } from "../../ui/language.ts";
+import {
+  MARK_KEYS,
+  PHENO_ENTRIES,
+  type PhenoKey,
+  phenotypeWords,
+} from "../../ui/phenotypeWords.tsx";
 import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { glossaryTerms, type Term } from "../../ui/text/glossary.tsx";
 import {
@@ -37,8 +42,17 @@ import {
   type MessageValues,
 } from "../../ui/text/formatMessage.tsx";
 
-/** A key of `cross.json`. */
-export type CrossKey = keyof typeof cross;
+/**
+ * A key of the cross's words: of `cross.json`, or of the description of
+ * a class and the marks of an assumption, `phenotypeClass.json`.
+ */
+export type CrossKey = keyof typeof cross | PhenoKey;
+
+/** The entries of both files, by key. */
+const ENTRIES: Readonly<Record<CrossKey, Entry>> = {
+  ...cross,
+  ...PHENO_ENTRIES,
+};
 
 /** The words of the page in one language. */
 export interface CrossWords {
@@ -71,9 +85,9 @@ export function crossWords(language: Language): CrossWords {
   const terms = glossaryTerms(language, CROSS_TERMS);
   return {
     language,
-    say: (key, values) => formatMessage(cross[key], language, values, terms),
+    say: (key, values) => formatMessage(ENTRIES[key], language, values, terms),
     file: (key, values) =>
-      formatMessage(withCarets(cross[key]), language, values, terms).text,
+      formatMessage(withCarets(ENTRIES[key]), language, values, terms).text,
   };
 }
 
@@ -236,145 +250,6 @@ export function labelWords(label: Label): Message {
   }
 }
 
-/** The keys of the colours: by eumelanin, dense then dilute. */
-const EUMELANIN_KEYS = {
-  black: ["cross.pheno.colour.black", "cross.pheno.colour.blue"],
-  chocolate: ["cross.pheno.colour.chocolate", "cross.pheno.colour.lilac"],
-  cinnamon: ["cross.pheno.colour.cinnamon", "cross.pheno.colour.fawn"],
-} as const satisfies Record<string, readonly [CrossKey, CrossKey]>;
-
-/** The keys of the patterns. */
-const PATTERN_KEYS = {
-  mackerel: "cross.pheno.pattern.mackerel",
-  blotched: "cross.pheno.pattern.blotched",
-  spotted: "cross.pheno.pattern.spotted",
-  ticked: "cross.pheno.pattern.ticked",
-  tickedResidual: "cross.pheno.pattern.tickedResidual",
-} as const satisfies Record<string, CrossKey>;
-
-/** The keys of a restriction other than full colour. */
-const TYR_KEYS = {
-  sepia: "cross.pheno.tyr.sepia",
-  mink: "cross.pheno.tyr.mink",
-  point: "cross.pheno.tyr.point",
-} as const satisfies Record<string, CrossKey>;
-
-/** The keys of silver other than none; silver or smoke on a coat orange all over (decision 6). */
-const SILVER_KEYS = {
-  silver: "cross.pheno.silver",
-  smoke: "cross.pheno.smoke",
-  silverOrSmoke: "cross.pheno.silverOrSmoke",
-} as const satisfies Record<string, CrossKey>;
-
-/** The keys of white spotting other than none. */
-const WHITE_KEYS = {
-  spottingLow: "cross.pheno.white.spottingLow",
-  spottingHigh: "cross.pheno.white.spottingHigh",
-  gloves: "cross.pheno.white.gloves",
-} as const satisfies Record<string, CrossKey>;
-
-/**
- * A phenotype class in words: its colour and pattern first, then each
- * other part after a comma, a part at its usual value not written, so a
- * solid, short-haired, full-coloured cat with no white is its colour
- * alone (screen spec, section 4, "The phenotype classes").
- */
-export function phenotypeWords(
-  c: PhenotypeClass,
-  words: CrossWords,
-  female = false,
-): Message {
-  // A row of daughters takes the feminine form of each part that has one:
-  // "negra atigrada rayada" (screen spec, section 4).
-  const say = (key: CrossKey, values?: MessageValues): Message =>
-    words.say(female ? feminine(key) : key, values);
-  const hair = c.longHair ? [say("cross.pheno.longHair")] : [];
-  if (c.kind !== "coloured") {
-    return joinParts(
-      [
-        say(c.kind === "white" ? "cross.pheno.white" : "cross.pheno.albino"),
-        ...hair,
-      ],
-      words,
-    );
-  }
-  const pheoKey = c.dilute
-    ? "cross.pheno.colour.cream"
-    : "cross.pheno.colour.red";
-  const pheo = say(pheoKey);
-  const eu =
-    c.eumelanin === null
-      ? null
-      : say(eumelaninKey(c.eumelanin, c.dilute, c.tyr));
-  const pattern = c.pattern === null ? null : say(PATTERN_KEYS[c.pattern]);
-  let colour: Message;
-  if (c.orange === "tortie") {
-    const tortie = say("cross.pheno.tortie", { e: eu ?? pheo, p: pheo });
-    colour =
-      pattern === null
-        ? tortie
-        : c.patternIn === "orangePatches"
-          ? // After "de color" the colour is a noun, masculine: "de color rojo".
-            say("cross.pheno.tortieOrangeOnly", {
-              tortie,
-              pattern,
-              p: words.say(pheoKey),
-            })
-          : say("cross.pheno.tortiePatterned", { tortie, pattern });
-  } else {
-    const base = c.orange === "full" || eu === null ? pheo : eu;
-    colour =
-      pattern === null
-        ? base
-        : say("cross.pheno.patterned", { colour: base, pattern });
-  }
-  const silver = c.silver === "none" ? [] : [say(SILVER_KEYS[c.silver])];
-  const tyr = c.tyr === "full" ? [] : [say(TYR_KEYS[c.tyr])];
-  const white = c.white === "none" ? [] : [say(WHITE_KEYS[c.white])];
-  return joinParts([colour, ...silver, ...tyr, ...white, ...hair], words);
-}
-
-/**
- * The key of the dark colour: by eumelanin, dense or dilute; a dense
- * black under a restriction of TYR named as the breeds name it, seal under
- * point, sable under sepia, natural under mink (research, executive
- * summary, item 17; table 2.2).
- */
-function eumelaninKey(
-  eumelanin: keyof typeof EUMELANIN_KEYS,
-  dilute: boolean,
-  tyr: keyof typeof RESTRICTED_BLACK_KEYS | "full",
-): CrossKey {
-  if (eumelanin === "black" && !dilute && tyr !== "full") {
-    return RESTRICTED_BLACK_KEYS[tyr];
-  }
-  return EUMELANIN_KEYS[eumelanin][dilute ? 1 : 0];
-}
-
-/** The names of a dense black under each restriction of TYR. */
-const RESTRICTED_BLACK_KEYS = {
-  point: "cross.pheno.colour.seal",
-  sepia: "cross.pheno.colour.sable",
-  mink: "cross.pheno.colour.natural",
-} as const satisfies Record<string, CrossKey>;
-
-/** The feminine form of a key, its `.female` entry, or the key itself when its Spanish has one form. */
-function feminine(key: CrossKey): CrossKey {
-  const female = `${key}.female`;
-  return isCrossKey(female) ? female : key;
-}
-
-function isCrossKey(key: string): key is CrossKey {
-  return Object.hasOwn(cross, key);
-}
-
-/** Parts joined as the language joins them: "a, b". */
-function joinParts(parts: readonly Message[], words: CrossWords): Message {
-  const [first, ...rest] = parts;
-  if (first === undefined) throw new Error("cat_coat defect: no parts");
-  return rest.reduce((a, b) => words.say("cross.pheno.join", { a, b }), first);
-}
-
 /**
  * A class as the row's header says it: by phenotype its description,
  * with the sex first when O is in the table; by genotype its genotypes,
@@ -394,9 +269,9 @@ export function classWords(
     case null:
       return description;
     case "female":
-      return words.say("cross.pheno.sex.female", { d: description });
+      return words.say("pheno.sex.female", { d: description });
     case "male":
-      return words.say("cross.pheno.sex.male", { d: description });
+      return words.say("pheno.sex.male", { d: description });
   }
 }
 
@@ -405,14 +280,6 @@ export interface Note {
   readonly id: string;
   readonly key: CrossKey;
 }
-
-/** The note of each mark of an assumption. */
-const MARK_KEYS: Readonly<Record<Mark, CrossKey>> = {
-  dominanceAssumed: "cross.mark.dominanceAssumed",
-  pairAssumed: "cross.mark.pairAssumed",
-  dosageUnshown: "cross.mark.dosageUnshown",
-  whiteOverlaps: "cross.mark.whiteOverlaps",
-};
 
 /**
  * The note of each mark of a hiding, by locus and mark (screen spec,

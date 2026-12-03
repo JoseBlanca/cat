@@ -1,0 +1,247 @@
+{
+  "pheno.white": {
+    "es": "blanco",
+    "en": "white",
+    "sources": ["research 2.1"]
+  },
+  "pheno.albino": {
+    "es": "albino",
+    "en": "albino",
+    "sources": ["research 11.3"]
+  },
+  "pheno.colour.black": {
+    "es": "negro",
+    "en": "black",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.blue": {
+    "es": "azul",
+    "en": "blue",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.chocolate": {
+    "es": "chocolate",
+    "en": "chocolate",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.lilac": {
+    "es": "lila",
+    "en": "lilac",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.cinnamon": {
+    "es": "canela",
+    "en": "cinnamon",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.fawn": {
+    "es": "<en>fawn</en>",
+    "en": "fawn",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.red": {
+    "es": "rojo",
+    "en": "red",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.cream": {
+    "es": "crema",
+    "en": "cream",
+    "sources": ["research 3.2"]
+  },
+  "pheno.tortie": {
+    "es": "carey {e} y {p}",
+    "en": "tortoiseshell, {e} and {p}",
+    "sources": ["research 3.1"]
+  },
+  "pheno.pattern.mackerel": {
+    "es": "atigrado rayado",
+    "en": "mackerel tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.blotched": {
+    "es": "atigrado clásico",
+    "en": "classic tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.spotted": {
+    "es": "atigrado moteado",
+    "en": "spotted tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.ticked": {
+    "es": "atigrado <en>ticked</en>",
+    "en": "ticked tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.tickedResidual": {
+    "es": "atigrado <en>ticked</en> con barras en las patas y la cola",
+    "en": "ticked tabby with bars on the legs and tail",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.patterned": {
+    "es": "{colour} {pattern}",
+    "en": "{colour} {pattern}"
+  },
+  "pheno.tortiePatterned": {
+    "es": "{tortie}, {pattern}",
+    "en": "{tortie}, {pattern}"
+  },
+  "pheno.tortieOrangeOnly": {
+    "es": "{tortie}, {pattern} solo en las manchas de color {p}",
+    "en": "{tortie}, {pattern} in the {p} patches only",
+    "sources": ["research 11.3"]
+  },
+  "pheno.silver": {
+    "es": "plateado",
+    "en": "silver",
+    "sources": ["research 2.1"]
+  },
+  "pheno.smoke": {
+    "es": "humo",
+    "en": "smoke",
+    "sources": ["research 2.1"]
+  },
+  "pheno.silverOrSmoke": {
+    "es": "plateado o humo",
+    "en": "silver or smoke",
+    "sources": ["research 2.1"]
+  },
+  "pheno.tyr.sepia": {
+    "es": "sepia",
+    "en": "sepia",
+    "sources": ["research 2.2"]
+  },
+  "pheno.tyr.mink": {
+    "es": "<en>mink</en>",
+    "en": "mink",
+    "sources": ["research 2.2"]
+  },
+  "pheno.tyr.point": {
+    "es": "colorpoint",
+    "en": "colourpoint",
+    "sources": ["research 2.2"]
+  },
+  "pheno.white.spottingLow": {
+    "es": "con algo de blanco",
+    "en": "with some white",
+    "sources": ["research 11.2", "research 4.5"]
+  },
+  "pheno.white.spottingHigh": {
+    "es": "con mucho blanco",
+    "en": "with a lot of white",
+    "sources": ["research 11.2", "research 4.5"]
+  },
+  "pheno.white.gloves": {
+    "es": "con guantes",
+    "en": "with gloves",
+    "sources": ["research 1.2"]
+  },
+  "pheno.longHair": {
+    "es": "de pelo largo",
+    "en": "long hair",
+    "sources": ["research 1.2"]
+  },
+  "pheno.sex.female": {
+    "es": "hembra: {d}",
+    "en": "female: {d}"
+  },
+  "pheno.sex.male": {
+    "es": "macho: {d}",
+    "en": "male: {d}"
+  },
+  "pheno.join": {
+    "es": "{a}, {b}",
+    "en": "{a}, {b}"
+  },
+  "pheno.colour.seal": {
+    "es": "<en>seal</en>",
+    "en": "seal",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "pheno.colour.sable": {
+    "es": "<en>sable</en>",
+    "en": "sable",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "pheno.colour.natural": {
+    "es": "natural",
+    "en": "natural",
+    "sources": ["research 2.1", "research 2.2"]
+  },
+  "pheno.white.female": {
+    "es": "blanca",
+    "en": "white",
+    "sources": ["research 2.1"]
+  },
+  "pheno.albino.female": {
+    "es": "albina",
+    "en": "albino",
+    "sources": ["research 11.3"]
+  },
+  "pheno.colour.black.female": {
+    "es": "negra",
+    "en": "black",
+    "sources": ["research 3.2"]
+  },
+  "pheno.colour.red.female": {
+    "es": "roja",
+    "en": "red",
+    "sources": ["research 3.2"]
+  },
+  "pheno.pattern.mackerel.female": {
+    "es": "atigrada rayada",
+    "en": "mackerel tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.blotched.female": {
+    "es": "atigrada clásica",
+    "en": "classic tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.spotted.female": {
+    "es": "atigrada moteada",
+    "en": "spotted tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.ticked.female": {
+    "es": "atigrada <en>ticked</en>",
+    "en": "ticked tabby",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.pattern.tickedResidual.female": {
+    "es": "atigrada <en>ticked</en> con barras en las patas y la cola",
+    "en": "ticked tabby with bars on the legs and tail",
+    "sources": ["research 3.2", "research 1.2"]
+  },
+  "pheno.silver.female": {
+    "es": "plateada",
+    "en": "silver",
+    "sources": ["research 2.1"]
+  },
+  "pheno.silverOrSmoke.female": {
+    "es": "plateada o humo",
+    "en": "silver or smoke",
+    "sources": ["research 2.1"]
+  },
+  "pheno.mark.dominanceAssumed": {
+    "es": "Que Sp domine sobre sp se supone; no está demostrado.",
+    "en": "That Sp is dominant over sp is assumed; it has not been demonstrated.",
+    "sources": ["research 1.2"]
+  },
+  "pheno.mark.pairAssumed": {
+    "es": "Que S domine sobre w<sup>g</sup> se supone; no está demostrado.",
+    "en": "That S is dominant over w<sup>g</sup> is assumed; it has not been demonstrated.",
+    "sources": ["research 1.2"]
+  },
+  "pheno.mark.dosageUnshown": {
+    "es": "I/I e I/i se dibujan iguales: no se ha demostrado ninguna diferencia entre ellos.",
+    "en": "I/I and I/i are drawn alike: no difference between them has been demonstrated.",
+    "sources": ["R12", "research 1.2"]
+  },
+  "pheno.mark.whiteOverlaps": {
+    "es": "Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. El dibujo muestra una cantidad posible.",
+    "en": "With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. The drawing shows one possible amount.",
+    "sources": ["R18", "research 4.5", "research 7"]
+  }
+}

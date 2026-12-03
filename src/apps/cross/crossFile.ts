@@ -70,7 +70,7 @@ const AUTOSOMAL_ORDER: readonly AutosomalLocus[] = LOCUS_ORDER.filter(
  * drawing and marks no proportion "approx." (screen spec, section 5).
  */
 const FILE_WORDS: ReadonlyMap<CrossKey, CrossKey> = new Map([
-  ["cross.mark.whiteOverlaps", "cross.mark.whiteOverlaps.file"],
+  ["pheno.mark.whiteOverlaps", "cross.mark.whiteOverlaps.file"],
   ["cross.linkage.note", "cross.linkage.note.file"],
 ]);
 

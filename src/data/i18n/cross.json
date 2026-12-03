@@ -177,21 +177,6 @@
     "en": "Each drawing shows the commonest genotype among the kittens of its class. All are drawn with the same outcome of chance and of the genes we don't model, so two drawings differ only by their genotypes; a cat with white spotting is drawn with one of the amounts of white it could have.",
     "sources": ["research 4.5"]
   },
-  "cross.mark.dominanceAssumed": {
-    "es": "Que Sp domine sobre sp se supone; no está demostrado.",
-    "en": "That Sp is dominant over sp is assumed; it has not been demonstrated.",
-    "sources": ["research 1.2"]
-  },
-  "cross.mark.pairAssumed": {
-    "es": "Que S domine sobre w<sup>g</sup> se supone; no está demostrado.",
-    "en": "That S is dominant over w<sup>g</sup> is assumed; it has not been demonstrated.",
-    "sources": ["research 1.2"]
-  },
-  "cross.mark.dosageUnshown": {
-    "es": "I/I e I/i se dibujan iguales: no se ha demostrado ninguna diferencia entre ellos.",
-    "en": "I/I and I/i are drawn alike: no difference between them has been demonstrated.",
-    "sources": ["R12", "research 1.2"]
-  },
   "cross.mark.independenceAssumed": {
     "es": "No se conocen ni el gen ni el cromosoma de Sp. Aquí se modela como un solo locus que se hereda con independencia de los demás, aunque el moteado puede depender de más de un locus.",
     "en": "Neither the gene nor the chromosome of Sp is known. It is modelled here as one locus, inherited independently of the others, though spotting may depend on more than one locus.",
@@ -296,161 +281,6 @@
     "en": "Chance and the genes we don't model do not split the classes. So two kittens of one row can differ in the exact amount of white, the eye colour of most white cats, how warm or cool the colour is, or where the patches of a tortoiseshell fall. A row of white kittens also holds kittens whose eyes are set by the C locus, not by chance: blue with c<sup>s</sup>/c<sup>s</sup>, aqua with c<sup>b</sup>/c<sup>s</sup>.",
     "sources": ["research 4.5", "research 2.1", "research 7", "research 11.3"]
   },
-  "cross.pheno.white": {
-    "es": "blanco",
-    "en": "white",
-    "sources": ["research 2.1"]
-  },
-  "cross.pheno.albino": {
-    "es": "albino",
-    "en": "albino",
-    "sources": ["research 11.3"]
-  },
-  "cross.pheno.colour.black": {
-    "es": "negro",
-    "en": "black",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.blue": {
-    "es": "azul",
-    "en": "blue",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.chocolate": {
-    "es": "chocolate",
-    "en": "chocolate",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.lilac": {
-    "es": "lila",
-    "en": "lilac",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.cinnamon": {
-    "es": "canela",
-    "en": "cinnamon",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.fawn": {
-    "es": "<en>fawn</en>",
-    "en": "fawn",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.red": {
-    "es": "rojo",
-    "en": "red",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.cream": {
-    "es": "crema",
-    "en": "cream",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.tortie": {
-    "es": "carey {e} y {p}",
-    "en": "tortoiseshell, {e} and {p}",
-    "sources": ["research 3.1"]
-  },
-  "cross.pheno.pattern.mackerel": {
-    "es": "atigrado rayado",
-    "en": "mackerel tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.blotched": {
-    "es": "atigrado clásico",
-    "en": "classic tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.spotted": {
-    "es": "atigrado moteado",
-    "en": "spotted tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.ticked": {
-    "es": "atigrado <en>ticked</en>",
-    "en": "ticked tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.tickedResidual": {
-    "es": "atigrado <en>ticked</en> con barras en las patas y la cola",
-    "en": "ticked tabby with bars on the legs and tail",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.patterned": {
-    "es": "{colour} {pattern}",
-    "en": "{colour} {pattern}"
-  },
-  "cross.pheno.tortiePatterned": {
-    "es": "{tortie}, {pattern}",
-    "en": "{tortie}, {pattern}"
-  },
-  "cross.pheno.tortieOrangeOnly": {
-    "es": "{tortie}, {pattern} solo en las manchas de color {p}",
-    "en": "{tortie}, {pattern} in the {p} patches only",
-    "sources": ["research 11.3"]
-  },
-  "cross.pheno.silver": {
-    "es": "plateado",
-    "en": "silver",
-    "sources": ["research 2.1"]
-  },
-  "cross.pheno.smoke": {
-    "es": "humo",
-    "en": "smoke",
-    "sources": ["research 2.1"]
-  },
-  "cross.pheno.silverOrSmoke": {
-    "es": "plateado o humo",
-    "en": "silver or smoke",
-    "sources": ["research 2.1"]
-  },
-  "cross.pheno.tyr.sepia": {
-    "es": "sepia",
-    "en": "sepia",
-    "sources": ["research 2.2"]
-  },
-  "cross.pheno.tyr.mink": {
-    "es": "<en>mink</en>",
-    "en": "mink",
-    "sources": ["research 2.2"]
-  },
-  "cross.pheno.tyr.point": {
-    "es": "colorpoint",
-    "en": "colourpoint",
-    "sources": ["research 2.2"]
-  },
-  "cross.pheno.white.spottingLow": {
-    "es": "con algo de blanco",
-    "en": "with some white",
-    "sources": ["research 11.2", "research 4.5"]
-  },
-  "cross.pheno.white.spottingHigh": {
-    "es": "con mucho blanco",
-    "en": "with a lot of white",
-    "sources": ["research 11.2", "research 4.5"]
-  },
-  "cross.pheno.white.gloves": {
-    "es": "con guantes",
-    "en": "with gloves",
-    "sources": ["research 1.2"]
-  },
-  "cross.pheno.longHair": {
-    "es": "de pelo largo",
-    "en": "long hair",
-    "sources": ["research 1.2"]
-  },
-  "cross.pheno.sex.female": {
-    "es": "hembra: {d}",
-    "en": "female: {d}"
-  },
-  "cross.pheno.sex.male": {
-    "es": "macho: {d}",
-    "en": "male: {d}"
-  },
-  "cross.pheno.join": {
-    "es": "{a}, {b}",
-    "en": "{a}, {b}"
-  },
   "cross.hidden.B.inferred": {
     "es": "En estas crías O oculta B: B solo cambia el pigmento oscuro, y el pelo de un gato todo rojo fabrica pigmento rojo. Se deduce de lo que se sabe de la enzima; no se encontró ningún estudio que compare gatos rojos b/b con gatos rojos B/B.",
     "en": "In these kittens O hides B: B changes only the dark pigment, and the hair of a cat red all over makes red pigment. This is inferred from what is known of the enzyme; no study was found that compares red b/b cats with red B/B ones.",
@@ -480,11 +310,6 @@
     "es": "En estas crías Ti<sup>A</sup>/Ti<sup>A</sup> oculta Sp. Viene de estudios de cría clásicos, en los que el abisinio dominaba al moteado; no se ha comprobado con los loci que se conocen hoy.",
     "en": "In these kittens Ti<sup>A</sup>/Ti<sup>A</sup> hides Sp. This comes from classical breeding studies, in which Abyssinian was dominant over spotted; it has not been tested with the loci known today.",
     "sources": ["research 11.3"]
-  },
-  "cross.mark.whiteOverlaps": {
-    "es": "Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. El dibujo muestra una cantidad posible.",
-    "en": "With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. The drawing shows one possible amount.",
-    "sources": ["R18", "research 4.5", "research 7"]
   },
   "cross.many": {
     "es": "Este cruce da {count} clases de crías, demasiadas para una tabla en la página. Descarga la tabla para abrirla en una hoja de cálculo.",
@@ -599,76 +424,6 @@
     "es": "Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S.",
     "en": "With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one.",
     "sources": ["R18", "research 4.5", "research 7"]
-  },
-  "cross.pheno.colour.seal": {
-    "es": "<en>seal</en>",
-    "en": "seal",
-    "sources": ["research 2.1", "research 2.2"]
-  },
-  "cross.pheno.colour.sable": {
-    "es": "<en>sable</en>",
-    "en": "sable",
-    "sources": ["research 2.1", "research 2.2"]
-  },
-  "cross.pheno.colour.natural": {
-    "es": "natural",
-    "en": "natural",
-    "sources": ["research 2.1", "research 2.2"]
-  },
-  "cross.pheno.white.female": {
-    "es": "blanca",
-    "en": "white",
-    "sources": ["research 2.1"]
-  },
-  "cross.pheno.albino.female": {
-    "es": "albina",
-    "en": "albino",
-    "sources": ["research 11.3"]
-  },
-  "cross.pheno.colour.black.female": {
-    "es": "negra",
-    "en": "black",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.colour.red.female": {
-    "es": "roja",
-    "en": "red",
-    "sources": ["research 3.2"]
-  },
-  "cross.pheno.pattern.mackerel.female": {
-    "es": "atigrada rayada",
-    "en": "mackerel tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.blotched.female": {
-    "es": "atigrada clásica",
-    "en": "classic tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.spotted.female": {
-    "es": "atigrada moteada",
-    "en": "spotted tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.ticked.female": {
-    "es": "atigrada <en>ticked</en>",
-    "en": "ticked tabby",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.pattern.tickedResidual.female": {
-    "es": "atigrada <en>ticked</en> con barras en las patas y la cola",
-    "en": "ticked tabby with bars on the legs and tail",
-    "sources": ["research 3.2", "research 1.2"]
-  },
-  "cross.pheno.silver.female": {
-    "es": "plateada",
-    "en": "silver",
-    "sources": ["research 2.1"]
-  },
-  "cross.pheno.silverOrSmoke.female": {
-    "es": "plateada o humo",
-    "en": "silver or smoke",
-    "sources": ["research 2.1"]
   },
   "cross.many.genotype": {
     "es": "Este cruce da {count} clases de crías, demasiadas para una tabla en la página. Descarga la tabla para abrirla en una hoja de cálculo, o elige Por fenotipo, que junta las crías que se ven iguales.",

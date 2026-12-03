@@ -77,39 +77,5 @@
       "en": "Genetic recombination"
     },
     "checked": "2026-12-02"
-  },
-  "phenotype": {
-    "word": {
-      "es": "fenotipo",
-      "en": "phenotype"
-    },
-    "gloss": {
-      "es": "lo que se ve de un individuo, que sale de su genotipo y del ambiente. Aquí, el ambiente es el azar y genes que no modelamos",
-      "en": "what can be seen of an individual, which comes from its genotype and its environment. Here, the environment is chance and genes we don't model"
-    },
-    "wikipedia": {
-      "es": "Fenotipo",
-      "en": "Phenotype"
-    },
-    "checked": "2026-12-03"
-  },
-  "genotype": {
-    "word": {
-      "es": "genotipo",
-      "en": "genotype"
-    },
-    "plural": {
-      "es": "genotipos",
-      "en": "genotypes"
-    },
-    "gloss": {
-      "es": "los alelos que lleva un individuo en cada locus",
-      "en": "the alleles an individual carries at each locus"
-    },
-    "wikipedia": {
-      "es": "Genotipo",
-      "en": "Genotype"
-    },
-    "checked": "2026-12-03"
   }
 }

@@ -17,12 +17,12 @@ import {
   decimal,
   fixedWords,
   formatter,
-  phenotypeWords,
   sayCount,
   proportionWords,
   tableNotes,
   tableProportions,
 } from "./crossWords.tsx";
+import { phenotypeWords } from "../../ui/phenotypeWords.tsx";
 
 const en = crossWords("en");
 const es = crossWords("es");
@@ -196,8 +196,8 @@ describe("the notes of a table", () => {
       "phenotype",
     );
     expect(tableNotes(o).map((note) => note.key)).toEqual([
-      "cross.mark.dominanceAssumed",
-      "cross.mark.whiteOverlaps",
+      "pheno.mark.dominanceAssumed",
+      "pheno.mark.whiteOverlaps",
     ]);
   });
 
