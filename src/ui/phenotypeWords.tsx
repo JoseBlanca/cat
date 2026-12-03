@@ -12,8 +12,7 @@
  * words are not in the script of a page that shows none.
  */
 import phenotypeClass from "../data/i18n/phenotypeClass.json";
-import type { Mark } from "../core/cross.ts";
-import type { PhenotypeClass } from "../core/phenotypeClass.ts";
+import type { Mark, PhenotypeClass } from "../core/phenotypeClass.ts";
 import type { Entry, Message, MessageValues } from "./text/formatMessage.tsx";
 
 /** A key of `phenotypeClass.json`. */

@@ -1,11 +1,18 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import type { Autosomes, Genotype, SexChromosomes } from "./genotype.ts";
-import { AUTOSOMAL_LOCI, classOf } from "./loci.ts";
+import { AUTOSOMAL_LOCI, classOf, type KitAllele } from "./loci.ts";
 import {
+  assumptionsOf,
+  compareAsRepresentative,
+  type Holds,
+  marksOfPair,
+  type PairOf,
+  type Part,
   type PhenotypeClass,
   phenotypeClass,
   phenotypeClassKey,
+  representativePair,
 } from "./phenotypeClass.ts";
 import { allelesInView, reactionNorm } from "./reactionNorm.ts";
 import {
@@ -324,6 +331,151 @@ describe("phenotypeClass, over random genotypes", () => {
         },
       ),
       { numRuns: 3000 },
+    );
+  });
+});
+
+describe('the representative of a class (cross.md, section 1, "The kitten that draws a class")', () => {
+  const kit = (first: KitAllele, second: KitAllele): PairOf<"KIT"> => ({
+    kind: "pair",
+    locus: "KIT",
+    pair: [first, second],
+  });
+
+  test("more wild-type alleles first, before the order of dominance: W/w+ before W/S", () => {
+    expect(
+      compareAsRepresentative([kit("W", "wwt")], [kit("W", "S")]),
+    ).toBeLessThan(0);
+    expect(
+      compareAsRepresentative([kit("W", "S")], [kit("W", "wwt")]),
+    ).toBeGreaterThan(0);
+  });
+
+  test("a Y counts as no wild-type allele: o/Y B/B ties with o/o B/b, and the female goes first", () => {
+    const male: readonly Part[] = [
+      { kind: "x", x: ["o"] },
+      { kind: "pair", locus: "B", pair: ["B", "B"] },
+    ];
+    const female: readonly Part[] = [
+      { kind: "x", x: ["o", "o"] },
+      { kind: "pair", locus: "B", pair: ["B", "b"] },
+    ];
+    expect(compareAsRepresentative(female, male)).toBeLessThan(0);
+  });
+
+  test("with as many wild-type alleles, the first in order of dominance: B/b before B/b^l", () => {
+    const b = (second: "b" | "bl"): PairOf<"B"> => ({
+      kind: "pair",
+      locus: "B",
+      pair: ["B", second],
+    });
+    expect(compareAsRepresentative([b("b")], [b("bl")])).toBeLessThan(0);
+    expect(compareAsRepresentative([b("b")], [b("b")])).toBe(0);
+  });
+
+  test("the pair of a class: S/w+ of one copy of S, W/w+ of white, C/C of full colour, I/i of silver", () => {
+    expect(representativePair([kit("S", "wg"), kit("S", "wwt")])).toEqual(
+      kit("S", "wwt"),
+    );
+    expect(
+      representativePair([
+        kit("W", "W"),
+        kit("W", "S"),
+        kit("W", "wwt"),
+        kit("W", "wg"),
+      ]),
+    ).toEqual(kit("W", "wwt"));
+    const c = (second: "C" | "cb" | "cs" | "c"): PairOf<"C"> => ({
+      kind: "pair",
+      locus: "C",
+      pair: ["C", second],
+    });
+    expect(representativePair([c("C"), c("cb"), c("cs"), c("c")])).toEqual(
+      c("C"),
+    );
+    const silver: PairOf<"I">[] = [
+      { kind: "pair", locus: "I", pair: ["I", "I"] },
+      { kind: "pair", locus: "I", pair: ["I", "i"] },
+    ];
+    expect(representativePair(silver)).toEqual(silver[1]);
+    expect(() => representativePair([])).toThrow(/defect/);
+  });
+});
+
+describe("the marks of an assumption (cross.md, section 1)", () => {
+  const NONE: Holds = {
+    assumedHeterozygote: false,
+    assumedPair: false,
+    unshownDosage: false,
+  };
+
+  test("by genotype: Sp/sp, S/w^g and I/i, each its mark; B/b, Sp/Sp and S/w+ none", () => {
+    expect(
+      marksOfPair({ kind: "pair", locus: "Sp", pair: ["Sp", "sp"] }),
+    ).toEqual(["dominanceAssumed"]);
+    expect(
+      marksOfPair({ kind: "pair", locus: "KIT", pair: ["S", "wg"] }),
+    ).toEqual(["pairAssumed"]);
+    expect(marksOfPair({ kind: "pair", locus: "I", pair: ["I", "i"] })).toEqual(
+      ["dosageUnshown"],
+    );
+    expect(marksOfPair({ kind: "pair", locus: "B", pair: ["B", "b"] })).toEqual(
+      [],
+    );
+    expect(
+      marksOfPair({ kind: "pair", locus: "Sp", pair: ["Sp", "Sp"] }),
+    ).toEqual([]);
+    expect(
+      marksOfPair({ kind: "pair", locus: "KIT", pair: ["S", "wwt"] }),
+    ).toEqual([]);
+  });
+
+  test("dominanceAssumed: a spotted class holding Sp/sp; not a mackerel one", () => {
+    const holds = [NONE, { ...NONE, assumedHeterozygote: true }];
+    expect(assumptionsOf(classOfCat(cat({ Sp: ["Sp", "sp"] })), holds)).toEqual(
+      ["dominanceAssumed"],
+    );
+    expect(assumptionsOf(WILD, holds)).toEqual([]);
+  });
+
+  test("pairAssumed: white spotting of one copy of S holding S/w^g, with whiteOverlaps", () => {
+    const holds = [{ ...NONE, assumedPair: true }];
+    expect(assumptionsOf(classOfCat(cat({ KIT: ["S", "wg"] })), holds)).toEqual(
+      ["pairAssumed", "whiteOverlaps"],
+    );
+  });
+
+  test("dosageUnshown: a silver or smoke class holding I/i; not a class without silver", () => {
+    const holds = [{ ...NONE, unshownDosage: true }];
+    expect(assumptionsOf(classOfCat(cat({ I: ["I", "i"] })), holds)).toEqual([
+      "dosageUnshown",
+    ]);
+    expect(assumptionsOf(WILD, holds)).toEqual([]);
+  });
+
+  test("whiteOverlaps: white spotting of one or two copies of S; not gloves", () => {
+    expect(
+      assumptionsOf(classOfCat(cat({ KIT: ["S", "wwt"] })), [NONE]),
+    ).toEqual(["whiteOverlaps"]);
+    expect(assumptionsOf(classOfCat(cat({ KIT: ["S", "S"] })), [NONE])).toEqual(
+      ["whiteOverlaps"],
+    );
+    expect(
+      assumptionsOf(classOfCat(cat({ KIT: ["wg", "wg"] })), [NONE]),
+    ).toEqual([]);
+  });
+
+  test("a white or albino class carries no mark", () => {
+    const all: Holds = {
+      assumedHeterozygote: true,
+      assumedPair: true,
+      unshownDosage: true,
+    };
+    expect(
+      assumptionsOf(classOfCat(cat({ KIT: ["W", "wwt"] })), [all]),
+    ).toEqual([]);
+    expect(assumptionsOf(classOfCat(cat({ C: ["c", "c"] })), [all])).toEqual(
+      [],
     );
   });
 });

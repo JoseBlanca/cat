@@ -15,7 +15,6 @@
  * the product of their probabilities (design, D1).
  */
 
-import lociJson from "../data/loci.json";
 import {
   add,
   type Fraction,
@@ -29,18 +28,31 @@ import {
   type Alleles,
   type AutosomalLocus,
   classOf,
-  dominanceRank,
   inDominanceOrder,
   LOCUS_ORDER,
   type LocusId,
   type OAllele,
-  WILD_TYPE,
 } from "./loci.ts";
-import { type LociData, readLociData } from "./lociData.ts";
 import {
+  assumedHeterozygote,
+  assumedPair,
+  assumptionsOf,
+  compareAsRepresentative,
+  compareRanks,
+  type Holds,
+  lociData,
+  type LocusPair,
+  type Mark,
+  marksOfPair,
+  type PairOf,
+  type Part,
+  partKey,
   type PhenotypeClass,
   phenotypeClass,
   phenotypeClassKey,
+  ranksOf,
+  unshownDosage,
+  type XAlleles,
 } from "./phenotypeClass.ts";
 import {
   allelesInView,
@@ -129,20 +141,8 @@ export interface Parents {
  */
 export type View = "phenotype" | "genotype";
 
-/**
- * An assumption a class rests on, which the screen says in words
- * (module spec, section 1, "The marks of an assumption"):
- * - `dominanceAssumed`: it holds Sp/sp, drawn as spotted by an assumed
- *   dominance (`loci.json`, Sp; research, section 1.2, Sp);
- * - `pairAssumed`: it holds S/w<sup>g</sup>, whose dominance is assumed
- *   (`loci.json`, KIT; research, executive summary, item 12);
- * - `dosageUnshown`: it holds I/i, drawn as I/I with no difference shown
- *   (`loci.json`, I; research, section 1.2, I);
- * - `whiteOverlaps`: by phenotype, white spotting of one or two copies of
- *   S, whose amounts of white overlap (research, section 4.5).
- */
-export type Mark =
-  "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "whiteOverlaps";
+/** An assumption a class rests on, which the screen says in words. */
+export type { Mark } from "./phenotypeClass.ts";
 
 /** One pair of an autosomal locus `L`, its alleles of that locus: "B/b". */
 export type PairLabel<L extends AutosomalLocus = AutosomalLocus> = {
@@ -513,22 +513,6 @@ const SEX_DRAW = RECOMBINATION_DRAW + 1;
 
 // -- The units ---------------------------------------------------------
 
-/** The kitten's sex chromosomes: two X for a daughter, one for a son. */
-type XAlleles = readonly [OAllele, OAllele] | readonly [OAllele];
-
-/** A kitten's pair at the autosomal locus `L`, in order of dominance. */
-type PairOf<L extends AutosomalLocus = AutosomalLocus> = {
-  [K in L]: {
-    readonly kind: "pair";
-    readonly locus: K;
-    readonly pair: Alleles<AlleleOf[K]>;
-  };
-}[L];
-type LocusPair = PairOf;
-
-/** A kitten's genotype at one part of a unit. */
-type Part = { readonly kind: "x"; readonly x: XAlleles } | LocusPair;
-
 /** A kitten's genotype at one unit, with its probability. */
 interface UnitGenotype {
   /** Its parts: the X alone, one pair, or KIT's pair and L's. */
@@ -808,15 +792,10 @@ interface UnitClass {
   readonly independent: Fraction;
   /** The unit's genotypes in the class. */
   readonly genotypes: readonly UnitGenotype[];
-  /** The commonest of them, with its count of wild-type alleles. */
+  /** The commonest of them. */
   readonly representative: UnitGenotype;
-  readonly wild: number;
   /** Whether it holds Sp/sp, S/w<sup>g</sup> or I/i, for the marks by phenotype. */
-  readonly holds: {
-    readonly assumedHeterozygote: boolean;
-    readonly assumedPair: boolean;
-    readonly unshownDosage: boolean;
-  };
+  readonly holds: Holds;
 }
 
 /**
@@ -861,10 +840,6 @@ function unitClasses(
       return {
         genotypes,
         representative,
-        wild: representative.parts.reduce(
-          (total, part) => total + wildCount(part),
-          0,
-        ),
         holds: {
           assumedHeterozygote: pairs.some(assumedHeterozygote),
           assumedPair: pairs.some(assumedPair),
@@ -896,40 +871,6 @@ function members(parts: readonly Part[]): readonly Part[] {
   return [...byKey.values()].toSorted((a, b) =>
     compareRanks(ranksOf(a), ranksOf(b)),
   );
-}
-
-/** A part's sorting ranks: for the X, female 0 or male 1 first, then the dominance ranks of its alleles. */
-function ranksOf(part: Part): readonly number[] {
-  if (part.kind === "x") {
-    return [
-      part.x.length === 2 ? 0 : 1,
-      ...part.x.map((allele) => dominanceRank("O", allele)),
-    ];
-  }
-  return part.pair.map((allele) => dominanceRank(part.locus, allele));
-}
-
-/** The number of wild-type alleles of a part; a Y counts as none. */
-function wildCount(part: Part): number {
-  if (part.kind === "x") return part.x.filter((o) => o === WILD_TYPE.O).length;
-  return part.pair.filter((allele) => allele === WILD_TYPE[part.locus]).length;
-}
-
-/** A part as text: "O/o", "O/Y", "B/b". */
-function partKey(part: Part): string {
-  if (part.kind === "x") {
-    const [first, second] = part.x;
-    return `${first}/${second ?? "Y"}`;
-  }
-  return part.pair.join("/");
-}
-
-function compareRanks(a: readonly number[], b: readonly number[]): number {
-  for (let i = 0; i < Math.min(a.length, b.length); i += 1) {
-    const difference = (a[i] ?? 0) - (b[i] ?? 0);
-    if (difference !== 0) return difference;
-  }
-  return a.length - b.length;
 }
 
 function sum(fractions: readonly Fraction[]): Fraction {
@@ -976,42 +917,6 @@ function pairLabel<L extends AutosomalLocus>(part: PairOf<L>): PairLabel<L> {
   return { kind: "pair", locus: part.locus, alleles: part.pair };
 }
 
-/**
- * The marks of a pair by genotype, from `loci.json` (module spec, "The
- * marks of an assumption"): Sp/sp, S/w<sup>g</sup>, I/i.
- */
-function marksOfPair(part: LocusPair): Mark[] {
-  const marks: Mark[] = [];
-  if (assumedHeterozygote(part)) marks.push("dominanceAssumed");
-  if (assumedPair(part)) marks.push("pairAssumed");
-  if (unshownDosage(part)) marks.push("dosageUnshown");
-  return marks;
-}
-
-/** A heterozygote of a locus whose dominance is assumed: Sp/sp. */
-function assumedHeterozygote(part: LocusPair): boolean {
-  return (
-    lociData()[part.locus].dominance === "assumed" &&
-    part.pair[0] !== part.pair[1]
-  );
-}
-
-/** A pair whose dominance `loci.json` names as assumed: S/w<sup>g</sup>. */
-function assumedPair(part: LocusPair): boolean {
-  const { dominance } = lociData()[part.locus];
-  return (
-    typeof dominance === "object" &&
-    dominance.assumedPairs.includes(partKey(part))
-  );
-}
-
-/** A heterozygote drawn as the dominant homozygote: I/i. */
-function unshownDosage(part: LocusPair): boolean {
-  return (
-    lociData()[part.locus].dosage === "unshown" && part.pair[0] !== part.pair[1]
-  );
-}
-
 /** A label's part of a class key: "B:B/b", "O:O/Y". */
 function labelKey(label: Label): string {
   switch (label.kind) {
@@ -1044,8 +949,7 @@ interface Candidate {
    * are within its rounding; then the exact one is made from `commonests`.
    */
   readonly roughly: number;
-  readonly wild: number;
-  /** The unit genotypes it is made of, whose ranks break a last tie. */
+  /** The unit genotypes it is made of, which break a last tie. */
   readonly commonests: readonly UnitGenotype[];
 }
 
@@ -1134,7 +1038,6 @@ function phenotypeClasses(
     const candidate: Candidate = {
       genotype,
       roughly: commonests.reduce((p, g) => p * toNumber(g.probability), 1),
-      wild: chosen.reduce((total, c) => total + c.wild, 0),
       commonests,
     };
     const probability = product(chosen.map((c) => c.probability));
@@ -1170,7 +1073,10 @@ function phenotypeClasses(
     }
     classOfCombination.push(classIndex);
 
-    for (const mark of assumptionsOf(phenotype, chosen))
+    for (const mark of assumptionsOf(
+      phenotype,
+      chosen.map((c) => c.holds),
+    ))
       gathering.marks.add(mark);
     for (const locus of MARKED_HIDDEN) {
       if (!inTable.has(locus) || !mayHideMarked(norm, locus)) continue;
@@ -1204,8 +1110,8 @@ function phenotypeClasses(
 
 /**
  * Whether `a` draws a class rather than `b`: the more probable; on a tie,
- * the one with more wild-type alleles, then the first in order of
- * dominance.
+ * the one `compareAsRepresentative` puts first, with more wild-type
+ * alleles, then the first in order of dominance.
  */
 function better(a: Candidate, b: Candidate): boolean {
   // Exact fractions cost a greatest common divisor per factor, and 512
@@ -1220,46 +1126,9 @@ function better(a: Candidate, b: Candidate): boolean {
     product(c.commonests.map((g) => g.probability));
   const byProbability = compareFractions(exact(a), exact(b));
   if (byProbability !== 0) return byProbability > 0;
-  if (a.wild !== b.wild) return a.wild > b.wild;
-  const ranks = (c: Candidate): readonly number[] =>
-    c.commonests.flatMap((g) => g.parts.flatMap(ranksOf));
-  return compareRanks(ranks(a), ranks(b)) < 0;
-}
-
-/**
- * The marks of an assumption of a combination by phenotype: a spotted
- * class holding Sp/sp, white spotting holding S/w<sup>g</sup>, silver or
- * smoke holding I/i, and white spotting of S (module spec, "The marks of
- * an assumption").
- */
-function assumptionsOf(
-  phenotype: PhenotypeClass,
-  chosen: readonly UnitClass[],
-): Mark[] {
-  if (phenotype.kind !== "coloured") return [];
-  const marks: Mark[] = [];
-  if (
-    phenotype.pattern === "spotted" &&
-    chosen.some((c) => c.holds.assumedHeterozygote)
-  ) {
-    marks.push("dominanceAssumed");
-  }
-  if (
-    phenotype.white === "spottingLow" &&
-    chosen.some((c) => c.holds.assumedPair)
-  ) {
-    marks.push("pairAssumed");
-  }
-  if (
-    phenotype.silver !== "none" &&
-    chosen.some((c) => c.holds.unshownDosage)
-  ) {
-    marks.push("dosageUnshown");
-  }
-  if (phenotype.white === "spottingLow" || phenotype.white === "spottingHigh") {
-    marks.push("whiteOverlaps");
-  }
-  return marks;
+  const parts = (c: Candidate): readonly Part[] =>
+    c.commonests.flatMap((g) => g.parts);
+  return compareAsRepresentative(parts(a), parts(b)) < 0;
 }
 
 // -- The fixed loci ----------------------------------------------------------
@@ -1283,23 +1152,6 @@ function fixedLoci(analysis: Analysis): readonly FixedLocus[] {
 
 function fixedPair<L extends AutosomalLocus>(part: PairOf<L>): FixedPair<L> {
   return { locus: part.locus, alleles: part.pair };
-}
-
-/** The data of `loci.json`, once it has been asked for. */
-let cachedLociData: LociData | null = null;
-
-/** The data of `loci.json`, read the first time a mark is asked for. */
-function lociData(): LociData {
-  if (cachedLociData === null) {
-    const read = readLociData(lociJson);
-    if (!read.ok) {
-      throw new Error(
-        `cat_coat defect: loci.json was refused: ${JSON.stringify(read.error)}`,
-      );
-    }
-    cachedLociData = read.value;
-  }
-  return cachedLociData;
 }
 
 // -- Combinations and representatives ----------------------------------------
@@ -1342,9 +1194,10 @@ function classFinder(
 }
 
 /**
- * The commonest genotype: the most probable; on a tie, the one with more
- * wild-type alleles, which hides the fewest loci; then the first in order
- * of dominance (design, D7).
+ * The commonest genotype: the most probable; on a tie, the one
+ * `compareAsRepresentative` puts first, with more wild-type alleles,
+ * which hides the fewest loci, then the first in order of dominance
+ * (design, D7).
  */
 function commonest(genotypes: readonly UnitGenotype[]): UnitGenotype {
   const best = genotypes.reduce<UnitGenotype | null>((current, candidate) => {
@@ -1354,14 +1207,7 @@ function commonest(genotypes: readonly UnitGenotype[]): UnitGenotype {
       current.probability,
     );
     if (byProbability !== 0) return byProbability > 0 ? candidate : current;
-    const wild = (g: UnitGenotype): number =>
-      g.parts.reduce((total, part) => total + wildCount(part), 0);
-    if (wild(candidate) !== wild(current)) {
-      return wild(candidate) > wild(current) ? candidate : current;
-    }
-    const ranks = (g: UnitGenotype): readonly number[] =>
-      g.parts.flatMap(ranksOf);
-    return compareRanks(ranks(candidate), ranks(current)) < 0
+    return compareAsRepresentative(candidate.parts, current.parts) < 0
       ? candidate
       : current;
   }, null);
