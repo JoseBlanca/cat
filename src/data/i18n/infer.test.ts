@@ -107,3 +107,13 @@ describe("infer.json", () => {
     }
   });
 });
+
+test("the static title of infer/index.html is the English title of the finder", () => {
+  const html = readFileSync(
+    new URL("../../../infer/index.html", import.meta.url),
+    { encoding: "utf8" },
+  );
+  expect(html).toContain(`<title>${infer["infer.pageTitle"].en}</title>`);
+  expect(html).toContain('<html lang="en">');
+  expect(html).toContain('<link rel="icon" href="data:," />');
+});

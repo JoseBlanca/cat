@@ -29,3 +29,10 @@
   outline: 2px solid var(--color-focus-stage);
   outline-offset: var(--focus-offset);
 }
+
+/* Inactive: dimmed, with no change on hover or press; its reason is read
+   by screen readers, from the text that describes it. */
+.button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}

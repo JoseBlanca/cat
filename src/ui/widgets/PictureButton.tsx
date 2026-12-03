@@ -17,8 +17,14 @@ export interface PictureButtonProps {
   readonly name: Message;
   /** What a press does. */
   readonly onPress: () => void;
-  /** The ids of the texts that describe the button, in order, separated by spaces. */
-  readonly describedBy: string;
+  /** The ids of the texts that describe the button, in order, separated by spaces; none when it has none. */
+  readonly describedBy?: string;
+  /**
+   * Whether it is inactive: shown so, read so with `aria-disabled`, kept
+   * in the order of the Tab key, and pressing it does nothing, as the
+   * site's `Button`.
+   */
+  readonly inactive?: boolean;
   /** The picture, hidden from screen readers. */
   readonly children: ReactNode;
 }
@@ -28,14 +34,20 @@ export function PictureButton({
   name,
   onPress,
   describedBy,
+  inactive = false,
   children,
 }: PictureButtonProps): ReactElement {
   return (
     <AriaButton
       className={classOf(styles, "button")}
       aria-label={name.text}
-      aria-describedby={describedBy}
-      onPress={onPress}
+      {...(describedBy === undefined
+        ? {}
+        : { "aria-describedby": describedBy })}
+      {...(inactive ? { "aria-disabled": true } : {})}
+      onPress={() => {
+        if (!inactive) onPress();
+      }}
     >
       {children}
     </AriaButton>

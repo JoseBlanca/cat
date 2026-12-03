@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LOCI } from "../core/loci.ts";
-import { genePageHref, genesIndexHref } from "./siteLinks.ts";
+import { genePageHref, genesIndexHref, inferHref } from "./siteLinks.ts";
 
 /** The folder `src/` of the repository. */
 const SRC = join(import.meta.dirname, "..");
@@ -43,6 +43,10 @@ describe("the links to the gene pages", () => {
 
   test("the index is genes/ under the base, with the language", () => {
     expect(genesIndexHref("es")).toBe("/cat/genes/?lang=es");
+  });
+
+  test("the finder is infer/ under the base, with the language", () => {
+    expect(inferHref("es")).toBe("/cat/infer/?lang=es");
   });
 
   test("every id of LOCI gives a page whose folder is the id as LOCI writes it", () => {

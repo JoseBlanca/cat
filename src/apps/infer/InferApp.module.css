@@ -1,0 +1,268 @@
+.header {
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.nav {
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+.intro {
+  max-inline-size: var(--measure);
+}
+
+/* The question and the answers given beside the rows once both fit, the
+   rows under them on a phone or a narrow window. */
+.layout {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (width >= 64em) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.question,
+.answers,
+.units,
+.last,
+.explanation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.question h2,
+.answers h2,
+.units h2,
+.last h2 {
+  font-size: var(--text-lg);
+}
+
+.question h2:focus-visible,
+.last h2:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.hint {
+  max-inline-size: var(--measure);
+  color: var(--color-text-muted);
+}
+
+.preparing {
+  font-weight: 600;
+}
+
+/* The pictures, at least 8.5rem (136 CSS pixels) wide each, the design's
+   size on a phone 320 pixels wide (design, section 2, "How large a
+   question can be"): two to a row there, never more than three. */
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(8.5rem, calc((100% - 2 * var(--space-3)) / 3)), 1fr)
+  );
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  block-size: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: start;
+}
+
+/* The answer kept, when its question is changed: a thicker border, and
+   the words "Your answer" under it, so that it is not told by colour. */
+.current {
+  border-width: 3px;
+  border-color: var(--color-accent);
+}
+
+.pictureCat {
+  border-radius: var(--radius-sm);
+  background: var(--color-stage);
+}
+
+.cardWords {
+  font-size: var(--text-sm);
+}
+
+.currentWords {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.wordAnswers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.answerList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.explanationsIntro {
+  max-inline-size: var(--measure);
+}
+
+.explanation h3 {
+  font-size: var(--text-base);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-hairline);
+}
+
+.rowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.unitName {
+  font-weight: 600;
+}
+
+.stateWord {
+  font-style: italic;
+}
+
+.sentence {
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The kinds of state: each is said in words; the ones that tell nothing
+   yet are quieter. */
+.state-notYetAsked .sentence,
+.state-hidden .sentence {
+  color: var(--color-text-muted);
+}
+
+.state-known,
+.state-oneAllele,
+.state-overlap,
+.state-couldNotTell {
+  color: var(--color-text);
+}
+
+.badge {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.badge-geneAndVariant {
+  background: var(--color-badge-variant);
+}
+
+.badge-gene {
+  background: var(--color-badge-gene);
+}
+
+.badge-mappedOnly {
+  background: var(--color-badge-mapped);
+}
+
+.badge-unknown {
+  background: var(--color-badge-unknown);
+}
+
+.lastCat {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 16rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+
+@media (width < 30em) {
+  .lastCat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.last h3 {
+  margin-block-start: var(--space-3);
+  font-size: var(--text-base);
+}
+
+.last h4,
+.last h5 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-heading);
+}
+
+.lastList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: var(--measure);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+}
+
+.lastMark {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

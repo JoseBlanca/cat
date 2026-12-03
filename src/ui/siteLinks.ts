@@ -45,6 +45,11 @@ export function crossHref(language: Language): string {
   return `${import.meta.env.BASE_URL}cross/?${LANGUAGE_PARAMETER}=${language}`;
 }
 
+/** "From cat to genes", the genotype finder, `/cat/infer/?lang=es`. */
+export function inferHref(language: Language): string {
+  return `${import.meta.env.BASE_URL}infer/?${LANGUAGE_PARAMETER}=${language}`;
+}
+
 /**
  * The page of explanations of the gene pages, `/cat/guide/?lang=es`,
  * with the fragment of one of its sections when given, `#notation`

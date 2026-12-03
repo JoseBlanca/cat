@@ -1,0 +1,62 @@
+/**
+ * The finder's tables, made after the page shows (`docs/specs/core/inference.md`,
+ * section 1, "The tables, made after the page shows"; the design,
+ * `docs/designs/genotype-finder.md`, section 6): one piece of
+ * `TABLE_PIECES` per frame of the browser, at most 1,200 combinations
+ * each, then the tables put together in a frame of their own, and the
+ * page's first `infer` with no answers, the readiness, in the task after
+ * it. Made at once they took 48 ms in Node, cold, about six times that on
+ * a school laptop; the longest piece 6 to 9 ms, and the readiness 8 to
+ * 11 ms (the plan's "What was done", work package 3).
+ *
+ * The pieces already made are kept here, outside React, so that a second
+ * mount of the page, StrictMode's in development, goes on from where the
+ * first stopped instead of making them again; they are the same for
+ * every student and hold nothing the user chose.
+ */
+import {
+  makePiece,
+  type PieceResult,
+  TABLE_PIECES,
+  type Tables,
+  tablesFrom,
+} from "../../core/inference.ts";
+
+/** The pieces made so far, in the order of `TABLE_PIECES`. */
+const made: PieceResult[] = [];
+
+/** The tables once put together. */
+let tables: Tables | null = null;
+
+/** The tables, if they are made. */
+export function madeTables(): Tables | null {
+  return tables;
+}
+
+/**
+ * Makes the tables one piece per frame, and calls `onReady` with them in
+ * the frame after the last piece. Returns the function that stops the
+ * work, which a later call takes up again. An error of the core, a
+ * defect, is thrown from the frame's callback, where the window's error
+ * listener of the shell sees it.
+ */
+export function makeTables(onReady: (tables: Tables) => void): () => void {
+  let frame = requestAnimationFrame(step);
+  function step(): void {
+    if (tables !== null) {
+      onReady(tables);
+      return;
+    }
+    const piece = TABLE_PIECES[made.length];
+    if (piece === undefined) {
+      tables = tablesFrom(made);
+      onReady(tables);
+      return;
+    }
+    made.push(makePiece(piece));
+    frame = requestAnimationFrame(step);
+  }
+  return () => {
+    cancelAnimationFrame(frame);
+  };
+}

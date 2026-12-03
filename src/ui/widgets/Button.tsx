@@ -29,6 +29,11 @@ export interface ButtonProps {
   readonly describedBy?: string;
   /** Whether it is inactive: shown so, read so, and pressing it does nothing. */
   readonly inactive?: boolean;
+  /**
+   * Its accessible name, when it says more than the label: it starts
+   * with the label's words (WCAG 2.2, 2.5.3).
+   */
+  readonly name?: Message;
 }
 
 /** A button. */
@@ -37,6 +42,7 @@ export function Button({
   onPress,
   describedBy,
   inactive = false,
+  name,
 }: ButtonProps): ReactElement {
   return (
     <AriaButton
@@ -47,6 +53,7 @@ export function Button({
         }
       }}
       {...(inactive ? { "aria-disabled": true } : {})}
+      {...(name === undefined ? {} : { "aria-label": name.text })}
       {...(describedBy === undefined
         ? {}
         : { "aria-describedby": describedBy })}
