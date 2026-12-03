@@ -42,7 +42,7 @@ export interface CatSeeds {
  * The calico: female, a/a, O/o, S/w⁺, wild type elsewhere, so mackerel
  * tabby at T (cards.md, section 1).
  */
-function calicoGenotype(): Genotype {
+export function calicoGenotype(): Genotype {
   const wild = wildType("XX");
   return {
     autosomes: { ...wild.autosomes, A: ["a", "a"], KIT: ["S", "wwt"] },
@@ -51,7 +51,7 @@ function calicoGenotype(): Genotype {
 }
 
 /** The solid black female: a/a, o/o, wild type elsewhere. */
-function blackFemaleGenotype(): Genotype {
+export function blackFemaleGenotype(): Genotype {
   const wild = wildType("XX");
   return {
     autosomes: { ...wild.autosomes, A: ["a", "a"] },
@@ -60,7 +60,7 @@ function blackFemaleGenotype(): Genotype {
 }
 
 /** The orange mackerel tabby male: O/Y, wild type elsewhere. */
-function orangeMaleGenotype(): Genotype {
+export function orangeMaleGenotype(): Genotype {
   const wild = wildType("XY");
   return {
     autosomes: wild.autosomes,

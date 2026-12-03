@@ -67,6 +67,7 @@ export default defineConfig({
             "src/render/**/*.test.ts",
             "src/ui/**/*.test.ts",
             "src/apps/**/*.test.ts",
+            "tools/home-art/**/*.test.ts",
             "eslint.config.test.ts",
           ],
           environment: "node",
