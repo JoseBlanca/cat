@@ -23,17 +23,19 @@ import {
   type Alleles,
   type AutosomalLocus,
   CLASSES,
+  type ClassOf,
   classOf,
   dominanceRank,
   type LocusId,
   LOCUS_ORDER,
   type OAllele,
 } from "./loci.ts";
-import { phenotypeData } from "./phenotype.ts";
+import { phenotype, phenotypeData } from "./phenotype.ts";
 import { EYE_OUTCOMES } from "./phenotypeData.ts";
 import {
   type AnyPairPart,
   type Mark,
+  marksOfPair,
   phenotypeClass,
   type PhenotypeClass,
   representativePair,
@@ -397,6 +399,12 @@ export interface CatAnswers<Q extends QuestionId = QuestionId> {
    * answer. Empty when the cat gives none but "I can't tell".
    */
   readonly answers: readonly AnswerOf[Q][];
+  /**
+   * Whether chance picks among the answers, with no locus of the model
+   * deciding: the eyes of a cat white by W that TYR does not force, and
+   * the amount of white of a cat with S.
+   */
+  readonly byChance: boolean;
 }
 
 /** What a cat answers to each question. */
@@ -436,14 +444,24 @@ type AnswerRule<Q extends QuestionId> = (
 ) => CatAnswers<Q>;
 
 /** Not visible: the cat gives no answer but "I can't tell". */
-const NOT_VISIBLE = { visible: false, answers: [] } as const;
+const NOT_VISIBLE = { visible: false, answers: [], byChance: false } as const;
 
 /** Visible, with these answers. */
 function visible<A>(...answers: readonly A[]): {
   readonly visible: true;
   readonly answers: readonly A[];
+  readonly byChance: false;
 } {
-  return { visible: true, answers };
+  return { visible: true, answers, byChance: false };
+}
+
+/** Visible, with these answers, among which chance picks. */
+function byChance<A>(...answers: readonly A[]): {
+  readonly visible: true;
+  readonly answers: readonly A[];
+  readonly byChance: true;
+} {
+  return { visible: true, answers, byChance: true };
 }
 
 /**
@@ -462,8 +480,13 @@ const ANSWER_RULES: { readonly [Q in QuestionId]: AnswerRule<Q> } = {
   // leaves them out: research, section 2.1, row 1, and table 2.2; section
   // 11.3, C, "cat, from a review" [R12]. Mink's aqua is allowed under both
   // blue and neither blue (design, section 11, point 3).
-  eyes: (norm, cls) =>
-    cls.kind === "coloured" ? NOT_VISIBLE : visible(...eyeAnswers(norm.eyes)),
+  eyes: (norm, cls) => {
+    if (cls.kind === "coloured") return NOT_VISIBLE;
+    const answers = eyeAnswers(norm.eyes);
+    return norm.eyes.kind === "kitWhite"
+      ? byChance(...answers)
+      : visible(...answers);
+  },
   // XX female, XY male; XXY male only with orange in patches: a male is
   // shown as XY, as most males are, and only a tortoiseshell or calico
   // male as XXY (owner, 3 December 2026; research, section 4.2).
@@ -551,7 +574,7 @@ const ANSWER_RULES: { readonly [Q in QuestionId]: AnswerRule<Q> } = {
         return visible("paws");
       case "spottingLow":
       case "spottingHigh":
-        return visible("paws", ...amountsOf(cls.white));
+        return byChance("paws", ...amountsOf(cls.white));
     }
   },
   // Research, section 1.2, L; section 11.2, L [R21].
@@ -640,13 +663,17 @@ function givenOf<Q extends QuestionId>(question: Q): readonly AnswerOf[Q][] {
 /** The bit of the visibility in a code of answers, above every answer's. */
 const VISIBLE_BIT = 1 << 8;
 
+/** The bit of an answer left to chance, above the visibility's. */
+const CHANCE_BIT = 1 << 9;
+
 /** The code of a cat's answers: a bit per given answer, and the visibility. */
 function answersCode<Q extends QuestionId>(
   question: Q,
   answers: CatAnswers<Q>,
 ): number {
   const given = GIVEN[question];
-  let code = answers.visible ? VISIBLE_BIT : 0;
+  let code =
+    (answers.visible ? VISIBLE_BIT : 0) | (answers.byChance ? CHANCE_BIT : 0);
   for (const answer of answers.answers) {
     const bit = given.indexOf(answer);
     if (bit < 0) {
@@ -667,6 +694,7 @@ function answersOfCode<Q extends QuestionId>(
   return {
     visible: (code & VISIBLE_BIT) !== 0,
     answers: GIVEN[question].filter((_, bit) => (code & (1 << bit)) !== 0),
+    byChance: (code & CHANCE_BIT) !== 0,
   };
 }
 
@@ -1376,4 +1404,1280 @@ export function tableHiding(
   combination: Combination,
 ): LocusHiding {
   return hidingOfCode(codeIn(tables, `hiding.${locus}`, combination));
+}
+
+// -- The state after some answers --------------------------------------------
+
+/**
+ * The cats still possible of one coat, as the classes still possible at
+ * each unit of `TABLE_UNITS`, one bit per value (the design's second
+ * fact, section 6, which the full run checks along every path of G′).
+ */
+interface Held {
+  /** The coat. */
+  readonly coat: Explanation["coat"];
+  /** The bits of the values still possible at each unit of `TABLE_UNITS`. */
+  readonly sets: readonly number[];
+}
+
+/** Every value of a unit. */
+function everyValue(unit: TableUnit): number {
+  return (1 << sizeOf(unit)) - 1;
+}
+
+/** The bits of some classes of a locus. */
+function bitsOf<L extends AutosomalLocus>(
+  locus: L,
+  classes: readonly ClassOf[L][],
+): number {
+  const all: readonly ClassOf[L][] = CLASSES[locus];
+  return classes.reduce((bits, cls) => bits | (1 << indexIn(all, cls)), 0);
+}
+
+/**
+ * The three explanations before any answer (`inference.md`, section 1,
+ * "The state after some answers"): coloured, with C at full, sepia, mink
+ * or point and KIT at none, gloves or either class of S; white, with C at
+ * any class but albino and KIT white; albino, with C albino and KIT at
+ * any class. Every other set is full.
+ */
+function firstHeld(): readonly Held[] {
+  const full = TABLE_UNITS.map(everyValue);
+  const withSets = (
+    coat: Explanation["coat"],
+    c: number,
+    kit: number,
+  ): Held => ({
+    coat,
+    sets: full.map((bits, u) =>
+      u === UNIT_INDEX.C ? c : u === UNIT_INDEX.KIT ? kit : bits,
+    ),
+  });
+  const coloured = bitsOf("C", ["full", "sepia", "mink", "point"]);
+  return [
+    withSets(
+      "coloured",
+      coloured,
+      bitsOf("KIT", ["spottingHigh", "spottingLow", "gloves", "none"]),
+    ),
+    withSets("white", coloured, bitsOf("KIT", ["white"])),
+    withSets("albino", bitsOf("C", ["albino"]), everyValue("KIT")),
+  ];
+}
+
+/**
+ * Calls `visit` with each combination of the units `units` whose values
+ * are in `sets`, the other units of the combination left at 0.
+ */
+function forEachIn(
+  units: readonly TableUnit[],
+  sets: readonly number[],
+  visit: (combination: Combination) => void,
+): void {
+  const combination = TABLE_UNITS.map(() => 0);
+  const step = (i: number): void => {
+    const unit = units[i];
+    if (unit === undefined) {
+      visit(combination);
+      return;
+    }
+    const u = UNIT_INDEX[unit];
+    const bits = at(sets, u);
+    for (let value = 0; value < sizeOf(unit); value += 1) {
+      if ((bits & (1 << value)) !== 0) {
+        combination[u] = value;
+        step(i + 1);
+      }
+    }
+  };
+  step(0);
+}
+
+/** The bits of the answers a cat gives that an answer allows. */
+function maskOf(answer: Answer): number {
+  if (answer.answer === "cannotTell") return 0;
+  const given: readonly string[] = GIVEN[answer.question];
+  const pictures = mergedPair(answer) ?? [answer.answer];
+  return pictures.reduce(
+    (bits, picture) => bits | (1 << indexIn(given, picture)),
+    0,
+  );
+}
+
+/** The codes of a question for every cat still possible in one explanation. */
+function codesIn(
+  tables: Tables,
+  question: QuestionId,
+  held: Held,
+  visit: (code: number, combination: Combination) => void,
+): void {
+  const table = tableOf(question);
+  const codes = tables.codes.get(question) ?? [];
+  forEachIn(table.units, held.sets, (combination) => {
+    visit(at(codes, indexAt(table, combination)), combination);
+  });
+}
+
+/**
+ * The explanations after an answer: in each, the combinations of the
+ * units the question reads whose cats can give the answer are kept, and
+ * each read unit's set becomes the classes found among them; an
+ * explanation with none kept is dropped. "I can't tell" changes nothing.
+ */
+function applied(
+  held: readonly Held[],
+  answer: Answer,
+  tables: Tables,
+): readonly Held[] {
+  if (answer.answer === "cannotTell") return held;
+  const mask = maskOf(answer);
+  const units = tableOf(answer.question).units.map((u) => UNIT_INDEX[u]);
+  const result: Held[] = [];
+  for (const explanation of held) {
+    const found = TABLE_UNITS.map(() => 0);
+    const seen = { kept: false };
+    codesIn(tables, answer.question, explanation, (code, combination) => {
+      if ((code & mask) === 0) return;
+      seen.kept = true;
+      for (const u of units)
+        found[u] = at(found, u) | (1 << at(combination, u));
+    });
+    if (seen.kept) {
+      result.push({
+        coat: explanation.coat,
+        sets: explanation.sets.map((bits, u) =>
+          units.includes(u) ? at(found, u) : bits,
+        ),
+      });
+    }
+  }
+  return result;
+}
+
+/** Whether two lists of explanations hold the same coats and sets. */
+function sameHeld(a: readonly Held[], b: readonly Held[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((explanation, i) => {
+      const other = b[i];
+      return (
+        other?.coat === explanation.coat &&
+        explanation.sets.every((bits, u) => bits === other.sets[u])
+      );
+    })
+  );
+}
+
+/** Whether a question's subject is visible on every cat still possible. */
+function visibleOnAll(
+  held: readonly Held[],
+  question: QuestionId,
+  tables: Tables,
+): boolean {
+  let all = true;
+  for (const explanation of held) {
+    codesIn(tables, question, explanation, (code) => {
+      if ((code & VISIBLE_BIT) === 0) all = false;
+    });
+  }
+  return all;
+}
+
+/** The answers of a question that allow some cat still possible, in the order of `ANSWERS`. */
+function offeredBy<Q extends QuestionId>(
+  held: readonly Held[],
+  question: Q,
+  tables: Tables,
+): readonly AnswerOf[Q][] {
+  let union = 0;
+  for (const explanation of held) {
+    codesIn(tables, question, explanation, (code) => {
+      union |= code;
+    });
+  }
+  return ANSWERS[question].filter(
+    (answer) => (union & maskOf(answerOf(question, answer))) !== 0,
+  );
+}
+
+/** One of `answers` written `text`, or "I can't tell"; a defect when it is neither. */
+function pick<A extends string>(
+  answers: readonly A[],
+  text: string,
+): A | "cannotTell" {
+  if (text === "cannotTell") return "cannotTell";
+  const found = answers.find((answer) => answer === text);
+  if (found === undefined) {
+    throw new Error(`cat_coat defect: no answer ${text}.`);
+  }
+  return found;
+}
+
+/** The answer of `question` written `text`, one of `ANSWERS[question]` or "I can't tell". */
+function answerOf(question: QuestionId, text: string): Answer {
+  switch (question) {
+    case "white":
+      return { question, answer: pick(ANSWERS.white, text) };
+    case "eyes":
+      return { question, answer: pick(ANSWERS.eyes, text) };
+    case "sex":
+      return { question, answer: pick(ANSWERS.sex, text) };
+    case "orange":
+      return { question, answer: pick(ANSWERS.orange, text) };
+    case "points":
+      return { question, answer: pick(ANSWERS.points, text) };
+    case "colour":
+      return { question, answer: pick(ANSWERS.colour, text) };
+    case "tabby":
+      return { question, answer: pick(ANSWERS.tabby, text) };
+    case "pattern":
+      return { question, answer: pick(ANSWERS.pattern, text) };
+    case "roots":
+      return { question, answer: pick(ANSWERS.roots, text) };
+    case "whiteSpotting":
+      return { question, answer: pick(ANSWERS.whiteSpotting, text) };
+    case "hair":
+      return { question, answer: pick(ANSWERS.hair, text) };
+  }
+}
+
+/** The next question and the answers it offers, with what each leaves. */
+interface Next {
+  readonly question: QuestionId;
+  readonly offered: readonly string[];
+}
+
+/**
+ * The next question (`inference.md`, section 1, "The next question"): the
+ * first in the order of G′ not answered, visible on every cat still
+ * possible, and not skipped, a question being skipped when every answer
+ * it offers leaves every set of every explanation as it is. Null when
+ * none is left.
+ */
+function nextOf(
+  held: readonly Held[],
+  answered: ReadonlySet<QuestionId>,
+  tables: Tables,
+): Next | null {
+  for (const question of QUESTIONS) {
+    if (answered.has(question) || !visibleOnAll(held, question, tables)) {
+      continue;
+    }
+    const offered = offeredBy(held, question, tables);
+    const skipped = offered.every((answer) =>
+      sameHeld(applied(held, answerOf(question, answer), tables), held),
+    );
+    if (!skipped) return { question, offered };
+  }
+  return null;
+}
+
+/**
+ * The answers walked in the order of G′ from no answers, as the page
+ * asks them (`inference.md`, section 1, "The answers kept"): at each next
+ * question, its answer in `answers` is kept when the question offers it,
+ * and the walk ends at a question with no answer or with one no longer
+ * offered. Gives the answers kept, the explanations after them, and the
+ * next question.
+ */
+function walked(
+  answers: readonly Answer[],
+  tables: Tables,
+): {
+  readonly kept: readonly Answer[];
+  readonly held: readonly Held[];
+  readonly next: Next | null;
+} {
+  let held = firstHeld();
+  const kept: Answer[] = [];
+  const answered = new Set<QuestionId>();
+  for (;;) {
+    const next = nextOf(held, answered, tables);
+    const answer =
+      next === null
+        ? undefined
+        : answers.find((given) => given.question === next.question);
+    if (
+      next === null ||
+      answer === undefined ||
+      (answer.answer !== "cannotTell" && !next.offered.includes(answer.answer))
+    ) {
+      return { kept, held, next };
+    }
+    kept.push(answer);
+    answered.add(answer.question);
+    held = applied(held, answer, tables);
+  }
+}
+
+/**
+ * The list with `answer` in place of its question's, or added, kept as a
+ * path of the order G′ (`inference.md`, section 1, "The answers kept"):
+ * the answers the walk no longer reaches are dropped.
+ */
+export function withAnswer(
+  answers: readonly Answer[],
+  answer: Answer,
+  tables: Tables,
+): readonly Answer[] {
+  const replaced = answers.some((given) => given.question === answer.question)
+    ? answers.map((given) =>
+        given.question === answer.question ? answer : given,
+      )
+    : [...answers, answer];
+  return walked(replaced, tables).kept;
+}
+
+// -- What each unit shows ----------------------------------------------------
+
+/** The questions each question depends on (`inference.md`, section 1). */
+const DEPENDS_ON: Readonly<Record<QuestionId, readonly QuestionId[]>> = {
+  white: [],
+  eyes: ["white"],
+  sex: [],
+  orange: ["white"],
+  points: ["white"],
+  colour: ["white", "orange"],
+  tabby: ["white", "orange"],
+  pattern: ["white", "orange", "tabby"],
+  roots: ["white"],
+  whiteSpotting: ["white"],
+  hair: [],
+};
+
+/** The table unit a report unit is read from: the sex states for the complement and O. */
+function tableUnitOf(unit: ReportUnit): TableUnit {
+  return unit === "complement" || unit === "O" ? "sex" : unit;
+}
+
+/** Whether a question reads a report unit. */
+function reads(question: QuestionId, unit: ReportUnit): boolean {
+  return QUESTION_UNITS[question].includes(tableUnitOf(unit));
+}
+
+/** The complements, in their order of first appearance in `SEX_STATES`. */
+const COMPLEMENTS: readonly Complement[] = ["XY", "XX", "XXY"];
+
+/**
+ * The genotypes still possible at a report unit, as bits: of the
+ * complement, its complements; of O, its sex states; of a locus, its
+ * classes.
+ */
+function unitBits(unit: ReportUnit, sets: readonly number[]): number {
+  const sexBits = at(sets, UNIT_INDEX.sex);
+  if (unit === "complement") {
+    return SEX_STATES.reduce(
+      (bits, state, i) =>
+        (sexBits & (1 << i)) !== 0
+          ? bits | (1 << indexIn(COMPLEMENTS, state.complement))
+          : bits,
+      0,
+    );
+  }
+  return unit === "O" ? sexBits : at(sets, UNIT_INDEX[unit]);
+}
+
+/** The indices of the bits set, in order. */
+function bitIndices(bits: number): number[] {
+  const found: number[] = [];
+  for (let i = 0; bits >> i !== 0; i += 1) {
+    if ((bits & (1 << i)) !== 0) found.push(i);
+  }
+  return found;
+}
+
+/** The parts of each class of each autosomal locus, in the order of its class list. */
+type PartsByClass = Readonly<
+  Record<AutosomalLocus, readonly (readonly AnyPairPart[])[]>
+>;
+
+let partsByClass: PartsByClass | null = null;
+
+/** Every pair of a locus, grouped by class in the order of the class list. */
+function partsOf<X extends string, C extends string>(
+  alleles: readonly X[],
+  classes: readonly C[],
+  classOfPair: (pair: Alleles<X>) => C,
+  partOf: (pair: Alleles<X>) => AnyPairPart,
+): readonly (readonly AnyPairPart[])[] {
+  const pairs = alleles.flatMap((first, i) =>
+    alleles.slice(i).map((second): Alleles<X> => [first, second]),
+  );
+  return classes.map((cls) =>
+    pairs.filter((pair) => classOfPair(pair) === cls).map(partOf),
+  );
+}
+
+/** The parts by class, made the first time they are asked for. */
+function partsNow(): PartsByClass {
+  partsByClass ??= {
+    A: partsOf(
+      ALLELES.A,
+      CLASSES.A,
+      (pair) => classOf("A", pair),
+      (pair) => ({ kind: "pair", locus: "A", pair }),
+    ),
+    B: partsOf(
+      ALLELES.B,
+      CLASSES.B,
+      (pair) => classOf("B", pair),
+      (pair) => ({ kind: "pair", locus: "B", pair }),
+    ),
+    C: partsOf(
+      ALLELES.C,
+      CLASSES.C,
+      (pair) => classOf("C", pair),
+      (pair) => ({ kind: "pair", locus: "C", pair }),
+    ),
+    D: partsOf(
+      ALLELES.D,
+      CLASSES.D,
+      (pair) => classOf("D", pair),
+      (pair) => ({ kind: "pair", locus: "D", pair }),
+    ),
+    I: partsOf(
+      ALLELES.I,
+      CLASSES.I,
+      (pair) => classOf("I", pair),
+      (pair) => ({ kind: "pair", locus: "I", pair }),
+    ),
+    T: partsOf(
+      ALLELES.T,
+      CLASSES.T,
+      (pair) => classOf("T", pair),
+      (pair) => ({ kind: "pair", locus: "T", pair }),
+    ),
+    Ti: partsOf(
+      ALLELES.Ti,
+      CLASSES.Ti,
+      (pair) => classOf("Ti", pair),
+      (pair) => ({ kind: "pair", locus: "Ti", pair }),
+    ),
+    Sp: partsOf(
+      ALLELES.Sp,
+      CLASSES.Sp,
+      (pair) => classOf("Sp", pair),
+      (pair) => ({ kind: "pair", locus: "Sp", pair }),
+    ),
+    KIT: partsOf(
+      ALLELES.KIT,
+      CLASSES.KIT,
+      (pair) => classOf("KIT", pair),
+      (pair) => ({ kind: "pair", locus: "KIT", pair }),
+    ),
+    L: partsOf(
+      ALLELES.L,
+      CLASSES.L,
+      (pair) => classOf("L", pair),
+      (pair) => ({ kind: "pair", locus: "L", pair }),
+    ),
+  };
+  return partsByClass;
+}
+
+/** The pairs still possible at an autosomal locus, by class, in order of dominance. */
+function partsIn(
+  locus: AutosomalLocus,
+  sets: readonly number[],
+): readonly (readonly AnyPairPart[])[] {
+  const byClass = partsNow()[locus];
+  return bitIndices(at(sets, UNIT_INDEX[locus])).map((i) => at(byClass, i));
+}
+
+/**
+ * The pairs of one class written (`inference.md`, section 1, "How a set
+ * is written"): x/– when they are every pair x/y with y at or below x in
+ * order of dominance, more than one; each pair otherwise.
+ */
+function writtenClass(
+  locus: AutosomalLocus,
+  parts: readonly AnyPairPart[],
+): Written[] {
+  const pairs = parts.map((part): readonly string[] => part.pair);
+  const first = pairs[0]?.[0];
+  const alleles: readonly string[] = ALLELES[locus];
+  const below =
+    first === undefined ? 0 : alleles.length - alleles.indexOf(first);
+  const dash =
+    first !== undefined &&
+    pairs.length > 1 &&
+    pairs.length === below &&
+    pairs.every((pair) => pair[0] === first);
+  return dash
+    ? [{ kind: "dash", allele: first }]
+    : pairs.map((pair) => ({ kind: "pair", alleles: pair }));
+}
+
+/** The genotypes still possible at a report unit, written, and their count. */
+function writtenOf(
+  unit: ReportUnit,
+  sets: readonly number[],
+): { readonly written: readonly Written[]; readonly count: number } {
+  if (unit === "complement") {
+    const written = bitIndices(unitBits(unit, sets)).map((i): Written => ({
+      kind: "pair",
+      alleles: COMPLEMENT_LETTERS[at(COMPLEMENTS, i)],
+    }));
+    return { written, count: written.length };
+  }
+  if (unit === "O") {
+    const written = bitIndices(unitBits(unit, sets)).map((i): Written => {
+      const { complement, o } = at(SEX_STATES, i);
+      return {
+        kind: "pair",
+        alleles: complement === "XX" ? [...o] : [...o, "Y"],
+      };
+    });
+    return { written, count: written.length };
+  }
+  const byClass = partsIn(unit, sets);
+  return {
+    written: byClass.flatMap((parts) => writtenClass(unit, parts)),
+    count: byClass.reduce((sum, parts) => sum + parts.length, 0),
+  };
+}
+
+/** The sex chromosomes of each complement, written. */
+const COMPLEMENT_LETTERS: Readonly<Record<Complement, readonly string[]>> = {
+  XY: ["X", "Y"],
+  XX: ["X", "X"],
+  XXY: ["X", "X", "Y"],
+};
+
+/** The number of genotype classes still possible at a report unit. */
+function classCount(unit: ReportUnit, sets: readonly number[]): number {
+  return bitIndices(unitBits(unit, sets)).length;
+}
+
+/**
+ * Whether a locus is hidden in every cat still possible of an
+ * explanation, read from its hiding table, with the causes common to all,
+ * or their union when none is, and the marks of the hiding.
+ */
+function hiddenIn(
+  locus: LocusId,
+  held: Held,
+  tables: Tables,
+): {
+  readonly by: readonly HidingCause[];
+  readonly marks: readonly HidingMark[];
+} | null {
+  const key: TableKey = `hiding.${locus}`;
+  const table = tableOf(key);
+  const codes = tables.codes.get(key) ?? [];
+  const seen = { hidden: true, common: -1, union: 0 };
+  forEachIn(table.units, held.sets, (combination) => {
+    const code = at(codes, indexAt(table, combination));
+    if ((code & HIDDEN_BIT) === 0) seen.hidden = false;
+    seen.common &= code;
+    seen.union |= code;
+  });
+  if (!seen.hidden) return null;
+  const { common, union } = seen;
+  const causeBits = CAUSES_IN_ORDER.reduce(
+    (bits, cause) => bits | (1 << CAUSE_BIT[cause]),
+    0,
+  );
+  const causes = (common & causeBits) !== 0 ? common : union;
+  return {
+    by: CAUSES_IN_ORDER.filter((c) => (causes & (1 << CAUSE_BIT[c])) !== 0),
+    marks: MARKS_IN_ORDER.filter((m) => (union & (1 << MARK_BIT[m])) !== 0),
+  };
+}
+
+/** Whether every cat still possible of an explanation gives only answers within `allowed` to a question. */
+function everyCatGives(
+  held: Held,
+  question: QuestionId,
+  allowed: readonly string[],
+  tables: Tables,
+): boolean {
+  const given: readonly string[] = GIVEN[question];
+  const mask = allowed.reduce(
+    (bits, answer) => bits | (1 << indexIn(given, answer)),
+    0,
+  );
+  const answerBits = (1 << given.length) - 1;
+  let all = true;
+  codesIn(tables, question, held, (code) => {
+    if ((code & answerBits & ~mask) !== 0 || (code & answerBits) === 0) {
+      all = false;
+    }
+  });
+  return all;
+}
+
+/** Whether some cat still possible of an explanation has its answers to a question left to chance. */
+function someByChance(
+  held: Held,
+  question: QuestionId,
+  tables: Tables,
+): boolean {
+  let some = false;
+  codesIn(tables, question, held, (code) => {
+    if ((code & CHANCE_BIT) !== 0) some = true;
+  });
+  return some;
+}
+
+/** What the questions still to come would change, applied one answer at a time now. */
+interface LookAhead {
+  /** The questions still to come, in the order of G′. */
+  readonly toCome: readonly QuestionId[];
+  /** By coat and report unit, the first question still to come whose some answer changes the unit, or drops the explanation. */
+  readonly changedBy: ReadonlyMap<string, QuestionId>;
+}
+
+/**
+ * The questions still to come (`inference.md`, section 1, "What each
+ * unit shows"): not answered, and visible on every cat still possible,
+ * or visible so after some answer of a question still to come applied
+ * now, until no question is added; and what each of their answers,
+ * applied alone to the present state, would change.
+ */
+function lookAhead(
+  held: readonly Held[],
+  answered: ReadonlySet<QuestionId>,
+  tables: Tables,
+): LookAhead {
+  const toCome = new Set(
+    QUESTIONS.filter((q) => !answered.has(q) && visibleOnAll(held, q, tables)),
+  );
+  const done = new Set<QuestionId>();
+  const changedBy = new Map<string, QuestionId>();
+  for (;;) {
+    const question = QUESTIONS.find((q) => toCome.has(q) && !done.has(q));
+    if (question === undefined) break;
+    done.add(question);
+    for (const answer of offeredBy(held, question, tables)) {
+      const after = applied(held, answerOf(question, answer), tables);
+      for (const q of QUESTIONS) {
+        if (
+          !answered.has(q) &&
+          !toCome.has(q) &&
+          visibleOnAll(after, q, tables)
+        ) {
+          toCome.add(q);
+        }
+      }
+      for (const explanation of held) {
+        const now = after.find((e) => e.coat === explanation.coat);
+        for (const unit of REPORT_UNITS) {
+          const key = `${explanation.coat}.${unit}`;
+          const changes =
+            now === undefined ||
+            unitBits(unit, now.sets) !== unitBits(unit, explanation.sets);
+          if (!changes) continue;
+          const earlier = changedBy.get(key);
+          if (
+            earlier === undefined ||
+            QUESTIONS.indexOf(question) < QUESTIONS.indexOf(earlier)
+          ) {
+            changedBy.set(key, question);
+          }
+        }
+      }
+    }
+  }
+  return { toCome: QUESTIONS.filter((q) => toCome.has(q)), changedBy };
+}
+
+/** The reasons an answer kept gives for the looks of a unit to overlap. */
+function answerReasons(
+  unit: ReportUnit,
+  coat: Explanation["coat"],
+  answers: readonly Answer[],
+): OverlapReason[] {
+  const reasons = new Set<OverlapReason>();
+  for (const { question, answer } of answers) {
+    if (answer === "cannotTell") continue;
+    if (question === "whiteSpotting" && unit === "KIT") {
+      if (answer === "paws") reasons.add("paws");
+      if (answer === "little" || answer === "half" || answer === "mostly") {
+        reasons.add("whiteAmount");
+      }
+    }
+    // The eyes of a cat white by W are partly chance: not the albino's,
+    // which TYR forces (research, sections 11.2 and 11.3, C and KIT).
+    if (
+      question === "eyes" &&
+      coat === "white" &&
+      (unit === "C" || unit === "KIT")
+    ) {
+      reasons.add("whiteEyes");
+    }
+    if (
+      (question === "points" && unit === "C") ||
+      (question === "pattern" && unit === "Sp")
+    ) {
+      if (mergedPair(answerOf(question, answer)) !== null) {
+        reasons.add("merged");
+      }
+    }
+  }
+  return REASON_ORDER.filter((reason) => reasons.has(reason));
+}
+
+const REASON_ORDER: readonly OverlapReason[] = [
+  "whiteAmount",
+  "paws",
+  "whiteEyes",
+  "merged",
+  "silverOrSmoke",
+  "albinoAndW",
+  "sameLook",
+];
+
+/** The reasons read from the phenotype class for the looks of a unit to overlap. */
+function classReasons(
+  unit: ReportUnit,
+  held: Held,
+  tables: Tables,
+): OverlapReason[] {
+  // A red silver tabby and a red smoke look alike (research, executive
+  // summary, item 16; design, section 11, point 4): every cat red or
+  // cream, with white roots.
+  if (
+    unit === "A" &&
+    held.coat === "coloured" &&
+    everyCatGives(held, "colour", ["red", "cream"], tables) &&
+    everyCatGives(held, "roots", ["white"], tables)
+  ) {
+    return ["silverOrSmoke"];
+  }
+  // An albino looks the same with W or without (`cross.md`, decided point
+  // of its Open 1).
+  if (unit === "KIT" && held.coat === "albino") return ["albinoAndW"];
+  return ["sameLook"];
+}
+
+/** The first question answered "I can't tell" or `shaded` that keeps a unit out of reach. */
+function couldNotTellBy(
+  unit: ReportUnit,
+  answers: readonly Answer[],
+): QuestionId | null {
+  const notTold = new Set(
+    answers
+      .filter(
+        ({ question, answer }) =>
+          answer === "cannotTell" ||
+          (question === "tabby" && answer === "shaded"),
+      )
+      .map(({ question }) => question),
+  );
+  const found = new Set<QuestionId>();
+  for (const question of QUESTIONS) {
+    if (!reads(question, unit)) continue;
+    if (notTold.has(question)) found.add(question);
+    for (const earlier of DEPENDS_ON[question]) {
+      if (notTold.has(earlier)) found.add(earlier);
+    }
+  }
+  return QUESTIONS.find((q) => found.has(q)) ?? null;
+}
+
+/**
+ * The marks of a settled state that is not hidden: of an assumption, as
+ * the cross gives them, from the genotypes still possible; and the
+ * finder's own.
+ */
+function marksOf(
+  unit: ReportUnit,
+  held: Held,
+  state: UnitState,
+  answers: readonly Answer[],
+  tables: Tables,
+): FinderMark[] {
+  if (unit === "complement" || unit === "O") return [];
+  const parts = partsIn(unit, held.sets).flat();
+  const marks = new Set<FinderMark>(parts.flatMap(marksOfPair));
+  const kit = at(held.sets, UNIT_INDEX.KIT);
+  if (
+    unit === "KIT" &&
+    (kit & bitsOf("KIT", ["spottingHigh", "spottingLow"])) !== 0
+  ) {
+    marks.add("whiteOverlaps");
+  }
+  if (
+    unit === "KIT" &&
+    answers.some((a) => a.question === "whiteSpotting" && a.answer === "paws")
+  ) {
+    marks.add("breedersModel");
+  }
+  if (
+    unit === "C" &&
+    state.kind === "overlap" &&
+    state.reasons.includes("whiteEyes")
+  ) {
+    marks.add("fromReview");
+  }
+  if (
+    unit === "KIT" &&
+    kit === bitsOf("KIT", ["white"]) &&
+    someByChance(held, "eyes", tables)
+  ) {
+    marks.add("suggested");
+  }
+  return MARK_ORDER.filter((mark) => marks.has(mark));
+}
+
+const MARK_ORDER: readonly FinderMark[] = [
+  "inferred",
+  "classical",
+  "unverified",
+  "stated",
+  "assumed",
+  "dominanceAssumed",
+  "pairAssumed",
+  "dosageUnshown",
+  "whiteOverlaps",
+  "breedersModel",
+  "fromReview",
+  "suggested",
+];
+
+/** The notes of a settled state (`inference.md`, section 1, "The notes"). */
+function notesOf(
+  unit: ReportUnit,
+  held: Held,
+  answers: readonly Answer[],
+): UnitNote[] {
+  const has = (question: QuestionId, answer: string): boolean =>
+    answers.some((a) => a.question === question && a.answer === answer);
+  const notes: UnitNote[] = [];
+  const sexBits = at(held.sets, UNIT_INDEX.sex);
+  const onlyComplement = (complement: Complement): boolean =>
+    SEX_STATES.every(
+      (state, i) =>
+        (sexBits & (1 << i)) === 0 || state.complement === complement,
+    );
+  const kit = at(held.sets, UNIT_INDEX.KIT);
+  if (unit === "complement") {
+    if (has("sex", "male") && onlyComplement("XY")) notes.push("mostMalesXY");
+    if (
+      has("sex", "male") &&
+      has("orange", "patches") &&
+      onlyComplement("XXY")
+    ) {
+      notes.push("tortieMale");
+    }
+  }
+  if (unit === "KIT") {
+    if (kit === bitsOf("KIT", ["none"]) && has("whiteSpotting", "none")) {
+      notes.push("sWithoutWhite", "wgWithoutGloves");
+    }
+    if (kit === bitsOf("KIT", ["white"])) notes.push("eyeOdds");
+    if (
+      has("whiteSpotting", "paws") &&
+      (kit & bitsOf("KIT", ["spottingHigh"])) !== 0
+    ) {
+      notes.push("twoSRare");
+    }
+  }
+  return notes;
+}
+
+/** The report of a unit in an explanation. */
+function reportOf(
+  unit: ReportUnit,
+  held: Held,
+  answers: readonly Answer[],
+  ahead: LookAhead,
+  tables: Tables,
+): UnitReport {
+  const { written, count } = writtenOf(unit, held.sets);
+  const changer = ahead.changedBy.get(`${held.coat}.${unit}`);
+  if (changer !== undefined) {
+    const question = ahead.toCome.find((q) => reads(q, unit)) ?? changer;
+    return {
+      unit,
+      state: { kind: "notYetAsked", question, written },
+      marks: [],
+      notes: [],
+    };
+  }
+  if (unit !== "complement") {
+    const hidden = hiddenIn(unit, held, tables);
+    if (hidden !== null) {
+      return {
+        unit,
+        state: { kind: "hidden", by: hidden.by },
+        marks: hidden.marks,
+        notes: [],
+      };
+    }
+  }
+  const settled = (state: UnitState): UnitReport => ({
+    unit,
+    state,
+    marks: marksOf(unit, held, state, answers, tables),
+    notes: notesOf(unit, held, answers),
+  });
+  if (count === 1) return settled({ kind: "known", written });
+  if (classCount(unit, held.sets) === 1) {
+    return settled({ kind: "oneAllele", written });
+  }
+  const reasons = answerReasons(unit, held.coat, answers);
+  if (reasons.length > 0) return settled({ kind: "overlap", reasons, written });
+  const notTold = couldNotTellBy(unit, answers);
+  if (notTold !== null) {
+    return settled({ kind: "couldNotTell", question: notTold, written });
+  }
+  return settled({
+    kind: "overlap",
+    reasons: classReasons(unit, held, tables),
+    written,
+  });
+}
+
+/** The explanations, each unit with its report. */
+function explanationsOf(
+  held: readonly Held[],
+  answers: readonly Answer[],
+  tables: Tables,
+): Explanation[] {
+  const ahead = lookAhead(
+    held,
+    new Set(answers.map((a) => a.question)),
+    tables,
+  );
+  return held.map((explanation) => ({
+    coat: explanation.coat,
+    units: REPORT_UNITS.map((unit) =>
+      reportOf(unit, explanation, answers, ahead, tables),
+    ),
+  }));
+}
+
+// -- The pictures and the cat of the last screen -----------------------------
+
+/** The code of a question for a combination: from the tables, or, before them, from its cat. */
+type CodeOf = (question: QuestionId, combination: Combination) => number;
+
+/** The codes of the tables. */
+function codesOfTables(tables: Tables): CodeOf {
+  return (question, combination) => codeIn(tables, question, combination);
+}
+
+/** The codes read from each combination's cat, for the first question before the tables. */
+const codesOfCats: CodeOf = (question, combination) =>
+  questionCode(question)(reactionNorm(representativeOf(combination)));
+
+/**
+ * The values of a unit still possible, nearest the wild type first
+ * (`inference.md`, section 1, "The pictures"): the sex states in their
+ * order; a class by the places between it and the wild type's class in
+ * the class list, either side, a tie going to the earlier.
+ */
+function nearestFirst(u: number, bits: number): number[] {
+  const wild = at(wildCombination(), u);
+  const distance = (value: number): number =>
+    u === UNIT_INDEX.sex ? value : Math.abs(value - wild);
+  return bitIndices(bits).toSorted((a, b) =>
+    distance(a) === distance(b) ? a - b : distance(a) - distance(b),
+  );
+}
+
+/**
+ * The combination nearest the wild type, unit by unit in the order of
+ * `TABLE_UNITS`, whose cats give an answer with a bit of `mask` to
+ * `question`, or any combination when `question` is null: the first
+ * explanation that holds one, in the order coloured, white, albino, and
+ * in it the lexicographic minimum. Null when no cat gives it.
+ */
+function nearestGiving(
+  held: readonly Held[],
+  question: QuestionId | null,
+  mask: number,
+  codeOf: CodeOf,
+): Combination | null {
+  const read =
+    question === null
+      ? []
+      : tableOf(question).units.map((unit) => UNIT_INDEX[unit]);
+  for (const explanation of held) {
+    const combination = explanation.sets.map(
+      (bits, u) => nearestFirst(u, bits)[0] ?? 0,
+    );
+    const search = (i: number): boolean => {
+      const u = read[i];
+      if (u === undefined) {
+        return (
+          question === null || (codeOf(question, combination) & mask) !== 0
+        );
+      }
+      for (const value of nearestFirst(u, at(explanation.sets, u))) {
+        combination[u] = value;
+        if (search(i + 1)) return true;
+      }
+      return false;
+    };
+    if (search(0)) return combination;
+  }
+  return null;
+}
+
+/**
+ * The last seed the search for a picture's seed tries: with the weights
+ * of `phenotype.md`, section 8, the smallest share of an answer in a
+ * class allowed to give it is 4%, so the search ends within 1,000 seeds
+ * with a probability above 1 − 10⁻¹⁷ (`inference.md`, section 1).
+ */
+const MAX_SEED = 1000;
+
+/** The answer of the eyes or of the amount of white this cat shows, null when chance draws neither. */
+function drawnAnswers(
+  genotype: Genotype,
+  seed: Seed,
+): {
+  readonly eyes: string | null;
+  readonly amount: string | null;
+} {
+  const cat = phenotype(reactionNorm(genotype), { seed });
+  return {
+    eyes: cat.eyes.kind === "drawnUnderW" ? cat.eyes.outcome : null,
+    amount:
+      cat.white.kind === "graded"
+        ? AMOUNT_OF_NAME_CLASS[cat.white.nameClass]
+        : null,
+  };
+}
+
+/**
+ * The first seed from 1 whose cat agrees with every answer kept about
+ * chance, an amount of white and the eyes of a cat white by W; 1 when
+ * chance decides none of them for this cat. Throws a defect past
+ * `MAX_SEED`.
+ */
+function seedFor(genotype: Genotype, answers: readonly Answer[]): Seed {
+  const wanted = (question: QuestionId, drawn: string | null): boolean => {
+    const answer = answers.find((a) => a.question === question)?.answer;
+    if (answer === undefined || drawn === null) return true;
+    if (question === "whiteSpotting") {
+      return !["little", "half", "mostly"].includes(answer) || answer === drawn;
+    }
+    return answer === "cannotTell" || answer === drawn;
+  };
+  for (let seed = 1; seed <= MAX_SEED; seed += 1) {
+    const { eyes, amount } = drawnAnswers(genotype, seed);
+    if (wanted("eyes", eyes) && wanted("whiteSpotting", amount)) return seed;
+  }
+  throw new Error(
+    `cat_coat defect: no seed up to ${String(MAX_SEED)} draws the answers ${JSON.stringify(answers)}.`,
+  );
+}
+
+/** Whether an answer has a picture: not merged, not the sex, not `shaded`. */
+function hasPicture(question: QuestionId, answer: string): boolean {
+  return (
+    question !== "sex" &&
+    !(question === "tabby" && answer === "shaded") &&
+    mergedPair(answerOf(question, answer)) === null
+  );
+}
+
+/** The pictures of the offered answers that have one. */
+function picturesOf(
+  next: Next,
+  held: readonly Held[],
+  codeOf: CodeOf,
+): {
+  readonly answer: string;
+  readonly genotype: Genotype;
+  readonly seed: Seed;
+}[] {
+  return next.offered
+    .filter((answer) => hasPicture(next.question, answer))
+    .map((answer) => {
+      const asked = answerOf(next.question, answer);
+      const combination = nearestGiving(
+        held,
+        next.question,
+        maskOf(asked),
+        codeOf,
+      );
+      if (combination === null) {
+        throw new Error(
+          `cat_coat defect: no cat gives the offered answer ${answer}.`,
+        );
+      }
+      const genotype = representativeOf(combination);
+      return { answer, genotype, seed: seedFor(genotype, [asked]) };
+    });
+}
+
+/** A picture as the pictures are made, its answer a text. */
+interface AnyPicture {
+  readonly answer: string;
+  readonly genotype: Genotype;
+  readonly seed: Seed;
+}
+
+/** The next question `question`, its answers typed from `ANSWERS`. */
+function typedNext<Q extends QuestionId>(
+  question: Q,
+  next: Next,
+  pictures: readonly AnyPicture[],
+): {
+  readonly question: Q;
+  readonly offered: readonly AnswerOf[Q][];
+  readonly pictures: readonly Picture<Q>[];
+} {
+  const offered = ANSWERS[question].filter((answer) =>
+    next.offered.includes(answer),
+  );
+  return {
+    question,
+    offered,
+    pictures: offered.flatMap((answer) =>
+      pictures
+        .filter((picture) => picture.answer === answer)
+        .map(({ genotype, seed }) => ({ answer, genotype, seed })),
+    ),
+  };
+}
+
+/** The next question as the page reads it. */
+function nextQuestionOf(
+  next: Next,
+  held: readonly Held[],
+  codeOf: CodeOf,
+): NextQuestion {
+  const pictures = picturesOf(next, held, codeOf);
+  switch (next.question) {
+    case "white":
+      return typedNext("white", next, pictures);
+    case "eyes":
+      return typedNext("eyes", next, pictures);
+    case "sex":
+      return typedNext("sex", next, pictures);
+    case "orange":
+      return typedNext("orange", next, pictures);
+    case "points":
+      return typedNext("points", next, pictures);
+    case "colour":
+      return typedNext("colour", next, pictures);
+    case "tabby":
+      return typedNext("tabby", next, pictures);
+    case "pattern":
+      return typedNext("pattern", next, pictures);
+    case "roots":
+      return typedNext("roots", next, pictures);
+    case "whiteSpotting":
+      return typedNext("whiteSpotting", next, pictures);
+    case "hair":
+      return typedNext("hair", next, pictures);
+  }
+}
+
+/** The last screen's cat: the nearest cat still possible, at the first seed that agrees with the answers. */
+function catOf(
+  held: readonly Held[],
+  answers: readonly Answer[],
+  codeOf: CodeOf,
+): { readonly genotype: Genotype; readonly seed: Seed } {
+  const combination = nearestGiving(held, null, 0, codeOf);
+  if (combination === null) {
+    throw new Error("cat_coat defect: no cat is still possible.");
+  }
+  const genotype = representativeOf(combination);
+  return { genotype, seed: seedFor(genotype, answers) };
+}
+
+/** The explanations after the answers, applied in order, and the questions answered. */
+function heldAfter(
+  answers: readonly Answer[],
+  tables: Tables,
+): readonly Held[] {
+  return answers.reduce<readonly Held[]>(
+    (held, answer) => applied(held, answer, tables),
+    firstHeld(),
+  );
+}
+
+/**
+ * What the answers tell (`inference.md`, section 1): the explanations
+ * with each unit's state, the next question with its pictures, and the
+ * last screen's cat. Pure; never throws for answers made by `withAnswer`.
+ */
+export function infer(answers: readonly Answer[], tables: Tables): Inference {
+  const held = heldAfter(answers, tables);
+  const answered = new Set(answers.map((a) => a.question));
+  const next = nextOf(held, answered, tables);
+  const codeOf = codesOfTables(tables);
+  return {
+    answers,
+    explanations: explanationsOf(held, answers, tables),
+    next: next === null ? null : nextQuestionOf(next, held, codeOf),
+    cat: catOf(held, answers, codeOf),
+  };
+}
+
+/**
+ * A question kept in the list, as it was offered: the `next` of the
+ * answers before it in the list, so that the page can show it again to
+ * change it. Throws a defect for a question not in the list, or a list
+ * that `withAnswer` did not make.
+ */
+export function questionAt(
+  answers: readonly Answer[],
+  question: QuestionId,
+  tables: Tables,
+): NextQuestion {
+  const index = answers.findIndex((a) => a.question === question);
+  const before = answers.slice(0, Math.max(index, 0));
+  const held = heldAfter(before, tables);
+  const next = nextOf(held, new Set(before.map((a) => a.question)), tables);
+  if (index < 0 || next?.question !== question) {
+    throw new Error(`cat_coat defect: ${question} is not a kept question.`);
+  }
+  return nextQuestionOf(next, held, codesOfTables(tables));
+}
+
+/**
+ * The inference of no answers, before the tables are made: question 1
+ * with its two pictures, made from the cats of its 25 combinations of C
+ * and KIT, and every unit not yet asked, naming the first question that
+ * reads it.
+ */
+export function preparing(): Inference {
+  const held = firstHeld();
+  const first: Next = { question: "white", offered: ANSWERS.white };
+  return {
+    answers: [],
+    explanations: held.map((explanation) => ({
+      coat: explanation.coat,
+      units: REPORT_UNITS.map((unit): UnitReport => {
+        const question = QUESTIONS.find((q) => reads(q, unit)) ?? "white";
+        return {
+          unit,
+          state: {
+            kind: "notYetAsked",
+            question,
+            written: writtenOf(unit, explanation.sets).written,
+          },
+          marks: [],
+          notes: [],
+        };
+      }),
+    })),
+    next: nextQuestionOf(first, held, codesOfCats),
+    cat: catOf(held, [], codesOfCats),
+  };
+}
+
+/**
+ * The cats still possible after answers given in order, as each
+ * explanation's coat and the bits of the values still possible at each
+ * unit of `TABLE_UNITS`: the state the finder holds, which the full run
+ * checks against a brute force over every combination.
+ */
+export function explanationSets(
+  answers: readonly Answer[],
+  tables: Tables,
+): readonly {
+  readonly coat: Explanation["coat"];
+  readonly sets: readonly number[];
+}[] {
+  return heldAfter(answers, tables);
 }

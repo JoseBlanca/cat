@@ -61,18 +61,30 @@ function cat(
 function answers<Q extends QuestionId>(
   genotype: Genotype,
   question: Q,
-): { visible: boolean; answers: readonly AnswerOf[Q][] } {
-  const { visible, answers: given } = catAnswers(reactionNorm(genotype))[
-    question
-  ];
-  return { visible, answers: [...given] };
+): { visible: boolean; answers: readonly AnswerOf[Q][]; byChance: boolean } {
+  const {
+    visible,
+    answers: given,
+    byChance,
+  } = catAnswers(reactionNorm(genotype))[question];
+  return { visible, answers: [...given], byChance };
 }
 
-const shown = <A>(...given: A[]): { visible: true; answers: A[] } => ({
+const shown = <A>(
+  ...given: A[]
+): { visible: true; answers: A[]; byChance: false } => ({
   visible: true,
   answers: given,
+  byChance: false,
 });
-const notVisible = { visible: false, answers: [] };
+const chance = <A>(
+  ...given: A[]
+): { visible: true; answers: A[]; byChance: true } => ({
+  visible: true,
+  answers: given,
+  byChance: true,
+});
+const notVisible = { visible: false, answers: [], byChance: false };
 
 describe("the questions and their answers", () => {
   test("the questions are the eleven of G′, in its order", () => {
@@ -148,10 +160,10 @@ describe("what a cat answers", () => {
   test("the eyes: asked of white cats, blue forced by c^s, aqua both ways, three outcomes under W", () => {
     expect(answers(cat({}), "eyes")).toEqual(notVisible);
     expect(answers(cat({ KIT: ["W", "wwt"] }), "eyes")).toEqual(
-      shown("bothBlue", "odd", "neitherBlue"),
+      chance("bothBlue", "odd", "neitherBlue"),
     );
     expect(answers(cat({ KIT: ["W", "W"] }), "eyes")).toEqual(
-      shown("bothBlue", "odd", "neitherBlue"),
+      chance("bothBlue", "odd", "neitherBlue"),
     );
     expect(
       answers(cat({ KIT: ["W", "wwt"], C: ["cs", "cs"] }), "eyes"),
@@ -161,7 +173,7 @@ describe("what a cat answers", () => {
     ).toEqual(shown("bothBlue", "neitherBlue"));
     expect(
       answers(cat({ KIT: ["W", "wwt"], C: ["cb", "cb"] }), "eyes"),
-    ).toEqual(shown("bothBlue", "odd", "neitherBlue"));
+    ).toEqual(chance("bothBlue", "odd", "neitherBlue"));
     expect(answers(cat({ C: ["c", "c"] }), "eyes")).toEqual(shown("bothBlue"));
   });
 
@@ -273,13 +285,13 @@ describe("what a cat answers", () => {
       shown("paws"),
     );
     expect(answers(cat({ KIT: ["S", "wwt"] }), "whiteSpotting")).toEqual(
-      shown("paws", "little", "half", "mostly"),
+      chance("paws", "little", "half", "mostly"),
     );
     expect(answers(cat({ KIT: ["S", "wg"] }), "whiteSpotting")).toEqual(
-      shown("paws", "little", "half", "mostly"),
+      chance("paws", "little", "half", "mostly"),
     );
     expect(answers(cat({ KIT: ["S", "S"] }), "whiteSpotting")).toEqual(
-      shown("paws", "little", "half", "mostly"),
+      chance("paws", "little", "half", "mostly"),
     );
   });
 
@@ -445,7 +457,7 @@ describe("the tables and their pieces", () => {
       catAnswers(norm).white,
     );
     expect(tableAnswers(tables, "eyes", combination)).toEqual(
-      shown("bothBlue", "odd", "neitherBlue"),
+      chance("bothBlue", "odd", "neitherBlue"),
     );
     expect(tableAnswers(tables, "sex", combination)).toEqual(shown("female"));
     expect(tableHiding(tables, "O", combination)).toEqual(hiddenBy(["kit"]));
