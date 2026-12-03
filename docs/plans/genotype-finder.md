@@ -1,0 +1,384 @@
+# Plan: the genotype finder, "From coat to genes"
+
+This plan builds the site's third application, "From coat to genes" /
+"Del pelaje a los genes", at `/cat_coat/infer/`: a student answers
+questions about a cat they can see, most of them by choosing a picture,
+and after each answer the page shows, for the sex chromosomes and each
+of the eleven loci, what the coat tells of the genotype and what stays
+out of reach, and why. It also widens the builder's weights of the
+amount of white, which the finder reads. It serves the use cases F1 to
+F3 of [`docs/use-cases.md`](../use-cases.md). It builds from the design
+[`docs/designs/genotype-finder.md`](../designs/genotype-finder.md), the
+module spec [`docs/specs/core/inference.md`](../specs/core/inference.md),
+the screen spec
+[`docs/specs/apps/infer/screen.md`](../specs/apps/infer/screen.md) and
+the amendment of [`docs/specs/core/phenotype.md`](../specs/core/phenotype.md),
+section 8, all approved by the owner on 3 December 2026. Written on 3
+December 2026, on the branch `genotype-finder`, in the worktree
+`.claude/worktrees/genotype-finder`, rebased on `main` at `ce46094`,
+which has the cross simulator. State: **draft, awaiting the owner's
+approval**.
+
+Terms of the specs this plan uses, so that it reads alone: a **unit**
+is one of the twelve parts the finder reports on, the sex-chromosome
+complement, O, and the ten autosomal loci; a **combination** is one of
+eight states of the sex chromosomes with one class of dominance at each
+autosomal locus, B/– counted once for B/B, B/b and B/b<sup>l</sup>, so
+the model's 10,497,600 genotypes fall into 115,200 combinations; **G′**
+is the order of the eleven questions the owner chose, and its **tree**
+every sequence of answers in that order; the **second fact** of the
+design (its section 6) is that, along that tree, the cats still
+possible are always every combination of the classes still possible at
+each unit, which is what lets the state be eleven small sets instead of
+a table of all combinations; the **grade** of white is the breeders'
+scale from 1, a few white hairs, to 10, almost all white, and a van is
+a cat white but for its head and tail.
+
+It is a plan of work packages, not the short plan of the `building`
+skill, for two reasons: it needs five work packages, and a wrong rule in
+the inference would tell a student something false about their cat on
+paths that no screen shows, which is the skill's test of a large piece.
+The inference is built and checked against brute force, every path of
+the tree of questions against all 115,200 combinations of classes, in
+its own work package, before any screen rests on it.
+
+## In and out
+
+**In**: the widened weights of white and what the builder draws
+differently; the field `hiddenBy` of `allelesInView`; the words of the
+phenotype classes moved from the cross to the shared layers; the module
+`src/core/inference.ts` with its tests and its part of `npm run
+test:full`; the page, its words and its link from the home page; the
+measures on the built site; `docs/architecture.md` and the use cases
+brought up to date.
+
+The one interface between layers it changes beyond the specs: the
+choice of a class's representative pair and the marks of an assumption,
+which the finder needs "as the cross gives them" (`inference.md`,
+sections 1 and 4) and which are private functions of
+`src/core/cross.ts` today, `better` and `assumptionsOf`, move to
+`src/core/phenotypeClass.ts`, so that the finder does not copy them and
+does not load the cross (task 2.3).
+
+**Out**, with where it goes: a link that holds the answers (design,
+section 11, point 10: not now); questions on parents, kittens or breed
+(left out by the owner); a picture for "shaded or chinchilla" (design,
+section 11, point 12); the timings in Firefox, which Playwright has not
+launched on the owner's Mac (`docs/plans/gene-diagram.md`), so its
+flows run on GitHub alone. No point of the specs is open.
+
+## What has to be in place
+
+- Node 26.13.1, and `npm ci` run in the worktree.
+- The checks of the `coding` skill on `5da80f4`, the commit the work
+  starts from, run on 3 December 2026 in Node 26.13.1 on the owner's
+  Mac (an Apple M5 Pro), where every Node time of this plan is taken: `format:check`, `typecheck` and
+  `lint` pass; `npm test`, 1,380 tests passed; `npm run build` passes,
+  its shared script 86.38 KB gzipped. `npm run test:e2e` and `npm run
+  test:full` were not run there; the first work package runs them
+  before its change.
+- Playwright's Chromium and WebKit installed (`npx playwright install`).
+
+## What it stands on in the code
+
+Read on `5da80f4`:
+
+- **Used as they are**: `reactionNorm`, `eyesOf` and the eyes of the
+  norm in `src/core/reactionNorm.ts`; `phenotypeClass` of
+  `src/core/phenotypeClass.ts`; `classOf`, `ALLELES`, `WILD_TYPE`,
+  `LOCUS_ORDER` and the class tables of `src/core/loci.ts`; `phenotype`
+  and the reader of `phenotype.json`; `Mark` of `src/core/cross.ts`; the
+  drawing of the cat and `LazyCat`; the shell, the status region's
+  announcer, `AlleleSymbol` and the glossary of `src/ui`; the badges of
+  `genetics.json`.
+- **Changed**: `src/data/phenotype.json` and the tests of
+  `phenotype.ts`; `src/core/cross.ts` and `phenotypeClass.ts`, which
+  share the representative and the marks of an assumption; `allelesInView` in `reactionNorm.ts`, which gains a
+  field; `src/apps/cross/crossWords.tsx` and `cross.json`, whose words of
+  the phenotype classes move out, and `crossFile.ts`, which maps
+  `cross.mark.whiteOverlaps` to its `.file` twin; `src/data/i18n/glossary/cross.json` and
+  `glossary.json`; the home page and `home.json`; `src/ui/siteLinks.ts`;
+  `vite.config.ts`; `scripts/full-run.ts`; `e2e/screens.spec.ts`.
+- **Added**: `src/core/inference.ts`; `src/ui/phenotypeWords.tsx` and
+  `src/data/i18n/phenotypeClass.json`; `infer/index.html`,
+  `src/apps/infer/` and `src/data/i18n/infer.json`; `e2e/infer.ts`,
+  `e2e/infer.spec.ts` and a timing script beside
+  `scripts/crossTimings.spec.ts`.
+- **The research**: the sections each spec names beside its rules; for
+  the white, 4.5 [R18] and 11.2 [R17].
+
+The builder's first load is 196.48 KB gzipped of its budget of 200 at
+the last measure (`docs/architecture.md`, section 14), about 3.1 KB of
+room on the build of `5da80f4`. The glossary is in it, so moving
+"genotype" and "phenotype" there adds about 0.2 KB, which the owner's
+approval of the screen spec accepts. The larger risk is the fourth page:
+when the cross was added, the bundler split the shared code differently
+and the builder grew 2.03 KB, about the room left. So the builder's load
+is measured after work packages 2 and 4, against 200 KB.
+
+## The work packages
+
+### 1. The builder's white, widened
+
+**What it gives.** On the builder, an S/S cat can have little white and
+an S/w⁺ cat can look like a van, in a few seeds of a hundred, as the
+owner decided; the finder will read these weights to say that no amount
+of white tells one copy of S from two.
+
+**Deliverables**
+Grade and the tails are those of `phenotype.md`, section 8: an S/S cat
+gets grade 1 or 2 in 4 seeds of 100, an S/w⁺ cat grade 8 to 10 in 4 of
+100.
+
+1. `src/data/phenotype.json` at version 3 with the rows and sources of
+   `phenotype.md`, section 3. Check: the tests of `phenotype.md`,
+   section 5, "The shapes of the distributions", the neighbouring seeds
+   and the pinned literal of seed 2³² − 1 (S/w⁺ grade 8), fail on
+   `5da80f4` and pass after.
+2. The seeds 0, 1, 7 and 14 keep their grades in both rows. Check: a
+   test of those four seeds, and the screenshots of the gene pages and
+   the cross unchanged.
+3. The builder's screenshots before and after, of the states with a cat
+   with S, `spotted-with-white-van`, `spotted-with-white-low` and
+   `long-hair-van`, with the row of four cats, in both languages and
+   both themes, plus one row of seeds where an S/S cat now has grade 1
+   or 2 and one where an S/w⁺ cat has grade 8 or more. The pairs whose
+   cats changed are named, with what changed, in "What was done", where
+   every figure this plan asks to record goes.
+
+**Stands on**: nothing before it.
+
+**Tasks**
+- [ ] 1.1 The screenshots of deliverable 3 taken on `5da80f4`, kept
+  outside `screens/` so that the next run does not overwrite them; the
+  seeds of the two extra rows found by drawing grades with the new
+  weights. `npm run test:e2e` and `npm run test:full` run on `5da80f4`
+  and their summary lines recorded.
+- [ ] 1.2 The weights, the version and the tests (`phenotype.md`,
+  sections 1, "The grade of white", 3 and 5, and section 8), test first;
+  the screenshots after, beside the ones before.
+- [ ] 1.3 The owner accepts what the builder now draws, from the pairs
+  of screenshots. Work packages 2 and 3 go on meanwhile.
+
+**What could go wrong.** An end-to-end test of the builder that reads a
+grade or a class for names from a seed whose grade changed; the 4 seeds
+of 100 of each tail are rare enough that the row of four cats may need
+seeds searched for, not taken from 2 to 5.
+
+### 2. The shared pieces, nothing seen changes
+
+**What it gives.** The finder can say which locus hides another, and
+describe its last cat in the words the cross uses, without a second copy
+of either. Nothing a user sees changes.
+
+**Deliverables**
+1. `allelesInView`, the core's function that says which alleles of a
+   locus a cat shows, gives for each hidden allele `hiddenBy`, what
+   hides it: W at KIT, c/c at C, or one of the seven rules of an area,
+   orange hiding B or A, ticking hiding T or Sp, ticking with bars
+   hiding T and Sp, blotched hiding Sp, a/a hiding the pattern
+   (`inference.md`, section 2, and its decided point 1). Check: one
+   Vitest row per cause, nine, plus a/a under W, whose a is hidden by
+   dominance and by W and so gets `kit`, and a tortoiseshell whose B
+   shows in its dark patches and is hidden by orange in the others, in
+   `reactionNorm.test.ts`, failing on `5da80f4`; in `test:full`, over
+   every genotype, `hiddenBy` empty exactly when the allele shows
+   everywhere, or is hidden by dominance and by no other rule; the tests
+   of `allelesInView` that exist pass untouched.
+2. The words of the phenotype classes, their `.female` twins and the
+   four marks of an assumption in `src/data/i18n/phenotypeClass.json` as
+   `pheno.*`, and the function that joins them in
+   `src/ui/phenotypeWords.tsx`; "genotype" and "phenotype" in
+   `glossary.json` (screen spec, section 4, "The description of a cat,
+   moved to a shared file" and "The glossary"). Check: the tests of
+   `crossWords.test.ts` pass with no change but their imports and keys;
+   the cross's screenshots identical in both languages and both themes;
+   the file the cross downloads identical, byte for byte, in both
+   languages; the builder's first load no more than 0.2 KB larger than
+   on `5da80f4`. The function takes a type of words of `src/ui`, not the
+   cross's `CrossWords`.
+3. The representative pair of a class and the marks of an assumption in
+   `phenotypeClass.ts`, exported. Check: the tests of `cross.test.ts`
+   pass untouched; one test in `phenotypeClass.test.ts` per mark and per
+   rule of the representative (`cross.md`, section 1).
+
+**Stands on**: nothing before it. Its two tasks touch different files
+and can run side by side, one of them alone running the build and
+Playwright at a time.
+
+**Tasks**
+- [ ] 2.1 `hiddenBy`: the exported `Rule` names and the two causes of a
+  white coat, in `reactionNorm.ts`, with its own commit, since a cause
+  given to the wrong allele would be silent.
+- [ ] 2.2 The words and the function moved, and the glossary's two
+  entries; the cross and its downloaded file read them from there.
+- [ ] 2.3 The representative and the marks of an assumption moved from
+  `cross.ts` to `phenotypeClass.ts`; a move, so its commit says that no
+  test could fail before it.
+
+**What could go wrong.** The shared words landing in the shared script
+of every page, which the builder's budget cannot take; the cross's
+Spanish of a row of daughters, which takes the twins.
+
+### 3. The inference
+
+**What it gives.** Everything the finder's page shows of genetics: for
+any answers, the explanations, the state of each unit with its
+genotypes, causes, reasons, marks and notes, the next question and the
+cat of each of its pictures. It is shown by work package 4.
+
+**Deliverables**
+1. The questions' answers: for all 10,497,600 genotypes, each question's
+   answers equal those of the genotype's combination in its table, and
+   depend only on the units it declares; the same for the hiding of each
+   locus (`inference.md`, section 4, "Every answer against every
+   genotype"). Check: `npm run test:full`, its new part failing on
+   `5da80f4`.
+2. The worked paths and the cases: the eleven cats of the design,
+   section 5, each unit's state, genotypes, reasons, marks and notes and
+   the number of questions; the rows of "The answers of single
+   genotypes", the S/S row with `twoSRare` among them; the look-ahead,
+   the precedence, the dead-end and the picture rows of section 4.
+   Check: those Vitest tests in `src/core/inference.test.ts`, counted in
+   the summary line.
+3. The finder against brute force, the states against a full search,
+   no dead end and every kept list a path, every picture's genotype
+   giving its answer, at every point of the tree of G′ (section 4).
+   Check: `npm run test:full`, with its time printed.
+4. The time in Node of the tables, each piece and all of them, and of a
+   click, `withAnswer` then `infer`, on the worked paths, against the
+   design's 25 ms and 0.2 to 1.2 ms, recorded in "What was done".
+
+**Stands on**: work package 1, since the answers of the white read the
+new weights, and 2.1 and 2.3.
+
+**Tasks**
+- [ ] 3.1 The types of section 2, the questions, their answers and the
+  units each reads, the tables and their pieces (section 1, "The
+  questions and their answers" and "The tables, made after the page
+  shows"); deliverable 1.
+- [ ] 3.2 The brute-force part of `test:full`, deliverable 3 without the
+  pictures, written before the state it checks, so that the second fact
+  of the design is tried on G′, `sepiaOrNone` and `shaded` first.
+- [ ] 3.3 The state: the explanations, applying an answer, the answers
+  kept, the next question, the states, the written sets, the causes,
+  reasons, marks and notes, `infer`, `withAnswer`, `questionAt` (section
+  1, "The state after some answers" and "What each unit shows");
+  deliverable 2 but the pictures, and 3.2 passing.
+- [ ] 3.4 The pictures, the cat of the last screen and `preparing()`
+  (section 1, "The pictures"); the rows of deliverable 2 on pictures and
+  the picture part of deliverable 3; deliverable 4.
+
+**What could go wrong.** The second fact failing for G′ or for
+`sepiaOrNone`, the merged answer "sepia, or no points at all", or
+`shaded`, "shaded or chinchilla", which the design did not measure: the state would then need a table of all
+combinations, the design's option 2, which is a stop for the owner
+(design, section 8). The one-question look-ahead disagreeing with the
+full search, which section 4 of the module spec answers by a search
+over sequences, with the click timed again. Any other failure of the
+brute force is a defect of the code, sent back to the subagent.
+
+### 4. The page
+
+**What it gives.** Use cases F1 to F3: a student answers the questions
+about their cat, sees after each answer what the coat says of each
+locus and why, can change an answer, and ends on what the coat could
+not tell, grouped by the reason; the home page links to it.
+
+**Deliverables**
+1. `src/data/i18n/infer.json` with every key of the screen spec, section
+   4, in both languages with its sources. Check: the tests of section 6,
+   every key in both languages, every kind of `UnitState`,
+   `OverlapReason`, `HidingCause`, `FinderMark` and `UnitNote` and every
+   answer with its key, every `infer.q.*` with `.heading` and `.short`.
+2. The page at `/cat_coat/infer/`, built under the base. Check: the
+   Playwright flows of the screen spec, section 6, in Chromium and
+   WebKit: the keyboard alone through the white male of the design's
+   section 5 to the last screen, the announcements of one answer, axe on
+   each state.
+3. The home page's link, with its words in both languages read by the
+   `first-reader`. Check: `e2e/home.spec.ts` follows it.
+4. The screenshots of every state of the screen spec, section 2, at 1280
+   and 320 CSS pixels, in both languages and both themes.
+
+**Stands on**: work packages 2 and 3.
+
+**Tasks**
+- [ ] 4.1 The words and their tests; the words of the screen to the
+  `first-reader` in both languages, once with a student as the reader.
+- [ ] 4.2 The page: `infer/index.html`, `vite.config.ts`, `siteLinks.ts`
+  and `src/apps/infer/`, from the screen spec, sections 1 to 3 and 5.
+  The builder's first load measured on its build, against 200 KB; over
+  it, the shared chunks are set by hand in `vite.config.ts` if that
+  brings it back, and otherwise it is a stop for the owner.
+  The first screenshot taken is the pattern question at 320 pixels: if
+  mackerel, classic and spotted cannot be told apart 136 pixels wide,
+  the pictures of the pattern go one to a row (design, section 2, "How
+  large a question can be").
+- [ ] 4.3 The home page's link and its test.
+- [ ] 4.4 The flows, axe and the screenshots, with the states added to
+  `e2e/screens.spec.ts`.
+- [ ] 4.5 The owner tries the page and accepts it. Two rounds of changes
+  are expected, each a task with its commit and its screenshots again;
+  a change that reaches `src/core` or a claim of genetics goes back to
+  the specs. Task 5.1 runs meanwhile on the page as it stands, and again
+  after the last round.
+
+**What could go wrong.** The colour grid's six pictures drawn at once
+on a phone; Spanish answers, the longest of the page, cut under a
+picture 136 pixels wide; the focus lost when an answer changes the
+question.
+
+### 5. The measures and the documents
+
+**What it gives.** The figures that say whether the design's choice
+holds on a school laptop, and the lasting record.
+
+**Deliverables**
+1. On the built site, in WebKit on the owner's Mac and in Chromium
+   slowed six times, ten runs each: the longest frame while the tables
+   are made after load, and a click from the press of an answer to the
+   next question painted with its first picture, for the first answer,
+   the colour grid, the last answer and a change of an earlier answer.
+   Check: each against 50 ms (design, section 8), printed by the timing
+   script.
+2. The first load of `/cat_coat/infer/` gzipped, by Vite's count and
+   with its style sheets, against the budget of 200 KB and the design's
+   estimate of 130 to 160 KB, made before there was code; the builder's
+   and the cross's first loads measured again, the builder's against
+   200 KB.
+3. `docs/architecture.md`, sections 5, 6, 7, 8, 12, 13 and 14, as the
+   design's section 9 lists, with the measures; `.claude/skills/coding/core.md`
+   with a section on the inference; the use cases F1 to F3 marked built.
+
+**Stands on**: work package 4 accepted.
+
+**Tasks**
+- [ ] 5.1 The timing script and its runs.
+- [ ] 5.2 The download, and the documents.
+
+Section 14's figures for the builder, from several commits, are put
+in one line at its top with the commit they were measured on.
+
+**What could go wrong.** A click over 50 ms in either engine sends the
+design back (its section 8): the look-ahead would move to a web worker,
+which is a stop for the owner.
+
+## At the end
+
+The checks of the `coding` skill, all six, and `npm run test:full`, on
+the last commit; the code review of the `code-review` skill on each
+work package, with the categories `spec`, `tests` and `science` on work
+package 3 and every category that applies on work package 4.
+
+## What was done
+
+On 3 December 2026: the branch rebased on `main` at `ce46094` with no
+conflict; the owner's answers on the specs recorded and the specs
+approved, `5da80f4`. The plan went to the `architecture-reviewer`, whose
+five findings were taken: the builder's starting figure and the 0.2 KB
+of the glossary; the builder measured after the page; the property of
+`hiddenBy` for a tortoiseshell and for an allele hidden by dominance and
+by W; the cross's representative and marks moved, not copied; the
+cross's downloaded file. Then to the `first-reader`, whose missing terms
+were added at the top.
