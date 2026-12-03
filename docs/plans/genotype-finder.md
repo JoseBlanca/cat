@@ -485,7 +485,6 @@ On 3 December 2026 the owner renamed the finder "Del gato a los genes",
 in English "From cat to genes", with the home page's cards (the builder's
 card is "De los genes al gato", "From genes to cat"; `home-cards`,
 `docs/specs/apps/home/cards.md`). The documents of the finder were
-brought to the new name; the design keeps the old one where it records
-what was decided. Task 4.3 adds the finder's card as section 4 of that
+brought to the new name. Task 4.3 adds the finder's card as section 4 of that
 spec gives it, with its picture, `src/apps/home/pictures/infer.webp`,
 made by that piece.
