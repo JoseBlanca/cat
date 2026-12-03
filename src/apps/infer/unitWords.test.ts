@@ -12,6 +12,7 @@ import {
   answeredQuestion,
   changeAnnouncement,
   marksAndNotes,
+  stateSentence,
 } from "./unitWords.tsx";
 
 const tables = tablesFrom(TABLE_PIECES.map((piece) => makePiece(piece)));
@@ -117,5 +118,39 @@ describe("the note on two copies of S", () => {
 
   test("after a little white, it gives the site's figure", () => {
     expect(kitNotes("little")).toContain(en.say("infer.note.twoSRare").text);
+  });
+});
+
+describe("the reason the eyes of a white cat overlap", () => {
+  function cSentence(eyes: "bothBlue" | "neitherBlue", words = en): string {
+    const answers: Answer[] = [
+      { question: "white", answer: "white" },
+      { question: "eyes", answer: eyes },
+    ];
+    const c = after(answers)
+      .explanations.find((e) => e.coat === "white")
+      ?.units.find((r) => r.unit === "C");
+    if (c === undefined) throw new Error("no C");
+    return stateSentence(c, words, answers).text;
+  }
+
+  test("says why the Tonkinese genotype is kept after both blue, in both languages", () => {
+    for (const words of [en, es]) {
+      const sentence = cSentence("bothBlue", words);
+      expect(sentence).toContain(words.say("infer.reason.whiteEyes").text);
+      expect(sentence).toContain(
+        words.say("infer.reason.whiteEyes.bothBlue").text,
+      );
+    }
+  });
+
+  test("does not say it after neither blue, in both languages", () => {
+    for (const words of [en, es]) {
+      const sentence = cSentence("neitherBlue", words);
+      expect(sentence).toContain(words.say("infer.reason.whiteEyes").text);
+      expect(sentence).not.toContain(
+        words.say("infer.reason.whiteEyes.bothBlue").text,
+      );
+    }
   });
 });

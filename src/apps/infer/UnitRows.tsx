@@ -70,7 +70,7 @@ function UnitRow({
         {stateWord(report, words).node}
       </p>
       <p className={classOf(styles, "sentence")}>
-        {stateSentence(report, words).node}
+        {stateSentence(report, words, answers).node}
       </p>
       {marksAndNotes(report, words, answers).map(({ key, message }) => (
         <p key={key} className={classOf(styles, "mark")}>

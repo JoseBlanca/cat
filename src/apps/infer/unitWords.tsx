@@ -11,6 +11,7 @@ import type {
   Answer,
   Explanation,
   Inference,
+  OverlapReason,
   QuestionId,
   ReportUnit,
   UnitReport,
@@ -149,11 +150,42 @@ function hasDash(report: UnitReport): boolean {
 }
 
 /**
+ * The sentences of the reasons the looks overlap. After the answer "both
+ * blue" alone, the reason on the eyes of a white cat adds why the
+ * Tonkinese genotype is still kept (screen spec, section 4, "The reasons
+ * the looks overlap").
+ */
+export function reasonsMessage(
+  reasons: readonly OverlapReason[],
+  words: InferWords,
+  answers: readonly Answer[],
+): Message {
+  const bothBlue = answers.some(
+    (a) => a.question === "eyes" && a.answer === "bothBlue",
+  );
+  return joinMessages(
+    reasons.flatMap((reason) =>
+      reason === "whiteEyes" && bothBlue
+        ? [
+            words.say(reasonKey(reason)),
+            words.say("infer.reason.whiteEyes.bothBlue"),
+          ]
+        : [words.say(reasonKey(reason))],
+    ),
+    " ",
+  );
+}
+
+/**
  * The sentence of a unit's state, without its marks and notes (screen
  * spec, section 4): the genotypes with what they mean, the question that
  * may tell more, or what hides the locus.
  */
-export function stateSentence(report: UnitReport, words: InferWords): Message {
+export function stateSentence(
+  report: UnitReport,
+  words: InferWords,
+  answers: readonly Answer[],
+): Message {
   const { state } = report;
   const genotype = reportWritten(report, words.language) ?? plainMessage("");
   switch (state.kind) {
@@ -184,10 +216,7 @@ export function stateSentence(report: UnitReport, words: InferWords): Message {
     case "overlap":
       return words.say("infer.state.overlap.text", {
         genotype,
-        reason: joinMessages(
-          state.reasons.map((reason) => words.say(reasonKey(reason))),
-          " ",
-        ),
+        reason: reasonsMessage(state.reasons, words, answers),
       });
     case "couldNotTell":
       return state.because === "shaded"

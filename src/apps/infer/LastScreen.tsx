@@ -21,11 +21,7 @@ import { ErrorBoundary } from "../../ui/shell/ErrorBoundary.tsx";
 import { lociData } from "../../ui/lociData.ts";
 import { phenotypeWords } from "../../ui/phenotypeWords.tsx";
 import { crossHref } from "../../ui/siteLinks.ts";
-import {
-  joinMessages,
-  type Message,
-  plainMessage,
-} from "../../ui/text/formatMessage.tsx";
+import { type Message, plainMessage } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import styles from "./InferApp.module.css";
 import { SeededCat } from "./SeededCat.tsx";
@@ -34,11 +30,11 @@ import {
   type InferKey,
   type InferWords,
   markKey,
-  reasonKey,
 } from "./inferWords.tsx";
 import {
   explanationHeading,
   listMessage,
+  reasonsMessage,
   reportWritten,
   unitName,
 } from "./unitWords.tsx";
@@ -93,10 +89,12 @@ function Heading({
  */
 function ToldAndNot({
   explanation,
+  answers,
   level,
   words,
 }: {
   readonly explanation: Explanation;
+  readonly answers: readonly Answer[];
   readonly level: 3 | 4;
   readonly words: InferWords;
 }): ReactElement {
@@ -192,13 +190,12 @@ function ToldAndNot({
                         unit: unitName(report.unit, words),
                         genotype:
                           reportWritten(report, language) ?? plainMessage(""),
-                        reason: joinMessages(
+                        reason: reasonsMessage(
                           report.state.kind === "overlap"
-                            ? report.state.reasons.map((reason) =>
-                                words.say(reasonKey(reason)),
-                              )
+                            ? report.state.reasons
                             : [],
-                          " ",
+                          words,
+                          answers,
                         ),
                       }).node
                     }
@@ -350,13 +347,19 @@ export function LastScreen({
               <h3 id={`last-${explanation.coat}`}>
                 {explanationHeading(explanation.coat, words).node}
               </h3>
-              <ToldAndNot explanation={explanation} level={4} words={words} />
+              <ToldAndNot
+                explanation={explanation}
+                answers={answers}
+                level={4}
+                words={words}
+              />
             </section>
           ))
         : inference.explanations.map((explanation) => (
             <ToldAndNot
               key={explanation.coat}
               explanation={explanation}
+              answers={answers}
               level={3}
               words={words}
             />
