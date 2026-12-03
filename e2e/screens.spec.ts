@@ -53,6 +53,8 @@ interface State {
   readonly fullPage?: boolean;
   /** The page as the state left it: not scrolled back, the pointer where it is. */
   readonly asLeft?: boolean;
+  /** The seeds of the main cat and the four small ones, 1 to 5 unless given. */
+  readonly seeds?: readonly number[];
   readonly reach: (page: Page, language: Language) => Promise<void>;
 }
 
@@ -121,6 +123,20 @@ const STATES: readonly State[] = [
       await setPair(page, language, "KIT", "S", "S");
       await page.getByText(text("builder.others.why", language)).click();
     },
+  },
+  // The tails of the white widened on 3 December 2026 (phenotype.md,
+  // section 8): an S/S row whose cats have grades 1, 2, 2, 1 and 1, and an
+  // S/w+ row of grades 10, 9, 8, 10 and 10; grades 3, 4, 3, 3 and 3, and 7
+  // in every cat, with the weights before.
+  {
+    name: "others-SS-low-tail",
+    seeds: [86, 10, 50, 90, 147],
+    reach: (page, language) => setPair(page, language, "KIT", "S", "S"),
+  },
+  {
+    name: "others-Swt-van-tail",
+    seeds: [255, 159, 78, 294, 345],
+    reach: (page, language) => setPair(page, language, "KIT", "S", "wwt"),
   },
   {
     name: "others-W-eyes",
@@ -380,7 +396,7 @@ for (const state of STATES) {
         await page.setViewportSize({ width: state.width ?? 1280, height: 900 });
         // Seed 1 for the main cat: an S/w+ cat of grade 3, an S/S cat of
         // grade 7; seeds 2 to 5 for the row.
-        await openBuilder(page, language, [1, 2, 3, 4, 5]);
+        await openBuilder(page, language, state.seeds ?? [1, 2, 3, 4, 5]);
         await state.reach(page, language);
         // The picture starts at the top of the page, with no hover left
         // by the last control the script chose.
