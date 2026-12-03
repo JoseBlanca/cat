@@ -151,8 +151,11 @@ the data lacks, do not apply: the page shows no genotype.
 The cats are WebP images; the genes card has no image. A WebP image of a drawn cat
 is a few kilobytes, and the drawings as SVG are not: 35.3 KB gzipped
 for the present cat and 26.4 KB for the first, measured on 3 December
-2026. A picture is shown about 200 CSS pixels wide, and the file is 400
-pixels wide, so that it stays sharp on a screen of high density. The
+2026. A drawing is shown at most about 260 CSS pixels wide, also in one
+column on a phone, and each image of a cat is about twice the size at
+which it is shown, so that it stays sharp on a screen of high density
+(the code review of 3 December 2026 found the cats blurred on a phone
+when they followed the card's width). The
 files are in `src/apps/home/pictures/`, made by a script in
 `tools/home-art/`, which draws the cats with the site's palette and
 composes each picture. The page imports them, so the build gives each
@@ -165,7 +168,7 @@ piece to say so.
 
 The home page loads today 90.40 KB gzipped, almost all of it React, the
 library that builds the page, measured on 3 December 2026 on the
-build of commit `84f95e1`. Each picture is no more than 12 KB, and the
+build of commit `84f95e1`. Each picture is no more than 16 KB, and the
 images shown no more than 30 KB together, so the home page's first load
 stays under 125 KB, 75 KB under the budget of 200 KB of any page of the
 site (`docs/architecture.md`, section 14). The finder's picture is in
@@ -197,9 +200,10 @@ written together:
 - The test of the texts, which checks every key of `src/data/i18n/` in
   both languages, covers the new keys.
 - A Vitest test reads the files of `src/apps/home/pictures/` and checks
-  that each is no more than 12 KB and 400 pixels wide.
+  that each is no more than 16 KB, and the two shown no more than 30 KB
+  together.
 - The build: the home page's first load, its scripts, its style sheets
-  and the three pictures, gzipped, against 125 KB, recorded in the plan.
+  and the two pictures of cats, gzipped, against 125 KB, recorded in the plan.
 - The screen, seen in Chromium and WebKit, in both languages and both
   themes, at 1280 and 320 pixels of width, with the screenshots of
   `npm run screens`, as `.claude/skills/coding/testing.md` says.
