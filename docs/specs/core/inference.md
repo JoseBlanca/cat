@@ -10,9 +10,11 @@ and the cat to draw for each of its answers. The page "From coat to
 genes" / "Del pelaje a los genes", at `/cat_coat/infer/`, reads nothing
 else of genetics ([`docs/specs/apps/infer/screen.md`](../apps/infer/screen.md)).
 
-Written on 3 December 2026. State: **revised, awaiting the owner's
-approval**, 3 December 2026, after two spec-reviewers and two
-first-readers; a draft before that, the same day. There is no code yet. It
+Written on 3 December 2026. State: **approved by the owner on 3
+December 2026**, with the owner's answer to its open point, whether
+white paws allow two copies of S, recorded in section 6; revised before
+that, the same day, after two spec-reviewers and two first-readers; a
+draft before that. There is no code yet. It
 develops the design
 [`docs/designs/genotype-finder.md`](../../designs/genotype-finder.md),
 approved by the owner on 3 December 2026, whose terms it uses: section
@@ -30,13 +32,15 @@ adds `src/core/inference.ts` and one field to `allelesInView` of
 - [`phenotype.md`](phenotype.md): `phenotype(norm, environment)`, one
   cat drawn from a seed, and the weights of `phenotype.json`, which this
   piece widens (`phenotype.md`, section 8);
-- [`cross.md`](cross.md), section 1: `phenotypeClass(norm)`, the
-  **phenotype class**, what of a reaction norm can be seen, with every
-  part the chain hides left out. It is written here as it will stand
-  after the fixes on the branch `crosses`: on a coat orange all over,
-  `silver` is `"silverOrSmoke"` instead of `"silver"`, and `LOCUS_ORDER`
-  of `src/core/loci.ts` is the one order of the loci, O, B, C, D, I, A,
-  T, Ti, Sp, KIT, L.
+- [`cross.md`](cross.md), section 1: `phenotypeClass(norm)` of
+  `src/core/phenotypeClass.ts`, the **phenotype class**, what of a
+  reaction norm can be seen, with every part the chain hides left out.
+  On a coat orange all over its `silver` is `"silverOrSmoke"` instead
+  of `"silver"` or `"smoke"`. `LOCUS_ORDER` of `src/core/loci.ts` is
+  the one order of the loci, O, B, C, D, I, A, T, Ti, Sp, KIT, L. Both
+  are on `main` since the cross simulator was merged, on 3 December
+  2026, as are `Mark` of `src/core/cross.ts`, the four marks of an
+  assumption.
 
 Terms, in the order they are used:
 - **G′** is the design's name for the order of the questions the owner
@@ -114,8 +118,8 @@ Three answers rest on a decision, not on the chain, and carry it:
 - **`paws`** allows the classes of S as well as gloves, since mitted
   Ragdolls carry the KIT insertion; that the mitted pattern is S/w⁺ is
   the breeders' model, not a finding (research 12, Ragdoll, UNVERIFIED),
-  and the answer carries the mark `breedersModel`. Whether it allows S/S
-  too is **Open 1**;
+  and the answer carries the mark `breedersModel`. It allows S/S too,
+  with the note `twoSRare` (owner, 3 December 2026; section 6);
 - **`shaded`** allows every class with silver or smoke, whatever its
   agouti class, and counts as "I can't tell" for the questions that
   depend on `tabby` (below): the tipping of a shaded or chinchilla cat
@@ -256,7 +260,12 @@ reads the unit, or from the phenotype class:
   tortoiseshell males karyotyped, 6 were XX/XY chimeras or mosaics and 2
   XXY, and a chimera is outside the model (research 4.2);
 - `eyeOdds` on KIT W/–: the partner of W changes only the odds of blue
-  eyes.
+  eyes;
+- `twoSRare` on KIT after the answer `paws`, when its genotypes hold
+  S/S: two copies of S with so little white are rare. The site draws
+  an S/S cat at grade 1 or 2 in 4 of 100 seeds, an illustrative figure
+  (`phenotype.md`, section 8), and in David et al. 2014, 2 of 42 S/S
+  cats had no white at all (research 11.2 [R17]).
 
 ### The pictures
 
@@ -408,7 +417,7 @@ export type Written =
 export type OverlapReason =
   "whiteAmount" | "paws" | "whiteEyes" | "merged" | "silverOrSmoke" | "albinoAndW" | "sameLook";
 export type FinderMark = HidingMark | Mark | "breedersModel" | "fromReview" | "suggested";
-export type UnitNote = "sWithoutWhite" | "wgWithoutGloves" | "mostMalesXY" | "tortieMale" | "eyeOdds";
+export type UnitNote = "sWithoutWhite" | "wgWithoutGloves" | "mostMalesXY" | "tortieMale" | "eyeOdds" | "twoSRare";
 
 export type UnitState =
   | { readonly kind: "notYetAsked"; readonly question: QuestionId; readonly written: readonly Written[] }
@@ -578,7 +587,7 @@ gives, one row each:
 |---|---|---|
 | W/w⁺ c<sup>s</sup>/c<sup>s</sup> | eyes | offers `bothBlue` among its pictures; `odd` leaves no c<sup>s</sup>/c<sup>s</sup> |
 | W/w⁺ c<sup>b</sup>/c<sup>s</sup> | eyes | `bothBlue` and `neitherBlue` both keep mink; `odd` drops it |
-| S/S, any seed | whiteSpotting | `little`, `half`, `mostly` and `paws` all keep S/S (`phenotype.md`, section 8) |
+| S/S, any seed | whiteSpotting | `little`, `half`, `mostly` and `paws` all keep S/S (`phenotype.md`, section 8); after `paws`, KIT is w<sup>g</sup>/w<sup>g</sup>, S/S, S/w⁺ or S/w<sup>g</sup>, `overlap` by `paws`, with the mark `breedersModel` and the note `twoSRare` |
 | w⁺/w<sup>g</sup> | whiteSpotting | `none`; KIT w⁺/–, note `sWithoutWhite` |
 | Sp/sp T<sup>M</sup>/T<sup>M</sup> A/A | pattern | `spotted`; Sp is Sp/–, mark `dominanceAssumed` |
 | I/i a/a O/Y | roots | `white`; A `overlap` by `silverOrSmoke` |
@@ -610,23 +619,21 @@ Decided by the session within the design, 3 December 2026:
 3. **The look-ahead is one question deep**, over the questions still to
    come, with the full search as its test (section 4).
 
-## 6. Open points
+## 6. Decided by the owner
 
-**Open 1. Do white paws allow two copies of S?** The design, approved
-on 3 December 2026, lets `paws` allow S/– with the gloves, "as in the
-mitted Ragdolls" (its section 2). The research gives the mitted Ragdoll
-as S/w⁺, and only as the breeders' model (research 12, Ragdoll,
-UNVERIFIED); nothing in it shows an S/S cat with white on the paws
-alone, and the model draws S/S at grade 1 or 2, the least white it
-gives, in 4 seeds of 100, as more than paws.
-- (a) `paws` allows gloves and one copy of S, S/w⁺ and S/w<sup>g</sup>:
-  KIT after "white paws only" is w<sup>g</sup>/w<sup>g</sup>, S/w⁺ or
-  S/w<sup>g</sup>;
-- (b) as the design: gloves and both classes of S.
+**White paws allow two copies of S, marked as rare**, decided by the
+owner on 3 December 2026 (design, section 11, point 13). The design
+lets `paws` allow S/– with the gloves, "as in the mitted Ragdolls" (its
+section 2). The research gives the mitted Ragdoll as S/w⁺, and only as
+the breeders' model (research 12, Ragdoll, UNVERIFIED); it has no count
+of S/S cats with white on the paws alone, but 2 of its 42 S/S cats had
+no white at all (research 11.2 [R17]), and the widened weights draw S/S
+at grade 1 or 2 in 4 seeds of 100 (`phenotype.md`, section 8). So
+`paws` allows gloves and every class of S, and the note `twoSRare` says
+that S/S is rare there. Not taken: gloves and one copy of S alone, which
+this spec had recommended.
 
-Recommended: (a), which keeps to what the breeders' model says and adds
-no claim of its own. Meanwhile (b), as approved; the answer changes one
-row of the answers of `whiteSpotting` and one row of the tests.
+No point of this spec is open.
 
 ## 7. Not in this spec
 

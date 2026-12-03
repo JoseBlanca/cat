@@ -8,10 +8,12 @@ locus, what it cannot tell, and why. It ends on a screen of what the
 coat could not tell, grouped by the reason, since the lesson, the
 owner's, is that the whole genotype cannot be read from the phenotype.
 
-Written on 3 December 2026. State: **revised, awaiting the owner's
-approval**, 3 December 2026, after a spec-reviewer and a first-reader
-reading as a student, in both languages; a draft before that, the same
-day. There is no code yet. It
+Written on 3 December 2026. State: **approved by the owner on 3
+December 2026**, with the owner's answers of that day recorded in
+section 8 (one question per screen, "shaded or chinchilla" in words,
+S/S allowed for white paws); revised before that, the same day, after a
+spec-reviewer and a first-reader reading as a student, in both
+languages; a draft before that. There is no code yet. It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -367,7 +369,7 @@ locus that hides and how:
 | key | es | en | source |
 |---|---|---|---|
 | `infer.reason.whiteAmount` | La cantidad de blanco depende en parte del azar y de genes que no modelamos: con una copia de S el gato suele tener menos blanco que con dos, pero los dos grupos se solapan mucho. | The amount of white depends partly on chance and on genes we don't model: with one copy of S a cat usually has less white than with two, but the two groups overlap widely. | research 4.5 [R18]; 11.2 KIT [R17] |
-| `infer.reason.paws` | Unas patas blancas pueden venir de dos alelos w<sup>g</sup>, como los guantes del sagrado de Birmania, o quizá de un poco de blanco por S: la mayoría de los ragdoll llevan S, pero no se ha medido qué genotipo da sus patas blancas. | White paws can come from two w<sup>g</sup> alleles, as the gloves of the Birman do, or perhaps from a little white by S: most Ragdolls carry S, but which genotype gives their white paws has not been measured. | research 12, Birman and Ragdoll; 3.2, EMS 04 |
+| `infer.reason.paws` | Unas patas blancas pueden venir de dos alelos w<sup>g</sup>, como los guantes del sagrado de Birmania, o quizá de un poco de blanco por S, con una copia o, rara vez, con dos: la mayoría de los ragdoll llevan S, pero no se ha medido qué genotipo da sus patas blancas. | White paws can come from two w<sup>g</sup> alleles, as the gloves of the Birman do, or perhaps from a little white by S, with one copy or, rarely, two: most Ragdolls carry S, but which genotype gives their white paws has not been measured. | research 12, Birman and Ragdoll; 3.2, EMS 04 |
 | `infer.reason.whiteEyes` | En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. | In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. | research 2.1 row 1; 11.3 C [R12]; 11.2 KIT [R17] |
 | `infer.reason.merged` | Elegiste una respuesta que vale por dos imágenes, porque un gato real puede parecerse a las dos. | You chose an answer that stands for two pictures, because a real cat can look like either. | design, section 2, "Look-alikes" |
 | `infer.reason.silverOrSmoke` | En un gato rojo o crema con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales. | On a red or cream cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike. | research, executive summary, item 16 |
@@ -399,6 +401,7 @@ nothing of kittens, moved to the shared file (below).
 | `infer.note.wgWithoutGloves` | Y no siempre se ven los guantes: 18 de 84 cartujos eran w<sup>g</sup>/w<sup>g</sup> sin guantes. | Nor do gloves always show: 18 of 84 Chartreux were w<sup>g</sup>/w<sup>g</sup> without gloves. | research 12, Chartreux [R87] |
 | `infer.note.mostMalesXY` | La mayoría de los machos son XY. | Most males are XY. | research 4.2; design, section 11, point 5 |
 | `infer.note.tortieMale` | Un macho carey necesita dos X distintos. En este modelo es XXY; en los gatos reales la mayoría son {term:chimera:plural} XX/XY: de 11 machos carey estudiados, 6 eran quimeras o mosaicos y 2 eran XXY. | A tortoiseshell male needs two different X chromosomes. In this model he is XXY; in real cats most are XX/XY {term:chimera:plural}: of 11 tortoiseshell males studied, 6 were chimeras or mosaics and 2 were XXY. | research 4.2 [R25] |
+| `infer.note.twoSRare` | Con dos copias de S tan poco blanco es raro: en un estudio, 2 de 42 gatos S/S no tenían nada de blanco, y este sitio dibuja un gato S/S con solo un poco de blanco, en el pecho o la tripa, en 4 de cada 100, una cifra ilustrativa. | So little white with two copies of S is rare: in one study, 2 of 42 S/S cats had no white at all, and this site draws an S/S cat with only a little white, on the chest or the belly, in 4 of every 100, an illustrative figure. | research 11.2 KIT [R17]; `docs/specs/core/phenotype.md`, section 8; design, section 11, point 13 |
 | `infer.note.eyeOdds` | El otro alelo de W no se ve en el pelo, pero cambia la probabilidad de que los ojos sean azules y de que el gato sea sordo. | W's other allele does not show in the coat, but it changes the odds of blue eyes and of deafness. | research 11.2 KIT and 4.1 [R17], the eyes with the mark `suggested` |
 
 ### The explanations
@@ -551,9 +554,12 @@ In `pheno.tortieOrangeOnly`, "solo en las manchas de color {p}", `{p}`
 qualifies "color" and stays masculine: "carey negra y roja, atigrada
 rayada solo en las manchas de color rojo". A cat of unknown sex, when
 the student answered "I can't tell" to the sex, is described in the
-masculine, the Spanish generic. The `.female` twins already exist in
-`cross.json` on the branch `crosses`, and the cross's screen spec has
-them (its section 4); the move takes them as they are.
+masculine, the Spanish generic. The `.female` twins exist in
+`cross.json` on `main` since the cross simulator was merged, on 3
+December 2026, `cross.pheno.sex.female` among them, and the cross's
+screen spec has them (its section 4); the move takes them all as they
+are. `cross.mark.whiteOverlaps.file`, the words of the mark in the file
+the cross downloads, stays in `cross.json`.
 
 ### The glossary
 
@@ -615,30 +621,34 @@ section 2); the look of the badges of state.
 
 ## 8. Decided points
 
+Decided by the owner on 3 December 2026, on this spec (design, section
+11, points 11 to 13):
+- **One question per screen**, as point 6 of the design gives it, with
+  the colour as the only grid. Not taken: bringing back the grid of the
+  pattern.
+- **Shaded or chinchilla is an answer of words, without a picture.** The
+  site's cat has no tipping to draw, and a picture of a silver tabby or a
+  smoke would show a coat the answer does not mean. Not taken: the
+  picture the owner had accepted under point 7 of the design.
+- **White paws allow S/S, marked as rare**, with `infer.note.twoSRare`,
+  and `infer.reason.paws` says "rarely, two". Not taken: gloves or one
+  copy of S only.
+
 Decided by the session within the design, 3 December 2026:
-1. **Shaded or chinchilla is an answer of words, without a picture.** The
-   site's cat has no tipping to draw, and a picture of a silver tabby or a
-   smoke would show a coat the answer does not mean (design, section 11,
-   point 7, which said "one picture").
-2. **The roots question has pictures, the student's coat with and
+1. **The roots question has pictures, the student's coat with and
    without silver, and its hint says how to part the fur.** The design
    asked for "a picture of how to part the fur", which would need
    artwork the site does not have; the words carry it.
-3. **The last screen draws one cat that fits**, described by the words
+2. **The last screen draws one cat that fits**, described by the words
    of its phenotype class, so that a student sees the coat the answers
    say; it is the cat nearest the wild type, and the sentence says the
    student's cat may differ.
-4. **A male is shown as XY**, with the note "Most males are XY.", as the
+3. **A male is shown as XY**, with the note "Most males are XY.", as the
    owner decided on 3 December 2026 (design, section 11, point 5).
 
 ## 9. Open points
 
-None of the screen's own. The words of `infer.reason.paws` and
-`infer.mark.breedersModel` follow the answer to Open 1 of
-`docs/specs/core/inference.md`, whether white paws allow two copies of
-S: under its recommendation they stand as written; under the design's
-rule, kept meanwhile, they are shown also for S/S, where the
-breeders' model says nothing.
+None.
 
 ## 10. Not in this spec
 

@@ -53,8 +53,8 @@ seed is the environment. **Amended by the owner's decision of 2
 December 2026**: the environment also draws the warmth of the coat
 (section 1, "The warmth of the coat"; sections 2 to 5), so that nearly
 every cat leaves something to chance. **Amended by the owner's decision
-of 3 December 2026**, revised and awaiting the owner's approval, 3
-December 2026: the weights of the grade
+of 3 December 2026**, and the amendment approved by the owner the same
+day: the weights of the grade
 of white are widened so that every amount of white allows one copy of S
 and two (section 1, "The grade of white"; section 8, what the builder
 draws differently), for the genotype finder
@@ -578,8 +578,8 @@ weights are in section 1. What a user sees change:
 
 The screenshots of the builder that show a cat with S and a seed whose
 grade changed are taken again; the tests of section 5 change as said
-there. One sentence elsewhere goes stale: `cross.md`, section 1, the row
-of the white spotting, says the two distributions "share grades 3 to
-7"; they now share every grade. It is corrected when this branch meets
-the branch `crosses`, which is changing that spec.
+there. One sentence elsewhere went stale: `cross.md`, section 1, the row
+of the white spotting, said the two distributions "share grades 3 to
+7"; they now share every grade, and the row says so since 3 December
+2026, when this branch was rebased on `main` with the cross simulator.
 

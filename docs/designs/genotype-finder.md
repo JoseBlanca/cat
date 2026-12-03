@@ -11,9 +11,13 @@ Its goal, the owner's, is not to find one genotype: from the phenotype
 alone the whole genotype cannot be read, a white cat hides most of it,
 and the page teaches why.
 Written on 3 December 2026, on the branch `genotype-finder`, made from
-the branch `crosses` at the approved amendment of its specs. State:
+the branch `crosses` at the approved amendment of its specs, and
+rebased on `main` on 3 December 2026, once the cross simulator was
+merged. State:
 **approved by the owner on 3 December 2026**, with the owner's answers
-to its ten open points the same day, recorded in section 11, and
+to its ten open points the same day, recorded in section 11, with
+three more answers the same day, given on its specs (section 11, "The
+answers on the specs"), and
 section 4 revised for the sixth (a grid only where its questions do not
 depend on each other's answers); revised before that on 3 December
 2026, after an architecture-reviewer and a first-reader, and again for
@@ -24,8 +28,8 @@ and a module of the core, which sections 5, 6, 7, 8, 12, 13 and 14 of
 built (section 9 below); it changes no invariant of section 11. It relies on
 the **phenotype class** of
 [`docs/specs/core/cross.md`](../specs/core/cross.md), section 1,
-approved by the owner on 3 December 2026, whose code is being built on
-another branch. Its use case is F1 to F3 of
+approved by the owner on 3 December 2026, whose code is on `main`
+since 3 December 2026, in `src/core/phenotypeClass.ts`. Its use case is F1 to F3 of
 [`docs/use-cases.md`](../use-cases.md), approved with it.
 
 "Genotype finder" is the working name, the branch's. The page is "From
@@ -195,7 +199,7 @@ chocolate and blue points.
 | 7. (a coat with parts that are not orange) Is it a tabby, or one colour? | tabby: stripes, spots or ticking in the parts that are not orange; one colour; shaded or chinchilla, white with dark tips (words, section 11, point 7) | tabby: A/–; one colour: a/a, with I open, since a smoke looks plain at a distance; shaded: I/–, A open | research 11.3 A [R13], shown in cats; 11.3 A and I [R12]; 9.6 |
 | 8. (a coat that shows a pattern) Which pattern? | mackerel; classic (blotched); spotted; ticked all over; ticked, with bars on the legs and tail | mackerel: Ti⁺/Ti⁺, T<sup>M</sup>/–, sp/sp. Classic: Ti⁺/Ti⁺, t<sup>b</sup>/t<sup>b</sup>, Sp hidden by blotched [assumed]. Spotted: Ti⁺/Ti⁺, T<sup>M</sup>/–, Sp/– [dominance assumed]. Ticked: Ti<sup>A</sup>/Ti<sup>A</sup>, T hidden [stated], Sp hidden [classical, unverified]. Ticked with bars: Ti<sup>A</sup>/Ti⁺, T and Sp hidden [assumed] | research 2.1 row 5; 1.2 Ti and Sp; 11.3 T, Ti, Sp [R14, R16]; 11.4 Sp |
 | 9. (coloured cats) Are the roots of the hairs white? A picture shows how to part the fur | yes (silver or smoke; on a red cat, cameo); no | I/– or i/i. On a coat orange all over silver and smoke are one answer, so A stays out of reach | research 1.2 I; 2.1 row 7; 3.1, cameo; executive summary, item 16 |
-| 10. (coloured cats) How much white? | none; white paws only (mitted or gloved); a little: chest, belly, a spot on the throat (grades 1 and 2); about half, as a bicolour (grades 3 to 5); mostly white, colour on the head and tail, as a harlequin or a van (grades 6 to 10) | none: w⁺/w⁺ or w⁺/w<sup>g</sup> (section 11, point 2). Paws: w<sup>g</sup>/w<sup>g</sup>, the Birman's gloves, or S/–, as in the mitted Ragdolls, which carry the KIT insertion. Each amount: S/S, S/w⁺ or S/w<sup>g</sup>, the classes of S whose weight in `phenotype.json` is above zero at those grades, every one of them since the owner's decision (section 11, point 1) | research 1.2 KIT; 3.2 (EMS 01 to 04); 4.5 [R18]; 11.2 KIT [R17]; 12, Birman (159 of 174 w<sup>g</sup>/w<sup>g</sup>) and Ragdoll |
+| 10. (coloured cats) How much white? | none; white paws only (mitted or gloved); a little: chest, belly, a spot on the throat (grades 1 and 2); about half, as a bicolour (grades 3 to 5); mostly white, colour on the head and tail, as a harlequin or a van (grades 6 to 10) | none: w⁺/w⁺ or w⁺/w<sup>g</sup> (section 11, point 2). Paws: w<sup>g</sup>/w<sup>g</sup>, the Birman's gloves, or S/w⁺ or S/w<sup>g</sup>, as in the mitted Ragdolls, which carry the KIT insertion, or S/S, marked as rare (section 11, "The answers on the specs"). Each amount: S/S, S/w⁺ or S/w<sup>g</sup>, the classes of S whose weight in `phenotype.json` is above zero at those grades, every one of them since the owner's decision (section 11, point 1) | research 1.2 KIT; 3.2 (EMS 01 to 04); 4.5 [R18]; 11.2 KIT [R17]; 12, Birman (159 of 174 w<sup>g</sup>/w<sup>g</sup>) and Ragdoll |
 | 11. Short hair or long? | short; long | L/– or l/l | research 1.2 L; 11.2 L [R21] |
 
 The **grade** of white is the breeders' scale from 1, a few white hairs,
@@ -408,7 +412,7 @@ nothing about pets.
 Measured on 3 December 2026 in Node 26.13.1 on an Apple M5 Pro, in a
 throwaway script that runs the core's `reactionNorm` and `allelesInView`
 of this branch and reads the phenotype class as `cross.md` defines it,
-since `phenotypeClass` is not yet on this branch. Each path is a cat,
+since `phenotypeClass` was not yet on this branch. Each path is a cat,
 its answers those the cat gives. G was measured with its two first
 merged answers and without the shaded picture. G′ was not measured: its
 counts below are those of the worked paths of section 5, counted by
@@ -787,7 +791,8 @@ The owner answered the ten open points of this design on 3 December
 2026 and approved it with them. Each is recorded here with the option
 not taken. Two earlier points were settled before: white paws alone
 allow both w<sup>g</sup>/w<sup>g</sup> and S/–, by the research's
-Birman and Ragdoll data (section 2, the white); and look-alike pictures
+Birman and Ragdoll data (section 2, the white), S/S among them as the
+owner confirmed on the specs, below; and look-alike pictures
 are merged or said to be uncertain, which settles the sepia's points
 (section 2, "Look-alikes").
 
@@ -837,8 +842,9 @@ are merged or said to be uncertain, which settles the sepia's points
    tips: shaded or chinchilla", which allows I/–, marked "the builder
    does not model the tipping", and leaves the pattern loci at "you
    could not tell". It is a button of words, not a picture, since the
-   site's cat has no tipping to draw (`docs/specs/apps/infer/screen.md`).
-   Not taken: leaving it out, so that a student with
+   site's cat has no tipping to draw (`docs/specs/apps/infer/screen.md`);
+   the owner, who had accepted a picture, took the words on the specs
+   (below). Not taken: leaving it out, so that a student with
    such a cat would answer "I can't tell".
 8. **Where the white lies** (locket, tuxedo, mask and mantle, cap and
    saddle, magpie) is merged into the amounts of white by how much white
@@ -851,3 +857,28 @@ are merged or said to be uncertain, which settles the sepia's points
 10. **No link with the answers** for now: a reload starts again. Not
     taken: the answers in the address, a format that would have to keep
     working once teachers send it.
+
+### The answers on the specs
+
+The owner answered three more points on 3 December 2026, raised by the
+specs of the piece ([`docs/specs/core/inference.md`](../specs/core/inference.md)
+and [`docs/specs/apps/infer/screen.md`](../specs/apps/infer/screen.md)),
+and approved the specs with them:
+
+11. **One question per screen, as point 6 gives it**, with the colour,
+    B by D, as the only grid. Not taken: bringing back the grid of the
+    pattern, which would show mackerel, classic, spotted and ticked
+    beside one colour, on one screen.
+12. **"Shaded or chinchilla" is an answer of words, not a picture**,
+    since the site's cat cannot draw tipped hair: a silver tabby or a
+    smoke drawn in its place would show a coat the answer does not
+    mean. Not taken: the picture the owner had accepted under point 7.
+13. **White paws allow S/S, marked as rare**: the answer "white paws
+    only" allows w<sup>g</sup>/w<sup>g</sup>, S/w⁺, S/w<sup>g</sup> and
+    S/S, and when S/S is among them the screen says that two copies of
+    S with so little white are rare. It agrees with the widened weights
+    of point 1, under which an S/S cat has grade 1 or 2 in 4 of 100
+    seeds, and with the research, in which 2 of 42 S/S cats had no white
+    at all (research 11.2 [R17]). Not taken: gloves or one copy of S
+    only, the specs' recommendation, which no count in the research
+    supports either way.
