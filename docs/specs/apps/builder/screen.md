@@ -839,9 +839,12 @@ gzipped against the 21.4 KB left in the budget of 200 KB
   and the genotype; a change of the genotype keeps all five seeds.
 
 The seeds and what they give were computed on 2 December 2026 with
-`src/core/rng.ts` and the weights of `src/data/phenotype.json`: under
-S/S, seeds 1, 2, 3, 4, 5 give grades 7, 4, 6, 8, 9, and seeds 10, 11,
-12, 2 give 4, 7, 9, 4; under W/W, seeds 1 and 2 give both eyes blue,
+`src/core/rng.ts` and the weights of `src/data/phenotype.json`, and
+again on 3 December 2026 with the weights widened that day
+(`docs/specs/core/phenotype.md`, section 8), which moved seed 2 from
+grade 4 to 3 and seed 10 from 4 to 2: under S/S, seeds 1, 2, 3, 4, 5
+give grades 7, 3, 6, 8, 9, and seeds 10, 11, 12, 2 give 2, 7, 9, 3;
+under W/W, seeds 1 and 2 give both eyes blue,
 4 odd eyes, and 13 and 16 neither eye blue.
 
 **By the flows of Playwright** in `e2e/builder.spec.ts`, on the built
@@ -856,11 +859,11 @@ row. The flows of the re-roll button are removed.
   W/w<sup>+</sup>, gives the group with four buttons, each name with its
   eyes, and the announcement ends with `builder.announce.othersShown`.
 - **Swap**: an S/S cat with seeds 1, 2, 3, 4, 5: the main cat's grade is
-  7 and the buttons' 4, 6, 8, 9; a press of the second small cat gives
+  7 and the buttons' 3, 6, 8, 9; a press of the second small cat gives
   the main cat grade 6 and that button grade 7; a second press gives 7
   and 6 back; the announcement is `builder.announce.swapped` with n = 2.
 - **Four others**: then, with seeds 10, 11, 12, 2, the buttons' grades
-  are 4, 7, 9, 4, and the main cat's grade is unchanged.
+  are 2, 7, 9, 3, and the main cat's grade is unchanged.
 - **A genotype change keeps the seeds**: in the S/S cat, a press of B to
   b leaves the five grades as they were.
 - **W eyes**: a W/W cat with seeds 1, 4, 13, 2, 16: the main cat's

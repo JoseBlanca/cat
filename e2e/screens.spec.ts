@@ -109,7 +109,7 @@ const STATES: readonly State[] = [
     reach: (page, language) => setPair(page, language, "KIT", "S", "wg"),
   },
   // The row of four other cats (screen.md, section 9): under S/S, with
-  // seeds 1 to 5, the main cat of grade 7 and the small ones of 4, 6, 8
+  // seeds 1 to 5, the main cat of grade 7 and the small ones of 3, 6, 8
   // and 9; the line's "Why?" open; under W/w+, the eyes; after a press
   // of the second small cat; a small cat with the keyboard's focus; and
   // at the three widths of the spec.

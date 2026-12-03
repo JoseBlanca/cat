@@ -25,12 +25,12 @@ describe("phenotype.json", () => {
     const read = readPhenotypeData(phenotypeJson);
     if (!read.ok) throw new Error(JSON.stringify(read.error));
     expect(read.value).toEqual({
-      version: 2,
+      version: 3,
       whiteGrade: {
         certainty: "illustrative",
-        sources: ["R18", "research 4.5"],
-        spottingLow: [8, 18, 24, 20, 14, 10, 6, 0, 0, 0],
-        spottingHigh: [0, 0, 3, 5, 9, 17, 20, 20, 17, 9],
+        sources: ["R17", "R18", "research 4.5", "research 11.2"],
+        spottingLow: [8, 18, 24, 20, 14, 8, 4, 2, 1, 1],
+        spottingHigh: [2, 2, 2, 3, 8, 17, 20, 20, 17, 9],
         share: [8, 18, 28, 37, 46, 54, 61, 67, 74, 80],
         nameClass: [
           "low",

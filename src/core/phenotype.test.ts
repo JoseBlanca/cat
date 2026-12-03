@@ -133,13 +133,15 @@ describe("the same seed gives the same phenotype", () => {
 
   // Written as literals once the code ran, on 1 December 2026, and pinned
   // (phenotype.md, section 5): a change is another cat for a shared seed.
+  // S/w+ at seed 2^32 - 1 went from grade 7 to 8 with the tails widened on
+  // 3 December 2026 (section 8).
   test.each([
     ["S/S", 0, graded(6, 54, "high"), goldEyes],
     ["S/S", 1, graded(7, 61, "high"), goldEyes],
     ["S/S", 0xffffffff, graded(10, 80, "high"), goldEyes],
     ["S/w+", 0, graded(2, 18, "low"), goldEyes],
     ["S/w+", 1, graded(3, 28, "bicolour"), goldEyes],
-    ["S/w+", 0xffffffff, graded(7, 61, "high"), goldEyes],
+    ["S/w+", 0xffffffff, graded(8, 67, "high"), goldEyes],
     ["W/W", 0, { kind: "none" }, underW("bothBlue", "blue")],
     ["W/W", 1, { kind: "none" }, underW("bothBlue", "blue")],
     ["W/W", 4, { kind: "none" }, oddEyes],
@@ -157,7 +159,7 @@ describe("streams are independent", () => {
   test("the grade of an S/w+ cat is the grade drawn alone from its stream", () => {
     const n = kit("S", "wwt");
     // The weights of spottingLow, phenotype.md, section 1.
-    const weights = [8, 18, 24, 20, 14, 10, 6, 0, 0, 0];
+    const weights = [8, 18, 24, 20, 14, 8, 4, 2, 1, 1];
     for (let seed = 0; seed < 200; seed += 1) {
       const alone = GRADES[weightedIndex(stream(seed, "whiteGrade"), weights)];
       expect(gradeOf(n, seed)).toBe(alone);
@@ -175,14 +177,12 @@ describe("streams are independent", () => {
 });
 
 describe("the shapes of the distributions, over seeds 0 to 9,999", () => {
-  test("spottingLow (S/w+): grades 1 to 7, the mode in 2 to 4, each within 0.02 of its weight", () => {
+  test("spottingLow (S/w+): every grade 1 to 10, the mode in 2 to 4, each within 0.02 of its weight", () => {
     const n = kit("S", "wwt");
     const freqs = frequencies(SEEDS.map((seed) => gradeOf(n, seed)));
-    expect([...freqs.keys()].toSorted((a, b) => a - b)).toEqual([
-      1, 2, 3, 4, 5, 6, 7,
-    ]);
+    expect([...freqs.keys()].toSorted((a, b) => a - b)).toEqual([...GRADES]);
     expect([2, 3, 4]).toContain(mode(freqs));
-    const weights = [8, 18, 24, 20, 14, 10, 6, 0, 0, 0];
+    const weights = [8, 18, 24, 20, 14, 8, 4, 2, 1, 1];
     for (const [index, grade] of GRADES.entries()) {
       expect(
         Math.abs((freqs.get(grade) ?? 0) - (weights[index] ?? NaN) / 100),
@@ -191,14 +191,12 @@ describe("the shapes of the distributions, over seeds 0 to 9,999", () => {
     }
   });
 
-  test("spottingHigh (S/S): grades 3 to 10, the mode in 6 to 9, each within 0.02 of its weight", () => {
+  test("spottingHigh (S/S): every grade 1 to 10, the mode in 6 to 9, each within 0.02 of its weight", () => {
     const n = kit("S", "S");
     const freqs = frequencies(SEEDS.map((seed) => gradeOf(n, seed)));
-    expect([...freqs.keys()].toSorted((a, b) => a - b)).toEqual([
-      3, 4, 5, 6, 7, 8, 9, 10,
-    ]);
+    expect([...freqs.keys()].toSorted((a, b) => a - b)).toEqual([...GRADES]);
     expect([6, 7, 8, 9]).toContain(mode(freqs));
-    const weights = [0, 0, 3, 5, 9, 17, 20, 20, 17, 9];
+    const weights = [2, 2, 2, 3, 8, 17, 20, 20, 17, 9];
     for (const [index, grade] of GRADES.entries()) {
       expect(
         Math.abs((freqs.get(grade) ?? 0) - (weights[index] ?? NaN) / 100),
@@ -260,6 +258,41 @@ describe("the shapes of the distributions, over seeds 0 to 9,999", () => {
 });
 
 /** The level of warmth a phenotype drew; the test expects one drawn. */
+describe("the tails widened on 3 December 2026 (phenotype.md, section 8)", () => {
+  test.each([
+    [0, 2, 6],
+    [1, 3, 7],
+    [7, 2, 6],
+    [14, 3, 6],
+  ] as const)(
+    "seed %s keeps its grades: S/w+ %s and S/S %s, as before the change",
+    (seed, sWt, sS) => {
+      expect(gradeOf(kit("S", "wwt"), seed)).toBe(sWt);
+      expect(gradeOf(kit("S", "S"), seed)).toBe(sS);
+    },
+  );
+
+  test("S/S, seed 86, has a few white hairs: grade 1, share 8, class low (grade 3 before)", () => {
+    expect(of(kit("S", "S"), 86).white).toEqual({
+      kind: "graded",
+      grade: 1,
+      share: 8,
+      nameClass: "low",
+      certainty: "illustrative",
+    });
+  });
+
+  test("S/w+, seed 255, looks like a van: grade 10, share 80, class high (grade 7 before)", () => {
+    expect(of(kit("S", "wwt"), 255).white).toEqual({
+      kind: "graded",
+      grade: 10,
+      share: 80,
+      nameClass: "high",
+      certainty: "illustrative",
+    });
+  });
+});
+
 function warmthOf(reaction: ReactionNorm, seed: number): number {
   const { warmth } = of(reaction, seed);
   if (warmth.kind !== "drawn") {
@@ -426,14 +459,15 @@ describe("the cases (phenotype.md, section 5)", () => {
     }
   });
 
-  test("S/wg is graded, from spottingLow: grades 1 to 7 only", () => {
-    const n = kit("S", "wg");
-    const grades = new Set(
-      Array.from({ length: 1000 }, (_, seed) => gradeOf(n, seed)),
-    );
-    expect([...grades].toSorted((a, b) => a - b)).toEqual([
-      1, 2, 3, 4, 5, 6, 7,
-    ]);
+  test("S/wg is graded, from spottingLow: the grades of S/w+, seed by seed", () => {
+    const sWg = kit("S", "wg");
+    const sWt = kit("S", "wwt");
+    const grades = new Set<WhiteGrade>();
+    for (let seed = 0; seed < 1000; seed += 1) {
+      expect(gradeOf(sWg, seed)).toBe(gradeOf(sWt, seed));
+      grades.add(gradeOf(sWg, seed));
+    }
+    expect([...grades].toSorted((a, b) => a - b)).toEqual([...GRADES]);
   });
 
   test("S/S, seed 1, gives grade 7: share 61, class high", () => {

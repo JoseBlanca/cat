@@ -43,8 +43,12 @@ import { NAMED_CATS, setCat } from "./cats.ts";
 
 test.use({ locale: "en-US" });
 
-/** The seeds of an S/S cat of grade 4 and of grade 8 (computed from the core's streams). */
-const GRADE_4_SEED = 2;
+/**
+ * The seeds of an S/S cat of grade 3 and of grade 8 (computed from the
+ * core's streams); seed 2 gave grade 4 until the tails of the white were
+ * widened on 3 December 2026 (phenotype.md, section 8).
+ */
+const GRADE_3_SEED = 2;
 const GRADE_8_SEED = 4;
 
 /** The checker's findings on the page as it is. */
@@ -756,14 +760,15 @@ for (const language of ["en", "es"] as const) {
     page,
     makeAxeBuilder,
   }) => {
-    // Under S/S, seeds 1 to 5 give grades 7, 4, 6, 8, 9, and seeds 10,
-    // 11, 12 and 2 give 4, 7, 9, 4 (screen.md, section 9).
+    // Under S/S, seeds 1 to 5 give grades 7, 3, 6, 8, 9, and seeds 10,
+    // 11, 12 and 2 give 2, 7, 9, 3 (screen.md, section 9, with the
+    // weights of 3 December 2026).
     await openBuilder(page, language, [1, 2, 3, 4, 5, 10, 11, 12, 2]);
     await setPair(page, language, "KIT", "S", "S");
     await expect(gradeNote(page, language, 7)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
       vanNames(language, [
-        [4, 2],
+        [3, 2],
         [6, 3],
         [8, 4],
         [9, 5],
@@ -777,7 +782,7 @@ for (const language of ["en", "es"] as const) {
     await expect(gradeNote(page, language, 6)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
       vanNames(language, [
-        [4, 2],
+        [3, 2],
         [7, 1],
         [8, 4],
         [9, 5],
@@ -793,7 +798,7 @@ for (const language of ["en", "es"] as const) {
     await expect(gradeNote(page, language, 7)).toBeAttached();
     expect(await otherNames(page, language)).toEqual(
       vanNames(language, [
-        [4, 2],
+        [3, 2],
         [6, 3],
         [8, 4],
         [9, 5],
@@ -810,10 +815,10 @@ for (const language of ["en", "es"] as const) {
       .poll(() => otherNames(page, language))
       .toEqual(
         vanNames(language, [
-          [4, 10],
+          [2, 10],
           [7, 11],
           [9, 12],
-          [4, 2],
+          [3, 2],
         ]),
       );
     await expect(gradeNote(page, language, 7)).toBeAttached();
@@ -855,7 +860,7 @@ test("a change of the genotype keeps the five seeds: B to b leaves the five grad
   await expect(gradeNote(page, "en", 7)).toBeAttached();
   expect(await otherNames(page, "en")).toEqual(
     vanNames("en", [
-      [4, 2],
+      [3, 2],
       [6, 3],
       [8, 4],
       [9, 5],
@@ -915,7 +920,7 @@ for (const language of ["en", "es"] as const) {
     }
     expect(order).toEqual([
       ...vanNames(language, [
-        [4, 2],
+        [3, 2],
         [6, 3],
         [8, 4],
         [9, 5],
@@ -937,7 +942,7 @@ for (const language of ["en", "es"] as const) {
     const first = otherCats(page, language).first();
     await first.focus();
     await page.keyboard.press("Enter");
-    await expect(gradeNote(page, language, 4)).toBeAttached();
+    await expect(gradeNote(page, language, 3)).toBeAttached();
     await expect(first).toBeFocused();
     await page.keyboard.press(" ");
     await expect(gradeNote(page, language, 7)).toBeAttached();
@@ -1212,10 +1217,10 @@ test("a swap on the same page redraws the main cat's white as a page opened at i
   page,
   context,
 }) => {
-  // The main cat is of grade 4; the first small cat, of grade 8, takes
+  // The main cat is of grade 3; the first small cat, of grade 8, takes
   // its place.
-  await openVan(page, "en", [GRADE_4_SEED, GRADE_8_SEED, 3, 5, 6]);
-  await expect(gradeNote(page, "en", 4)).toBeAttached();
+  await openVan(page, "en", [GRADE_3_SEED, GRADE_8_SEED, 3, 5, 6]);
+  await expect(gradeNote(page, "en", 3)).toBeAttached();
   await otherCats(page, "en").first().click();
   await expect(gradeNote(page, "en", 8)).toBeAttached();
   const direct = await context.newPage();
@@ -1234,7 +1239,7 @@ test("a swap on the same page redraws the main cat's white as a page opened at i
   const swapped = (await measureWhite(page, "en")).white;
   const opened = (await measureWhite(direct, "en")).white;
   expect(Math.abs(swapped - opened)).toBeLessThanOrEqual(1);
-  // Grade 4's share is 37% and grade 8's 67%.
+  // Grade 3's share is 28% and grade 8's 67%.
   expect(swapped).toBeGreaterThan(55);
 });
 
@@ -1242,11 +1247,11 @@ test("Four other cats redraws a small cat's white as a page opened with its seed
   page,
   context,
 }) => {
-  // The first small cat is of grade 4 (seed 2), and after Four other
+  // The first small cat is of grade 3 (seed 2), and after Four other
   // cats of grade 8 (seed 4).
   await openVan(page, "en", [
     1,
-    GRADE_4_SEED,
+    GRADE_3_SEED,
     3,
     5,
     6,
