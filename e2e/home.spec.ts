@@ -129,6 +129,22 @@ for (const language of ["es", "en"] as const) {
       }
       // The pictures are skipped by a screen reader: no image in the tree.
       await expect(page.getByRole("img")).toHaveCount(0);
+      // Each card draws its own cats, and the genes' none.
+      const hrefs = await cards.evaluateAll((items) =>
+        items.map((item) =>
+          [...item.querySelectorAll("image")].map(
+            (image) => image.getAttribute("href") ?? "",
+          ),
+        ),
+      );
+      expect(hrefs).toHaveLength(CARDS.length);
+      expect(hrefs[0]).toEqual([
+        expect.stringMatching(/^\/cat\/assets\/builder-/),
+      ]);
+      expect(hrefs[1]).toEqual([
+        expect.stringMatching(/^\/cat\/assets\/cross-/),
+      ]);
+      expect(hrefs[2]).toEqual([]);
       expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
     });
 
