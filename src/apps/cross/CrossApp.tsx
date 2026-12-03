@@ -206,6 +206,20 @@ function offspringOf(p: Parents, view: View): Result<Offspring, CrossError> {
   return result;
 }
 
+/**
+ * What a sample is drawn from: the view and its classes, the size, the
+ * seed and the parents. A sample counted is kept, and announced, only for
+ * the key it was asked for.
+ */
+function sampleKeyOf(state: CrossState): string {
+  const parents = parentsOf(state);
+  const result = offspringOf(parents, state.view);
+  const classesKey = result.ok
+    ? result.value.classes.map((c) => c.key).join(",")
+    : "";
+  return `${state.view}|${classesKey}|${String(state.size)}|${String(state.seed)}|${JSON.stringify(parents)}`;
+}
+
 /** What the status region says of a state's result (screen spec, section 6). */
 function resultWords(state: CrossState, words: CrossWords): Message {
   const result = offspringOf(parentsOf(state), state.view);
@@ -242,16 +256,18 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   const [sizeNote, setSizeNote] = useState<SizeNote | null>(null);
   // The last large sample drawn, by the key of what it was drawn from.
   const [sample, setSample] = useState<Sample | null>(null);
-  // The state and the entries waiting for the breed data, as of the last
-  // render, for the handlers of a download that ends later.
-  const latest = useRef({ state, pending });
+  // The state, the entries waiting for the breed data, the language and the
+  // change of the last render, for the handlers of a download that ends
+  // later: a language switched meanwhile names the breed in the new one.
+  const latest = useRef({ state, pending, language, change });
   useEffect(() => {
-    latest.current = { state, pending };
+    latest.current = { state, pending, language, change };
   });
   const loading = useRef(false);
-  // Whether the large sample being counted was asked for by "New sample",
-  // and is to be announced when it lands.
-  const announceSample = useRef(false);
+  // The key of the large sample to announce when it has been counted; a
+  // sample of another key, its counting abandoned for another change, is
+  // never announced (screen spec, section 6).
+  const announceKey = useRef<string | null>(null);
   const viewsAbout = useId();
   const notesId = useId();
   const downloadHint = useId();
@@ -299,9 +315,12 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
       (data) => {
         loading.current = false;
         setBreedData(data);
-        const chosen = latest.current.pending;
+        const {
+          pending: chosen,
+          state: before,
+          language: now,
+        } = latest.current;
         setPending({ mother: null, father: null });
-        const before = latest.current.state;
         let next = before;
         const names: Message[] = [];
         for (const role of ["mother", "father"] as const) {
@@ -314,10 +333,12 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
             before[role].genotype === waiting.from
           ) {
             next = { ...next, [role]: presetParent(role, preset) };
-            names.push(entryName(preset, language));
+            names.push(entryName(preset, now));
           }
         }
-        if (next !== before) change(next, joinMessages(names, "; "));
+        if (next !== before) {
+          latest.current.change(next, joinMessages(names, "; "));
+        }
       },
       () => {
         loading.current = false;
@@ -382,9 +403,11 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
       return;
     }
     const size = Math.min(MAX_SAMPLE, Math.max(1, Math.round(typed)));
-    setState({ ...state, size });
+    const next = { ...state, size };
+    setState(next);
     if (size === typed) {
       setSizeNote(null);
+      if (size !== state.size) announceSample(next);
       return;
     }
     const note: SizeNote = { kind: "set", size };
@@ -432,19 +455,28 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   }
 
   /**
-   * A new seed. A small sample is there at once, and said at once; a
-   * large one is said when its last piece is counted.
+   * The announcement of the sample of `next`, after an action that shows
+   * a new one: "New sample", choosing the sample, a valid size. A small
+   * sample is there at once, and said at once; a large one is said when
+   * its last piece is counted, if it is still the one asked for.
    */
+  function announceSample(next: CrossState): void {
+    later.cancel();
+    if (!offspringOf(parentsOf(next), next.view).ok) return;
+    if (next.size <= SAMPLE_PIECE) {
+      announceKey.current = null;
+      announcer.announce(sampleAnnouncement(next.size));
+    } else {
+      announceKey.current = sampleKeyOf(next);
+    }
+  }
+
+  /** A new seed, and its sample said. */
   function newSample(): void {
     const [seed] = randomSeeds(1);
     const next = { ...state, seed: seed ?? state.seed };
     setState(next);
-    later.cancel();
-    if (next.size <= SAMPLE_PIECE) {
-      announcer.announce(sampleAnnouncement(next.size));
-    } else {
-      announceSample.current = true;
-    }
+    announceSample(next);
   }
 
   // Made again only when what they are made from changes: a new sample
@@ -462,23 +494,21 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     [parents, state.view],
   );
   const grouped = result.ok ? result.value : null;
-  const classesKey =
-    grouped === null ? "" : grouped.classes.map((c) => c.key).join(",");
-  const sampleKey = `${state.view}|${classesKey}|${String(state.size)}|${String(state.seed)}|${JSON.stringify(parents)}`;
+  const sampleKey = sampleKeyOf(state);
   const wantsSample = grouped !== null && state.show === "sample";
   // A small sample is drawn at once, once per what it is drawn from; a
   // large one in pieces, one per frame, by the effect below.
   const small = state.size <= SAMPLE_PIECE;
   const smallSample = useMemo(
     (): Sample | null =>
-      grouped === null || !small
+      grouped === null || !small || !wantsSample
         ? null
         : {
             counts: sampleCounts(parents, grouped, state.size, state.seed),
             size: state.size,
             key: sampleKey,
           },
-    [grouped, small, parents, state.size, state.seed, sampleKey],
+    [grouped, small, wantsSample, parents, state.size, state.seed, sampleKey],
   );
   // The sample of what is chosen now, or null while it is being counted:
   // never the counts of another sample against these proportions.
@@ -510,8 +540,8 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
         frame = requestAnimationFrame(step);
       } else {
         setSample({ key: sampleKey, counts: pieces.counts(), size });
-        if (announceSample.current) {
-          announceSample.current = false;
+        if (announceKey.current === sampleKey) {
+          announceKey.current = null;
           announcer.announce(
             sayCount(words, "cross.announce.sample", size, {
               n: wholeNumber(size, words.language),
@@ -635,7 +665,11 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                 ]}
                 value={state.show}
                 onChange={(show) => {
-                  setState({ ...state, show });
+                  const next = { ...state, show };
+                  setState(next);
+                  // Going back to the proportions says nothing: the
+                  // classes have not changed (screen spec, section 6).
+                  if (show === "sample") announceSample(next);
                 }}
               />
               {state.show === "sample" && (

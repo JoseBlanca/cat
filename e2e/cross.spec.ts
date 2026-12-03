@@ -432,6 +432,63 @@ test("a change of the view says the number of classes; New sample announces itse
     .toContain(said("cross.announce.sample.other", "en", { n: "100" }));
 });
 
+test("choosing A random sample, and a valid size while it is shown, each say the sample; going back to the proportions says nothing", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  const announced = await recordAnnouncements(page);
+  await choose(page, "cross.view.sample", "en");
+  await expect
+    .poll(announced)
+    .toContain(said("cross.announce.sample.other", "en", { n: "100" }));
+  await setSize(page, "en", "200");
+  await expect
+    .poll(announced)
+    .toContain(said("cross.announce.sample.other", "en", { n: "200" }));
+  await setSize(page, "en", "1");
+  await expect
+    .poll(announced)
+    .toContain(said("cross.announce.sample.one", "en", { n: "1" }));
+  await setSize(page, "en", "5000");
+  await expect
+    .poll(announced)
+    .toContain(said("cross.announce.sample.other", "en", { n: "5,000" }));
+  const before = (await announced()).length;
+  await choose(page, "cross.view.expected", "en");
+  await page.waitForTimeout(600);
+  expect((await announced()).slice(before)).toEqual([]);
+});
+
+test("a large sample abandoned for another view is never said later; the view's classes are", async ({
+  page,
+}) => {
+  await page.goto("cross/?lang=en");
+  await page.getByRole("table").waitFor();
+  await choose(page, "cross.view.sample", "en");
+  await setSize(page, "en", "10000");
+  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
+  const announced = await recordAnnouncements(page);
+  // New sample and, before it is counted, the view by genotype.
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent.trim() === "New sample",
+    );
+    button?.click();
+    const label = [...document.querySelectorAll("label")].find(
+      (l) => l.textContent.trim() === "By genotype",
+    );
+    label?.click();
+  });
+  await expect
+    .poll(announced)
+    .toContain(said("cross.announce.classes", "en", { count: "9" }));
+  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
+  await page.waitForTimeout(600);
+  expect(
+    (await announced()).filter((line) => line.startsWith("New sample")),
+  ).toEqual([]);
+});
+
 test("at 320 px the page does not scroll sideways, and the table's box scrolls from the keyboard", async ({
   page,
 }) => {
