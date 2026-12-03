@@ -591,6 +591,11 @@
     "en": "It comes from classical breeding studies, made before DNA.",
     "sources": ["research 11.3"]
   },
+  "infer.mark.classicalHypothesis": {
+    "es": "Es la explicación clásica, y sigue siendo una hipótesis: ningún estudio la ha explicado aún con el ADN.",
+    "en": "It is the classical explanation, and still a hypothesis: no study has yet explained it with DNA.",
+    "sources": ["research 9.6", "R12"]
+  },
   "infer.mark.unverified": {
     "es": "No se encontró ninguna fuente que lo muestre.",
     "en": "No source was found that shows it.",

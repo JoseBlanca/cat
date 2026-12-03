@@ -31,7 +31,9 @@ code review of 3 December 2026, the announcements leave out what did not
 change and say a start again in one sentence (section 4, "The
 announcements"), and a row's badge and state are told apart for a
 screen reader (section 5); and the last screen gives each locus its own
-marks (section 4, "The last screen"). It
+marks (section 4, "The last screen"); and I after "shaded or
+chinchilla" has the mark `classicalHypothesis` (section 4, "The marks").
+It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -406,6 +408,7 @@ locus that hides and how:
 |---|---|---|---|
 | `infer.mark.inferred` | Se deduce de lo que se sabe; no se encontró ningún estudio que lo compruebe comparando gatos. | Inferred from what is known; no study was found that checks it by comparing cats. | research 11, the labels |
 | `infer.mark.classical` | Viene de estudios de cría clásicos, anteriores al ADN. | It comes from classical breeding studies, made before DNA. | research 11.3 Ti |
+| `infer.mark.classicalHypothesis` | Es la explicación clásica, y sigue siendo una hipótesis: ningún estudio la ha explicado aún con el ADN. | It is the classical explanation, and still a hypothesis: no study has yet explained it with DNA. | research 9.6 [R12] |
 | `infer.mark.unverified` | No se encontró ninguna fuente que lo muestre. | No source was found that shows it. | research 11.5 |
 | `infer.mark.stated` | La fuente lo afirma, pero no dice en cuántos gatos se ha visto. | The source states it without the count of cats that would show it. | research 11.3 T |
 | `infer.mark.assumed` | Lo supone este sitio para poder dibujar el gato. | This site assumes it, so as to draw the cat. | research 2.1 row 5; 11.4 Sp |
