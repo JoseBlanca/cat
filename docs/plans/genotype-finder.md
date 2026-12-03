@@ -304,9 +304,9 @@ not tell, grouped by the reason; the home page links to it.
 **Stands on**: work packages 2 and 3.
 
 **Tasks**
-- [ ] 4.1 The words and their tests; the words of the screen to the
+- [x] 4.1 The words and their tests; the words of the screen to the
   `first-reader` in both languages, once with a student as the reader.
-- [ ] 4.2 The page: `infer/index.html`, `vite.config.ts`, `siteLinks.ts`
+- [x] 4.2 The page: `infer/index.html`, `vite.config.ts`, `siteLinks.ts`
   and `src/apps/infer/`, from the screen spec, sections 1 to 3 and 5.
   The builder's first load measured on its build, against 200 KB; over
   it, the shared chunks are set by hand in `vite.config.ts` if that
@@ -315,8 +315,8 @@ not tell, grouped by the reason; the home page links to it.
   mackerel, classic and spotted cannot be told apart 136 pixels wide,
   the pictures of the pattern go one to a row (design, section 2, "How
   large a question can be").
-- [ ] 4.3 The home page's link and its test.
-- [ ] 4.4 The flows, axe and the screenshots, with the states added to
+- [x] 4.3 The home page's link and its test.
+- [x] 4.4 The flows, axe and the screenshots, with the states added to
   `e2e/screens.spec.ts`.
 - [x] 4.5 The owner tries the page and accepts it. Two rounds of changes
   are expected, each a task with its commit and its screenshots again;
@@ -357,8 +357,8 @@ holds on a school laptop, and the lasting record.
 **Stands on**: work package 4 accepted.
 
 **Tasks**
-- [ ] 5.1 The timing script and its runs.
-- [ ] 5.2 The download, and the documents.
+- [x] 5.1 The timing script and its runs.
+- [x] 5.2 The download, and the documents.
 
 Section 14's figures for the builder, from several commits, are put
 in one line at its top with the commit they were measured on.
@@ -558,3 +558,28 @@ session had offered solid cats), and ordered the refinements the
 session sees fit, then the merge and the deploy. So task 4.5 needs no
 further rounds; the review of the package and work package 5 are the
 refinements before the merge.
+
+Work packages 4 and 5, on 3 December 2026, `69d0141` to `c97f932`.
+The words went to the `first-reader` as a student and a teacher; seven
+were rewritten, the claims kept. The review sent accessibility, react
+with state, science with i18n, and spec with tests and errors; ux and
+bundle were covered by the owner's trial and the measured loads. Sixteen
+findings held and were fixed, each spec change first: the
+announcements limited to the units that changed; the badge and the
+state read apart; the last screen giving each locus its own marks and
+keeping those of dominance and overlap; `classicalHypothesis` for I
+after shaded; the note after white paws with its own source; the
+Tonkinese clause only after "both blue"; each cat under its own error
+boundary; the failed drawing code said; six visible parts given tests.
+
+The timings, on the built site, ten runs: every longest frame at or
+under 50 ms in Chromium slowed six times and in WebKit, after the rows
+were drawn after the question (`useDeferredValue`, one explanation per
+frame) and each table piece given its own task. The time to the first
+picture, 59 to 93 ms, is several short frames, as the builder's cats
+are. The load's longest frame in Chromium ×6, 83 ms at the median, is
+under the builder's 117 and the cross's 133. The first loads: builder
+197.57 KB, `/cat/infer/` 164.49, cross 190.27, home 93.42. Checks:
+`npm test` 1,542 passed; `test:full` all properties held, 273.9 s;
+Chromium and WebKit 538 passed, 6 skipped; the 144 screenshots of the
+finder. Firefox was not seen; it does not launch on the owner's Mac.
