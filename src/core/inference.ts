@@ -2258,11 +2258,46 @@ function marksOf(
   const parts = partsIn(unit, held.sets).flat();
   const marks = new Set<FinderMark>(parts.flatMap(marksOfPair));
   const kit = at(held.sets, UNIT_INDEX.KIT);
+  const answered = (question: QuestionId, ...given: string[]): boolean =>
+    answers.some(
+      (a) =>
+        a.question === question &&
+        a.answer !== "cannotTell" &&
+        (given.length === 0 || given.includes(a.answer)),
+    );
+  // The amounts of one copy of S and two overlap, where white spotting
+  // was seen (research 4.5).
   if (
     unit === "KIT" &&
+    held.coat === "coloured" &&
+    answered("whiteSpotting") &&
     (kit & bitsOf("KIT", ["spottingHigh", "spottingLow"])) !== 0
   ) {
     marks.add("whiteOverlaps");
+  }
+  // Sp's dominance is the spec's model (research 1.2 Sp, 11.4, 11.5), so
+  // sp/sp read from a pattern rests on it as Sp/sp does.
+  if (unit === "Sp" && answered("pattern")) marks.add("dominanceAssumed");
+  // That Sp acts on T^M alone is UNVERIFIED (research 11.4, 11.5): a
+  // spotted cat's T^M rests on it.
+  if (unit === "T" && answered("pattern", "spotted", "mackerelOrSpotted")) {
+    marks.add("assumed");
+  }
+  // Silver with a wide band is the classical explanation of shaded and
+  // chinchilla, a hypothesis (research 9.6; 12, Korat; table 12.9).
+  if (unit === "I" && answered("tabby", "shaded")) marks.add("classical");
+  // c^s/c and c^b/c are drawn as the homozygotes; whether they are
+  // lighter is UNVERIFIED (research table 2.2; 11.2 C; 11.4; 11.5).
+  if (
+    unit === "C" &&
+    parts.some(
+      (part) =>
+        part.locus === "C" &&
+        part.pair[1] === "c" &&
+        (part.pair[0] === "cs" || part.pair[0] === "cb"),
+    )
+  ) {
+    marks.add("assumed");
   }
   if (
     unit === "KIT" &&
@@ -2333,8 +2368,11 @@ function notesOf(
       notes.push("sWithoutWhite", "wgWithoutGloves");
     }
     if (kit === bitsOf("KIT", ["white"])) notes.push("eyeOdds");
+    // S/S at grade 1 or 2, the grades of `little`, in 4 of 100 seeds
+    // (phenotype.md, section 8; research 11.2 [R17]); after `little` too,
+    // as the owner decided on 3 December 2026.
     if (
-      has("whiteSpotting", "paws") &&
+      (has("whiteSpotting", "paws") || has("whiteSpotting", "little")) &&
       (kit & bitsOf("KIT", ["spottingHigh"])) !== 0
     ) {
       notes.push("twoSRare");

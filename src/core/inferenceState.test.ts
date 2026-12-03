@@ -116,7 +116,7 @@ describe("the worked paths of the design, section 5", () => {
       complement: "known XY <mostMalesXY>",
       O: kit,
       B: kit,
-      C: "overlap C/–, cb/cb, cb/c, cb/cs [whiteEyes] {fromReview}",
+      C: "overlap C/–, cb/cb, cb/c, cb/cs [whiteEyes] {assumed,fromReview}",
       D: kit,
       I: kit,
       A: kit,
@@ -153,7 +153,7 @@ describe("the worked paths of the design, section 5", () => {
       A: "known a/a",
       T: "oneAllele TM/–",
       Ti: "known Tiwt/Tiwt",
-      Sp: "known sp/sp",
+      Sp: "known sp/sp {dominanceAssumed}",
       KIT: "overlap S/S, S/wwt, S/wg [whiteAmount] {pairAssumed,whiteOverlaps}",
       L: L_DASH,
     });
@@ -213,7 +213,7 @@ describe("the worked paths of the design, section 5", () => {
       A: "oneAllele A/–",
       T: "oneAllele TM/–",
       Ti: "known Tiwt/Tiwt",
-      Sp: "known sp/sp",
+      Sp: "known sp/sp {dominanceAssumed}",
       KIT: W_PLUS,
       L: L_DASH,
     });
@@ -237,7 +237,7 @@ describe("the worked paths of the design, section 5", () => {
       complement: "known XY <mostMalesXY>",
       O: "known o/Y",
       B: "oneAllele B/–",
-      C: "oneAllele cs/–",
+      C: "oneAllele cs/– {assumed}",
       D: "oneAllele D/–",
       I: "known i/i",
       A: "known a/a",
@@ -302,7 +302,7 @@ describe("the worked paths of the design, section 5", () => {
       A: "hidden orangeHidesA",
       T: "oneAllele TM/–",
       Ti: "known Tiwt/Tiwt",
-      Sp: "known sp/sp",
+      Sp: "known sp/sp {dominanceAssumed}",
       KIT: W_PLUS,
       L: L_DASH,
     });
@@ -325,7 +325,7 @@ describe("the worked paths of the design, section 5", () => {
       complement: "known XX",
       O: "hidden kit",
       B: "hidden kit",
-      C: "overlap C/–, cb/cb, cb/c, cb/cs, cs/– [whiteEyes] {fromReview}",
+      C: "overlap C/–, cb/cb, cb/c, cb/cs, cs/– [whiteEyes] {assumed,fromReview}",
       KIT: "oneAllele W/– {suggested} <eyeOdds>",
     });
     expect(lines(albino)).toMatchObject({
@@ -334,7 +334,7 @@ describe("the worked paths of the design, section 5", () => {
       O: "hidden albino {inferred}",
       B: "hidden albino",
       C: "known c/c",
-      KIT: "overlap W/–, S/S, S/wwt, S/wg, wg/wg, wwt/– [albinoAndW] {pairAssumed,whiteOverlaps}",
+      KIT: "overlap W/–, S/S, S/wwt, S/wg, wg/wg, wwt/– [albinoAndW] {pairAssumed}",
     });
   });
 
@@ -391,7 +391,7 @@ describe("the answers of single genotypes", () => {
   test("W/w+ c^s/c^s: odd eyes leave no c^s/c^s", () => {
     const odd = infer([...afterWhite, a("eyes", "odd")], tables);
     expect(lines(odd.explanations[0]).C).toBe(
-      "overlap C/–, cb/cb, cb/c [whiteEyes] {fromReview}",
+      "overlap C/–, cb/cb, cb/c [whiteEyes] {assumed,fromReview}",
     );
     expect(odd.explanations.map((e) => e.coat)).toEqual(["white"]);
   });
@@ -427,6 +427,20 @@ describe("the answers of single genotypes", () => {
     );
   });
 
+  test("S/S at grade 1 or 2: a little white keeps it, with the note that two copies are rare", () => {
+    const little = path(...toWhite, a("whiteSpotting", "little"));
+    expect(lines(little.explanations[0]).KIT).toBe(
+      "overlap S/S, S/wwt, S/wg [whiteAmount] {pairAssumed,whiteOverlaps} <twoSRare>",
+    );
+    const half = path(...toWhite, a("whiteSpotting", "half"));
+    expect(lines(half.explanations[0]).KIT).not.toContain("twoSRare");
+  });
+
+  test("white spotting not seen: no mark of overlapping white", () => {
+    const notTold = path(a("white", "cannotTell"), a("sex", "female"));
+    expect(lines(notTold.explanations[0]).KIT).not.toContain("whiteOverlaps");
+  });
+
   test("w+/w^g: no white gives w+/– and the two notes", () => {
     const none = path(...toWhite, a("whiteSpotting", "none"));
     expect(lines(none.explanations[0]).KIT).toBe(W_PLUS);
@@ -437,6 +451,8 @@ describe("the answers of single genotypes", () => {
     expect(lines(spotted.explanations[0]).Sp).toBe(
       "oneAllele Sp/– {dominanceAssumed}",
     );
+    // That Sp acts on T^M alone is UNVERIFIED (research 11.4, 11.5).
+    expect(lines(spotted.explanations[0]).T).toBe("oneAllele TM/– {assumed}");
   });
 
   test("I/i a/a O/Y: white roots on a red cat, the looks of A overlap", () => {
@@ -545,7 +561,7 @@ describe("the look-ahead and the precedence of the states", () => {
     expect(result.next).toBeNull();
     const units = lines(result.explanations[0]);
     expect(units.A).toBe("couldNotTell tabby/shaded A/–, a/a");
-    expect(units.I).toBe("oneAllele I/– {dosageUnshown}");
+    expect(units.I).toBe("oneAllele I/– {classical,dosageUnshown}");
     expect(units.T).toMatch(/^couldNotTell tabby\/shaded/);
     expect(units.Ti).toMatch(/^couldNotTell tabby\/shaded/);
     expect(units.Sp).toMatch(/^couldNotTell tabby\/shaded/);
