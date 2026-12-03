@@ -339,7 +339,10 @@ holds on a school laptop, and the lasting record.
    slowed six times, ten runs each: the longest frame while the tables
    are made after load, and a click from the press of an answer to the
    next question painted with its first picture, for the first answer,
-   the colour grid, the last answer and a change of an earlier answer.
+   the colour grid, the last answer and a change of an earlier answer;
+   and, added after the code review of work package 3 on 3 December
+   2026, the moment the tables are ready, when the page first calls
+   `infer` with no answers, and a path of "I can't tell" answers.
    Check: each against 50 ms (design, section 8), printed by the timing
    script.
 2. The first load of `/cat/infer/` gzipped, by Vite's count and
