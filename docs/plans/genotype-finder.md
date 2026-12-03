@@ -16,8 +16,8 @@ the amendment of [`docs/specs/core/phenotype.md`](../specs/core/phenotype.md),
 section 8, all approved by the owner on 3 December 2026. Written on 3
 December 2026, on the branch `genotype-finder`, in the worktree
 `.claude/worktrees/genotype-finder`, rebased on `main` at `ce46094`,
-which has the cross simulator. State: **draft, awaiting the owner's
-approval**.
+which has the cross simulator. State: **approved by the owner on 3
+December 2026**.
 
 Terms of the specs this plan uses, so that it reads alone: a **unit**
 is one of the twelve parts the finder reports on, the sex-chromosome
