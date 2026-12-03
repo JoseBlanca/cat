@@ -9,7 +9,6 @@ import type { ReactElement, Ref } from "react";
 import type {
   Answer,
   Explanation,
-  FinderMark,
   HidingCause,
   Inference,
   UnitReport,
@@ -110,18 +109,12 @@ function ToldAndNot({
   const told = explanation.units.filter(
     (r) => r.state.kind === "known" || r.state.kind === "oneAllele",
   );
-  // The causes in the order the units first name them, each with its loci and marks.
-  const causes = new Map<
-    HidingCause,
-    { reports: UnitReport[]; marks: Set<FinderMark> }
-  >();
+  // The causes in the order the units first name them, each with its loci.
+  const causes = new Map<HidingCause, UnitReport[]>();
   for (const report of of("hidden")) {
     if (report.state.kind !== "hidden") continue;
     for (const cause of report.state.by) {
-      const entry = causes.get(cause) ?? { reports: [], marks: new Set() };
-      entry.reports.push(report);
-      for (const mark of report.marks) entry.marks.add(mark);
-      causes.set(cause, entry);
+      causes.set(cause, [...(causes.get(cause) ?? []), report]);
     }
   }
   const dominance = of("oneAllele");
@@ -146,6 +139,7 @@ function ToldAndNot({
                       reportWritten(report, language) ?? plainMessage(""),
                   }).node
                 }
+                <OwnMarks report={report} words={words} />
               </li>
             ))}
           </ul>
@@ -161,19 +155,14 @@ function ToldAndNot({
           )}
           {causes.size > 0 && (
             <ul className={classOf(styles, "lastList")}>
-              {[...causes].map(([cause, { reports, marks }]) => (
+              {[...causes].map(([cause, reports]) => (
                 <li key={cause}>
                   {
                     words.say(CAUSE_KEYS[cause].last, {
                       loci: namesOf(reports, words),
                     }).node
                   }
-                  {[...marks].map((mark) => (
-                    <span key={mark} className={classOf(styles, "lastMark")}>
-                      {" "}
-                      {words.say(markKey(mark)).node}
-                    </span>
-                  ))}
+                  <MarksOf reports={reports} words={words} />
                 </li>
               ))}
             </ul>
@@ -189,6 +178,7 @@ function ToldAndNot({
                     loci: namesOf(dominance, words),
                   }).node
                 }
+                <MarksOf reports={dominance} words={words} />
               </p>
             </>
           )}
@@ -215,6 +205,7 @@ function ToldAndNot({
                         ),
                       }).node
                     }
+                    <OwnMarks report={report} words={words} />
                   </li>
                 ))}
               </ul>
@@ -235,6 +226,59 @@ function ToldAndNot({
             </>
           )}
         </>
+      )}
+    </>
+  );
+}
+
+/** The marks of one unit, after the line that names it alone. */
+function OwnMarks({
+  report,
+  words,
+}: {
+  readonly report: UnitReport;
+  readonly words: InferWords;
+}): ReactElement {
+  return (
+    <>
+      {report.marks.map((mark) => (
+        <span key={mark} className={classOf(styles, "lastMark")}>
+          {" "}
+          {words.say(markKey(mark)).node}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * The marks of each unit a line names with others, each with its locus,
+ * "O (orange): Inferred…", so that none reads as the line's own.
+ */
+function MarksOf({
+  reports,
+  words,
+}: {
+  readonly reports: readonly UnitReport[];
+  readonly words: InferWords;
+}): ReactElement {
+  return (
+    <>
+      {reports.flatMap((report) =>
+        report.marks.map((mark) => (
+          <span
+            key={`${report.unit}-${mark}`}
+            className={classOf(styles, "lastMark")}
+          >
+            {" "}
+            {
+              words.say("infer.last.markOf", {
+                unit: unitName(report.unit, words),
+                mark: words.say(markKey(mark)),
+              }).node
+            }
+          </span>
+        )),
       )}
     </>
   );

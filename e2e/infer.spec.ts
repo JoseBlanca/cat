@@ -188,6 +188,53 @@ for (const language of ["en", "es"] as const) {
       await expect(questionHeading(page, "roots", language)).toBeFocused();
     });
 
+    test("the last screen gives each locus its own marks, and names the locus of a mark on a line of several", async ({
+      page,
+    }) => {
+      await openInfer(page, language);
+      await answerPath(page, language, [
+        ["white", "white"],
+        ["eyes", "bothBlue"],
+        ["sex", "male"],
+        ["hair", "short"],
+      ]);
+      const last = page.getByRole("region", {
+        name: said("infer.last.heading", language),
+      });
+      const items = last.getByRole("listitem");
+      // What the coat told: KIT W/– with its own mark.
+      await expect(
+        items
+          .filter({ hasText: `${locusLabel("KIT", language)}: W/–` })
+          .first(),
+      ).toContainText(said("infer.mark.suggested", language));
+      // Looks that overlap: C with the mark that the eyes come from a review.
+      await expect(
+        items.filter({ hasText: `${locusLabel("C", language)}: C/–` }),
+      ).toContainText(said("infer.mark.fromReview", language));
+      // Hidden by dominance: KIT's mark, with its locus.
+      await expect(last).toContainText(
+        said("infer.last.markOf", language, {
+          unit: locusLabel("KIT", language),
+          mark: said("infer.mark.suggested", language),
+        }),
+      );
+      // The albino's cause line names O for O's mark, not as its own.
+      await expect(
+        items.filter({
+          hasText:
+            said("infer.last.cause.albino", language, { loci: "" })
+              .split(":")[0]
+              ?.trim() ?? "",
+        }),
+      ).toContainText(
+        said("infer.last.markOf", language, {
+          unit: locusLabel("O", language),
+          mark: said("infer.mark.inferred", language),
+        }),
+      );
+    });
+
     test("the calico female ends on a cat described as a female, with what the coat could not tell", async ({
       page,
       makeAxeBuilder,

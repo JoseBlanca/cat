@@ -263,7 +263,9 @@
   padding-inline-start: var(--space-6);
 }
 
+/* A mark on a line of its own under what it marks. */
 .lastMark {
+  display: block;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
