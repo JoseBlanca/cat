@@ -235,6 +235,13 @@ const TYR_KEYS = {
   point: "cross.pheno.tyr.point",
 } as const satisfies Record<string, CrossKey>;
 
+/** The keys of silver other than none; silver or smoke on a coat orange all over (decision 6). */
+const SILVER_KEYS = {
+  silver: "cross.pheno.silver",
+  smoke: "cross.pheno.smoke",
+  silverOrSmoke: "cross.pheno.silverOrSmoke",
+} as const satisfies Record<string, CrossKey>;
+
 /** The keys of white spotting other than none. */
 const WHITE_KEYS = {
   spottingLow: "cross.pheno.white.spottingLow",
@@ -283,18 +290,7 @@ export function phenotypeWords(c: PhenotypeClass, words: CrossWords): Message {
         ? base
         : say("cross.pheno.patterned", { colour: base, pattern });
   }
-  const silver =
-    c.silver === "none"
-      ? []
-      : [
-          say(
-            c.orange === "full"
-              ? "cross.pheno.silverOrSmoke"
-              : c.silver === "silver"
-                ? "cross.pheno.silver"
-                : "cross.pheno.smoke",
-          ),
-        ];
+  const silver = c.silver === "none" ? [] : [say(SILVER_KEYS[c.silver])];
   const tyr = c.tyr === "full" ? [] : [say(TYR_KEYS[c.tyr])];
   const white = c.white === "none" ? [] : [say(WHITE_KEYS[c.white])];
   return joinParts([colour, ...silver, ...tyr, ...white, ...hair], words);

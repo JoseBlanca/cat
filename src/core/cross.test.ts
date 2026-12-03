@@ -145,12 +145,12 @@ function words(c: PhenotypeClass): string {
     const base = c.orange === "full" ? red : dark;
     colour = pattern === null ? base : `${base} ${pattern}`;
   }
-  const silver =
-    c.silver === "none"
-      ? []
-      : c.orange === "full"
-        ? ["silver or smoke"]
-        : [c.silver];
+  const silver = {
+    none: [],
+    silver: ["silver"],
+    smoke: ["smoke"],
+    silverOrSmoke: ["silver or smoke"],
+  }[c.silver];
   const tyr =
     c.tyr === "full" ? [] : [c.tyr === "point" ? "colourpoint" : c.tyr];
   const white = {

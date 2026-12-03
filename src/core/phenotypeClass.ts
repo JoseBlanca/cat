@@ -73,11 +73,12 @@ export type PhenotypeClass =
        */
       readonly patternIn: "coat" | "orangePatches" | null;
       /**
-       * Silver, smoke or none; on a coat orange all over never `smoke`,
-       * since a red silver tabby and a red smoke look alike and are one
-       * class, "silver or smoke" (decision 6).
+       * Silver, smoke or none; on a coat orange all over with I,
+       * `silverOrSmoke`, and never `silver` or `smoke`, since a red silver
+       * tabby and a red smoke look alike and are one class (decision 6;
+       * research, executive summary, item 16).
        */
-      readonly silver: Silver;
+      readonly silver: Silver | "silverOrSmoke";
       /** Full colour, sepia, mink or point (research, table 2.2). */
       readonly tyr: Restriction;
       /** The white spotting. */
@@ -117,7 +118,7 @@ export function phenotypeClass(norm: ReactionNorm): PhenotypeClass {
         ? "coat"
         : "orangePatches"
       : null,
-    silver: orangeAll && coat.silver === "smoke" ? "silver" : coat.silver,
+    silver: orangeAll && coat.silver !== "none" ? "silverOrSmoke" : coat.silver,
     tyr: coat.tyr,
     white: coat.whiteSpotting,
     longHair: coat.longHair,

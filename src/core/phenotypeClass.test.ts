@@ -107,13 +107,13 @@ describe("phenotypeClass, a genotype per row (module spec, section 4)", () => {
     });
   });
 
-  test("O/Y I/i is silver with agouti hidden (decision 6)", () => {
+  test("O/Y I/i is silver or smoke with agouti hidden (decision 6)", () => {
     expect(classOfCat(cat({ I: ["I", "i"] }, RED_MALE))).toEqual({
       ...WILD,
       orange: "full",
       eumelanin: null,
       agouti: null,
-      silver: "silver",
+      silver: "silverOrSmoke",
     });
   });
 
