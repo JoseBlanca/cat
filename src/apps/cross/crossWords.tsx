@@ -23,7 +23,6 @@ import {
   toNumber,
   wholePercent,
 } from "../../core/fraction.ts";
-import type { Genotype } from "../../core/genotype.ts";
 import type { LocusId } from "../../core/loci.ts";
 import type { PhenotypeClass } from "../../core/phenotypeClass.ts";
 import type { Language } from "../../ui/language.ts";
@@ -396,12 +395,6 @@ export function tableNotes(o: Offspring): readonly Note[] {
     }
   }
   return [...notes.values()];
-}
-
-/** Whether a genotype is heterozygous at both KIT and L, so that its phase matters. */
-export function hasPhase(genotype: Genotype): boolean {
-  const { KIT, L } = genotype.autosomes;
-  return KIT[0] !== KIT[1] && L[0] !== L[1];
 }
 
 /** The loci in the table, as a list: "B y D", "B and D". */

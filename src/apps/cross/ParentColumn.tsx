@@ -19,7 +19,8 @@ import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import type { Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import styles from "./CrossApp.module.css";
-import { type CrossWords, hasPhase } from "./crossWords.tsx";
+import { hasPhase } from "../../core/cross.ts";
+import type { CrossWords } from "./crossWords.tsx";
 
 /** Which parent. */
 export type ParentRole = "mother" | "father";

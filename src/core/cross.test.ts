@@ -15,16 +15,18 @@ import {
   phased,
   sampleCounts,
   sampler,
+  hasPhase,
   type View,
 } from "./cross.ts";
 import { type Fraction, fraction } from "./fraction.ts";
-import type { Autosomes, Genotype } from "./genotype.ts";
+import { type Autosomes, type Genotype, wildType } from "./genotype.ts";
 import {
   ALLELES,
   type AlleleOf,
   AUTOSOMAL_LOCI,
   type AutosomalLocus,
   inDominanceOrder,
+  LOCUS_ORDER,
   type LocusId,
   type OAllele,
 } from "./loci.ts";
@@ -382,6 +384,20 @@ function labelMarks(o: Offspring): [string, Mark[]][] {
     c.view === "genotype" ? c.labels.flatMap((label) => [...label.marks]) : [],
   ]);
 }
+
+describe("hasPhase", () => {
+  test("only a genotype heterozygous at both KIT and L has a phase", () => {
+    const wild = wildType("XX");
+    const at = (KIT: Autosomes["KIT"], L: Autosomes["L"]): Genotype => ({
+      ...wild,
+      autosomes: { ...wild.autosomes, KIT, L },
+    });
+    expect(hasPhase(at(["S", "wwt"], ["L", "l"]))).toBe(true);
+    expect(hasPhase(at(["wwt", "S"], ["l", "L"]))).toBe(true);
+    expect(hasPhase(at(["S", "wwt"], ["L", "L"]))).toBe(false);
+    expect(hasPhase(at(["S", "S"], ["L", "l"]))).toBe(false);
+  });
+});
 
 describe("PairLabel", () => {
   test("ties an allele to its locus: the types refuse b, an allele of B, at D", () => {
@@ -1517,22 +1533,8 @@ function classOfGenotype(o: Offspring, g: Genotype): number {
   return index;
 }
 
-const EDITOR: readonly LocusId[] = [
-  "O",
-  "B",
-  "C",
-  "D",
-  "I",
-  "A",
-  "T",
-  "Ti",
-  "Sp",
-  "KIT",
-  "L",
-];
-
 function editorOrder(a: LocusId, b: LocusId): number {
-  return EDITOR.indexOf(a) - EDITOR.indexOf(b);
+  return LOCUS_ORDER.indexOf(a) - LOCUS_ORDER.indexOf(b);
 }
 
 describe("chiSquare", () => {

@@ -31,6 +31,7 @@ import {
   classOf,
   dominanceRank,
   inDominanceOrder,
+  LOCUS_ORDER,
   type LocusId,
   type OAllele,
   WILD_TYPE,
@@ -102,6 +103,16 @@ export function phased(g: Genotype): PhasedGenotype {
   return g as PhasedGenotype;
 }
 
+/**
+ * Whether `g` is heterozygous at both KIT and L, so that its phase, which
+ * alleles of the two sit on one chromosome B1, changes the kittens
+ * (research, section 6; design, D4).
+ */
+export function hasPhase(g: Genotype): boolean {
+  const { KIT, L } = g.autosomes;
+  return KIT[0] !== KIT[1] && L[0] !== L[1];
+}
+
 /** The two parents: the mother XX, the father XY (design, D3). */
 export interface Parents {
   /** The mother, XX. */
@@ -117,24 +128,6 @@ export interface Parents {
  * section 1, "The two views").
  */
 export type View = "phenotype" | "genotype";
-
-/**
- * The loci in the order of the genotype editor, which orders the loci in
- * the table, the fixed loci and the classes.
- */
-const EDITOR_ORDER: readonly LocusId[] = [
-  "O",
-  "B",
-  "C",
-  "D",
-  "I",
-  "A",
-  "T",
-  "Ti",
-  "Sp",
-  "KIT",
-  "L",
-];
 
 /**
  * An assumption a class rests on, which the screen says in words
@@ -305,7 +298,7 @@ export function offspring(
           classOfCombination: null,
         }
       : phenotypeClasses(analysis, count, linked);
-  const loci = EDITOR_ORDER.filter((locus) => inTable.has(locus));
+  const loci = LOCUS_ORDER.filter((locus) => inTable.has(locus));
   const data = lociData();
   return ok({
     view,
@@ -1249,7 +1242,7 @@ function assumptionsOf(
 /** The loci out of the table, each with the genotype every kitten has there. */
 function fixedLoci(analysis: Analysis): readonly FixedLocus[] {
   const { units, inTable } = analysis;
-  return EDITOR_ORDER.filter((locus) => !inTable.has(locus)).map(
+  return LOCUS_ORDER.filter((locus) => !inTable.has(locus)).map(
     (locus): FixedLocus => {
       const unit = units.find((candidate) => candidate.loci.includes(locus));
       const genotype = unit?.genotypes[0];

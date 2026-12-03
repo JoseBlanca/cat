@@ -9,17 +9,16 @@
  * in CR LF (RFC 4180). After the rows, what the table is: the parents,
  * their phase, the fixed loci, the sample, and the notes.
  */
-import type { Label, Offspring } from "../../core/cross.ts";
+import { hasPhase, type Label, type Offspring } from "../../core/cross.ts";
 import type { Fraction } from "../../core/fraction.ts";
 import type { Genotype } from "../../core/genotype.ts";
-import type { AutosomalLocus } from "../../core/loci.ts";
+import { type AutosomalLocus, LOCUS_ORDER } from "../../core/loci.ts";
 import { genotypeCaret } from "../../ui/text/AlleleSymbol.tsx";
 import {
   classNotes,
   classWords,
   type CrossWords,
   formatter,
-  hasPhase,
   independentProportions,
   type Note,
   tableNotes,
@@ -61,18 +60,9 @@ const SEPARATOR = { es: ";", en: "," } as const;
 const PROPORTION_DIGITS = 12;
 
 /** The autosomal loci in the editor's order, the order the parents are written in. */
-const AUTOSOMAL_ORDER: readonly AutosomalLocus[] = [
-  "B",
-  "C",
-  "D",
-  "I",
-  "A",
-  "T",
-  "Ti",
-  "Sp",
-  "KIT",
-  "L",
-];
+const AUTOSOMAL_ORDER: readonly AutosomalLocus[] = LOCUS_ORDER.filter(
+  (locus): locus is AutosomalLocus => locus !== "O",
+);
 
 /** A field, quoted when it holds the separator, a quote or a line break, its quotes doubled. */
 function field(value: string, separator: string): string {
