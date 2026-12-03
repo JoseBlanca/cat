@@ -34,12 +34,11 @@ import {
   type OAllele,
 } from "./loci.ts";
 import {
-  assumedHeterozygote,
-  assumedPair,
   assumptionsOf,
   compareAsRepresentative,
   compareRanks,
   type Holds,
+  holdsOf,
   lociData,
   type AnyPairPart,
   type Mark,
@@ -51,7 +50,6 @@ import {
   phenotypeClass,
   phenotypeClassKey,
   ranksOf,
-  unshownDosage,
   type XAlleles,
 } from "./phenotypeClass.ts";
 import {
@@ -840,11 +838,7 @@ function unitClasses(
       return {
         genotypes,
         representative,
-        holds: {
-          assumedHeterozygote: pairs.some(assumedHeterozygote),
-          assumedPair: pairs.some(assumedPair),
-          unshownDosage: pairs.some(unshownDosage),
-        },
+        holds: holdsOf(pairs),
         labels: view === "genotype" ? firsts.map((part) => labelOf(part)) : [],
         probability: sum(genotypes.map((genotype) => genotype.probability)),
         independent: sum(genotypes.map((genotype) => genotype.independent)),

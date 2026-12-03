@@ -347,6 +347,15 @@ export interface Holds {
   readonly unshownDosage: boolean;
 }
 
+/** What some pair of `pairs` holds: Sp/sp, S/w<sup>g</sup>, I/i. */
+export function holdsOf(pairs: readonly AnyPairPart[]): Holds {
+  return {
+    assumedHeterozygote: pairs.some(assumedHeterozygote),
+    assumedPair: pairs.some(assumedPair),
+    unshownDosage: pairs.some(unshownDosage),
+  };
+}
+
 /**
  * The marks of an assumption of a class by phenotype, from the class and
  * what the genotypes of each of its units hold: a spotted class holding

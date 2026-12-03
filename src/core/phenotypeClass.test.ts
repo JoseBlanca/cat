@@ -6,6 +6,7 @@ import {
   assumptionsOf,
   compareAsRepresentative,
   type Holds,
+  holdsOf,
   marksOfPair,
   type PairPart,
   type Part,
@@ -428,6 +429,22 @@ describe("the marks of an assumption (cross.md, section 1)", () => {
     expect(
       marksOfPair({ kind: "pair", locus: "KIT", pair: ["S", "wwt"] }),
     ).toEqual([]);
+  });
+
+  test("what a unit's pairs hold: Sp/sp and B/b hold an assumed heterozygote; S/w^g and I/i the others", () => {
+    expect(
+      holdsOf([
+        { kind: "pair", locus: "Sp", pair: ["Sp", "sp"] },
+        { kind: "pair", locus: "B", pair: ["B", "b"] },
+      ]),
+    ).toEqual({ ...NONE, assumedHeterozygote: true });
+    expect(
+      holdsOf([
+        { kind: "pair", locus: "KIT", pair: ["S", "wg"] },
+        { kind: "pair", locus: "I", pair: ["I", "i"] },
+      ]),
+    ).toEqual({ ...NONE, assumedPair: true, unshownDosage: true });
+    expect(holdsOf([])).toEqual(NONE);
   });
 
   test("dominanceAssumed: a spotted class holding Sp/sp; not a mackerel one", () => {
