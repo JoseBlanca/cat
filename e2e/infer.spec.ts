@@ -33,6 +33,31 @@ function lastHeading(page: Page, language: Language): Locator {
   });
 }
 
+/** Loci by their labels, joined as the language joins a list, "B, D and L". */
+function list(loci: readonly string[], language: Language): string {
+  return new Intl.ListFormat(language === "es" ? "es" : "en-GB", {
+    type: "conjunction",
+  }).format(loci.map((locus) => locusLabel(locus, language)));
+}
+
+/** The calico's description on the last screen, written out (screen spec, section 4). */
+const CALICO_CAT: Readonly<Record<Language, string>> = {
+  es: "Una gata que encaja con tus respuestas: carey negra y roja, atigrada rayada solo en las manchas de color rojo, con algo de blanco. Tu gata puede ser distinta en lo que no se preguntó.",
+  en: "A cat that fits your answers: tortoiseshell, black and red, mackerel tabby in the red patches only, with some white. Yours may differ in what was not asked.",
+};
+
+/** The lines of what the site does not model. */
+const OUTSIDE = [
+  "infer.last.outside.spotting",
+  "infer.last.outside.silver",
+  "infer.last.outside.rosettes",
+  "infer.last.outside.tipping",
+  "infer.last.outside.chimera",
+  "infer.last.outside.whiteShape",
+  "infer.last.outside.eyes",
+  "infer.last.outside.warmth",
+] as const;
+
 /** Expects no violation of WCAG 2.2 A and AA on the page as it is. */
 async function noViolations(makeAxeBuilder: () => AxeBuilder): Promise<void> {
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
@@ -256,16 +281,107 @@ for (const language of ["en", "es"] as const) {
       await openInfer(page, language);
       await answerPath(page, language, CALICO);
       await expect(lastHeading(page, language)).toBeFocused();
-      const start = said("infer.last.cat.female", language).split(":")[0] ?? "";
-      await expect(page.getByText(start, { exact: false })).toBeVisible();
+      const last = page.getByRole("region", {
+        name: said("infer.last.heading", language),
+      });
+      // The whole description, in Spanish in the feminine.
       await expect(
-        page.getByText(said("infer.last.overlap", language), { exact: true }),
+        last.getByText(CALICO_CAT[language], { exact: true }),
       ).toBeVisible();
+      await expect(
+        last.getByText(said("infer.last.overlap", language), { exact: true }),
+      ).toBeVisible();
+      // Hidden by dominance: B, C, D, T and L, each with one allele known.
+      await expect(
+        last.getByText(said("infer.last.dominance", language), { exact: true }),
+      ).toBeVisible();
+      // The word joiner after a term of the glossary is left out.
+      expect(
+        ((await last.textContent()) ?? "").replaceAll("\u2060", ""),
+      ).toContain(
+        said("infer.last.dominance.text", language, {
+          loci: list(["B", "C", "D", "T", "L"], language),
+        }),
+      );
+      // What the site does not model: its eight lines.
+      await expect(
+        last.getByText(said("infer.last.outside.intro", language)),
+      ).toBeVisible();
+      for (const key of OUTSIDE) {
+        await expect(
+          last.getByRole("listitem").filter({ hasText: said(key, language) }),
+        ).toHaveCount(1);
+      }
       await noViolations(makeAxeBuilder);
       await page
         .getByRole("button", { name: said("infer.last.again", language) })
         .click();
       await expect(questionHeading(page, "white", language)).toBeFocused();
+      await expect(page.getByRole("status")).toHaveText(
+        said("infer.announce.again", language),
+      );
+    });
+
+    test("the white male's last screen names W at KIT as the cause that hides eight loci", async ({
+      page,
+    }) => {
+      await openInfer(page, language);
+      await answerPath(page, language, WHITE_MALE);
+      await expect(
+        page
+          .getByRole("region", { name: said("infer.last.heading", language) })
+          .getByRole("listitem")
+          .filter({
+            hasText: said("infer.last.cause.kit", language, {
+              loci: list(["O", "B", "D", "I", "A", "T", "Ti", "Sp"], language),
+            }),
+          }),
+      ).toHaveCount(1);
+    });
+
+    test("on a tortoiseshell, the colour's hint says to look at the patches that are not red", async ({
+      page,
+    }) => {
+      await openInfer(page, language);
+      await answerPath(page, language, CALICO.slice(0, 4));
+      await expect(questionHeading(page, "colour", language)).toBeVisible();
+      await expect(
+        page.getByText(said("infer.q.colour.hint.patches", language)),
+      ).toBeVisible();
+      await expect(
+        page.getByText(said("infer.q.colour.hint", language)),
+      ).toHaveCount(0);
+    });
+
+    test("“I can't tell” to every question ends on what the student could not tell", async ({
+      page,
+    }) => {
+      await openInfer(page, language);
+      const last = lastHeading(page, language);
+      for (let asked = 0; asked < 11; asked += 1) {
+        if (await last.isVisible()) break;
+        await page
+          .getByRole("region")
+          .filter({ has: page.getByRole("heading", { level: 2 }) })
+          .first()
+          .getByRole("button", {
+            name: said("infer.cannotTell", language),
+            exact: true,
+          })
+          .click();
+      }
+      await expect(last).toBeFocused();
+      const screen = page.getByRole("region", {
+        name: said("infer.last.heading", language),
+      });
+      await expect(
+        screen
+          .getByText(said("infer.last.couldNotTell", language), { exact: true })
+          .first(),
+      ).toBeVisible();
+      await expect(screen).toContainText(
+        said("infer.last.couldNotTell.text", language, { loci: "" }).trim(),
+      );
     });
 
     test("a tortoiseshell male is XXY, with the note on chimeras", async ({
