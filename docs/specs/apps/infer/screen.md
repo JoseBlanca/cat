@@ -37,7 +37,8 @@ the reason `whiteEyes` says why the Tonkinese genotype is kept after
 "both blue", the silver test is one laboratory's, the eyes left to many
 genes are those of a cat without points, and every allele with a
 superscript is written with `<sup>`; and two copies of S after white
-paws have a note of their own, `infer.note.twoSRare.paws`. It
+paws have a note of their own, `infer.note.twoSRare.paws`; and section
+1 names the header the page has, a link home. It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -59,8 +60,13 @@ spec.
 ## 1. What it shows
 
 From the top:
-- **The shell** of every page: the site's name, the switch of language,
-  the switch of theme.
+- **The header**, as the cross simulator's: a link to the home page,
+  `infer.home`, which carries the page's language. Like the cross's
+  page, it has no switch of language or of theme: the language is
+  chosen as `docs/architecture.md`, section 8, says, and the theme
+  follows the browser's (corrected after the code review of 3 December
+  2026, which found that the spec promised a shell the page does not
+  have).
 - **The title and the opening**, `infer.title` and `infer.intro`.
 - **The question**: its heading, a hint when it has one, and its answers
   as a list of buttons, the pictures first, then the merged answers,
@@ -159,6 +165,8 @@ Spanish uses « » for a quotation, English “ ”.
 
 | key | es | en |
 |---|---|---|
+| `infer.pageTitle` | Del gato a los genes · Genética gatuna | From cat to genes · Cat genetics |
+| `infer.home` | Genética gatuna: inicio | Cat genetics: home |
 | `infer.title` | Del gato a los genes | From cat to genes |
 | `infer.intro` | Mira a tu gato, o una foto suya, y responde lo que ves. Tras cada respuesta verás qué dice el pelaje de su {term:genotype} en cada locus, y qué no puede decir, y por qué. Que el pelaje no baste para saber todo el genotipo es parte de lo que se aprende aquí. | Look at your cat, or a photo of it, and answer what you see. After each answer you will see what the coat says of its {term:genotype} at each locus, and what it cannot say, and why. That the coat is not enough to know the whole genotype is part of what you learn here. |
 | `infer.preparing` | Preparando las preguntas… | Preparing the questions… |
