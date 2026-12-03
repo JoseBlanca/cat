@@ -931,9 +931,10 @@ sheets the builder loads come to 183.3 KB, each file gzipped at level
 - **The home page's download.** Measured on 3 December 2026, on the
   branch `home-cards`, each file gzipped at node's default level, as
   the gene pages' and the cross's are: the HTML and the scripts and
-  style sheets it names, 92.98 KB, and the two pictures of cats it
-  shows, 17.45 KB (17.72 KB as files, since WebP hardly compresses),
-  110.42 KB in all. The spec of the cards set 125 KB for it, 75 KB under
+  style sheets it names, 93.08 KB, and the two pictures of cats it
+  shows, 22.97 KB (23.25 KB as files, since WebP hardly compresses),
+  116.05 KB in all, after the pictures were made twice the largest size
+  they are drawn at (110.42 KB before). The spec of the cards set 125 KB for it, 75 KB under
   the budget of 200 KB of any page; it was 90.40 KB before the cards, by
   the spec's count. The finder's picture, `infer.webp`, is in no page
   and not in the build until its card is added.
