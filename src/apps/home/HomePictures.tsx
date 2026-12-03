@@ -257,19 +257,25 @@ export function CatCrossCat({
 /**
  * Three helices, the same but for one rung, the base pair, of another
  * colour in each: three alleles of one gene. The differing rungs share a
- * row, with a pale band behind it from the first helix to the last.
+ * row, with a soft band behind it, a tint darker than the panel, from
+ * the outer edge of the first helix to that of the last.
  */
 export function ThreeHelices(): ReactElement {
   const bandY =
     HELIX_TOP + ((CHANGED_RUNG + 0.5) / GENES_RUNGS.length) * HELIX_HEIGHT;
-  const band = 34;
+  // As high as a rung's slice of the helix, less a little, so that it
+  // holds the one row; as wide as the three helices with their strokes.
+  const band = 26;
+  const radius = 42;
+  const stroke = 9;
+  const left = WIDTH / 2 - 120 - radius - stroke - 4;
   return (
     <Picture>
       <rect
         className={classOf(styles, "band")}
-        x={40}
+        x={left}
         y={bandY - band / 2}
-        width={WIDTH - 80}
+        width={WIDTH - 2 * left}
         height={band}
         rx={band / 2}
       />
@@ -280,13 +286,13 @@ export function ThreeHelices(): ReactElement {
             centre: WIDTH / 2 + (index - 1) * 120,
             top: HELIX_TOP,
             height: HELIX_HEIGHT,
-            radius: 42,
+            radius,
             turns: 1.5,
           }}
           colours={GENES_RUNGS.map((colour, rung) =>
             rung === CHANGED_RUNG ? changed : colour,
           )}
-          stroke={9}
+          stroke={stroke}
         />
       ))}
     </Picture>

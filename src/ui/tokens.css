@@ -31,7 +31,7 @@
   /* the panel behind the pictures of the home page, light in both themes */
   --color-picture-panel: #f7f1e3;
   /* what the home page draws on that panel, the same in both themes:
-     the strands of a helix, the one behind, the rungs, the band behind
+     the strands of a helix, the one behind, the rungs, the tint behind
      the rungs that differ, and the arrows and the × in the line colour */
   --color-art-line: #3a2a26;
   --color-art-line-back: #8a817d;
@@ -39,7 +39,7 @@
   --color-art-rung-2: #2d78c4;
   --color-art-rung-3: #3c8a4f;
   --color-art-rung-4: #b07a10;
-  --color-art-band: #ffffff;
+  --color-art-band: #e9dcc0;
   /* the edge of a raised surface, a card: a hairline, not the border of a control */
   --color-hairline: #e4ded5;
   /* the focus ring on the stage: the row of small cats under the cat */
@@ -125,7 +125,7 @@
     --color-art-rung-2: #2d78c4;
     --color-art-rung-3: #3c8a4f;
     --color-art-rung-4: #b07a10;
-    --color-art-band: #ffffff;
+    --color-art-band: #e9dcc0;
     --color-hairline: #3d3a36;
     /* a shadow barely shows on a dark page: the card is lighter than it */
     --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 16px rgb(0 0 0 / 25%);
@@ -164,7 +164,7 @@
   --color-art-rung-2: #2d78c4;
   --color-art-rung-3: #3c8a4f;
   --color-art-rung-4: #b07a10;
-  --color-art-band: #ffffff;
+  --color-art-band: #e9dcc0;
   --color-hairline: #3d3a36;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 16px rgb(0 0 0 / 25%);
   --color-focus-stage: #0b2f5c;
