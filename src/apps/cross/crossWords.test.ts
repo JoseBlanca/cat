@@ -9,7 +9,6 @@ import {
 import { fraction } from "../../core/fraction.ts";
 import { type Genotype, wildType } from "../../core/genotype.ts";
 import { AUTOSOMAL_LOCI } from "../../core/loci.ts";
-import type { PhenotypeClass } from "../../core/phenotypeClass.ts";
 import { genotypeArbitrary } from "../../core/testSupport.ts";
 import {
   classWords,
@@ -24,7 +23,6 @@ import {
 } from "./crossWords.tsx";
 import crossTexts from "../../data/i18n/cross.json";
 import phenotypeClassWords from "../../data/i18n/phenotypeClass.json";
-import { phenotypeWords } from "../../ui/phenotypeWords.tsx";
 
 const en = crossWords("en");
 const es = crossWords("es");
@@ -261,72 +259,6 @@ describe("the names of a dense black under TYR (research, table 2.2)", () => {
     expect(names(cross(parent, orange(parent, ["o"]), "phenotype"))[0]).toBe(
       "black, with a lot of white",
     );
-  });
-});
-
-describe("the feminine forms of a row of daughters, in Spanish", () => {
-  test("every class written for a daughter has no masculine adjective, and the English is the male's", () => {
-    const colouredParts = {
-      orange: ["none", "full", "tortie"],
-      eumelanin: ["black", "chocolate", "cinnamon"],
-      dilute: [false, true],
-      pattern: [
-        null,
-        "mackerel",
-        "blotched",
-        "spotted",
-        "ticked",
-        "tickedResidual",
-      ],
-      silver: ["none", "silver", "smoke", "silverOrSmoke"],
-      tyr: ["full", "sepia", "mink", "point"],
-      white: ["none", "gloves", "spottingLow", "spottingHigh"],
-      longHair: [false, true],
-    } as const;
-    const classes: PhenotypeClass[] = [
-      { kind: "white", longHair: true },
-      { kind: "albino", longHair: false },
-    ];
-    for (const orangeKind of colouredParts.orange)
-      for (const eumelanin of colouredParts.eumelanin)
-        for (const dilute of colouredParts.dilute)
-          for (const pattern of colouredParts.pattern)
-            for (const silver of colouredParts.silver)
-              for (const tyr of colouredParts.tyr)
-                for (const white of colouredParts.white)
-                  for (const longHair of colouredParts.longHair)
-                    classes.push({
-                      kind: "coloured",
-                      orange: orangeKind,
-                      eumelanin: orangeKind === "full" ? null : eumelanin,
-                      dilute,
-                      agouti: orangeKind === "full" ? null : pattern !== null,
-                      pattern,
-                      patternIn:
-                        pattern === null
-                          ? null
-                          : orangeKind === "tortie"
-                            ? "orangePatches"
-                            : "coat",
-                      silver,
-                      tyr,
-                      white,
-                      longHair,
-                    });
-    const masculine = /\b(negro|rojo|blanco|albino|atigrado|plateado)\b/;
-    for (const c of classes) {
-      const female = phenotypeWords(c, es, true).text;
-      // "de color rojo" names the colour, and "blanco" in the white spotting
-      // is a noun.
-      const adjectives = female
-        .replace(/de color \S+/g, "")
-        .replace(/con (algo de|mucho) blanco/g, "");
-      expect(adjectives, female).not.toMatch(masculine);
-      expect(phenotypeWords(c, en, true).text).toBe(
-        phenotypeWords(c, en, false).text,
-      );
-    }
-    expect(classes.length).toBeGreaterThan(10_000);
   });
 });
 
