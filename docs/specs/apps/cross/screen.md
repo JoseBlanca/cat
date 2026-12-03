@@ -23,7 +23,10 @@ that day, the cap of 512 in both views and the proportions of a table
 over one common denominator, and to the findings of the review: the
 words of sections 4 and 5, the order under the table, the two choices
 one above the other, the error states and the announcements of a
-sample. The page exists,
+sample; and on 3 December 2026, for the genotype finder, the words of
+the phenotype classes and the four notes of an assumption moved, unchanged,
+to `phenotypeClass.json` as `pheno.*`, the sex before a description as
+`pheno.ofSex.*` (`docs/specs/apps/infer/screen.md`, section 4). The page exists,
 `cross/index.html` with `src/apps/cross/`, at
 `jblanca.net/cat/cross/`, and is not deployed. It serves the cases
 C1 to C4 of [`docs/use-cases.md`](../../../use-cases.md). The argument
@@ -177,7 +180,7 @@ The seed of the sample is drawn when the page loads.
 | Sp in the table | the note that Sp is modelled as one locus inherited independently | — |
 | phase | a parent heterozygous at KIT and L: its phase line and button | swap |
 | linked | the core says linkage matters: "≈ … (approx.)" in the rows, the note on linkage; with a sample, the column of independent inheritance. By phenotype the linkage can vanish: S/w⁺ L/l × w⁺/w⁺ L/L gives only short-haired kittens, so exact halves. Rounded, the rows need not add up to 100 % | swap a phase, see the proportions move |
-| uncertain grade | a class with white spotting is drawn with one grade of white; the drawing note says so, and by phenotype the note `cross.mark.whiteOverlaps` says the amounts of one and two copies of S overlap | — |
+| uncertain grade | a class with white spotting is drawn with one grade of white; the drawing note says so, and by phenotype the note `pheno.mark.whiteOverlaps` says the amounts of one and two copies of S overlap | — |
 | sample | observed and expected counts and bars, "New sample"; choosing "A random sample", changing its size and "New sample" each say the sample in the status region (section 6) | change the size, draw a new sample |
 | counting | a sample of more than 1,000 kittens being drawn, 1,000 a frame: no column of a sample; `cross.sample.drawing` stands in its place; "New sample" is inactive; a row not yet reached has empty cells, never the last sample's counts (phase 3 of the plan) | wait |
 | many classes | more than 16 classes: `cross.many` with the count, by genotype `cross.many.genotype`, which points to the view by phenotype; the button to download, the notes; no drawings | download; switch to phenotype, which may have 16 or fewer |
@@ -297,37 +300,42 @@ the Burmese, since "brown" is also CFA's name of a black tabby and would
 be read as chocolate. The dilute and the other colours keep their names:
 blue point, chocolate point.
 
+The words of the phenotype classes and the four notes of an
+assumption, `pheno.*`, are in `src/data/i18n/phenotypeClass.json`,
+shared with the genotype finder; the other keys of this section are in
+`cross.json`.
+
 | part | key | es | en |
 |---|---|---|---|
-| a white coat by W | `cross.pheno.white` | blanco | white |
-| an albino | `cross.pheno.albino` | albino | albino |
-| colour, not orange | `cross.pheno.colour.{black,blue,chocolate,lilac,cinnamon,fawn}` | negro, azul, chocolate, lila, canela, <en>fawn</en> | black, blue, chocolate, lilac, cinnamon, fawn |
-| dense black under a restriction | `cross.pheno.colour.{seal,sable,natural}` | <en>seal</en>, <en>sable</en>, natural | seal, sable, natural |
-| colour, orange all over | `cross.pheno.colour.{red,cream}` | rojo, crema | red, cream |
-| tortoiseshell | `cross.pheno.tortie` | carey {e} y {p} | tortoiseshell, {e} and {p} |
-| pattern | `cross.pheno.pattern.{mackerel,blotched,spotted,ticked,tickedResidual}` | atigrado rayado; atigrado clásico; atigrado moteado; atigrado <en>ticked</en>; atigrado <en>ticked</en> con barras en las patas y la cola | mackerel tabby; classic tabby; spotted tabby; ticked tabby; ticked tabby with bars on the legs and tail |
-| colour and pattern | `cross.pheno.patterned` | {colour} {pattern} | {colour} {pattern} |
-| tortoiseshell with pattern | `cross.pheno.tortiePatterned` | {tortie}, {pattern} | {tortie}, {pattern} |
-| tortoiseshell a/a | `cross.pheno.tortieOrangeOnly` | {tortie}, {pattern} solo en las manchas de color {p} | {tortie}, {pattern} in the {p} patches only |
-| silver | `cross.pheno.silver` / `.smoke` | plateado / humo | silver / smoke |
-| silver on a coat red or cream all over (the core spec's decision 6) | `cross.pheno.silverOrSmoke` | plateado o humo | silver or smoke |
-| restriction | `cross.pheno.tyr.{sepia,mink,point}` | sepia; <en>mink</en>; colorpoint | sepia; mink; colourpoint |
-| white spotting | `cross.pheno.white.{spottingLow,spottingHigh,gloves}` | con algo de blanco; con mucho blanco; con guantes | with some white; with a lot of white; with gloves |
-| hair | `cross.pheno.longHair` | de pelo largo | long hair |
-| the sex, with O in the table | `cross.pheno.sex.{female,male}` | hembra: {d} / macho: {d} | female: {d} / male: {d} |
-| the parts joined | `cross.pheno.join` | {a}, {b} | {a}, {b} |
+| a white coat by W | `pheno.white` | blanco | white |
+| an albino | `pheno.albino` | albino | albino |
+| colour, not orange | `pheno.colour.{black,blue,chocolate,lilac,cinnamon,fawn}` | negro, azul, chocolate, lila, canela, <en>fawn</en> | black, blue, chocolate, lilac, cinnamon, fawn |
+| dense black under a restriction | `pheno.colour.{seal,sable,natural}` | <en>seal</en>, <en>sable</en>, natural | seal, sable, natural |
+| colour, orange all over | `pheno.colour.{red,cream}` | rojo, crema | red, cream |
+| tortoiseshell | `pheno.tortie` | carey {e} y {p} | tortoiseshell, {e} and {p} |
+| pattern | `pheno.pattern.{mackerel,blotched,spotted,ticked,tickedResidual}` | atigrado rayado; atigrado clásico; atigrado moteado; atigrado <en>ticked</en>; atigrado <en>ticked</en> con barras en las patas y la cola | mackerel tabby; classic tabby; spotted tabby; ticked tabby; ticked tabby with bars on the legs and tail |
+| colour and pattern | `pheno.patterned` | {colour} {pattern} | {colour} {pattern} |
+| tortoiseshell with pattern | `pheno.tortiePatterned` | {tortie}, {pattern} | {tortie}, {pattern} |
+| tortoiseshell a/a | `pheno.tortieOrangeOnly` | {tortie}, {pattern} solo en las manchas de color {p} | {tortie}, {pattern} in the {p} patches only |
+| silver | `pheno.silver` / `.smoke` | plateado / humo | silver / smoke |
+| silver on a coat red or cream all over (the core spec's decision 6) | `pheno.silverOrSmoke` | plateado o humo | silver or smoke |
+| restriction | `pheno.tyr.{sepia,mink,point}` | sepia; <en>mink</en>; colorpoint | sepia; mink; colourpoint |
+| white spotting | `pheno.white.{spottingLow,spottingHigh,gloves}` | con algo de blanco; con mucho blanco; con guantes | with some white; with a lot of white; with gloves |
+| hair | `pheno.longHair` | de pelo largo | long hair |
+| the sex, with O in the table | `pheno.ofSex.{female,male}` | hembra: {d} / macho: {d} | female: {d} / male: {d} |
+| the parts joined | `pheno.join` | {a}, {b} | {a}, {b} |
 
 The feminine forms, in a row of daughters:
 
 | key | es | en |
 |---|---|---|
-| `cross.pheno.white.female` | blanca | white |
-| `cross.pheno.albino.female` | albina | albino |
-| `cross.pheno.colour.black.female` | negra | black |
-| `cross.pheno.colour.red.female` | roja | red |
-| `cross.pheno.pattern.{mackerel,blotched,spotted,ticked,tickedResidual}.female` | atigrada rayada; atigrada clásica; atigrada moteada; atigrada <en>ticked</en>; atigrada <en>ticked</en> con barras en las patas y la cola | as the masculine |
-| `cross.pheno.silver.female` | plateada | silver |
-| `cross.pheno.silverOrSmoke.female` | plateada o humo | silver or smoke |
+| `pheno.white.female` | blanca | white |
+| `pheno.albino.female` | albina | albino |
+| `pheno.colour.black.female` | negra | black |
+| `pheno.colour.red.female` | roja | red |
+| `pheno.pattern.{mackerel,blotched,spotted,ticked,tickedResidual}.female` | atigrada rayada; atigrada clásica; atigrada moteada; atigrada <en>ticked</en>; atigrada <en>ticked</en> con barras en las patas y la cola | as the masculine |
+| `pheno.silver.female` | plateada | silver |
+| `pheno.silverOrSmoke.female` | plateada o humo | silver or smoke |
 
 `{e}` is the colour of the dark pigment, `{p}` red or cream: a dilute
 tortoiseshell is "carey azul y crema" / "tortoiseshell, blue and
@@ -378,13 +386,13 @@ inferred"; T, "cat, stated by [R14]"; Ti, "classical; not tested with
 mapped loci (UNVERIFIED)"), section 2.1, row 5, and section 11.4, Sp
 ("on T^M only: UNVERIFIED"); the wording of the marks, `genePages.json`,
 `genePages.mark.*.about`. The notes of an assumption,
-`cross.mark.dominanceAssumed`, `.pairAssumed` and `.dosageUnshown`,
+`pheno.mark.dominanceAssumed`, `.pairAssumed` and `.dosageUnshown`,
 keep their words, and `cross.mark.independenceAssumed` becomes the
 note on Sp of the table. One more note of an assumption:
 
 | key | es | en |
 |---|---|---|
-| `cross.mark.whiteOverlaps` | Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. El dibujo muestra una cantidad posible. | With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. The drawing shows one possible amount. |
+| `pheno.mark.whiteOverlaps` | Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. El dibujo muestra una cantidad posible. | With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. The drawing shows one possible amount. |
 | `cross.mark.whiteOverlaps.file` | Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. | With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. |
 
 Source: research, section 4.5 (Górska et al. 2022, R18) and section 7,
