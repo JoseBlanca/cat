@@ -925,7 +925,10 @@ sheets the builder loads come to 183.3 KB, each file gzipped at level
   style sheets it names, each gzipped at level 6: the cross's first load
   is 185.38 KB; on 3 December 2026, after the views by phenotype and by
   genotype, the download and the words of the classes came and the χ²
-  test and the checkboxes went, 187.23 KB, and the builder 196.46 KB. The seven terms of the glossary only the cross uses are
+  test and the checkboxes went, 187.46 KB, and the builder 196.46 KB;
+  after the fixes of the code review of phase 4, at commit `2098303`
+  on the branch `crosses`, the cross 189.14 KB and the
+  builder 196.48 KB, by the same count. The seven terms of the glossary only the cross uses are
   in a file of their own, `i18n/glossary/cross.json`, loaded with that
   page alone. The builder, on the same build and by the same count, is
   196.42 KB, 2.03 KB more than before the cross (194.39 at `f1262f7`):

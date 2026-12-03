@@ -426,3 +426,83 @@ Playwright only; the download was not tried on an iPad.
 
 **Sizes**, as in phase 2: the cross's first load 187.46 KB, the builder
 196.46 KB, against 200.
+
+## Fixes after the code review of phase 4, 3 December 2026
+
+The code review of phase 4 sent one reviewer per category; the findings
+that held, 43 of them, were fixed on 3 December 2026 with the owner's
+two decisions of that day: the cap is 512 in both views, and a table
+writes its exact proportions over one common denominator, 12/16, 3/16,
+1/16. The specs were amended first (`42d583b`); then the code, one
+finding or a tight group per commit, each with its checks:
+
+- `88437f2` the proportions over one common denominator,
+  `overCommonDenominator` of `fraction.ts`, in the table and the file;
+- `7dc564d` `LOCUS_ORDER` in `loci.ts`, the editor's order written once,
+  and `hasPhase` moved to `cross.ts`;
+- `dda9658` the class of a coat orange all over with I is
+  `silverOrSmoke`, so the screen holds no rule of decision 6;
+- `eb77b4f` the offspring keeps its parents, and the sampler refuses the
+  offspring of others;
+- `2695ad5` the cap as literals, 512 accepted and 1,024 refused; the
+  marks of a hiding checked against `allelesInView` over every kitten;
+  the notes of a hiding typed over every locus and mark;
+- `7474c27` the formatters of numbers kept by their options;
+- `e8eac62` the words: feminine Spanish in rows of daughters; seal,
+  sable and natural under TYR; "de pelo largo", "with a lot of white";
+  fixed O alone; the caption with no locus; the white row's eyes; the
+  note on white and the file's notes; too many classes pointing to "By
+  phenotype"; the plurals; superscript plus;
+- `a4fddf0` a sample said by the key it was asked for, and said when
+  chosen or resized; the small sample not counted under the
+  proportions; a late breed named in the page's language;
+- `d41940b` the line when the drawings cannot be downloaded, and the
+  line when the browser refuses to make the file;
+- `3f5dc7f` the two choices one above the other; the order under the
+  table with the notes on drawings and chance in a disclosure; a space
+  before a note mark;
+- `aaab0be` the flows of the white and linked crosses in both languages,
+  axe in the dark theme, 16 rows against 18, a proportion of twelve
+  places, and the timing script;
+- `2098303` the proportion whole beside the class at 320 pixels; two
+  new screens.
+
+**Not fixed, as the review found them**: the note on overlapping white
+in the view by genotype (finding 35), since the module spec makes
+`whiteOverlaps` a mark of the phenotype view alone and the screen spec
+now says why.
+
+**The timings**, now a script: after `npm run build`, `npx playwright
+test -c scripts/crossTimings.config.ts`, with `PREVIEW_PORT` and
+`PAGES_PORT` when another worktree holds 4173 and 4174, and `RUNS` for
+the runs of each case, 10 by default. Run on 3 December 2026 at the cap
+of 512, after the fixes, on the owner's Mac (M5 Pro), five runs each,
+from the click to the second frame after it:
+
+| at the cap of 512 | WebKit | Chromium ×6 |
+|---|---|---|
+| by genotype, no sample | 17–28 ms | 25–29 ms |
+| by genotype, with a sample of 10,000 | 12–33 ms | 19–36 ms |
+| by phenotype, no sample | 23–35 ms | 17–19 ms |
+| by phenotype, with a sample of 10,000 | 14–24 ms | 17–35 ms |
+| the file, either view | 4–33 ms | 13–32 ms |
+
+Every case under the 50 ms of the design, as in phase 4.
+
+**Checks** at `2098303`: format clean; `tsc -b` and the lint with no
+error and no warning; `npm test` 54 files, 1380 tests passed; `npm run
+test:full` 10,497,600 genotypes, all properties hold, 219 s;
+Playwright in Chromium and WebKit, 442 passed and 6 skipped. Firefox
+was not run: it does not launch on this Mac.
+
+**Sizes**, the HTML and the scripts and style sheets it names, each
+gzipped at level 6: the cross's first load 189.14 KB, the builder
+196.48 KB, against 200.
+
+**Seen** in Chromium, through the screenshots of `npm run screens`, in
+both languages and both themes: the first open at 1280 and 320, by
+genotype, a sample of 200, the download past 16 rows, too many classes,
+the red father by sex (the feminine forms), the linked test cross, T
+hidden by Ti, 12/16, and the drawing that failed. Not seen in WebKit
+but through its flows. The file was still not opened in a spreadsheet,
+and the download not tried on an iPad.
