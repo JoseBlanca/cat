@@ -7,7 +7,9 @@
  * facts checked against the coat. Since every genotype it enumerates is
  * canonical, `reactionNorm(canonical(g))` equals `reactionNorm(g)` is checked on
  * each one's reversal, every pair and the two X in the other order,
- * which `canonical` turns back into it. It takes over a minute,
+ * which `canonical` turns back into it. At every locus, `hiddenBy` of
+ * `allelesInView` is checked too (`docs/specs/core/inference.md`,
+ * section 2). It takes over a minute,
  * so it is a script of its own, run before a release, and not part of
  * `npm test`, which samples 100,000 genotypes instead.
  *
@@ -28,8 +30,13 @@ import {
   ALLELES,
   type Alleles,
   type AutosomalLocus,
+  LOCI,
 } from "../src/core/loci.ts";
-import { type ReactionNorm, reactionNorm } from "../src/core/reactionNorm.ts";
+import {
+  allelesInView,
+  type ReactionNorm,
+  reactionNorm,
+} from "../src/core/reactionNorm.ts";
 
 /** 3⁷ × 6 × 10 × 10 canonical autosomal genotypes, times 8 X combinations. */
 const EXPECTED_GENOTYPES = 10_497_600;
@@ -206,6 +213,41 @@ function stepsCarryTheirAlleles(
 }
 
 /**
+ * Throws when `hiddenBy` of an allele is not empty exactly when the
+ * allele shows everywhere, or is hidden by dominance and by no other
+ * rule, which is when another allele of its locus shows everywhere,
+ * since every other rule hides every allele of a locus; or when it names
+ * `kit` or `albino` outside a white coat of that cause, or a rule of an
+ * area outside a coloured coat.
+ */
+function hiddenByHoldsItsProperty(norm: ReactionNorm): void {
+  const { coat } = norm;
+  const causes: readonly string[] = coat.kind === "white" ? coat.causes : [];
+  for (const locus of LOCI) {
+    const inView = allelesInView(norm, locus);
+    const showsEverywhere = inView.some(
+      ({ shows, hiddenIn }) => shows && hiddenIn === null,
+    );
+    for (const { allele, hiddenBy } of inView) {
+      deepStrictEqual(
+        hiddenBy.length === 0,
+        showsEverywhere,
+        `hiddenBy of ${allele} at ${locus}`,
+      );
+      for (const cause of hiddenBy) {
+        deepStrictEqual(
+          cause === "kit" || cause === "albino"
+            ? causes.includes(cause)
+            : coat.kind === "coloured",
+          true,
+          `the cause ${cause} of ${allele} at ${locus}`,
+        );
+      }
+    }
+  }
+}
+
+/**
  * Whether the genotype's coat is white. Throws, naming the genotype, when
  * it breaks a property of section 4.
  */
@@ -234,6 +276,7 @@ function check(genotype: Genotype): boolean {
     deepStrictEqual(reactionNorm(reversed), norm);
     stepsAgreeWithTheCoat(genotype, norm);
     stepsCarryTheirAlleles(genotype, norm);
+    hiddenByHoldsItsProperty(norm);
     return norm.coat.kind === "white";
   } catch (error) {
     throw new Error(`full run: fails on ${JSON.stringify(genotype)}`, {

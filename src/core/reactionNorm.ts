@@ -657,6 +657,15 @@ export interface AlleleInView<L extends LocusId> {
    */
   readonly hiddenMarks: readonly HidingMark[];
   /**
+   * What hides the allele, everywhere or in `hiddenIn`, other than
+   * dominance: W or c/c in a white coat, or the rules in force in an area
+   * of a coloured coat; empty when it shows, or is hidden by dominance
+   * alone. An allele hidden by dominance and by another rule names that
+   * rule (`docs/specs/core/inference.md`, section 2, and its decided
+   * point 1).
+   */
+  readonly hiddenBy: readonly HidingCause[];
+  /**
    * Whether the allele, hidden in the coat, changes the odds of blue
    * eyes: the partner of W in W/w+, W/S and W/w^g, when the eyes step
    * leaves the eyes to the KIT pair.
@@ -698,6 +707,13 @@ export type HidingMark =
   "inferred" | "classical" | "unverified" | "stated" | "assumed";
 
 /**
+ * What hides every allele of a locus, other than dominance: `kit`, W
+ * making the coat white; `albino`, c/c making it white; or a rule of an
+ * area of a coloured coat (`docs/specs/core/inference.md`, section 2).
+ */
+export type HidingCause = "kit" | "albino" | Rule;
+
+/**
  * The alleles the cat carries at `locus`, in order of dominance, each
  * with whether it shows, read from the reaction norm and its steps and
  * never from the genotype (`docs/architecture.md`, invariant 10;
@@ -729,7 +745,9 @@ export type HidingMark =
  * hiding"): of the rules in force in an area, one with no mark wins, else
  * the first of `RULES`; a locus hidden in both kinds of patch takes the
  * marks of each, since its hiding in one rests on that one's rule. An
- * allele hidden by dominance carries none.
+ * allele hidden by dominance carries none. `hiddenBy` names the causes
+ * other than dominance: the white coat's, W and c/c, or every rule in
+ * force where the locus is hidden, in the order of `RULES`.
  *
  * A cat with W and c/c is white for two reasons, and both W and c show.
  *
@@ -775,12 +793,16 @@ export function allelesInView<L extends LocusId>(
               ? ("inferred" as const)
               : null,
       };
+      // The rules other than dominance hide every allele of the locus,
+      // so one hidden by dominance names them too.
+      const hiddenBy = where.kind === "shows" ? [] : where.by;
       if (hiddenByDominance.has(allele)) {
         return {
           allele,
           shows: false,
           hiddenIn: null,
           hiddenMarks: [],
+          hiddenBy,
           ...eyesAndMark,
         };
       }
@@ -791,6 +813,7 @@ export function allelesInView<L extends LocusId>(
             shows: true,
             hiddenIn: null,
             hiddenMarks: [],
+            hiddenBy,
             ...eyesAndMark,
           };
         case "hidden":
@@ -799,6 +822,7 @@ export function allelesInView<L extends LocusId>(
             shows: false,
             hiddenIn: null,
             hiddenMarks: where.marks,
+            hiddenBy,
             ...eyesAndMark,
           };
         case "hiddenIn":
@@ -807,6 +831,7 @@ export function allelesInView<L extends LocusId>(
             shows: true,
             hiddenIn: where.area,
             hiddenMarks: where.marks,
+            hiddenBy,
             ...eyesAndMark,
           };
       }
@@ -816,15 +841,20 @@ export function allelesInView<L extends LocusId>(
 /**
  * Where the rules other than dominance hide every allele of a locus: in
  * no area, in every area, or in one kind of patch of a tortoiseshell;
- * with the marks of the hiding.
+ * with the marks of the hiding and its causes.
  */
 type Hiding =
   | { readonly kind: "shows" }
-  | { readonly kind: "hidden"; readonly marks: readonly HidingMark[] }
+  | {
+      readonly kind: "hidden";
+      readonly marks: readonly HidingMark[];
+      readonly by: readonly HidingCause[];
+    }
   | {
       readonly kind: "hiddenIn";
       readonly area: AreaKind;
       readonly marks: readonly HidingMark[];
+      readonly by: readonly HidingCause[];
     };
 
 /**
@@ -832,7 +862,7 @@ type Hiding =
  * coat, in the order of the spec's table of marks, each with its marks;
  * the rules shown in cats, with none, after them.
  */
-type Rule =
+export type Rule =
   | "orangeHidesB"
   | "tickedHidesSp"
   | "tickedHidesT"
@@ -883,26 +913,43 @@ function hidingOf(norm: ReactionNorm, locus: LocusId): Hiding {
     // c/c hides O by the biochemistry, which the research infers
     // (section 11.3, C); W hides it in cats, and is surest when both act.
     const inferred = locus === "O" && !stepOf(norm, "kit").stops;
-    return { kind: "hidden", marks: inferred ? ["inferred"] : [] };
+    return {
+      kind: "hidden",
+      marks: inferred ? ["inferred"] : [],
+      by: coat.causes,
+    };
   }
-  const inAreas = areas(coat).map((area) => ({
-    kind: area.orange ? ("orange" as const) : ("nonOrange" as const),
-    marks: marksOfRules(rulesIn(norm, locus, area)),
-  }));
+  const inAreas = areas(coat).map((area) => {
+    const rules = rulesIn(norm, locus, area);
+    return {
+      kind: area.orange ? ("orange" as const) : ("nonOrange" as const),
+      marks: marksOfRules(rules),
+      rules,
+    };
+  });
   const hiddenAreas = inAreas.flatMap((area) =>
-    area.marks === null ? [] : [{ kind: area.kind, marks: area.marks }],
+    area.marks === null
+      ? []
+      : [{ kind: area.kind, marks: area.marks, rules: area.rules }],
   );
   const [first] = hiddenAreas;
   if (first === undefined) {
     return { kind: "shows" };
   }
   if (hiddenAreas.length < inAreas.length) {
-    return { kind: "hiddenIn", area: first.kind, marks: first.marks };
+    return {
+      kind: "hiddenIn",
+      area: first.kind,
+      marks: first.marks,
+      by: RULES.filter((rule) => first.rules.includes(rule)),
+    };
   }
   const marks = hiddenAreas.flatMap((area) => area.marks);
+  const rules = hiddenAreas.flatMap((area) => area.rules);
   return {
     kind: "hidden",
     marks: RULE_MARK_ORDER.filter((mark) => marks.includes(mark)),
+    by: RULES.filter((rule) => rules.includes(rule)),
   };
 }
 

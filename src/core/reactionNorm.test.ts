@@ -1476,6 +1476,157 @@ describe("where each carried allele shows, per kind of patch, and the marks of i
   });
 });
 
+describe("what hides each allele, hiddenBy", () => {
+  // docs/specs/core/inference.md, section 2, and its decided point 1.
+
+  /** The alleles at `locus`, each "allele:cause,cause" or "allele:" when none. */
+  function hiddenBy(genotype: Genotype, locus: LocusId): string[] {
+    return allelesInView(reactionNorm(genotype), locus).map(
+      ({ allele, hiddenBy: causes }) => `${allele}:${causes.join(",")}`,
+    );
+  }
+
+  test.each<[string, Genotype, LocusId, string[]]>([
+    [
+      "kit: W/w+ hides B/b",
+      cat({ KIT: ["W", "wwt"], B: ["B", "b"] }),
+      "B",
+      ["B:kit", "b:kit"],
+    ],
+    [
+      "albino: c/c hides A/a",
+      cat({ C: ["c", "c"], A: ["A", "a"] }),
+      "A",
+      ["A:albino", "a:albino"],
+    ],
+    [
+      "orangeHidesB: O/Y hides b/b",
+      cat({ B: ["b", "b"] }, MALE_ORANGE),
+      "B",
+      ["b:orangeHidesB"],
+    ],
+    [
+      "tickedHidesSp: Ti^A/Ti^A hides Sp",
+      cat({ Ti: ["TiA", "TiA"], Sp: ["Sp", "sp"] }),
+      "Sp",
+      ["Sp:tickedHidesSp", "sp:tickedHidesSp"],
+    ],
+    [
+      "tickedHidesT: Ti^A/Ti^A hides T",
+      cat({ Ti: ["TiA", "TiA"] }),
+      "T",
+      ["TM:tickedHidesT"],
+    ],
+    [
+      "residualHidesTAndSp: Ti^A/Ti+ hides T and Sp",
+      cat({ Ti: ["TiA", "Tiwt"], T: ["TM", "tb"] }),
+      "T",
+      ["TM:residualHidesTAndSp", "tb:residualHidesTAndSp"],
+    ],
+    [
+      "blotchedHidesSp: t^b/t^b hides Sp",
+      cat({ T: ["tb", "tb"] }),
+      "Sp",
+      ["sp:blotchedHidesSp"],
+    ],
+    [
+      "solidHidesPattern: a/a hides Ti",
+      cat({ A: ["a", "a"], Ti: ["TiA", "Tiwt"] }),
+      "Ti",
+      ["TiA:solidHidesPattern", "Tiwt:solidHidesPattern"],
+    ],
+    [
+      "orangeHidesA: O/Y hides A/a",
+      cat({ A: ["A", "a"] }, MALE_ORANGE),
+      "A",
+      ["A:orangeHidesA", "a:orangeHidesA"],
+    ],
+  ])("one cause: %s", (_, genotype, locus, expected) => {
+    expect(hiddenBy(genotype, locus)).toEqual(expected);
+  });
+
+  test("A/a under W: a, hidden by dominance and by W, gets kit, as A does", () => {
+    expect(hiddenBy(cat({ KIT: ["W", "wwt"], A: ["A", "a"] }), "A")).toEqual([
+      "A:kit",
+      "a:kit",
+    ]);
+  });
+
+  test("a tortoiseshell B/b: B shows, hidden by orange in the orange patches; b too, and hidden by dominance in the others", () => {
+    const norm = reactionNorm(cat({ B: ["B", "b"] }, FEMALE_TORTIE));
+    expect(
+      allelesInView(norm, "B").map(({ allele, shows, hiddenIn, hiddenBy }) => ({
+        allele,
+        shows,
+        hiddenIn,
+        hiddenBy,
+      })),
+    ).toEqual([
+      {
+        allele: "B",
+        shows: true,
+        hiddenIn: "orange",
+        hiddenBy: ["orangeHidesB"],
+      },
+      { allele: "b", shows: false, hiddenIn: null, hiddenBy: ["orangeHidesB"] },
+    ]);
+  });
+
+  test("an allele that shows, or is hidden by dominance alone, has no cause", () => {
+    expect(hiddenBy(cat({ A: ["A", "a"] }), "A")).toEqual(["A:", "a:"]);
+    expect(hiddenBy(cat({ KIT: ["W", "wwt"] }), "KIT")).toEqual(["W:", "wwt:"]);
+  });
+
+  test("W with c/c: both causes, in the order of the chain", () => {
+    expect(hiddenBy(cat({ KIT: ["W", "wwt"], C: ["c", "c"] }), "B")).toEqual([
+      "B:kit,albino",
+    ]);
+  });
+
+  test("every rule in force is named, not only the surest: a/a Ti^A/Ti^A at Sp", () => {
+    expect(hiddenBy(cat({ A: ["a", "a"], Ti: ["TiA", "TiA"] }), "Sp")).toEqual([
+      "sp:tickedHidesSp,solidHidesPattern",
+    ]);
+  });
+
+  test("a cause exactly when a rule other than dominance hides the locus, and a white cause only in a white coat of that cause", () => {
+    fc.assert(
+      fc.property(genotypeArbitrary, (genotype) => {
+        hiddenByHoldsItsProperty(reactionNorm(genotype));
+      }),
+      { seed: 1, numRuns: 5000 },
+    );
+  });
+});
+
+/**
+ * `hiddenBy` is empty exactly when the allele shows everywhere, or is
+ * hidden by dominance and by no other rule, which is when another allele
+ * of its locus shows everywhere, since every other rule hides every
+ * allele of a locus; `kit` and `albino` only in a white coat of that
+ * cause, and the rules of an area only in a coloured coat.
+ */
+function hiddenByHoldsItsProperty(norm: ReactionNorm): void {
+  const { coat } = norm;
+  const causes = coat.kind === "white" ? coat.causes : [];
+  for (const locus of LOCI) {
+    const inView = allelesInView(norm, locus);
+    const showsEverywhere = inView.some(
+      ({ shows, hiddenIn }) => shows && hiddenIn === null,
+    );
+    for (const { hiddenBy } of inView) {
+      expect(hiddenBy.length === 0).toBe(showsEverywhere);
+      for (const cause of hiddenBy) {
+        if (cause === "kit" || cause === "albino") {
+          expect(causes).toContain(cause);
+        } else {
+          expect(coat.kind).toBe("coloured");
+        }
+      }
+    }
+  }
+}
+
 describe("the types forbid what cannot happen", () => {
   // Each @ts-expect-error below fails the type check, `npm run typecheck`,
   // when the line under it compiles: the test is the compiler's, and the
