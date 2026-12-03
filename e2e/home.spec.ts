@@ -81,6 +81,9 @@ test.describe("with a Spanish browser", () => {
   });
 });
 
+/** The light panel behind every picture, in both themes: --color-picture-panel. */
+const PANEL = "rgb(247, 241, 227)";
+
 /** The cards of the home page, in order, with the path each goes to. */
 const CARDS = [
   { title: home["home.builder.title"], path: "/cat/builder/" },
@@ -224,6 +227,22 @@ for (const language of ["es", "en"] as const) {
       }
     });
 
+    test("the panels stay light in the dark theme, and a card has its shadow in the light one", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.goto(`./?lang=${language}`);
+      for (const panel of await page.locator("li svg").locator("..").all()) {
+        await expect(panel).toHaveCSS("background-color", PANEL);
+      }
+      await page.emulateMedia({ colorScheme: "light" });
+      const shadow = await page
+        .getByRole("listitem")
+        .first()
+        .evaluate((card) => getComputedStyle(card).boxShadow);
+      expect(shadow).not.toBe("none");
+    });
+
     test("the cards are one column, or three in a row, never two", async ({
       page,
     }) => {
@@ -269,7 +288,9 @@ for (const language of ["es", "en"] as const) {
       await page.route("**/*.webp", (route) => route.abort());
       await page.goto(`./?lang=${language}`);
       const card = page.getByRole("listitem").nth(1);
-      const box = await card.locator("svg").boundingBox();
+      const panel = card.locator("svg").locator("..");
+      await expect(panel).toHaveCSS("background-color", PANEL);
+      const box = await panel.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThan(50);
       // No sign of a broken image is drawn on the panel, and no helix,
       // arrow or × points at a cat that is not there: the drawings of
