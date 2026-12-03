@@ -7,7 +7,8 @@
  * - the next question and the answers it offers are the brute force's,
  *   so no offered answer is a dead end;
  * - a unit is `notYetAsked` exactly when some point below changes its
- *   genotypes or drops its explanation, the full search;
+ *   genotypes, whether it is hidden, or drops its explanation, the full
+ *   search, and it names the question that search finds;
  * - every picture's genotype is a cat still possible that gives its
  *   answer, at a seed that draws it, and so is the last screen's cat for
  *   every answer kept about chance;
@@ -22,6 +23,7 @@ import {
   explanationSets,
   infer,
   type Inference,
+  QUESTIONS,
   questionAt,
   type Tables,
   withAnswer,
@@ -120,7 +122,7 @@ export function checkFinder(tables: Tables): ChecksResult {
   const sampled: (readonly Answer[])[] = [];
 
   const atPoint = (point: Point): void => {
-    const { answers, list, sets, next, changedBelow } = point;
+    const { answers, list, sets, next, changedBelow, named } = point;
     points.add(keyOf(answers));
     if (points.size % SAMPLE === 0) sampled.push(answers);
     const result: Inference = infer(answers, tables);
@@ -167,6 +169,16 @@ export function checkFinder(tables: Tables): ChecksResult {
             "notYetAsked",
             answers,
             `${explanation.coat} ${report.unit}: ${report.state.kind}, ${below ? "changed below" : "never changed below"}`,
+          );
+        } else if (
+          report.state.kind === "notYetAsked" &&
+          QUESTIONS.indexOf(report.state.question) !==
+            named[c * NUM_REPORT_UNITS + r]
+        ) {
+          fail(
+            "named",
+            answers,
+            `${explanation.coat} ${report.unit}: ${report.state.question}, expected ${String(QUESTIONS[named[c * NUM_REPORT_UNITS + r] ?? 0])}`,
           );
         }
       });

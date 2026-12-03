@@ -54,8 +54,13 @@ function line({ unit, state, marks, notes }: UnitReport): string {
   const parts: string[] = [state.kind];
   switch (state.kind) {
     case "notYetAsked":
-    case "couldNotTell":
       parts.push(state.question, writtenText(unit, state.written));
+      break;
+    case "couldNotTell":
+      parts.push(
+        `${state.question}/${state.because}`,
+        writtenText(unit, state.written),
+      );
       break;
     case "hidden":
       parts.push(state.by.join(","));
@@ -505,7 +510,7 @@ describe("the look-ahead and the precedence of the states", () => {
       "albino",
     ]);
     const [coloured, white, albino] = result.explanations.map(lines);
-    expect(coloured?.B).toBe("couldNotTell white B/–, b/–, bl/bl");
+    expect(coloured?.B).toBe("couldNotTell white/cannotTell B/–, b/–, bl/bl");
     expect(white?.B).toBe("hidden kit");
     expect(albino?.B).toBe("hidden albino");
     expect(result.next?.question).toBe("sex");
@@ -539,11 +544,11 @@ describe("the look-ahead and the precedence of the states", () => {
     );
     expect(result.next).toBeNull();
     const units = lines(result.explanations[0]);
-    expect(units.A).toBe("couldNotTell tabby A/–, a/a");
+    expect(units.A).toBe("couldNotTell tabby/shaded A/–, a/a");
     expect(units.I).toBe("oneAllele I/– {dosageUnshown}");
-    expect(units.T).toMatch(/^couldNotTell tabby/);
-    expect(units.Ti).toMatch(/^couldNotTell tabby/);
-    expect(units.Sp).toMatch(/^couldNotTell tabby/);
+    expect(units.T).toMatch(/^couldNotTell tabby\/shaded/);
+    expect(units.Ti).toMatch(/^couldNotTell tabby\/shaded/);
+    expect(units.Sp).toMatch(/^couldNotTell tabby\/shaded/);
   });
 
   test("no state of the worked paths is the overlap of the same look", () => {
@@ -551,6 +556,109 @@ describe("the look-ahead and the precedence of the states", () => {
     const result = path(a("white", "notWhite"), a("sex", "male"));
     const all = result.explanations.flatMap((e) => e.units.map(line));
     expect(all.some((text) => text.includes("sameLook"))).toBe(false);
+  });
+});
+
+describe("the question a state names", () => {
+  test("after not white, C names the points and KIT the white spotting, not the sex", () => {
+    const units = lines(path(a("white", "notWhite")).explanations[0]);
+    expect(units.C).toMatch(/^notYetAsked points /);
+    expect(units.KIT).toMatch(/^notYetAsked whiteSpotting /);
+    expect(units.complement).toMatch(/^notYetAsked sex /);
+    expect(units.O).toMatch(/^notYetAsked sex /);
+  });
+
+  test("after white all over, C names the eyes", () => {
+    const units = lines(path(a("white", "white")).explanations[0]);
+    expect(units.C).toMatch(/^notYetAsked eyes /);
+  });
+
+  test("after shaded, no unit names the roots", () => {
+    const result = path(
+      a("white", "notWhite"),
+      a("sex", "female"),
+      a("orange", "none"),
+      a("points", "full"),
+      a("colour", "black"),
+      a("tabby", "shaded"),
+    );
+    expect(result.next?.question).toBe("whiteSpotting");
+    const units = lines(result.explanations[0]);
+    expect(units.KIT).toMatch(/^notYetAsked whiteSpotting /);
+    expect(Object.values(units).some((u) => u.includes(" roots "))).toBe(false);
+  });
+
+  test("a red male before the roots: A is not yet asked, naming the roots, with no silver or smoke", () => {
+    const result = path(
+      a("white", "notWhite"),
+      a("sex", "male"),
+      a("orange", "full"),
+      a("points", "full"),
+      a("colour", "red"),
+      a("pattern", "mackerel"),
+    );
+    expect(result.next?.question).toBe("roots");
+    const units = lines(result.explanations[0]);
+    expect(units.A).toBe("notYetAsked roots A/–, a/a");
+    expect(units.A).not.toContain("silverOrSmoke");
+  });
+
+  test("orange then colour I can't tell: B and D name the colour", () => {
+    const result = path(
+      a("white", "notWhite"),
+      a("sex", "female"),
+      a("orange", "cannotTell"),
+      a("points", "full"),
+      a("colour", "cannotTell"),
+      a("roots", "notWhite"),
+      a("whiteSpotting", "none"),
+      a("hair", "short"),
+    );
+    expect(result.next).toBeNull();
+    const units = lines(result.explanations[0]);
+    expect(units.B).toBe("couldNotTell colour/cannotTell B/–, b/–, bl/bl");
+    expect(units.D).toBe("couldNotTell colour/cannotTell D/–, d/d");
+  });
+});
+
+describe("the pictures after an answer about chance", () => {
+  test("after both blue, the pictures of the hair have both eyes blue", () => {
+    const next = path(
+      a("white", "white"),
+      a("eyes", "bothBlue"),
+      a("sex", "female"),
+    ).next;
+    expect(next?.question).toBe("hair");
+    for (const picture of next?.pictures ?? []) {
+      const eyes = phenotype(reactionNorm(picture.genotype), {
+        seed: picture.seed,
+      }).eyes;
+      expect(eyes.kind === "drawnUnderW" ? eyes.outcome : eyes.kind).toBe(
+        "bothBlue",
+      );
+    }
+  });
+
+  test("after mostly white, the pictures of the hair are mostly white", () => {
+    const next = path(
+      a("white", "notWhite"),
+      a("sex", "male"),
+      a("orange", "none"),
+      a("points", "full"),
+      a("colour", "black"),
+      a("tabby", "tabby"),
+      a("pattern", "mackerel"),
+      a("roots", "notWhite"),
+      a("whiteSpotting", "mostly"),
+    ).next;
+    expect(next?.question).toBe("hair");
+    expect(next?.pictures).toHaveLength(2);
+    for (const picture of next?.pictures ?? []) {
+      const white = phenotype(reactionNorm(picture.genotype), {
+        seed: picture.seed,
+      }).white;
+      expect(white.kind === "graded" && white.grade >= 6).toBe(true);
+    }
   });
 });
 

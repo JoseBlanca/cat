@@ -313,10 +313,15 @@ export type UnitState =
       readonly written: readonly Written[];
     }
   | {
-      /** The student could not tell a question that reads the unit. */
+      /**
+       * The student answered "I can't tell", or `shaded`, to a question
+       * whose subject is the unit, or that such a question depends on.
+       */
       readonly kind: "couldNotTell";
       /** That question. */
       readonly question: QuestionId;
+      /** What the student answered to it. */
+      readonly because: "cannotTell" | "shaded";
       /** The genotypes still possible. */
       readonly written: readonly Written[];
     }
@@ -1747,14 +1752,29 @@ const DEPENDS_ON: Readonly<Record<QuestionId, readonly QuestionId[]>> = {
   hair: [],
 };
 
-/** The table unit a report unit is read from: the sex states for the complement and O. */
-function tableUnitOf(unit: ReportUnit): TableUnit {
-  return unit === "complement" || unit === "O" ? "sex" : unit;
-}
+/**
+ * The subject of each question, the units it asks about, which a state
+ * names it for (`inference.md`, section 1, "The questions and their
+ * answers"): apart from the units its table reads, many of which it
+ * reads only to know whether its subject is visible.
+ */
+export const SUBJECTS: Readonly<Record<QuestionId, readonly ReportUnit[]>> = {
+  white: ["C", "KIT"],
+  eyes: ["C"],
+  sex: ["complement", "O"],
+  orange: ["O"],
+  points: ["C"],
+  colour: ["B", "D"],
+  tabby: ["A", "I"],
+  pattern: ["T", "Ti", "Sp"],
+  roots: ["I"],
+  whiteSpotting: ["KIT"],
+  hair: ["L"],
+};
 
-/** Whether a question reads a report unit. */
-function reads(question: QuestionId, unit: ReportUnit): boolean {
-  return QUESTION_UNITS[question].includes(tableUnitOf(unit));
+/** Whether a report unit is a question's subject. */
+function isSubject(question: QuestionId, unit: ReportUnit): boolean {
+  return SUBJECTS[question].includes(unit);
 }
 
 /** The complements, in their order of first appearance in `SEX_STATES`. */
@@ -2030,12 +2050,42 @@ interface LookAhead {
   readonly changedBy: ReadonlyMap<string, QuestionId>;
 }
 
+/** What the questions still to come would change, applied one answer at a time now. */
+interface LookAhead {
+  /** The questions still to come and not skipped, in the order of G′. */
+  readonly toCome: readonly QuestionId[];
+  /**
+   * By coat and report unit, the first question still to come some answer
+   * of which changes the unit's genotypes or whether it is hidden, or
+   * drops the explanation.
+   */
+  readonly changedBy: ReadonlyMap<string, QuestionId>;
+}
+
+/**
+ * Whether each locus is hidden in an explanation, as a key of its sets:
+ * remembered, since the look-ahead asks it of the same sets many times.
+ */
+function hiddenMemo(tables: Tables): (locus: LocusId, held: Held) => boolean {
+  const memo = new Map<string, boolean>();
+  return (locus, held) => {
+    const units = HIDING_UNITS[locus].map((unit) => UNIT_INDEX[unit]);
+    const key = `${locus}:${units.map((u) => String(at(held.sets, u))).join(",")}`;
+    const found = memo.get(key);
+    if (found !== undefined) return found;
+    const hidden = hiddenIn(locus, held, tables) !== null;
+    memo.set(key, hidden);
+    return hidden;
+  };
+}
+
 /**
  * The questions still to come (`inference.md`, section 1, "What each
  * unit shows"): not answered, and visible on every cat still possible,
  * or visible so after some answer of a question still to come applied
- * now, until no question is added; and what each of their answers,
- * applied alone to the present state, would change.
+ * now, until no question is added; those of them not skipped; and what
+ * each of their answers, applied alone to the present state, would
+ * change: a unit's genotypes, whether it is hidden, or an explanation.
  */
 function lookAhead(
   held: readonly Held[],
@@ -2046,13 +2096,16 @@ function lookAhead(
     QUESTIONS.filter((q) => !answered.has(q) && visibleOnAll(held, q, tables)),
   );
   const done = new Set<QuestionId>();
+  const notSkipped = new Set<QuestionId>();
   const changedBy = new Map<string, QuestionId>();
+  const isHidden = hiddenMemo(tables);
   for (;;) {
     const question = QUESTIONS.find((q) => toCome.has(q) && !done.has(q));
     if (question === undefined) break;
     done.add(question);
     for (const answer of offeredBy(held, question, tables)) {
       const after = applied(held, answerOf(question, answer), tables);
+      if (!sameHeld(after, held)) notSkipped.add(question);
       for (const q of QUESTIONS) {
         if (
           !answered.has(q) &&
@@ -2066,22 +2119,27 @@ function lookAhead(
         const now = after.find((e) => e.coat === explanation.coat);
         for (const unit of REPORT_UNITS) {
           const key = `${explanation.coat}.${unit}`;
-          const changes =
-            now === undefined ||
-            unitBits(unit, now.sets) !== unitBits(unit, explanation.sets);
-          if (!changes) continue;
           const earlier = changedBy.get(key);
           if (
-            earlier === undefined ||
-            QUESTIONS.indexOf(question) < QUESTIONS.indexOf(earlier)
+            earlier !== undefined &&
+            QUESTIONS.indexOf(earlier) <= QUESTIONS.indexOf(question)
           ) {
-            changedBy.set(key, question);
+            continue;
           }
+          const changes =
+            now === undefined ||
+            unitBits(unit, now.sets) !== unitBits(unit, explanation.sets) ||
+            (unit !== "complement" &&
+              isHidden(unit, now) !== isHidden(unit, explanation));
+          if (changes) changedBy.set(key, question);
         }
       }
     }
   }
-  return { toCome: QUESTIONS.filter((q) => toCome.has(q)), changedBy };
+  return {
+    toCome: QUESTIONS.filter((q) => toCome.has(q) && notSkipped.has(q)),
+    changedBy,
+  };
 }
 
 /** The reasons an answer kept gives for the looks of a unit to overlap. */
@@ -2153,30 +2211,36 @@ function classReasons(
   return ["sameLook"];
 }
 
-/** The first question answered "I can't tell" or `shaded` that keeps a unit out of reach. */
+/**
+ * The question answered "I can't tell" or `shaded` that keeps a unit out
+ * of reach, and which of the two: the first whose subject is the unit,
+ * or else the first that such a question depends on. Null when none.
+ */
 function couldNotTellBy(
   unit: ReportUnit,
   answers: readonly Answer[],
-): QuestionId | null {
-  const notTold = new Set(
-    answers
-      .filter(
-        ({ question, answer }) =>
-          answer === "cannotTell" ||
-          (question === "tabby" && answer === "shaded"),
-      )
-      .map(({ question }) => question),
-  );
-  const found = new Set<QuestionId>();
-  for (const question of QUESTIONS) {
-    if (!reads(question, unit)) continue;
-    if (notTold.has(question)) found.add(question);
-    for (const earlier of DEPENDS_ON[question]) {
-      if (notTold.has(earlier)) found.add(earlier);
+): { readonly question: QuestionId; readonly because: NotTold } | null {
+  const notTold = new Map<QuestionId, NotTold>();
+  for (const { question, answer } of answers) {
+    if (answer === "cannotTell") notTold.set(question, "cannotTell");
+    if (question === "tabby" && answer === "shaded") {
+      notTold.set(question, "shaded");
     }
   }
-  return QUESTIONS.find((q) => found.has(q)) ?? null;
+  const subjects = QUESTIONS.filter((q) => isSubject(q, unit));
+  const named =
+    subjects.find((q) => notTold.has(q)) ??
+    QUESTIONS.find((q) =>
+      subjects.some((s) => DEPENDS_ON[s].includes(q) && notTold.has(q)),
+    );
+  const because = named === undefined ? undefined : notTold.get(named);
+  return named === undefined || because === undefined
+    ? null
+    : { question: named, because };
 }
+
+/** What the student answered to a question that kept a unit out of reach. */
+type NotTold = "cannotTell" | "shaded";
 
 /**
  * The marks of a settled state that is not hidden: of an assumption, as
@@ -2290,7 +2354,7 @@ function reportOf(
   const { written, count } = writtenOf(unit, held.sets);
   const changer = ahead.changedBy.get(`${held.coat}.${unit}`);
   if (changer !== undefined) {
-    const question = ahead.toCome.find((q) => reads(q, unit)) ?? changer;
+    const question = ahead.toCome.find((q) => isSubject(q, unit)) ?? changer;
     return {
       unit,
       state: { kind: "notYetAsked", question, written },
@@ -2323,7 +2387,7 @@ function reportOf(
   if (reasons.length > 0) return settled({ kind: "overlap", reasons, written });
   const notTold = couldNotTellBy(unit, answers);
   if (notTold !== null) {
-    return settled({ kind: "couldNotTell", question: notTold, written });
+    return settled({ kind: "couldNotTell", ...notTold, written });
   }
   return settled({
     kind: "overlap",
@@ -2482,6 +2546,7 @@ function hasPicture(question: QuestionId, answer: string): boolean {
 function picturesOf(
   next: Next,
   held: readonly Held[],
+  answers: readonly Answer[],
   codeOf: CodeOf,
 ): {
   readonly answer: string;
@@ -2504,7 +2569,7 @@ function picturesOf(
         );
       }
       const genotype = representativeOf(combination);
-      return { answer, genotype, seed: seedFor(genotype, [asked]) };
+      return { answer, genotype, seed: seedFor(genotype, [...answers, asked]) };
     });
 }
 
@@ -2543,9 +2608,10 @@ function typedNext<Q extends QuestionId>(
 function nextQuestionOf(
   next: Next,
   held: readonly Held[],
+  answers: readonly Answer[],
   codeOf: CodeOf,
 ): NextQuestion {
-  const pictures = picturesOf(next, held, codeOf);
+  const pictures = picturesOf(next, held, answers, codeOf);
   switch (next.question) {
     case "white":
       return typedNext("white", next, pictures);
@@ -2610,7 +2676,7 @@ export function infer(answers: readonly Answer[], tables: Tables): Inference {
   return {
     answers,
     explanations: explanationsOf(held, answers, tables),
-    next: next === null ? null : nextQuestionOf(next, held, codeOf),
+    next: next === null ? null : nextQuestionOf(next, held, answers, codeOf),
     cat: catOf(held, answers, codeOf),
   };
 }
@@ -2633,7 +2699,7 @@ export function questionAt(
   if (index < 0 || next?.question !== question) {
     throw new Error(`cat_coat defect: ${question} is not a kept question.`);
   }
-  return nextQuestionOf(next, held, codesOfTables(tables));
+  return nextQuestionOf(next, held, before, codesOfTables(tables));
 }
 
 /**
@@ -2650,7 +2716,7 @@ export function preparing(): Inference {
     explanations: held.map((explanation) => ({
       coat: explanation.coat,
       units: REPORT_UNITS.map((unit): UnitReport => {
-        const question = QUESTIONS.find((q) => reads(q, unit)) ?? "white";
+        const question = QUESTIONS.find((q) => isSubject(q, unit)) ?? "white";
         return {
           unit,
           state: {
@@ -2663,7 +2729,7 @@ export function preparing(): Inference {
         };
       }),
     })),
-    next: nextQuestionOf(first, held, codesOfCats),
+    next: nextQuestionOf(first, held, [], codesOfCats),
     cat: catOf(held, [], codesOfCats),
   };
 }

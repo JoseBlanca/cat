@@ -25,17 +25,19 @@ import {
   type Answer,
   ANSWERS,
   catAnswers,
+  hidingOfView,
   MERGED,
   QUESTIONS,
   type QuestionId,
   REPORT_UNITS,
   representativeOf,
+  SUBJECTS,
   SEX_STATES,
   TABLE_UNITS,
 } from "../src/core/inference.ts";
 import { CLASSES } from "../src/core/loci.ts";
 import { phenotypeClass } from "../src/core/phenotypeClass.ts";
-import { reactionNorm } from "../src/core/reactionNorm.ts";
+import { allelesInView, reactionNorm } from "../src/core/reactionNorm.ts";
 
 /** The coats of the explanations, in their order. */
 export const COATS = ["coloured", "white", "albino"] as const;
@@ -133,12 +135,15 @@ interface Combinations {
   readonly coat: Uint8Array;
   /** The code of each question, `QUESTIONS.length` per combination. */
   readonly codes: Uint16Array;
+  /** The report units hidden in the combination's cat, a bit per place in `REPORT_UNITS`. */
+  readonly hidden: Uint16Array;
 }
 
 function everyCombination(): Combinations {
   const units = new Uint8Array(NUM_COMBINATIONS * NUM_UNITS);
   const coat = new Uint8Array(NUM_COMBINATIONS);
   const codes = new Uint16Array(NUM_COMBINATIONS * QUESTIONS.length);
+  const hidden = new Uint16Array(NUM_COMBINATIONS);
   for (let c = 0; c < NUM_COMBINATIONS; c += 1) {
     const combination: number[] = [];
     let rest = c;
@@ -150,6 +155,14 @@ function everyCombination(): Combinations {
     units.set(combination, c * NUM_UNITS);
     const norm = reactionNorm(representativeOf(combination));
     coat[c] = COATS.indexOf(phenotypeClass(norm).kind);
+    hidden[c] = REPORT_UNITS.reduce(
+      (bits, unit, r) =>
+        unit !== "complement" &&
+        hidingOfView(allelesInView(norm, unit)).kind === "hidden"
+          ? bits | (1 << r)
+          : bits,
+      0,
+    );
     const answers = catAnswers(norm);
     QUESTIONS.forEach((question, q) => {
       const given = GIVEN[q] ?? [];
@@ -159,7 +172,7 @@ function everyCombination(): Combinations {
       codes[c * QUESTIONS.length + q] = code;
     });
   }
-  return { units, coat, codes };
+  return { units, coat, codes, hidden };
 }
 
 /**
@@ -170,21 +183,25 @@ function everyCombination(): Combinations {
 interface Sets {
   readonly bits: Int32Array;
   readonly counts: Int32Array;
+  /** By coat, the report units hidden in every cat of the coat. */
+  readonly hidden: Int32Array;
 }
 
 function setsOf(all: Combinations, list: Int32Array): Sets {
   const bits = new Int32Array(COATS.length * NUM_UNITS);
   const counts = new Int32Array(COATS.length);
+  const hidden = new Int32Array(COATS.length).fill(-1);
   for (const c of list) {
     const coat = all.coat[c] ?? 0;
     counts[coat] = (counts[coat] ?? 0) + 1;
+    hidden[coat] = (hidden[coat] ?? 0) & (all.hidden[c] ?? 0);
     const base = coat * NUM_UNITS;
     for (let u = 0; u < NUM_UNITS; u += 1) {
       bits[base + u] =
         (bits[base + u] ?? 0) | (1 << (all.units[c * NUM_UNITS + u] ?? 0));
     }
   }
-  return { bits, counts };
+  return { bits, counts, hidden };
 }
 
 function sameSets(a: Sets, b: Sets): boolean {
@@ -286,7 +303,17 @@ export interface Point {
    * search, against which "not yet asked" is checked.
    */
   readonly changedBelow: Uint8Array;
+  /**
+   * By coat and report unit, the index in `QUESTIONS` of the question a
+   * unit changed below should name: the first asked at this point or
+   * below whose subject is the unit, or else the first whose answer
+   * changes it below; `NONE` where nothing changes it.
+   */
+  readonly named: Uint8Array;
 }
+
+/** No question. */
+export const NONE = 255;
 
 /** The genotypes of a report unit as bits, from a coat's sets. */
 function reportBits(sets: Int32Array, coat: number, r: number): number {
@@ -364,32 +391,23 @@ export function walkFinderTree(
     UNMEASURED.map((key) => [key, 0]),
   );
 
-  /** Whether a child changes each report unit of each coat, against its parent. */
-  const changes = (
+  /** What a point's subtree did: see `Point`. */
+  interface Below {
+    readonly changed: Uint8Array;
+    readonly first: Uint8Array;
+    readonly asked: number;
+  }
+
+  /** Whether a child's cats differ from its parent's at a report unit of a coat. */
+  const differs = (
     parent: Sets,
     child: Sets,
-    childBelow: Uint8Array,
-  ): Uint8Array => {
-    const changed = new Uint8Array(COATS.length * NUM_REPORT_UNITS);
-    COATS.forEach((_, coat) => {
-      if ((parent.counts[coat] ?? 0) === 0) return;
-      const dropped = (child.counts[coat] ?? 0) === 0;
-      for (let r = 0; r < NUM_REPORT_UNITS; r += 1) {
-        const k = coat * NUM_REPORT_UNITS + r;
-        changed[k] =
-          dropped ||
-          (childBelow[k] ?? 0) !== 0 ||
-          reportBits(parent.bits, coat, r) !== reportBits(child.bits, coat, r)
-            ? 1
-            : 0;
-      }
-    });
-    return changed;
-  };
-
-  /** The union of two lists of changes. */
-  const either = (a: Uint8Array, b: Uint8Array): Uint8Array =>
-    a.map((value, k) => value | (b[k] ?? 0));
+    coat: number,
+    r: number,
+  ): boolean =>
+    (child.counts[coat] ?? 0) === 0 ||
+    reportBits(parent.bits, coat, r) !== reportBits(child.bits, coat, r) ||
+    (((parent.hidden[coat] ?? 0) ^ (child.hidden[coat] ?? 0)) & (1 << r)) !== 0;
 
   const walk = (
     list: Int32Array,
@@ -398,7 +416,7 @@ export function walkFinderTree(
     answered: number,
     lastQ: number,
     inOrder: boolean,
-  ): Uint8Array => {
+  ): Below => {
     points += 1;
     if (!inOrder) outOfOrder += 1;
     if (!isProduct(sets)) {
@@ -409,9 +427,10 @@ export function walkFinderTree(
       const key = `${question}.${answer}`;
       if (Object.hasOwn(under, key)) under[key] = (under[key] ?? 0) + 1;
     }
-    let changedBelow: Uint8Array = new Uint8Array(
-      COATS.length * NUM_REPORT_UNITS,
-    );
+    const size = COATS.length * NUM_REPORT_UNITS;
+    const changed = new Uint8Array(size);
+    const first = new Uint8Array(size).fill(NONE);
+    let asked = 0;
     const next = nextQuestion(all, list, sets, answered);
     if (next === null) {
       paths += 1;
@@ -420,28 +439,48 @@ export function walkFinderTree(
       const { q, offered } = next;
       const question = QUESTIONS[q] ?? "white";
       const ordered = inOrder && q > lastQ;
-      for (const { option, kept } of offered) {
-        const childSets = setsOf(all, kept);
+      asked |= 1 << q;
+      const children = [
+        ...offered.map(({ option, kept }) => ({
+          answer: option.answer,
+          kept,
+          childSets: setsOf(all, kept),
+        })),
+        // "I can't tell", which allows every cat.
+        {
+          answer: answerOf(question, "cannotTell"),
+          kept: list,
+          childSets: sets,
+        },
+      ];
+      for (const { answer, kept, childSets } of children) {
         const below = walk(
           kept,
           childSets,
-          [...answers, option.answer],
+          [...answers, answer],
           answered | (1 << q),
           q,
           ordered,
         );
-        changedBelow = either(changedBelow, changes(sets, childSets, below));
+        asked |= below.asked;
+        COATS.forEach((_, coat) => {
+          if ((sets.counts[coat] ?? 0) === 0) return;
+          const dropped = (childSets.counts[coat] ?? 0) === 0;
+          for (let r = 0; r < NUM_REPORT_UNITS; r += 1) {
+            const k = coat * NUM_REPORT_UNITS + r;
+            const here = differs(sets, childSets, coat, r);
+            if (here || (!dropped && (below.changed[k] ?? 0) !== 0)) {
+              changed[k] = 1;
+            }
+            const firstHere = here
+              ? q
+              : dropped
+                ? NONE
+                : (below.first[k] ?? NONE);
+            first[k] = Math.min(first[k] ?? NONE, firstHere);
+          }
+        });
       }
-      // "I can't tell", which allows every cat.
-      const below = walk(
-        list,
-        sets,
-        [...answers, answerOf(question, "cannotTell")],
-        answered | (1 << q),
-        q,
-        ordered,
-      );
-      changedBelow = either(changedBelow, changes(sets, sets, below));
     }
     visit?.({
       answers,
@@ -454,9 +493,18 @@ export function walkFinderTree(
               question: QUESTIONS[next.q] ?? "white",
               offered: next.offered.map(({ option }) => option.answer.answer),
             },
-      changedBelow,
+      changedBelow: changed,
+      named: changed.map((value, k) => {
+        if (value === 0) return NONE;
+        const unit = REPORT_UNITS[k % NUM_REPORT_UNITS] ?? "L";
+        const subject = QUESTIONS.findIndex(
+          (question, qi) =>
+            (asked & (1 << qi)) !== 0 && SUBJECTS[question].includes(unit),
+        );
+        return subject >= 0 ? subject : (first[k] ?? NONE);
+      }),
     });
-    return changedBelow;
+    return { changed, first, asked };
   };
 
   const everything = Int32Array.from({ length: NUM_COMBINATIONS }, (_, c) => c);
