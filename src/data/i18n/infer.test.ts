@@ -117,3 +117,10 @@ test("the static title of infer/index.html is the English title of the finder", 
   expect(html).toContain('<html lang="en">');
   expect(html).toContain('<link rel="icon" href="data:," />');
 });
+
+test("every allele with a superscript is written with <sup>, never a Unicode superscript", () => {
+  for (const [key, entry] of Object.entries(ENTRIES)) {
+    expect(entry.es, `${key}, es`).not.toMatch(/[⁺⁰¹²³ᴬᴹ]/);
+    expect(entry.en, `${key}, en`).not.toMatch(/[⁺⁰¹²³ᴬᴹ]/);
+  }
+});

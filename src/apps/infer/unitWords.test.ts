@@ -48,7 +48,7 @@ describe("what the status region says after an answer", () => {
     const before = after(white);
     const now = after([...white, { question: "sex", answer: "female" }]);
     expect(changeAnnouncement(before, now, es)).toBe(
-      "Ha cambiado: Cromosomas sexuales, conocido: XX.",
+      "Cambios: Cromosomas sexuales, conocido: XX.",
     );
   });
 

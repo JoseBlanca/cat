@@ -32,8 +32,11 @@ change and say a start again in one sentence (section 4, "The
 announcements"), and a row's badge and state are told apart for a
 screen reader (section 5); and the last screen gives each locus its own
 marks (section 4, "The last screen"); and I after "shaded or
-chinchilla" has the mark `classicalHypothesis` (section 4, "The marks").
-It
+chinchilla" has the mark `classicalHypothesis` (section 4, "The marks");
+the reason `whiteEyes` says why the Tonkinese genotype is kept after
+"both blue", the silver test is one laboratory's, the eyes left to many
+genes are those of a cat without points, and every allele with a
+superscript is written with `<sup>`. It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -385,7 +388,7 @@ locus that hides and how:
 | `infer.cause.orangeHidesA` | el naranja oculta A: actúa después del gen agutí, que decide entre pelo con bandas y pelo liso, así que en un gato todo rojo A no cambia nada | orange hides A: it acts after the agouti gene, which decides between banded and plain hair, so on a cat red all over A changes nothing | research 11.3 O [R2, R28], shown in cats |
 | `infer.cause.tickedHidesT` | Ti<sup>A</sup>/Ti<sup>A</sup> oculta T: el rayado o el clásico solo se ven en un gato sin <en>ticked</en> | Ti<sup>A</sup>/Ti<sup>A</sup> hides T: mackerel or classic shows only on a cat that is not ticked | research 11.3 T [R14], stated |
 | `infer.cause.tickedHidesSp` | Ti<sup>A</sup>/Ti<sup>A</sup> oculta Sp | Ti<sup>A</sup>/Ti<sup>A</sup> hides Sp | research 11.3 Ti, classical, UNVERIFIED |
-| `infer.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti⁺ deja solo barras en las patas y la cola, y este sitio las dibuja igual con cualquier genotipo de {locus} | Ti<sup>A</sup>/Ti⁺ leaves only bars on the legs and tail, and this site draws them the same with any genotype at {locus} | research 2.1 row 5, assumed |
+| `infer.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti<sup>+</sup> deja solo barras en las patas y la cola, y este sitio las dibuja igual con cualquier genotipo de {locus} | Ti<sup>A</sup>/Ti<sup>+</sup> leaves only bars on the legs and tail, and this site draws them the same with any genotype at {locus} | research 2.1 row 5, assumed |
 | `infer.cause.blotchedHidesSp` | el atigrado clásico oculta Sp: este sitio supone que Sp solo rompe en motas las rayas del rayado | classic tabby hides Sp: this site assumes that Sp only breaks the stripes of a mackerel tabby into spots | research 11.4 Sp; 1.2 Sp, assumed |
 
 `{locus}` is the row's locus, T or Sp.
@@ -396,7 +399,7 @@ locus that hides and how:
 |---|---|---|---|
 | `infer.reason.whiteAmount` | La cantidad de blanco depende en parte del azar y de genes que no modelamos: con una copia de S el gato suele tener menos blanco que con dos, pero los dos grupos se solapan mucho. | The amount of white depends partly on chance and on genes we don't model: with one copy of S a cat usually has less white than with two, but the two groups overlap widely. | research 4.5 [R18]; 11.2 KIT [R17] |
 | `infer.reason.paws` | Unas patas blancas pueden venir de dos alelos w<sup>g</sup>, como los guantes del sagrado de Birmania, o quizá de un poco de blanco por S, con una copia o, rara vez, con dos: la mayoría de los ragdoll llevan S, pero no se ha medido qué genotipo da sus patas blancas. | White paws can come from two w<sup>g</sup> alleles, as the gloves of the Birman do, or perhaps from a little white by S, with one copy or, rarely, two: most Ragdolls carry S, but which genotype gives their white paws has not been measured. | research 12, Birman and Ragdoll; 3.2, EMS 04 |
-| `infer.reason.whiteEyes` | En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. | In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. | research 2.1 row 1; 11.3 C [R12]; 11.2 KIT [R17] |
+| `infer.reason.whiteEyes` | En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. Tras «Los dos azules», este sitio mantiene el genotipo del tonquinés, por si unos ojos aguamarina se respondieron como azules. | In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. After “Both blue” this site still keeps the Tonkinese genotype, in case aqua eyes were answered as blue. | research 2.1 row 1; 11.3 C [R12]; 11.2 KIT [R17] |
 | `infer.reason.merged` | Elegiste una respuesta que vale por dos imágenes, porque un gato real puede parecerse a las dos. | You chose an answer that stands for two pictures, because a real cat can look like either. | design, section 2, "Look-alikes" |
 | `infer.reason.silverOrSmoke` | En un gato rojo o crema con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales. | On a red or cream cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike. | research, executive summary, item 16 |
 | `infer.reason.albinoAndW` | Un gato albino es blanco lleve o no W en <gene>KIT</gene>, así que su pelaje no dice si lo lleva. | An albino cat is white whether or not it carries W at <gene>KIT</gene>, so its coat cannot say which. | research 2.1 rows 1 and 2; `cross.md`, its Open 1 decided |
@@ -412,9 +415,9 @@ locus that hides and how:
 | `infer.mark.unverified` | No se encontró ninguna fuente que lo muestre. | No source was found that shows it. | research 11.5 |
 | `infer.mark.stated` | La fuente lo afirma, pero no dice en cuántos gatos se ha visto. | The source states it without the count of cats that would show it. | research 11.3 T |
 | `infer.mark.assumed` | Lo supone este sitio para poder dibujar el gato. | This site assumes it, so as to draw the cat. | research 2.1 row 5; 11.4 Sp |
-| `infer.mark.breedersModel` | Que un gato con las patas blancas por S sea S/w⁺ es el modelo de los criadores, no un resultado: no está comprobado. | That a cat whose white paws come from S is S/w⁺ is the breeders' model, not a finding: it has not been checked. | research 12, Ragdoll, UNVERIFIED |
+| `infer.mark.breedersModel` | Que un gato con las patas blancas por S sea S/w<sup>+</sup> es el modelo de los criadores, no un resultado: no está comprobado. | That a cat whose white paws come from S is S/w<sup>+</sup> is the breeders' model, not a finding: it has not been checked. | research 12, Ragdoll, UNVERIFIED |
 | `infer.mark.fromReview` | Que <gene>TYR</gene>, el locus C, decida los ojos bajo W viene de una revisión, no de un recuento de gatos. | That <gene>TYR</gene>, the C locus, sets the eyes under W comes from a review, not from a count of cats. | research 11.3 C [R12] |
-| `infer.mark.suggested` | Los datos sugieren que el otro alelo de W hace más o menos probable que los ojos sean azules, pero no comparan directamente W/W con W/w⁺. | The data suggest that W's other allele changes the odds of blue eyes, but they do not compare W/W with W/w⁺ directly. | research 11.2 KIT [R17] |
+| `infer.mark.suggested` | Los datos sugieren que el otro alelo de W hace más o menos probable que los ojos sean azules, pero no comparan directamente W/W con W/w<sup>+</sup>. | The data suggest that W's other allele changes the odds of blue eyes, but they do not compare W/W with W/w<sup>+</sup> directly. | research 11.2 KIT [R17] |
 | `infer.mark.whiteOverlaps` | Con una copia del alelo S el gato suele tener menos blanco que con dos, pero no siempre: un gato S/w<sup>+</sup> puede tener tanto blanco como uno S/S. | With one copy of the S allele a cat usually has less white than with two, but not always: an S/w<sup>+</sup> cat can have as much white as an S/S one. | research 4.5 [R18]; 7 |
 
 The marks of an assumption `dominanceAssumed`, `pairAssumed` and
@@ -478,12 +481,12 @@ it. Sources: research 2.1 rows 1 and 2; 11.3 C.
 | `infer.last.outside` | Lo que este sitio no modela | What this site does not model |
 | `infer.last.outside.intro` | Todo esto vale dentro de los loci que modela este sitio. Un gato real puede llevar genes que no modelamos: | All of this holds within the loci this site models. A real cat can carry genes we don't model: |
 | `infer.last.outside.spotting` | manchas blancas sin S: en un estudio, 1 de 94 gatos con manchas blancas no llevaba S; | white spotting without S: in one study, 1 of 94 white-spotted cats did not carry S; |
-| `infer.last.outside.silver` | gatos plateados que no llevan las variantes que detecta el test genético de plateado que ofrecen los laboratorios; | silver cats without the variants the commercial silver test looks for; |
+| `infer.last.outside.silver` | gatos plateados que no llevan las variantes que busca el test comercial de plateado de un laboratorio, un test que no se ha descrito en ningún artículo revisado por pares; | silver cats without the variants that one laboratory's commercial silver test looks for, a test not described in any peer-reviewed paper; |
 | `infer.last.outside.rosettes` | las rosetas de un bengalí; | the rosettes of a Bengal; |
 | `infer.last.outside.tipping` | las puntas oscuras del pelo de un sombreado o un chinchilla, que podría explicar otro gen, <gene>CORIN</gene>; | the dark tips of a shaded or chinchilla cat, which another gene, <gene>CORIN</gene>, may explain; |
 | `infer.last.outside.chimera` | un macho carey que es una quimera y no XXY; | a tortoiseshell male that is a chimera, not XXY; |
 | `infer.last.outside.whiteShape` | dónde está el blanco, un medallón o un esmoquin: aquí solo cuenta cuánto hay; | where the white lies, a locket or a tuxedo: here only how much there is counts; |
-| `infer.last.outside.eyes` | el color de los ojos de un gato con color, que depende de muchos genes; | the eye colour of a coloured cat, which depends on many genes; |
+| `infer.last.outside.eyes` | el color de los ojos de un gato sin puntas, que depende de muchos genes; | the eye colour of a cat without points, which depends on many genes; |
 | `infer.last.outside.warmth` | lo cálido que es el rojo de su pelo, que también depende de muchos genes. | how warm the red of its coat is, which also depends on many genes. |
 | `infer.last.again` | Empezar con otro gato | Start with another cat |
 
@@ -493,10 +496,10 @@ teaching lines of O and T, "its tortoiseshell sisters would show it",
 "shows only in its non-ticked kittens"); `.learnMore.dna`, `loci.json`,
 the loci whose status is gene and variant known, today O, A, B, C, D, T,
 Ti, KIT and L (research 1.1); `.outside.spotting`, research 1.2 KIT
-[R17]; `.outside.silver`, research 1.2 I [R12]; `.outside.rosettes`,
+[R17]; `.outside.silver`, research 1.2 I [R12], one laboratory's test, Petgeno's, with no peer-reviewed paper; `.outside.rosettes`,
 research 12, Bengal; `.outside.tipping`, research 9.6, where the wide
 band is "the classical explanation", "a hypothesis"; `.outside.chimera`,
-research 4.2; `.outside.eyes`, research table 2.2, "polygenic";
+research 4.2; `.outside.eyes`, research table 2.2, "polygenic" for full colour, while the restrictions of TYR set the eyes of a cat with points;
 `.outside.warmth`, research 7, problem 12.
 
 With more than one explanation, the last screen gives "What the coat
@@ -529,7 +532,7 @@ review of 3 December 2026, findings 6 and 7).
 | `infer.last.cause.orangeHidesA` | El naranja oculta {loci}: actúa después del gen agutí, así que un gato rojo muestra sus rayas sea A/– o a/a. | Orange hides {loci}: it acts after the agouti gene, so a red cat shows its stripes whether it is A/– or a/a. |
 | `infer.last.cause.tickedHidesT` | El <en>ticked</en> oculta {loci}: un gato <en>ticked</en> sigue teniendo un genotipo de atigrado, que solo se ve en sus crías sin <en>ticked</en>. | Ticking hides {loci}: a ticked cat still has a tabby genotype, which shows only in its kittens that are not ticked. |
 | `infer.last.cause.tickedHidesSp` | El <en>ticked</en> oculta {loci}. | Ticking hides {loci}. |
-| `infer.last.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti⁺ oculta {loci}: solo deja barras en las patas y la cola. | Ti<sup>A</sup>/Ti⁺ hides {loci}: it leaves only bars on the legs and tail. |
+| `infer.last.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti<sup>+</sup> oculta {loci}: solo deja barras en las patas y la cola. | Ti<sup>A</sup>/Ti<sup>+</sup> hides {loci}: it leaves only bars on the legs and tail. |
 | `infer.last.cause.blotchedHidesSp` | El atigrado clásico oculta {loci}. | Classic tabby hides {loci}. |
 
 Their sources are those of `infer.cause.*` above, and research 11.3 KIT
@@ -544,7 +547,7 @@ was reading (WCAG 2.2, success criterion 4.1.3).
 
 | key | es | en |
 |---|---|---|
-| `infer.announce.changed` | Ha cambiado: {list}. | Changed: {list}. |
+| `infer.announce.changed` | Cambios: {list}. | Changed: {list}. |
 | `infer.announce.unit` | {unit}, {state}: {genotype} | {unit}, {state}: {genotype} |
 | `infer.announce.inExplanation` | {explanation}: {list} | {explanation}: {list} |
 | `infer.announce.last` | No quedan preguntas: aquí está lo que el pelaje dice y lo que no puede decir. | No questions are left: here is what the coat tells and what it cannot. |
@@ -561,8 +564,8 @@ yet; joined by "; ". With more than one explanation, one
 `.inExplanation` per explanation whose units changed, and an explanation
 that was not there before named by its heading alone, not unit by unit.
 "Start with another cat" says `infer.announce.again` alone. The next question is not announced: the keyboard's place
-moves to its heading, which the screen reader then reads. Example: "Ha cambiado: B (marrón),
-un alelo conocido; D (diluido), un alelo conocido."
+moves to its heading, which the screen reader then reads. Example: "Cambios: B (marrón),
+un alelo conocido: B/–; D (diluido), un alelo conocido: D/–."
 
 ### The description of a cat, moved to a shared file
 

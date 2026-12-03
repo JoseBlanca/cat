@@ -538,8 +538,8 @@
     "sources": ["research 11.3"]
   },
   "infer.cause.residualHidesTAndSp": {
-    "es": "Ti<sup>A</sup>/Ti⁺ deja solo barras en las patas y la cola, y este sitio las dibuja igual con cualquier genotipo de {locus}",
-    "en": "Ti<sup>A</sup>/Ti⁺ leaves only bars on the legs and tail, and this site draws them the same with any genotype at {locus}",
+    "es": "Ti<sup>A</sup>/Ti<sup>+</sup> deja solo barras en las patas y la cola, y este sitio las dibuja igual con cualquier genotipo de {locus}",
+    "en": "Ti<sup>A</sup>/Ti<sup>+</sup> leaves only bars on the legs and tail, and this site draws them the same with any genotype at {locus}",
     "sources": ["research 2.1"]
   },
   "infer.cause.blotchedHidesSp": {
@@ -558,8 +558,8 @@
     "sources": ["research 12", "research 3.2"]
   },
   "infer.reason.whiteEyes": {
-    "es": "En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina.",
-    "en": "In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua.",
+    "es": "En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. Tras «Los dos azules», este sitio mantiene el genotipo del tonquinés, por si unos ojos aguamarina se respondieron como azules.",
+    "en": "In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. After “Both blue” this site still keeps the Tonkinese genotype, in case aqua eyes were answered as blue.",
     "sources": ["research 2.1", "research 11.3", "R12", "research 11.2", "R17"]
   },
   "infer.reason.merged": {
@@ -612,8 +612,8 @@
     "sources": ["research 2.1", "research 11.4"]
   },
   "infer.mark.breedersModel": {
-    "es": "Que un gato con las patas blancas por S sea S/w⁺ es el modelo de los criadores, no un resultado: no está comprobado.",
-    "en": "That a cat whose white paws come from S is S/w⁺ is the breeders' model, not a finding: it has not been checked.",
+    "es": "Que un gato con las patas blancas por S sea S/w<sup>+</sup> es el modelo de los criadores, no un resultado: no está comprobado.",
+    "en": "That a cat whose white paws come from S is S/w<sup>+</sup> is the breeders' model, not a finding: it has not been checked.",
     "sources": ["research 12"]
   },
   "infer.mark.fromReview": {
@@ -622,8 +622,8 @@
     "sources": ["research 11.3", "R12"]
   },
   "infer.mark.suggested": {
-    "es": "Los datos sugieren que el otro alelo de W hace más o menos probable que los ojos sean azules, pero no comparan directamente W/W con W/w⁺.",
-    "en": "The data suggest that W's other allele changes the odds of blue eyes, but they do not compare W/W with W/w⁺ directly.",
+    "es": "Los datos sugieren que el otro alelo de W hace más o menos probable que los ojos sean azules, pero no comparan directamente W/W con W/w<sup>+</sup>.",
+    "en": "The data suggest that W's other allele changes the odds of blue eyes, but they do not compare W/W with W/w<sup>+</sup> directly.",
     "sources": ["research 11.2", "R17"]
   },
   "infer.mark.whiteOverlaps": {
@@ -778,8 +778,8 @@
     "sources": ["research 1.2", "R17"]
   },
   "infer.last.outside.silver": {
-    "es": "gatos plateados que no llevan las variantes que detecta el test genético de plateado que ofrecen los laboratorios;",
-    "en": "silver cats without the variants the commercial silver test looks for;",
+    "es": "gatos plateados que no llevan las variantes que busca el test comercial de plateado de un laboratorio, un test que no se ha descrito en ningún artículo revisado por pares;",
+    "en": "silver cats without the variants that one laboratory's commercial silver test looks for, a test not described in any peer-reviewed paper;",
     "sources": ["research 1.2", "R12"]
   },
   "infer.last.outside.rosettes": {
@@ -803,8 +803,8 @@
     "sources": ["research 4.5"]
   },
   "infer.last.outside.eyes": {
-    "es": "el color de los ojos de un gato con color, que depende de muchos genes;",
-    "en": "the eye colour of a coloured cat, which depends on many genes;",
+    "es": "el color de los ojos de un gato sin puntas, que depende de muchos genes;",
+    "en": "the eye colour of a cat without points, which depends on many genes;",
     "sources": ["research 2.2"]
   },
   "infer.last.outside.warmth": {
@@ -852,8 +852,8 @@
     "sources": ["research 11.3"]
   },
   "infer.last.cause.residualHidesTAndSp": {
-    "es": "Ti<sup>A</sup>/Ti⁺ oculta {loci}: solo deja barras en las patas y la cola.",
-    "en": "Ti<sup>A</sup>/Ti⁺ hides {loci}: it leaves only bars on the legs and tail.",
+    "es": "Ti<sup>A</sup>/Ti<sup>+</sup> oculta {loci}: solo deja barras en las patas y la cola.",
+    "en": "Ti<sup>A</sup>/Ti<sup>+</sup> hides {loci}: it leaves only bars on the legs and tail.",
     "sources": ["research 2.1"]
   },
   "infer.last.cause.blotchedHidesSp": {
@@ -862,7 +862,7 @@
     "sources": ["research 11.4", "research 1.2"]
   },
   "infer.announce.changed": {
-    "es": "Ha cambiado: {list}.",
+    "es": "Cambios: {list}.",
     "en": "Changed: {list}."
   },
   "infer.announce.unit": {
