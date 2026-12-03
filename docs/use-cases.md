@@ -185,13 +185,16 @@ dominance, epistasis, X-linkage, or two genotypes whose looks overlap.
 It does not name one genotype.
 
 **F1. Find out what a pet's coat says of its genes.** A student looks
-at their own cat, or a photograph of it, and answers: white all over or
-not, the sex, the points, the orange, the colour, the pattern, silver,
-the white, the hair. They see O/o and XX follow from a calico, B/– from
+at their own cat, or a photograph of it, and answers a few grids of
+pictures, "which of these looks like your cat?": the coat, the look,
+the colour, the white; and short questions on the sex, the roots of the
+hair and its length. They see O/o and XX follow from a calico, B/– from
 a black coat with the other allele hidden by dominance, and the pattern
 loci hidden by a/a in a solid cat; and that the amount of white does not
-say whether the cat has one copy of S or two. They can go back and
-change an answer.
+say whether the cat has one copy of S or two. The last screen tells
+them what the coat could not show and why, which is the lesson: from
+the phenotype alone the whole genotype cannot be read. They can go back
+and change an answer.
 
 **F2. See epistasis from the other side.** A student with a white cat
 answers one question and sees eight of the loci hidden by W, with the
