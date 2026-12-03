@@ -14,7 +14,10 @@ Written on 3 December 2026. State: **approved by the owner on 3
 December 2026**, with the owner's answer to its open point, whether
 white paws allow two copies of S, recorded in section 6; revised before
 that, the same day, after two spec-reviewers and two first-readers; a
-draft before that. There is no code yet. It
+draft before that. Section 2's comment on `hiddenBy` was made exact
+on 3 December 2026, after the code review of work package 2: an
+allele hidden by dominance names its locus's causes where they act, and
+the field is empty only for an allele that shows everywhere. It
 develops the design
 [`docs/designs/genotype-finder.md`](../../designs/genotype-finder.md),
 approved by the owner on 3 December 2026, whose terms it uses: section
@@ -356,7 +359,13 @@ export type HidingCause =
 
 export interface AlleleInView<L extends LocusId> {
   // ... the fields of today, unchanged
-  /** What hides the allele, everywhere or in `hiddenIn`; empty when it shows, or is hidden by dominance alone. */
+  /**
+   * What hides the allele other than dominance, everywhere or in `hiddenIn`;
+   * for an allele hidden by dominance, `hiddenIn` null, what hides its
+   * locus, where it acts: in a tortoiseshell B/b, `orangeHidesB` for b,
+   * which orange hides in the orange patches and B in the others. Empty
+   * when the allele shows everywhere, or is hidden by dominance alone.
+   */
   readonly hiddenBy: readonly HidingCause[];
 }
 ```
