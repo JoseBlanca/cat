@@ -260,6 +260,32 @@ describe("the file of the table (screen spec, section 5)", () => {
     noFormula(rows);
   });
 
+  test.each([
+    ["en", ",", "Note"],
+    ["es", ";", "Nota"],
+  ] as const)(
+    "in %s, S/w+ × S/w+ by phenotype: the note on the amounts of white is the file's own, without the drawing",
+    (language, separator, note) => {
+      const mother = with_(wildType("XX"), { KIT: ["S", "wwt"] });
+      const father = with_(wildType("XY"), { KIT: ["S", "wwt"] });
+      const words = crossWords(language);
+      const file = crossFile({
+        offspring: cross(mother, father, "phenotype"),
+        sample: null,
+        mother,
+        father,
+        words,
+      });
+      const notes = parse(file.text.slice(1), separator).filter((row) =>
+        (row[0] ?? "").startsWith(note),
+      );
+      expect(notes.map((row) => row[1])).toEqual([
+        words.file("cross.mark.whiteOverlaps.file"),
+      ]);
+      expect(notes[0]?.[1]).not.toMatch(/dibujo|drawing/i);
+    },
+  );
+
   test("a note with a superscript is written in the caret form", () => {
     const parent = with_(wildType("XX"), {
       Ti: ["TiA", "Tiwt"],
