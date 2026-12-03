@@ -729,6 +729,10 @@
     "es": "{unit}: {genotype}. {reason}",
     "en": "{unit}: {genotype}. {reason}"
   },
+  "infer.last.markOf": {
+    "es": "{unit}: {mark}",
+    "en": "{unit}: {mark}"
+  },
   "infer.last.couldNotTell": {
     "es": "Lo que no pudiste decir",
     "en": "What you could not tell"

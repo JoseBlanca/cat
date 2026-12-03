@@ -30,7 +30,8 @@ finder's own words, without the sentence on the drawing. After the
 code review of 3 December 2026, the announcements leave out what did not
 change and say a start again in one sentence (section 4, "The
 announcements"), and a row's badge and state are told apart for a
-screen reader (section 5). It
+screen reader (section 5); and the last screen gives each locus its own
+marks (section 4, "The last screen"). It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -458,6 +459,8 @@ it. Sources: research 2.1 rows 1 and 2; 11.3 C.
 | `infer.last.cat.female` | Una gata que encaja con tus respuestas: {description}. Tu gata puede ser distinta en lo que no se preguntó. | A cat that fits your answers: {description}. Yours may differ in what was not asked. |
 | `infer.last.told` | Lo que el pelaje dijo | What the coat told |
 | `infer.last.toldItem` | {unit}: {genotype} | {unit}: {genotype} |
+| `infer.last.overlapItem` | {unit}: {genotype}. {reason} | {unit}: {genotype}. {reason} |
+| `infer.last.markOf` | {unit}: {mark} | {unit}: {mark} |
 | `infer.last.couldNot` | Lo que el pelaje no puede decir, y por qué | What the coat cannot tell, and why |
 | `infer.last.epistasis` | Ocultos por otro gen ({term:epistasis}) | Hidden by another gene ({term:epistasis}) |
 | `infer.last.dominance` | Ocultos por la dominancia | Hidden by dominance |
@@ -500,10 +503,19 @@ heading. **What the coat told** lists the units `known` and `oneAllele`.
 `hidden`, `oneAllele` (for the allele the dash stands for), `overlap`
 and `couldNotTell`:
 under "Hidden by epistasis", one line per cause, `infer.last.cause.*`
-with `{loci}` the loci it hides, then its marks; under "Hidden by
-dominance", the loci in `oneAllele`; under "Looks that overlap", each
-unit with its reason; under "What you could not tell", the loci in
+with `{loci}` the loci it hides; under "Hidden by dominance", the loci
+in `oneAllele`; under "Looks that overlap", each unit with its reason,
+`infer.last.overlapItem`; under "What you could not tell", the loci in
 `couldNotTell`. A heading with nothing under it is left out.
+
+A unit's marks follow it wherever the last screen names it, as its row
+gives them, so that none is lost and none is given to a locus it is not
+of: after a line of "What the coat told" or of "Looks that overlap", the
+unit's own marks; after a line that names several loci, a cause's or
+"Hidden by dominance", the marks of each of those loci, each
+`infer.last.markOf`, which names its locus. So the albino's cause line
+does not carry O's mark as if it were the cause's (after the code
+review of 3 December 2026, findings 6 and 7).
 
 | key | es | en |
 |---|---|---|
