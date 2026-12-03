@@ -230,20 +230,23 @@ Genotype ──reactionNorm──▶ ReactionNorm ──phenotype(environment)�
 The shapes of the reaction norm and of the steps are in the module spec
 of the chain, [`docs/specs/core/genotype-and-reaction-norm.md`](specs/core/genotype-and-reaction-norm.md).
 
-The cross simulator works on genotypes alone: it
-makes the offspring genotypes and their probabilities (section 2, "The
-cross"), and the path is used only to draw them. It groups the kittens
-by their genotypes at the **loci in focus**, the loci the student
-chooses, or by their classes of dominance at each of them, B/– for B/B,
-B/b and B/b<sup>l</sup> (`docs/designs/cross-simulator.md`, D6). What
-is random cannot split a class, since no class is made from the seed
-(domain spec, Cross mode, Computing ratios, step 4). One copy of S and
-two copies are two classes of KIT, S/w+ and S/S, so S/w+ × S/w+ shows
-1:2:1, the incomplete dominance of the domain spec, and not a 3:1 that
-would teach S as dominant. The kittens are not drawn one by one: each
-class is drawn once, from its commonest genotype, with one environment
-shared by every class, so two drawings differ only by their genotypes
-(design, D7).
+The cross simulator makes the offspring genotypes and their
+probabilities (section 2, "The cross") at the **loci in the table**,
+the loci at which the kittens can differ, and lists the others as
+fixed. It groups the kittens in one of two views: by genotype at those
+loci; or by **phenotype class**, what of its reaction norm a kitten
+shows with every hidden part left out, made by `phenotypeClass` from
+the reaction norm alone, with the sex when O is in the table
+(`docs/designs/cross-simulator.md`, D11; `docs/specs/core/cross.md`,
+section 1). What is random cannot split a class, since no class is made
+from the seed (domain spec, Cross mode, Computing ratios, step 4). One
+copy of S and two copies are two classes in both views, S/w+ and S/S,
+so S/w+ × S/w+ shows 1:2:1, the incomplete dominance of the domain
+spec, and not a 3:1 that would teach S as dominant (module spec,
+decision 7, taken by the owner on 3 December 2026). The kittens are
+not drawn one by one: each class is drawn once, from its commonest
+genotype, with one environment shared by every class, so two drawings
+differ only by their genotypes (design, D7).
 
 Why four values and not one function from genotype to drawing:
 - **The genetics is tested alone.** The reaction norm is checked against
@@ -274,6 +277,16 @@ with a drawing, with no words for the look; the class name was never
 built, and the branch of the diagram above that made it is removed. A
 litter of four to six kittens drawn one by one is replaced by a random
 sample counted by class and one drawing per class.
+
+**What was revised again** (cross simulator, decided by the owner on 2
+December 2026 after trying the page, approved on 3 December 2026). The
+paragraph above said that the kittens were grouped by the **loci in
+focus**, which the student chose, by genotype or by their classes of
+dominance at each, B/– for B/B, B/b and B/b<sup>l</sup>. The loci are
+now found by the core, and the grouping by dominance is replaced by the
+phenotype class, which brings back a class of the reaction norm made
+without the seed, as a class and not as a name of a registry: its words
+are made by the screen (design, section 9).
 
 ## 2. The genotype
 
@@ -366,10 +379,14 @@ chromosome with probability (1 − r)/2 each or a recombinant one with
 probability r/2 each (research, section 6). Every other locus, and the
 sex chromosomes with O, is a unit of its own, and its offspring are put
 in canonical form before the units are combined, since the order by
-parent of origin is then irrelevant. Only the units of the loci the
-student chooses are combined, and a cross that would give more than 256
-classes is refused with its count, before any class is made
-(`docs/designs/cross-simulator.md`, D1, D2; `docs/specs/core/cross.md`).
+parent of origin is then irrelevant. The units at which the kittens can
+differ are combined, by genotype their genotypes and by phenotype their
+classes of dominance, and a cross that would give more than 512
+classes by genotype, or combinations by phenotype, is refused with its
+count, before any class is made (`docs/designs/cross-simulator.md`, D1,
+D2 and D12; `docs/specs/core/cross.md`). The cap bounds the time of a
+click and the size of the file the page offers; the specs set 1,024
+until measured, and phase 4 of the plan lowered it to 512 (section 12).
 
 **What was revised** (cross simulator, decided by the owner on 2
 December 2026). The previous version said: "Without linkage, the cross
@@ -477,7 +494,7 @@ here:
 
 | folder | what it holds | may import |
 |---|---|---|
-| `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `reactionNorm.ts` (the chain), `phenotype.ts` (the phenotype), `naming.ts` (names and FIFe's EMS codes), `cross.ts` (the offspring of a cross, its sample and its χ² test, `docs/specs/core/cross.md`), `fraction.ts` (exact fractions, checked against the largest exact integer), `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
+| `src/core` | `loci.ts` (the alleles), `genotype.ts` (the genotype, `canonical`, reading a genotype from a link), `reactionNorm.ts` (the chain), `phenotype.ts` (the phenotype), `naming.ts` (names and FIFe's EMS codes), `cross.ts` (the offspring of a cross at the loci its kittens can differ at, by phenotype or by genotype, and its sample; its χ² test, which the page no longer shows, `docs/specs/core/cross.md`), `phenotypeClass.ts` (what of a reaction norm a cat shows, the class of a kitten by phenotype), `fraction.ts` (exact fractions, checked against the largest exact integer), `rng.ts` (the seeded generator), `result.ts` | itself; the JSON of `src/data` |
 | `src/data` | JSON only: `loci.json`, `palette.json`, `phenotype.json`, `naming/<registry>.json`, `ems.json`, `presets.json`, `breedList.json`, `sources.json`, `i18n/*.json` | nothing |
 | `src/render` | `planCat`, the colours mixed from the palette, the patches of a tortoiseshell, the export as SVG and PNG | `src/core`, `src/data`, `assets/cat/` |
 | `src/ui` | the React shared by the applications: the shell of a page, the language switch, the widgets, the text of a message with its notation, the component that draws a cat and the description of a cat in words (`describeCat`, moved from the builder for the gene pages) | all of the above, React, React Aria |
@@ -694,6 +711,16 @@ No library for the texts, none for charts yet, no web worker. A chart
 for the cross and a worker are each a design of their own
 (`.claude/skills/designing/SKILL.md`, the expected cases).
 
+**Files made in the browser** (cross simulator, decided by the owner on
+2 December 2026): the cross simulator saves its table as a CSV file,
+the first download of the site. Its text is put in a Blob, given a
+temporary address by `URL.createObjectURL`, and saved through a link
+with the `download` attribute; nothing leaves the browser and no
+dependency is added. Every browser of the floor has the three: the
+`download` attribute since Chrome 14, Edge 18, Firefox 20, Safari 10.1
+and Safari on iOS 13 (MDN's browser compatibility data, read on 2
+December 2026; `docs/designs/cross-simulator.md`, D13).
+
 **Browsers**: Chrome and Edge 111, Firefox 115, Safari 16.4, the floor of
 popnei_web, until the owner sets this project's own (Open 6). Every
 API the code uses is checked against it in MDN's compatibility tables.
@@ -773,13 +800,21 @@ three are added by this design.
   test that every link to a gene page is made from an id of `LOCI`,
   since the development server on a Mac ignores the case of a file name
   and would hide a wrong one.
-- Performance of the cross (cross simulator). It comes back here, as a
-  revision of `docs/designs/cross-simulator.md`, if, on the built site,
-  in WebKit on the owner's Mac or in Chromium slowed six times: 10,000
-  kittens with four loci in focus take more than 50 ms (first the cap of
-  the sample drops to 5,000; then a worker); a table of 256 rows takes
-  more than 50 ms to show before its drawings; or scrolling such a table
-  from end to end gives a frame over 50 ms (design, section 4).
+- Performance of the cross (cross simulator, revised on 3 December
+  2026). It comes back here, as a revision of
+  `docs/designs/cross-simulator.md`, if, on the built site, in WebKit on
+  the owner's Mac or in Chromium slowed six times, a cross at the cap,
+  cold and with a sample of 10,000, takes more than 50 ms from the click
+  to the screen painted, or its file more than 50 ms to make (design,
+  section 4). Measured on 3 December 2026 on the owner's Mac, an Apple
+  M5 Pro, ten runs of each: at 1,024 combinations by phenotype with a
+  sample, Chromium slowed six times took 50 to 58 ms in 6 runs of 10,
+  so the cap went down to 512. At 512, from the click to the second
+  frame after it: by genotype, Chromium ×6 17 to 47 ms, WebKit 17 to 33
+  ms; by phenotype, Chromium ×6 15 to 30 ms, WebKit 17 to 36 ms; the
+  file, 8 to 36 ms in both; no frame longer than 34 ms in WebKit or 33
+  ms in Chromium ×6. Over 512 the page splits the work over frames
+  first, if the owner wants larger crosses.
 
 **What was revised** (cross simulator, decided by the owner on 2
 December 2026). Two items are struck. The timing of "a litter of six"
@@ -888,7 +923,9 @@ sheets the builder loads come to 183.3 KB, each file gzipped at level
   first used (`docs/designs/cross-simulator.md`, section 7). Measured on
   2 December 2026, on the branch `crosses`, the HTML and the scripts and
   style sheets it names, each gzipped at level 6: the cross's first load
-  is 185.38 KB. The seven terms of the glossary only the cross uses are
+  is 185.38 KB; on 3 December 2026, after the views by phenotype and by
+  genotype, the download and the words of the classes came and the χ²
+  test and the checkboxes went, 187.23 KB, and the builder 196.46 KB. The seven terms of the glossary only the cross uses are
   in a file of their own, `i18n/glossary/cross.json`, loaded with that
   page alone. The builder, on the same build and by the same count, is
   196.42 KB, 2.03 KB more than before the cross (194.39 at `f1262f7`):
@@ -896,8 +933,9 @@ sheets the builder loads come to 183.3 KB, each file gzipped at level
   chunk of their own, and a separate chunk compresses less well.
 - **A frozen page.** `reactionNorm` is one pass over twelve loci and runs on
   every click. The cross is the only computation whose cost grows with
-  its input; it is bounded by 256 classes, 10,000 kittens in a sample
-  and one drawing per frame (section 12).
+  its input; it is bounded by 512 classes by genotype or combinations
+  by phenotype, 10,000 kittens in a sample counted 1,000 a frame, 16
+  rows and one drawing per frame (section 12).
 - **The browsers**: section 10. The artwork sets its colours with
   `style="fill: var(--ground, …)"`, a custom property in a CSS
   declaration, which every engine of the floor reads. Until 1 December

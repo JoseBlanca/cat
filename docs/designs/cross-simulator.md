@@ -404,21 +404,34 @@ section 6, which describe the cross before it was designed.
 
 ## 4. How it is tested, and what would prove it wrong
 
-- The crosses of the module spec worked by hand, among them 9:3:3:1,
-  the red father's tortoiseshell daughters and its reciprocal, and a
-  test cross of a double heterozygote at KIT and L at 73/200 and 27/200.
-- Property tests over random parents: the probabilities sum to 1; each
-  summary equals its Mendelian distribution whatever r; linkage is
-  reported exactly when a class's probability differs from its
-  probability under independent assortment.
+Revised on 3 December 2026 for section 9.
+
+- The crosses of the module spec worked by hand, every one of its
+  section 4 a literal test: among them 9:3:3:1 by phenotype and
+  1:2:1:2:4:2:1:2:1 by genotype, the dominant epistasis of W (12:3:1)
+  and the recessive ones of c/c and a/a (9:3:4), the red father's
+  tortoiseshell daughters and its reciprocal, and a test cross of a
+  double heterozygote at KIT and L at 73/200 and 27/200 in both views.
+- Property tests over random parents: the probabilities sum to 1 in
+  either view; a locus is in the table exactly when two kittens differ
+  at it; linkage is reported exactly when a class's probability differs
+  from its probability under independent assortment; the representative
+  falls in its class; and, over random genotypes, a phenotype class
+  depends only on the classes of dominance and the X.
 - A seed, parents and a size, and the counts they give, fixed in a test
-  and run in Playwright in Chromium, Firefox and WebKit.
+  and run in Playwright in Chromium, Firefox and WebKit; the same seed
+  by phenotype counts in each class the kittens of its genotypes.
 - **Sent back** if, on the built site, in WebKit on the owner's Mac or
-  in Chromium slowed six times: 10,000 kittens with four loci in focus
-  take more than 50 ms (first the cap drops to 5,000; then a worker, in
-  a revision of this design); a table of 256 rows takes more than 50 ms
-  to show before its drawings; or scrolling such a table from end to
-  end gives a frame over 50 ms.
+  in Chromium slowed six times, a cross at the cap, 1,024 classes by
+  genotype or 1,024 combinations by phenotype, takes more than 50 ms
+  from the click to the screen painted, cold and with a sample of
+  10,000, or its file more than 50 ms to make (first the cap goes down;
+  then the work is split over frames, as the sample is). The table of
+  256 rows of the approved version is gone: 16 rows at most are drawn.
+  Measured in phase 4 of the plan, on 3 December 2026: 1,024
+  combinations by phenotype with a sample took 50 to 58 ms in 6 runs of
+  10 in Chromium slowed six times, so the cap is 512, at which every
+  case stayed at or under 47 ms (`docs/architecture.md`, section 12).
 
 ## 5. What is hard to undo
 

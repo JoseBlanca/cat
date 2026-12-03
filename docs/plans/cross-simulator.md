@@ -349,3 +349,79 @@ The work, as phase 4:
 Then the code review of the building skill, and the screen seen in a
 browser in both languages and both themes, before the owner is asked
 again to deploy.
+
+**Phase 4, done on 3 December 2026.** Commits: `c0f5353` the specs,
+the design, the use cases and this plan marked approved, with the
+owner's decisions 5 to 7 of the module spec (W c/c albino and white
+kittens one class whatever their eyes; red silver and red smoke one
+class; S/S and S/w⁺ two classes, marked as overlapping); `2b8e6d8`
+`phenotypeClass.ts`, test first (the stub failed 19 of 24 tests);
+`6131a00` `cross.ts`, the screen, the texts, the flows and the
+screens; and the commit of this section, with `docs/architecture.md`
+(sections 1, 2, 5, 10, 12 and 14), the design's section 4 and
+`core.md`'s section on the cross.
+
+Checks at the last commit: format clean; `tsc -b` and the lint with no
+error and no warning; `npm test` 53 files, 1361 tests passed; `npm run
+test:full` 10,497,600 genotypes, all properties hold, 204 s;
+Playwright in Chromium and WebKit, 426 passed and 6 skipped. Firefox
+was not run.
+
+**The cap is 512.** Measured on the built site on the owner's Mac (M5
+Pro), ten runs of each, cold, from the click that makes a cross at the
+cap to the second frame after it, with and without a sample of 10,000,
+and the press of the download (the script, `zzMeasure.spec.ts`, was a
+throwaway in the session's scratchpad):
+
+| | WebKit | Chromium ×6 |
+|---|---|---|
+| 1,024 by genotype (many-classes sentence) | 14–33 ms | 14–25 ms |
+| 1,024 combinations by phenotype, no sample | 18–37 ms | 30–52 ms |
+| the same, with a sample of 10,000 | 16–38 ms | 38–58 ms, 6 of 10 at 50 or more |
+| 512 by genotype, with or without a sample | 17–33 ms | 17–47 ms |
+| 512 combinations by phenotype, with or without a sample | 17–36 ms | 15–30 ms |
+| the file at 512, either view | 4–36 ms | 11–32 ms |
+
+The longest frame at 512 was 34 ms in WebKit and 33 ms in Chromium ×6.
+512 refuses six loci heterozygous in both parents by genotype (729
+classes), which 1,024 took, and nine loci of two classes by phenotype
+is now the largest phenotype cross.
+
+**Decided in phase 4**, where the specs leave it:
+- the cap lowered to 512, as the module spec says when a cross at the
+  cap passes 50 ms, rather than splitting the computation over frames,
+  which would add a state "computing";
+- three savings in the phenotype loop before lowering it, which brought
+  1,024 by phenotype from 53–69 ms to 34–58 ms in Chromium ×6: each
+  unit class's commonest genotype found once; `allelesInView` asked only
+  of loci a marked rule can hide, checked over 200,000 random genotypes;
+  representatives compared in floating point unless within 1e-9 of each
+  other; and the first piece of a large sample one frame after the
+  classes;
+- `FixedLocus` typed by locus, as the labels are, where the spec writes
+  `[string, string]`;
+- the terms of the glossary sit where a word of the texts has them:
+  "genotypes" in `cross.view.phenotype.about` and "phenotype" in
+  `cross.help.views` (the spec places both terms in the two `about`
+  lines, whose words hold no "phenotype"); `homozygous` gains its plural
+  for "homocigotos";
+- `cross.fixed` split into `cross.fixed` and `cross.fixed.list`, so the
+  list can be left out when only O is fixed; keys of the file's columns
+  and rows, `cross.csv.*`, with the words of the screen spec, and a row
+  per parent's phase, "Fase de la madre";
+- in the file, the note on Sp and the note on linkage are numbered after
+  the notes of the table; O fixed is a row of its own, labelled "O";
+- with more than 16 classes the line on the drawings is not shown, since
+  no drawing is;
+- with no locus in the table both views write "All kittens";
+- the two `about` lines of the views are a list under the radio buttons
+  that describes the group.
+
+**Not done**: the file was not opened in Excel nor in LibreOffice Calc
+(Calc is not installed; Excel is, but the session did not drive the
+owner's desktop), so its bytes, separators, decimal mark, header,
+columns and the parse back against the table are checked by Vitest and
+Playwright only; the download was not tried on an iPad.
+
+**Sizes**, as in phase 2: the cross's first load 187.46 KB, the builder
+196.46 KB, against 200.

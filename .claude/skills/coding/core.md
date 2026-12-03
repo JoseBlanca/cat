@@ -22,7 +22,8 @@ settles them, and this file follows it where the two differ.
 | `reactionNorm.ts` | the chain: a genotype to its reaction norm, what its genes give when they interact, with the steps of its explanation |
 | `phenotype.ts` | the phenotype: one cat, the reaction norm with the environment (the seed: chance and genes the model does not include, which draws the grade of white and the eyes under W) |
 | `naming.ts` | the name of a phenotype in a registry, from its naming table, and the code of FIFe's EMS |
-| `cross.ts` | the offspring of two parents, grouped by the loci in focus, as exact fractions; a seeded sample of them; the χ² test of a sample |
+| `cross.ts` | the offspring of two parents at the loci they can differ at, by phenotype or by genotype, as exact fractions; a seeded sample of them; the χ² test of a sample |
+| `phenotypeClass.ts` | what of a reaction norm a cat shows, every hidden part left out: the class of a kitten by phenotype |
 | `fraction.ts` | exact fractions of safe integers |
 | `rng.ts` | the seeded generator and its streams |
 | `result.ts` | the `Result` of `typescript.md` |
@@ -198,9 +199,10 @@ steps are those of the research, and are the spec's to change.
 
 ## The cross
 
-Rewritten on 2 December 2026 for the cross simulator; the module spec,
+Rewritten on 2 December 2026 for the cross simulator, and again on 3
+December 2026 for its amendment; the module spec,
 `docs/specs/core/cross.md`, and the design,
-`docs/designs/cross-simulator.md`, hold the reasons.
+`docs/designs/cross-simulator.md` (section 9), hold the reasons.
 
 - **The genotype is inherited in units**, each computed alone by its
   Punnett square, as exact fractions: each autosomal locus but KIT and L;
@@ -208,24 +210,36 @@ Rewritten on 2 December 2026 for the cross simulator; the module spec,
   parent's order of parent of origin being its phase (research, section
   6); and the sex chromosomes with O, a son taking his mother's X alone
   and a daughter one X of each parent (domain spec, Cross mode). The
-  units are independent, so a class's probability is the product of its
-  units'.
-- **Only the units of the loci in focus are multiplied**, the loci the
-  student groups the kittens by; every other locus gets its own
-  distribution, its summary. The count of classes is known before any
-  is made, and above `MAX_CLASSES`, 256, `offspring` returns the count as
-  an error instead of classes. Nothing is ever drawn at random to make a
-  class.
-- **A class is named by its genotypes**, by dominance, B/–, or by
-  genotype, B/b, never by a name of the look; a class that rests on an
-  assumption of `loci.json` carries a mark, which the screen says in
-  words.
+  units are independent, so a combination of the units' classes has the
+  product of their probabilities.
+- **The loci in the table are found, not chosen**: a locus is in the
+  table when the kittens can differ at it, an autosomal locus when a
+  parent is heterozygous, O when the X chromosomes carry two alleles;
+  every other locus is fixed, given with the genotype every kitten has.
+  KIT and L are judged one by one. The sex is in a class only with O.
+- **Two views.** By genotype, a class is one genotype at the loci in the
+  table. By phenotype, a class is `phenotypeClass(reactionNorm(g))` of
+  `phenotypeClass.ts`, what of the reaction norm a cat shows, with every
+  part the chain hides left out; the classes are made from the
+  combinations of the units' classes of dominance, each combination's
+  kittens sharing one phenotype class, and a class's probability is the
+  sum of its combinations'. Nothing random splits a class.
+- **The count is known before any class is made**: by genotype the
+  number of classes, by phenotype the number of combinations. Above
+  `MAX_CLASSES`, 1,024, `offspring` returns the count as an error.
+  Nothing is ever drawn at random to make a class.
+- **A class carries its marks**: of an assumption of `loci.json`, Sp/sp,
+  S/w<sup>g</sup>, I/i, and by phenotype the overlapping white of S; and,
+  by phenotype, of a hiding the research does not show in cats, read
+  from `allelesInView`. The screen says each in words.
 - **The sample** draws 22 integers per kitten from the stream
   `"litter"`, in a fixed order, so the same seed gives the same counts in
-  every engine, and a larger sample keeps the kittens of a smaller one.
-  Changing that order changes every sample for a seed.
-- **The χ² test** is the one place of the core that uses `Math.exp` and
-  `Math.log`: its p-value comes from no seed, and the screen rounds it.
+  every engine and in both views, and a larger sample keeps the kittens
+  of a smaller one. Changing that order changes every sample for a seed.
+- **The χ² test** stays in the core, unused by the page since 2
+  December 2026, for the problems for class. It is the one place of the
+  core that uses `Math.exp` and `Math.log`: its p-value comes from no
+  seed.
 
 ## Fractions
 
