@@ -28,6 +28,7 @@ import {
   MERGED,
   QUESTIONS,
   type QuestionId,
+  REPORT_UNITS,
   representativeOf,
   SEX_STATES,
   TABLE_UNITS,
@@ -37,9 +38,12 @@ import { phenotypeClass } from "../src/core/phenotypeClass.ts";
 import { reactionNorm } from "../src/core/reactionNorm.ts";
 
 /** The coats of the explanations, in their order. */
-const COATS = ["coloured", "white", "albino"] as const;
+export const COATS = ["coloured", "white", "albino"] as const;
 
 const NUM_UNITS = TABLE_UNITS.length;
+
+/** The report units, the complement and O read from the sex states. */
+export const NUM_REPORT_UNITS = REPORT_UNITS.length;
 
 /** The number of values of each unit of a combination. */
 const SIZES = TABLE_UNITS.map((unit) =>
@@ -260,6 +264,55 @@ function nextQuestion(
   return null;
 }
 
+/**
+ * A point of the tree, given to the checks after the walk of everything
+ * below it.
+ */
+export interface Point {
+  /** The answers kept, in order. */
+  readonly answers: readonly Answer[];
+  /** The combinations still possible, in increasing order. */
+  readonly list: Int32Array;
+  /** By coat, the bits of the values still possible at each unit of `TABLE_UNITS`; 0 where the coat has no cat. */
+  readonly sets: Int32Array;
+  /** The next question and the answers it offers; null at the end of a path. */
+  readonly next: {
+    readonly question: QuestionId;
+    readonly offered: readonly string[];
+  } | null;
+  /**
+   * By coat and report unit, `NUM_REPORT_UNITS` per coat, whether some
+   * point below changes the unit's genotypes or drops the coat: the full
+   * search, against which "not yet asked" is checked.
+   */
+  readonly changedBelow: Uint8Array;
+}
+
+/** The genotypes of a report unit as bits, from a coat's sets. */
+function reportBits(sets: Int32Array, coat: number, r: number): number {
+  const unit = REPORT_UNITS[r];
+  const sexBits = sets[coat * NUM_UNITS] ?? 0;
+  if (unit === "O") return sexBits;
+  if (unit === "complement") {
+    let bits = 0;
+    SEX_STATES.forEach((state, i) => {
+      if ((sexBits & (1 << i)) !== 0) {
+        bits |= 1 << ["XY", "XX", "XXY"].indexOf(state.complement);
+      }
+    });
+    return bits;
+  }
+  return sets[coat * NUM_UNITS + TABLE_UNITS.indexOf(unit ?? "L")] ?? 0;
+}
+
+/** The index of a combination in the walk's list of every combination. */
+export function indexOfCombination(combination: readonly number[]): number {
+  return combination.reduce(
+    (index, value, u) => index * (SIZES[u] ?? 1) + value,
+    0,
+  );
+}
+
 /** The answers the design's measure of the second fact left out (its section 4). */
 const UNMEASURED = [
   "points.minkOrSepia",
@@ -293,12 +346,11 @@ export interface TreeResult {
 
 /**
  * Walks every path of the tree of G′ over every combination, and checks
- * the second fact at each point. `visit` is called at every point with
- * its answers and the combinations still possible, for the checks of the
- * finder's state against them.
+ * the second fact at each point. `visit` is called at every point, after
+ * the points below it, for the checks of the finder's state against it.
  */
 export function walkFinderTree(
-  visit: ((answers: readonly Answer[], list: Int32Array) => void) | null = null,
+  visit: ((point: Point) => void) | null = null,
 ): TreeResult {
   const start = performance.now();
   const all = everyCombination();
@@ -312,16 +364,43 @@ export function walkFinderTree(
     UNMEASURED.map((key) => [key, 0]),
   );
 
+  /** Whether a child changes each report unit of each coat, against its parent. */
+  const changes = (
+    parent: Sets,
+    child: Sets,
+    childBelow: Uint8Array,
+  ): Uint8Array => {
+    const changed = new Uint8Array(COATS.length * NUM_REPORT_UNITS);
+    COATS.forEach((_, coat) => {
+      if ((parent.counts[coat] ?? 0) === 0) return;
+      const dropped = (child.counts[coat] ?? 0) === 0;
+      for (let r = 0; r < NUM_REPORT_UNITS; r += 1) {
+        const k = coat * NUM_REPORT_UNITS + r;
+        changed[k] =
+          dropped ||
+          (childBelow[k] ?? 0) !== 0 ||
+          reportBits(parent.bits, coat, r) !== reportBits(child.bits, coat, r)
+            ? 1
+            : 0;
+      }
+    });
+    return changed;
+  };
+
+  /** The union of two lists of changes. */
+  const either = (a: Uint8Array, b: Uint8Array): Uint8Array =>
+    a.map((value, k) => value | (b[k] ?? 0));
+
   const walk = (
     list: Int32Array,
+    sets: Sets,
     answers: readonly Answer[],
     answered: number,
     lastQ: number,
     inOrder: boolean,
-  ): void => {
+  ): Uint8Array => {
     points += 1;
     if (!inOrder) outOfOrder += 1;
-    const sets = setsOf(all, list);
     if (!isProduct(sets)) {
       notProduct += 1;
       firstNotProduct ??= answers;
@@ -330,31 +409,58 @@ export function walkFinderTree(
       const key = `${question}.${answer}`;
       if (Object.hasOwn(under, key)) under[key] = (under[key] ?? 0) + 1;
     }
-    visit?.(answers, list);
+    let changedBelow: Uint8Array = new Uint8Array(
+      COATS.length * NUM_REPORT_UNITS,
+    );
     const next = nextQuestion(all, list, sets, answered);
     if (next === null) {
       paths += 1;
       longest = Math.max(longest, answers.length);
-      return;
+    } else {
+      const { q, offered } = next;
+      const question = QUESTIONS[q] ?? "white";
+      const ordered = inOrder && q > lastQ;
+      for (const { option, kept } of offered) {
+        const childSets = setsOf(all, kept);
+        const below = walk(
+          kept,
+          childSets,
+          [...answers, option.answer],
+          answered | (1 << q),
+          q,
+          ordered,
+        );
+        changedBelow = either(changedBelow, changes(sets, childSets, below));
+      }
+      // "I can't tell", which allows every cat.
+      const below = walk(
+        list,
+        sets,
+        [...answers, answerOf(question, "cannotTell")],
+        answered | (1 << q),
+        q,
+        ordered,
+      );
+      changedBelow = either(changedBelow, changes(sets, sets, below));
     }
-    const { q, offered } = next;
-    const question = QUESTIONS[q] ?? "white";
-    const ordered = inOrder && q > lastQ;
-    for (const { option, kept } of offered) {
-      walk(kept, [...answers, option.answer], answered | (1 << q), q, ordered);
-    }
-    // "I can't tell", which allows every cat.
-    const cannotTell = answerOf(question, "cannotTell");
-    walk(list, [...answers, cannotTell], answered | (1 << q), q, ordered);
+    visit?.({
+      answers,
+      list,
+      sets: sets.bits,
+      next:
+        next === null
+          ? null
+          : {
+              question: QUESTIONS[next.q] ?? "white",
+              offered: next.offered.map(({ option }) => option.answer.answer),
+            },
+      changedBelow,
+    });
+    return changedBelow;
   };
 
-  walk(
-    Int32Array.from({ length: NUM_COMBINATIONS }, (_, c) => c),
-    [],
-    0,
-    -1,
-    true,
-  );
+  const everything = Int32Array.from({ length: NUM_COMBINATIONS }, (_, c) => c);
+  walk(everything, setsOf(all, everything), [], 0, -1, true);
   return {
     points,
     paths,

@@ -16,7 +16,9 @@
  * section 4, "Every answer against every genotype"); and the finder
  * against brute force, every path of the tree of G′ over every
  * combination of classes, each explanation the product of its sets at
- * every point (`finderBruteForce.ts`). It takes minutes,
+ * every point (`finderBruteForce.ts`), and the finder's state, its next
+ * question, its look-ahead, its pictures and its kept lists checked
+ * against it (`finderChecks.ts`). It takes minutes,
  * so it is a script of its own, run before a release, and not part of
  * `npm test`, which samples 100,000 genotypes instead.
  *
@@ -58,7 +60,7 @@ import {
   type Tables,
   tablesFrom,
 } from "../src/core/inference.ts";
-import { walkFinderTree } from "./finderBruteForce.ts";
+import { checkFinder } from "./finderChecks.ts";
 
 /** 3⁷ × 6 × 10 × 10 canonical autosomal genotypes, times 8 X combinations. */
 const EXPECTED_GENOTYPES = 10_497_600;
@@ -362,9 +364,14 @@ function timedTables(): { tables: Tables; text: string } {
   };
 }
 
-const tree = walkFinderTree();
+const cold = timedTables();
+const warm = timedTables();
+const tables = warm.tables;
+
+const checks = checkFinder(tables);
+const { tree } = checks;
 console.log(
-  `finder tree of G′: ${String(tree.points)} points, ${String(tree.paths)} paths of at most ${String(tree.longest)} answers, in ${tree.seconds.toFixed(1)} s`,
+  `finder tree of G′: ${String(tree.points)} points, ${String(tree.paths)} paths of at most ${String(tree.longest)} answers; the walk and the checks of the state at every point, with ${String(checks.keptLists)} kept lists, in ${checks.seconds.toFixed(1)} s`,
 );
 console.log(
   `points under each answer the design did not measure: ${JSON.stringify(tree.under)}`,
@@ -379,10 +386,11 @@ deepStrictEqual(
   0,
   `finder tree: ${String(tree.outOfOrder)} points whose answers are not in the order of G′`,
 );
-
-const cold = timedTables();
-const warm = timedTables();
-const tables = warm.tables;
+deepStrictEqual(
+  [...checks.failures],
+  [],
+  "finder tree: the finder's state differs from the brute force",
+);
 console.log(`finder tables, cold: ${cold.text}`);
 console.log(`finder tables, warm: ${warm.text}`);
 
@@ -412,6 +420,6 @@ deepStrictEqual(
 
 const machine = `${cpus()[0]?.model ?? "unknown CPU"} ${arch()}`;
 console.log(
-  `full run: ${String(numGenotypes)} genotypes, ${String(numWhite)} white, all properties hold; the finder's answers and hidings are those of the tables; every explanation of the tree of G′ is the product of its sets`,
+  `full run: ${String(numGenotypes)} genotypes, ${String(numWhite)} white, all properties hold; the finder's answers and hidings are those of the tables; every explanation of the tree of G′ is the product of its sets, and the finder's state is the brute force's at every point`,
 );
 console.log(`${seconds.toFixed(1)} s on ${machine}, Node ${process.version}`);
