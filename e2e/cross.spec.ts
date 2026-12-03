@@ -680,3 +680,44 @@ test("at 320 px the class stays at the start of the table's box when it scrolls"
   );
   expect(Math.abs((await left("tbody th")) - boxLeft)).toBeLessThan(2);
 });
+
+test("the code of the drawings refused by the network: the page says so, and the table keeps its numbers", async ({
+  page,
+}) => {
+  await page.route(/\/assets\/Cat-[^/]+\.js$/, (route) => route.abort());
+  await openCross(page, "en");
+  await expect(
+    page.getByRole("alert").filter({
+      hasText: said("cross.drawing.failed", "en"),
+    }),
+  ).toBeVisible();
+  expect(await rows(page)).toEqual([
+    ["black", "9/16 (56.25%)"],
+    ["blue", "3/16 (18.75%)"],
+    ["chocolate", "3/16 (18.75%)"],
+    ["lilac", "1/16 (6.25%)"],
+  ]);
+  await expect(page.getByText(said("cross.drawing.note", "en"))).toHaveCount(0);
+});
+
+test("a browser that refuses to make the file: the page says so under the button and in the status region, with no error bar", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    URL.createObjectURL = () => {
+      throw new Error("refused by the test");
+    };
+  });
+  await openCross(page, "es");
+  const announced = await recordAnnouncements(page);
+  await page
+    .getByRole("button", { name: said("cross.download", "es") })
+    .click();
+  await expect(
+    page.getByText(said("cross.download.failed", "es")).first(),
+  ).toBeVisible();
+  await expect.poll(announced).toContain(said("cross.download.failed", "es"));
+  // The site's error bar is an alert, empty unless the code failed.
+  const alerts = await page.getByRole("alert").allTextContents();
+  expect(alerts.every((text) => text.trim() === "")).toBe(true);
+});

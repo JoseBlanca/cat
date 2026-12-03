@@ -21,6 +21,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   type CrossError,
@@ -42,6 +43,7 @@ import type { Preset } from "../../core/presets.ts";
 import type { Result } from "../../core/result.ts";
 import type { Seed } from "../../core/rng.ts";
 import { classOf } from "../../ui/classOf.ts";
+import { drawingFailed, onDrawingFailure } from "../../ui/cat/catLoader.ts";
 import { BREED_LIST } from "../../ui/genotype/breedList.ts";
 import type { BreedData } from "../../ui/genotype/breedData.ts";
 import { BREED_DATA_LOADER } from "../../ui/genotype/loadBreedData.ts";
@@ -254,6 +256,10 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   const [later] = useState(() => delayedAnnouncer(announcer, ANNOUNCE_MS));
   // What the page said of the last size typed, when it was not taken as it was.
   const [sizeNote, setSizeNote] = useState<SizeNote | null>(null);
+  // Whether the browser refused to make the file at the last press.
+  const [downloadRefused, setDownloadRefused] = useState(false);
+  // Whether the code that draws the cats could not be downloaded.
+  const drawingsFailed = useSyncExternalStore(onDrawingFailure, drawingFailed);
   // The last large sample drawn, by the key of what it was drawn from.
   const [sample, setSample] = useState<Sample | null>(null);
   // The state, the entries waiting for the breed data, the language and the
@@ -578,10 +584,13 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
       father: state.father.genotype,
       words,
     });
-    saveFile(file);
+    const saved = saveFile(file);
     later.cancel();
+    setDownloadRefused(!saved.ok);
     announcer.announce(
-      say("cross.announce.download", { file: file.name }).text,
+      saved.ok
+        ? say("cross.announce.download", { file: file.name }).text
+        : say("cross.download.failed").text,
     );
   }
 
@@ -736,6 +745,11 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
             </p>
           ) : (
             <>
+              {drawingsFailed && grouped.classes.length <= MAX_ROWS && (
+                <p role="alert" className={classOf(styles, "failure")}>
+                  {say("cross.drawing.failed").node}
+                </p>
+              )}
               {sampling && (
                 <p className={classOf(styles, "counting")}>
                   {say("cross.sample.drawing").node}
@@ -774,6 +788,11 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                 <p id={downloadHint} className={classOf(styles, "muted")}>
                   {say("cross.download.hint").node}
                 </p>
+                {downloadRefused && (
+                  <p className={classOf(styles, "warning")}>
+                    {say("cross.download.failed").node}
+                  </p>
+                )}
               </div>
               {notes.length > 0 && (
                 <ol className={classOf(styles, "notes")}>
@@ -788,7 +807,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                   ))}
                 </ol>
               )}
-              {grouped.classes.length <= MAX_ROWS && (
+              {grouped.classes.length <= MAX_ROWS && !drawingsFailed && (
                 <p className={classOf(styles, "muted")}>
                   {say("cross.drawing.note").node}
                 </p>
