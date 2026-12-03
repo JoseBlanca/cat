@@ -52,7 +52,13 @@ spec called the individual, made by `realize`, is the phenotype, made by
 seed is the environment. **Amended by the owner's decision of 2
 December 2026**: the environment also draws the warmth of the coat
 (section 1, "The warmth of the coat"; sections 2 to 5), so that nearly
-every cat leaves something to chance. It develops section 1 of
+every cat leaves something to chance. **Amended by the owner's decision
+of 3 December 2026**, draft of 3 December 2026: the weights of the grade
+of white are widened so that every amount of white allows one copy of S
+and two (section 1, "The grade of white"; section 8, what the builder
+draws differently), for the genotype finder
+([`docs/designs/genotype-finder.md`](../../designs/genotype-finder.md),
+section 11, point 1). It develops section 1 of
 [`docs/architecture.md`](../../architecture.md) ("Environment" and
 "Phenotype") and section 13 (what turns a seed
 into a cat), and "The seeded generator" of
@@ -88,8 +94,27 @@ the amount of white is "a noisy, overlapping function of genotype", from
 pedigree data of about 45,000 Siberians without DNA genotypes (research,
 section 4.5; R18). The research's shape is S/w<sup>+</sup> with its mode
 at grades 2 to 4 and a tail to 7, and S/S with its mode at 6 to 9 and a
-tail down to 3. The weights give that shape and are **illustrative**: no
-study gives the distribution of grades per genotype.
+tail down to 3. The weights give that shape, with the tails widened on
+3 December 2026 to every grade, and are **illustrative**: no study gives
+the distribution of grades per genotype.
+
+**The tails, widened by the owner's decision of 3 December 2026.** Each
+row gives every grade a weight above zero, so that no amount of white
+says one copy of S or two: S/S a small tail at grades 1 to 5, S/w<sup>+</sup>
+one at grades 8 to 10. The research's data overlap further than the
+shape above: in David et al. 2014, 2 of 42 S/S cats had no white
+(research 11.2), and a harlequin, an assumed S/S, crossed with a cat
+with no white gave 13.2% van or harlequin kittens in Górska et al. 2022,
+where S/S would give none (research 4.5). Two constraints chose the new
+weights, so that the cats a user has already seen change as little as
+possible:
+- **the S/S tail is taken from grades 1 to 5 alone**, 17 in all as
+  before: grades 6 to 10 keep their weights, so every seed whose S/S cat
+  had grade 6 or more keeps it;
+- **the S/w<sup>+</sup> tail is taken from grades 6 and 7 alone**, 16 in
+  all as before: grades 1 to 5 keep their weights, so every seed whose
+  S/w<sup>+</sup> cat had grade 5 or less keeps it, and the shares of
+  the three classes for names are unchanged.
 
 Each grade also has a **target share** of the coat that is white, which
 the drawing is calibrated to (`plan-cat.md`, section 3), and a **class
@@ -104,7 +129,8 @@ fixed them:
 - **S/w<sup>+</sup> is mostly bicolour**, as the domain spec has it
   ("S/s ~0–50% white (bicolour)", Locus reference) and Górska's groups
   assume: with the weights below, 26% of S/w<sup>+</sup> cats are `low`,
-  58% `bicolour` and 16% `high`; 83% of S/S cats are `high`.
+  58% `bicolour` and 16% `high`; of S/S cats, 4% are `low`, 13%
+  `bicolour` and 83% `high` (0%, 17% and 83% before 3 December 2026).
 - **No grade whitens the top of the head or the tail**, which a van keeps
   (domain spec, Stochastic traits). On the artwork's map they lie at
   about 0.96 and 1.0, and a threshold of 0.95 whitens 80.6% of the coat
@@ -113,15 +139,17 @@ fixed them:
 
 | grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `spottingLow`, weight | 8 | 18 | 24 | 20 | 14 | 10 | 6 | 0 | 0 | 0 |
-| `spottingHigh`, weight | 0 | 0 | 3 | 5 | 9 | 17 | 20 | 20 | 17 | 9 |
+| `spottingLow`, weight | 8 | 18 | 24 | 20 | 14 | 8 | 4 | 2 | 1 | 1 |
+| `spottingHigh`, weight | 2 | 2 | 2 | 3 | 8 | 17 | 20 | 20 | 17 | 9 |
 | target share of white, % | 8 | 18 | 28 | 37 | 46 | 54 | 61 | 67 | 74 | 80 |
 | class for names | `low` | `low` | `bicolour` | `bicolour` | `bicolour` | `high` | `high` | `high` | `high` | `high` |
 
 Each row of weights sums to 100, so a weight reads as a percentage. In
 `spottingLow`, 62% of cats fall in grades 2 to 4; in `spottingHigh`, 74%
-in grades 6 to 9; grades 3 to 7 are reached by both. The shares are
-illustrative too.
+in grades 6 to 9; every grade is reached by both. Until 3 December 2026
+the rows were `spottingLow` 8, 18, 24, 20, 14, 10, 6, 0, 0, 0 and
+`spottingHigh` 0, 0, 3, 5, 9, 17, 20, 20, 17, 9, and only grades 3 to 7
+were reached by both. The shares are illustrative too.
 
 No grade is drawn for:
 - `gloves` (w<sup>g</sup>/w<sup>g</sup>): white on the paws only, the
@@ -292,12 +320,12 @@ to its own version `v` (`docs/architecture.md`, section 13).
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "whiteGrade": {
     "certainty": "illustrative",
-    "sources": ["R18", "research 4.5"],
-    "spottingLow":  [8, 18, 24, 20, 14, 10, 6, 0, 0, 0],
-    "spottingHigh": [0, 0, 3, 5, 9, 17, 20, 20, 17, 9],
+    "sources": ["R17", "R18", "research 4.5", "research 11.2"],
+    "spottingLow":  [8, 18, 24, 20, 14, 8, 4, 2, 1, 1],
+    "spottingHigh": [2, 2, 2, 3, 8, 17, 20, 20, 17, 9],
     "share":        [8, 18, 28, 37, 46, 54, 61, 67, 74, 80],
     "nameClass":    ["low", "low", "bicolour", "bicolour", "bicolour", "high", "high", "high", "high", "high"]
   },
@@ -320,7 +348,9 @@ to its own version `v` (`docs/architecture.md`, section 13).
 }
 ```
 
-The `version` was 1 until the warmth was added, on 2 December 2026.
+The `version` was 1 until the warmth was added, on 2 December 2026, and
+2 until the tails of the grade of white were widened, on 3 December
+2026.
 
 `byPartner` is keyed by the second allele of the canonical KIT pair,
 whose first is W. The file is read once by `readPhenotypeData(json):
@@ -428,15 +458,16 @@ literals once the code runs, and pinned.
 a seed is the same as the grade drawn alone from its stream, whatever
 else is drawn. Neighbouring seeds are
 unrelated: over seeds 0 to 999, the grade of seed *s* equals the grade
-of seed *s* + 1 in at most 25% of the 999 pairs (about 17% is expected
+of seed *s* + 1 in at most 25% of the 999 pairs (about 16% is expected
 of independent draws from `spottingLow`, the sum of the squared
-weights).
+weights, 1,646 of 10,000; 183 of the 999 pairs, 18%, measured with the
+weights of 3 December 2026).
 
 **The shapes of the distributions**, over the fixed seeds 0 to 9,999,
 so the test is deterministic:
-- `spottingLow`: every grade in 1 to 7; the most frequent grade in 2 to
+- `spottingLow`: every grade in 1 to 10; the most frequent grade in 2 to
   4; each grade's frequency within 0.02 of its weight / 100;
-- `spottingHigh`: every grade in 3 to 10; the most frequent in 6 to 9;
+- `spottingHigh`: every grade in 1 to 10; the most frequent in 6 to 9;
   each frequency within 0.02;
 - under W: each outcome within 0.02 of its weight / 100; the share of
   cats with a blue eye higher for W/W than for W/w<sup>+</sup>; among
@@ -509,3 +540,44 @@ settled by the owner's decision of the fixed gold.
   card of piece 2, not a trait of the phenotype.
 - A page on eye colour and the coat genes, which explains the polygenic
   iris that the fixed gold stands for: a later piece.
+
+## 8. The amendment of 3 December 2026: what the builder draws differently
+
+The owner decided on 3 December 2026 that every amount of white allows
+S/S, S/w<sup>+</sup> and S/w<sup>g</sup>, on the builder as on the
+genotype finder, which reads these weights to say which genotypes an
+amount of white allows (`docs/specs/core/inference.md`). The new
+weights are in section 1. What a user sees change:
+
+- **On the builder**, an S/S cat now has a few white hairs or a spot of
+  white, grades 1 and 2, in 4 of 100 seeds, and grades 3 to 5 in 13
+  (17 before); its other 83 keep grades 6 to 10, as before. An
+  S/w<sup>+</sup> or S/w<sup>g</sup> cat is now mostly white, grades 8
+  to 10, in 4 of 100 seeds, which before reached grade 7 at most. So
+  among the four small cats under the main one, an S/S cat with little
+  white, or an S/w<sup>+</sup> cat that looks like a van, can now
+  appear. The note on the grade already says the ranges of the two
+  overlap (`builder.note.grade`), and needs no change.
+- **For a seed already seen**, the cat changes only where its draw fell
+  in a tail: over seeds 0 to 9,999, the grade changes for 605
+  S/w<sup>+</sup> cats (6.1%) and 696 S/S cats (7.0%), measured on 3
+  December 2026 with the generator of section 2. Seeds 0, 1, 7 and 14
+  keep their grades in both rows (S/w<sup>+</sup> 2, 3, 2, 3; S/S 6, 7,
+  6, 6), so the cats of the gene pages (`KIT.json`, `interactions.json`,
+  seeds 1, 7 and 14) and the classes of the cross, drawn with seed 7,
+  are unchanged. Seed 2 gives S/S grade 3 instead of 4, and seed
+  2³² − 1 gives S/w<sup>+</sup> grade 8 instead of 7, so the pinned
+  literals of section 5 for those seeds change.
+- **The names**: the class for names of an S/S cat can now be `low`, a
+  name of white spotting of less than a quarter of the coat, which the
+  names of piece 2 read from the grade, not from the genotype.
+- **A link**: the builder's link, not yet built, ties its `v` to this
+  file's `version`, now 3 (section 3).
+
+The screenshots of the builder that show a cat with S and a seed whose
+grade changed are taken again; the tests of section 5 change as said
+there. One sentence elsewhere goes stale: `cross.md`, section 1, the row
+of the white spotting, says the two distributions "share grades 3 to
+7"; they now share every grade. It is corrected when this branch meets
+the branch `crosses`, which is changing that spec.
+

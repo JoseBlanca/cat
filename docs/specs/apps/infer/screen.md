@@ -1,0 +1,619 @@
+# Screen spec: From coat to genes
+
+"From coat to genes" / "Del pelaje a los genes", at
+`jblanca.net/cat_coat/infer/`, asks a student about a cat they can see,
+one question at a time, most answered with a picture, and shows after
+each answer what the coat so far tells of the cat's genotype at each
+locus, what it cannot tell, and why. It ends on a screen of what the
+coat could not tell, grouped by the reason, since the lesson, the
+owner's, is that the whole genotype cannot be read from the phenotype.
+
+Written on 3 December 2026. State: **draft**. There is no code yet. It
+serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
+and develops the design
+[`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
+approved by the owner on 3 December 2026, whose sections 2 (the
+questions), 3 (what each unit shows) and 11 (the owner's decisions) it
+puts into words. It reads the module spec
+[`docs/specs/core/inference.md`](../../core/inference.md) for every fact
+of genetics on the screen, and the phenotype class of
+[`docs/specs/core/cross.md`](../../core/cross.md), section 1, for the
+description of the last screen's cat.
+
+Terms: a **unit** is one of the twelve parts of the genotype the page
+reports on, the sex chromosomes and the eleven loci; an **explanation**
+is a group of the cats still possible that share a coat, coloured, white
+by W, or albino; a **picture** is a cat drawn by the site's own drawing,
+inside the button of an answer. The others are those of the module
+spec.
+
+## 1. What it shows
+
+From the top:
+- **The shell** of every page: the site's name, the switch of language,
+  the switch of theme.
+- **The title and the opening**, `infer.title` and `infer.intro`.
+- **The question**: its heading, a hint when it has one, and its answers
+  as a list of buttons, the pictures first, then the merged answers and
+  "I can't tell" as buttons of words. Each picture is the genotype and
+  seed of `next.pictures` (`inference.md`, "The pictures"), drawn by the
+  site's drawing with the answer's words under it. Only the answers in
+  `next.offered` are shown.
+- **Your answers**: the answers kept, in order, each a button that goes
+  back to its question.
+- **What the coat says so far**: one row per unit, in the order of
+  `REPORT_UNITS`: its name, the status badge of its locus, the short word
+  of its state, the genotypes still possible as the module writes them,
+  and the sentence of the state, with its reason, marks and notes.
+  When the answers leave more than one explanation, the rows are given
+  once per explanation, under a heading each, after a sentence that says
+  nothing a person can see tells them apart.
+- **The last screen**, when `next` is null, in place of the question: a
+  cat that fits the answers with its description, what the coat told,
+  what it could not tell grouped by the reason, what would tell it, what
+  the site does not model, and a button to start again. "Your answers"
+  and the rows stay under it.
+
+**The cat of the last screen** is `cat` of `infer` (`inference.md`,
+section 2): the cat still possible nearest the wild type, by the rules
+of "The pictures", with seed 1. It is
+described by the words of its phenotype class (section 4, "The
+description of a cat"), in the Spanish feminine for a female, with the
+line that it is one cat of those that fit.
+
+**The status badge** of each locus is the one the builder and the gene
+pages show, from `loci.json` and `genetics.json` (`badge.*`): gene and
+variant known, gene known, mapped to a chromosome, or gene and location
+unknown. The
+sex chromosomes have none.
+
+Nothing is exported, and nothing is kept in the address or the
+browser's storage (design, section 11, point 10).
+
+## 2. The states
+
+| state | what the user sees | what they can do |
+|---|---|---|
+| preparing | the opening, question 1 with its two pictures, its buttons not yet pressable, and `infer.preparing`; the rows all "not asked yet". The tables are made one piece per frame, about a third of a second on the owner's Mac (design, section 6) | read |
+| first open | question 1, "Is your cat white all over?", with a white cat and a brown mackerel tabby; every row "not asked yet" | answer |
+| a white cat | after "white all over": the eyes; then sex and hair. O, A, B, D, I, T, Ti and Sp "hidden" by W, each row saying so | answer, change an answer |
+| white or albino | after "white all over" and "both blue": two explanations, `infer.explanations.whiteOrAlbino`, and the rows under "If it is white because of W" and "If it is albino" | answer, change |
+| "I can't tell" to question 1 | three explanations; no question of the colour is asked, only the sex and the hair; in the coloured explanation B, D and the others are "you could not tell", naming question 1 | answer, change |
+| masked | a black cat: T, Ti and Sp "hidden" by a/a; a red cat: B "hidden" by orange, with its mark "inferred" | answer, change |
+| uncertain | a cat with about half white: KIT "the looks overlap", S/S, S/w⁺ or S/w<sup>g</sup>, with the reason and the mark that the ranges are illustrative; a red cat with white roots: A "the looks overlap" | answer, change |
+| a tortoiseshell male | after "male" and "in patches": the sex chromosomes XXY, O O/o/Y, and the note on chimeras | answer, change |
+| the last screen | the cat that fits, what the coat told, what it could not, what would tell it, what the site does not model, "Start with another cat" | change an answer, start again |
+| changing an answer | the student presses an answer of "Your answers": that question comes back with the other answers kept where they still allow a cat; the rows follow | answer |
+| narrow | at 320 CSS pixels, two pictures to a row; the colour, six pictures, in three rows; the rows of the units one under another | as above |
+| the other language | every text in Spanish or English; a female's cat on the last screen in the Spanish feminine | as above |
+| error | none a user can reach: the page takes nothing from the address, and every answer offered allows a cat (`inference.md`, section 4). A defect, a seed search that fails, shows the site's message for a defect | — |
+
+## 3. What it reads and keeps
+
+The page keeps, once: the list of answers, and the tables once made
+(`docs/architecture.md`, invariant 3). The tables are the same for every
+student and never change, so keeping them stores nothing the user
+chose. Everything else is made from the list on each change: `infer`
+gives the explanations, their rows and the next question with its
+pictures; `withAnswer` gives the new list when an answer is pressed. The
+page makes the pieces of `TABLE_PIECES` one per frame with `makePiece`
+after it first shows, and `tablesFrom` when all are made.
+
+It calls `reactionNorm`, `phenotype` and `phenotypeClass` for each
+picture and for the cat of the last screen, and the site's drawing for
+each, one per frame as they come into view (design, section 10). It
+reads `phenotype.json` through the core alone.
+
+## 4. Its words
+
+Every text in `src/data/i18n/infer.json`, both languages in each entry,
+but those said to move to shared files below. `{…}` is a value filled
+in. A genotype is written by the site's one component for alleles, with
+superscripts, c<sup>s</sup>, and the dash of the module spec as an en
+dash, B/– (`.claude/skills/coding/i18n.md`, "The notation"). A term in
+`{term:…}` opens its definition from the glossary. The names of the
+loci are `locus.*.label` of `genetics.json`: "C (colour)" in English,
+"C (color)" in Spanish.
+Spanish uses « » for a quotation, English “ ”.
+
+### The page
+
+| key | es | en |
+|---|---|---|
+| `infer.title` | Del pelaje a los genes | From coat to genes |
+| `infer.intro` | Mira a tu gato, o una foto suya, y responde lo que ves. Tras cada respuesta verás qué dice el pelaje de su {term:genotype} en cada locus, y qué no puede decir, y por qué. Que el pelaje no baste para saber todo el genotipo es parte de lo que se aprende aquí. | Look at your cat, or a photo of it, and answer what you see. After each answer you will see what the coat says of its {term:genotype} at each locus, and what it cannot say, and why. That the coat is not enough to know the whole genotype is part of what you learn here. |
+| `infer.preparing` | Preparando las preguntas… | Preparing the questions… |
+| `infer.cannotTell` | No sabría decirlo | I can't tell |
+| `infer.answers.heading` | Tus respuestas | Your answers |
+| `infer.answers.item` | {question}: {answer} | {question}: {answer} |
+| `infer.answers.change` | Cambiar tu respuesta a «{question}»: {answer} | Change your answer to “{question}”: {answer} |
+| `infer.units.heading` | Lo que el pelaje dice hasta ahora | What the coat says so far |
+| `infer.unit.complement` | Cromosomas sexuales | Sex chromosomes |
+
+`infer.answers.item` is what the button shows, `infer.answers.change`
+its name for a screen reader. `{question}` is the short name of the
+question, below.
+
+### The questions and their answers
+
+Each question has a heading, a short name for "Your answers" and the
+rows, and a hint where one helps. Sources are those of the design,
+section 2, and of `inference.md`, section 1, for each answer.
+
+**1. White all over** (`white`). Sources: research 2.1 rows 1 and 2;
+11.3 KIT and C.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.white.heading` | ¿Tu gato es blanco del todo? | Is your cat white all over? |
+| `infer.q.white.short` | blanco del todo | white all over |
+| `infer.q.white.hint` | Mira todo el pelaje: la cabeza, la cola y las patas. | Look at the whole coat: the head, the tail and the paws. |
+| `infer.a.white.white` | Sí, todo blanco | Yes, white all over |
+| `infer.a.white.notWhite` | No, tiene algo de color | No, it has some colour |
+
+**2. The eyes of a white cat** (`eyes`). Sources: research 2.1 row 1;
+table 2.2; 11.3 C, "cat, from a review" [R12].
+
+| key | es | en |
+|---|---|---|
+| `infer.q.eyes.heading` | ¿De qué color tiene los ojos? | What colour are its eyes? |
+| `infer.q.eyes.short` | los ojos | the eyes |
+| `infer.q.eyes.hint` | En un gato blanco, los ojos pueden decir algo de un locus que el blanco oculta en el pelo. | In a white cat, the eyes can tell something of a locus that the white hides in the coat. |
+| `infer.a.eyes.bothBlue` | Los dos azules | Both blue |
+| `infer.a.eyes.odd` | Uno azul y el otro no | One blue, the other not |
+| `infer.a.eyes.neitherBlue` | Ninguno azul: dorados, verdes o cobrizos | Neither blue: gold, green or copper |
+
+**3. The sex** (`sex`). No pictures: the drawing does not show the sex.
+Source: `docs/architecture.md`, section 2; research 4.2.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.sex.heading` | ¿Es hembra o macho? | Is it female or male? |
+| `infer.q.sex.short` | el sexo | the sex |
+| `infer.q.sex.hint` | El dibujo no muestra el sexo, así que esta pregunta no tiene imágenes. | The drawing does not show the sex, so this question has no pictures. |
+| `infer.a.sex.female` | Hembra ♀ | Female ♀ |
+| `infer.a.sex.male` | Macho ♂ | Male ♂ |
+
+The symbols ♀ and ♂ are hidden from screen readers, which read the
+word.
+
+**4. The orange** (`orange`). Sources: research 1.2 O [R1, R2]; 4.2.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.orange.heading` | ¿Dónde tiene el pelo rojo o crema? | Where is its coat red or cream? |
+| `infer.q.orange.short` | el rojo | the red |
+| `infer.q.orange.hint` | Los genetistas llaman naranja a este color: el rojo de un gato atigrado rojo, o el crema, su versión diluida. | Geneticists call this colour orange: the red of a red tabby, or cream, its dilute version. |
+| `infer.a.orange.none` | En ninguna parte | Nowhere |
+| `infer.a.orange.full` | Por todo el cuerpo: es rojo o crema | All over: it is red or cream |
+| `infer.a.orange.patches` | En manchas, junto a manchas de otro color: es carey, o calicó si además tiene blanco | In patches, beside patches of another colour: a tortoiseshell, or a calico if it also has white |
+
+**5. The points** (`points`). Source: research table 2.2, the contrast
+of the points and the colour of the eyes of each class.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.points.heading` | ¿Tiene la cara, las orejas, las patas y la cola más oscuras que el cuerpo? | Are its face, ears, paws and tail darker than its body? |
+| `infer.q.points.short` | las puntas | the points |
+| `infer.a.points.full` | No: el mismo color en todo el cuerpo | No: the same colour all over the body |
+| `infer.a.points.sepia` | Apenas un poco más oscuras, ojos dorados, como un burmés | Only a little darker, gold eyes, as in a Burmese |
+| `infer.a.points.mink` | Algo más oscuras, ojos aguamarina, como un tonquinés | Somewhat darker, aqua eyes, as in a Tonkinese |
+| `infer.a.points.point` | Mucho más oscuras, ojos azules, como un siamés | Much darker, blue eyes, as in a Siamese |
+| `infer.a.points.minkOrSepia` | Algo más oscuras, y no sé si como un tonquinés o como un burmés | Somewhat darker, and I can't tell whether as in a Tonkinese or a Burmese |
+| `infer.a.points.sepiaOrNone` | Quizá un poco más oscuras: no sé si como un burmés o nada | Perhaps a little darker: I can't tell whether as in a Burmese or not at all |
+
+**6. The colour** (`colour`), the one grid. Sources: research 1.1; 1.2
+B; 3.2, the colour letters of EMS; 10.6; 11.3 B, D and O; 2.1 row 11
+and executive summary, item 17, for the dark brown of black on points.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.colour.heading` | ¿De qué color es? | What colour is it? |
+| `infer.q.colour.short` | el color | the colour |
+| `infer.q.colour.hint` | Los colores intensos son negro, chocolate y canela; los diluidos, más claros y apagados, son azul, lila y <en>fawn</en>. | The dense colours are black, chocolate and cinnamon; the dilute ones, paler and greyer, are blue, lilac and fawn. |
+| `infer.q.colour.hint.full` | El rojo es el color intenso; el crema, su versión diluida, más clara. | Red is the dense colour; cream, its dilute version, is paler. |
+| `infer.q.colour.hint.patches` | Mira las manchas que no son rojas ni crema: su color decide también el de las otras. | Look at the patches that are not red or cream: their colour decides the others' too. |
+| `infer.q.colour.hint.points` | En un gato con puntas, mira el color de las puntas. El negro se ve en ellas marrón muy oscuro. | On a cat with points, look at the colour of the points. Black looks very dark brown on them. |
+| `infer.a.colour.black` | Negro | Black |
+| `infer.a.colour.blue` | Azul (gris) | Blue (grey) |
+| `infer.a.colour.chocolate` | Chocolate | Chocolate |
+| `infer.a.colour.lilac` | Lila (gris rosado) | Lilac (pinkish grey) |
+| `infer.a.colour.cinnamon` | Canela | Cinnamon |
+| `infer.a.colour.fawn` | <en>Fawn</en> (beis rosado) | Fawn (pinkish beige) |
+| `infer.a.colour.red` | Rojo | Red |
+| `infer.a.colour.cream` | Crema | Cream |
+| `infer.a.colour.patches` | {colour} y {orange} | {colour} and {orange} |
+
+On a coat with orange patches each answer is `infer.a.colour.patches`,
+with `{colour}` the answer's colour and `{orange}` red after a dense
+colour, cream after a dilute one: "Azul y crema" / "Blue and cream". The
+hint is `.full` on a coat orange all over, `.patches` on a tortoiseshell,
+`.points` on a coat with points, and the plain one otherwise; a
+tortoiseshell with points gets `.patches` and `.points` one after the
+other.
+
+**7. Tabby or one colour** (`tabby`). Sources: research 11.3 A [R13];
+11.3 A and I [R12]; 9.6.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.tabby.heading` | ¿Es atigrado o de un solo color? | Is it a tabby, or one colour? |
+| `infer.q.tabby.short` | atigrado o liso | tabby or one colour |
+| `infer.q.tabby.hint` | Un atigrado tiene rayas, motas o pelos con bandas de color, como los de un conejo. | A tabby has stripes, spots, or hairs banded in colour like a rabbit's. |
+| `infer.q.tabby.hint.patches` | Mira las manchas que no son rojas ni crema: en las rojas se ve siempre el dibujo. | Look at the patches that are not red or cream: the red ones always show a pattern. |
+| `infer.q.tabby.hint.points` | Mira las puntas: un gato con puntas atigradas es un <en>lynx point</en>. | Look at the points: a cat with striped points is a lynx point. |
+| `infer.a.tabby.tabby` | Atigrado: rayas, motas o pelos con bandas | Tabby: stripes, spots or banded hairs |
+| `infer.a.tabby.oneColour` | De un solo color, sin dibujo | One colour, with no pattern |
+| `infer.a.tabby.shaded` | Blanco o plateado, con solo la punta del pelo oscura: sombreado o chinchilla | White or silver, with only the tips of the hairs dark: shaded or chinchilla |
+
+`.patches` is the hint on a tortoiseshell, `.points` on a coat with
+points. "Lynx point" is CFA's word, "tabby point" FIFe's and GCCF's
+(research, executive summary, item 19); the hint uses CFA's, kept in
+English in both languages.
+
+**8. The pattern** (`pattern`). Sources: research 2.1 row 5; 1.2 Ti and
+Sp; 11.3 T, Ti and Sp [R13, R14, R16].
+
+| key | es | en |
+|---|---|---|
+| `infer.q.pattern.heading` | ¿Qué dibujo tiene? | Which pattern does it have? |
+| `infer.q.pattern.short` | el dibujo | the pattern |
+| `infer.q.pattern.hint.orangePatches` | Mira las manchas rojas o crema: en ellas se ve el dibujo. | Look at the red or cream patches: the pattern shows there. |
+| `infer.a.pattern.mackerel` | Rayado: rayas finas y paralelas, como un tigre | Mackerel: thin parallel stripes, like a tiger's |
+| `infer.a.pattern.blotched` | Clásico: grandes remolinos en los costados | Classic: large swirls on the sides |
+| `infer.a.pattern.spotted` | Moteado: motas por el cuerpo | Spotted: spots over the body |
+| `infer.a.pattern.ticked` | <en>Ticked</en>: sin rayas en el cuerpo, cada pelo con bandas | Ticked: no stripes on the body, each hair banded |
+| `infer.a.pattern.tickedResidual` | <en>Ticked</en>, con barras en las patas y la cola | Ticked, with bars on the legs and tail |
+| `infer.a.pattern.mackerelOrSpotted` | Rayas rotas en trozos: rayado o moteado, no sé cuál | Stripes broken into bars: mackerel or spotted, I can't tell which |
+
+`.orangePatches` is the hint on a tortoiseshell a/a, whose pattern shows
+in its orange patches alone.
+
+**9. The roots of the hair** (`roots`). Sources: research 1.2 I; 2.1
+row 7; 3.1, cameo; executive summary, item 16.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.roots.heading` | ¿Tiene blanca la base del pelo? | Are the roots of its hairs white? |
+| `infer.q.roots.short` | la base del pelo | the roots of the hair |
+| `infer.q.roots.hint` | Separa el pelo del lomo con los dedos y mira junto a la piel. Un gato plateado, o un humo, tiene la base del pelo blanca. | Part the fur on its back with your fingers and look next to the skin. A silver cat, or a smoke, has white roots. |
+| `infer.a.roots.white` | Sí: la base es blanca o plateada | Yes: the roots are white or silvery |
+| `infer.a.roots.notWhite` | No: el pelo tiene color hasta la piel | No: the hair is coloured down to the skin |
+
+**10. The white** (`whiteSpotting`). Sources: research 1.2 KIT; 3.2,
+EMS 01 to 04; 4.5 [R18]; 11.2 KIT [R17]; 12, Birman and Ragdoll.
+
+| key | es | en |
+|---|---|---|
+| `infer.q.whiteSpotting.heading` | ¿Cuánto blanco tiene? | How much white does it have? |
+| `infer.q.whiteSpotting.short` | el blanco | the white |
+| `infer.q.whiteSpotting.hint` | Si el blanco forma un dibujo con nombre, un medallón en el pecho, un esmoquin, una máscara, cuenta solo cuánto blanco hay: aquí no se modela dónde está. | If the white makes a shape with a name, a locket on the chest, a tuxedo, a mask, count only how much white there is: where it lies is not modelled here. |
+| `infer.a.whiteSpotting.none` | Nada de blanco | No white at all |
+| `infer.a.whiteSpotting.paws` | Solo las patas blancas, como guantes o calcetines | White paws only, like gloves or socks |
+| `infer.a.whiteSpotting.little` | Un poco: en el pecho, la tripa o una mancha en la garganta | A little: on the chest, the belly, or a spot on the throat |
+| `infer.a.whiteSpotting.half` | Más o menos la mitad, como un bicolor | About half, as in a bicolour |
+| `infer.a.whiteSpotting.mostly` | Casi todo blanco, con color en la cabeza y la cola, como un arlequín o un van | Mostly white, with colour on the head and tail, as in a harlequin or a van |
+
+**11. The hair** (`hair`). Sources: research 1.2 L; 11.2 L [R21].
+
+| key | es | en |
+|---|---|---|
+| `infer.q.hair.heading` | ¿Tiene el pelo corto o largo? | Is its hair short or long? |
+| `infer.q.hair.short` | el pelo | the hair |
+| `infer.a.hair.short` | Corto | Short |
+| `infer.a.hair.long` | Largo | Long |
+
+### The rows of the units
+
+Each row has the unit's name, the short word of its state, the
+genotypes still possible, and the sentence of its state. `{genotype}`
+is the written set, its parts joined by "o" / "or": "C/– o
+c<sup>b</sup>/–".
+
+| key | es | en |
+|---|---|---|
+| `infer.state.notYetAsked` | aún no preguntado | not asked yet |
+| `infer.state.notYetAsked.text` | Lo dirá «{question}». | “{question}” will tell. |
+| `infer.state.known` | conocido | known |
+| `infer.state.known.text` | {genotype} | {genotype} |
+| `infer.state.oneAllele` | un alelo conocido | one allele known |
+| `infer.state.oneAllele.text` | {genotype}. Un alelo {term:dominant} se ve sea cual sea el otro, así que el pelaje no dice cuál es el otro; la raya ocupa su lugar. | {genotype}. A {term:dominant} allele shows whatever its partner is, so the coat cannot say what the partner is; the dash stands for it. |
+| `infer.state.oneAllele.pairs` | {genotype}. Los dos llevan el mismo alelo {term:dominant}, y el pelaje no dice cuál es el otro. | {genotype}. Both carry the same {term:dominant} allele, and the coat cannot say what the other is. |
+| `infer.state.hidden` | oculto | hidden |
+| `infer.state.hidden.text` | Oculto por {term:epistasis}: {causes}. | Hidden by {term:epistasis}: {causes}. |
+| `infer.state.overlap` | los aspectos se solapan | the looks overlap |
+| `infer.state.overlap.text` | {genotype}. {reason} | {genotype}. {reason} |
+| `infer.state.couldNotTell` | no pudiste decirlo | you could not tell |
+| `infer.state.couldNotTell.text` | {genotype}. Respondiste «No sabría decirlo» a «{question}»; otra mirada al gato puede responderlo. | {genotype}. You answered “I can't tell” to “{question}”; another look at the cat may answer it. |
+| `infer.state.couldNotTell.shaded` | {genotype}. Respondiste «sombreado o chinchilla», y este sitio no modela las puntas oscuras del pelo, así que no puede decir el dibujo. | {genotype}. You answered “shaded or chinchilla”, and this site does not model the dark tips of the hair, so it cannot tell the pattern. |
+
+`.oneAllele.pairs` is used when the set is written as pairs, not with a
+dash: S/w⁺ o S/w<sup>g</sup>. A unit `couldNotTell` after `shaded` uses
+`.couldNotTell.shaded`.
+
+**The causes of a hiding**, `{causes}`, joined by "; ". Each names the
+locus that hides and how:
+
+| key | es | en | source |
+|---|---|---|---|
+| `infer.cause.kit` | W en <gene>KIT</gene> impide que las células de pigmento lleguen a la piel, y el pelaje es blanco digan lo que digan los demás loci | W at <gene>KIT</gene> keeps the pigment cells from reaching the skin, so the coat is white whatever the other loci say | research 11.3 KIT [R17], shown in cats |
+| `infer.cause.albino` | c/c en C no fabrica tirosinasa, la enzima que inicia los dos pigmentos, y el gato es albino | c/c at C makes no tyrosinase, the enzyme that starts both pigments, so the cat is albino | research 11.3 C [R8] |
+| `infer.cause.solidHidesPattern` | a/a en A oculta el dibujo donde el pelo no es rojo: las rayas están, pero negro sobre negro | a/a at A hides the pattern where the coat is not red: the stripes are there, but black on black | research 11.3 A [R13], shown in cats |
+| `infer.cause.orangeHidesB` | el naranja oculta B: B solo cambia el pigmento oscuro, y un gato todo rojo fabrica pigmento rojo | orange hides B: B changes only the dark pigment, and a cat red all over makes red pigment | research 11.3 O, cat, inferred |
+| `infer.cause.orangeHidesA` | el naranja oculta A: actúa después de la señal del agutí, así que en un gato todo rojo A no cambia nada | orange hides A: it acts after the agouti signal, so on a cat red all over A changes nothing | research 11.3 O [R2, R28], shown in cats |
+| `infer.cause.tickedHidesT` | Ti<sup>A</sup>/Ti<sup>A</sup> oculta T: el rayado o el clásico solo se ven en un gato sin <en>ticked</en> | Ti<sup>A</sup>/Ti<sup>A</sup> hides T: mackerel or classic shows only on a cat that is not ticked | research 11.3 T [R14], stated |
+| `infer.cause.tickedHidesSp` | Ti<sup>A</sup>/Ti<sup>A</sup> oculta Sp | Ti<sup>A</sup>/Ti<sup>A</sup> hides Sp | research 11.3 Ti, classical, UNVERIFIED |
+| `infer.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti⁺ deja solo barras en las patas y la cola, que este sitio dibuja iguales sea cual sea {locus} | Ti<sup>A</sup>/Ti⁺ leaves only bars on the legs and tail, which this site draws alike whatever {locus} is | research 2.1 row 5, assumed |
+| `infer.cause.blotchedHidesSp` | el atigrado clásico oculta Sp: este sitio supone que Sp solo rompe en motas las rayas del rayado | classic tabby hides Sp: this site assumes that Sp only breaks the stripes of a mackerel tabby into spots | research 11.4 Sp; 1.2 Sp, assumed |
+
+`{locus}` is the row's locus, T or Sp.
+
+**The reasons the looks overlap**, `{reason}`:
+
+| key | es | en | source |
+|---|---|---|---|
+| `infer.reason.whiteAmount` | La cantidad de blanco depende en parte del azar y de genes que no modelamos: con una copia de S el gato suele tener menos blanco que con dos, pero los dos grupos se solapan mucho. | The amount of white depends partly on chance and on genes we don't model: with one copy of S a cat usually has less white than with two, but the two groups overlap widely. | research 4.5 [R18]; 11.2 KIT [R17] |
+| `infer.reason.paws` | Unas patas blancas pueden ser guantes, w<sup>g</sup>/w<sup>g</sup> como en el sagrado de Birmania, o un poco de blanco por S, como en el ragdoll <en>mitted</en>. | White paws can be gloves, w<sup>g</sup>/w<sup>g</sup> as in the Birman, or a little white from S, as in the mitted Ragdoll. | research 12, Birman and Ragdoll; 3.2, EMS 04 |
+| `infer.reason.whiteEyes` | En un gato blanco por W, que los ojos sean azules depende en parte del azar; c<sup>s</sup>/c<sup>s</sup> y c<sup>s</sup>/c los hacen siempre azules, y c<sup>b</sup>/c<sup>s</sup>, aguamarina. | In a cat white by W, whether the eyes are blue is partly chance; c<sup>s</sup>/c<sup>s</sup> and c<sup>s</sup>/c always make them blue, and c<sup>b</sup>/c<sup>s</sup> aqua. | research 2.1 row 1; 11.3 C [R12]; 11.2 KIT [R17] |
+| `infer.reason.merged` | Elegiste una respuesta que junta dos imágenes que un gato real puede hacer parecer iguales. | You chose an answer that joins two pictures a real cat can make look alike. | design, section 2, "Look-alikes" |
+| `infer.reason.silverOrSmoke` | En un gato rojo o crema con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales. | On a red or cream cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike. | research, executive summary, item 16 |
+| `infer.reason.albinoAndW` | Un gato albino es blanco lleve o no W en <gene>KIT</gene>, así que su pelaje no dice si lo lleva. | An albino cat is white whether or not it carries W at <gene>KIT</gene>, so its coat cannot say which. | research 2.1 rows 1 and 2; `cross.md`, its Open 1 decided |
+| `infer.reason.sameLook` | Estos genotipos dan gatos que se ven iguales. | These genotypes give cats that look the same. | — |
+
+**The marks**, a sentence each, after the state's sentence:
+
+| key | es | en | source |
+|---|---|---|---|
+| `infer.mark.inferred` | Se deduce de lo que se sabe; nadie lo ha comprobado comparando gatos. | Inferred from what is known; nobody has checked it by comparing cats. | research 11, the labels |
+| `infer.mark.classical` | Viene de estudios de cría clásicos, anteriores al ADN. | It comes from classical breeding studies, made before DNA. | research 11.3 Ti |
+| `infer.mark.unverified` | Ninguna fuente lo demuestra. | No source shows it. | research 11.5 |
+| `infer.mark.stated` | La fuente lo afirma sin dar el recuento de gatos que lo muestre. | The source states it without the count of cats that would show it. | research 11.3 T |
+| `infer.mark.assumed` | Lo supone este sitio para poder dibujar el gato. | This site assumes it, so as to draw the cat. | research 2.1 row 5; 11.4 Sp |
+| `infer.mark.breedersModel` | Que un gato con las patas blancas por S sea S/w⁺ es el modelo de los criadores, no un resultado: no está comprobado. | That a mitted cat with S is S/w⁺ is the breeders' model, not a finding: it has not been checked. | research 12, Ragdoll, UNVERIFIED |
+| `infer.mark.fromReview` | Que <gene>TYR</gene>, el locus C, decida los ojos bajo W viene de una revisión, no de un recuento de gatos. | That <gene>TYR</gene>, the C locus, sets the eyes under W comes from a review, not from a count of cats. | research 11.3 C [R12] |
+| `infer.mark.suggested` | Los datos lo sugieren, pero no comparan directamente W/W con W/w⁺. | The data suggest it, but do not compare W/W with W/w⁺ directly. | research 11.2 KIT [R17] |
+
+The four marks of an assumption, `dominanceAssumed`, `pairAssumed`,
+`dosageUnshown` and `whiteOverlaps`, keep the cross's words, which say
+nothing of kittens, moved to the shared file (below).
+
+**The notes**:
+
+| key | es | en | source |
+|---|---|---|---|
+| `infer.note.sWithoutWhite` | Casi siempre: en un estudio, 3 de 96 gatos con S no tenían nada de blanco. | Almost always: in one study, 3 of 96 cats with S had no white at all. | research 11.2 KIT [R17] |
+| `infer.note.mostMalesXY` | La mayoría de los machos son XY. | Most males are XY. | research 4.2; design, section 11, point 5 |
+| `infer.note.tortieMale` | Un macho carey necesita dos X distintos. En este modelo es XXY; en los gatos reales la mayoría son {term:chimera:plural} XX/XY: de 11 machos carey estudiados, 6 eran quimeras o mosaicos y 2 eran XXY. | A tortoiseshell male needs two different X chromosomes. In this model he is XXY; in real cats most are XX/XY {term:chimera:plural}: of 11 tortoiseshell males studied, 6 were chimeras or mosaics and 2 were XXY. | research 4.2 [R25] |
+| `infer.note.eyeOdds` | El otro alelo de W no se ve en el pelo; solo cambia la probabilidad de que los ojos sean azules. | W's other allele does not show in the coat; it changes only the odds of blue eyes. | research 11.2 KIT [R17], with the mark `suggested` |
+
+### The explanations
+
+| key | es | en |
+|---|---|---|
+| `infer.explanations.intro` | Tus respuestas encajan con más de una explicación, y nada de lo que se ve las distingue. | Your answers fit more than one explanation, and nothing a person can see tells them apart. |
+| `infer.explanations.whiteOrAlbino` | Puede ser blanco por W en <gene>KIT</gene> o albino por c/c en C: unos ojos azules encajan con los dos. | It can be white because of W at <gene>KIT</gene>, or albino because of c/c at C: blue eyes fit both. |
+| `infer.explanation.white` | Si es blanco por W en <gene>KIT</gene> | If it is white because of W at <gene>KIT</gene> |
+| `infer.explanation.albino` | Si es albino, por c/c en C | If it is albino, because of c/c at C |
+| `infer.explanation.coloured` | Si su pelaje tiene color | If its coat has colour |
+
+`.whiteOrAlbino` follows the intro when the explanations are white and
+albino alone. Sources: research 2.1 rows 1 and 2; 11.3 C.
+
+### The last screen
+
+| key | es | en |
+|---|---|---|
+| `infer.last.heading` | Lo que el pelaje dice, y lo que no puede decir | What the coat tells, and what it cannot |
+| `infer.last.cat` | Un gato que encaja con tus respuestas: {description}. Tu gato puede ser distinto en lo que no se preguntó, como el color de los ojos. | A cat that fits your answers: {description}. Yours may differ in what was not asked, such as the colour of its eyes. |
+| `infer.last.told` | Lo que el pelaje dijo | What the coat told |
+| `infer.last.toldItem` | {unit}: {genotype} | {unit}: {genotype} |
+| `infer.last.couldNot` | Lo que el pelaje no puede decir, y por qué | What the coat cannot tell, and why |
+| `infer.last.epistasis` | Ocultos por {term:epistasis} | Hidden by {term:epistasis} |
+| `infer.last.dominance` | Ocultos por la dominancia | Hidden by dominance |
+| `infer.last.dominance.text` | En {loci} se ve un alelo {term:dominant}; el otro, el que ocupa la raya, no se ve. | At {loci} a {term:dominant} allele shows; the other, the one the dash stands for, does not. |
+| `infer.last.overlap` | Aspectos que se solapan | Looks that overlap |
+| `infer.last.couldNotTell` | Lo que no pudiste decir | What you could not tell |
+| `infer.last.couldNotTell.text` | {loci}: otra mirada al gato puede decirlo. | {loci}: another look at the cat may tell. |
+| `infer.last.learnMore` | Para saber más | To learn more |
+| `infer.last.learnMore.cross` | Las crías de un cruce muestran alelos que el padre o la madre ocultan. | The kittens of a cross show alleles that a parent hides. |
+| `infer.last.learnMore.crossLink` | Probar un cruce | Try a cross |
+| `infer.last.learnMore.dna` | Donde se conoce la variante de ADN de cada alelo, en {loci}, el genotipo puede leerse en el ADN del gato. | Where the DNA variant of each allele is known, at {loci}, the genotype can be read from the cat's DNA. |
+| `infer.last.outside` | Lo que este sitio no modela | What this site does not model |
+| `infer.last.outside.intro` | Todo esto vale dentro de los once loci de este sitio. Un gato real puede llevar genes que no modelamos: | All of this holds within this site's eleven loci. A real cat can carry genes we don't model: |
+| `infer.last.outside.spotting` | manchas blancas sin S: en un estudio, 1 de 94 gatos con manchas blancas no llevaba S; | white spotting without S: in one study, 1 of 94 white-spotted cats did not carry S; |
+| `infer.last.outside.silver` | gatos plateados sin las variantes que busca la prueba comercial de plateado; | silver cats without the variants the commercial silver test looks for; |
+| `infer.last.outside.rosettes` | las rosetas de un bengalí; | the rosettes of a Bengal; |
+| `infer.last.outside.tipping` | las puntas oscuras del pelo de un sombreado o un chinchilla, que podría explicar otro gen, <gene>CORIN</gene>; | the dark tips of a shaded or chinchilla cat, which another gene, <gene>CORIN</gene>, may explain; |
+| `infer.last.outside.chimera` | un macho carey que es una quimera y no XXY; | a tortoiseshell male that is a chimera, not XXY; |
+| `infer.last.outside.whiteShape` | dónde está el blanco, un medallón o un esmoquin: aquí solo cuenta cuánto hay; | where the white lies, a locket or a tuxedo: here only how much there is counts; |
+| `infer.last.outside.eyes` | el color de los ojos de un gato con color, que depende de muchos genes; | the eye colour of a coloured cat, which depends on many genes; |
+| `infer.last.outside.warmth` | lo cálido que es el rojo de su pelo, que también depende de muchos genes. | how warm the red of its coat is, which also depends on many genes. |
+| `infer.last.again` | Empezar con otro gato | Start with another cat |
+
+The sources: `.cat`, `docs/specs/core/phenotype.md`, section 1 (the
+eyes where no locus decides); `.learnMore.cross`, research 11.3 (the
+teaching lines of O and T, "its tortoiseshell sisters would show it",
+"shows only in its non-ticked kittens"); `.learnMore.dna`, `loci.json`,
+the loci whose status is gene and variant known, today O, A, B, C, D, T,
+Ti, KIT and L (research 1.1); `.outside.spotting`, research 1.2 KIT
+[R17]; `.outside.silver`, research 1.2 I [R12]; `.outside.rosettes`,
+research 12, Bengal; `.outside.tipping`, research 9.6, where the wide
+band is "the classical explanation", "a hypothesis"; `.outside.chimera`,
+research 4.2; `.outside.eyes`, research table 2.2, "polygenic";
+`.outside.warmth`, research 7, problem 12.
+
+**What the coat told** lists the units `known` and `oneAllele` of the one
+explanation, or of each. **What it could not tell** lists the others
+under the four headings, each unit once, with the heading of its state:
+under "Hidden by epistasis", one line per cause, `infer.last.cause.*`
+with `{loci}` the loci it hides, then its marks; under "Hidden by
+dominance", the loci in `oneAllele`; under "Looks that overlap", each
+unit with its reason; under "What you could not tell", the loci in
+`couldNotTell`. A heading with nothing under it is left out.
+
+| key | es | en |
+|---|---|---|
+| `infer.last.cause.kit` | W en <gene>KIT</gene> oculta {loci}: un gato blanco tiene un genotipo de color completo, pero ninguna célula de pigmento llega a su piel para mostrarlo. | W at <gene>KIT</gene> hides {loci}: a white cat has a full colour genotype, but no pigment cells reach its skin to show it. |
+| `infer.last.cause.albino` | c/c en C oculta {loci}: un albino tiene un genotipo de color como cualquier gato, pero no puede fabricar pigmento para mostrarlo. | c/c at C hides {loci}: an albino has a colour genotype like any other cat, but cannot make pigment to show it. |
+| `infer.last.cause.solidHidesPattern` | a/a oculta {loci}: un gato de un solo color sigue teniendo un genotipo de atigrado; las rayas están, negro sobre negro. | a/a hides {loci}: a cat of one colour still has a tabby genotype; the stripes are there, black on black. |
+| `infer.last.cause.orangeHidesB` | El naranja oculta {loci}: un gato rojo puede llevar chocolate sin mostrarlo; sus hermanas carey lo mostrarían. | Orange hides {loci}: a red cat can carry chocolate without showing it; its tortoiseshell sisters would show it. |
+| `infer.last.cause.orangeHidesA` | El naranja oculta {loci}: actúa después de la señal del agutí, así que un gato rojo muestra sus rayas sea A/– o a/a. | Orange hides {loci}: it acts after the agouti signal, so a red cat shows its stripes whether it is A/– or a/a. |
+| `infer.last.cause.tickedHidesT` | El <en>ticked</en> oculta {loci}: un gato <en>ticked</en> sigue teniendo un genotipo de atigrado, que solo se ve en sus crías sin <en>ticked</en>. | Ticking hides {loci}: a ticked cat still has a tabby genotype, which shows only in its kittens that are not ticked. |
+| `infer.last.cause.tickedHidesSp` | El <en>ticked</en> oculta {loci}. | Ticking hides {loci}. |
+| `infer.last.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti⁺ oculta {loci}: solo deja barras en las patas y la cola. | Ti<sup>A</sup>/Ti⁺ hides {loci}: it leaves only bars on the legs and tail. |
+| `infer.last.cause.blotchedHidesSp` | El atigrado clásico oculta {loci}. | Classic tabby hides {loci}. |
+
+Their sources are those of `infer.cause.*` above, and research 11.3 KIT
+[R12] for `.kit`, 11.3 C for `.albino`, 11.3 A for `.solidHidesPattern`,
+11.3 O for `.orangeHidesB` and `.orangeHidesA`, 11.3 T for
+`.tickedHidesT`, each a teaching line of the research.
+
+### The announcements
+
+Said to a screen reader after each answer, once it has finished what it
+was reading (WCAG 2.2, success criterion 4.1.3).
+
+| key | es | en |
+|---|---|---|
+| `infer.announce.changed` | Ha cambiado: {list}. | Changed: {list}. |
+| `infer.announce.unit` | {unit}, {state} | {unit}, {state} |
+| `infer.announce.next` | Siguiente pregunta: {question} | Next question: {question} |
+| `infer.announce.last` | No quedan preguntas: aquí está lo que el pelaje dice y lo que no puede decir. | No questions are left: here is what the coat tells and what it cannot. |
+| `infer.announce.ready` | Las preguntas están listas. | The questions are ready. |
+
+`{list}` is the units whose state changed, each `infer.announce.unit`
+with the short word of its state, joined by "; ": "Ha cambiado: B (marrón),
+un alelo conocido; D (diluido), un alelo conocido."
+
+### The description of a cat, moved to a shared file
+
+The cat of the last screen is described as the cross describes a class
+by phenotype (`docs/specs/apps/cross/screen.md`, section 4, "The
+phenotype classes"). So the words of the phenotype classes, `cross.pheno.*`
+of `src/data/i18n/cross.json`, and the function that puts them together,
+`phenotypeWords` of `src/apps/cross/crossWords.tsx`, move to the shared
+layers: the words to `src/data/i18n/phenotypeClass.json`, as
+`pheno.*`, and the function to `src/ui/phenotypeWords.tsx`. The cross
+reads them from there, unchanged in English. The four marks of an
+assumption, `cross.mark.dominanceAssumed`, `.pairAssumed`,
+`.dosageUnshown` and `.whiteOverlaps`, move with them, as
+`pheno.mark.*`.
+
+**Spanish describes a female in the feminine.** Each entry whose
+Spanish changes with the sex has a twin with the key ending in
+`.female`, whose English is the same; the function takes the sex, and a
+female, or a class of daughters in the cross, takes the twins:
+
+| key | es, male or unknown | es, female |
+|---|---|---|
+| `pheno.white` | blanco | blanca |
+| `pheno.albino` | albino | albina |
+| `pheno.colour.black` | negro | negra |
+| `pheno.colour.red` | rojo | roja |
+| `pheno.pattern.mackerel` | atigrado rayado | atigrada rayada |
+| `pheno.pattern.blotched` | atigrado clásico | atigrada clásica |
+| `pheno.pattern.spotted` | atigrado moteado | atigrada moteada |
+| `pheno.pattern.ticked` | atigrado <en>ticked</en> | atigrada <en>ticked</en> |
+| `pheno.pattern.tickedResidual` | atigrado <en>ticked</en> con barras en las patas y la cola | atigrada <en>ticked</en> con barras en las patas y la cola |
+| `pheno.silver` | plateado | plateada |
+| `pheno.silverOrSmoke` | plateado o humo | plateada o humo |
+
+The other colours, azul, chocolate, lila, canela, <en>fawn</en>, crema,
+and carey, humo, sepia, <en>mink</en>, colorpoint, are the same in both.
+In `pheno.tortieOrangeOnly`, "solo en las manchas de color {p}", `{p}`
+qualifies "color" and stays masculine: "carey negra y roja, atigrada
+rayada solo en las manchas de color rojo". A cat of unknown sex, when
+the student answered "I can't tell" to the sex, is described in the
+masculine, the Spanish generic. In the cross, the rows "hembra: {d}"
+take the feminine; this changes what the cross shows in Spanish, and
+its screen spec is amended when the move is made.
+
+### The glossary
+
+"genotype" and "phenotype", today in `src/data/i18n/glossary/cross.json`,
+move to `src/data/i18n/glossary.json`, since a second page uses
+"genotype". The page also uses "dominant", "epistasis" and "chimera",
+already there.
+
+## 5. Accessibility
+
+What this screen asks beyond what React Aria gives:
+- **A question is a heading and a list of buttons.** Each answer is a
+  button whose name is the answer's words; the picture inside it is
+  hidden from screen readers, so no answer rests on its picture, nor on
+  its colour (WCAG 2.2, 1.1.1 and 1.4.1). Buttons, not radio buttons: in
+  a group of radio buttons the arrow keys also choose, so a keyboard
+  user would answer with each answer the arrow passed, which a control
+  must not do merely by being reached (3.2.1).
+- **The keyboard.** Tab goes through the answers, then "Your answers",
+  then the rows' terms. Enter or the space bar answers. After an
+  answer, the keyboard's place moves to the next question's heading,
+  or to the last screen's heading; after a button of "Your answers", to
+  the question it goes back to (2.4.3).
+- **Preparing.** While the tables are made, the answers of question 1
+  are shown but cannot be pressed, and `infer.preparing` says why; when
+  they are ready, `infer.announce.ready` is said.
+- **What is announced**, without moving the keyboard's place: the units
+  whose state changed, then the next question, as in section 4 (4.1.3).
+- **A state is said in words**, its short word and its sentence, never
+  by its colour or its place alone (1.4.1). A genotype is read as the
+  site's allele component reads it.
+- **The cat of the last screen** is described in words by
+  `infer.last.cat`; the drawing is hidden from screen readers.
+- **The language**: "<en>…</en>" in a Spanish text is read in English
+  (3.1.2).
+
+## 6. How it is verified
+
+With Playwright, on the built site, in Chromium and WebKit, both
+languages and both themes, as `.claude/skills/coding/testing.md` says:
+a screenshot of each state of section 2, and the narrow width; the
+keyboard alone through the white male of the design's section 5, from
+the first question to the last screen; and the announcements of one
+answer, read from the page's status region. The time of a click and of
+the frames while the tables are made, as `inference.md`, section 4,
+says. A test of the texts checks that every key of this section exists
+in both languages, that each `pheno.*.female` twin has the English of
+its plain entry, and that every `infer.q.*` has its `.heading` and
+`.short`.
+
+## 7. Left for the running application
+
+The layout: whether the rows sit beside the question or under it; the
+size of the pictures, at least 136 CSS pixels wide on a phone (design,
+section 2); the look of the badges of state.
+
+## 8. Decided points
+
+Decided by the session within the design, 3 December 2026:
+1. **Shaded or chinchilla is an answer of words, without a picture.** The
+   site's cat has no tipping to draw, and a picture of a silver tabby or a
+   smoke would show a coat the answer does not mean (design, section 11,
+   point 7, which said "one picture").
+2. **The roots question has pictures, the student's coat with and
+   without silver, and its hint says how to part the fur.** The design
+   asked for "a picture of how to part the fur", which would need
+   artwork the site does not have; the words carry it.
+3. **The last screen draws one cat that fits**, described by the words
+   of its phenotype class, so that a student sees the coat the answers
+   say; it is the cat nearest the wild type, and the sentence says the
+   student's cat may differ.
+4. **A male is shown as XY**, with the note "Most males are XY.", as the
+   owner decided on 3 December 2026 (design, section 11, point 5).
+
+## 9. Open points
+
+None. The genetics of the page is settled by the design's decisions of
+3 December 2026; what is open in the research is shown with its mark.
+
+## 10. Not in this spec
+
+- How the narrowing is computed, and every fact of genetics behind the
+  states: `docs/specs/core/inference.md`.
+- The weights of the amount of white: `docs/specs/core/phenotype.md`,
+  section 8.
+- A link with the answers: not now (design, section 11, point 10).
+- Questions on parents, kittens and breed: left out by the owner
+  (design, section 2).
+- Deafness: not a trait of the coat, and a student cannot test it
+  (design, section 2).
