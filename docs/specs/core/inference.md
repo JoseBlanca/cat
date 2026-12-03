@@ -17,7 +17,15 @@ that, the same day, after two spec-reviewers and two first-readers; a
 draft before that. Section 2's comment on `hiddenBy` was made exact
 on 3 December 2026, after the code review of work package 2: an
 allele hidden by dominance names its locus's causes where they act, and
-the field is empty only for an allele that shows everywhere. It
+the field is empty only for an allele that shows everywhere. Revised
+on 3 December 2026 after the code review of work package 3: each
+question has its subject, the units it asks about, apart from the units
+its table reads, and the question a state names is read from the
+subjects; a unit is also `notYetAsked` when a question still to come
+would change whether it is hidden; `couldNotTell` says whether the
+answer was "I can't tell" or `shaded`; a picture's seed follows the
+answers about chance already kept; the order of a written set is that
+of the class list; and the pieces hold at most 1,200 combinations. It
 develops the design
 [`docs/designs/genotype-finder.md`](../../designs/genotype-finder.md),
 approved by the owner on 3 December 2026, whose terms it uses: section
@@ -89,7 +97,14 @@ invariant 10), and the tests compare every answer with every genotype
 Eleven questions, in this order, the order G′ of the design (section
 4). For each, the coats on which its subject is **visible**, read from
 the phenotype class, the units its answers read, and the answers a cat
-gives, as a set, since chance can let one genotype give several. A cat
+gives, as a set, since chance can let one genotype give several. The
+units a question **reads** are those its answers depend on, which its
+table holds; its **subject** is the units it asks about, which a state
+names it for (below): `white`, C and KIT; `eyes`, C; `sex`, the
+complement and O; `orange`, O; `points`, C; `colour`, B and D; `tabby`,
+A and I; `pattern`, T, Ti and Sp; `roots`, I; `whiteSpotting`, KIT;
+`hair`, L. The sex states and C and KIT are read by many questions only
+to know whether their subject is visible, and are not their subject. A cat
 on which the subject is not visible gives no answer but "I can't tell".
 The sources of each mapping are those of the design, section 2, and are
 written in the code beside each rule, as the class tables of `loci.ts`
@@ -191,16 +206,17 @@ The state of a unit in an explanation is the first of these that holds:
 
 | state | when |
 |---|---|
-| `notYetAsked` | some answer offered by a question still to come, applied alone to the present state, would change the unit's set in this explanation, or drop the explanation; it names the first question still to come, in the order, that reads the unit, or else the first that would change it. `preparing()` follows the same rule |
+| `notYetAsked` | some answer offered by a question still to come, applied alone to the present state, would change the unit's set in this explanation, change whether the locus is `hidden` in it, or drop the explanation; it names the first question still to come and not skipped, in the order, whose subject is the unit, or else the first that would change it. So A of a red cat before the roots is `notYetAsked`, naming `roots`, since its answer `notWhite` would hide A (`orangeHidesA`) and `white` would leave its looks overlapping (`silverOrSmoke`). `preparing()` follows the same rule |
 | `hidden` | in every cat still possible in this explanation, no allele of the locus shows: every answer of `allelesInView` has `shows` false and `actsOnEyes` false. Never for the complement |
 | `known` | one genotype is still possible at the unit |
 | `oneAllele` | more than one genotype, all of one class of dominance, all carrying one allele, the others hidden by dominance: B/– for black |
 | `overlap`, by an answer | more than one class still possible, and an answer kept that reads the unit gives a reason for it (below) |
-| `couldNotTell` | the student answered "I can't tell", or `shaded`, to a question that reads the unit, or to a question that such a question depends on; it names that question |
+| `couldNotTell` | the student answered "I can't tell", or `shaded`, to a question whose subject is the unit, or to a question that such a question depends on; it names the first question whose subject is the unit that was so answered, or else the first, in the order, that such a question depends on; and it says whether the answer was "I can't tell" or `shaded`. After orange "I can't tell" and colour "I can't tell", B and D name `colour` |
 | `overlap` | more than one class still possible, by the reasons below read from the phenotype class |
 
 The **genotypes** of a unit are every pair of the classes still
-possible, in order of dominance; of the complement, the complements of
+possible, the classes in the order of their class list in `loci.ts`
+and the pairs of a class in order of dominance; of the complement, the complements of
 the sex states; of O, the alleles of O of each sex state, written O/o,
 o/Y, O/o/Y. They are given with every state but `hidden`, so that the
 screen can write them.
@@ -214,7 +230,8 @@ c<sup>s</sup>/c<sup>s</sup> and c<sup>s</sup>/c. A dash never joins two
 classes, since a student reads x/– as dominance: S/S, S/w⁺ and
 S/w<sup>g</sup> are written as three pairs, S being incompletely
 dominant, and sepia with mink as c<sup>b</sup>/c<sup>b</sup>,
-c<sup>b</sup>/c<sup>s</sup> and c<sup>b</sup>/c. The other pairs are
+c<sup>b</sup>/c and c<sup>b</sup>/c<sup>s</sup>, sepia's pairs before
+mink's in the class list. The other pairs are
 written one by one. The core gives the parts, a dash or a pair; the
 screen writes them.
 
@@ -299,10 +316,14 @@ after "colourpoint" the picture of `blue` is a blue point, and after
 "no orange" the picture of `paws` is a cat with gloves and no other
 white.
 
-The seed is 1, but for an answer about what chance draws, an amount of
-white or an outcome of the eyes under W, where it is the first seed from
-1 whose cat, by `phenotype`, falls in that answer: its grade's class for
-names, or its eyes' outcome. Every browser draws the same picture
+The seed is the first from 1 whose cat, by `phenotype`, agrees with
+every answer kept about chance, an amount of white and the eyes of a
+white cat, as the last screen's cat does (below), and, for an answer
+about what chance draws itself, an amount of white or an outcome of the
+eyes under W, falls in that answer: its grade's class for names, or its
+eyes' outcome. So after "both blue" the pictures of the hair have both
+eyes blue, and after "mostly white" the pictures of the hair are mostly
+white. Where chance draws nothing the answers speak of, the seed is 1. Every browser draws the same picture
 (`docs/architecture.md`, invariant 4). The search stops at seed 1,000
 and throws, a defect: with the weights of `phenotype.md`, section 8, the
 smallest share of an answer in a class allowed to give it is 4%, so the
@@ -318,7 +339,7 @@ with gold eyes. The same cap holds.
 answers: question 1 with its two pictures, made from that question's
 table alone, 25 combinations of C and KIT, made at once in well under a
 millisecond, and every unit `notYetAsked`, naming the first question
-that reads it.
+whose subject it is.
 
 ### The tables, made after the page shows
 
@@ -343,7 +364,9 @@ the wild type elsewhere. The units each locus's hiding reads:
 
 Made at once they take about 25 ms in Node, over 50 ms on a school
 laptop (design, section 6), so the work is cut into pieces of at most
-2,400 combinations, which the page makes one per frame after it shows.
+1,200 combinations, which the page makes one per frame after it shows:
+at 2,400 the longest piece took 13.8 ms in Node, cold, on the owner's
+Mac, about 83 ms six times slower.
 Each piece is pure; the tables are put together from all of them.
 
 ## 2. The TypeScript interface
@@ -436,7 +459,7 @@ export type UnitState =
   | { readonly kind: "hidden"; readonly by: readonly HidingCause[] }
   | { readonly kind: "known"; readonly written: readonly Written[] }
   | { readonly kind: "oneAllele"; readonly written: readonly Written[] }
-  | { readonly kind: "couldNotTell"; readonly question: QuestionId; readonly written: readonly Written[] }
+  | { readonly kind: "couldNotTell"; readonly question: QuestionId; readonly because: "cannotTell" | "shaded"; readonly written: readonly Written[] }
   | { readonly kind: "overlap"; readonly reasons: readonly OverlapReason[]; readonly written: readonly Written[] };
 
 export interface UnitReport {
@@ -476,7 +499,7 @@ export type NextQuestion = {
 The tables and the inference.
 
 ```ts
-/** One piece of the work of making the tables, at most 2,400 combinations. */
+/** One piece of the work of making the tables, at most 1,200 combinations. */
 export interface TablePiece { readonly id: string }
 export const TABLE_PIECES: readonly TablePiece[];
 export interface PieceResult { readonly id: string }   // opaque beyond its id
@@ -564,7 +587,11 @@ answers kept, and each explanation equals the product of its sets.
 
 **The states against a full search** (`test:full`): at every point of
 that tree, a unit is `notYetAsked` exactly when some sequence of the
-questions still to come, asked in order, changes its set. If this fails
+questions still to come, asked in order, changes its set, changes
+whether it is hidden, or drops its explanation; and the question it
+names is the first asked somewhere below that point whose subject is
+the unit, or else the first whose answer changes the unit somewhere
+below. If this fails
 for the one-question look-ahead of section 1, the look-ahead is replaced
 by a search over those sequences, and the click is timed again.
 
@@ -574,12 +601,23 @@ answer of any earlier question gives a list that is itself a point of
 the tree, so the checks above cover it. The case the spec review found
 on 3 December 2026 is one row: female, `patches`, `black`, tabby "I
 can't tell", `mackerel`, then orange changed to "I can't tell": the
-walk no longer reaches `pattern`, so `mackerel` is dropped.
+walk no longer reaches `pattern`, so `mackerel` is dropped. A list
+`withAnswer` makes holds the answer it was given.
 
 **The look-ahead**, one row each: after orange "I can't tell" and
 `colour` not yet answered, A and T are `notYetAsked`; after `white` "I
 can't tell", B is `couldNotTell` in the coloured explanation; at first
-open every unit is `notYetAsked`. **The precedence of the states**:
+open every unit is `notYetAsked`. **The question a state names**, one row each, added after the code
+review of 3 December 2026: after "white all over", C and KIT name
+`eyes` and `white` no longer, C `eyes` and KIT settled; after `shaded`,
+no unit names `roots`; a red male before the roots: A `notYetAsked`,
+naming `roots`, and no reason `silverOrSmoke`; orange "I can't tell"
+then colour "I can't tell": B and D `couldNotTell`, naming `colour`,
+because of "I can't tell"; after `shaded`, A `couldNotTell`, naming
+`tabby`, because of `shaded`. **The pictures after an answer about
+chance**: after "both blue", the pictures of the hair have both eyes
+blue; after "mostly", the pictures of the hair are mostly white.
+**The precedence of the states**:
 orange "I can't tell", `black`, tabby `tabby`, `mackerelOrSpotted`
 gives Sp `overlap`, `merged`, not `couldNotTell`. **The cat of the last
 screen**: a white cat answered `bothBlue` is drawn with both eyes blue;
