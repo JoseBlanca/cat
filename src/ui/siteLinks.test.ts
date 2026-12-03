@@ -29,27 +29,27 @@ describe("the links to the gene pages", () => {
   // Vitest gives BASE_URL "/" and not the base of vite.config.ts; the
   // site's base is set here, as the build sets it.
   beforeEach(() => {
-    vi.stubEnv("BASE_URL", "/cat_coat/");
+    vi.stubEnv("BASE_URL", "/cat/");
     return () => {
       vi.unstubAllEnvs();
     };
   });
 
   test("a locus's page is gene/<LOCUS>/ under the base, with the language", () => {
-    expect(genePageHref("KIT", "es")).toBe("/cat_coat/gene/KIT/?lang=es");
-    expect(genePageHref("Ti", "en")).toBe("/cat_coat/gene/Ti/?lang=en");
-    expect(genePageHref("C", "en")).toBe("/cat_coat/gene/C/?lang=en");
+    expect(genePageHref("KIT", "es")).toBe("/cat/gene/KIT/?lang=es");
+    expect(genePageHref("Ti", "en")).toBe("/cat/gene/Ti/?lang=en");
+    expect(genePageHref("C", "en")).toBe("/cat/gene/C/?lang=en");
   });
 
   test("the index is genes/ under the base, with the language", () => {
-    expect(genesIndexHref("es")).toBe("/cat_coat/genes/?lang=es");
+    expect(genesIndexHref("es")).toBe("/cat/genes/?lang=es");
   });
 
   test("every id of LOCI gives a page whose folder is the id as LOCI writes it", () => {
     for (const locus of LOCI) {
       const path = new URL(genePageHref(locus, "en"), "https://jblanca.net")
         .pathname;
-      expect(path).toBe(`/cat_coat/gene/${locus}/`);
+      expect(path).toBe(`/cat/gene/${locus}/`);
     }
   });
 

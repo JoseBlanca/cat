@@ -38,7 +38,7 @@ shows for the wild type too. It serves the
 cases B1, B2, B3 (the cat alone; the reasons come in piece 2) and B7 of
 [`docs/use-cases.md`](../../../use-cases.md). The page is
 `builder/index.html` with `src/apps/builder/` (`docs/architecture.md`,
-section 7), at `jblanca.net/cat_coat/builder/`.
+section 7), at `jblanca.net/cat/builder/`.
 
 ## The parts it is made of
 

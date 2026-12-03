@@ -83,7 +83,7 @@ for (const language of ["en", "es"] as const) {
       await expect(link).toHaveText(locusLabel(locus, language));
       await expect(link).toHaveAttribute(
         "href",
-        `/cat_coat/gene/${locus}/?lang=${language}`,
+        `/cat/gene/${locus}/?lang=${language}`,
       );
     }
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
@@ -192,7 +192,7 @@ for (const language of ["en", "es"] as const) {
           .getByRole("link", {
             name: genePages["genePages.nav.index"][language],
           }),
-      ).toHaveAttribute("href", `/cat_coat/genes/?lang=${language}`);
+      ).toHaveAttribute("href", `/cat/genes/?lang=${language}`);
       // No level skipped: each heading at most one deeper than the last.
       const levels = await page
         .locator("main")
@@ -285,7 +285,7 @@ for (const language of ["en", "es"] as const) {
     await page
       .getByRole("link", { name: home["home.genes.link"][language] })
       .click();
-    await expect(page).toHaveURL(/\/cat_coat\/genes\/\?lang=/);
+    await expect(page).toHaveURL(/\/cat\/genes\/\?lang=/);
     expect(new URL(page.url()).searchParams.get("lang")).toBe(language);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
   });
@@ -323,7 +323,7 @@ for (const language of ["en", "es"] as const) {
       link.click(),
     ]);
     await opened.waitForLoadState();
-    expect(new URL(opened.url()).pathname).toBe("/cat_coat/gene/C/");
+    expect(new URL(opened.url()).pathname).toBe("/cat/gene/C/");
     expect(new URL(opened.url()).searchParams.get("lang")).toBe(language);
     await expect(
       opened.getByRole("heading", {

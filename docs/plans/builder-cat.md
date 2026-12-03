@@ -1,6 +1,6 @@
 # Plan: the builder's first piece, the cat drawn from its genotype
 
-This piece gives the coat builder its page, at `/cat_coat/builder/`, in
+This piece gives the coat builder its page, at `/cat/builder/`, in
 Spanish and in English. A user chooses the sex-chromosome complement and
 the two alleles of every v1 locus, and sees the cat drawn at once. It
 was started on 1 December 2026, on the branch `builder-cat`, in the

@@ -1,5 +1,5 @@
 /**
- * The page of explanations of the gene pages, at /cat_coat/guide/
+ * The page of explanations of the gene pages, at /cat/guide/
  * (`docs/specs/apps/genes/page.md`, section 12): what every locus page
  * would otherwise repeat, in five sections, each a heading of level 2 with
  * an `id` a link reaches: the two meanings of "gene", how the changes in

@@ -36,7 +36,7 @@ import {
 } from "@playwright/test";
 
 const PORT = 4183;
-const SITE = `http://127.0.0.1:${String(PORT)}/cat_coat/`;
+const SITE = `http://127.0.0.1:${String(PORT)}/cat/`;
 const FRAME = 1000 / 60;
 const RUNS = Number(process.argv[2] ?? "3");
 

@@ -89,7 +89,7 @@ will rely on without checking them again:
    `docs/research/cat-coat-genetics-research.md`, and what the research
    holds uncertain is shown as uncertain.
 7. **A static site, served whole by its host.** No server, no request to
-   another origin, every address relative to the base `/cat_coat/`.
+   another origin, every address relative to the base `/cat/`.
 
 A design is needed when a change:
 

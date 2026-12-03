@@ -59,7 +59,7 @@ for (const language of ["en", "es"] as const) {
       page.getByRole("alert").getByRole("link", {
         name: shell["errorBar.issues.link"][language],
       }),
-    ).toHaveAttribute("href", "https://github.com/JoseBlanca/cat_coat/issues");
+    ).toHaveAttribute("href", "https://github.com/JoseBlanca/cat/issues");
     await expect(
       page.getByRole("button", {
         name: shell["errorBar.copy.label"][language],
@@ -91,7 +91,7 @@ test("an index.html without #root shows the bar, drawn before the entry looks fo
 }) => {
   // The page as served, less the application's element: the entry's
   // lookup of it throws after the bar is drawn.
-  await page.route("**/cat_coat/", async (route) => {
+  await page.route("**/cat/", async (route) => {
     const response = await route.fetch();
     const html = await response.text();
     await route.fulfill({

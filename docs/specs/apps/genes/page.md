@@ -1,8 +1,8 @@
 # Screen spec: the gene pages
 
 The gene pages are a new application of cat_coat: one page per locus,
-eleven in all, at `jblanca.net/cat_coat/gene/<LOCUS>/`, and an index
-of them at `jblanca.net/cat_coat/genes/`. A page sets two things side
+eleven in all, at `jblanca.net/cat/gene/<LOCUS>/`, and an index
+of them at `jblanca.net/cat/genes/`. A page sets two things side
 by side. The **molecular gene** is a stretch of DNA at one place on one
 chromosome, a sequence that can be read and described in one cat. The
 **Mendelian gene** is the Mendelian variation at that place, the
@@ -136,7 +136,7 @@ file stops the build, and a test checks that each file names its own
 entry and has its English title.
 
 **Every link between the site's pages** is built from
-`import.meta.env.BASE_URL`, the site's base `/cat_coat/`, so that the
+`import.meta.env.BASE_URL`, the site's base `/cat/`, so that the
 same build works on the host and under `vite preview`, and carries
 `?lang=` with the page's language (`docs/architecture.md`, section 8).
 
@@ -144,7 +144,7 @@ same build works on the host and under `vite preview`, and carries
 `/gene/KIT/`, `/gene/Ti/`, as the builder writes them (Decision 1).
 GitHub Pages is case-sensitive, so `/gene/c/` is a missing file. The
 site gains its own `404.html` at the base, which GitHub Pages sends for
-any missing address under `/cat_coat/`: its script compares the part
+any missing address under `/cat/`: its script compares the part
 after `/gene/`, or after `/genes/`, the index's address with an id
 typed after it, with the ids of `LOCI` ignoring case, and, when one
 matches, replaces the address with that locus's page, keeping the
@@ -234,8 +234,8 @@ passes 50 ms by a few milliseconds.
   panel does (`genes.md`, `.looks`); a test ties every caption to the
   phenotype it captions (section 8).
 
-**Hard to undo**: the addresses `jblanca.net/cat_coat/genes/` and
-`jblanca.net/cat_coat/gene/<LOCUS>/`, and the redirects of `404.html`
+**Hard to undo**: the addresses `jblanca.net/cat/genes/` and
+`jblanca.net/cat/gene/<LOCUS>/`, and the redirects of `404.html`
 for the wrong case and for retired ids. The data files are read by this
 application alone, and their format can change with it.
 
@@ -281,9 +281,9 @@ repair, which would mean the code writes addresses by hand.
 
 | page | address | its files |
 |---|---|---|
-| the index | `/cat_coat/genes/` | `genes/index.html`, `src/apps/genes/index.tsx` |
-| a locus | `/cat_coat/gene/<LOCUS>/`, `<LOCUS>` one of `O`, `A`, `B`, `C`, `D`, `I`, `T`, `Ti`, `Sp`, `KIT`, `L` | `gene/<LOCUS>/index.html`, `src/apps/genes/loci/<LOCUS>.tsx` |
-| the site's 404 | any missing address under `/cat_coat/` | `404.html` |
+| the index | `/cat/genes/` | `genes/index.html`, `src/apps/genes/index.tsx` |
+| a locus | `/cat/gene/<LOCUS>/`, `<LOCUS>` one of `O`, `A`, `B`, `C`, `D`, `I`, `T`, `Ti`, `Sp`, `KIT`, `L` | `gene/<LOCUS>/index.html`, `src/apps/genes/loci/<LOCUS>.tsx` |
+| the site's 404 | any missing address under `/cat/` | `404.html` |
 
 The language is the site's: the `lang` parameter of the address, then
 the browser's storage, then the browser's languages, then English
@@ -420,7 +420,7 @@ its opening and the list, and the list sits under a heading level 2,
 [`diagram.md`](diagram.md) specifies them. What follows is the index
 before that.
 
-At `/cat_coat/genes/`:
+At `/cat/genes/`:
 - the header, as on a locus page, its link to the index omitted;
 - the heading, level 1, "The genes of the coat" / "Los genes del
   pelaje", and two paragraphs: the two meanings of "gene"
@@ -601,9 +601,9 @@ What these pages ask beyond what React Aria gives, at WCAG 2.2 AA:
   `hiddenBy` line, is made from an id of `LOCI` and `BASE_URL`, and no
   source file writes `gene/` followed by a locus id by hand. The 404's
   function that finds the locus of a wrong address is tested alone:
-  `/cat_coat/gene/c/?lang=es` gives `/cat_coat/gene/C/?lang=es`,
-  `/cat_coat/gene/kit/` gives `/cat_coat/gene/KIT/`,
-  `/cat_coat/genes/C/` gives `/cat_coat/gene/C/`, `/cat_coat/gene/x/`
+  `/cat/gene/c/?lang=es` gives `/cat/gene/C/?lang=es`,
+  `/cat/gene/kit/` gives `/cat/gene/KIT/`,
+  `/cat/genes/C/` gives `/cat/gene/C/`, `/cat/gene/x/`
   gives nothing.
 - **Every caption against its cat**, in Vitest under node, for every
   cat of `drawings.json`, through the chain with its seed. Each `look`
@@ -642,8 +642,8 @@ What these pages ask beyond what React Aria gives, at WCAG 2.2 AA:
   file with `404.html`, as GitHub Pages does, so Playwright serves
   `dist/` with a small static server of the tests that answers a missing
   file with `404.html` and status 404, as GitHub Pages does. Through it:
-  `/cat_coat/gene/kit` and `/cat_coat/gene/kit/?lang=es` arrive at the
-  KIT page, the second in Spanish; `/cat_coat/gene/X/` shows the 404
+  `/cat/gene/kit` and `/cat/gene/kit/?lang=es` arrive at the
+  KIT page, the second in Spanish; `/cat/gene/X/` shows the 404
   page with its links. `vite.config.ts`'s function `page()` gains a case
   for `404.html` at the base, beside `index.html`.
 - **The timings** of the design, on the built site, in WebKit, in
@@ -667,8 +667,8 @@ points on 2 December 2026, with one change to the first. The points of
 the content are in `gene-pages.md`, section 8, numbered on from these.
 
 **Decision 1. The address of a gene page** (hard to undo): one page per
-locus at `/cat_coat/gene/<LOCUS>/`, the id with the capitals the builder
-writes, and the index at `/cat_coat/genes/`, the owner's change to the
+locus at `/cat/gene/<LOCUS>/`, the id with the capitals the builder
+writes, and the index at `/cat/genes/`, the owner's change to the
 recommended `/genes/<LOCUS>/`. The site's 404 sends a wrong case, and
 `/genes/<LOCUS>/`, to the right page. Not taken: the ids in lower case,
 and one page with the locus in the query.
@@ -712,7 +712,7 @@ and the one on epistasis. A student reading two pages read them twice,
 and the locus's own content came after them. They move to one page,
 and each locus page links to it where it needs them.
 
-**The page of explanations**, at `/cat_coat/guide/`, file
+**The page of explanations**, at `/cat/guide/`, file
 `guide/index.html`, entry `src/apps/genes/guide.tsx`; its title
 `How to read the gene pages · Genes · Cat coat genetics`. Under the
 site's header, the heading level 1, then five sections, each a heading
@@ -739,18 +739,18 @@ no cat, so it loads no drawing and no locus data.
   dato", a link to the page of explanations.
 - Item 4: under the table, the explanation of the notation gives way to
   a link, "How the changes in the DNA are named" / "Cómo se nombran los
-  cambios del ADN", to `/cat_coat/guide/#notation`. The notes of the locus stay.
+  cambios del ADN", to `/cat/guide/#notation`. The notes of the locus stay.
 - Item 6: the general paragraph gives way to a link, "Why an allele that
   loses its function is usually recessive" / "Por qué un alelo que
-  pierde su función suele ser recesivo", to `/cat_coat/guide/#dominance`; the
+  pierde su función suele ser recesivo", to `/cat/guide/#dominance`; the
   locus's statements follow.
 - Item 7: the paragraph on epistasis gives way to a link, "How one
   locus hides another" / "Cómo un locus oculta a otro", to
-  `/cat_coat/guide/#epistasis`; the interactions follow.
+  `/cat/guide/#epistasis`; the interactions follow.
 - Item 8 goes. Each statement keeps its marks in words, "[by analogy]",
   which say what they are; the first mark on the page is followed by a
   link, "what the marks mean" / "qué significan las marcas", to
-  `/cat_coat/guide/#certainty`.
+  `/cat/guide/#certainty`.
 - The glossary's popovers are unchanged.
 
 **On the index:** the two meanings of "gene" give way to the same link
@@ -791,10 +791,10 @@ fragment; a link followed in the browser lands on its heading, in view;
 the HTML file and its entry are in `vite.config.ts`'s inputs.
 
 **Decision 13, the address** (hard to undo, as Decision 1 was).
-Decided by the owner on 2 December 2026: `/cat_coat/guide/`, at the
+Decided by the owner on 2 December 2026: `/cat/guide/`, at the
 base of the site, beside the builder, so that the later applications,
 the crosses and the problems, can link to it as well. Not taken:
-`/cat_coat/genes/guide/`, proposed by the session, `/genes/how-to-read/`
+`/cat/genes/guide/`, proposed by the session, `/genes/how-to-read/`
 and `/genes/about/`.
 
 ## 13. Amendment of 2 December 2026: what the code review changed

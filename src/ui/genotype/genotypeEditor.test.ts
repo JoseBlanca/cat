@@ -1050,14 +1050,14 @@ describe("the summary of a gene", () => {
 
   test("its heading is the one link, to the locus's page in the page's language, in a new tab", () => {
     // Vitest gives BASE_URL "/"; the site's base is set as the build sets it.
-    vi.stubEnv("BASE_URL", "/cat_coat/");
+    vi.stubEnv("BASE_URL", "/cat/");
     try {
       drawSummary("C", wildType("XY"));
       const links = container.querySelectorAll("a");
       expect(links).toHaveLength(1);
       const link = container.querySelector("h3 > a");
       expect(link).toBe(links[0]);
-      expect(link?.getAttribute("href")).toBe("/cat_coat/gene/C/?lang=en");
+      expect(link?.getAttribute("href")).toBe("/cat/gene/C/?lang=en");
       expect(link?.getAttribute("target")).toBe("_blank");
       // The heading is announced by the locus's name alone; that the link
       // opens a tab is its description (page.md, section 13).
@@ -1075,7 +1075,7 @@ describe("the summary of a gene", () => {
         }),
       );
       const spanish = container.querySelector("h4 > a");
-      expect(spanish?.getAttribute("href")).toBe("/cat_coat/gene/KIT/?lang=es");
+      expect(spanish?.getAttribute("href")).toBe("/cat/gene/KIT/?lang=es");
       expect(spanish?.getAttribute("aria-label")).toBe("Locus KIT (blanco)");
       expect(
         document.getElementById(spanish?.getAttribute("aria-describedby") ?? "")

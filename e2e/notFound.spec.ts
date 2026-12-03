@@ -30,7 +30,7 @@ test("gene/kit, in lower case and with no last slash, arrives at the KIT page", 
   page,
 }) => {
   await page.goto(onPages("gene/kit"));
-  await expect(page).toHaveURL(/\/cat_coat\/gene\/KIT\/$/);
+  await expect(page).toHaveURL(/\/cat\/gene\/KIT\/$/);
   await expect(
     page.getByRole("heading", { level: 1, name: locusHeading("KIT", "en") }),
   ).toBeVisible();
@@ -40,7 +40,7 @@ test("gene/kit/?lang=es arrives at the KIT page in Spanish", async ({
   page,
 }) => {
   await page.goto(onPages("gene/kit/?lang=es"));
-  await expect(page).toHaveURL(/\/cat_coat\/gene\/KIT\/\?lang=es$/);
+  await expect(page).toHaveURL(/\/cat\/gene\/KIT\/\?lang=es$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(
     page.getByRole("heading", { level: 1, name: locusHeading("KIT", "es") }),
@@ -51,7 +51,7 @@ test("genes/C/, the index's address with an id, arrives at the C page", async ({
   page,
 }) => {
   await page.goto(onPages("genes/C/"));
-  await expect(page).toHaveURL(/\/cat_coat\/gene\/C\/$/);
+  await expect(page).toHaveURL(/\/cat\/gene\/C\/$/);
   await expect(
     page.getByRole("heading", { level: 1, name: locusHeading("C", "en") }),
   ).toBeVisible();
@@ -61,7 +61,7 @@ test("Gene//c/index.html, the folder in capitals, a doubled slash and the file's
   page,
 }) => {
   await page.goto(onPages("Gene//c/index.html?lang=es"));
-  await expect(page).toHaveURL(/\/cat_coat\/gene\/C\/\?lang=es$/);
+  await expect(page).toHaveURL(/\/cat\/gene\/C\/\?lang=es$/);
   await expect(
     page.getByRole("heading", { level: 1, name: locusHeading("C", "es") }),
   ).toBeVisible();
@@ -74,7 +74,7 @@ for (const language of ["en", "es"] as const) {
   }) => {
     const response = await page.goto(onPages(`gene/X/?lang=${language}`));
     expect(response?.status()).toBe(404);
-    await expect(page).toHaveURL(/\/cat_coat\/gene\/X\//);
+    await expect(page).toHaveURL(/\/cat\/gene\/X\//);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     await expect(page).toHaveTitle(notFound["notFound.title"][language]);
     await expect(
@@ -88,20 +88,17 @@ for (const language of ["en", "es"] as const) {
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: notFound["notFound.home"][language] }),
-    ).toHaveAttribute("href", `/cat_coat/?lang=${language}`);
+    ).toHaveAttribute("href", `/cat/?lang=${language}`);
     await expect(
       page.getByRole("link", { name: notFound["notFound.builder"][language] }),
-    ).toHaveAttribute("href", `/cat_coat/builder/?lang=${language}`);
+    ).toHaveAttribute("href", `/cat/builder/?lang=${language}`);
     const index = page.getByRole("link", {
       name: notFound["notFound.index"][language],
     });
-    await expect(index).toHaveAttribute(
-      "href",
-      `/cat_coat/genes/?lang=${language}`,
-    );
+    await expect(index).toHaveAttribute("href", `/cat/genes/?lang=${language}`);
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
     await index.click();
-    await expect(page).toHaveURL(/\/cat_coat\/genes\/\?lang=/);
+    await expect(page).toHaveURL(/\/cat\/genes\/\?lang=/);
     // The index's diagram, a box per locus, each with its link.
     await expect(page.locator("main figure [data-locus] a")).toHaveCount(11);
   });

@@ -206,7 +206,7 @@ followed by `playwright test` in the three engines. All of them run for
 every change to the code or to the data; a change to documents alone
 needs none. The build is in the list because it is what finds a page, an
 asset or an import that the bundler cannot resolve under the base
-`/cat_coat/`, which neither the type check nor the unit tests load. The
+`/cat/`, which neither the type check nor the unit tests load. The
 tests in a browser run for a change to `src/core` too, because the core
 reaches the screens; `testing.md` says how. A change to a text runs them
 too: the tests of `i18n.md` that every key exists in both languages are

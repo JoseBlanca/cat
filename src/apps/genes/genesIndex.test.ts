@@ -60,7 +60,7 @@ let announcer = createAnnouncer();
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal("IntersectionObserver", SilentObserver);
-  vi.stubEnv("BASE_URL", "/cat_coat/");
+  vi.stubEnv("BASE_URL", "/cat/");
   downloadFailed = false;
   announcer = createAnnouncer();
   container = document.createElement("div");
@@ -220,11 +220,11 @@ describe("the index, first open", () => {
       ).toEqual([
         [
           text("geneDiagram.toMarks", language),
-          `/cat_coat/guide/?lang=${language}#certainty`,
+          `/cat/guide/?lang=${language}#certainty`,
         ],
         [
           genePages["genePages.guide.link"][language],
-          `/cat_coat/guide/?lang=${language}`,
+          `/cat/guide/?lang=${language}`,
         ],
       ]);
     },
@@ -317,7 +317,7 @@ describe("the index, first open", () => {
       drawIndex(language);
       expect(boxes().map((box) => linkOf(box).getAttribute("href"))).toEqual(
         ["KIT", "O", "C", "B", "D", "Ti", "T", "Sp", "A", "I", "L"].map(
-          (locus) => `/cat_coat/gene/${locus}/?lang=${language}`,
+          (locus) => `/cat/gene/${locus}/?lang=${language}`,
         ),
       );
       expect(countState(text("geneDiagram.hidden", language))).toBe(0);

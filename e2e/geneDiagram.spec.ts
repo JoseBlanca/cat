@@ -178,8 +178,8 @@ for (const language of ["en", "es"] as const) {
         `link ${locus}`,
         ...Array<string>(locus === "O" ? 1 : 2).fill(`toggle ${locus}`),
       ]),
-      `link /cat_coat/guide/?lang=${language}#certainty`,
-      `link /cat_coat/guide/?lang=${language}`,
+      `link /cat/guide/?lang=${language}#certainty`,
+      `link /cat/guide/?lang=${language}`,
     ]);
   });
 

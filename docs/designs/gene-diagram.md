@@ -1,7 +1,7 @@
 # Design: the index of the gene pages as a diagram of how the genes act
 
 This design decides how the index of the gene pages, at
-`jblanca.net/cat_coat/genes/`, becomes a diagram of the order in which
+`jblanca.net/cat/genes/`, becomes a diagram of the order in which
 the coat genes act, with the builder's genotype toggles and a small cat
 beside it, and each locus marked when it is hidden in that cat. It
 decides two things: how the diagram is drawn, and where the answer to
@@ -55,7 +55,7 @@ used:
   hatching cover half its box, and it says in which patches;
 - a **mark** is the gene pages' word, in brackets, for how sure a
   statement is (`gene-pages.md`, section 3; explained to the reader at
-  `/cat_coat/guide/#certainty`). This design uses five: **[inferred]**,
+  `/cat/guide/#certainty`). This design uses five: **[inferred]**,
   it fits the data on cats but nobody measured it; **[classical breeding
   data]**, from breeding studies made before DNA; **[not confirmed]**,
   no source shows it; **[an assumption of this site]**, assumed so as to
@@ -93,7 +93,7 @@ Words of the web:
   allele "in this cat, hidden", from `allelesInView`, not from a new
   rule.
 - Each locus in the diagram is a link to its gene page,
-  `/cat_coat/gene/<LOCUS>/`.
+  `/cat/gene/<LOCUS>/`.
 - The list of the gene pages, which the index shows today, stays under
   the diagram, for screen readers, the keyboard and narrow screens.
   **Changed by the owner on 2 December 2026**, after seeing the index
@@ -452,7 +452,7 @@ lanes in another order, in VoiceOver on Safari.
 ## 7. What is hard to undo
 
 Nothing that leaves the site. The address of the index stays
-`/cat_coat/genes/`; the placement of the loci is a data file read by
+`/cat/genes/`; the placement of the loci is a data file read by
 this page alone; the new fields of `allelesInView` are read by the
 core's callers in this repository. The words that teach the order of
 action are what a teacher may copy into a class, which is why the foot

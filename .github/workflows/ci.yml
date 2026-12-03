@@ -3,7 +3,7 @@
 # the flows in the three engines and the full run of the chain among them.
 # A push to main, once all passed, also publishes dist/ to GitHub Pages,
 # which serves it at
-# https://jblanca.net/cat_coat/ (docs/architecture.md, section 7). So a push
+# https://jblanca.net/cat/ (docs/architecture.md, section 7). So a push
 # to main is a release, made only on the owner's order.
 #
 # The actions are pinned to their major version, the latest released on

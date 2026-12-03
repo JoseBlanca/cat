@@ -176,7 +176,7 @@ on an iPad is out of its reach.
 
 The flows run against the site as GitHub Pages will serve it: built by
 `vite build` into `dist/`, and served by `vite preview` under the same
-base path, `/cat_coat/`. The development server does things the built
+base path, `/cat/`. The development server does things the built
 site does not, it serves the sources one by one and rewrites them on the
 fly, so a flow that passes against it can still fail on the real site;
 an asset of the artwork or a path that forgot the base are the usual
@@ -187,7 +187,7 @@ cases.
 import { defineConfig, devices } from "@playwright/test";
 
 const running = process.env.BASE_URL; // a server already running, or the deployed site
-const preview = "http://localhost:4173/cat_coat/";
+const preview = "http://localhost:4173/cat/";
 
 export default defineConfig({
   testDir: "e2e",
@@ -329,13 +329,13 @@ same change.
 ### The running application, during development
 
 `npm run dev` starts Vite's development server at
-`http://localhost:5173/cat_coat/`, which updates the page in the browser
+`http://localhost:5173/cat/`, which updates the page in the browser
 on every save. A person at the browser uses it directly.
 
 A session has no browser to look at, so it starts the server in the
 background, waits until `curl -s -o /dev/null -w "%{http_code}"` on that
 address gives 200, and runs the screens against it with no build:
-`BASE_URL=http://localhost:5173/cat_coat/ npx playwright test
+`BASE_URL=http://localhost:5173/cat/ npx playwright test
 --project=screens`. It stops the server when it is done. For a quick
 look at one state, a Playwright test of its own in `e2e/scratch.spec.ts`,
 never committed, can open the page, act, and save one screenshot.
@@ -400,10 +400,10 @@ On a push to `main`, when all of them passed:
 
 The repository's Pages are set to deploy from GitHub Actions, once, in
 its settings, by the owner. The site is then served at
-`https://jblanca.net/cat_coat/`, since the owner's user site,
+`https://jblanca.net/cat/`, since the owner's user site,
 `joseblanca.github.io`, has the custom domain `jblanca.net`, and a
 project site of the same account is served under it at the name of its
-repository; GitHub's own address, `https://joseblanca.github.io/cat_coat/`,
+repository; GitHub's own address, `https://joseblanca.github.io/cat/`,
 answers with a redirect there. That is how popnei_web's first deploy
 reached `https://jblanca.net/popnei_web/` on 24 September 2026, which
 its report recorded, and the redirect was seen again on 1 December 2026.
@@ -412,7 +412,7 @@ for a domain of its own; and a rename of the repository changes the
 address and the base of `vite.config.ts` together.
 
 After the first deploy, and after a deploy that changed how the site is
-built: the flows run against the deployed site, `BASE_URL=https://jblanca.net/cat_coat/
+built: the flows run against the deployed site, `BASE_URL=https://jblanca.net/cat/
 npx playwright test --project=chromium --project=webkit`, and `curl -sI`
 on GitHub's address shows the 301 to `jblanca.net`.
 

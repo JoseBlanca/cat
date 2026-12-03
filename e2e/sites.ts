@@ -28,8 +28,8 @@ export const PAGES_PORT = portOf("PAGES_PORT", 4174);
 export const RUNNING = process.env["BASE_URL"];
 
 /** The built site under vite preview. */
-export const PREVIEW_SITE = `http://localhost:${String(PREVIEW_PORT)}/cat_coat/`;
+export const PREVIEW_SITE = `http://localhost:${String(PREVIEW_PORT)}/cat/`;
 
 /** The site whose missing addresses get the site's 404, as on GitHub Pages. */
 export const PAGES_SITE =
-  RUNNING ?? `http://localhost:${String(PAGES_PORT)}/cat_coat/`;
+  RUNNING ?? `http://localhost:${String(PAGES_PORT)}/cat/`;

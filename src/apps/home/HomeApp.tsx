@@ -13,7 +13,7 @@ interface HomeAppProps {
 }
 
 /**
- * The home page of the site, at /cat_coat/: the site's name in the page's
+ * The home page of the site, at /cat/: the site's name in the page's
  * language, and a link to each application, and to the gene pages, with
  * what each does.
  */

@@ -12,7 +12,7 @@ a spec-reviewer and a first-reader. The owner decided every point of
 section 8 the same day: r and the rounding of linked results, the mark
 of small expected counts, the χ² test computed by the page behind a
 button, no cross in a link until the builder's link has its format, and
-the address `/cat_coat/cross/`. It revises sections 1, 2, 5, 6, 7, 12,
+the address `/cat/cross/`. It revises sections 1, 2, 5, 6, 7, 12,
 14 and 15 of [`docs/architecture.md`](../architecture.md), listed in
 section 6 below; those revisions were made there on approval.
 **Amended on 2 December 2026, after the owner tried the page**,
@@ -389,7 +389,7 @@ A cross in a link comes with the builder's link, one format for both,
 once that format's spec is written (decided by the owner on 2 December
 2026, section 8, decision 8).
 
-The address is `jblanca.net/cat_coat/cross/` (decided by the owner on 2
+The address is `jblanca.net/cat/cross/` (decided by the owner on 2
 December 2026, section 8, decision 9).
 
 ## 3. The invariants
@@ -438,7 +438,7 @@ Revised on 3 December 2026 for section 9.
 
 ## 5. What is hard to undo
 
-- The address `/cat_coat/cross/` (section 8, decision 9).
+- The address `/cat/cross/` (section 8, decision 9).
 - The order of the 22 draws per kitten: a change gives another sample
   for a seed. While no link carries a seed, nothing outside the page
   depends on it.
@@ -528,7 +528,7 @@ each as recommended; these were the open points of the revised draft:
 - **Decision 8, a cross in a link.** Not in this version: a teacher
   cannot yet send a cross. It is added with the builder's link, one
   format for both, once that format's spec is written.
-- **Decision 9, the address** `/cat_coat/cross/`, as the architecture
+- **Decision 9, the address** `/cat/cross/`, as the architecture
   foresaw and in English like `/builder/` and `/genes/`. Not taken:
   `/cruce/` and `/crosses/`. It is hard to undo once teachers link to
   it.

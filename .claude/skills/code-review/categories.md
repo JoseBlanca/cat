@@ -373,7 +373,7 @@ what the floor has is read in the compatibility table of MDN.
   reads only as an attribute.
 - The Playwright tests of the change pass in Chromium, Firefox and
   WebKit.
-- Every file the site loads is served by the site, under `/cat_coat/`.
+- Every file the site loads is served by the site, under `/cat/`.
   `grep` for `http://`, `https://` and addresses starting with `/` in
   `src/`, the HTML and the CSS, and run the application with a listener
   on the requests of Playwright: a request to another origin, a font, a

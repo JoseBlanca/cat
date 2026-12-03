@@ -139,7 +139,7 @@ sample counted beside it; a cross of more than 16 classes as a file to
 download. The cases C1 to C4 were approved by the owner on 2 December
 2026 ([`docs/designs/cross-simulator.md`](designs/cross-simulator.md),
 [`docs/specs/apps/cross/screen.md`](specs/apps/cross/screen.md)), and
-built the same day on the branch `crosses`, at `/cat_coat/cross/`
+built the same day on the branch `crosses`, at `/cat/cross/`
 ([`docs/plans/cross-simulator.md`](plans/cross-simulator.md)); amended
 the same day after the owner tried the page, revised 2 December 2026,
 and approved by the owner on 3 December 2026.

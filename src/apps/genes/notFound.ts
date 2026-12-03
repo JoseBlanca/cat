@@ -1,6 +1,6 @@
 /**
  * The script of the site's 404, 404.html, which GitHub Pages sends for
- * any missing address under /cat_coat/ (`docs/specs/apps/genes/page.md`,
+ * any missing address under /cat/ (`docs/specs/apps/genes/page.md`,
  * the design). An address that names a gene page with the wrong case, or
  * under the index's address, is replaced by the locus's page, its query
  * and its fragment kept; any other gets a short page, in the site's

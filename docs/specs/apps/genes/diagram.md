@@ -1,6 +1,6 @@
 # Screen spec: the index of the gene pages as a diagram of how the genes act
 
-The index of the gene pages, at `jblanca.net/cat_coat/genes/`, gains a
+The index of the gene pages, at `jblanca.net/cat/genes/`, gains a
 diagram of the order in which the coat genes act: KIT first, over two
 lanes, the pattern and the pigment, each locus a link to its page. Beside
 it are the builder's genotype toggles and a small cat, and a locus that
@@ -75,7 +75,7 @@ this spec reads alone, in the order they are used:
   words name the patches;
 - a **mark** is the gene pages' word, in brackets, for how sure a
   statement is (`gene-pages.md`, section 3), explained to the reader on
-  the page of explanations, at `/cat_coat/guide/#certainty`. Eight are
+  the page of explanations, at `/cat/guide/#certainty`. Eight are
   used here: [inferred], it fits the data on cats but nobody measured
   it; [classical breeding data], from breeding studies made before DNA;
   [not confirmed], no source shows it; [an assumption of this site],
@@ -117,7 +117,7 @@ say.
    the coat genes act", its lanes' headings level 3, and the lines under
    it, as section 1 says.
 5. **The note at the foot**, then the link "What the marks mean" to
-   `/cat_coat/guide/#certainty`, then the link to the page of
+   `/cat/guide/#certainty`, then the link to the page of
    explanations, "How to read this page: …" (`genePages.guide.link`).
 
 Removed: the paragraph on what a page holds (`genePages.index.intro`);
@@ -276,7 +276,7 @@ download of the index keep their budgets, 50 ms and 200 KB.
 
 1. The header, the heading level 1, and the index's opening as
    `page.md`, section 12, on the branch `gene-pages`, leaves it: the
-   link to the page of explanations, `/cat_coat/guide/`
+   link to the page of explanations, `/cat/guide/`
    (`genePages.guide.link`), where the two meanings of "gene" were, and
    the paragraph on what a page holds (`genePages.index.intro`).
 2. **The diagram's section**, under a heading level 2, "How the genes
@@ -315,7 +315,7 @@ whose mechanism is proposed; the foot note; and a locus hidden by a
 hiding the research does not show in cats (section 3, "The marks of a
 hiding"), in its box and in the announcement. The first mark on the
 page, the one of KIT's stage, is followed by the link "what the marks
-mean" (`genePages.guide.toMarks`) to `/cat_coat/guide/#certainty`, as on
+mean" (`genePages.guide.toMarks`) to `/cat/guide/#certainty`, as on
 a locus page (`page.md`, section 12); no legend is on the index.
 
 The first cat is the builder's first: XY and the wild type at every
@@ -394,7 +394,7 @@ both, on a narrow one a single arrow runs down. The width at
 which the grid turns is found in the running application.
 
 Each **locus** is one box, the whole box a link to
-`genePageHref(locus, language)`, `/cat_coat/gene/<LOCUS>/?lang=<language>`,
+`genePageHref(locus, language)`, `/cat/gene/<LOCUS>/?lang=<language>`,
 in the same tab, as the site's own links are (`page.md`, section 7).
 The box shows, on three lines: the locus's label of `genetics.json`,
 "B (brown)"; its gene in italics, *TYRP1*, or "gene unknown" for I and
@@ -714,7 +714,7 @@ section 3). `{W}`, `{c}`, `{cs}`, `{cb}` are the alleles in their
 notation. The meaning of
 the marks is on the page of explanations, not on the index:
 `{toMarks}` is the link "what the marks mean" / "qué significan las
-marcas" (`genePages.guide.toMarks`) to `/cat_coat/guide/#certainty`,
+marcas" (`genePages.guide.toMarks`) to `/cat/guide/#certainty`,
 after the first mark of the page, KIT's stage. Sources: research 11.2,
 KIT, for `{proposal}`; research 2.1, row 1, and
 `genotype-and-reaction-norm.md`, section 5, point 4, for
@@ -733,9 +733,9 @@ What this page asks beyond React Aria's controls and the rules of `page.md`,
 section 7, at WCAG 2.2 AA:
 
 - **The order of the keyboard** (2.4.3): the header; the link to the
-  page of explanations, `/cat_coat/guide/`; the toggles, as in the
+  page of explanations, `/cat/guide/`; the toggles, as in the
   builder; in the diagram, the link "what the marks mean" after KIT's
-  stage, to `/cat_coat/guide/#certainty`, then the loci's links in the
+  stage, to `/cat/guide/#certainty`, then the loci's links in the
   order of action, KIT; Ti, T, Sp; A, O, C, B, D; I, L; then the list's
   links. The cat takes no focus.
 - **What a screen reader hears** (1.3.1): the figure, named by its
@@ -817,8 +817,8 @@ section 7, at WCAG 2.2 AA:
   W/w<sup>+</sup> c<sup>b</sup>/c<sup>b</sup> and not for c/c, and under
   W/w<sup>+</sup> c<sup>s</sup>/c the cat's eyes are blue and C shows; the line
   on the two reasons shows for W/w<sup>+</sup> c/c alone; the first
-  mark, KIT's, is followed by the link to `/cat_coat/guide/#certainty`,
-  and the opening has the link to `/cat_coat/guide/` and no paragraph on
+  mark, KIT's, is followed by the link to `/cat/guide/#certainty`,
+  and the opening has the link to `/cat/guide/` and no paragraph on
   the two meanings of "gene"; B's box under O/Y says "[inferred]"; a
   failed load of the drawing's code leaves the cat's place with its
   name and the line `geneDiagram.catFailed`, and the diagram still

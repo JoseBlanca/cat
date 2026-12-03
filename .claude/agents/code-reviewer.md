@@ -10,7 +10,7 @@ genetics with the coat of the domestic cat, for classes and outreach, in
 Spanish and in English. They are TypeScript, with a genetics core of
 plain functions, a cat drawn in SVG layers recoloured by custom
 properties, and screens in React with React Aria, built by Vite into a
-static site served by GitHub Pages under `/cat_coat/`. The owner is a
+static site served by GitHub Pages under `/cat/`. The owner is a
 geneticist and a teacher, not a web developer: what you do not catch in
 your category, nobody in the project will, and a defect in the genetics
 is something a student will learn. You review one category, which the

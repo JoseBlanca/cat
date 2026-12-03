@@ -1,5 +1,5 @@
 /**
- * The index of the gene pages, at /cat_coat/genes/
+ * The index of the gene pages, at /cat/genes/
  * (`docs/specs/apps/genes/page.md`, sections 3 and 12;
  * `docs/specs/apps/genes/diagram.md`, with its amendment of 2 December
  * 2026): the header, the heading and the line on how to change an

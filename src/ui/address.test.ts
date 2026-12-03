@@ -9,7 +9,7 @@ import { ADDRESS_REWRITE_INTERVAL_MS, createAddressWriter } from "./address.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
-  window.history.replaceState(null, "", "/cat_coat/?v=1");
+  window.history.replaceState(null, "", "/cat/?v=1");
 });
 
 afterEach(() => {
@@ -21,7 +21,7 @@ describe("the writer of the address", () => {
   test("sets a parameter at once, keeping the others, in place of the current entry", () => {
     const length = window.history.length;
     createAddressWriter().setParameter("lang", "es");
-    expect(window.location.pathname).toBe("/cat_coat/");
+    expect(window.location.pathname).toBe("/cat/");
     expect(window.location.search).toBe("?v=1&lang=es");
     expect(window.history.length).toBe(length);
   });

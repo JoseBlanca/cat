@@ -1,6 +1,6 @@
 # Plan: the index of the gene pages as a diagram of how the genes act
 
-This piece turns the index of the gene pages, `/cat_coat/genes/`, into
+This piece turns the index of the gene pages, `/cat/genes/`, into
 a page where a student changes the alleles of a cat with the builder's
 toggles, sees the cat, and sees, in a diagram of the order in which the
 loci act, which loci that cat hides, per kind of patch on a
@@ -11,7 +11,7 @@ spec is [`docs/specs/apps/genes/diagram.md`](../specs/apps/genes/diagram.md),
 and its design [`docs/designs/gene-diagram.md`](../designs/gene-diagram.md),
 both approved by the owner on 2 December 2026. Written on 2 December
 2026, on the branch `gene-diagram`, rebased on `main`, which has the
-gene pages, the page of explanations at `/cat_coat/guide/`, the builder's
+gene pages, the page of explanations at `/cat/guide/`, the builder's
 row of four cats, and the four hidings of the spec's section 3 that the
 gene pages' plan built: orange hides B and A on a coat orange all over,
 Ti<sup>A</sup>/Ti<sup>+</sup> hides T and Sp, and a cat with W and c/c

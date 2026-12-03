@@ -1,5 +1,5 @@
 /**
- * The cross simulator, at /cat_coat/cross/ (`docs/specs/apps/cross/screen.md`;
+ * The cross simulator, at /cat/cross/ (`docs/specs/apps/cross/screen.md`;
  * the design `docs/designs/cross-simulator.md`): a mother and a father,
  * each set with the genotype editor and a breed menu; the view of the
  * classes, by phenotype or by genotype, and what to show, the expected

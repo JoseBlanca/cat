@@ -23,7 +23,7 @@ The code built here still has the old names until it is renamed.
 No screen yet. When the piece is done:
 - the project builds, type checks, lints and tests with the commands of
   `.claude/skills/coding/SKILL.md`, "Before the work is called done";
-- a home page at `/cat_coat/` says the site's name in Spanish or
+- a home page at `/cat/` says the site's name in Spanish or
   English;
 - `resolve` turns any genotype of the v1 loci into its phenotype and the
   eleven steps of its explanation, tested against the research and the
@@ -87,7 +87,7 @@ Builds:
   of the coding skill. On a push to `main`, it also publishes `dist/`
   to GitHub Pages (`docs/architecture.md`, section 7). The workflow is
   written but not run: the repository has no remote yet;
-- one Playwright test: the home page loads under `/cat_coat/` in the
+- one Playwright test: the home page loads under `/cat/` in the
   three engines, with its title in English and, with `?lang=es`, in
   Spanish.
 

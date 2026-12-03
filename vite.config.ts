@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
 import { LOCI } from "./src/core/loci.ts";
 
 // Each page is <name>/index.html at the root of the repository, so the
-// build writes it to dist/<name>/ and it is served at /cat_coat/<name>/
+// build writes it to dist/<name>/ and it is served at /cat/<name>/
 // (docs/architecture.md, section 7). The home page is index.html, and the
 // site's 404, which GitHub Pages sends for a missing address, 404.html.
 const page = (name: string): string =>
@@ -23,9 +23,9 @@ const genePages = Object.fromEntries(
 );
 
 export default defineConfig({
-  // GitHub Pages serves the repository cat_coat at /cat_coat/, under the
-  // owner's domain, https://jblanca.net/cat_coat/ (CLAUDE.md).
-  base: "/cat_coat/",
+  // GitHub Pages serves the repository cat at /cat/, under the
+  // owner's domain, https://jblanca.net/cat/ (CLAUDE.md).
+  base: "/cat/",
   // Several pages and no single-page fallback: a missing file is a 404,
   // as on GitHub Pages, and not index.html with status 200.
   appType: "mpa",

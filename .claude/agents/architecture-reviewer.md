@@ -62,7 +62,7 @@ Look for these:
    - an application that imports another, or a part copied into two;
    - the page frozen by work that grows with the input on the main
      thread, the offspring of a large cross;
-   - an address that does not hold under the base `/cat_coat/`, or a
+   - an address that does not hold under the base `/cat/`, or a
      request to another origin;
    - a cycle between layers, or an import the table of the layers
      forbids.

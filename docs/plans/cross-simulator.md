@@ -1,7 +1,7 @@
 # Plan: the cross simulator
 
 This piece builds the cross simulator, the site's second application, at
-`/cat_coat/cross/`: the student sets the genotype of a mother and of a
+`/cat/cross/`: the student sets the genotype of a mother and of a
 father with the builder's editor and breed menu, chooses the loci to
 group the kittens by, and sees the classes of kittens, each drawn once,
 with their exact proportions, or a random sample of up to 10,000

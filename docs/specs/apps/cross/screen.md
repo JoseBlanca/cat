@@ -25,7 +25,7 @@ words of sections 4 and 5, the order under the table, the two choices
 one above the other, the error states and the announcements of a
 sample. The page exists,
 `cross/index.html` with `src/apps/cross/`, at
-`jblanca.net/cat_coat/cross/`, and is not deployed. It serves the cases
+`jblanca.net/cat/cross/`, and is not deployed. It serves the cases
 C1 to C4 of [`docs/use-cases.md`](../../../use-cases.md). The argument
 for its choices is the design
 [`docs/designs/cross-simulator.md`](../../../designs/cross-simulator.md),
@@ -747,7 +747,7 @@ genotype (section 4).
 Decided by the owner on 2 December 2026, before the code (design,
 section 8, decisions 5 to 9): linked results as whole percentages, with
 the range of r in the note; no cross in a link until the builder's link
-has its format; the address `/cat_coat/cross/`. Decisions 6 and 7, the
+has its format; the address `/cat/cross/`. Decisions 6 and 7, the
 χ² test with its warning on small expected counts, are withdrawn by
 decision 12.
 

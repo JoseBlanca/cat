@@ -541,9 +541,9 @@ the build, instead of reaching a classroom.
   own at the root of the repository, `builder/index.html`, with its own
   entry module, `src/apps/builder/main.tsx`. Vite writes a page where it
   finds it, so the folder becomes the address. The
-  addresses are `jblanca.net/cat_coat/`, a short home page that links
-  the applications, and `jblanca.net/cat_coat/builder/`. The cross
-  simulator is `cross/index.html`, at `jblanca.net/cat_coat/cross/`
+  addresses are `jblanca.net/cat/`, a short home page that links
+  the applications, and `jblanca.net/cat/builder/`. The cross
+  simulator is `cross/index.html`, at `jblanca.net/cat/cross/`
   (cross simulator, decided by the owner on 2 December 2026). Later
   comes `…/problems/`. Code shared by two pages, React and the
   core, goes into chunks that the browser caches once for the whole
@@ -553,21 +553,25 @@ the build, instead of reaching a classroom.
   of the id, each loading its own small entry. `vite.config.ts` makes
   the list from `LOCI`, so a locus without its page stops the build.
   A `404.html` at the base, which GitHub Pages sends for any missing
-  address under `/cat_coat/`, sends a wrong case, `/gene/kit/`, the
+  address under `/cat/`, sends a wrong case, `/gene/kit/`, the
   index's address with an id, `/genes/C/`, and a
   retired id to the right page, keeping the query, and otherwise says
   the page does not exist.
-- **The base is `/cat_coat/`.** Every address in the built site is
+- **The base is `/cat/`.** Every address in the built site is
   relative to it, so the same build runs at the host and under
   `vite preview`.
 - **Publishing.** The owner's GitHub user site has the custom domain
   `jblanca.net`, so a project site of the account is served at
-  `jblanca.net/<repository>/`. The repository is `JoseBlanca/cat_coat`,
+  `jblanca.net/<repository>/`. The repository is `JoseBlanca/cat`,
   the remote `origin` of the local checkout. A GitHub Actions workflow runs the checks
   of `.claude/skills/coding/SKILL.md`, builds, and publishes `dist/` to
   GitHub Pages on a push to `main`. So **a push to `main` is a release**,
   made only when the owner orders it. There is no `CNAME` file in the
   repository, because the domain belongs to the user site.
+- **The address changed once.** On 3 December 2026 the owner renamed
+  the repository to `cat`, so the site moved from `/cat_coat/` to
+  `/cat/`; old `/cat_coat/` links no longer resolve unless a redirect
+  site is set up.
 
 ## 8. The language, and the cat in the link
 
@@ -766,7 +770,7 @@ three are added by this design.
    research, and what the research holds uncertain is shown as
    uncertain.
 7. **A static site served whole by its host**: no server, nothing
-   fetched from another origin, every address under `/cat_coat/`.
+   fetched from another origin, every address under `/cat/`.
 8. **The reaction norm depends on the genotype alone.** `reactionNorm`
    takes no seed. What varies between cats with the same genotype comes
    in at `phenotype`, from the environment, and at
@@ -840,7 +844,7 @@ class; the item above replaces it.
   another name. So each such change raises the version `v` of the link,
   and the page draws an old link with the numbers of its version, or
   says that the cat may look different.
-- **The addresses** `jblanca.net/cat_coat/` and `…/builder/`; `…/cross/`
+- **The addresses** `jblanca.net/cat/` and `…/builder/`; `…/cross/`
   (cross simulator); and, for
   the gene pages, `…/genes/` and `…/gene/<LOCUS>/` with the capitals of
   the locus id, and the redirects of `404.html` for a wrong case and a

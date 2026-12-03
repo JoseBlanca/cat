@@ -3,7 +3,7 @@
 cat_coat is a set of static web applications that teach genetics with the
 coat of the domestic cat, for classes and for science outreach, in Spanish
 and in English. The first is the coat builder, published at
-`https://jblanca.net/cat_coat/builder/`: the user chooses the alleles of
+`https://jblanca.net/cat/builder/`: the user chooses the alleles of
 each locus and sees the cat drawn, with a button for another cat of the
 same genotype and a panel on the gene of each locus. A text that
 explains, step by step, how its genes interact comes next, then a cross
@@ -105,13 +105,13 @@ does not settle it in the code.
 ## The site
 
 The site is published by GitHub Pages from the repository
-`JoseBlanca/cat_coat`, and is served at `https://jblanca.net/cat_coat/`.
+`JoseBlanca/cat`, and is served at `https://jblanca.net/cat/`.
 The owner's user site, `joseblanca.github.io`, has the custom domain
 `jblanca.net`, so every project site of that account is served under it,
 at the name of its repository: `https://joseblanca.github.io/popnei_web/`
 answered with a redirect to `https://jblanca.net/popnei_web/` when it was
 checked on 1 December 2026. The repository holds no `CNAME` file, and
-Vite builds the site under the base `/cat_coat/`. The workflow that
+Vite builds the site under the base `/cat/`. The workflow that
 deploys it runs on a push to `main`, so a push to `main` is a deploy, and
 is made only on the owner's order. `.claude/skills/coding/testing.md` has
 the workflow, and `configs.md` beside it the base.

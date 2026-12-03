@@ -40,7 +40,7 @@ let screenRoot: Root;
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  window.history.replaceState(null, "", "/cat_coat/?lang=en");
+  window.history.replaceState(null, "", "/cat/?lang=en");
   window.localStorage.clear();
   defects = createDefects();
   defects.report(

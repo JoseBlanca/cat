@@ -1,5 +1,5 @@
 /**
- * A static server of dist/ under /cat_coat/ that answers as GitHub Pages
+ * A static server of dist/ under /cat/ that answers as GitHub Pages
  * does where vite preview does not: a missing file gets dist/404.html
  * with the status 404; a folder named without its last slash is sent to
  * it with a 301; and a name is matched with its case, as on GitHub's
@@ -14,7 +14,7 @@ import { extname, join } from "node:path";
 const DIST = join(import.meta.dirname, "..", "dist");
 
 /** The base under which the site is served. */
-const BASE = "/cat_coat/";
+const BASE = "/cat/";
 
 /** The media type of each kind of file the build writes. */
 const TYPES = new Map([

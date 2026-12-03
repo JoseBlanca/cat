@@ -35,7 +35,7 @@ import {
 
 // Another worktree's run may hold the usual port: `TIMINGS_PORT` gives another.
 const PORT = Number(process.env["TIMINGS_PORT"] ?? "4184");
-const SITE = `http://127.0.0.1:${String(PORT)}/cat_coat/`;
+const SITE = `http://127.0.0.1:${String(PORT)}/cat/`;
 const RUNS = Number(process.argv[2] ?? "3");
 
 /**

@@ -35,7 +35,7 @@ import type { Defects } from "./defects.ts";
 import styles from "./ErrorBar.module.css";
 
 /** Where an error of the site is reported: the issues of its repository. */
-export const ISSUES_URL = "https://github.com/JoseBlanca/cat_coat/issues";
+export const ISSUES_URL = "https://github.com/JoseBlanca/cat/issues";
 
 /** What the bar is drawn with. */
 export interface ErrorBarProps {

@@ -1,7 +1,7 @@
 # Plan: the gene pages
 
 This piece gives the site one page per locus, eleven in all, at
-`/cat_coat/gene/<LOCUS>/`, and an index of them at `/cat_coat/genes/`,
+`/cat/gene/<LOCUS>/`, and an index of them at `/cat/genes/`,
 in Spanish and in English. A page sets the molecular gene, a stretch of
 DNA described in one cat, beside the Mendelian gene, the variation
 between cats that segregates; it shows each allele's change in the DNA,

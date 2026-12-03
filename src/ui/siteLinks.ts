@@ -1,6 +1,6 @@
 /**
  * The addresses of the site's own pages, each built from the site's base,
- * `import.meta.env.BASE_URL`, `/cat_coat/`, and carrying the page's
+ * `import.meta.env.BASE_URL`, `/cat/`, and carrying the page's
  * language in `?lang=` (docs/architecture.md, section 8). Every link to a
  * gene page is made here from an id of `LOCI`, with its capitals, so that
  * no file writes the address of a gene page by hand and none needs the
@@ -25,28 +25,28 @@ export function genesIndexPath(): string {
   return `${import.meta.env.BASE_URL}genes/`;
 }
 
-/** The index of the gene pages, `/cat_coat/genes/?lang=es`. */
+/** The index of the gene pages, `/cat/genes/?lang=es`. */
 export function genesIndexHref(language: Language): string {
   return `${genesIndexPath()}?${LANGUAGE_PARAMETER}=${language}`;
 }
 
-/** The home page, `/cat_coat/?lang=es`. */
+/** The home page, `/cat/?lang=es`. */
 export function homeHref(language: Language): string {
   return `${import.meta.env.BASE_URL}?${LANGUAGE_PARAMETER}=${language}`;
 }
 
-/** The coat builder, `/cat_coat/builder/?lang=es`. */
+/** The coat builder, `/cat/builder/?lang=es`. */
 export function builderHref(language: Language): string {
   return `${import.meta.env.BASE_URL}builder/?${LANGUAGE_PARAMETER}=${language}`;
 }
 
-/** The cross simulator, `/cat_coat/cross/?lang=es`. */
+/** The cross simulator, `/cat/cross/?lang=es`. */
 export function crossHref(language: Language): string {
   return `${import.meta.env.BASE_URL}cross/?${LANGUAGE_PARAMETER}=${language}`;
 }
 
 /**
- * The page of explanations of the gene pages, `/cat_coat/guide/?lang=es`,
+ * The page of explanations of the gene pages, `/cat/guide/?lang=es`,
  * with the fragment of one of its sections when given, `#notation`
  * (`docs/specs/apps/genes/page.md`, section 12).
  */

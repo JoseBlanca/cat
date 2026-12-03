@@ -112,7 +112,7 @@ describe("the message", () => {
 
       const link = container.querySelector('[role="alert"] a');
       expect(link?.getAttribute("href")).toBe(
-        "https://github.com/JoseBlanca/cat_coat/issues",
+        "https://github.com/JoseBlanca/cat/issues",
       );
       expect(link?.textContent).toBe(shell["errorBar.issues.link"][language]);
       expect(container.querySelector('[role="alert"]')?.textContent).toBe(
