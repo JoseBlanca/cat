@@ -90,9 +90,12 @@
   gap: var(--space-3);
 }
 
+/* The two choices one above the other at every width, each with its
+   lines under it: side by side they wrapped, and the second jumped when
+   its sample's controls appeared (screen spec, section 1). */
 .radios {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-6);
 }
 
@@ -232,6 +235,16 @@
   background: var(--color-stage);
 }
 
+/* Below a window of 25em, 400 CSS pixels, the drawing is narrower, so
+   that "9/16 (56,25 %)" fits beside the class at 320 (screen spec,
+   section 1). */
+@media (width < 25em) {
+  .catCell,
+  .drawing {
+    inline-size: 4rem;
+  }
+}
+
 .number {
   display: block;
   white-space: nowrap;
@@ -275,7 +288,7 @@
 }
 
 .noteMark {
-  padding-inline-start: 0.1em;
+  padding-inline-start: 0;
 }
 
 .notes {

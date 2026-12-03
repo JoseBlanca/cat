@@ -80,6 +80,10 @@ for (const language of ["es", "en"] as const) {
       list: "C/C, i/i, a/a, TM/TM, Ti+/Ti+, sp/sp, w+/w+, L/L",
     });
     await expect(page.getByText(fixed, { exact: false })).toBeVisible();
+    // The line on chance is in the closed disclosure under the table.
+    await page
+      .getByText(said("cross.about.both", language), { exact: true })
+      .click();
     await expect(
       page.getByText(said("cross.view.chance", language)),
     ).toBeVisible();
@@ -191,8 +195,8 @@ test("the linked test cross shows 37% and 14% approx. in both views, and the swa
   await testCross(page, "en");
   expect(await rows(page)).toEqual([
     // The note mark of the overlapping amounts of white, 1.
-    ["black, with some white1", "≈ 37% (approx.)"],
-    ["black, with some white, long hair1", "≈ 14% (approx.)"],
+    ["black, with some white 1", "≈ 37% (approx.)"],
+    ["black, with some white, long hair 1", "≈ 14% (approx.)"],
     ["black", "≈ 14% (approx.)"],
     ["black, long hair", "≈ 37% (approx.)"],
   ]);
@@ -232,8 +236,8 @@ test("TiA/Ti+ TM/tb in both: the notes of a hiding on T, stated and assumed", as
     ["T", "TM", "tb"],
   ]);
   expect((await rows(page)).map((row) => row[0])).toEqual([
-    "negro atigrado ticked1",
-    "negro atigrado ticked con barras en las patas y la cola2",
+    "negro atigrado ticked 1",
+    "negro atigrado ticked con barras en las patas y la cola 2",
     "negro atigrado rayado",
     "negro atigrado clásico",
   ]);

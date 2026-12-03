@@ -595,6 +595,11 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   }
 
   const notes = grouped === null ? [] : tableNotes(grouped);
+  // The lines in the disclosure under the table: on the drawings, when they
+  // are shown and could be downloaded; on chance, by phenotype.
+  const drawingNote =
+    grouped !== null && grouped.classes.length <= MAX_ROWS && !drawingsFailed;
+  const chanceNote = grouped !== null && state.view === "phenotype";
   const fixed = grouped === null ? null : fixedWords(grouped, words);
 
   return (
@@ -794,6 +799,12 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                   </p>
                 )}
               </div>
+              {/* Under the table, what a student reads to understand the
+                  rows first, what explains the drawings last (screen spec,
+                  section 1, item 6). */}
+              {fixed !== null && (
+                <p className={classOf(styles, "fixed")}>{fixed.node}</p>
+              )}
               {notes.length > 0 && (
                 <ol className={classOf(styles, "notes")}>
                   {notes.map((note) => (
@@ -807,28 +818,40 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                   ))}
                 </ol>
               )}
-              {grouped.classes.length <= MAX_ROWS && !drawingsFailed && (
-                <p className={classOf(styles, "muted")}>
-                  {say("cross.drawing.note").node}
-                </p>
-              )}
-              {state.view === "phenotype" && (
-                <p className={classOf(styles, "muted")}>
-                  {say("cross.view.chance").node}
-                </p>
-              )}
               {grouped.independenceAssumed.length > 0 && (
                 <p className={classOf(styles, "muted")}>
                   {say("cross.mark.independenceAssumed").node}
                 </p>
               )}
-              {fixed !== null && (
-                <p className={classOf(styles, "fixed")}>{fixed.node}</p>
-              )}
               {grouped.linkageMatters && (
                 <p className={classOf(styles, "linkage")}>
                   {say("cross.linkage.note").node}
                 </p>
+              )}
+              {(drawingNote || chanceNote) && (
+                <details className={classOf(styles, "help")}>
+                  <summary className={classOf(styles, "helpSummary")}>
+                    {
+                      say(
+                        drawingNote && chanceNote
+                          ? "cross.about.both"
+                          : drawingNote
+                            ? "cross.about.drawings"
+                            : "cross.about.classes",
+                      ).node
+                    }
+                  </summary>
+                  {drawingNote && (
+                    <p className={classOf(styles, "muted")}>
+                      {say("cross.drawing.note").node}
+                    </p>
+                  )}
+                  {chanceNote && (
+                    <p className={classOf(styles, "muted")}>
+                      {say("cross.view.chance").node}
+                    </p>
+                  )}
+                </details>
               )}
             </>
           )}

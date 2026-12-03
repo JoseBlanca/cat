@@ -159,8 +159,11 @@ export function OffspringTable({
                     const number = String(
                       notes.findIndex((n) => n.id === note.id) + 1,
                     );
+                    // A space before the mark, so that a screen reader
+                    // says "black, smoke Note 1", not "smokeNote 1".
                     return (
                       <sup key={note.id}>
+                        {" "}
                         <a
                           href={`#${notesId}-${note.id}`}
                           aria-label={say("cross.mark.link", { number }).text}
