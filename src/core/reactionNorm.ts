@@ -657,12 +657,14 @@ export interface AlleleInView<L extends LocusId> {
    */
   readonly hiddenMarks: readonly HidingMark[];
   /**
-   * What hides the allele, everywhere or in `hiddenIn`, other than
-   * dominance: W or c/c in a white coat, or the rules in force in an area
-   * of a coloured coat; empty when it shows, or is hidden by dominance
-   * alone. An allele hidden by dominance and by another rule names that
-   * rule (`docs/specs/core/inference.md`, section 2, and its decided
-   * point 1).
+   * What hides the allele other than dominance, everywhere or in
+   * `hiddenIn`: W or c/c in a white coat, or the rules in force in an
+   * area of a coloured coat. For an allele hidden by dominance, whose
+   * `hiddenIn` is null, what hides its locus, where it acts: b of a
+   * tortoiseshell B/b gets `orangeHidesB`, though orange hides it in the
+   * orange patches alone and dominance in the others. Empty when the
+   * allele shows everywhere, or is hidden by dominance alone
+   * (`docs/specs/core/inference.md`, section 2, and its decided point 1).
    */
   readonly hiddenBy: readonly HidingCause[];
   /**
