@@ -283,7 +283,7 @@ for (const language of ["en", "es"] as const) {
   test(`in ${language}, the home page links to the index`, async ({ page }) => {
     await page.goto(`./?lang=${language}`);
     await page
-      .getByRole("link", { name: home["home.genes.link"][language] })
+      .getByRole("link", { name: home["home.genes.title"][language] })
       .click();
     await expect(page).toHaveURL(/\/cat\/genes\/\?lang=/);
     expect(new URL(page.url()).searchParams.get("lang")).toBe(language);

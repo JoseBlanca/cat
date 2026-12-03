@@ -28,6 +28,10 @@
   --color-focus: #1d5fa8;
   /* the ground the cat stands on, and the badges of what is known */
   --color-stage: #ebe5dc;
+  /* the panel behind the pictures of the home page, light in both themes */
+  --color-picture-panel: #f7f1e3;
+  /* the edge of a raised surface, a card: a hairline, not the border of a control */
+  --color-hairline: #e4ded5;
   /* the focus ring on the stage: the row of small cats under the cat */
   --color-focus-stage: #1d5fa8;
   --color-badge-variant: #d9eddb;
@@ -70,6 +74,8 @@
   --radius-full: 999rem;
   --focus-ring: 2px solid var(--color-focus);
   --focus-offset: 2px;
+  /* the elevation of a card: a soft shadow under it, in two layers */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 16px rgb(0 0 0 / 7%);
   --target-min: 1.5rem;
   --indicator-size: 1rem;
   --icon-size: 0.75rem;
@@ -77,6 +83,8 @@
   --target-touch: 2.75rem;
   --row-label-min: 6rem;
   --measure: 40rem;
+  /* the home page: three cards in a row, each picture about 200px wide */
+  --home-max: 48rem;
   --page-max: 75rem;
   --cat-column: 26rem;
   /* a gene page: its column, and the width of a cat in a row of them */
@@ -100,6 +108,10 @@
     --color-on-accent: #11151a;
     --color-focus: #8db8f0;
     --color-stage: #a39c93;
+    --color-picture-panel: #f7f1e3;
+    --color-hairline: #3d3a36;
+    /* a shadow barely shows on a dark page: the card is lighter than it */
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 16px rgb(0 0 0 / 25%);
     --color-focus-stage: #0b2f5c;
     --color-badge-variant: #24402b;
     --color-badge-gene: #24364f;
@@ -128,6 +140,9 @@
   --color-on-accent: #11151a;
   --color-focus: #8db8f0;
   --color-stage: #a39c93;
+  --color-picture-panel: #f7f1e3;
+  --color-hairline: #3d3a36;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 16px rgb(0 0 0 / 25%);
   --color-focus-stage: #0b2f5c;
   --color-badge-variant: #24402b;
   --color-badge-gene: #24364f;

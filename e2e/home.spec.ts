@@ -1,4 +1,5 @@
 // Node, which runs the flows, imports JSON only with its type named.
+import home from "../src/data/i18n/home.json" with { type: "json" };
 import shell from "../src/data/i18n/shell.json" with { type: "json" };
 import { LANGUAGE_STORAGE_KEY } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
@@ -79,3 +80,118 @@ test.describe("with a Spanish browser", () => {
     ).toBeVisible();
   });
 });
+
+/** The cards of the home page, in order, with the path each goes to. */
+const CARDS = [
+  { title: home["home.builder.title"], path: "/cat/builder/" },
+  { title: home["home.cross.title"], path: "/cat/cross/" },
+  { title: home["home.genes.title"], path: "/cat/genes/" },
+] as const;
+
+for (const language of ["es", "en"] as const) {
+  test.describe(`the cards, in ${language}`, () => {
+    test("are three headings of the second level, each a link named by its heading alone, with a decorative picture", async ({
+      page,
+      makeAxeBuilder,
+    }) => {
+      await page.goto(`./?lang=${language}`);
+      const cards = page.getByRole("listitem");
+      await expect(cards).toHaveCount(CARDS.length);
+      await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+        CARDS.map((card) => card.title[language]),
+      );
+      await expect(page.getByRole("link")).toHaveCount(CARDS.length);
+      for (const [index, card] of CARDS.entries()) {
+        const link = cards
+          .nth(index)
+          .getByRole("heading", { level: 2 })
+          .getByRole("link", { name: card.title[language], exact: true });
+        await expect(link).toBeVisible();
+        const href = await link.getAttribute("href");
+        expect(new URL(href ?? "", page.url()).pathname).toBe(card.path);
+        await expect(cards.nth(index).locator("img")).toHaveAttribute(
+          "alt",
+          "",
+        );
+      }
+      // The pictures are skipped by a screen reader: no image in the tree.
+      await expect(page.getByRole("img")).toHaveCount(0);
+      // Every picture has come, at its size.
+      for (const image of await page.locator("img").all()) {
+        await expect
+          .poll(() =>
+            image.evaluate((img) =>
+              img instanceof HTMLImageElement ? img.naturalWidth : 0,
+            ),
+          )
+          .toBe(400);
+      }
+      expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+    });
+
+    for (const [index, card] of CARDS.entries()) {
+      test(`a click on the picture of card ${String(index + 1)} opens its page in the same language`, async ({
+        page,
+      }) => {
+        await page.goto(`./?lang=${language}`);
+        // Near the top left of the card, on its picture, under the link's
+        // cover.
+        await page
+          .getByRole("listitem")
+          .nth(index)
+          .click({ position: { x: 24, y: 24 } });
+        await expect(page).toHaveURL((url) => url.pathname === card.path);
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
+      });
+    }
+
+    test("a card whose link has the focus is outlined whole", async ({
+      page,
+    }) => {
+      await page.goto(`./?lang=${language}`);
+      const first = page.getByRole("link", {
+        name: CARDS[0].title[language],
+      });
+      await first.focus();
+      const card = page.getByRole("listitem").first();
+      await expect(card).toHaveCSS("outline-style", "solid");
+      await expect(card).toHaveCSS("outline-width", "2px");
+    });
+
+    test("at 320 px the cards are one column with no scroll to the side", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(`./?lang=${language}`);
+      const lefts = await page
+        .getByRole("listitem")
+        .evaluateAll((items) =>
+          items.map((item) => Math.round(item.getBoundingClientRect().left)),
+        );
+      expect(new Set(lefts).size).toBe(1);
+      const widths = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(widths.scroll).toBeLessThanOrEqual(widths.client);
+    });
+
+    test("when the pictures fail to load, each card keeps its panel, its heading and its line, and still works", async ({
+      page,
+    }) => {
+      await page.route("**/*.webp", (route) => route.abort());
+      await page.goto(`./?lang=${language}`);
+      const card = page.getByRole("listitem").nth(1);
+      const panel = card.locator("img").locator("..");
+      const box = await panel.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThan(50);
+      // No sign of a broken image is drawn on the panel.
+      await expect(card.locator("img")).toBeHidden();
+      await expect(
+        card.getByText(home["home.cross.about"][language]),
+      ).toBeVisible();
+      await card.click({ position: { x: 24, y: 24 } });
+      await expect(page).toHaveURL((url) => url.pathname === "/cat/cross/");
+    });
+  });
+}

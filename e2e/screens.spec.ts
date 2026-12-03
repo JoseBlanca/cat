@@ -404,11 +404,67 @@ for (const state of STATES) {
 }
 
 /**
- * The pages other than the builder: the home page and the site's 404,
- * opened on the server that answers as GitHub Pages does.
+ * The home page in the states of its spec (`docs/specs/apps/home/cards.md`,
+ * section 2), at 1280 and 320 px: as it opens, with the first card's link
+ * given the focus by the keyboard, and with the pictures failing to load.
+ */
+const HOME_STATES: readonly {
+  readonly name: string;
+  readonly reach: (page: Page) => Promise<void>;
+}[] = [
+  { name: "first-open", reach: () => Promise.resolve() },
+  {
+    name: "focus",
+    reach: async (page) => {
+      await page.getByRole("link").first().focus();
+    },
+  },
+  {
+    name: "pictures-failed",
+    reach: async (page) => {
+      await page.route("**/*.webp", (route) => route.abort());
+      await page.reload();
+      await page.getByRole("heading", { level: 1 }).waitFor();
+    },
+  },
+];
+
+for (const state of HOME_STATES) {
+  for (const width of [1280, 320]) {
+    for (const language of ["es", "en"] as const) {
+      for (const theme of ["light", "dark"] as const) {
+        const name = `home-${state.name}-${String(width)}-${language}-${theme}`;
+        test(name, async ({ page }) => {
+          await page.emulateMedia({ colorScheme: theme });
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`./?lang=${language}`);
+          await page.getByRole("heading", { level: 1 }).waitFor();
+          await state.reach(page);
+          if (state.name !== "pictures-failed") {
+            for (const image of await page.locator("img").all()) {
+              await expect
+                .poll(() =>
+                  image.evaluate((img) =>
+                    img instanceof HTMLImageElement ? img.naturalWidth : 0,
+                  ),
+                )
+                .toBe(400);
+            }
+          }
+          await page.screenshot({
+            path: `screens/${name}.png`,
+            fullPage: true,
+          });
+        });
+      }
+    }
+  }
+}
+
+/**
+ * The site's 404, opened on the server that answers as GitHub Pages does.
  */
 const PAGES: readonly { readonly name: string; readonly address: string }[] = [
-  { name: "home", address: "./" },
   { name: "not-found", address: new URL("gene/X/", PAGES_SITE).href },
 ];
 

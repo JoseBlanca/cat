@@ -1,26 +1,26 @@
 {
-  "home.builder.link": {
-    "es": "Constructor de pelajes",
-    "en": "Coat builder"
+  "home.builder.title": {
+    "es": "De los genes al gato",
+    "en": "From genes to cat"
   },
   "home.builder.about": {
-    "es": "Elige los alelos de cada locus y mira el gato que dan.",
-    "en": "Choose the alleles at each locus and see the cat they give."
+    "es": "El constructor de pelajes: elige los alelos de cada locus y mira el gato que dan.",
+    "en": "The coat builder: choose the alleles at each locus and see the cat they give."
   },
-  "home.genes.link": {
-    "es": "Los genes del pelaje",
-    "en": "The genes of the coat"
-  },
-  "home.genes.about": {
-    "es": "Una página por gen: su ADN, sus alelos y los gatos que dan.",
-    "en": "A page per gene: its DNA, its alleles and the cats they give."
-  },
-  "home.cross.link": {
-    "es": "Simulador de cruces",
-    "en": "Cross simulator"
+  "home.cross.title": {
+    "es": "Cruces",
+    "en": "Crosses"
   },
   "home.cross.about": {
     "es": "Elige una madre y un padre y mira en qué proporciones salen sus crías, o una muestra al azar de ellas.",
     "en": "Choose a mother and a father and see the proportions of their kittens, or a random sample of them."
+  },
+  "home.genes.title": {
+    "es": "Los genes del pelaje",
+    "en": "The genes of the coat"
+  },
+  "home.genes.about": {
+    "es": "Los genes, su ADN, sus alelos y sus interacciones.",
+    "en": "The genes, their DNA, their alleles and how they interact."
   }
 }
