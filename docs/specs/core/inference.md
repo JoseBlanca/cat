@@ -25,7 +25,11 @@ subjects; a unit is also `notYetAsked` when a question still to come
 would change whether it is hidden; `couldNotTell` says whether the
 answer was "I can't tell" or `shaded`; a picture's seed follows the
 answers about chance already kept; the order of a written set is that
-of the class list; and the pieces hold at most 1,200 combinations. It
+of the class list; and the pieces hold at most 1,200 combinations. The
+same day, from the same review, the marks of the finder's own
+assumptions on Sp, T, I and C, `whiteOverlaps` where white spotting was
+seen, and the note `twoSRare` after `little` as well, as the owner
+decided. It
 develops the design
 [`docs/designs/genotype-finder.md`](../../designs/genotype-finder.md),
 approved by the owner on 3 December 2026, whose terms it uses: section
@@ -261,7 +265,22 @@ reads the unit, or from the phenotype class:
 - of an assumption, as the cross gives them (`cross.md`, section 1):
   `dominanceAssumed` when the genotypes hold Sp/sp drawn spotted;
   `pairAssumed` when they hold S/w<sup>g</sup>; `dosageUnshown` when they
-  hold I/i; `whiteOverlaps` when they hold a class of S;
+  hold I/i; `whiteOverlaps` when they hold a class of S, in the coloured
+  explanation and after an answer of `whiteSpotting` other than "I can't
+  tell", where white spotting was seen;
+- of an assumption of the finder's answers, added after the code review
+  of 3 December 2026: `dominanceAssumed` also on Sp sp/sp when an answer
+  of `pattern` decided it, since Sp's dominance is the spec's model,
+  UNVERIFIED (research 1.2 Sp, 11.4, 11.5); `assumed` on T after the
+  answer `spotted` or `mackerelOrSpotted`, since that Sp acts on T<sup>M</sup>
+  alone is UNVERIFIED (research 11.4, T and Sp; 11.5); `classical` on I
+  after `shaded`, since silver with a wide band is the classical
+  explanation of shaded and chinchilla, a hypothesis, and the silver
+  tipping of some blue breeds has no known cause (research 9.6; 12,
+  Korat and table 12.9); `assumed` on C when its genotypes hold
+  c<sup>s</sup>/c or c<sup>b</sup>/c, drawn as the homozygotes, whether
+  they are lighter being UNVERIFIED (research table 2.2; 11.2 C; 11.4;
+  11.5);
 - of the finder: `breedersModel` with the answer `paws`; `fromReview` on
   C whenever its overlap has the reason `whiteEyes`, after any answer of
   `eyes`, "both blue" included (decided on 3 December 2026, when the
@@ -284,8 +303,10 @@ reads the unit, or from the phenotype class:
   XXY, and a chimera is outside the model (research 4.2);
 - `eyeOdds` on KIT W/–: the partner of W changes only the odds of blue
   eyes;
-- `twoSRare` on KIT after the answer `paws`, when its genotypes hold
-  S/S: two copies of S with so little white are rare. The site draws
+- `twoSRare` on KIT after the answer `paws` or `little`, when its
+  genotypes hold S/S: two copies of S with so little white are rare
+  (`little` added by the owner on 3 December 2026, from the code review
+  of work package 3). The site draws
   an S/S cat at grade 1 or 2 in 4 of 100 seeds, an illustrative figure
   (`phenotype.md`, section 8), and in David et al. 2014, 2 of 42 S/S
   cats had no white at all (research 11.2 [R17]).
@@ -608,8 +629,9 @@ walk no longer reaches `pattern`, so `mackerel` is dropped. A list
 `colour` not yet answered, A and T are `notYetAsked`; after `white` "I
 can't tell", B is `couldNotTell` in the coloured explanation; at first
 open every unit is `notYetAsked`. **The question a state names**, one row each, added after the code
-review of 3 December 2026: after "white all over", C and KIT name
-`eyes` and `white` no longer, C `eyes` and KIT settled; after `shaded`,
+review of 3 December 2026: after "not white", C names `points` and KIT
+`whiteSpotting`, not `sex`; after "white all over", C in the white
+explanation names `eyes`; after `shaded`,
 no unit names `roots`; a red male before the roots: A `notYetAsked`,
 naming `roots`, and no reason `silverOrSmoke`; orange "I can't tell"
 then colour "I can't tell": B and D `couldNotTell`, naming `colour`,
@@ -680,7 +702,10 @@ of S/S cats with white on the paws alone, but 2 of its 42 S/S cats had
 no white at all (research 11.2 [R17]), and the widened weights draw S/S
 at grade 1 or 2 in 4 seeds of 100 (`phenotype.md`, section 8). So
 `paws` allows gloves and every class of S, and the note `twoSRare` says
-that S/S is rare there. Not taken: gloves and one copy of S alone, which
+that S/S is rare there. The owner added on 3 December 2026, after the
+code review of work package 3, that the note is shown after `little`
+as well: an S/S cat is drawn at grade 1 or 2, the grades of `little`,
+in 4 of 100 seeds. Not taken: gloves and one copy of S alone, which
 this spec had recommended.
 
 No point of this spec is open.
