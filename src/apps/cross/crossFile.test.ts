@@ -7,6 +7,7 @@ import {
   type View,
 } from "../../core/cross.ts";
 import { type Genotype, wildType } from "../../core/genotype.ts";
+import { fraction } from "../../core/fraction.ts";
 import { crossFile, type FileSample } from "./crossFile.ts";
 import { crossWords } from "./crossWords.tsx";
 
@@ -279,5 +280,34 @@ describe("the file of the table (screen spec, section 5)", () => {
     const rows = parse(file.text.slice(1), ",");
     const note = rows.find((row) => row[0] === "Note 1");
     expect(note?.[1]).toMatch(/^In these kittens Ti\^A\/Ti\^A hides T/);
+  });
+
+  test("a proportion that needs more than six places is written to twelve: 1/65,536 is 0.000015258789", () => {
+    const o = cross(dihybridMother, dihybridFather, "phenotype");
+    // The smallest class a cross under the cap can give is about 7 in 100
+    // million; here a class is given 1/65,536, 4⁻⁸, by hand.
+    const tiny = fraction(1, 65_536);
+    const rest = fraction(65_535, 65_536);
+    const [first, second] = o.classes;
+    if (first === undefined || second === undefined) throw new Error("no rows");
+    const small: Offspring = {
+      ...o,
+      classes: [
+        { ...first, probability: tiny },
+        { ...second, probability: rest },
+      ],
+    };
+    const rows = parse(
+      crossFile({
+        offspring: small,
+        sample: null,
+        mother: dihybridMother,
+        father: dihybridFather,
+        words: crossWords("en"),
+      }).text.slice(1),
+      ",",
+    );
+    expect(rows[1]?.slice(2, 5)).toEqual(["1", "65536", "0.000015258789"]);
+    expect(rows[2]?.slice(2, 5)).toEqual(["65535", "65536", "0.999984741211"]);
   });
 });

@@ -101,26 +101,34 @@ for (const language of ["es", "en"] as const) {
   });
 }
 
-test("W/w+ B/b × W/w+ B/b, a/a: white, black and chocolate in 12:3:1 by phenotype; nine rows by genotype, the six with W drawn white", async ({
-  page,
-  makeAxeBuilder,
-}) => {
-  await openCross(page, "en");
-  await setBoth(page, "en", [
-    ["D", "D", "D"],
-    ["KIT", "W", "wwt"],
-  ]);
-  expect(await rows(page)).toEqual([
-    ["white", "12/16 (75%)"],
-    ["black", "3/16 (18.75%)"],
-    ["chocolate", "1/16 (6.25%)"],
-  ]);
-  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
-  await view(page, "genotype", "en");
-  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(9);
-  const white = page.getByRole("img", { name: /Coat: all white\./ });
-  await expect(white).toHaveCount(6);
-});
+for (const language of ["es", "en"] as const) {
+  test(`${language}: W/w+ B/b × W/w+ B/b, a/a: white, black and chocolate in 12:3:1 by phenotype, 12/16; nine rows by genotype, the six with W drawn white`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    await openCross(page, language);
+    await setBoth(page, language, [
+      ["D", "D", "D"],
+      ["KIT", "W", "wwt"],
+    ]);
+    const names =
+      language === "es"
+        ? ["blanco", "negro", "chocolate"]
+        : ["white", "black", "chocolate"];
+    expect(await rows(page)).toEqual([
+      [names[0], `12/16 (${percent("75", language)})`],
+      [names[1], `3/16 (${percent("18.75", language)})`],
+      [names[2], `1/16 (${percent("6.25", language)})`],
+    ]);
+    expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+    await view(page, "genotype", language);
+    await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(9);
+    const white = page.getByRole("img", {
+      name: language === "es" ? /Pelaje: todo blanco\./ : /Coat: all white\./,
+    });
+    await expect(white).toHaveCount(6);
+  });
+}
 
 test("C/c B/b × C/c B/b, a/a: black 9/16, albino 4/16, chocolate 3/16", async ({
   page,
@@ -187,41 +195,60 @@ test("B/B × b/b with nothing else differing: All kittens, 1/1, and B/b among th
   await expect(page.getByText(/Todas las crías: B\/b, C\/C,/)).toBeVisible();
 });
 
-test("the linked test cross shows 37% and 14% approx. in both views, and the swap of the phase exchanges them", async ({
-  page,
-  makeAxeBuilder,
-}) => {
-  await openCross(page, "en");
-  await testCross(page, "en");
-  expect(await rows(page)).toEqual([
-    // The note mark of the overlapping amounts of white, 1.
-    ["black, with some white 1", "≈ 37% (approx.)"],
-    ["black, with some white, long hair 1", "≈ 14% (approx.)"],
-    ["black", "≈ 14% (approx.)"],
-    ["black, long hair", "≈ 37% (approx.)"],
-  ]);
-  await expect(page.getByText(said("cross.linkage.note", "en"))).toBeVisible();
-  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
-  await view(page, "genotype", "en");
-  expect(await rows(page)).toEqual([
-    ["S/w+ L/l", "≈ 37% (approx.)"],
-    ["S/w+ l/l", "≈ 14% (approx.)"],
-    ["w+/w+ L/l", "≈ 14% (approx.)"],
-    ["w+/w+ l/l", "≈ 37% (approx.)"],
-  ]);
-  await expect(
-    page.getByText("S and L on one chromosome; w+ and l on the other."),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: said("cross.phase.swap.mother", "en") })
-    .click();
-  expect(await rows(page)).toEqual([
-    ["S/w+ L/l", "≈ 14% (approx.)"],
-    ["S/w+ l/l", "≈ 37% (approx.)"],
-    ["w+/w+ L/l", "≈ 37% (approx.)"],
-    ["w+/w+ l/l", "≈ 14% (approx.)"],
-  ]);
-});
+for (const language of ["es", "en"] as const) {
+  test(`${language}: the linked test cross shows 37% and 14% approx. in both views, and the swap of the phase exchanges them`, async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    const approx = (n: string): string =>
+      said("cross.approx", language, { percent: percent(n, language) });
+    const [some, long, black] =
+      language === "es"
+        ? ["negro, con algo de blanco", "de pelo largo", "negro"]
+        : ["black, with some white", "long hair", "black"];
+    await openCross(page, language);
+    await testCross(page, language);
+    expect(await rows(page)).toEqual([
+      // The note mark of the overlapping amounts of white, 1.
+      [`${some} 1`, approx("37")],
+      [`${some}, ${long} 1`, approx("14")],
+      [black, approx("14")],
+      [`${black}, ${long}`, approx("37")],
+    ]);
+    // Its start: a term followed by a comma is joined to it by a word
+    // joiner, which the text of the entry does not hold.
+    await expect(
+      page.getByText(said("cross.linkage.note", language).slice(0, 60)),
+    ).toBeVisible();
+    expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+    await view(page, "genotype", language);
+    expect(await rows(page)).toEqual([
+      ["S/w+ L/l", approx("37")],
+      ["S/w+ l/l", approx("14")],
+      ["w+/w+ L/l", approx("14")],
+      ["w+/w+ l/l", approx("37")],
+    ]);
+    await expect(
+      page.getByText(
+        said("cross.phase.value", language, {
+          kit1: "S",
+          l1: "L",
+          kit2: "w+",
+          l2: "l",
+        }),
+      ),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: said("cross.phase.swap.mother", language) })
+      .click();
+    expect(await rows(page)).toEqual([
+      ["S/w+ L/l", approx("14")],
+      ["S/w+ l/l", approx("37")],
+      ["w+/w+ L/l", approx("37")],
+      ["w+/w+ l/l", approx("14")],
+    ]);
+  });
+}
 
 test("TiA/Ti+ TM/tb in both: the notes of a hiding on T, stated and assumed", async ({
   page,
@@ -724,4 +751,36 @@ test("a browser that refuses to make the file: the page says so under the button
   // The site's error bar is an alert, empty unless the code failed.
   const alerts = await page.getByRole("alert").allTextContents();
   expect(alerts.every((text) => text.trim() === "")).toBe(true);
+});
+
+test("exactly 16 classes by genotype are a table; 18, the fewest past 16 a cross by genotype gives, are a sentence and the download", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  await view(page, "genotype", "en");
+  // B/b D/d × B/b D/d with the mother I/i: 3 × 3 × 2 = 18.
+  await setParentPair(page, "en", "mother", "I", "I", "i");
+  await expect(
+    page.getByText(said("cross.many.genotype", "en", { count: "18" })),
+  ).toBeVisible();
+  await expect(page.getByRole("table")).toHaveCount(0);
+  // The father B/B D/D: 2 × 2 × 2 = 8; the mother L/l too: 16.
+  await setParentPair(page, "en", "father", "B", "B", "B");
+  await setParentPair(page, "en", "father", "D", "D", "D");
+  await setParentPair(page, "en", "mother", "L", "L", "l");
+  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(16);
+  await expect(
+    page.getByRole("button", { name: said("cross.download", "en") }),
+  ).toBeVisible();
+});
+
+test("axe finds nothing in the dark theme, by phenotype and by genotype", async ({
+  page,
+  makeAxeBuilder,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await openCross(page, "es");
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+  await view(page, "genotype", "es");
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });
