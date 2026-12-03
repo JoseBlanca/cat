@@ -16,7 +16,12 @@ spec-reviewer and a first-reader reading as a student, in both
 languages; a draft before that. On 3 December 2026, after the code
 review of work package 2, the sex before a description was named
 `pheno.ofSex.*`, so that no key ends in `.female` but a twin's
-(section 4). It
+(section 4). On 3 December 2026, after the code review of work package
+3: the last screen's cat has the first seed that agrees with the
+answers about chance; the merged answers are `next.merged`; a state
+`couldNotTell` says with `because` whether it was "I can't tell" or
+`shaded`; and the genotypes come typed by their unit (`inference.md`,
+section 2). It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -42,8 +47,8 @@ From the top:
   the switch of theme.
 - **The title and the opening**, `infer.title` and `infer.intro`.
 - **The question**: its heading, a hint when it has one, and its answers
-  as a list of buttons, the pictures first, then the merged answers and
-  "I can't tell" as buttons of words. Each picture is the genotype and
+  as a list of buttons, the pictures first, then the merged answers,
+  `next.merged`, and "I can't tell" as buttons of words. Each picture is the genotype and
   seed of `next.pictures` (`inference.md`, "The pictures"), drawn by the
   site's drawing with the answer's words under it. Only the answers in
   `next.offered` are shown.
@@ -66,7 +71,9 @@ From the top:
 
 **The cat of the last screen** is `cat` of `infer` (`inference.md`,
 section 2): the cat still possible nearest the wild type, by the rules
-of "The pictures", with seed 1. It is
+of "The pictures", with the first seed from 1 whose cat agrees with
+every answer kept about chance, an amount of white and the eyes of a
+white cat. It is
 described by the words of its phenotype class (section 4, "The
 description of a cat"), in the Spanish feminine for a female, with the
 line that it is one cat of those that fit.
@@ -347,8 +354,10 @@ c<sup>b</sup>/c".
 | `infer.state.couldNotTell.shaded` | {genotype}. Respondiste «sombreado o chinchilla», y este sitio no modela las puntas oscuras del pelo, así que no puede decir si debajo hay un atigrado ni qué dibujo tiene. | {genotype}. You answered “shaded or chinchilla”, and this site does not model the dark tips of the hair, so it cannot tell whether there is a tabby underneath, nor its pattern. |
 
 `.oneAllele.pairs` is used when the set is written as pairs, not with a
-dash: S/w⁺ o S/w<sup>g</sup>. A unit `couldNotTell` after `shaded` uses
-`.couldNotTell.shaded`.
+dash: S/w⁺ o S/w<sup>g</sup>. A unit `couldNotTell` whose `because` is
+`shaded` uses `.couldNotTell.shaded`. A complement is written XX, XY or
+XXY, and O as the alleles of the X, with Y for a male: O/o, o/Y,
+O/o/Y.
 
 **The causes of a hiding**, `{causes}`, joined by "; ". Each names the
 locus that hides and how:

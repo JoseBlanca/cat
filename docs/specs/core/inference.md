@@ -464,31 +464,61 @@ export const SEX_STATES: readonly SexState[];
 
 The state of a unit.
 
+Revised after the code review of 3 December 2026 (findings 9, 11 and
+14): a written part is typed by its unit, so that a pair of B cannot
+hold an allele of C, and the complement and O have their own shapes;
+a report is a union over its unit; the kinds of reasons, marks and
+notes are also lists, for the page's test that it has words for each;
+and the types of the hidings and marks the states carry are exported
+from this module.
+
 ```ts
-/** A part of a written set: x/– , or one pair. */
-export type Written =
-  | { readonly kind: "dash"; readonly allele: string }
-  | { readonly kind: "pair"; readonly alleles: readonly string[] };   // two alleles; for O, the alleles and "Y"
+export type { HidingCause, HidingMark } from "./reactionNorm.ts";
+export type { Mark } from "./phenotypeClass.ts";
 
-export type OverlapReason =
-  "whiteAmount" | "paws" | "whiteEyes" | "merged" | "silverOrSmoke" | "albinoAndW" | "sameLook";
+/** A part of a written set of a locus: x/–, or one pair, in order of dominance. */
+export type LocusWritten<L extends AutosomalLocus> =
+  | { readonly kind: "dash"; readonly allele: AlleleOf[L] }
+  | { readonly kind: "pair"; readonly alleles: Alleles<AlleleOf[L]> };
+/** A complement still possible. */
+export interface ComplementWritten { readonly kind: "complement"; readonly complement: Complement }
+/** The alleles of O of a sex state, one per X, and whether it has a Y: O/o, o/Y, O/o/Y. */
+export interface XWritten { readonly kind: "x"; readonly o: readonly OAllele[]; readonly y: boolean }
+/** The written parts of a unit. */
+export type WrittenOf<U extends ReportUnit> =
+  U extends "complement" ? ComplementWritten : U extends "O" ? XWritten :
+  U extends AutosomalLocus ? LocusWritten<U> : never;
+/** A written part of any unit. */
+export type Written = WrittenOf<ReportUnit>;
+
+export const OVERLAP_REASONS = [
+  "whiteAmount", "paws", "whiteEyes", "merged", "silverOrSmoke", "albinoAndW", "sameLook",
+] as const;
+export type OverlapReason = (typeof OVERLAP_REASONS)[number];
 export type FinderMark = HidingMark | Mark | "breedersModel" | "fromReview" | "suggested";
-export type UnitNote = "sWithoutWhite" | "wgWithoutGloves" | "mostMalesXY" | "tortieMale" | "eyeOdds" | "twoSRare";
+/** Every mark, in the order a state lists them. */
+export const FINDER_MARKS: readonly FinderMark[];
+export const UNIT_NOTES = [
+  "sWithoutWhite", "wgWithoutGloves", "mostMalesXY", "tortieMale", "eyeOdds", "twoSRare",
+] as const;
+export type UnitNote = (typeof UNIT_NOTES)[number];
 
-export type UnitState =
-  | { readonly kind: "notYetAsked"; readonly question: QuestionId; readonly written: readonly Written[] }
+export type UnitState<W = Written> =
+  | { readonly kind: "notYetAsked"; readonly question: QuestionId; readonly written: readonly W[] }
   | { readonly kind: "hidden"; readonly by: readonly HidingCause[] }
-  | { readonly kind: "known"; readonly written: readonly Written[] }
-  | { readonly kind: "oneAllele"; readonly written: readonly Written[] }
-  | { readonly kind: "couldNotTell"; readonly question: QuestionId; readonly because: "cannotTell" | "shaded"; readonly written: readonly Written[] }
-  | { readonly kind: "overlap"; readonly reasons: readonly OverlapReason[]; readonly written: readonly Written[] };
+  | { readonly kind: "known"; readonly written: readonly W[] }
+  | { readonly kind: "oneAllele"; readonly written: readonly W[] }
+  | { readonly kind: "couldNotTell"; readonly question: QuestionId; readonly because: "cannotTell" | "shaded"; readonly written: readonly W[] }
+  | { readonly kind: "overlap"; readonly reasons: readonly OverlapReason[]; readonly written: readonly W[] };
 
-export interface UnitReport {
-  readonly unit: ReportUnit;
-  readonly state: UnitState;
-  readonly marks: readonly FinderMark[];
-  readonly notes: readonly UnitNote[];
-}
+export type UnitReport = {
+  [U in ReportUnit]: {
+    readonly unit: U;
+    readonly state: UnitState<WrittenOf<U>>;
+    readonly marks: readonly FinderMark[];
+    readonly notes: readonly UnitNote[];
+  };
+}[ReportUnit];
 
 export interface Explanation {
   readonly coat: "coloured" | "white" | "albino";
@@ -513,6 +543,8 @@ export type NextQuestion = {
     readonly offered: readonly AnswerOf[Q][];
     /** One per offered answer that has a picture (section 1, "The pictures"). */
     readonly pictures: readonly Picture<Q>[];
+    /** The offered answers that join two pictures, in the order of `offered` (finding 10 of the code review of 3 December 2026). */
+    readonly merged: readonly AnswerOf[Q][];
   };
 }[QuestionId];
 ```
@@ -523,11 +555,13 @@ The tables and the inference.
 /** One piece of the work of making the tables, at most 1,200 combinations. */
 export interface TablePiece { readonly id: string }
 export const TABLE_PIECES: readonly TablePiece[];
-export interface PieceResult { readonly id: string }   // opaque beyond its id
+/** Opaque beyond its id: what it made is held by the module, not by the object (code review of 3 December 2026). */
+export interface PieceResult { readonly id: string }
 /** Makes one piece. Pure. */
 export function makePiece(piece: TablePiece): PieceResult;
-export interface Tables { readonly ready: true }        // opaque
-/** The tables from the result of every piece. Throws when one is missing: a defect. */
+/** Opaque: the tables are held by the module, not by the object. */
+export interface Tables { readonly ready: true }
+/** The tables from the result of every piece. Throws when one is missing, or a piece is not whole: a defect. */
 export function tablesFrom(results: readonly PieceResult[]): Tables;
 
 export interface Inference {
@@ -541,7 +575,7 @@ export interface Inference {
   readonly cat: { readonly genotype: Genotype; readonly seed: Seed };
 }
 
-/** What the answers tell. Pure; never throws for answers made by `withAnswer`. */
+/** What the answers tell. Pure; never throws for answers made by `withAnswer`, and throws a defect for a list that is not a path of G′. */
 export function infer(answers: readonly Answer[], tables: Tables): Inference;
 
 /** The inference of no answers, before the tables are made: question 1, its pictures, every unit not yet asked. */
@@ -553,7 +587,7 @@ export function preparing(): Inference;
  */
 export function questionAt(answers: readonly Answer[], question: QuestionId, tables: Tables): NextQuestion;
 
-/** The list with `answer` in place of its question's, kept as a path of the order G′ (section 1, "The answers kept"). */
+/** The list with `answer` in place of its question's, kept as a path of the order G′ (section 1, "The answers kept"). Throws a defect when the walk does not keep `answer` itself: an answer not offered where its question is asked, or a question the walk does not reach. */
 export function withAnswer(answers: readonly Answer[], answer: Answer, tables: Tables): readonly Answer[];
 ```
 
