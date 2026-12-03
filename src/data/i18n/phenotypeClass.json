@@ -142,11 +142,11 @@
     "en": "long hair",
     "sources": ["research 1.2"]
   },
-  "pheno.sex.female": {
+  "pheno.ofSex.female": {
     "es": "hembra: {d}",
     "en": "female: {d}"
   },
-  "pheno.sex.male": {
+  "pheno.ofSex.male": {
     "es": "macho: {d}",
     "en": "male: {d}"
   },

@@ -269,9 +269,9 @@ export function classWords(
     case null:
       return description;
     case "female":
-      return words.say("pheno.sex.female", { d: description });
+      return words.say("pheno.ofSex.female", { d: description });
     case "male":
-      return words.say("pheno.sex.male", { d: description });
+      return words.say("pheno.ofSex.male", { d: description });
   }
 }
 
