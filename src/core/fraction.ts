@@ -80,6 +80,39 @@ export function wholePercent(f: Fraction): number {
   return (dividend - (dividend % divisor)) / divisor;
 }
 
+/**
+ * Fractions written over one denominator: the numerators, one per
+ * fraction in its order, and the denominator they share. Not a `Fraction`,
+ * which is in lowest terms: 12/16 is not.
+ */
+export interface OverCommonDenominator {
+  /** Each fraction's numerator over `denominator`, in the order given. */
+  readonly numerators: readonly number[];
+  /** The least common multiple of the fractions' denominators; 1 for none. */
+  readonly denominator: number;
+}
+
+/**
+ * `fs` over their least common denominator, the form in which a table of
+ * a cross writes its proportions, so that 3/4, 3/16 and 1/16 are 12/16,
+ * 3/16 and 1/16, the 12:3:1 of a Punnett square (decided by the owner on 3
+ * December 2026; `docs/specs/core/cross.md`, section 1, "The proportions
+ * of one table"). Throws a defect when a value on the way passes the
+ * largest safe integer.
+ */
+export function overCommonDenominator(
+  fs: readonly Fraction[],
+): OverCommonDenominator {
+  const denominator = fs.reduce(
+    (lcm, f) => checked((lcm / gcd(lcm, f.den)) * f.den),
+    1,
+  );
+  return {
+    numerators: fs.map((f) => checked(f.num * (denominator / f.den))),
+    denominator,
+  };
+}
+
 /** The greatest common divisor of |a| and |b|; gcd(0, b) is |b|. */
 function gcd(a: number, b: number): number {
   let x = Math.abs(a);

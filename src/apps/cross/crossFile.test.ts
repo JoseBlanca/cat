@@ -110,6 +110,31 @@ describe("the file of the table (screen spec, section 5)", () => {
     noFormula(rows);
   });
 
+  test("12:3:1 is written 12, 3 and 1 over 16, the table's common denominator", () => {
+    const parent = with_(wildType("XX"), {
+      A: ["a", "a"],
+      B: ["B", "b"],
+      KIT: ["W", "wwt"],
+    });
+    const father = { ...parent, sexChromosomes: wildType("XY").sexChromosomes };
+    const o = cross(parent, father, "phenotype");
+    const rows = parse(
+      crossFile({
+        offspring: o,
+        sample: null,
+        mother: parent,
+        father,
+        words: crossWords("en"),
+      }).text.slice(1),
+      ",",
+    );
+    expect(rows.slice(1, 4).map((row) => row.slice(1, 5))).toEqual([
+      ["white", "12", "16", "0.75"],
+      ["black", "3", "16", "0.1875"],
+      ["chocolate", "1", "16", "0.0625"],
+    ]);
+  });
+
   test("in Spanish: semicolons, a decimal comma and the accents of the header", () => {
     const o = cross(dihybridMother, dihybridFather, "genotype");
     const file = crossFile({
@@ -131,7 +156,7 @@ describe("the file of the table (screen spec, section 5)", () => {
       "Notas",
     ]);
     expect(rows[1]).toEqual(["1", "B/B", "D/D", "1", "16", "0,0625", ""]);
-    expect(rows[5]).toEqual(["5", "B/b", "D/d", "1", "4", "0,25", ""]);
+    expect(rows[5]).toEqual(["5", "B/b", "D/d", "4", "16", "0,25", ""]);
     expect(rows.find((row) => row[0] === "Todas las crías")).toBeDefined();
     noFormula(rows);
   });

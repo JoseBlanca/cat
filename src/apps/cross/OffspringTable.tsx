@@ -26,6 +26,7 @@ import {
   lociList,
   type Note,
   proportionWords,
+  tableProportions,
   wholeNumber,
 } from "./crossWords.tsx";
 
@@ -95,6 +96,8 @@ export function OffspringTable({
         : say("cross.table.caption.genotype", {
             loci: plainMessage(lociList(loci, language)),
           });
+  // Every exact proportion of the table over one denominator: 12/16, not 3/4.
+  const written = tableProportions(offspring);
   const expectedCount = (share: Fraction, n: number): string =>
     decimal(n * toNumber(share), 1, language);
 
@@ -171,7 +174,14 @@ export function OffspringTable({
                 </th>
                 <td>
                   <span className={classOf(styles, "number")}>
-                    {proportionWords(c.probability, linked, words).node}
+                    {
+                      proportionWords(
+                        c.probability,
+                        linked,
+                        words,
+                        written[index],
+                      ).node
+                    }
                   </span>
                   <Bar share={toNumber(c.probability)} filled={false} />
                 </td>

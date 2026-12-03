@@ -17,7 +17,12 @@ import type {
   Offspring,
   OffspringClass,
 } from "../../core/cross.ts";
-import { type Fraction, toNumber, wholePercent } from "../../core/fraction.ts";
+import {
+  type Fraction,
+  overCommonDenominator,
+  toNumber,
+  wholePercent,
+} from "../../core/fraction.ts";
 import type { Genotype } from "../../core/genotype.ts";
 import type { LocusId } from "../../core/loci.ts";
 import type { PhenotypeClass } from "../../core/phenotypeClass.ts";
@@ -116,7 +121,7 @@ export function decimal(n: number, digits: number, language: Language): string {
 }
 
 /** A fraction as a student writes it: "3/16". */
-export function fractionText(f: Fraction): string {
+export function fractionText(f: WrittenFraction): string {
   return `${String(f.num)}/${String(f.den)}`;
 }
 
@@ -143,6 +148,38 @@ export function roughPercent(f: Fraction, language: Language): string {
   }).format(wholePercent(f) / 100);
 }
 
+/** A fraction as a table writes it, over the table's common denominator: 12/16. */
+export interface WrittenFraction {
+  readonly num: number;
+  readonly den: number;
+}
+
+/**
+ * The exact proportions of the classes of `o`, in their order, over one
+ * common denominator, so that 12:3:1 reads 12/16, 3/16, 1/16 (decided by
+ * the owner on 3 December 2026; screen spec, section 1).
+ */
+export function tableProportions(o: Offspring): readonly WrittenFraction[] {
+  return written(o.classes.map((c) => c.probability));
+}
+
+/**
+ * The probabilities of the classes of `o` under independent assortment of
+ * KIT and L, over their own common denominator; each class's own
+ * probability where it has none.
+ */
+export function independentProportions(
+  o: Offspring,
+): readonly WrittenFraction[] {
+  return written(o.classes.map((c) => c.independent ?? c.probability));
+}
+
+/** `fs` over their least common denominator, one fraction each. */
+function written(fs: readonly Fraction[]): readonly WrittenFraction[] {
+  const { numerators, denominator } = overCommonDenominator(fs);
+  return numerators.map((num) => ({ num, den: denominator }));
+}
+
 /**
  * The expected proportion of a class: "3/16 (18.75%)", or, where linkage
  * matters, "≈ 37% (approx.)", since it rests on an estimated r (decided
@@ -152,13 +189,14 @@ export function proportionWords(
   probability: Fraction,
   linked: boolean,
   words: CrossWords,
+  written: WrittenFraction = probability,
 ): Message {
   return linked
     ? words.say("cross.approx", {
         percent: roughPercent(probability, words.language),
       })
     : words.say("cross.exact", {
-        fraction: fractionText(probability),
+        fraction: fractionText(written),
         percent: exactPercent(probability, words.language),
       });
 }

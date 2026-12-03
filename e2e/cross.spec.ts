@@ -88,7 +88,7 @@ for (const language of ["es", "en"] as const) {
     await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(9);
     expect((await rows(page))[4]).toEqual([
       "B/b D/d",
-      `1/4 (${percent("25", language)})`,
+      `4/16 (${percent("25", language)})`,
     ]);
     await expect(
       page.getByText(said("cross.view.chance", language)),
@@ -107,7 +107,7 @@ test("W/w+ B/b × W/w+ B/b, a/a: white, black and chocolate in 12:3:1 by phenoty
     ["KIT", "W", "wwt"],
   ]);
   expect(await rows(page)).toEqual([
-    ["white", "3/4 (75%)"],
+    ["white", "12/16 (75%)"],
     ["black", "3/16 (18.75%)"],
     ["chocolate", "1/16 (6.25%)"],
   ]);
@@ -128,7 +128,7 @@ test("C/c B/b × C/c B/b, a/a: black 9/16, albino 4/16, chocolate 3/16", async (
   ]);
   expect(await rows(page)).toEqual([
     ["black", "9/16 (56.25%)"],
-    ["albino", "1/4 (25%)"],
+    ["albino", "4/16 (25%)"],
     ["chocolate", "3/16 (18.75%)"],
   ]);
 });

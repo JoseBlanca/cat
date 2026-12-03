@@ -1,6 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { add, fraction, multiply, toNumber, wholePercent } from "./fraction.ts";
+import {
+  add,
+  fraction,
+  multiply,
+  overCommonDenominator,
+  toNumber,
+  wholePercent,
+} from "./fraction.ts";
 
 describe("fraction", () => {
   test("is kept in lowest terms with a positive denominator", () => {
@@ -130,3 +137,67 @@ function fitsSafely(text: string): boolean {
     .split("/")
     .every((term) => BigInt(term) <= BigInt(Number.MAX_SAFE_INTEGER));
 }
+
+describe("overCommonDenominator (module spec, section 4)", () => {
+  const over = (...pairs: [number, number][]) =>
+    overCommonDenominator(pairs.map(([n, d]) => fraction(n, d)));
+
+  test("3/4, 3/16, 1/16 are 12, 3 and 1 over 16: the 12:3:1 of W", () => {
+    expect(over([3, 4], [3, 16], [1, 16])).toEqual({
+      numerators: [12, 3, 1],
+      denominator: 16,
+    });
+  });
+
+  test("9/16, 3/16, 3/16, 1/16 keep 16; 1/2, 1/2 keep 2; 1 is 1 over 1", () => {
+    expect(over([9, 16], [3, 16], [3, 16], [1, 16])).toEqual({
+      numerators: [9, 3, 3, 1],
+      denominator: 16,
+    });
+    expect(over([1, 2], [1, 2])).toEqual({
+      numerators: [1, 1],
+      denominator: 2,
+    });
+    expect(over([1, 1])).toEqual({ numerators: [1], denominator: 1 });
+  });
+
+  test("73/200, 27/200, 27/200, 73/200 keep 200; no fractions are over 1", () => {
+    expect(over([73, 200], [27, 200], [27, 200], [73, 200])).toEqual({
+      numerators: [73, 27, 27, 73],
+      denominator: 200,
+    });
+    expect(over()).toEqual({ numerators: [], denominator: 1 });
+  });
+
+  test("each numerator over the denominator is the fraction given, and no smaller common denominator exists", () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          // Denominators of the kind a cross makes, 2^a × 5^b, as 200 and 4⁹.
+          fc.tuple(
+            fc.nat({ max: 1000 }),
+            fc
+              .tuple(fc.nat({ max: 20 }), fc.nat({ max: 4 }))
+              .map(([a, b]) => 2 ** a * 5 ** b),
+          ),
+          { minLength: 1, maxLength: 6 },
+        ),
+        (pairs) => {
+          const fs = pairs.map(([n, d]) => fraction(n, d));
+          const { numerators, denominator } = overCommonDenominator(fs);
+          fs.forEach((f, i) => {
+            expect(fraction(numerators[i] ?? -1, denominator)).toEqual(f);
+          });
+          // The least common multiple: every denominator divides it, and
+          // its quotients by them share no factor, so no smaller one does.
+          const quotients = fs.map((f) => denominator / f.den);
+          expect(quotients.every(Number.isInteger)).toBe(true);
+          const gcd = (x: number, y: number): number =>
+            y === 0 ? x : gcd(y, x % y);
+          expect(quotients.reduce(gcd, 0)).toBe(1);
+        },
+      ),
+      { numRuns: 200 },
+    );
+  });
+});

@@ -14,6 +14,7 @@ import {
   fixedWords,
   proportionWords,
   tableNotes,
+  tableProportions,
 } from "./crossWords.tsx";
 
 const en = crossWords("en");
@@ -64,6 +65,23 @@ describe("the words of a proportion", () => {
     expect(proportionWords(fraction(29, 200), true, es).text).toBe(
       "≈ 15 % (aprox.)",
     );
+  });
+});
+
+describe("the proportions of a table, over one common denominator (screen spec, section 1)", () => {
+  test("W/w⁺ B/b × W/w⁺ B/b, a/a, is 12/16, 3/16, 1/16, not 3/4", () => {
+    const parent = with_(wildType("XX"), {
+      A: ["a", "a"],
+      B: ["B", "b"],
+      KIT: ["W", "wwt"],
+    });
+    const o = cross(parent, orange(parent, ["o"]), "phenotype");
+    const written = tableProportions(o);
+    expect(
+      o.classes.map(
+        (c, i) => proportionWords(c.probability, false, en, written[i]).text,
+      ),
+    ).toEqual(["12/16 (75%)", "3/16 (18.75%)", "1/16 (6.25%)"]);
   });
 });
 

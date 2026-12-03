@@ -20,8 +20,10 @@ import {
   type CrossWords,
   formatter,
   hasPhase,
+  independentProportions,
   type Note,
   tableNotes,
+  tableProportions,
 } from "./crossWords.tsx";
 
 /** The sample the table shows: a count per class, and its size. */
@@ -147,6 +149,10 @@ export function crossFile(input: FileInput): CrossFile {
   const linked = o.linkageMatters;
 
   const notes: readonly Note[] = tableNotes(o);
+  // The numerators and the denominator of each row over the table's common
+  // denominator, as the table writes them: 12 and 16, not 3 and 4.
+  const written = tableProportions(o);
+  const writtenIndependent = independentProportions(o);
   const header = [
     words.file("cross.csv.number"),
     ...(o.view === "phenotype" ? [words.file("cross.csv.phenotype")] : o.loci),
@@ -168,6 +174,8 @@ export function crossFile(input: FileInput): CrossFile {
   ];
   const rows = o.classes.map((c, index) => {
     const independent = c.independent ?? c.probability;
+    const exact = written[index] ?? c.probability;
+    const exactIndependent = writtenIndependent[index] ?? independent;
     const own = classNotes(c).map((note) =>
       String(notes.findIndex((n) => n.id === note.id) + 1),
     );
@@ -176,8 +184,8 @@ export function crossFile(input: FileInput): CrossFile {
       ...(c.view === "phenotype"
         ? [classWords(c, o, words).text]
         : c.labels.map(labelCaret)),
-      String(c.probability.num),
-      String(c.probability.den),
+      String(exact.num),
+      String(exact.den),
       proportion(c.probability),
       ...(sample === null
         ? []
@@ -187,8 +195,8 @@ export function crossFile(input: FileInput): CrossFile {
           ]),
       ...(linked
         ? [
-            String(independent.num),
-            String(independent.den),
+            String(exactIndependent.num),
+            String(exactIndependent.den),
             proportion(independent),
             ...(sample === null
               ? []
