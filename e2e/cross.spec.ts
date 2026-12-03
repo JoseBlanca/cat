@@ -1,37 +1,73 @@
 /**
  * The flows of the cross simulator (`docs/specs/apps/cross/screen.md`,
- * section 6), on the built site, with axe on each state. What the core
+ * section 7), on the built site, with axe on each state. What the core
  * proves, the fractions of each cross, is not proven again: these check
- * that the screen shows them.
+ * that the screen shows them, and that the file it saves reads back as
+ * the table.
  */
+import type { Page } from "@playwright/test";
+import type { Language } from "../src/ui/language.ts";
 import { expect, test } from "./axe.ts";
 import { recordAnnouncements } from "./builder.ts";
 import {
   choose,
-  focusBox,
+  download,
   openCross,
+  parseCsv,
   rows,
   said,
-  setFocus,
+  type Saved,
+  setBoth,
+  setParent,
   setParentPair,
   setParentX,
   setSize,
   testCross,
 } from "./cross.ts";
 
+/** A percentage as each language writes it: "18,75 %", "18.75%". */
+function percent(n: string, language: Language): string {
+  return language === "es" ? `${n.replace(".", ",")} %` : `${n}%`;
+}
+
+/** The separator of the file of each language. */
+const SEPARATOR = { es: ";", en: "," } as const;
+
+/** No field of a file starts with the signs that start a formula. */
+function expectNoFormula(file: Saved, language: Language): void {
+  for (const row of parseCsv(file.text.slice(1), SEPARATOR[language])) {
+    for (const cell of row) expect(cell, cell).not.toMatch(/^[=+\-@]/);
+  }
+}
+
+/** The view of the classes, by its radio button. */
+async function view(
+  page: Page,
+  which: "phenotype" | "genotype",
+  language: Language,
+): Promise<void> {
+  await choose(
+    page,
+    which === "phenotype" ? "cross.view.phenotype" : "cross.view.genotype",
+    language,
+  );
+}
+
 for (const language of ["es", "en"] as const) {
-  test(`${language}: the first open shows B/b D/d × B/b D/d as 9:3:3:1`, async ({
+  test(`${language}: the first open shows black, blue, chocolate and lilac in 9:3:3:1, nine fixed loci, and nine rows by genotype`, async ({
     page,
     makeAxeBuilder,
   }) => {
     await openCross(page, language);
-    const percent = (n: string): string =>
-      language === "es" ? `${n.replace(".", ",")} %` : `${n}%`;
+    const names =
+      language === "es"
+        ? ["negro", "azul", "chocolate", "lila"]
+        : ["black", "blue", "chocolate", "lilac"];
     expect(await rows(page)).toEqual([
-      ["B/– D/–", `9/16 (${percent("56.25")})`],
-      ["B/– d/d", `3/16 (${percent("18.75")})`],
-      ["b/b D/–", `3/16 (${percent("18.75")})`],
-      ["b/b d/d", `1/16 (${percent("6.25")})`],
+      [names[0], `9/16 (${percent("56.25", language)})`],
+      [names[1], `3/16 (${percent("18.75", language)})`],
+      [names[2], `3/16 (${percent("18.75", language)})`],
+      [names[3], `1/16 (${percent("6.25", language)})`],
     ]);
     await expect(
       page.getByRole("img", {
@@ -40,18 +76,82 @@ for (const language of ["es", "en"] as const) {
         ),
       }),
     ).toHaveCount(4);
+    const fixed = said("cross.fixed.list", language, {
+      list: "C/C, i/i, a/a, TM/TM, Ti+/Ti+, sp/sp, w+/w+, L/L",
+    });
+    await expect(page.getByText(fixed, { exact: false })).toBeVisible();
+    await expect(
+      page.getByText(said("cross.view.chance", language)),
+    ).toBeVisible();
+    expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+    await view(page, "genotype", language);
+    await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(9);
+    expect((await rows(page))[4]).toEqual([
+      "B/b D/d",
+      `1/4 (${percent("25", language)})`,
+    ]);
+    await expect(
+      page.getByText(said("cross.view.chance", language)),
+    ).toHaveCount(0);
     expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   });
 }
 
-test("a red father and a black mother, by O: tortoiseshell daughters and black sons; the reciprocal", async ({
+test("W/w+ B/b × W/w+ B/b, a/a: white, black and chocolate in 12:3:1 by phenotype; nine rows by genotype, the six with W drawn white", async ({
+  page,
+  makeAxeBuilder,
+}) => {
+  await openCross(page, "en");
+  await setBoth(page, "en", [
+    ["D", "D", "D"],
+    ["KIT", "W", "wwt"],
+  ]);
+  expect(await rows(page)).toEqual([
+    ["white", "3/4 (75%)"],
+    ["black", "3/16 (18.75%)"],
+    ["chocolate", "1/16 (6.25%)"],
+  ]);
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+  await view(page, "genotype", "en");
+  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(9);
+  const white = page.getByRole("img", { name: /Coat: all white\./ });
+  await expect(white).toHaveCount(6);
+});
+
+test("C/c B/b × C/c B/b, a/a: black 9/16, albino 4/16, chocolate 3/16", async ({
   page,
 }) => {
   await openCross(page, "en");
+  await setBoth(page, "en", [
+    ["D", "D", "D"],
+    ["C", "C", "c"],
+  ]);
+  expect(await rows(page)).toEqual([
+    ["black", "9/16 (56.25%)"],
+    ["albino", "1/4 (25%)"],
+    ["chocolate", "3/16 (18.75%)"],
+  ]);
+});
+
+test("a red father and a black mother, a/a: tortoiseshell daughters and black sons, by phenotype and by genotype; the reciprocal", async ({
+  page,
+  makeAxeBuilder,
+}) => {
+  await openCross(page, "en");
+  await setBoth(page, "en", [
+    ["B", "B", "B"],
+    ["D", "D", "D"],
+  ]);
   await setParentX(page, "en", "father", ["O"]);
-  await setFocus(page, "en", ["O"]);
-  await expect(focusBox(page, "sex", "en")).toBeDisabled();
-  await expect(focusBox(page, "sex", "en")).toBeChecked();
+  expect(await rows(page)).toEqual([
+    [
+      "female: tortoiseshell, black and red, mackerel tabby in the red patches only",
+      "1/2 (50%)",
+    ],
+    ["male: black", "1/2 (50%)"],
+  ]);
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+  await view(page, "genotype", "en");
   expect(await rows(page)).toEqual([
     ["O/o", "1/2 (50%)"],
     ["o/Y", "1/2 (50%)"],
@@ -64,23 +164,50 @@ test("a red father and a black mother, by O: tortoiseshell daughters and black s
   ]);
 });
 
-test("the linked test cross shows 37% and 14% approx., and the swap of the phase exchanges them", async ({
+test("B/B × b/b with nothing else differing: All kittens, 1/1, and B/b among the fixed loci", async ({
+  page,
+}) => {
+  await openCross(page, "es");
+  await setParent(page, "es", "mother", [
+    ["B", "B", "B"],
+    ["D", "D", "D"],
+  ]);
+  await setParent(page, "es", "father", [
+    ["B", "b", "b"],
+    ["D", "D", "D"],
+  ]);
+  expect(await rows(page)).toEqual([["Todas las crías", "1/1 (100 %)"]]);
+  await expect(
+    page.getByText(said("cross.table.captionAll", "es")),
+  ).toBeVisible();
+  await expect(page.getByText(/Todas las crías: B\/b, C\/C,/)).toBeVisible();
+});
+
+test("the linked test cross shows 37% and 14% approx. in both views, and the swap of the phase exchanges them", async ({
   page,
   makeAxeBuilder,
 }) => {
   await openCross(page, "en");
   await testCross(page, "en");
   expect(await rows(page)).toEqual([
+    // The note mark of the overlapping amounts of white, 1.
+    ["black, with some white1", "≈ 37% (approx.)"],
+    ["black, with some white, long hair1", "≈ 14% (approx.)"],
+    ["black", "≈ 14% (approx.)"],
+    ["black, long hair", "≈ 37% (approx.)"],
+  ]);
+  await expect(page.getByText(said("cross.linkage.note", "en"))).toBeVisible();
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+  await view(page, "genotype", "en");
+  expect(await rows(page)).toEqual([
     ["S/w+ L/l", "≈ 37% (approx.)"],
     ["S/w+ l/l", "≈ 14% (approx.)"],
     ["w+/w+ L/l", "≈ 14% (approx.)"],
     ["w+/w+ l/l", "≈ 37% (approx.)"],
   ]);
-  await expect(page.getByText(said("cross.linkage.note", "en"))).toBeVisible();
   await expect(
     page.getByText("S and L on one chromosome; w+ and l on the other."),
   ).toBeVisible();
-  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
   await page
     .getByRole("button", { name: said("cross.phase.swap.mother", "en") })
     .click();
@@ -92,64 +219,141 @@ test("the linked test cross shows 37% and 14% approx., and the swap of the phase
   ]);
 });
 
-test("w+/wg L/l × w+/w+ l/l by dominance gives exact fractions and no note on linkage", async ({
-  page,
-}) => {
-  await openCross(page, "en");
-  await setParentPair(page, "en", "mother", "KIT", "wwt", "wg");
-  await setParentPair(page, "en", "mother", "L", "L", "l");
-  await setParentPair(page, "en", "father", "L", "l", "l");
-  await setFocus(page, "en", ["KIT", "L"]);
-  expect(await rows(page)).toEqual([
-    ["w+/– L/l", "1/2 (50%)"],
-    ["w+/– l/l", "1/2 (50%)"],
-  ]);
-  await expect(page.getByText(said("cross.linkage.note", "en"))).toHaveCount(0);
-});
-
-test("Sp in focus carries its note marks and their notes", async ({
+test("TiA/Ti+ TM/tb in both: the notes of a hiding on T, stated and assumed", async ({
   page,
   makeAxeBuilder,
 }) => {
   await openCross(page, "es");
-  await setParentPair(page, "es", "mother", "Sp", "Sp", "sp");
-  await setFocus(page, "es", ["Sp"]);
-  expect(await rows(page)).toEqual([
-    ["Sp/sp12", "1/2 (50 %)"],
-    ["sp/sp2", "1/2 (50 %)"],
+  await setBoth(page, "es", [
+    ["A", "A", "A"],
+    ["B", "B", "B"],
+    ["D", "D", "D"],
+    ["Ti", "TiA", "Tiwt"],
+    ["T", "TM", "tb"],
+  ]);
+  expect((await rows(page)).map((row) => row[0])).toEqual([
+    "negro atigrado ticked1",
+    "negro atigrado ticked con barras en las patas y la cola2",
+    "negro atigrado rayado",
+    "negro atigrado clásico",
   ]);
   await expect(
-    page.getByText(said("cross.mark.dominanceAssumed", "es")),
+    page.getByText(said("cross.hidden.T.stated", "es")),
   ).toBeVisible();
   await expect(
-    page.getByText(said("cross.mark.independenceAssumed", "es")),
+    page.getByText(said("cross.hidden.T.assumed", "es")),
   ).toBeVisible();
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });
 
-test("six loci of three classes by genotype are too many: 729", async ({
+test("a/a B/b D/d L/l in both: 27 classes by genotype, too many for the table, with the download; eight rows by phenotype", async ({
+  page,
+  makeAxeBuilder,
+}) => {
+  await openCross(page, "en");
+  await setBoth(page, "en", [["L", "L", "l"]]);
+  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(8);
+  await view(page, "genotype", "en");
+  await expect(
+    page.getByText(said("cross.many", "en", { count: "27" })),
+  ).toBeVisible();
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: said("cross.download", "en") }),
+  ).toBeVisible();
+  expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
+  const file = await download(page, "en");
+  expect(file.name).toBe("cross-by-genotype.csv");
+  const table = parseCsv(file.text.slice(1), ",");
+  expect(table[0]?.slice(0, 4)).toEqual(["No.", "B", "D", "L"]);
+  expect(table.slice(1, 28).map((row) => row[0])).toEqual(
+    Array.from({ length: 27 }, (_, i) => String(i + 1)),
+  );
+});
+
+test("seven loci heterozygous in both: 2,187 classes by genotype, too many to work out; 48 classes by phenotype, offered as a file", async ({
   page,
 }) => {
   await openCross(page, "en");
-  const het = [
+  await setBoth(page, "en", [
     ["A", "A", "a"],
-    ["D", "D", "d"],
+    ["B", "B", "B"],
     ["I", "I", "i"],
     ["T", "TM", "tb"],
     ["Ti", "TiA", "Tiwt"],
     ["Sp", "Sp", "sp"],
-  ] as const;
-  for (const [locus, a, b] of het) {
-    await setParentPair(page, "en", "mother", locus, a, b);
-    await setParentPair(page, "en", "father", locus, a, b);
-  }
-  await setFocus(page, "en", ["A", "D", "I", "T", "Ti", "Sp"]);
-  await choose(page, "cross.grouping.genotype", "en");
+    ["L", "L", "l"],
+  ]);
   await expect(
-    page.getByText(said("cross.tooManyGenotype", "en", { count: "729" })),
+    page.getByText(said("cross.many", "en", { count: "48" })),
   ).toBeVisible();
-  await expect(page.getByRole("table")).toHaveCount(0);
+  await view(page, "genotype", "en");
+  await expect(
+    page.getByText(said("cross.tooMany", "en", { count: "2,187" }), {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: said("cross.download", "en") }),
+  ).toHaveCount(0);
 });
+
+for (const language of ["es", "en"] as const) {
+  for (const which of ["phenotype", "genotype"] as const) {
+    test(`${language}: the file by ${which}, its name, its bytes and its rows read back as the table, without and with a sample`, async ({
+      page,
+    }) => {
+      await openCross(page, language, 12345);
+      await view(page, which, language);
+      const separator = SEPARATOR[language];
+      const shown = await rows(page);
+
+      const plainFile = await download(page, language);
+      const names = {
+        es: { phenotype: "cruce-por-fenotipo", genotype: "cruce-por-genotipo" },
+        en: { phenotype: "cross-by-phenotype", genotype: "cross-by-genotype" },
+      };
+      expect(plainFile.name).toBe(`${names[language][which]}.csv`);
+      expect([...plainFile.bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+      expect(plainFile.text.includes("\r\n")).toBe(true);
+      expect(plainFile.text.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
+      const table = parseCsv(plainFile.text.slice(1), separator);
+      const header = table[0] ?? [];
+      expect(header[0]).toBe(said("cross.csv.number", language));
+      const width = which === "phenotype" ? 1 : 2;
+      expect(header.slice(1 + width, 4 + width)).toEqual([
+        said("cross.csv.numerator", language),
+        said("cross.csv.denominator", language),
+        said("cross.csv.proportion", language),
+      ]);
+      shown.forEach((row, index) => {
+        const line = table[index + 1] ?? [];
+        const classText =
+          which === "phenotype" ? line[1] : line.slice(1, 3).join(" ");
+        expect(classText).toBe(row[0]);
+        const fraction = `${line[1 + width] ?? ""}/${line[2 + width] ?? ""}`;
+        expect(row[1]?.startsWith(`${fraction} `)).toBe(true);
+        expect(line[3 + width]).toMatch(
+          language === "es" ? /^0,\d+$/ : /^0\.\d+$/,
+        );
+      });
+      expectNoFormula(plainFile, language);
+
+      await choose(page, "cross.view.sample", language);
+      await setSize(page, language, "200");
+      const counts = (await rows(page)).map((row) => row[2]);
+      const sampleFile = await download(page, language);
+      expect(sampleFile.name).toBe(
+        `${names[language][which]}${language === "es" ? "-muestra-200" : "-sample-200"}.csv`,
+      );
+      const withSample = parseCsv(sampleFile.text.slice(1), separator);
+      expect(
+        withSample.slice(1, 1 + counts.length).map((row) => row[4 + width]),
+      ).toEqual(counts);
+      expectNoFormula(sampleFile, language);
+    });
+  }
+}
 
 test("a fixed seed and 200 kittens give the counts of the core in every engine; the size field emptied keeps them", async ({
   page,
@@ -169,31 +373,56 @@ test("a fixed seed and 200 kittens give the counts of the core in every engine; 
       .getByRole("main")
       .getByText(said("cross.sample.size.kept", "en", { size: "200" })),
   ).toBeVisible();
-  await page.getByText(said("cross.chi.show", "en")).click();
-  await expect(
-    page.getByText(/^Against the expected proportions: χ² = /),
-  ).toBeVisible();
   expect((await makeAxeBuilder().analyze()).violations).toEqual([]);
 });
 
-test("8 kittens on 3:1 warn of small expected counts", async ({ page }) => {
-  await openCross(page, "en");
-  await setFocus(page, "en", ["D"]);
-  await choose(page, "cross.view.sample", "en");
-  await setSize(page, "en", "8");
-  await page.getByText(said("cross.chi.show", "en")).click();
-  await expect(page.getByText(said("cross.chi.small", "en"))).toBeVisible();
-});
-
-test("New sample announces itself, and a change of the focus says the number of classes", async ({
+test("the keyboard alone reaches the view, the table's box and the download, and the download is said in the status region", async ({
   page,
 }) => {
   await openCross(page, "en");
   const announced = await recordAnnouncements(page);
-  await setFocus(page, "en", ["B"]);
+  const genotype = page.getByRole("radio", {
+    name: said("cross.view.genotype", "en"),
+  });
+  await page
+    .getByRole("radio", { name: said("cross.view.phenotype", "en") })
+    .focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(genotype).toBeChecked();
+  const box = page.getByRole("region", {
+    name: said("cross.table.region", "en"),
+  });
+  const button = page.getByRole("button", {
+    name: said("cross.download", "en"),
+  });
+  await box.focus();
+  for (let i = 0; i < 10; i += 1) {
+    if (await button.evaluate((element) => element === document.activeElement))
+      break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(button).toBeFocused();
+  const [saved] = await Promise.all([
+    page.waitForEvent("download"),
+    page.keyboard.press("Enter"),
+  ]);
+  expect(saved.suggestedFilename()).toBe("cross-by-genotype.csv");
   await expect
     .poll(announced)
-    .toContain(said("cross.announce.classes", "en", { count: "2" }));
+    .toContain(
+      said("cross.announce.download", "en", { file: "cross-by-genotype.csv" }),
+    );
+});
+
+test("a change of the view says the number of classes; New sample announces itself", async ({
+  page,
+}) => {
+  await openCross(page, "en");
+  const announced = await recordAnnouncements(page);
+  await view(page, "genotype", "en");
+  await expect
+    .poll(announced)
+    .toContain(said("cross.announce.classes", "en", { count: "9" }));
   await choose(page, "cross.view.sample", "en");
   await page
     .getByRole("button", { name: said("cross.sample.new", "en") })
@@ -226,7 +455,7 @@ test("at 320 px the page does not scroll sideways, and the table's box scrolls f
     .toBeGreaterThan(0);
 });
 
-test("10,000 kittens are counted in pieces: the counts sum to 10,000, and New sample waits for them", async ({
+test("10,000 kittens are counted in pieces: the counts sum to 10,000, and New sample and the download wait for them", async ({
   page,
 }) => {
   await openCross(page, "en");
@@ -244,39 +473,7 @@ test("10,000 kittens are counted in pieces: the counts sum to 10,000, and New sa
   expect(await total()).toBe(10_000);
 });
 
-test("a table of 256 classes comes in pieces and ends whole, no longer busy", async ({
-  page,
-}) => {
-  await openCross(page, "en");
-  await setParentX(page, "en", "mother", ["O", "o"]);
-  await setParentX(page, "en", "father", ["O"]);
-  await setParentPair(page, "en", "mother", "C", "C", "cb");
-  await setParentPair(page, "en", "father", "C", "cs", "c");
-  await setParentPair(page, "en", "father", "B", "b", "bl");
-  await setParentPair(page, "en", "mother", "KIT", "W", "S");
-  await setParentPair(page, "en", "father", "KIT", "wwt", "wg");
-  await setFocus(page, "en", ["O", "B", "C", "KIT"]);
-  await choose(page, "cross.grouping.genotype", "en");
-  await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(256);
-  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
-});
-
-test("a one-class table never shows a sample of more classes: B/B D/d × B/b D/d, D unchecked", async ({
-  page,
-}) => {
-  await openCross(page, "en");
-  await setParentPair(page, "en", "mother", "B", "B", "B");
-  await choose(page, "cross.view.sample", "en");
-  await setSize(page, "en", "2000");
-  await expect(page.locator("table[aria-busy]")).toHaveCount(0);
-  await focusBox(page, "D", "en").locator("xpath=ancestor::label[1]").click();
-  const first = (await rows(page))[0] ?? [];
-  // Either the sample is being counted, and has no column, or it is the right one.
-  expect(first.length === 2 || first[2] === "2,000").toBe(true);
-  await expect.poll(async () => (await rows(page))[0]?.[2]).toBe("2,000");
-});
-
-test("while a sample is counted, no old counts and no test stand against the new proportions; it is announced when it lands", async ({
+test("while a sample is counted, no old counts stand against the new proportions, the download waits, and the sample is announced when it lands", async ({
   page,
 }) => {
   // The browser's own random source, so that New sample gives a new seed.
@@ -285,7 +482,6 @@ test("while a sample is counted, no old counts and no test stand against the new
   await choose(page, "cross.view.sample", "en");
   await setSize(page, "en", "10000");
   await expect(page.locator("table[aria-busy]")).toHaveCount(0);
-  await page.getByText(said("cross.chi.show", "en")).click();
   const announced = await recordAnnouncements(page);
   await page.evaluate(() => {
     const button = [...document.querySelectorAll("button")].find(
@@ -297,9 +493,9 @@ test("while a sample is counted, no old counts and no test stand against the new
   await expect(
     page.getByRole("columnheader", { name: said("cross.col.observed", "en") }),
   ).toHaveCount(0);
-  await expect(page.getByText(/^Against the expected proportions/)).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("button", { name: said("cross.download", "en") }),
+  ).toHaveAttribute("aria-disabled", "true");
   expect(await announced()).toEqual([]);
   await expect
     .poll(announced)

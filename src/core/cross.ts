@@ -1,17 +1,18 @@
 /**
- * The cross: the kittens of a mother and a father, grouped by the loci a
- * student chooses, each class with its exact probability, the marks of
- * what it rests on and one kitten to draw; the distribution of every
- * other locus; a random sample counted by class, the same in every
- * browser; and the chi-square test of a sample
- * (`docs/specs/core/cross.md`; `docs/designs/cross-simulator.md`).
+ * The cross: the kittens of a mother and a father, the loci they can
+ * differ at and the genotype every kitten shares at the others; the
+ * classes of kittens, by phenotype or by genotype, each with its exact
+ * probability, the marks of what it rests on and one kitten to draw; a
+ * random sample counted by class, the same in every browser; and the
+ * chi-square test of a sample, which the page no longer shows
+ * (`docs/specs/core/cross.md`; `docs/designs/cross-simulator.md`,
+ * sections 2 and 9).
  *
  * The genotype is inherited in **units**, each computed alone by its
  * Punnett square and independent of the others: each autosomal locus but
  * KIT and L; KIT and L together, which are linked on chromosome B1; and
- * the sex chromosomes with O. A class's probability is the product of its
- * units' probabilities, and only the units of the loci in focus are
- * multiplied (design, D1).
+ * the sex chromosomes with O. A combination of the units' classes has
+ * the product of their probabilities (design, D1).
  */
 
 import lociJson from "../data/loci.json";
@@ -24,7 +25,6 @@ import {
 } from "./fraction.ts";
 import type { Autosomes, Genotype, Pair, SexChromosomes } from "./genotype.ts";
 import {
-  ALLELES,
   type AlleleOf,
   type Alleles,
   type AutosomalLocus,
@@ -36,6 +36,18 @@ import {
   WILD_TYPE,
 } from "./loci.ts";
 import { type LociData, readLociData } from "./lociData.ts";
+import {
+  type PhenotypeClass,
+  phenotypeClass,
+  phenotypeClassKey,
+} from "./phenotypeClass.ts";
+import {
+  allelesInView,
+  type HidingMark,
+  type ReactionNorm,
+  reactionNorm,
+  stepOf,
+} from "./reactionNorm.ts";
 import { fail, ok, type Result } from "./result.ts";
 import { nextBelow, type Seed, stream } from "./rng.ts";
 
@@ -52,10 +64,18 @@ import { nextBelow, type Seed, stream } from "./rng.ts";
 export const KIT_L_RECOMBINATION: Fraction = fraction(27, 100);
 
 /**
- * The most classes a cross is computed for: four loci of four classes,
- * or five of three, more rows than a class reads (design, D1).
+ * The most a view computes: classes by genotype, combinations of the
+ * units' classes of dominance by phenotype (module spec, section 1, "The
+ * count"; design, D12). It bounds the time of a click on the page's one
+ * thread and the size of the file the page offers. The specs set 1,024
+ * until measured; phase 4 of the plan measured 1,024 combinations by
+ * phenotype, cold, with a sample of 10,000, at 50 to 58 ms from the click
+ * to the screen painted in 6 of 10 runs in Chromium slowed six times,
+ * over the 50 ms of the design, and lowered it to 512: five loci
+ * heterozygous in both parents by genotype, 243 classes, and nine loci
+ * of two classes by phenotype.
  */
-export const MAX_CLASSES = 256;
+export const MAX_CLASSES = 512;
 
 /**
  * The largest sample: 10,000 kittens took 5.4 to 7.4 ms in Node on an
@@ -90,15 +110,19 @@ export interface Parents {
   readonly father: PhasedGenotype;
 }
 
-/** What the kittens can be grouped by: the sex, or a locus. */
-export type FocusItem = "sex" | LocusId;
+/**
+ * How the kittens are grouped: by **phenotype**, what the whole genotype
+ * decides of the look, with the sex when O is in the table; or by
+ * **genotype**, one genotype at the loci in the table (module spec,
+ * section 1, "The two views").
+ */
+export type View = "phenotype" | "genotype";
 
 /**
- * The items, in the order of the genotype editor: the sex, then the loci
- * of its blocks. The classes are ordered item by item in this order.
+ * The loci in the order of the genotype editor, which orders the loci in
+ * the table, the fixed loci and the classes.
  */
-export const FOCUS_ITEMS: readonly FocusItem[] = [
-  "sex",
+const EDITOR_ORDER: readonly LocusId[] = [
   "O",
   "B",
   "C",
@@ -113,26 +137,19 @@ export const FOCUS_ITEMS: readonly FocusItem[] = [
 ];
 
 /**
- * How a locus is grouped: by its classes of dominance, B/B, B/b and
- * B/b<sup>l</sup> one class, black; or by genotype, each pair a class. O
- * is by genotype either way.
- */
-export type Grouping = "dominance" | "genotype";
-
-/**
- * An assumption a label rests on, which the screen says in words:
- * - `dominanceAssumed`: it holds a heterozygote of a locus whose
- *   dominance is assumed, Sp/sp drawn as spotted (`loci.json`, Sp);
- * - `pairAssumed`: it holds a pair whose dominance is assumed,
- *   S/w<sup>g</sup> (`loci.json`, KIT; research, executive summary, item 12);
- * - `dosageUnshown`: it holds a heterozygote drawn as the dominant
- *   homozygote with no difference shown, I/i (`loci.json`, I; research,
- *   section 1.2 I);
- * - `independenceAssumed`: its locus has no known chromosome, so that its
- *   independence of the other loci is assumed (`loci.json`, Sp).
+ * An assumption a class rests on, which the screen says in words
+ * (module spec, section 1, "The marks of an assumption"):
+ * - `dominanceAssumed`: it holds Sp/sp, drawn as spotted by an assumed
+ *   dominance (`loci.json`, Sp; research, section 1.2, Sp);
+ * - `pairAssumed`: it holds S/w<sup>g</sup>, whose dominance is assumed
+ *   (`loci.json`, KIT; research, executive summary, item 12);
+ * - `dosageUnshown`: it holds I/i, drawn as I/I with no difference shown
+ *   (`loci.json`, I; research, section 1.2, I);
+ * - `whiteOverlaps`: by phenotype, white spotting of one or two copies of
+ *   S, whose amounts of white overlap (research, section 4.5).
  */
 export type Mark =
-  "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "independenceAssumed";
+  "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "whiteOverlaps";
 
 /** One pair of an autosomal locus `L`, its alleles of that locus: "B/b". */
 export type PairLabel<L extends AutosomalLocus = AutosomalLocus> = {
@@ -143,168 +160,168 @@ export type PairLabel<L extends AutosomalLocus = AutosomalLocus> = {
   };
 }[L];
 
-/** An allele of `L` with any allele it dominates: "B/–". */
-export type DashLabel<L extends AutosomalLocus = AutosomalLocus> = {
-  [K in L]: {
-    readonly kind: "dash";
-    readonly locus: K;
-    readonly allele: AlleleOf[K];
-  };
-}[L];
-
-/** Several pairs of `L`, listed: "S/w⁺ or S/w<sup>g</sup>". */
-export type EitherLabel<L extends AutosomalLocus = AutosomalLocus> = {
-  [K in L]: {
-    readonly kind: "either";
-    readonly locus: K;
-    readonly pairs: readonly Alleles<AlleleOf[K]>[];
-  };
-}[L];
-
 /**
- * The label of one item of a class, with its marks:
- * - `sex`: female or male;
+ * The label of one locus of a class by genotype, with its marks:
  * - `x`: the alleles at O, two for a female, O/o, one for a male, O/Y;
- * - `pair`: one pair of an autosomal locus, in order of dominance;
- * - `dash`: X/–, every pair of the class has X first, and every pair of X
- *   with an allele at or below it is in the same class of dominance;
- * - `either`: the pairs of the class, listed, when X/– would take in a
- *   pair of another class.
+ * - `pair`: one pair of an autosomal locus, in order of dominance.
  */
 export type Label = { readonly marks: readonly Mark[] } & (
-  | { readonly kind: "sex"; readonly sex: "female" | "male" }
   | {
       readonly kind: "x";
       readonly alleles: readonly [OAllele, OAllele] | readonly [OAllele];
     }
   | PairLabel
-  | DashLabel
-  | EitherLabel
 );
 
-/** A class of kittens: one class per item in focus. */
-export interface OffspringClass {
-  /** Stable within a cross, "B:B/–|D:d/d"; the key of its row. */
+/**
+ * The marks of a hiding the research does not show in cats, for one
+ * locus of a class by phenotype: the class joins kittens that differ at
+ * the locus, which the chain hides in them (module spec, section 1, "The
+ * marks of a hiding").
+ */
+export interface HiddenMark {
+  /** The hidden locus; only these four are hidden by such a rule. */
+  readonly locus: "O" | "B" | "T" | "Sp";
+  /** The marks, in the order `HidingMark` lists them. */
+  readonly marks: readonly HidingMark[];
+}
+
+/** What a class has in either view. */
+interface ClassBase {
+  /** Stable within a cross; the key of its row. */
   readonly key: string;
-  /** One label per item in focus, in the order of the items. */
-  readonly labels: readonly Label[];
   /** The probability that a kitten is of this class, exact. */
   readonly probability: Fraction;
-  /** With r = 1/2, when KIT and L are both in focus; otherwise null. */
+  /** With r = 1/2, when KIT and L are both in the table; otherwise null. */
   readonly independent: Fraction | null;
   /**
    * The commonest genotype among the kittens of the class, at every
    * locus, in order of dominance and without phase; a tie goes to the
    * one with more wild-type alleles, then to the first in order of
-   * dominance (design, D7).
+   * dominance (module spec, section 1, "The kitten that draws a class").
    */
   readonly representative: Genotype;
 }
 
-/** The distribution of an item out of focus among all the kittens. */
-export interface Summary {
-  /** The item. */
-  readonly item: FocusItem;
-  /** By genotype, in the order of the classes; one part when every kitten is the same. */
-  readonly parts: readonly {
-    readonly label: Label;
-    readonly probability: Fraction;
-  }[];
-}
+/** A class of kittens, by genotype or by phenotype. */
+export type OffspringClass =
+  | (ClassBase & {
+      /** A class by genotype. */
+      readonly view: "genotype";
+      /** One label per locus in the table, in their order. */
+      readonly labels: readonly Label[];
+    })
+  | (ClassBase & {
+      /** A class by phenotype. */
+      readonly view: "phenotype";
+      /** The sex, with O in the table; otherwise null. */
+      readonly sex: "female" | "male" | null;
+      /** What the kittens of the class show. */
+      readonly phenotype: PhenotypeClass;
+      /** The marks of an assumption, in the order `Mark` lists them. */
+      readonly marks: readonly Mark[];
+      /** The marks of a hiding, by locus in the editor's order. */
+      readonly hidden: readonly HiddenMark[];
+    });
 
-/** The offspring of a cross, grouped. */
+/**
+ * A locus at which every kitten has the same genotype: an autosomal
+ * locus with its pair, in order of dominance; O with the allele every X
+ * carries, the daughters allele/allele and the sons allele/Y.
+ */
+export type FixedLocus =
+  FixedPair | { readonly locus: "O"; readonly allele: OAllele };
+
+/** A fixed autosomal locus `L` with its pair, of that locus: "B/b". */
+export type FixedPair<L extends AutosomalLocus = AutosomalLocus> = {
+  [K in L]: {
+    readonly locus: K;
+    readonly alleles: Alleles<AlleleOf[K]>;
+  };
+}[L];
+
+/** The offspring of a cross, in one view. */
 export interface Offspring {
-  /** The items in focus, in the order of the items; O stands for the sex. */
-  readonly focus: readonly FocusItem[];
-  /** How the loci in focus are grouped. */
-  readonly grouping: Grouping;
-  /** The classes, in the order of the items, then of dominance; never by probability. */
+  /** The view of the classes. */
+  readonly view: View;
+  /** The loci the kittens can differ at, in the editor's order. */
+  readonly loci: readonly LocusId[];
+  /** Every other locus, with the genotype every kitten has there. */
+  readonly fixed: readonly FixedLocus[];
+  /** The classes, in their fixed order; never by probability. */
   readonly classes: readonly OffspringClass[];
-  /** Every item out of focus, in the order of the items. */
-  readonly summaries: readonly Summary[];
   /** Some class's probability differs from its `independent`. */
   readonly linkageMatters: boolean;
+  /** The loci in the table whose chromosome is unknown: Sp. */
+  readonly independenceAssumed: readonly LocusId[];
+  /**
+   * By phenotype, the index in `classes` of each combination, in the order
+   * of the combinations, so that the sampler counts a kitten without a
+   * reaction norm; by genotype, null.
+   */
+  readonly classOfCombination: readonly number[] | null;
 }
 
 /** Why there are no classes: more than `MAX_CLASSES`, with their count. */
 export interface CrossError {
   /** The only way it fails. */
   readonly kind: "tooManyClasses";
-  /** The number of classes the focus would give. */
+  /** What the view would compute: classes by genotype, combinations by phenotype. */
   readonly count: number;
 }
 
 /**
- * The number of classes `offspring` would give, without making them: the
- * product of the classes of each unit in focus. Throws a defect when the
- * mother is not XX or the father not XY.
+ * What `view` computes, known before any class is made: by genotype the
+ * number of classes, by phenotype the number of combinations of the
+ * units' classes of dominance, which bounds the number of classes. Throws
+ * a defect when the mother is not XX or the father not XY.
  */
-export function classCount(
-  p: Parents,
-  focus: ReadonlySet<FocusItem>,
-  g: Grouping,
-): number {
-  const items = focusOf(focus);
-  return unitsOf(p)
-    .map((unit) => unitClasses(unit, items, g).length)
-    .reduce((product, count) => product * count, 1);
+export function classCount(p: Parents, view: View): number {
+  return analyse(p, view).perUnit.reduce(
+    (product, list) => product * list.length,
+    1,
+  );
 }
 
 /**
- * The offspring of `p` grouped by the items `focus` as `g` says, or the
- * count of classes when it passes `MAX_CLASSES`. The sex beside O is
- * dropped, since O's classes carry it. Throws a defect when the mother is
- * not XX or the father not XY.
+ * The offspring of `p` in `view`, or the count of `classCount` when it
+ * passes `MAX_CLASSES`. Throws a defect when the mother is not XX or the
+ * father not XY.
  */
 export function offspring(
   p: Parents,
-  focus: ReadonlySet<FocusItem>,
-  g: Grouping,
+  view: View,
 ): Result<Offspring, CrossError> {
-  const items = focusOf(focus);
-  const units = unitsOf(p);
-  const perUnit = units.map((unit) => unitClasses(unit, items, g));
+  const analysis = analyse(p, view);
+  const { perUnit, inTable } = analysis;
   const count = perUnit.reduce((product, list) => product * list.length, 1);
   if (count > MAX_CLASSES) return fail({ kind: "tooManyClasses", count });
 
-  const linked = items.includes("KIT") && items.includes("L");
-  const classes: OffspringClass[] = [];
-  for (let index = 0; index < count; index += 1) {
-    const chosen = choiceAt(perUnit, index);
-    const labels = chosen.flatMap((unitClass) => unitClass.labels);
-    const probability = chosen.reduce(
-      (product, unitClass) => multiply(product, unitClass.probability),
-      fraction(1, 1),
-    );
-    const independent = chosen.reduce(
-      (product, unitClass) => multiply(product, unitClass.independent),
-      fraction(1, 1),
-    );
-    classes.push({
-      key: labels.length === 0 ? "all" : labels.map(labelKey).join("|"),
-      labels,
-      probability,
-      independent: linked ? independent : null,
-      representative: genotypeOf(
-        chosen.map((unitClass) => commonest(unitClass.genotypes)),
-      ),
-    });
-  }
-
-  const summaries = FOCUS_ITEMS.filter(
-    (item) => !items.includes(item) && !(item === "sex" && items.includes("O")),
-  ).map((item) => summaryOf(item, units));
+  const linked = inTable.has("KIT") && inTable.has("L");
+  const { classes, classOfCombination } =
+    view === "genotype"
+      ? {
+          classes: genotypeClasses(perUnit, count, linked),
+          classOfCombination: null,
+        }
+      : phenotypeClasses(analysis, count, linked);
+  const loci = EDITOR_ORDER.filter((locus) => inTable.has(locus));
+  const data = lociData();
   return ok({
-    focus: items,
-    grouping: g,
+    view,
+    loci,
+    fixed: fixedLoci(analysis),
     classes,
-    summaries,
     linkageMatters: classes.some(
       (c) =>
         c.independent !== null &&
         (c.independent.num !== c.probability.num ||
           c.independent.den !== c.probability.den),
     ),
+    independenceAssumed: loci.filter(
+      (locus) => locus !== "O" && data[locus].chromosome === null,
+    ),
+    classOfCombination,
   });
 }
 
@@ -357,10 +374,10 @@ export interface Sampler {
  * parents are not XX and XY, or when `o` is not the offspring of `p`.
  */
 export function sampler(p: Parents, o: Offspring, seed: Seed): Sampler {
-  const units = unitsOf(p);
-  const perUnit = units.map((unit) => unitClasses(unit, o.focus, o.grouping));
+  const { units, perUnit } = analyse(p, o.view);
   const count = perUnit.reduce((product, list) => product * list.length, 1);
-  if (count !== o.classes.length) {
+  const toClass = o.classOfCombination;
+  if (count !== (toClass === null ? o.classes.length : toClass.length)) {
     throw new Error(
       "cat_coat defect: the offspring given are not those of these parents",
     );
@@ -372,7 +389,7 @@ export function sampler(p: Parents, o: Offspring, seed: Seed): Sampler {
     perUnit.slice(u + 1).reduce((product, list) => product * list.length, 1),
   );
 
-  const counts = new Array<number>(count).fill(0);
+  const counts = new Array<number>(o.classes.length).fill(0);
   const s = stream(seed, "litter");
   const draws = new Array<number>(DRAWS_PER_KITTEN).fill(0);
   let drawn = 0;
@@ -395,10 +412,15 @@ export function sampler(p: Parents, o: Offspring, seed: Seed): Sampler {
               ? nextBelow(s, KIT_L_RECOMBINATION.den)
               : nextBelow(s, 2);
         }
-        let index = 0;
+        let combination = 0;
         finders.forEach((find, u) => {
-          index += find(draws) * (weights[u] ?? 0);
+          combination += find(draws) * (weights[u] ?? 0);
         });
+        const index =
+          toClass === null ? combination : (toClass[combination] ?? -1);
+        if (index < 0 || index >= counts.length) {
+          throw new Error("cat_coat defect: a kitten of no class");
+        }
         counts[index] = (counts[index] ?? 0) + 1;
       }
       drawn += kittens;
@@ -500,13 +522,13 @@ interface UnitGenotype {
 }
 
 /**
- * A unit: its items, and how its genotype comes from the parents'
- * draws, as a list of kittens over every combination of the draws that
- * concern it.
+ * A unit: its loci, and how its genotype comes from the parents' draws,
+ * as a list of kittens over every combination of the draws that concern
+ * it.
  */
 interface Unit {
-  /** Its items, in the order of the items. */
-  readonly items: readonly FocusItem[];
+  /** Its loci, in the editor's order. */
+  readonly loci: readonly LocusId[];
   /** Its kittens' genotypes, each once. */
   readonly genotypes: readonly UnitGenotype[];
   /**
@@ -516,7 +538,7 @@ interface Unit {
   readonly fromDraws: (draws: readonly number[]) => number;
 }
 
-/** The units in the order of the items: the sex with O, the single loci, KIT with L. */
+/** The units in the editor's order: the sex with O, the single loci, KIT with L. */
 function unitsOf(p: Parents): readonly Unit[] {
   const { mother, father } = p;
   if (mother.sexChromosomes.complement !== "XX") {
@@ -541,7 +563,7 @@ function unitsOf(p: Parents): readonly Unit[] {
  * the same genotype are one, their probabilities added.
  */
 function collect(
-  items: readonly FocusItem[],
+  loci: readonly LocusId[],
   kittens: readonly {
     readonly parts: readonly Part[];
     readonly probability: Fraction;
@@ -576,7 +598,7 @@ function collect(
     }
   }
   return {
-    items,
+    loci,
     genotypes,
     fromDraws: (draws) => {
       const index = indexOfCombination[fromDraws(draws)];
@@ -617,7 +639,7 @@ function sexUnit(motherX: SexChromosomes["x"], fatherO: OAllele): Unit {
     }),
   );
   return collect(
-    ["sex", "O"],
+    ["O"],
     kittens,
     (draws) => side(draws, 0, SEX_DRAW) * 2 + side(draws, 1, SEX_DRAW),
   );
@@ -717,85 +739,135 @@ function linkedUnit(mother: Autosomes, father: Autosomes): Unit {
   });
 }
 
-// -- The classes of a unit ----------------------------------------------
+// -- The loci in the table, and the classes of a unit --------------------
 
-/** A class of one unit: its labels, its probabilities, its genotypes. */
+/** The units, the loci in the table, and the classes of each unit for a view. */
+interface Analysis {
+  readonly view: View;
+  readonly units: readonly Unit[];
+  /** The loci the kittens can differ at. */
+  readonly inTable: ReadonlySet<LocusId>;
+  /** The classes of each unit, in the order of the units. */
+  readonly perUnit: readonly (readonly UnitClass[])[];
+}
+
+/** The units of `p`, the loci in the table, and the classes of each unit in `view`. */
+function analyse(p: Parents, view: View): Analysis {
+  const units = unitsOf(p);
+  const inTable = new Set(
+    units.flatMap((unit) => unit.loci.filter((locus) => differs(unit, locus))),
+  );
+  return {
+    view,
+    units,
+    inTable,
+    perUnit: units.map((unit) => unitClasses(unit, inTable, view)),
+  };
+}
+
+/**
+ * Whether the kittens can differ at `locus` of `unit`: at an autosomal
+ * locus, when they have more than one pair there, so when a parent is
+ * heterozygous; at O, when the X chromosomes carry more than one allele.
+ * KIT and L are judged one by one (module spec, section 1, "The loci in
+ * the table, and the fixed loci").
+ */
+function differs(unit: Unit, locus: LocusId): boolean {
+  const seen = new Set<string>();
+  for (const genotype of unit.genotypes) {
+    const part = partFor(genotype, locus);
+    if (part.kind === "x") for (const allele of part.x) seen.add(allele);
+    else seen.add(partKey(part));
+  }
+  return seen.size > 1;
+}
+
+/** A class of one unit in a view: its genotypes, its probabilities, its labels. */
 interface UnitClass {
-  /** One label per item of the unit in focus. */
+  /** By genotype, one label per locus of the unit in the table; by phenotype, none. */
   readonly labels: readonly Label[];
   readonly probability: Fraction;
   readonly independent: Fraction;
   /** The unit's genotypes in the class. */
   readonly genotypes: readonly UnitGenotype[];
-  /** The key of each item's class, to find a kitten's class. */
-  readonly key: string;
+  /** The commonest of them, with its count of wild-type alleles. */
+  readonly representative: UnitGenotype;
+  readonly wild: number;
+  /** Whether it holds Sp/sp, S/w<sup>g</sup> or I/i, for the marks by phenotype. */
+  readonly holds: {
+    readonly assumedHeterozygote: boolean;
+    readonly assumedPair: boolean;
+    readonly unshownDosage: boolean;
+  };
 }
 
 /**
- * The classes of a unit for the items in focus, in their order: one
- * class of every kitten when none of its items is in focus.
+ * The classes of a unit in `view`, in order of dominance: by genotype one
+ * per genotype at its loci in the table; by phenotype one per class of
+ * dominance there, O by its genotype and KIT with L as their pair of
+ * classes. One class of every kitten when none of its loci is in the
+ * table.
  */
 function unitClasses(
   unit: Unit,
-  focus: readonly FocusItem[],
-  g: Grouping,
+  inTable: ReadonlySet<LocusId>,
+  view: View,
 ): readonly UnitClass[] {
-  const items = unit.items.filter((item) => focus.includes(item));
+  const loci = unit.loci.filter((locus) => inTable.has(locus));
   const groups = new Map<string, UnitGenotype[]>();
   for (const genotype of unit.genotypes) {
-    const key = classKeyOf(genotype, items, g);
+    const key = loci
+      .map((locus) => {
+        const part = partFor(genotype, locus);
+        return part.kind === "x" || view === "genotype"
+          ? partKey(part)
+          : classOf(part.locus, part.pair);
+      })
+      .join("|");
     const group = groups.get(key);
     if (group === undefined) groups.set(key, [genotype]);
     else group.push(genotype);
   }
-  return [...groups]
-    .map(([key, genotypes]) => ({
-      key,
-      genotypes,
-      labels: items.map((item) =>
-        labelOf(
-          item,
-          genotypes.map((genotype) => partFor(genotype, item)),
-          g,
+  return [...groups.values()]
+    .map((genotypes) => {
+      const firsts = loci.map((locus) => {
+        const first = members(genotypes.map((g) => partFor(g, locus)))[0];
+        if (first === undefined)
+          throw new Error("cat_coat defect: an empty class");
+        return first;
+      });
+      const representative = commonest(genotypes);
+      const pairs = genotypes
+        .flatMap((genotype) => genotype.parts)
+        .filter((part): part is LocusPair => part.kind === "pair");
+      return {
+        genotypes,
+        representative,
+        wild: representative.parts.reduce(
+          (total, part) => total + wildCount(part),
+          0,
         ),
-      ),
-      probability: sum(genotypes.map((genotype) => genotype.probability)),
-      independent: sum(genotypes.map((genotype) => genotype.independent)),
-      order: items.flatMap((item) =>
-        orderOf(
-          item,
-          members(genotypes.map((genotype) => partFor(genotype, item))),
-        ),
-      ),
-    }))
+        holds: {
+          assumedHeterozygote: pairs.some(assumedHeterozygote),
+          assumedPair: pairs.some(assumedPair),
+          unshownDosage: pairs.some(unshownDosage),
+        },
+        labels: view === "genotype" ? firsts.map((part) => labelOf(part)) : [],
+        probability: sum(genotypes.map((genotype) => genotype.probability)),
+        independent: sum(genotypes.map((genotype) => genotype.independent)),
+        order: firsts.flatMap(ranksOf),
+      };
+    })
     .toSorted((a, b) => compareRanks(a.order, b.order));
 }
 
-/** The key of the class of a unit's genotype, item by item. */
-function classKeyOf(
-  genotype: UnitGenotype,
-  items: readonly FocusItem[],
-  g: Grouping,
-): string {
-  return items
-    .map((item) => {
-      const part = partFor(genotype, item);
-      if (item === "sex") return part.kind === "x" ? sexOf(part.x) : "";
-      if (part.kind === "x" || g === "genotype") return partKey(part);
-      return classOf(part.locus, part.pair);
-    })
-    .join("|");
-}
-
-/** The part of a unit's genotype that an item reads: the X for the sex and O. */
-function partFor(genotype: UnitGenotype, item: FocusItem): Part {
+/** The part of a unit's genotype at `locus`: the X for O. */
+function partFor(genotype: UnitGenotype, locus: LocusId): Part {
   const part = genotype.parts.find((candidate) =>
-    candidate.kind === "x"
-      ? item === "sex" || item === "O"
-      : candidate.locus === item,
+    candidate.kind === "x" ? locus === "O" : candidate.locus === locus,
   );
   if (part === undefined) {
-    throw new Error(`cat_coat defect: no part for ${item} in a unit`);
+    throw new Error(`cat_coat defect: no part for ${locus} in a unit`);
   }
   return part;
 }
@@ -808,21 +880,6 @@ function members(parts: readonly Part[]): readonly Part[] {
   );
 }
 
-/** Where a class of an item sorts: female before male, then by the ranks of its first member. */
-function orderOf(item: FocusItem, parts: readonly Part[]): readonly number[] {
-  const first = parts[0];
-  if (first === undefined) throw new Error("cat_coat defect: an empty class");
-  if (item === "sex") {
-    return [first.kind === "x" && first.x.length === 1 ? 1 : 0];
-  }
-  return ranksOf(first);
-}
-
-/** The sex of a kitten's X: one X is a son. */
-function sexOf(x: XAlleles): "female" | "male" {
-  return x.length === 2 ? "female" : "male";
-}
-
 /** A part's sorting ranks: for the X, female 0 or male 1 first, then the dominance ranks of its alleles. */
 function ranksOf(part: Part): readonly number[] {
   if (part.kind === "x") {
@@ -831,10 +888,6 @@ function ranksOf(part: Part): readonly number[] {
       ...part.x.map((allele) => dominanceRank("O", allele)),
     ];
   }
-  return pairRanks(part);
-}
-
-function pairRanks(part: LocusPair): readonly number[] {
   return part.pair.map((allele) => dominanceRank(part.locus, allele));
 }
 
@@ -865,107 +918,353 @@ function sum(fractions: readonly Fraction[]): Fraction {
   return fractions.reduce((total, f) => add(total, f), fraction(0, 1));
 }
 
-// -- Labels and marks ---------------------------------------------------
+// -- The classes by genotype ---------------------------------------------
 
-/** The label of a class of `item` whose kittens have the parts `parts`. */
-function labelOf(item: FocusItem, parts: readonly Part[], g: Grouping): Label {
-  const list = members(parts);
-  const first = list[0];
-  if (first === undefined) throw new Error("cat_coat defect: an empty class");
-  if (item === "sex") {
-    return {
-      kind: "sex",
-      sex: first.kind === "x" ? sexOf(first.x) : "female",
-      marks: [],
-    };
+/** The classes by genotype: every combination of the units' classes, each one class. */
+function genotypeClasses(
+  perUnit: readonly (readonly UnitClass[])[],
+  count: number,
+  linked: boolean,
+): OffspringClass[] {
+  const classes: OffspringClass[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const chosen = choiceAt(perUnit, index);
+    const labels = chosen.flatMap((unitClass) => unitClass.labels);
+    classes.push({
+      view: "genotype",
+      key: labels.length === 0 ? "all" : labels.map(labelKey).join("|"),
+      labels,
+      probability: product(chosen.map((c) => c.probability)),
+      independent: linked ? product(chosen.map((c) => c.independent)) : null,
+      representative: genotypeOf(
+        chosen.map((unitClass) => unitClass.representative),
+      ),
+    });
   }
-  if (first.kind === "x") return { kind: "x", alleles: first.x, marks: [] };
-  const pairs = list.filter((part): part is LocusPair => part.kind === "pair");
-  const marks = marksOf(first.locus, pairs);
-  if (pairs.length === 1) return { ...pairLabel(first), marks };
-  if (g === "dominance" && dashes(first, pairs)) {
-    return { ...dashLabel(first), marks };
-  }
-  return { ...eitherLabel(first, pairs), marks };
+  return classes;
+}
+
+function product(fractions: readonly Fraction[]): Fraction {
+  return fractions.reduce((total, f) => multiply(total, f), fraction(1, 1));
+}
+
+/** The label of a locus by genotype, with its marks. */
+function labelOf(part: Part): Label {
+  if (part.kind === "x") return { kind: "x", alleles: part.x, marks: [] };
+  return { ...pairLabel(part), marks: marksOfPair(part) };
 }
 
 function pairLabel<L extends AutosomalLocus>(part: PairOf<L>): PairLabel<L> {
   return { kind: "pair", locus: part.locus, alleles: part.pair };
 }
 
-function dashLabel<L extends AutosomalLocus>(part: PairOf<L>): DashLabel<L> {
-  return { kind: "dash", locus: part.locus, allele: part.pair[0] };
-}
-
-function eitherLabel<L extends AutosomalLocus>(
-  first: PairOf<L>,
-  pairs: readonly PairOf<L>[],
-): EitherLabel<L> {
-  return {
-    kind: "either",
-    locus: first.locus,
-    pairs: pairs.map((part) => part.pair),
-  };
-}
-
 /**
- * Whether a class of dominance can be written X/–: every member has the
- * first allele X of the first, and every pair of X with an allele at or
- * below it in dominance is in the class of the first (module spec, The
- * classes). c<sup>b</sup>/– would take in the mink c<sup>b</sup>/c<sup>s</sup>.
+ * The marks of a pair by genotype, from `loci.json` (module spec, "The
+ * marks of an assumption"): Sp/sp, S/w<sup>g</sup>, I/i.
  */
-function dashes(first: LocusPair, pairs: readonly LocusPair[]): boolean {
-  const [x] = first.pair;
-  const alleles: readonly AlleleOf[AutosomalLocus][] = ALLELES[first.locus];
-  const below = alleles.slice(dominanceRank(first.locus, x));
-  const theClass = dominanceClass(first);
-  return (
-    pairs.every((part) => part.pair[0] === x) &&
-    below.every(
-      (allele) =>
-        dominanceClass(locusPair(first.locus, x, allele)) === theClass,
-    )
-  );
-}
-
-function dominanceClass(part: LocusPair): string {
-  return classOf(part.locus, part.pair);
-}
-
-/**
- * The marks of a class of `locus` holding `pairs`, from `loci.json`
- * (module spec, Marks).
- */
-function marksOf(locus: AutosomalLocus, pairs: readonly LocusPair[]): Mark[] {
-  const data = lociData()[locus];
-  const heterozygous = pairs.some((part) => part.pair[0] !== part.pair[1]);
-  const assumedPairs: readonly string[] =
-    typeof data.dominance === "object" ? data.dominance.assumedPairs : [];
+function marksOfPair(part: LocusPair): Mark[] {
   const marks: Mark[] = [];
-  if (data.dominance === "assumed" && heterozygous)
-    marks.push("dominanceAssumed");
-  if (pairs.some((part) => assumedPairs.includes(partKey(part)))) {
-    marks.push("pairAssumed");
-  }
-  if (data.dosage === "unshown" && heterozygous) marks.push("dosageUnshown");
-  if (data.chromosome === null) marks.push("independenceAssumed");
+  if (assumedHeterozygote(part)) marks.push("dominanceAssumed");
+  if (assumedPair(part)) marks.push("pairAssumed");
+  if (unshownDosage(part)) marks.push("dosageUnshown");
   return marks;
 }
 
-/** A label's part of a class key: "B:B/–", "O:O/Y", "sex:female". */
+/** A heterozygote of a locus whose dominance is assumed: Sp/sp. */
+function assumedHeterozygote(part: LocusPair): boolean {
+  return (
+    lociData()[part.locus].dominance === "assumed" &&
+    part.pair[0] !== part.pair[1]
+  );
+}
+
+/** A pair whose dominance `loci.json` names as assumed: S/w<sup>g</sup>. */
+function assumedPair(part: LocusPair): boolean {
+  const { dominance } = lociData()[part.locus];
+  return (
+    typeof dominance === "object" &&
+    dominance.assumedPairs.includes(partKey(part))
+  );
+}
+
+/** A heterozygote drawn as the dominant homozygote: I/i. */
+function unshownDosage(part: LocusPair): boolean {
+  return (
+    lociData()[part.locus].dosage === "unshown" && part.pair[0] !== part.pair[1]
+  );
+}
+
+/** A label's part of a class key: "B:B/b", "O:O/Y". */
 function labelKey(label: Label): string {
   switch (label.kind) {
-    case "sex":
-      return `sex:${label.sex}`;
     case "x":
       return `O:${label.alleles[0]}/${label.alleles[1] ?? "Y"}`;
     case "pair":
       return `${label.locus}:${label.alleles.join("/")}`;
-    case "dash":
-      return `${label.locus}:${label.allele}/–`;
-    case "either":
-      return `${label.locus}:${label.pairs.map((pair) => pair.join("/")).join("+")}`;
   }
+}
+
+// -- The classes by phenotype --------------------------------------------
+
+/** A class by phenotype as it is gathered, combination by combination. */
+interface Gathering {
+  readonly key: string;
+  readonly sex: "female" | "male" | null;
+  readonly phenotype: PhenotypeClass;
+  probability: Fraction;
+  independent: Fraction;
+  representative: Candidate;
+  readonly marks: Set<Mark>;
+  readonly hidden: Map<HiddenMark["locus"], Set<HidingMark>>;
+}
+
+/** A genotype that may draw a class, with what decides between two. */
+interface Candidate {
+  readonly genotype: Genotype;
+  /**
+   * Its probability as a float, which orders two candidates unless they
+   * are within its rounding; then the exact one is made from `commonests`.
+   */
+  readonly roughly: number;
+  readonly wild: number;
+  /** The unit genotypes it is made of, whose ranks break a last tie. */
+  readonly commonests: readonly UnitGenotype[];
+}
+
+/**
+ * Whether a rule the research does not show in cats can hide `locus` in
+ * a kitten of `norm`; when not, `allelesInView` gives it no mark, and is
+ * not asked, since the phenotype view asks it of up to 512
+ * combinations (measured, phase 4 of the plan). O is hidden so in a white
+ * coat alone, by c/c; B by a coat orange all over; T and Sp by Ti, and Sp
+ * by a blotched T (`allelesInView`, the rules and their marks).
+ */
+function mayHideMarked(
+  norm: ReactionNorm,
+  locus: HiddenMark["locus"],
+): boolean {
+  const { coat } = norm;
+  if (coat.kind === "white") return locus === "O";
+  const { ti, t } = stepOf(norm, "pattern");
+  switch (locus) {
+    case "O":
+      return false;
+    case "B":
+      return coat.orange.kind === "full";
+    case "T":
+      return ti !== "none";
+    case "Sp":
+      return ti !== "none" || t === "blotched";
+  }
+}
+
+/**
+ * Two probabilities whose floats differ by less than this share of the
+ * larger are compared exactly: a float product of ten factors errs by
+ * about 1e-15 of its value.
+ */
+const ROUGH_TIE = 1e-9;
+
+/** The loci that a rule the research does not show in cats can hide. */
+const MARKED_HIDDEN: readonly HiddenMark["locus"][] = ["O", "B", "T", "Sp"];
+
+/** The marks of a hiding in the order `HidingMark` lists them. */
+const HIDING_ORDER: readonly HidingMark[] = [
+  "inferred",
+  "classical",
+  "unverified",
+  "stated",
+  "assumed",
+];
+
+/** The marks of an assumption in the order `Mark` lists them. */
+const MARK_ORDER: readonly Mark[] = [
+  "dominanceAssumed",
+  "pairAssumed",
+  "dosageUnshown",
+  "whiteOverlaps",
+];
+
+/**
+ * The classes by phenotype: for each combination of the units' classes
+ * of dominance, in their order, the phenotype class of its kittens, with
+ * the sex when O is in the table; a class at the place of its first
+ * combination, its probability the sum of theirs (module spec, section 1,
+ * "The classes, their order and their count").
+ */
+function phenotypeClasses(
+  analysis: Analysis,
+  count: number,
+  linked: boolean,
+): { classes: OffspringClass[]; classOfCombination: number[] } {
+  const { perUnit, inTable } = analysis;
+  const gathered: Gathering[] = [];
+  const indexOfKey = new Map<string, number>();
+  const classOfCombination: number[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const chosen = choiceAt(perUnit, index);
+    const commonests = chosen.map((unitClass) => unitClass.representative);
+    const genotype = genotypeOf(commonests);
+    const norm = reactionNorm(genotype);
+    const phenotype = phenotypeClass(norm);
+    const sex = inTable.has("O")
+      ? genotype.sexChromosomes.complement === "XX"
+        ? "female"
+        : "male"
+      : null;
+    const key = `${sex ?? "all"}|${phenotypeClassKey(phenotype)}`;
+    const candidate: Candidate = {
+      genotype,
+      roughly: commonests.reduce((p, g) => p * toNumber(g.probability), 1),
+      wild: chosen.reduce((total, c) => total + c.wild, 0),
+      commonests,
+    };
+    const probability = product(chosen.map((c) => c.probability));
+    const independent = linked
+      ? product(chosen.map((c) => c.independent))
+      : probability;
+
+    let classIndex = indexOfKey.get(key);
+    let gathering: Gathering;
+    if (classIndex === undefined) {
+      classIndex = gathered.length;
+      indexOfKey.set(key, classIndex);
+      gathering = {
+        key,
+        sex,
+        phenotype,
+        probability,
+        independent,
+        representative: candidate,
+        marks: new Set(),
+        hidden: new Map(),
+      };
+      gathered.push(gathering);
+    } else {
+      const known = gathered[classIndex];
+      if (known === undefined) throw new Error("cat_coat defect: lost a class");
+      gathering = known;
+      gathering.probability = add(gathering.probability, probability);
+      gathering.independent = add(gathering.independent, independent);
+      if (better(candidate, gathering.representative)) {
+        gathering.representative = candidate;
+      }
+    }
+    classOfCombination.push(classIndex);
+
+    for (const mark of assumptionsOf(phenotype, chosen))
+      gathering.marks.add(mark);
+    for (const locus of MARKED_HIDDEN) {
+      if (!inTable.has(locus) || !mayHideMarked(norm, locus)) continue;
+      const marks = allelesInView(norm, locus)
+        .filter((allele) => !allele.shows)
+        .flatMap((allele) => allele.hiddenMarks);
+      if (marks.length === 0) continue;
+      const set = gathering.hidden.get(locus) ?? new Set<HidingMark>();
+      for (const mark of marks) set.add(mark);
+      gathering.hidden.set(locus, set);
+    }
+  }
+  const classes = gathered.map((g): OffspringClass => ({
+    view: "phenotype",
+    key: g.key,
+    sex: g.sex,
+    phenotype: g.phenotype,
+    probability: g.probability,
+    independent: linked ? g.independent : null,
+    representative: g.representative.genotype,
+    marks: MARK_ORDER.filter((mark) => g.marks.has(mark)),
+    hidden: MARKED_HIDDEN.flatMap((locus) => {
+      const set = g.hidden.get(locus);
+      return set === undefined
+        ? []
+        : [{ locus, marks: HIDING_ORDER.filter((mark) => set.has(mark)) }];
+    }),
+  }));
+  return { classes, classOfCombination };
+}
+
+/**
+ * Whether `a` draws a class rather than `b`: the more probable; on a tie,
+ * the one with more wild-type alleles, then the first in order of
+ * dominance.
+ */
+function better(a: Candidate, b: Candidate): boolean {
+  // Exact fractions cost a greatest common divisor per factor, and 512
+  // candidates are compared at the cap: floats first, exact on a near tie.
+  if (
+    Math.abs(a.roughly - b.roughly) >
+    ROUGH_TIE * Math.max(a.roughly, b.roughly)
+  ) {
+    return a.roughly > b.roughly;
+  }
+  const exact = (c: Candidate): Fraction =>
+    product(c.commonests.map((g) => g.probability));
+  const byProbability = compareFractions(exact(a), exact(b));
+  if (byProbability !== 0) return byProbability > 0;
+  if (a.wild !== b.wild) return a.wild > b.wild;
+  const ranks = (c: Candidate): readonly number[] =>
+    c.commonests.flatMap((g) => g.parts.flatMap(ranksOf));
+  return compareRanks(ranks(a), ranks(b)) < 0;
+}
+
+/**
+ * The marks of an assumption of a combination by phenotype: a spotted
+ * class holding Sp/sp, white spotting holding S/w<sup>g</sup>, silver or
+ * smoke holding I/i, and white spotting of S (module spec, "The marks of
+ * an assumption").
+ */
+function assumptionsOf(
+  phenotype: PhenotypeClass,
+  chosen: readonly UnitClass[],
+): Mark[] {
+  if (phenotype.kind !== "coloured") return [];
+  const marks: Mark[] = [];
+  if (
+    phenotype.pattern === "spotted" &&
+    chosen.some((c) => c.holds.assumedHeterozygote)
+  ) {
+    marks.push("dominanceAssumed");
+  }
+  if (
+    phenotype.white === "spottingLow" &&
+    chosen.some((c) => c.holds.assumedPair)
+  ) {
+    marks.push("pairAssumed");
+  }
+  if (
+    phenotype.silver !== "none" &&
+    chosen.some((c) => c.holds.unshownDosage)
+  ) {
+    marks.push("dosageUnshown");
+  }
+  if (phenotype.white === "spottingLow" || phenotype.white === "spottingHigh") {
+    marks.push("whiteOverlaps");
+  }
+  return marks;
+}
+
+// -- The fixed loci ----------------------------------------------------------
+
+/** The loci out of the table, each with the genotype every kitten has there. */
+function fixedLoci(analysis: Analysis): readonly FixedLocus[] {
+  const { units, inTable } = analysis;
+  return EDITOR_ORDER.filter((locus) => !inTable.has(locus)).map(
+    (locus): FixedLocus => {
+      const unit = units.find((candidate) => candidate.loci.includes(locus));
+      const genotype = unit?.genotypes[0];
+      if (genotype === undefined) {
+        throw new Error(`cat_coat defect: no unit for ${locus}`);
+      }
+      const part = partFor(genotype, locus);
+      if (part.kind === "x") return { locus: "O", allele: part.x[0] };
+      return fixedPair(part);
+    },
+  );
+}
+
+function fixedPair<L extends AutosomalLocus>(part: PairOf<L>): FixedPair<L> {
+  return { locus: part.locus, alleles: part.pair };
 }
 
 /** The data of `loci.json`, once it has been asked for. */
@@ -985,19 +1284,12 @@ function lociData(): LociData {
   return cachedLociData;
 }
 
-// -- Classes, summaries and representatives ------------------------------
-
-/** The items in focus, in their order; the sex dropped when O is in. */
-function focusOf(focus: ReadonlySet<FocusItem>): readonly FocusItem[] {
-  return FOCUS_ITEMS.filter(
-    (item) => focus.has(item) && !(item === "sex" && focus.has("O")),
-  );
-}
+// -- Combinations and representatives ----------------------------------------
 
 /**
- * The class of each unit for the class at `index` of the product, the
- * last unit varying fastest, so that the classes come in the order of
- * the items.
+ * The class of each unit for the combination at `index` of the product,
+ * the last unit varying fastest, so that the combinations come in the
+ * editor's order.
  */
 function choiceAt(
   perUnit: readonly (readonly UnitClass[])[],
@@ -1123,22 +1415,6 @@ function withPair(
     case "L":
       return { ...autosomes, L: part.pair };
   }
-}
-
-/** The summary of an item out of focus: its distribution by genotype. */
-function summaryOf(item: FocusItem, units: readonly Unit[]): Summary {
-  const unit = units.find((candidate) => candidate.items.includes(item));
-  if (unit === undefined)
-    throw new Error(`cat_coat defect: no unit for ${item}`);
-  const classes = unitClasses(unit, [item], "genotype");
-  return {
-    item,
-    parts: classes.map((c) => {
-      const label = c.labels[0];
-      if (label === undefined) throw new Error("cat_coat defect: no label");
-      return { label, probability: c.probability };
-    }),
-  };
 }
 
 // -- The chi-square distribution -------------------------------------------

@@ -19,7 +19,7 @@ import { alleleMessage } from "../../ui/text/AlleleSymbol.tsx";
 import type { Message } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
 import styles from "./CrossApp.module.css";
-import type { CrossWords } from "./crossWords.tsx";
+import { type CrossWords, hasPhase } from "./crossWords.tsx";
 
 /** Which parent. */
 export type ParentRole = "mother" | "father";
@@ -58,12 +58,6 @@ export interface ParentActions {
   ) => void;
   /** A press of the swap of a parent's alleles of L. */
   readonly swap: (role: ParentRole) => void;
-}
-
-/** Whether a genotype is heterozygous at both KIT and L, so that its phase matters. */
-export function hasPhase(genotype: Genotype): boolean {
-  const { KIT, L } = genotype.autosomes;
-  return KIT[0] !== KIT[1] && L[0] !== L[1];
 }
 
 /** The parent's two chromosomes B1, in a sentence. */

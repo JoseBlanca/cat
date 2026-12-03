@@ -1,14 +1,19 @@
 import { describe, expect, test } from "vitest";
-import { offspring, phased } from "../../core/cross.ts";
+import {
+  type Offspring,
+  offspring,
+  phased,
+  type View,
+} from "../../core/cross.ts";
 import { fraction } from "../../core/fraction.ts";
 import { type Genotype, wildType } from "../../core/genotype.ts";
 import {
   classWords,
   crossWords,
   decimal,
+  fixedWords,
   proportionWords,
-  pValueWords,
-  summaryWords,
+  tableNotes,
 } from "./crossWords.tsx";
 
 const en = crossWords("en");
@@ -18,13 +23,34 @@ function with_(g: Genotype, changes: Partial<Genotype["autosomes"]>): Genotype {
   return { ...g, autosomes: { ...g.autosomes, ...changes } };
 }
 
+function orange(g: Genotype, x: readonly ("O" | "o")[]): Genotype {
+  return {
+    ...g,
+    sexChromosomes:
+      x.length === 2
+        ? { complement: "XX", x: [{ O: x[0] ?? "o" }, { O: x[1] ?? "o" }] }
+        : { complement: "XY", x: [{ O: x[0] ?? "o" }] },
+  };
+}
+
+function cross(m: Genotype, f: Genotype, view: View): Offspring {
+  const result = offspring({ mother: phased(m), father: phased(f) }, view);
+  if (!result.ok) throw new Error("too many");
+  return result.value;
+}
+
+/** The words of each class in a language. */
+function names(o: Offspring, words = en): string[] {
+  return o.classes.map((c) => classWords(c, o, words).text);
+}
+
 describe("the words of a proportion", () => {
   test("an exact one is its fraction and its percentage, as each language writes it", () => {
     expect(proportionWords(fraction(3, 16), false, en).text).toBe(
       "3/16 (18.75%)",
     );
     expect(proportionWords(fraction(3, 16), false, es).text).toBe(
-      "3/16 (18,75\u00a0%)",
+      "3/16 (18,75 %)",
     );
     expect(proportionWords(fraction(1, 3), false, en).text).toBe(
       "1/3 (33.33%)",
@@ -36,58 +62,175 @@ describe("the words of a proportion", () => {
       "≈ 37% (approx.)",
     );
     expect(proportionWords(fraction(29, 200), true, es).text).toBe(
-      "≈ 15\u00a0% (aprox.)",
+      "≈ 15 % (aprox.)",
     );
   });
 });
 
-describe("the words of a class", () => {
-  test("labels in the notation of the alleles, the dash, the either and the Y", () => {
-    const mother = phased(
-      with_(wildType("XX"), { KIT: ["S", "wwt"], C: ["cb", "c"] }),
-    );
-    const father = phased({
-      ...with_(wildType("XY"), { KIT: ["wwt", "wg"], C: ["cb", "cs"] }),
-      sexChromosomes: { complement: "XY", x: [{ O: "O" }] },
+describe("the words of a class by phenotype (screen spec, section 4)", () => {
+  const solid = { A: ["a", "a"] } as const;
+
+  test("the first open: black, blue, chocolate, lilac, in both languages", () => {
+    const parent = with_(wildType("XX"), {
+      ...solid,
+      B: ["B", "b"],
+      D: ["D", "d"],
     });
+    const o = cross(parent, orange(parent, ["o"]), "phenotype");
+    expect(names(o)).toEqual(["black", "blue", "chocolate", "lilac"]);
+    expect(names(o, es)).toEqual(["negro", "azul", "chocolate", "lila"]);
+  });
+
+  test("a tortoiseshell a/a and its brothers, with the sex first", () => {
+    const m = orange(with_(wildType("XX"), solid), ["O", "o"]);
+    const f = with_(wildType("XY"), solid);
+    const o = cross(m, f, "phenotype");
+    expect(names(o)).toEqual([
+      "female: tortoiseshell, black and red, mackerel tabby in the red patches only",
+      "female: black",
+      "male: red mackerel tabby",
+      "male: black",
+    ]);
+    expect(names(o, es)[0]).toBe(
+      "hembra: carey negro y rojo, atigrado rayado solo en las manchas de color rojo",
+    );
+  });
+
+  test("the parts after the colour and the pattern, each after a comma", () => {
+    const m = with_(wildType("XX"), {
+      I: ["I", "I"],
+      C: ["cs", "cs"],
+      KIT: ["S", "wwt"],
+      L: ["l", "l"],
+    });
+    const f = with_(wildType("XY"), {
+      I: ["I", "I"],
+      C: ["cs", "cs"],
+      L: ["l", "l"],
+    });
+    const o = cross(m, f, "phenotype");
+    expect(names(o)).toEqual([
+      "black mackerel tabby, silver, colourpoint, with some white, long hair",
+      "black mackerel tabby, silver, colourpoint, long hair",
+    ]);
+    expect(names(o, es)[0]).toBe(
+      "negro atigrado rayado, plateado, colorpoint, con algo de blanco, pelo largo",
+    );
+  });
+
+  test("a red silver or smoke, a white and an albino", () => {
+    const red = cross(
+      orange(with_(wildType("XX"), { I: ["I", "i"] }), ["O", "O"]),
+      orange(wildType("XY"), ["O"]),
+      "phenotype",
+    );
+    expect(names(red)).toEqual([
+      "red mackerel tabby, silver or smoke",
+      "red mackerel tabby",
+    ]);
+    const white = cross(
+      with_(wildType("XX"), { KIT: ["W", "wwt"], C: ["C", "c"] }),
+      with_(wildType("XY"), { C: ["c", "c"] }),
+      "phenotype",
+    );
+    expect(names(white, es)).toEqual([
+      "blanco",
+      "negro atigrado rayado",
+      "albino",
+    ]);
+  });
+
+  test("no locus in the table is All kittens", () => {
+    const o = cross(wildType("XX"), wildType("XY"), "phenotype");
+    expect(names(o, es)).toEqual(["Todas las crías"]);
+  });
+});
+
+describe("the words of a class by genotype", () => {
+  test("its genotypes in the notation, the Y of a son written", () => {
+    const m = orange(
+      with_(wildType("XX"), { KIT: ["S", "wwt"], C: ["cb", "c"] }),
+      ["O", "o"],
+    );
+    const f = with_(wildType("XY"), { KIT: ["wwt", "wg"], C: ["cb", "cs"] });
+    const o = cross(m, f, "genotype");
+    expect(names(o)).toContain("O/o cb/cb S/w+");
+    expect(names(o)).toContain("o/Y cs/c w+/wg");
+  });
+});
+
+describe("the notes of a table", () => {
+  test("each once, in the order they first appear", () => {
+    const parent = with_(wildType("XX"), {
+      Sp: ["Sp", "sp"],
+      KIT: ["S", "wwt"],
+    });
+    const o = cross(
+      parent,
+      with_(wildType("XY"), { Sp: ["Sp", "sp"], KIT: ["S", "wwt"] }),
+      "phenotype",
+    );
+    expect(tableNotes(o).map((note) => note.key)).toEqual([
+      "cross.mark.dominanceAssumed",
+      "cross.mark.whiteOverlaps",
+    ]);
+  });
+
+  test("a hiding by Ti marks T, stated or assumed", () => {
+    const parent = with_(wildType("XX"), {
+      Ti: ["TiA", "Tiwt"],
+      T: ["TM", "tb"],
+    });
+    const o = cross(
+      parent,
+      with_(wildType("XY"), { Ti: ["TiA", "Tiwt"], T: ["TM", "tb"] }),
+      "phenotype",
+    );
+    expect(tableNotes(o).map((note) => note.key)).toEqual([
+      "cross.hidden.T.stated",
+      "cross.hidden.T.assumed",
+    ]);
+  });
+});
+
+describe("the sentence of the fixed loci", () => {
+  test("why, the autosomal loci in the editor's order, and O's daughters and sons", () => {
+    const parent = with_(wildType("XX"), { B: ["B", "b"], D: ["D", "d"] });
+    const o = cross(parent, orange(parent, ["o"]), "genotype");
+    expect(fixedWords(o, en)?.text).toBe(
+      "At these loci both parents are homozygous, so every kitten has the same genotype there, and these loci are left out of the table. Every kitten: C/C, i/i, A/A, TM/TM, Ti+/Ti+, sp/sp, w+/w+, L/L. At O, the mother is homozygous and the father's X carries the same allele: o/o in the daughters and o/Y in the sons.",
+    );
+  });
+
+  test("none when every locus is in the table", () => {
+    const m = orange(
+      with_(wildType("XX"), {
+        A: ["A", "a"],
+        B: ["B", "b"],
+        C: ["C", "c"],
+        D: ["D", "d"],
+        I: ["I", "i"],
+        T: ["TM", "tb"],
+        Ti: ["TiA", "Tiwt"],
+        Sp: ["Sp", "sp"],
+        KIT: ["S", "wwt"],
+        L: ["L", "l"],
+      }),
+      ["O", "o"],
+    );
     const result = offspring(
-      { mother, father },
-      new Set(["O", "C", "KIT"] as const),
-      "dominance",
+      { mother: phased(m), father: phased(wildType("XY")) },
+      "phenotype",
     );
     if (!result.ok) throw new Error("too many");
-    const names = result.value.classes.map(
-      (c) => classWords(c.labels, en).text,
-    );
-    expect(names).toContain("O/o cb/cb or cb/c S/w+ or S/wg");
-    expect(names).toContain("o/Y cs/c w+/–");
-  });
-
-  test("no label is All kittens", () => {
-    expect(classWords([], es).text).toBe("Todas las crías");
+    expect(result.value.fixed).toEqual([]);
+    expect(fixedWords(result.value, en)).toBeNull();
   });
 });
 
-describe("the line of a locus out of focus", () => {
-  test("its parts, or every kitten the same", () => {
-    const mother = phased(with_(wildType("XX"), { KIT: ["S", "wwt"] }));
-    const father = phased(wildType("XY"));
-    const result = offspring({ mother, father }, new Set(), "dominance");
-    if (!result.ok) throw new Error("too many");
-    const line = (item: string): string | undefined => {
-      const summary = result.value.summaries.find((s) => s.item === item);
-      return summary === undefined ? undefined : summaryWords(summary, en).text;
-    };
-    expect(line("KIT")).toBe("KIT (white): 1/2 S/w+, 1/2 w+/w+");
-    expect(line("C")).toBe("C (colour): every kitten C/C");
-    expect(line("sex")).toBe("Sex: 1/2 female, 1/2 male");
-  });
-});
-
-describe("the numbers of the test", () => {
-  test("p to three decimals, or below 0.001", () => {
-    expect(pValueWords(0.7212, en).text).toBe("0.721");
-    expect(pValueWords(0.00026, es).text).toBe("< 0,001");
+describe("the numbers", () => {
+  test("a decimal as each language writes it", () => {
     expect(decimal(56.25, 1, "es")).toBe("56,3");
+    expect(decimal(56.25, 1, "en")).toBe("56.3");
   });
 });

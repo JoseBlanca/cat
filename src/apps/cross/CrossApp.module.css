@@ -33,19 +33,19 @@
   font-size: var(--text-sm);
 }
 
-.help,
-.chi {
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   max-inline-size: var(--measure);
 }
 
-.helpSummary,
-.chiSummary {
+.helpSummary {
   cursor: pointer;
   font-weight: 600;
 }
 
-.helpSummary:focus-visible,
-.chiSummary:focus-visible {
+.helpSummary:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
@@ -90,12 +90,6 @@
   gap: var(--space-3);
 }
 
-.focus {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-}
-
 .radios {
   display: flex;
   flex-wrap: wrap;
@@ -110,8 +104,7 @@
   gap: var(--space-3);
 }
 
-.results,
-.others {
+.results {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -128,8 +121,34 @@
   background: var(--color-surface);
 }
 
-.linkage {
+.linkage,
+.fixed,
+.many {
   max-inline-size: var(--measure);
+}
+
+/* What each view of the classes groups, under its two radio buttons. */
+.viewsAbout {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: var(--measure);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.viewsAbout dt {
+  font-weight: 600;
+}
+
+.viewsAbout dd {
+  margin-inline-start: 0;
+}
+
+.download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
 }
 
 /* The box of the table: it scrolls sideways when the table is wider than
@@ -182,9 +201,12 @@
   background: var(--color-background);
 }
 
+/* A description wraps in its cell: on a phone the column stays at the
+   start of the box, and must leave room for the numbers beside it. */
 .classCell {
+  min-inline-size: 8rem;
+  max-inline-size: 16rem;
   font-weight: 400;
-  white-space: nowrap;
 }
 
 .catCell {
@@ -250,15 +272,4 @@
   max-inline-size: var(--measure);
   padding-inline-start: var(--space-6);
   font-size: var(--text-sm);
-}
-
-.chiBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-block-start: var(--space-2);
-}
-
-.othersList {
-  padding-inline-start: var(--space-6);
 }

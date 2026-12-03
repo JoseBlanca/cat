@@ -1,9 +1,11 @@
 /**
  * What the flows and the screens of the cross simulator share: opening
  * the page with a fixed seed, setting a parent's alleles through its
- * editor, choosing the loci in focus, and the texts of `cross.json`.
+ * editor, choosing a view, reading the table and the file it downloads,
+ * and the texts of `cross.json`.
  */
-import { expect, type Locator, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, type Page } from "@playwright/test";
 import cross from "../src/data/i18n/cross.json" with { type: "json" };
 import type { Language } from "../src/ui/language.ts";
 import {
@@ -34,6 +36,28 @@ export async function openCross(
   await fixSeeds(page, [seed]);
   await page.goto(`cross/?lang=${language}`);
   await page.getByRole("table").waitFor();
+}
+
+/** Sets a parent's pair at each locus given, as `[locus, first, second]`. */
+export async function setParent(
+  page: Page,
+  language: Language,
+  role: Role,
+  pairs: readonly (readonly [string, string, string])[],
+): Promise<void> {
+  for (const [locus, first, second] of pairs) {
+    await setParentPair(page, language, role, locus, first, second);
+  }
+}
+
+/** Sets both parents' pair at each locus given. */
+export async function setBoth(
+  page: Page,
+  language: Language,
+  pairs: readonly (readonly [string, string, string])[],
+): Promise<void> {
+  await setParent(page, language, "mother", pairs);
+  await setParent(page, language, "father", pairs);
 }
 
 export type Role = "mother" | "father";
@@ -96,50 +120,6 @@ export async function setParentX(
   }
 }
 
-/** The checkbox of an item of the focus. */
-export function focusBox(
-  page: Page,
-  item: string,
-  language: Language,
-): Locator {
-  const name =
-    item === "sex"
-      ? said("cross.focus.sex", language)
-      : locusLabel(item, language);
-  return page.getByRole("checkbox", { name, exact: true });
-}
-
-/** Sets the loci in focus to exactly `items`. */
-export async function setFocus(
-  page: Page,
-  language: Language,
-  items: readonly string[],
-): Promise<void> {
-  const all = [
-    "sex",
-    "O",
-    "B",
-    "C",
-    "D",
-    "I",
-    "A",
-    "T",
-    "Ti",
-    "Sp",
-    "KIT",
-    "L",
-  ];
-  for (const item of all) {
-    const box = focusBox(page, item, language);
-    if (await box.isDisabled()) continue;
-    const want = items.includes(item);
-    if ((await box.isChecked()) !== want) {
-      // The input is hidden under its drawn box: the label is what a user presses.
-      await box.locator("xpath=ancestor::label[1]").click();
-    }
-  }
-}
-
 /** Chooses a radio button by its label. */
 export async function choose(
   page: Page,
@@ -180,11 +160,78 @@ export async function setSize(
   await field.press("Enter");
 }
 
-/** The parents of the linked test cross: S L | w+ l × w+/w+ l/l, by KIT and L, by genotype. */
+/**
+ * The parents of the linked test cross, S L | w+ l × w+/w+ l/l, the
+ * first open's B and D made homozygous so that KIT and L are the loci in
+ * the table.
+ */
 export async function testCross(page: Page, language: Language): Promise<void> {
-  await setParentPair(page, language, "mother", "KIT", "S", "wwt");
-  await setParentPair(page, language, "mother", "L", "L", "l");
+  await setBoth(page, language, [
+    ["B", "B", "B"],
+    ["D", "D", "D"],
+  ]);
+  await setParent(page, language, "mother", [
+    ["KIT", "S", "wwt"],
+    ["L", "L", "l"],
+  ]);
   await setParentPair(page, language, "father", "L", "l", "l");
-  await setFocus(page, language, ["KIT", "L"]);
-  await choose(page, "cross.grouping.genotype", language);
+}
+
+/** A file the page saved: its name, and its bytes as text, the byte-order mark kept. */
+export interface Saved {
+  readonly name: string;
+  readonly text: string;
+  readonly bytes: Buffer;
+}
+
+/** Presses "Download the table (CSV)" and reads the file the browser saves. */
+export async function download(page: Page, language: Language): Promise<Saved> {
+  const [saved] = await Promise.all([
+    page.waitForEvent("download"),
+    page
+      .getByRole("button", { name: said("cross.download", language) })
+      .click(),
+  ]);
+  const path = await saved.path();
+  const bytes = readFileSync(path);
+  return {
+    name: saved.suggestedFilename(),
+    text: bytes.toString("utf8"),
+    bytes,
+  };
+}
+
+/** The fields of a CSV text, RFC 4180: quoted fields, doubled quotes, CR LF lines. */
+export function parseCsv(text: string, separator: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text.charAt(i);
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        cell += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === separator) {
+      row.push(cell);
+      cell = "";
+    } else if (char === "\r" && text[i + 1] === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      i += 1;
+    } else {
+      cell += char;
+    }
+  }
+  return rows;
 }

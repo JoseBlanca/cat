@@ -1,27 +1,36 @@
 /**
  * The words of the cross simulator made from what the core gives
- * (`docs/specs/apps/cross/screen.md`, section 4): a class's labels in the
- * notation of genetics, an exact proportion as its fraction and
- * percentage, a linked one as a whole percentage marked "approx.", the
- * counts and the χ² test written as the page's language writes numbers,
- * and the line of each locus out of focus. Every rule of genetics is the
- * core's; this file only writes.
+ * (`docs/specs/apps/cross/screen.md`, section 4): a class by phenotype as
+ * its description, "black mackerel tabby, with some white", a class by
+ * genotype as its genotypes in the notation of genetics, the notes of
+ * its marks, the sentence of the fixed loci, an exact proportion as its
+ * fraction and percentage, a linked one as a whole percentage marked
+ * "approx.", and the numbers as the page's language writes them. Every
+ * rule of genetics is the core's; this file only writes.
  */
 import cross from "../../data/i18n/cross.json";
 import crossGlossary from "../../data/i18n/glossary/cross.json";
-import type { Label, Offspring, Summary } from "../../core/cross.ts";
+import type {
+  HiddenMark,
+  Label,
+  Mark,
+  Offspring,
+  OffspringClass,
+} from "../../core/cross.ts";
 import { type Fraction, toNumber, wholePercent } from "../../core/fraction.ts";
+import type { Genotype } from "../../core/genotype.ts";
+import type { LocusId } from "../../core/loci.ts";
+import type { PhenotypeClass } from "../../core/phenotypeClass.ts";
 import type { Language } from "../../ui/language.ts";
-import { alleleMessage, genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
+import { genotypeMessage } from "../../ui/text/AlleleSymbol.tsx";
 import { glossaryTerms, type Term } from "../../ui/text/glossary.tsx";
 import {
+  type Entry,
   formatMessage,
   joinMessages,
   type Message,
   type MessageValues,
-  plainMessage,
 } from "../../ui/text/formatMessage.tsx";
-import { locusLabelEntry } from "../../ui/text/texts.ts";
 
 /** A key of `cross.json`. */
 export type CrossKey = keyof typeof cross;
@@ -31,14 +40,26 @@ export interface CrossWords {
   readonly language: Language;
   /** The message of a key, its placeholders filled, its terms from the glossary. */
   readonly say: (key: CrossKey, values?: MessageValues) => Message;
+  /**
+   * The same message as plain text for a file: a superscript in the
+   * caret form, "Ti^A", a term as its word (screen spec, section 5).
+   */
+  readonly file: (key: CrossKey, values?: MessageValues) => string;
 }
 
 /**
- * The terms of the glossary only the cross uses, meiosis to p, loaded
- * with this page and not with the builder's (`docs/plans/cross-simulator.md`,
- * phase 3).
+ * The terms of the glossary only the cross uses, meiosis to genotype,
+ * loaded with this page and not with the builder's
+ * (`docs/plans/cross-simulator.md`, phase 3).
  */
 export const CROSS_TERMS: Readonly<Record<string, Term>> = crossGlossary;
+
+/** A message with each `<sup>…</sup>` written in the caret form, "^…". */
+function withCarets(entry: Entry): Entry {
+  const caret = (text: string): string =>
+    text.replace(/<sup>([^<]*)<\/sup>/g, "^$1");
+  return { es: caret(entry.es), en: caret(entry.en) };
+}
 
 /** The words of the cross simulator in `language`. */
 export function crossWords(language: Language): CrossWords {
@@ -46,6 +67,8 @@ export function crossWords(language: Language): CrossWords {
   return {
     language,
     say: (key, values) => formatMessage(cross[key], language, values, terms),
+    file: (key, values) =>
+      formatMessage(withCarets(cross[key]), language, values, terms).text,
   };
 }
 
@@ -55,13 +78,17 @@ const LOCALES: Readonly<Record<Language, string>> = {
   en: "en-GB",
 };
 
-/**
- * The formatters of numbers, made once per language and kind: making one
- * is slow, and a table of 256 rows writes about a thousand numbers.
- */
+/** The locale of the lists of each language, "B y D", "B and D". */
+const LIST_LOCALES: Readonly<Record<Language, string>> = {
+  es: "es",
+  en: "en-GB",
+};
+
+/** The formatters of numbers, made once per language and kind: making one is slow. */
 const formatters = new Map<string, Intl.NumberFormat>();
 
-function formatter(
+/** The formatter of numbers of `kind` in `language`. */
+export function formatter(
   language: Language,
   kind: string,
   options: Intl.NumberFormatOptions,
@@ -136,89 +163,244 @@ export function proportionWords(
       });
 }
 
-/** One label in the notation: "B/b", "B/–", "S/w⁺ or S/w<sup>g</sup>", "O/Y", "female". */
-export function labelWords(label: Label, words: CrossWords): Message {
+/** One label of a class by genotype, in the notation: "B/b", "O/Y". */
+export function labelWords(label: Label): Message {
   switch (label.kind) {
-    case "sex":
-      return words.say(
-        label.sex === "female" ? "cross.class.female" : "cross.class.male",
-      );
     case "x":
       return label.alleles.length === 2
         ? genotypeMessage("O", label.alleles)
         : genotypeMessage("O", label.alleles, true);
     case "pair":
       return genotypeMessage(label.locus, label.alleles);
-    case "dash": {
-      const allele = alleleMessage(label.locus, label.allele);
-      return joinMessages([allele, plainMessage("–")], "/");
-    }
-    case "either":
-      return label.pairs
-        .map((pair) => genotypeMessage(label.locus, pair))
-        .reduce((a, b) => words.say("cross.class.either", { a, b }));
   }
 }
 
-/** A class as its labels, separated by spaces; "All kittens" with none. */
-export function classWords(
-  labels: readonly Label[],
-  words: CrossWords,
-): Message {
-  return labels.length === 0
-    ? words.say("cross.class.all")
-    : joinMessages(
-        labels.map((label) => labelWords(label, words)),
-        " ",
-      );
+/** The keys of the colours: by eumelanin, dense then dilute. */
+const EUMELANIN_KEYS = {
+  black: ["cross.pheno.colour.black", "cross.pheno.colour.blue"],
+  chocolate: ["cross.pheno.colour.chocolate", "cross.pheno.colour.lilac"],
+  cinnamon: ["cross.pheno.colour.cinnamon", "cross.pheno.colour.fawn"],
+} as const satisfies Record<string, readonly [CrossKey, CrossKey]>;
+
+/** The keys of the patterns. */
+const PATTERN_KEYS = {
+  mackerel: "cross.pheno.pattern.mackerel",
+  blotched: "cross.pheno.pattern.blotched",
+  spotted: "cross.pheno.pattern.spotted",
+  ticked: "cross.pheno.pattern.ticked",
+  tickedResidual: "cross.pheno.pattern.tickedResidual",
+} as const satisfies Record<string, CrossKey>;
+
+/** The keys of a restriction other than full colour. */
+const TYR_KEYS = {
+  sepia: "cross.pheno.tyr.sepia",
+  mink: "cross.pheno.tyr.mink",
+  point: "cross.pheno.tyr.point",
+} as const satisfies Record<string, CrossKey>;
+
+/** The keys of white spotting other than none. */
+const WHITE_KEYS = {
+  spottingLow: "cross.pheno.white.spottingLow",
+  spottingHigh: "cross.pheno.white.spottingHigh",
+  gloves: "cross.pheno.white.gloves",
+} as const satisfies Record<string, CrossKey>;
+
+/**
+ * A phenotype class in words: its colour and pattern first, then each
+ * other part after a comma, a part at its usual value not written, so a
+ * solid, short-haired, full-coloured cat with no white is its colour
+ * alone (screen spec, section 4, "The phenotype classes").
+ */
+export function phenotypeWords(c: PhenotypeClass, words: CrossWords): Message {
+  const { say } = words;
+  const hair = c.longHair ? [say("cross.pheno.longHair")] : [];
+  if (c.kind !== "coloured") {
+    return joinParts(
+      [
+        say(c.kind === "white" ? "cross.pheno.white" : "cross.pheno.albino"),
+        ...hair,
+      ],
+      words,
+    );
+  }
+  const dilute = c.dilute ? 1 : 0;
+  const pheo = say(
+    c.dilute ? "cross.pheno.colour.cream" : "cross.pheno.colour.red",
+  );
+  const eu =
+    c.eumelanin === null ? null : say(EUMELANIN_KEYS[c.eumelanin][dilute]);
+  const pattern = c.pattern === null ? null : say(PATTERN_KEYS[c.pattern]);
+  let colour: Message;
+  if (c.orange === "tortie") {
+    const tortie = say("cross.pheno.tortie", { e: eu ?? pheo, p: pheo });
+    colour =
+      pattern === null
+        ? tortie
+        : c.patternIn === "orangePatches"
+          ? say("cross.pheno.tortieOrangeOnly", { tortie, pattern, p: pheo })
+          : say("cross.pheno.tortiePatterned", { tortie, pattern });
+  } else {
+    const base = c.orange === "full" || eu === null ? pheo : eu;
+    colour =
+      pattern === null
+        ? base
+        : say("cross.pheno.patterned", { colour: base, pattern });
+  }
+  const silver =
+    c.silver === "none"
+      ? []
+      : [
+          say(
+            c.orange === "full"
+              ? "cross.pheno.silverOrSmoke"
+              : c.silver === "silver"
+                ? "cross.pheno.silver"
+                : "cross.pheno.smoke",
+          ),
+        ];
+  const tyr = c.tyr === "full" ? [] : [say(TYR_KEYS[c.tyr])];
+  const white = c.white === "none" ? [] : [say(WHITE_KEYS[c.white])];
+  return joinParts([colour, ...silver, ...tyr, ...white, ...hair], words);
 }
 
-/** The name of an item of the focus: "Sex", or the editor's name of a locus, "B (brown)". */
-export function itemName(
-  item: Offspring["focus"][number],
-  words: CrossWords,
-): Message {
-  return item === "sex"
-    ? words.say("cross.focus.sex")
-    : formatMessage(locusLabelEntry(item), words.language);
+/** Parts joined as the language joins them: "a, b". */
+function joinParts(parts: readonly Message[], words: CrossWords): Message {
+  const [first, ...rest] = parts;
+  if (first === undefined) throw new Error("cat_coat defect: no parts");
+  return rest.reduce((a, b) => words.say("cross.pheno.join", { a, b }), first);
 }
 
 /**
- * The line of an item out of focus: "C (colour): every kitten C/C",
- * "KIT (white): 1/2 S/w⁺, 1/2 w⁺/w⁺", "Sex: 1/2 female, 1/2 male".
+ * A class as the row's header says it: by phenotype its description,
+ * with the sex first when O is in the table; by genotype its genotypes,
+ * separated by spaces; "All kittens" when no locus is in the table.
  */
-export function summaryWords(summary: Summary, words: CrossWords): Message {
-  if (summary.item === "sex") return words.say("cross.others.sex");
-  const locus = itemName(summary.item, words);
-  const [only] = summary.parts;
-  if (summary.parts.length === 1 && only !== undefined) {
-    return words.say("cross.others.same", {
-      locus,
-      genotype: labelWords(only.label, words),
-    });
+export function classWords(
+  c: OffspringClass,
+  o: Offspring,
+  words: CrossWords,
+): Message {
+  if (o.loci.length === 0) return words.say("cross.class.all");
+  if (c.view === "genotype") {
+    return joinMessages(c.labels.map(labelWords), " ");
   }
-  return words.say("cross.others.parts", {
-    locus,
-    parts: joinMessages(
-      summary.parts.map((part) =>
-        joinMessages(
-          [
-            plainMessage(fractionText(part.probability)),
-            labelWords(part.label, words),
-          ],
-          " ",
-        ),
-      ),
-      ", ",
-    ),
+  const description = phenotypeWords(c.phenotype, words);
+  switch (c.sex) {
+    case null:
+      return description;
+    case "female":
+      return words.say("cross.pheno.sex.female", { d: description });
+    case "male":
+      return words.say("cross.pheno.sex.male", { d: description });
+  }
+}
+
+/** A note under the table: its id, stable within a table, and its text. */
+export interface Note {
+  readonly id: string;
+  readonly key: CrossKey;
+}
+
+/** The note of each mark of an assumption. */
+const MARK_KEYS: Readonly<Record<Mark, CrossKey>> = {
+  dominanceAssumed: "cross.mark.dominanceAssumed",
+  pairAssumed: "cross.mark.pairAssumed",
+  dosageUnshown: "cross.mark.dosageUnshown",
+  whiteOverlaps: "cross.mark.whiteOverlaps",
+};
+
+/**
+ * The note of each mark of a hiding, by locus and mark (screen spec,
+ * section 4, "The notes of a hiding"). Sp hidden by Ti<sup>A</sup>/Ti<sup>A</sup>
+ * is `classical` and `unverified` at once, one note.
+ */
+const HIDDEN_KEYS: Readonly<Record<string, CrossKey>> = {
+  "B:inferred": "cross.hidden.B.inferred",
+  "O:inferred": "cross.hidden.O.inferred",
+  "T:stated": "cross.hidden.T.stated",
+  "T:assumed": "cross.hidden.T.assumed",
+  "Sp:assumed": "cross.hidden.Sp.assumed",
+  "Sp:classical": "cross.hidden.Sp.classical",
+};
+
+/** The notes of a hiding of one locus. */
+function hiddenNotes(hidden: HiddenMark): Note[] {
+  return hidden.marks.flatMap((mark) => {
+    const id = `${hidden.locus}:${mark}`;
+    const key = Object.hasOwn(HIDDEN_KEYS, id) ? HIDDEN_KEYS[id] : undefined;
+    return key === undefined
+      ? []
+      : [{ id: `hidden-${hidden.locus}-${mark}`, key }];
   });
 }
 
-/** The p-value to three decimals, or "< 0.001". */
-export function pValueWords(p: number, words: CrossWords): Message {
-  // "<" is the sign of mathematics, the same in both languages; the
-  // formatter reads it as the start of a tag, so it is not in the texts.
-  return p < 0.001
-    ? plainMessage(`< ${decimal(0.001, 3, words.language)}`)
-    : plainMessage(decimal(p, 3, words.language));
+/** The notes of a class: its marks of an assumption, then of a hiding. */
+export function classNotes(c: OffspringClass): readonly Note[] {
+  const marks =
+    c.view === "genotype"
+      ? [...new Set(c.labels.flatMap((label) => label.marks))]
+      : c.marks;
+  const own = marks.map((mark) => ({
+    id: `mark-${mark}`,
+    key: MARK_KEYS[mark],
+  }));
+  return c.view === "genotype"
+    ? own
+    : [...own, ...c.hidden.flatMap(hiddenNotes)];
+}
+
+/** The notes of a table, each once, in the order they first appear; numbered from 1. */
+export function tableNotes(o: Offspring): readonly Note[] {
+  const notes = new Map<string, Note>();
+  for (const c of o.classes) {
+    for (const note of classNotes(c)) {
+      if (!notes.has(note.id)) notes.set(note.id, note);
+    }
+  }
+  return [...notes.values()];
+}
+
+/** Whether a genotype is heterozygous at both KIT and L, so that its phase matters. */
+export function hasPhase(genotype: Genotype): boolean {
+  const { KIT, L } = genotype.autosomes;
+  return KIT[0] !== KIT[1] && L[0] !== L[1];
+}
+
+/** The loci in the table, as a list: "B y D", "B and D". */
+export function lociList(loci: readonly LocusId[], language: Language): string {
+  return new Intl.ListFormat(LIST_LOCALES[language], {
+    type: "conjunction",
+  }).format(loci);
+}
+
+/**
+ * The sentences of the fixed loci: why they are not in the table and the
+ * genotype every kitten has at each, "Every kitten: C/C, D/D, w⁺/w⁺", then
+ * O's, its daughters' genotype and its sons'; null when every locus is
+ * in the table (screen spec, section 1, item 6).
+ */
+export function fixedWords(o: Offspring, words: CrossWords): Message | null {
+  const autosomal = o.fixed.flatMap((f) => (f.locus === "O" ? [] : [f]));
+  const atO = o.fixed.flatMap((f) => (f.locus === "O" ? [f] : []))[0];
+  if (autosomal.length === 0 && atO === undefined) return null;
+  const parts: Message[] = [words.say("cross.fixed")];
+  if (autosomal.length > 0) {
+    parts.push(
+      words.say("cross.fixed.list", {
+        list: joinMessages(
+          autosomal.map((f) => genotypeMessage(f.locus, f.alleles)),
+          ", ",
+        ),
+      }),
+    );
+  }
+  if (atO !== undefined) {
+    parts.push(
+      words.say("cross.fixed.o", {
+        daughters: genotypeMessage("O", [atO.allele, atO.allele]),
+        sons: genotypeMessage("O", [atO.allele], true),
+      }),
+    );
+  }
+  return joinMessages(parts, " ");
 }

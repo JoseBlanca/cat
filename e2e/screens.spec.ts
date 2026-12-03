@@ -24,8 +24,7 @@ import { NAMED_CATS, type NamedCat, setCat, STATE_CATS } from "./cats.ts";
 import {
   choose as crossChoose,
   openCross,
-  said as crossSaid,
-  setFocus,
+  setBoth,
   setParentX,
   setSize,
   testCross,
@@ -653,9 +652,12 @@ for (const language of ["es", "en"] as const) {
 
 /**
  * The cross simulator (`docs/specs/apps/cross/screen.md`, section 2): the
- * first open, by dominance and by genotype; a sample of 160 with the χ²
- * test open; the linked test cross; a black mother and a red father by O;
- * and the first open at 320 px, the table scrolled into the window.
+ * first open, by phenotype, with its fixed loci listed; by genotype; a
+ * sample of 200; a cross of 27 classes by genotype, offered as a file;
+ * one past the cap; the linked test cross by phenotype and by genotype; a
+ * black mother and a red father, the classes split by sex; T hidden by
+ * Ti, with its notes; and the first open at 320 px, the table scrolled
+ * into the window.
  */
 const CROSS_STATES: readonly {
   readonly name: string;
@@ -666,23 +668,64 @@ const CROSS_STATES: readonly {
   {
     name: "by-genotype",
     reach: (page, language) =>
-      crossChoose(page, "cross.grouping.genotype", language),
+      crossChoose(page, "cross.view.genotype", language),
   },
   {
-    name: "sample-160-chi",
+    name: "sample-200",
     reach: async (page, language) => {
       await crossChoose(page, "cross.view.sample", language);
-      await setSize(page, language, "160");
-      await page.getByText(crossSaid("cross.chi.show", language)).click();
+      await setSize(page, language, "200");
+    },
+  },
+  {
+    name: "many-download",
+    reach: async (page, language) => {
+      await setBoth(page, language, [["L", "L", "l"]]);
+      await crossChoose(page, "cross.view.genotype", language);
+    },
+  },
+  {
+    name: "too-many",
+    reach: async (page, language) => {
+      await setBoth(page, language, [
+        ["A", "A", "a"],
+        ["I", "I", "i"],
+        ["T", "TM", "tb"],
+        ["Ti", "TiA", "Tiwt"],
+        ["Sp", "Sp", "sp"],
+        ["L", "L", "l"],
+      ]);
+      await crossChoose(page, "cross.view.genotype", language);
     },
   },
   { name: "linked-test-cross", reach: testCross },
   {
-    name: "red-father-by-O",
+    name: "linked-by-genotype",
     reach: async (page, language) => {
-      await setParentX(page, language, "father", ["O"]);
-      await setFocus(page, language, ["O"]);
+      await testCross(page, language);
+      await crossChoose(page, "cross.view.genotype", language);
     },
+  },
+  {
+    name: "red-father-by-sex",
+    reach: async (page, language) => {
+      await setBoth(page, language, [
+        ["B", "B", "B"],
+        ["D", "D", "D"],
+      ]);
+      await setParentX(page, language, "father", ["O"]);
+    },
+  },
+  {
+    name: "ticked-hides-T",
+    reach: (page, language) =>
+      setBoth(page, language, [
+        ["A", "A", "A"],
+        ["B", "B", "B"],
+        ["D", "D", "D"],
+        ["Ti", "TiA", "Tiwt"],
+        ["T", "TM", "tb"],
+      ]),
   },
   { name: "first-open", width: 320, reach: () => Promise.resolve() },
 ];
@@ -705,9 +748,14 @@ for (const state of CROSS_STATES) {
         await state.reach(page, language);
         await page.mouse.move(0, 0);
         const table = page.getByRole("table");
-        await table.scrollIntoViewIfNeeded();
-        // Every drawing of the table made, no place left waiting.
-        await expect(table.locator("div[role='img']")).toHaveCount(0);
+        if ((await table.count()) > 0) {
+          await table.scrollIntoViewIfNeeded();
+          // Every drawing of the table made, no place left waiting.
+          await expect(table.locator("div[role='img']")).toHaveCount(0);
+          await expect(table.locator("tbody tr svg[role='img']")).toHaveCount(
+            await table.locator("tbody tr").count(),
+          );
+        }
         if (width === 1280) {
           await page.evaluate(() => {
             window.scrollTo(0, 0);

@@ -19,6 +19,10 @@
       "es": "homocigoto",
       "en": "homozygous"
     },
+    "plural": {
+      "es": "homocigotos",
+      "en": "homozygous"
+    },
     "gloss": {
       "es": "con el mismo alelo en los dos cromosomas de un par",
       "en": "with the same allele on both chromosomes of a pair"
@@ -74,34 +78,38 @@
     },
     "checked": "2026-12-02"
   },
-  "chiSquare": {
+  "phenotype": {
     "word": {
-      "es": "χ²",
-      "en": "χ²"
+      "es": "fenotipo",
+      "en": "phenotype"
     },
     "gloss": {
-      "es": "una medida de cuánto se apartan los recuentos observados de los esperados: la suma, en cada clase, de (observado − esperado)² / esperado",
-      "en": "a measure of how far observed counts are from expected ones: the sum, over the classes, of (observed − expected)² / expected"
+      "es": "lo que se ve de un individuo, que sale de su genotipo y del ambiente. Aquí, el ambiente es el azar y genes que no modelamos",
+      "en": "what can be seen of an individual, which comes from its genotype and its environment. Here, the environment is chance and genes we don't model"
     },
     "wikipedia": {
-      "es": "Prueba χ² de Pearson",
-      "en": "Pearson's chi-squared test"
+      "es": "Fenotipo",
+      "en": "Phenotype"
     },
-    "checked": "2026-12-02"
+    "checked": "2026-12-03"
   },
-  "pValue": {
+  "genotype": {
     "word": {
-      "es": "p",
-      "en": "p"
+      "es": "genotipo",
+      "en": "genotype"
+    },
+    "plural": {
+      "es": "genotipos",
+      "en": "genotypes"
     },
     "gloss": {
-      "es": "la probabilidad de una diferencia al menos tan grande como la observada si la hipótesis fuera cierta; una p pequeña, por convención menor que 0,05, lleva a dudar de ella",
-      "en": "the probability of a difference at least as large as the one observed if the hypothesis were true; a small p, by convention under 0.05, casts doubt on it"
+      "es": "los alelos que lleva un individuo en cada locus",
+      "en": "the alleles an individual carries at each locus"
     },
     "wikipedia": {
-      "es": "Valor p",
-      "en": "P-value"
+      "es": "Genotipo",
+      "en": "Genotype"
     },
-    "checked": "2026-12-02"
+    "checked": "2026-12-03"
   }
 }

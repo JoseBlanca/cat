@@ -1,18 +1,18 @@
 /**
  * The cross simulator, at /cat_coat/cross/ (`docs/specs/apps/cross/screen.md`;
  * the design `docs/designs/cross-simulator.md`): a mother and a father,
- * each set with the genotype editor and a breed menu; the loci to group
- * their kittens by, the grouping, and the view; and the table of the
- * classes of kittens, with their expected proportions or a random sample
- * counted beside the counts expected, the χ² test behind its button, the
- * other loci, the note on linkage and the help.
+ * each set with the genotype editor and a breed menu; the view of the
+ * classes, by phenotype or by genotype, and what to show, the expected
+ * proportions or a random sample; the table of the classes of kittens,
+ * at the loci they can differ at, or past 16 classes their number; the
+ * download of the table as a CSV file; the fixed loci, the notes, the
+ * note on linkage and the help.
  *
  * The page holds, once (`docs/architecture.md`, invariant 3), the two
  * genotypes in the order that is their phase, each breed menu's entry,
- * the loci in focus, the grouping, the view, the last valid sample size,
- * the sample's seed and whether the test is open. The offspring, the
- * counts, the test and the drawings are made from them on each render by
- * the core, and never kept (screen spec, section 3).
+ * the view, what to show, the last valid sample size and the sample's
+ * seed. The offspring, the counts, the drawings and the file are made
+ * from them by the core and never kept (screen spec, section 3).
  */
 import {
   type ReactElement,
@@ -23,17 +23,15 @@ import {
   useState,
 } from "react";
 import {
-  classCount,
-  type FocusItem,
-  FOCUS_ITEMS,
-  type Grouping,
-  MAX_CLASSES,
+  type CrossError,
   MAX_SAMPLE,
+  type Offspring,
   offspring,
   type Parents,
   phased,
   sampleCounts,
   sampler,
+  type View,
 } from "../../core/cross.ts";
 import {
   type Genotype,
@@ -41,6 +39,7 @@ import {
   withComplement,
 } from "../../core/genotype.ts";
 import type { Preset } from "../../core/presets.ts";
+import type { Result } from "../../core/result.ts";
 import type { Seed } from "../../core/rng.ts";
 import { classOf } from "../../ui/classOf.ts";
 import { BREED_LIST } from "../../ui/genotype/breedList.ts";
@@ -58,18 +57,19 @@ import {
   plainMessage,
 } from "../../ui/text/formatMessage.tsx";
 import { Button } from "../../ui/widgets/Button.tsx";
-import { Checkbox } from "../../ui/widgets/Checkbox.tsx";
 import { NumberField } from "../../ui/widgets/NumberField.tsx";
 import { RadioGroup } from "../../ui/widgets/RadioGroup.tsx";
 import styles from "./CrossApp.module.css";
+import { saveFile } from "./saveFile.ts";
+import { crossFile } from "./crossFile.ts";
 import {
   type CrossWords,
   crossWords,
-  itemName,
-  summaryWords,
+  fixedWords,
+  tableNotes,
   wholeNumber,
 } from "./crossWords.tsx";
-import { OffspringTable, type Sample } from "./OffspringTable.tsx";
+import { MAX_ROWS, OffspringTable, type Sample } from "./OffspringTable.tsx";
 import {
   type ParentActions,
   ParentColumn,
@@ -85,7 +85,7 @@ export interface CrossAppProps {
 }
 
 /** What is shown: the expected proportions, or a random sample. */
-type View = "expected" | "sample";
+type Show = "expected" | "sample";
 
 /** One parent: its genotype, in the order that is its phase, and its breed menu's entry. */
 interface Parent {
@@ -98,16 +98,15 @@ interface Parent {
 interface CrossState {
   readonly mother: Parent;
   readonly father: Parent;
-  readonly focus: ReadonlySet<FocusItem>;
-  readonly grouping: Grouping;
+  /** The classes, by phenotype or by genotype. */
   readonly view: View;
+  readonly show: Show;
   /** The last valid sample size. */
   readonly size: number;
   readonly seed: Seed;
-  readonly chiOpen: boolean;
 }
 
-/** How long after the last change the result is announced (screen spec, section 5). */
+/** How long after the last change the result is announced (screen spec, section 6). */
 const ANNOUNCE_MS = 300;
 
 /** The kittens of a large sample drawn in one frame. */
@@ -118,9 +117,9 @@ const FIRST_SIZE = 100;
 
 /**
  * The first cross: both parents a/a B/b D/d, wild type elsewhere, the
- * mother o/o and the father o/Y; B and D in focus, by dominance, the
- * expected proportions: 9/16, 3/16, 3/16, 1/16, solid black, blue,
- * chocolate and lilac kittens (screen spec, section 1, "First open").
+ * mother o/o and the father o/Y; by phenotype, the expected proportions:
+ * 9/16, 3/16, 3/16, 1/16, solid black, blue, chocolate and lilac kittens
+ * (screen spec, section 1, "First open").
  */
 function firstState(seed: Seed): CrossState {
   const parent = (complement: "XX" | "XY"): Parent => {
@@ -141,12 +140,10 @@ function firstState(seed: Seed): CrossState {
   return {
     mother: parent("XX"),
     father: parent("XY"),
-    focus: new Set<FocusItem>(["B", "D"]),
-    grouping: "dominance",
-    view: "expected",
+    view: "phenotype",
+    show: "expected",
     size: FIRST_SIZE,
     seed,
-    chiOpen: false,
   };
 }
 
@@ -189,16 +186,40 @@ function parentsOf(state: CrossState): Parents {
   };
 }
 
-/** What the status region says of a state's result (screen spec, section 5). */
+/** The last offspring made, by what it was made from. */
+let lastOffspring: {
+  readonly key: string;
+  readonly result: Result<Offspring, CrossError>;
+} | null = null;
+
+/**
+ * The offspring of `p` in `view`, made once for a change: the handler
+ * that announces the result and the render that draws it ask for the
+ * same, and a cross at the cap takes several milliseconds.
+ */
+function offspringOf(p: Parents, view: View): Result<Offspring, CrossError> {
+  const key = `${view}${JSON.stringify(p)}`;
+  if (lastOffspring?.key === key) return lastOffspring.result;
+  const result = offspring(p, view);
+  lastOffspring = { key, result };
+  return result;
+}
+
+/** What the status region says of a state's result (screen spec, section 6). */
 function resultWords(state: CrossState, words: CrossWords): Message {
-  const count = classCount(parentsOf(state), state.focus, state.grouping);
-  const n = wholeNumber(count, words.language);
-  if (count > MAX_CLASSES) {
-    return words.say("cross.announce.tooMany", { count: n });
+  const result = offspringOf(parentsOf(state), state.view);
+  if (!result.ok) {
+    const count = wholeNumber(result.error.count, words.language);
+    return state.view === "genotype"
+      ? words.say("cross.announce.tooMany", { count })
+      : words.say("cross.announce.tooMany.phenotype", { count });
   }
-  return count === 1
-    ? words.say("cross.announce.one")
-    : words.say("cross.announce.classes", { count: n });
+  const { length } = result.value.classes;
+  const count = wholeNumber(length, words.language);
+  if (length === 1) return words.say("cross.announce.one");
+  return length > MAX_ROWS
+    ? words.say("cross.announce.many", { count })
+    : words.say("cross.announce.classes", { count });
 }
 
 /** The cross simulator. */
@@ -230,10 +251,9 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   // Whether the large sample being counted was asked for by "New sample",
   // and is to be announced when it lands.
   const announceSample = useRef(false);
-  const focusHeading = useId();
-  const oHasSex = useId();
-  const dashLine = useId();
-  const othersHeading = useId();
+  const viewsAbout = useId();
+  const notesId = useId();
+  const downloadHint = useId();
 
   // One object per language: the rows of the table are memoized on it.
   const words = useMemo(() => crossWords(language), [language]);
@@ -381,13 +401,6 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
       : say("cross.sample.size.kept", values);
   }
 
-  function toggleFocus(item: FocusItem, checked: boolean): void {
-    const focus = new Set(state.focus);
-    if (checked) focus.add(item);
-    else focus.delete(item);
-    change({ ...state, focus });
-  }
-
   // What the user can do to a parent, one object for the page's life, so
   // that the editors are not drawn again by a change elsewhere; it calls
   // the handlers of the last render.
@@ -433,9 +446,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
   }
 
   // Made again only when what they are made from changes: a new sample
-  // or another view keeps the same offspring, whose rows and drawings are
-  // then not made again (measured, phase 3 of the plan: a table of 256
-  // rows drawn again took 94 to 127 ms in Chromium slowed six times).
+  // or another thing to show keeps the same offspring.
   const { mother, father } = state;
   const parents = useMemo(
     () => ({
@@ -445,14 +456,14 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     [mother.genotype, father.genotype],
   );
   const result = useMemo(
-    () => offspring(parents, state.focus, state.grouping),
-    [parents, state.focus, state.grouping],
+    () => offspringOf(parents, state.view),
+    [parents, state.view],
   );
   const grouped = result.ok ? result.value : null;
   const classesKey =
     grouped === null ? "" : grouped.classes.map((c) => c.key).join(",");
-  const sampleKey = `${classesKey}|${String(state.size)}|${String(state.seed)}|${JSON.stringify(parents)}`;
-  const wantsSample = grouped !== null && state.view === "sample";
+  const sampleKey = `${state.view}|${classesKey}|${String(state.size)}|${String(state.seed)}|${JSON.stringify(parents)}`;
+  const wantsSample = grouped !== null && state.show === "sample";
   // A small sample is drawn at once, once per what it is drawn from; a
   // large one in pieces, one per frame, by the effect below.
   const small = state.size <= SAMPLE_PIECE;
@@ -464,9 +475,8 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
             counts: sampleCounts(parents, grouped, state.size, state.seed),
             size: state.size,
             key: sampleKey,
-            classesKey,
           },
-    [grouped, small, parents, state.size, state.seed, sampleKey, classesKey],
+    [grouped, small, parents, state.size, state.seed, sampleKey],
   );
   // The sample of what is chosen now, or null while it is being counted:
   // never the counts of another sample against these proportions.
@@ -474,31 +484,30 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     ? null
     : small
       ? smallSample
-      : sample !== null &&
-          sample.key === sampleKey &&
-          sample.classesKey === classesKey
+      : sample?.key === sampleKey
         ? sample
         : null;
   const sampling = wantsSample && current === null;
 
   // The pieces of a large sample, each in a frame of its own: 1,000
   // kittens a frame kept each frame of a new sample of 10,000 under 50 ms
-  // in Chromium slowed six times with 48 rows (phase 3).
+  // in Chromium slowed six times (phase 3 of the plan).
   useEffect(() => {
     if (!sampling) return undefined;
     const pieces = sampler(parents, grouped, state.seed);
     const size = state.size;
-    let frame = requestAnimationFrame(function step() {
+    // The first piece waits one frame, so that it never shares a frame
+    // with the classes of a cross at the cap: together they took 49 to 54
+    // ms in Chromium slowed six times (phase 4 of the plan).
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(step);
+    });
+    function step(): void {
       pieces.draw(Math.min(SAMPLE_PIECE, size - pieces.drawn()));
       if (pieces.drawn() < size) {
         frame = requestAnimationFrame(step);
       } else {
-        setSample({
-          key: sampleKey,
-          classesKey,
-          counts: pieces.counts(),
-          size,
-        });
+        setSample({ key: sampleKey, counts: pieces.counts(), size });
         if (announceSample.current) {
           announceSample.current = false;
           announcer.announce(
@@ -508,14 +517,13 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
           );
         }
       }
-    });
+    }
     return () => {
       cancelAnimationFrame(frame);
     };
   }, [
     sampling,
     sampleKey,
-    classesKey,
     parents,
     grouped,
     state.seed,
@@ -523,7 +531,30 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
     announcer,
     words,
   ]);
-  const oInFocus = state.focus.has("O");
+
+  /**
+   * The download: the file of the table as it is shown, made now from the
+   * offspring and the sample the page has, and its name said in the
+   * status region (screen spec, sections 5 and 6).
+   */
+  function download(): void {
+    if (grouped === null) return;
+    const file = crossFile({
+      offspring: grouped,
+      sample: current,
+      mother: state.mother.genotype,
+      father: state.father.genotype,
+      words,
+    });
+    saveFile(file);
+    later.cancel();
+    announcer.announce(
+      say("cross.announce.download", { file: file.name }).text,
+    );
+  }
+
+  const notes = grouped === null ? [] : tableNotes(grouped);
+  const fixed = grouped === null ? null : fixedWords(grouped, words);
 
   return (
     <>
@@ -541,6 +572,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
             {say("cross.help.heading").node}
           </summary>
           <p>{say("cross.help.body").node}</p>
+          <p>{say("cross.help.views").node}</p>
         </details>
 
         <div className={classOf(styles, "parents")}>
@@ -570,59 +602,27 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
           {say("cross.parents.note").node}
         </p>
 
-        <section
-          aria-labelledby={focusHeading}
-          className={classOf(styles, "choices")}
-        >
-          <h2 id={focusHeading} className={classOf(styles, "sectionHeading")}>
-            {say("cross.focus.heading").node}
-          </h2>
-          <div
-            role="group"
-            aria-labelledby={focusHeading}
-            className={classOf(styles, "focus")}
-          >
-            {FOCUS_ITEMS.map((item) => {
-              const sexWithO = item === "sex" && oInFocus;
-              return (
-                <Checkbox
-                  key={item}
-                  label={itemName(item, words)}
-                  checked={sexWithO || state.focus.has(item)}
-                  disabled={sexWithO}
-                  onChange={(checked) => {
-                    toggleFocus(item, checked);
-                  }}
-                  {...(sexWithO ? { describedBy: oHasSex } : {})}
-                />
-              );
-            })}
-          </div>
-          {oInFocus && (
-            <p id={oHasSex} className={classOf(styles, "muted")}>
-              {say("cross.focus.oHasSex").node}
-            </p>
-          )}
+        <div className={classOf(styles, "choices")}>
           <div className={classOf(styles, "radios")}>
-            <div>
+            <div className={classOf(styles, "view")}>
               <RadioGroup
-                label={say("cross.grouping.heading")}
+                label={say("cross.view.classes")}
                 options={[
-                  {
-                    value: "dominance",
-                    label: say("cross.grouping.dominance"),
-                  },
-                  { value: "genotype", label: say("cross.grouping.genotype") },
+                  { value: "phenotype", label: say("cross.view.phenotype") },
+                  { value: "genotype", label: say("cross.view.genotype") },
                 ]}
-                value={state.grouping}
-                onChange={(grouping) => {
-                  change({ ...state, grouping });
+                value={state.view}
+                onChange={(view) => {
+                  change({ ...state, view });
                 }}
-                describedBy={dashLine}
+                describedBy={viewsAbout}
               />
-              <p id={dashLine} className={classOf(styles, "muted")}>
-                {say("cross.grouping.dash").node}
-              </p>
+              <dl id={viewsAbout} className={classOf(styles, "viewsAbout")}>
+                <dt>{say("cross.view.phenotype").node}</dt>
+                <dd>{say("cross.view.phenotype.about").node}</dd>
+                <dt>{say("cross.view.genotype").node}</dt>
+                <dd>{say("cross.view.genotype.about").node}</dd>
+              </dl>
             </div>
             <div className={classOf(styles, "view")}>
               <RadioGroup
@@ -631,12 +631,12 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
                   { value: "expected", label: say("cross.view.expected") },
                   { value: "sample", label: say("cross.view.sample") },
                 ]}
-                value={state.view}
-                onChange={(view) => {
-                  setState({ ...state, view });
+                value={state.show}
+                onChange={(show) => {
+                  setState({ ...state, show });
                 }}
               />
-              {state.view === "sample" && (
+              {state.show === "sample" && (
                 <div className={classOf(styles, "sampleControls")}>
                   <NumberField
                     label={say("cross.sample.size")}
@@ -669,7 +669,7 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
           <p>
             <a href={`#${RESULTS_ID}`}>{say("cross.results.link").node}</a>
           </p>
-        </section>
+        </div>
 
         <section
           aria-labelledby={RESULTS_ID}
@@ -682,61 +682,97 @@ export function CrossApp({ language, announcer }: CrossAppProps): ReactElement {
           >
             {say("cross.results.heading").node}
           </h2>
-          {state.focus.size === 0 && (
-            <p className={classOf(styles, "muted")}>
-              {say("cross.focus.none").node}
-            </p>
-          )}
-          {result.ok ? (
-            <OffspringTable
-              offspring={result.value}
-              sample={current}
-              busy={sampling}
-              chiOpen={state.chiOpen}
-              onChiToggle={(chiOpen) => {
-                if (chiOpen !== state.chiOpen) {
-                  setState({ ...state, chiOpen });
-                }
-              }}
-              words={words}
-            />
-          ) : (
+          {grouped === null ? (
             <p className={classOf(styles, "warning")}>
               {
                 say(
-                  state.grouping === "genotype"
-                    ? "cross.tooManyGenotype"
-                    : "cross.tooMany",
-                  { count: wholeNumber(result.error.count, language) },
+                  state.view === "genotype"
+                    ? "cross.tooMany"
+                    : "cross.tooMany.phenotype",
+                  {
+                    count: wholeNumber(
+                      result.ok ? 0 : result.error.count,
+                      language,
+                    ),
+                  },
                 ).node
               }
             </p>
-          )}
-          {result.ok && result.value.linkageMatters && (
-            <p className={classOf(styles, "linkage")}>
-              {say("cross.linkage.note").node}
-            </p>
+          ) : (
+            <>
+              {sampling && (
+                <p className={classOf(styles, "counting")}>
+                  {say("cross.sample.drawing").node}
+                </p>
+              )}
+              {grouped.classes.length > MAX_ROWS ? (
+                <p className={classOf(styles, "many")}>
+                  {
+                    say("cross.many", {
+                      count: wholeNumber(grouped.classes.length, language),
+                    }).node
+                  }
+                </p>
+              ) : (
+                <OffspringTable
+                  offspring={grouped}
+                  sample={current}
+                  busy={sampling}
+                  notes={notes}
+                  notesId={notesId}
+                  words={words}
+                />
+              )}
+              <div className={classOf(styles, "download")}>
+                <Button
+                  label={say("cross.download")}
+                  onPress={download}
+                  inactive={sampling}
+                  describedBy={downloadHint}
+                />
+                <p id={downloadHint} className={classOf(styles, "muted")}>
+                  {say("cross.download.hint").node}
+                </p>
+              </div>
+              {notes.length > 0 && (
+                <ol className={classOf(styles, "notes")}>
+                  {notes.map((note) => (
+                    <li
+                      key={note.id}
+                      id={`${notesId}-${note.id}`}
+                      tabIndex={-1}
+                    >
+                      {say(note.key).node}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {grouped.classes.length <= MAX_ROWS && (
+                <p className={classOf(styles, "muted")}>
+                  {say("cross.drawing.note").node}
+                </p>
+              )}
+              {state.view === "phenotype" && (
+                <p className={classOf(styles, "muted")}>
+                  {say("cross.view.chance").node}
+                </p>
+              )}
+              {grouped.independenceAssumed.length > 0 && (
+                <p className={classOf(styles, "muted")}>
+                  {say("cross.mark.independenceAssumed").node}
+                </p>
+              )}
+              {fixed !== null && (
+                <p className={classOf(styles, "fixed")}>{fixed.node}</p>
+              )}
+              {grouped.linkageMatters && (
+                <p className={classOf(styles, "linkage")}>
+                  {say("cross.linkage.note").node}
+                </p>
+              )}
+            </>
           )}
         </section>
-
-        {result.ok && result.value.summaries.length > 0 && (
-          <section
-            aria-labelledby={othersHeading}
-            className={classOf(styles, "others")}
-          >
-            <h2
-              id={othersHeading}
-              className={classOf(styles, "sectionHeading")}
-            >
-              {say("cross.others.heading").node}
-            </h2>
-            <ul className={classOf(styles, "othersList")}>
-              {result.value.summaries.map((summary) => (
-                <li key={summary.item}>{summaryWords(summary, words).node}</li>
-              ))}
-            </ul>
-          </section>
-        )}
       </main>
     </>
   );
