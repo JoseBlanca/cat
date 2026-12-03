@@ -38,7 +38,9 @@ the reason `whiteEyes` says why the Tonkinese genotype is kept after
 genes are those of a cat without points, and every allele with a
 superscript is written with `<sup>`; and two copies of S after white
 paws have a note of their own, `infer.note.twoSRare.paws`; and section
-1 names the header the page has, a link home. It
+1 names the header the page has, a link home; a download of the
+drawings that fails is said above the question, `infer.drawing.failed`,
+as the cross says it (section 2, "error"). It
 serves the use cases F1 to F3 of [`docs/use-cases.md`](../../../use-cases.md)
 and develops the design
 [`docs/designs/genotype-finder.md`](../../../designs/genotype-finder.md),
@@ -129,7 +131,7 @@ browser's storage (design, section 11, point 10).
 | "I can't tell" to a later question | the units it reads "you could not tell", naming it; the questions that depend on it are not asked | answer, change |
 | narrow | at 320 CSS pixels, two pictures to a row; the colour, six pictures, in three rows; the rows of the units one under another | as above |
 | the other language | every text in Spanish or English; a female's cat on the last screen in the Spanish feminine | as above |
-| error | none a user can reach: the page takes nothing from the address, and every answer offered allows a cat (`inference.md`, section 4). A defect, a seed search that fails, shows the site's message for a defect | — |
+| error | none of the page's own a user can reach: the page takes nothing from the address, and every answer offered allows a cat (`inference.md`, section 4). A defect, a seed search that fails, shows the site's message for a defect. When the code that draws the cats cannot be downloaded, `infer.drawing.failed` is said above the question, as an alert, and the answers keep their words | reload |
 
 ## 3. What it reads and keeps
 
@@ -170,6 +172,7 @@ Spanish uses « » for a quotation, English “ ”.
 | `infer.title` | Del gato a los genes | From cat to genes |
 | `infer.intro` | Mira a tu gato, o una foto suya, y responde lo que ves. Tras cada respuesta verás qué dice el pelaje de su {term:genotype} en cada locus, y qué no puede decir, y por qué. Que el pelaje no baste para saber todo el genotipo es parte de lo que se aprende aquí. | Look at your cat, or a photo of it, and answer what you see. After each answer you will see what the coat says of its {term:genotype} at each locus, and what it cannot say, and why. That the coat is not enough to know the whole genotype is part of what you learn here. |
 | `infer.preparing` | Preparando las preguntas… | Preparing the questions… |
+| `infer.drawing.failed` | No se han podido descargar los dibujos de los gatos. Vuelve a cargar la página para verlos. | The drawings of the cats could not be downloaded. Reload the page to see them. |
 | `infer.cannotTell` | No sabría decirlo | I can't tell |
 | `infer.answers.heading` | Tus respuestas | Your answers |
 | `infer.answers.item` | {question}: {answer} | {question}: {answer} |

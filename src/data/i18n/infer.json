@@ -19,6 +19,10 @@
     "es": "Preparando las preguntas…",
     "en": "Preparing the questions…"
   },
+  "infer.drawing.failed": {
+    "es": "No se han podido descargar los dibujos de los gatos. Vuelve a cargar la página para verlos.",
+    "en": "The drawings of the cats could not be downloaded. Reload the page to see them."
+  },
   "infer.cannotTell": {
     "es": "No sabría decirlo",
     "en": "I can't tell"
