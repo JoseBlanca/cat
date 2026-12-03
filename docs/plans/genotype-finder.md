@@ -520,3 +520,34 @@ times slower, the first piece cold is 51 to 61 ms and the rest under
 44; these are measured in the browser in work package 5. `npm test`,
 1,478 passed in 57 files; `npm run test:full`, all properties held in
 272.3 s.
+
+The review of work package 3 sent spec, science, tests, api,
+architecture and errors; 27 findings held, all fixed in `1631eac` to
+`dbe8964`, each spec change before its code. The two that would have
+shown a student something false: a state named the first question whose
+table read the unit, so "the sex" was named as telling the points and
+the white; now each question has its subject units, and a state names
+the first question still to come, not skipped, whose subject is the
+unit, A of a red cat naming the roots. And the pictures were drawn at
+seed 1 whatever the answers kept about chance, so gold-eyed cats
+followed "both blue"; now their seeds follow those answers. The science
+review added marks where the research is unverified or classical: T
+after spotted, sp/sp decided by a pattern, I after shaded, C holding
+c<sup>s</sup>/c or c<sup>b</sup>/c, and `whiteOverlaps` only where
+spotting can be seen; and the owner chose on 3 December 2026 that
+`twoSRare` follows "a little" white as well as "paws". The rest typed
+the written sets by their unit, gave the next question its merged
+answers, made the tables opaque, labelled the exports for the checks,
+guarded the bits of a code, checked that `infer` is given a path, gave
+the defects their context, and made three tests able to fail.
+
+After the fixes: `npm test`, 1,495 passed; `npm run test:full`, all
+properties held in 294.9 s, the brute force now also checking the
+question each state names. In Node: `infer([])`, the readiness, 11.3 ms
+cold and 8.2 warm, about 68 and 49 ms six times slower, so work package
+4 gives it a frame of its own; a path of "I can't tell" answers 4.3 to
+8.2 ms a click, the longest, about 49 ms slowed, at the limit; the
+tables 48.4 ms cold, the longest piece 6.1. Work package 5 measures
+them in the browser. On the same day the branch was rebased on `main`
+at `15e0b1e`, which holds the home page's cards and the finder's
+picture, `src/apps/home/pictures/infer.webp`.
