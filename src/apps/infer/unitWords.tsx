@@ -48,6 +48,26 @@ const LIST_LOCALES: Readonly<Record<Language, string>> = {
 };
 
 /**
+ * The formatters of lists, made once per language and type: making one
+ * took up to 50 ms of a click in Chromium slowed six times, measured on 3
+ * December 2026 (the plan, work package 5).
+ */
+const listFormats = new Map<string, Intl.ListFormat>();
+
+function listFormat(
+  language: Language,
+  type: "conjunction" | "disjunction",
+): Intl.ListFormat {
+  const key = `${language}:${type}`;
+  let found = listFormats.get(key);
+  if (found === undefined) {
+    found = new Intl.ListFormat(LIST_LOCALES[language], { type });
+    listFormats.set(key, found);
+  }
+  return found;
+}
+
+/**
  * Messages joined as the language joins a list, "a, b o c", "a, b or c":
  * the words between them are the browser's, `Intl.ListFormat`, which also
  * writes the Spanish "u" before a word that starts with "o", "O/o u o/o".
@@ -57,9 +77,9 @@ export function listMessage(
   language: Language,
   type: "conjunction" | "disjunction",
 ): Message {
-  const pieces = new Intl.ListFormat(LIST_LOCALES[language], {
-    type,
-  }).formatToParts(parts.map((part) => part.text));
+  const pieces = listFormat(language, type).formatToParts(
+    parts.map((part) => part.text),
+  );
   let next = 0;
   return joinMessages(
     pieces.map((piece) => {
