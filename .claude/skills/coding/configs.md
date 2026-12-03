@@ -87,6 +87,7 @@ install on a Node older than `engines` fail instead of warn.
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:full": "node --import ./scripts/jsonImports.ts scripts/full-run.ts",
     "test:e2e": "npm run build && playwright test --project=chromium --project=firefox --project=webkit",
     "screens": "npm run build && playwright test --project=screens"
   },
@@ -100,6 +101,13 @@ install on a Node older than `engines` fail instead of warn.
 }
 ```
 
+- `test:full` is the full run of the core over every genotype and of the
+  genotype finder over its tree of questions, minutes long and so not in
+  `npm test`. Node refuses to import a JSON file without the attribute
+  `with { type: "json" }`, which the core does not write since Vite needs
+  none; `scripts/jsonImports.ts`, loaded first by `--import`, adds it in a
+  resolve hook (added on 3 December 2026, after the code review of work
+  package 3 of the genotype finder).
 - `private` keeps it from being published to npm by mistake.
 - `engines` is Node 24, the long term support release, as in popnei_web;
   the continuous integration uses the same major version.
