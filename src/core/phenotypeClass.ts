@@ -18,7 +18,6 @@
  * sections 1 and 4).
  */
 
-import lociJson from "../data/loci.json";
 import {
   type AlleleOf,
   type Alleles,
@@ -27,7 +26,7 @@ import {
   type OAllele,
   WILD_TYPE,
 } from "./loci.ts";
-import { type LociData, readLociData } from "./lociData.ts";
+import { lociData } from "./lociData.ts";
 import {
   areas,
   type Eumelanin,
@@ -203,7 +202,7 @@ export function ranksOf(part: Part): readonly number[] {
 }
 
 /** The number of wild-type alleles of a part; a Y counts as none. */
-export function wildCount(part: Part): number {
+function wildCount(part: Part): number {
   if (part.kind === "x") return part.x.filter((o) => o === WILD_TYPE.O).length;
   return part.pair.filter((allele) => allele === WILD_TYPE[part.locus]).length;
 }
@@ -271,23 +270,6 @@ export function representativePair<P extends AnyPairPart>(
 }
 
 // -- The marks of an assumption ----------------------------------------------
-
-/** The data of `loci.json`, once it has been asked for. */
-let cachedLociData: LociData | null = null;
-
-/** The data of `loci.json`, read the first time a mark is asked for. */
-export function lociData(): LociData {
-  if (cachedLociData === null) {
-    const read = readLociData(lociJson);
-    if (!read.ok) {
-      throw new Error(
-        `cat_coat defect: loci.json was refused: ${JSON.stringify(read.error)}`,
-      );
-    }
-    cachedLociData = read.value;
-  }
-  return cachedLociData;
-}
 
 /**
  * An assumption a class rests on, which the screen says in words

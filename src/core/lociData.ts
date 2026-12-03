@@ -53,6 +53,7 @@
  * taken as autosomal by assumption (`docs/architecture.md`, section 3).
  */
 
+import lociJson from "../data/loci.json";
 import {
   ALLELES,
   type AlleleOf,
@@ -226,6 +227,27 @@ export function readLociData(json: unknown): Result<LociData, LociDataError> {
     KIT: KIT.value,
     L: L.value,
   });
+}
+
+/** The data of `loci.json`, once it has been asked for. */
+let cachedLociData: LociData | null = null;
+
+/**
+ * The data of `loci.json`, read the first time it is asked for. A
+ * refusal of the file is a defect of the build, which the data test
+ * finds first.
+ */
+export function lociData(): LociData {
+  if (cachedLociData === null) {
+    const read = readLociData(lociJson);
+    if (!read.ok) {
+      throw new Error(
+        `cat_coat defect: loci.json was refused: ${JSON.stringify(read.error)}`,
+      );
+    }
+    cachedLociData = read.value;
+  }
+  return cachedLociData;
 }
 
 /** The statuses of a locus, which the screens name by a badge each. */

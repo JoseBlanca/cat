@@ -39,7 +39,6 @@ import {
   compareRanks,
   type Holds,
   holdsOf,
-  lociData,
   type AnyPairPart,
   type Mark,
   marksOfPair,
@@ -52,6 +51,7 @@ import {
   ranksOf,
   type XAlleles,
 } from "./phenotypeClass.ts";
+import { lociData } from "./lociData.ts";
 import {
   allelesInView,
   type HidingMark,
