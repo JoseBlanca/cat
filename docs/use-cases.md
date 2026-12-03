@@ -185,6 +185,10 @@ coat so far tells of the genotype and what stays out of reach, and why:
 dominance, epistasis, X-linkage, or two genotypes whose looks overlap.
 It does not name one genotype.
 
+F1 to F3 were built on 3 December 2026 on the branch
+`genotype-finder`, at `/cat/infer/`, with its card on the home page
+([`docs/plans/genotype-finder.md`](plans/genotype-finder.md)).
+
 **F1. Find out what a pet's coat says of its genes.** A student looks
 at their own cat, or a photograph of it, and answers a few questions
 of pictures, "which of these looks like your cat?": whether it is white

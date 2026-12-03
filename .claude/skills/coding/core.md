@@ -24,6 +24,7 @@ settles them, and this file follows it where the two differ.
 | `naming.ts` | the name of a phenotype in a registry, from its naming table, and the code of FIFe's EMS |
 | `cross.ts` | the offspring of two parents at the loci they can differ at, by phenotype or by genotype, as exact fractions; a seeded sample of them; the χ² test of a sample |
 | `phenotypeClass.ts` | what of a reaction norm a cat shows, every hidden part left out: the class of a kitten by phenotype |
+| `inference.ts` | the genotype finder: the answers each cat gives to its questions, the tables of them, and what a list of answers tells of each unit and why |
 | `fraction.ts` | exact fractions of safe integers |
 | `rng.ts` | the seeded generator and its streams |
 | `result.ts` | the `Result` of `typescript.md` |
@@ -241,6 +242,47 @@ December 2026 for its amendment; the module spec,
   December 2026, for the problems for class. It is the one place of the
   core that uses `Math.exp` and `Math.log`: its p-value comes from no
   seed.
+
+## The inference
+
+Written on 3 December 2026 for the genotype finder; the module spec,
+`docs/specs/core/inference.md`, and the design,
+`docs/designs/genotype-finder.md` (sections 2 to 6), hold the reasons.
+
+- **Every answer and every hiding is read from the chain**, never
+  written again: what a cat answers to a question comes from its
+  reaction norm, its phenotype class, its eyes and its complement, and
+  what hides a locus from `hiddenBy` of `allelesInView`. A rule written
+  in `inference.ts` says only which answer a part of the phenotype class
+  is, with its source beside it (`docs/architecture.md`, invariant 10).
+- **Combinations, not genotypes.** The 10,497,600 genotypes fall into
+  115,200 combinations: eight sex states, and one class of dominance at
+  each autosomal locus, each class drawn as its representative pair, as
+  the cross chooses it. The tables hold, for each question and each
+  locus's hiding, the answers of every combination of the units it
+  reads.
+- **The state is a few small sets.** Along the order of the questions
+  the owner chose, G′, the cats still possible are always the product
+  of the classes still possible at each unit, per explanation, coloured,
+  white or albino: the design's second fact, which `npm run test:full`
+  checks at every point of the tree. A list of answers is kept as a
+  path of G′ by `withAnswer`; `infer` throws a defect for any other.
+- **The tables are made after the page shows**, in `TABLE_PIECES` of
+  at most 1,200 combinations each, by `makePiece`, then `tablesFrom`;
+  `preparing()` gives the inference of no answers before them, the same
+  as `infer` with none, which a test holds.
+- **The states and their words.** Each unit is not yet asked, hidden,
+  known, one allele known, could not tell, or overlap, with its causes,
+  reasons, marks and notes as kinds; the core writes no word, and the
+  page has a key for every kind, which its test checks.
+- **The pictures and the last cat** are the cats still possible nearest
+  the wild type, with the first seed from 1 that agrees with the answers
+  about chance; the search stops at 1,000 seeds and throws a defect.
+- **Its cost** is fixed by the answers, not by the cat: a click's
+  inference took up to 8 ms in Node and up to 51 ms in Chromium slowed
+  six times, so the page makes the inferences of the answers offered
+  ahead, while it waits for a press (`docs/architecture.md`, section
+  12). `npm run test:full` runs the brute force, about 4.5 to 9 minutes.
 
 ## Fractions
 
