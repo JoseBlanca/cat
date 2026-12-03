@@ -17,7 +17,12 @@ spec-reviewer and a first-reader; **amended on 2 December 2026 after the
 owner tried the page** (section 5, decisions 1 to 4), revised 2 December
 2026 by a spec-reviewer, an architecture-reviewer and a first-reader,
 and approved by the owner on 3 December 2026, who decided its three
-open rules of the phenotype classes (section 6). The code
+open rules of the phenotype classes (section 6); **amended on 3
+December 2026 after the code review of phase 4**: the cap of 512 the
+owner set for both views, the proportions of a table over one common
+denominator, which the owner decided the same day, and the interface of
+section 2 brought to the code (`silverOrSmoke`, `LOCUS_ORDER`,
+`hasPhase`, the parents kept in the offspring). The code
 of the approved version exists, `src/core/cross.ts` and
 `src/core/fraction.ts`; the amendment changes `cross.ts` and adds
 `src/core/phenotypeClass.ts`. It develops the design
@@ -137,7 +142,10 @@ D3), so the sex is never in a class otherwise.
 A **fixed locus** is given with the one genotype every kitten has at
 it; fixed O with the daughters' genotype and the sons'. The loci in the
 table and the fixed loci come in the order of the genotype editor: O,
-B, C, D, I, A, T, Ti, Sp, KIT, L.
+B, C, D, I, A, T, Ti, Sp, KIT, L. That order is one constant,
+`LOCUS_ORDER` of `src/core/loci.ts`, which the cross, the file of the
+page and the blocks of the genotype editor read, and a test checks that
+the editor's blocks list the loci in it.
 
 ### The two views
 
@@ -182,7 +190,7 @@ the red smoke (**decision 6**), and S/S against S/w⁺ (**decision 7**).
 | dilute | dense or dilute | never: D acts on both pigments | research, section 11.3, D |
 | agouti | agouti or not | when the coat is orange all over: orange hides A; with silver too, since the red silver tabby and the red smoke "look alike" (**decision 6**) | research, section 11.3, O and A; executive summary, item 16 |
 | pattern | mackerel, blotched, spotted, ticked, ticked with bars on the legs and tail, as `reactionNorm` combines Ti, T and Sp; and where it shows, the whole coat or, on a tortoiseshell a/a, its orange patches alone, read from `areas` | when no area of the coat shows it: a non-orange coat that is a/a, smoke among them | research, section 2.1, rows 5 and 6; section 11.3, A, T, Ti, Sp |
-| silver | none, silver or smoke; on a coat orange all over, silver and smoke are one value, written "silver or smoke" (**decision 6**) | — | research, section 2.1, row 7; section 11.3, A and I |
+| silver | none, silver or smoke; on a coat orange all over, silver and smoke are one value of their own, `silverOrSmoke`, which the screen writes "silver or smoke" (**decision 6**) | — | research, section 2.1, row 7; section 11.3, A and I |
 | restriction | full colour, sepia, mink or point | — | research, table 2.2 |
 | white spotting | none; gloves; white spotting of one copy of S, S/w⁺ and S/w<sup>g</sup>, `spottingLow`; white spotting of two, S/S, `spottingHigh` (**decision 7**). The two of S overlap: the chain draws the grade by chance from two distributions that share grades 3 to 7 (`phenotype.md`, "The grade of white"), and a class of S carries the mark `whiteOverlaps` | — | research, sections 11.2 and 11.4 (S incompletely dominant), 4.5 ("a noisy, overlapping function of genotype") and 7, problem 12 |
 | hair | short or long | never: the length shows on a white cat too | research, section 11.3, L |
@@ -195,7 +203,7 @@ Three consequences, each worked in section 4:
   black, chocolate and albino in 9:3:4, and A/a T<sup>M</sup>/t<sup>b</sup>
   × A/a T<sup>M</sup>/t<sup>b</sup> mackerel tabby, classic tabby and
   solid in 9:3:4 (research, section 7, problem 7);
-- **S/w⁺ × S/w⁺ gives 1:2:1** by phenotype as by genotype, much white,
+- **S/w⁺ × S/w⁺ gives 1:2:1** by phenotype as by genotype, a lot of white,
   some white and none (**decision 7**): S is incompletely
   dominant (research, sections 11.2 and 11.4), though a kitten cannot
   always be scored S/S or S/w⁺ by its white (section 4.5), which the
@@ -297,43 +305,65 @@ phenotype: seven loci heterozygous in both parents give 2,187 genotypes
 and 192 combinations, two classes at six of them and three at Ti, whose
 heterozygote is ticked with bars.
 
-`MAX_CLASSES` is **1,024** until phase 4 of the plan measures it in the
-browser (decided in this amendment; it was 256, the most rows a class
-would read, and the table now shows at most 16, section 1 of the screen
-spec). It now bounds the time of the computation and the size of the
-file the page offers. The largest cross the model allows gives 559,872
-classes by genotype (design, D1). Measured on 2 December 2026 with the
-code of the approved version, in Node 26.13.1 on the owner's Mac, an
-Apple M5 Pro, three runs, in a throwaway script:
+`MAX_CLASSES` is **512**. It bounds the time of the computation and the
+size of the file the page offers; it was 256 in the approved version,
+the most rows a class would read, and the table now shows at most 16
+(section 1 of the screen spec). The largest cross the model allows gives
+559,872 classes by genotype (design, D1), which no cap offers: 59 MB as
+a file.
 
-| what | classes | time | file |
-|---|---|---|---|
-| the largest cross, by genotype | 559,872 | 1,200 to 1,255 ms | 59 MB as CSV |
-| that cross grouped by dominance as the approved code groups it, close to the combinations the phenotype view would take; the most combinations of any cross is 27,648, for another cross | 9,216 | 27 to 30 ms, and 13 ms more for one reaction norm each; 1,240 classes by phenotype | — |
-| seven loci of three genotypes, and the sex, by genotype | 4,374 | 8.7 to 14.8 ms | 0.4 MB, built in under 1 ms |
-| 2,048 combinations by dominance, with a reaction norm each | 2,048 | 7.5 to 13 ms | — |
+The cross's test of the time, set by the design (section 4) and
+`docs/architecture.md` (section 12), is the whole click, cold and with a
+sample of 10,000, from the click to the screen painted, on the built
+site in WebKit on the owner's Mac, an Apple M5 Pro, and in Chromium, the
+engine of Chrome, slowed six times, against 50 ms: work that holds the
+page longer delays its answer to a click, and the browser itself counts
+such work as too long. A school laptop is slower than the M5 Pro by a
+factor not measured. The amendment set 1,024 until that was measured,
+from timings in Node; phase 4 of the plan measured it on 3 December
+2026, ten runs of each:
 
-A school laptop is slower than the M5 Pro by a factor not measured.
-Work that holds the page for more than 50 ms delays its answer to a
-click, and the browser itself counts such work as too long. The cross's
-test of that, set by the design (section 4) and `docs/architecture.md`
-(section 12), is the built site in WebKit on the owner's Mac and in
-Chromium, the engine of Chrome, slowed six times. Six times the times
-above gives 45 to 78 ms for 2,048 combinations by phenotype, over the
-limit, and 23 to 39 ms for 1,024. These leave out part of a click's
-work, the phenotype classes, their marks and representatives, and the
-drawing of the screen, and come from a warm loop in Node, where the
-first click after the page loads runs code not yet optimised. So 1,024
-until measured, which takes every cross with up to six loci heterozygous in
-both parents by genotype (729 classes) and every cross by phenotype
-with ten loci of two classes each. 256, the approved cap, would refuse
-those six loci; computing the classes only when the download is pressed
-would add a state, "computing", to the page. Phase 4 times the whole
-click, cold and with a sample, to the screen painted, in WebKit and in
-Chromium slowed six times; the cap goes down if it passes 50 ms, and up
-only by splitting the work over frames, as the sample is, if the owner
-wants larger crosses. The largest cross, 59 MB of a file, is not
-offered at any cap.
+| the cross at the cap | WebKit | Chromium slowed six times |
+|---|---|---|
+| 1,024 combinations by phenotype, with a sample of 10,000 | 16 to 38 ms | 38 to 58 ms, 6 runs of 10 at 50 ms or more |
+| 512 classes by genotype, with or without a sample | 17 to 33 ms | 17 to 47 ms |
+| 512 combinations by phenotype, with or without a sample | 17 to 36 ms | 15 to 30 ms |
+| the file at 512, either view | 4 to 36 ms | 11 to 32 ms |
+
+So the cap is 512 in both views (decided by the owner on 3 December
+2026; the option not taken is a second cap of 1,024 for the genotype
+view alone, which passed 50 ms in no run but would give the two views
+different limits). 512 takes every cross with up to five loci
+heterozygous in both parents by genotype (243 classes) and every cross
+by phenotype with nine loci of two classes each; it refuses six loci
+heterozygous in both by genotype (729 classes), which 1,024 took. The
+cap goes up only by splitting the work over frames, as the sample is,
+if the owner wants larger crosses; that would add a state, "computing",
+to the page.
+
+### The proportions of one table, over one denominator
+
+A class's probability is a fraction in lowest terms, and stays so in
+the core: 3/4 and 3/16 are the values the arithmetic and the tests
+compare. A table shows its exact proportions over **one common
+denominator**, the least common multiple of the denominators of its
+classes, so that W/w⁺ B/b × W/w⁺ B/b is written 12/16, 3/16, 1/16, the
+ratio 12:3:1 a student reads off a Punnett square of sixteen cells, and
+not 3/4, 3/16, 1/16 (decided by the owner on 3 December 2026; the option
+not taken is each fraction reduced on its own). It is a rule of writing,
+not of genetics, and the core gives it in one function,
+`overCommonDenominator`, so that the table and the file the page offers
+write the same numbers: the numerators, one per fraction in its order,
+and the denominator. The least common multiple of the denominators of
+one cross divides the product of its units' denominators, at most
+200² × 4⁹ = 10,485,760,000 (design, D2), so it is a safe integer; a
+value past `Number.MAX_SAFE_INTEGER` on the way is a defect, as in the
+rest of `fraction.ts`. The probabilities under independent assortment,
+by which the file compares a linked cross, are written over their own
+common denominator. A table where linkage matters shows its rows as
+whole percentages, "≈ 37 %", as before; its file still writes each
+fraction over the table's common denominator, 40,000 for the double
+heterozygote of section 4.
 
 ### The kitten that draws a class
 
@@ -383,10 +413,14 @@ whether any E is under 5, Cochran's rule (research, section 7, R94).
 
 ## 2. The TypeScript interface
 
-`fraction.ts` is unchanged: an exact fraction in lowest terms, every
-intermediate value checked against `Number.MAX_SAFE_INTEGER`; the
-largest denominator a cross makes is 200² × 4⁹ = 10,485,760,000
-(design, D2).
+Brought to the code on 3 December 2026, after the review of phase 4.
+
+`fraction.ts`: an exact fraction in lowest terms, every intermediate
+value checked against `Number.MAX_SAFE_INTEGER`; the largest
+denominator a cross makes is 200² × 4⁹ = 10,485,760,000 (design, D2).
+It gains `overCommonDenominator`, the fractions of a table over one
+denominator (section 1, "The proportions of one table"), which gives no
+`Fraction`, since a `Fraction` is in lowest terms and 12/16 is not.
 
 ```ts
 export interface Fraction { readonly num: number; readonly den: number }
@@ -396,9 +430,25 @@ export function multiply(a: Fraction, b: Fraction): Fraction;
 export function toNumber(f: Fraction): number;
 /** The percentage 100 × f rounded to a whole number, half away from zero, in integer arithmetic. */
 export function wholePercent(f: Fraction): number;
+
+/** Fractions written over one denominator, the least common multiple of theirs: 3/4, 3/16, 1/16 are 12, 3, 1 over 16. */
+export interface OverCommonDenominator {
+  readonly numerators: readonly number[];
+  readonly denominator: number;
+}
+/** `fs` over their least common denominator; 1 for no fractions; a defect past the largest safe integer. */
+export function overCommonDenominator(fs: readonly Fraction[]): OverCommonDenominator;
 ```
 
-`phenotypeClass.ts`, new. A phenotype class, the parts of the table of
+`loci.ts` gains the order of the loci of the genotype editor, which the
+cross, the file and the editor's blocks read (section 1, "The loci in
+the table, and the fixed loci"):
+
+```ts
+export const LOCUS_ORDER: readonly LocusId[];   // O, B, C, D, I, A, T, Ti, Sp, KIT, L
+```
+
+`phenotypeClass.ts`. A phenotype class, the parts of the table of
 section 1; the types of each part are those of `reactionNorm.ts`.
 
 ```ts
@@ -416,7 +466,8 @@ export type PhenotypeClass =
       readonly pattern: Pattern | null;         // null when no area shows the pattern
       /** Where it shows: the whole coat, or the orange patches alone of an a/a tortoiseshell; null with `pattern`. */
       readonly patternIn: "coat" | "orangePatches" | null;
-      readonly silver: Silver;                  // never "smoke" when orange is "full" (decision 6)
+      /** "silverOrSmoke", and never "silver" or "smoke", when orange is "full" and the coat has I (decision 6). */
+      readonly silver: Silver | "silverOrSmoke";
       readonly tyr: Restriction;
       readonly white: WhiteOfClass;
       readonly longHair: boolean;
@@ -428,20 +479,23 @@ export function phenotypeClass(norm: ReactionNorm): PhenotypeClass;
 export function phenotypeClassKey(c: PhenotypeClass): string;
 ```
 
-`cross.ts`. The constants: `MAX_CLASSES` changes.
+`cross.ts`. The constants:
 
 ```ts
 export const KIT_L_RECOMBINATION: Fraction;   // 27/100
-export const MAX_CLASSES = 1_024;
+export const MAX_CLASSES = 512;
 export const MAX_SAMPLE = 10_000;
 ```
 
-The phased genotype and the parents are unchanged.
+The phased genotype and the parents are unchanged; `hasPhase`, whether
+a genotype is heterozygous at both KIT and L so that its phase changes
+the kittens, moves here from the screen, beside `phased`.
 
 ```ts
 declare const phase: unique symbol;
 export type PhasedGenotype = Genotype & { readonly [phase]: true };
 export function phased(g: Genotype): PhasedGenotype;
+export function hasPhase(g: Genotype): boolean;
 export interface Parents { readonly mother: PhasedGenotype; readonly father: PhasedGenotype }
 ```
 
@@ -453,14 +507,21 @@ export type View = "phenotype" | "genotype";
 ```
 
 The label of a locus by genotype, with its marks; the kinds "sex",
-"dash" and "either" go with the grouping by dominance.
+"dash" and "either" go with the grouping by dominance. A pair's alleles
+are typed by its locus, `Alleles<AlleleOf[L]>` of `loci.ts`, so that a
+label of B cannot hold an allele of C.
 
 ```ts
 export type Mark = "dominanceAssumed" | "pairAssumed" | "dosageUnshown" | "whiteOverlaps";
 
+/** One pair of an autosomal locus `L`, its alleles of that locus: "B/b". */
+export type PairLabel<L extends AutosomalLocus = AutosomalLocus> = {
+  [K in L]: { readonly kind: "pair"; readonly locus: K; readonly alleles: Alleles<AlleleOf[K]> };
+}[L];
+
 export type Label = { readonly marks: readonly Mark[] } & (
   | { readonly kind: "x"; readonly alleles: readonly [OAllele, OAllele] | readonly [OAllele] } // O/o, O/Y
-  | { readonly kind: "pair"; readonly locus: AutosomalLocus; readonly alleles: readonly [string, string] }
+  | PairLabel
 );
 ```
 
@@ -473,7 +534,8 @@ export interface HiddenMark {
 }
 ```
 
-A class, in either view, and a fixed locus.
+A class, in either view, and a fixed locus, its pair typed by its locus
+as a label's.
 
 ```ts
 interface ClassBase {
@@ -500,16 +562,25 @@ export type OffspringClass =
       readonly hidden: readonly HiddenMark[];
     });
 
+/** A fixed autosomal locus `L` with its pair: "B/b". */
+export type FixedPair<L extends AutosomalLocus = AutosomalLocus> = {
+  [K in L]: { readonly locus: K; readonly alleles: Alleles<AlleleOf[K]> };
+}[L];
+
 export type FixedLocus =
-  | { readonly locus: AutosomalLocus; readonly alleles: readonly [string, string] }
+  | FixedPair
   | { readonly locus: "O"; readonly allele: OAllele };   // daughters allele/allele, sons allele/Y
 ```
 
-The offspring, its count, and the error past the cap.
+The offspring, its count, and the error past the cap. The offspring
+keeps the parents it was made from, so that the sampler can check that
+it is given the offspring of its own parents (section 1, "The sample").
 
 ```ts
 export interface Offspring {
   readonly view: View;
+  /** The parents, as given. */
+  readonly parents: Parents;
   /** The loci the kittens can differ at, in the editor's order. */
   readonly loci: readonly LocusId[];
   /** Every other locus, with the genotype every kitten has there. */
@@ -534,7 +605,10 @@ export interface CrossError { readonly kind: "tooManyClasses"; readonly count: n
 export function offspring(p: Parents, view: View): Result<Offspring, CrossError>;
 ```
 
-The sample and the test keep their signatures.
+The sample and the test keep their signatures. `sampleCounts` and
+`sampler` throw a defect when the offspring given was made from other
+parents, which they compare at every locus, in the order of parent of
+origin.
 
 ```ts
 export function sampleCounts(p: Parents, o: Offspring, size: number, seed: Seed): readonly number[];
@@ -613,8 +687,8 @@ tabby, since orange shows the pattern even on a/a; research, section
 | a/a C/c B/b × a/a C/c B/b, recessive epistasis | black 9/16, albino 4/16 = 1/4, chocolate 3/16 | C/– 3/4 splits by B: 9/16, 3/16; c/c 1/4 is albino whatever B. 9:3:4 |
 | A/a T<sup>M</sup>/t<sup>b</sup> × A/a T<sup>M</sup>/t<sup>b</sup>, recessive epistasis | black mackerel tabby 9/16, black classic tabby 3/16, black 4/16 | A/– 3/4 splits by T: 3/4 × 3/4, 3/4 × 1/4; a/a 1/4 is solid whatever T. 9:3:4 |
 | a/a W/w⁺ C/c × a/a W/w⁺ C/c | white 9/16, black 3/16, albino 4/16 (**decision 5**) | W/– C/– 3/4 × 3/4 = 9/16; w⁺/w⁺ C/– 1/4 × 3/4 = 3/16; c/c 1/4, with W or not |
-| a/a W/w⁺ c<sup>s</sup>/c<sup>s</sup> × a/a w⁺/w⁺ c<sup>s</sup>/c<sup>s</sup> | white 1/2, black, colourpoint 1/2 | W/w⁺ 1/2, every kitten c<sup>s</sup>/c<sup>s</sup>; the white kittens' eyes are blue by TYR, and they stay in the class white (**decision 5**) |
-| S/w⁺ × S/w⁺ | black mackerel tabby, with much white 1/4; black mackerel tabby, with some white 1/2; black mackerel tabby 1/4; both white classes marked `whiteOverlaps` | S/S 1/4, S/w⁺ 1/2, w⁺/w⁺ 1/4 (**decision 7**) |
+| a/a W/w⁺ c<sup>s</sup>/c<sup>s</sup> × a/a w⁺/w⁺ c<sup>s</sup>/c<sup>s</sup> | white 1/2, seal, colourpoint 1/2 | W/w⁺ 1/2, every kitten c<sup>s</sup>/c<sup>s</sup>; the white kittens' eyes are blue by TYR, and they stay in the class white (**decision 5**) |
+| S/w⁺ × S/w⁺ | black mackerel tabby, with a lot of white 1/4; black mackerel tabby, with some white 1/2; black mackerel tabby 1/4; both white classes marked `whiteOverlaps` | S/S 1/4, S/w⁺ 1/2, w⁺/w⁺ 1/4 (**decision 7**) |
 | a/a O/o × a/a o/Y | female: tortoiseshell, black and red, mackerel tabby in the red patches only 1/4; female: black 1/4; male: red mackerel tabby 1/4; male: black 1/4 | daughters O/o, o/o; sons O/Y, o/Y; each 1/4 (research 7, problem 4). The tortoiseshell a/a shows its pattern in its orange patches |
 | a/a o/o × a/a O/Y | female: tortoiseshell, black and red, mackerel tabby in the red patches only 1/2; male: black 1/2 | o/o × O/Y: every daughter O/o, every son o/Y |
 | O/O B/b × O/Y B/b | red mackerel tabby 1, with a hidden mark on B `inferred` | O is fixed; B is in the table and hidden by orange in every kitten |
@@ -633,7 +707,7 @@ hair and "short" for its absence:
 |---|---|---|
 | S/w⁺ L/l × w⁺/w⁺ l/l | with some white, short 73/200; with some white, long 27/200; short 27/200; long 73/200; each `independent` 1/4 | true |
 | S/w⁺ l/L × w⁺/w⁺ l/l, the other phase | the same classes with 27/200 and 73/200 exchanged | true |
-| S/w⁺ L/l × S/w⁺ L/l, both S L \| w⁺ l | with much white, short 9,271/40,000 (independent 3/16); with much white, long 729/40,000 (1/16); with some white, short 16,058/40,000 (3/8); with some white, long 3,942/40,000 (1/8); short 4,671/40,000 (3/16); long 5,329/40,000 (1/16) | true |
+| S/w⁺ L/l × S/w⁺ L/l, both S L \| w⁺ l | with a lot of white, short 9,271/40,000 (independent 3/16); with a lot of white, long 729/40,000 (1/16); with some white, short 16,058/40,000 (3/8); with some white, long 3,942/40,000 (1/8); short 4,671/40,000 (3/16); long 5,329/40,000 (1/16) | true |
 | S/w⁺ L/l × w⁺/w⁺ L/L | with some white 1/2, none 1/2, all short | false |
 
 The double heterozygote, worked over 40,000: each parent gives S L or
@@ -659,7 +733,7 @@ type at every locus not named, an XY male:
 | c/c | albino, short |
 | a/a | coloured, black, not agouti, pattern null |
 | O/Y b/b | coloured, orange full, eumelanin null, agouti null, mackerel |
-| O/Y I/i | as O/Y, silver "silver", agouti null (**decision 6**); the screen writes it "silver or smoke" |
+| O/Y I/i | as O/Y, silver `silverOrSmoke`, agouti null (**decision 6**); the screen writes it "silver or smoke" |
 | O/Y a/a I/i | the same class as O/Y I/i: on a coat orange all over, smoke is silver (**decision 6**) |
 | O/o a/a (XX) | tortie, not agouti, mackerel |
 | Ti<sup>A</sup>/Ti<sup>A</sup> t<sup>b</sup>/t<sup>b</sup> | ticked, the same class as Ti<sup>A</sup>/Ti<sup>A</sup> |
@@ -695,8 +769,29 @@ B/b 1/8 and W/w⁺ B/B 1/8).
 - the representative of each class falls in it;
 - `offspring` gives the error exactly when `classCount` passes
   `MAX_CLASSES`;
+- a class's marks of a hiding are, at each locus in the table, the
+  union of the `hiddenMarks` that `allelesInView` gives where the locus
+  does not show, over every kitten genotype of the class, each kitten
+  taken from the classes by genotype of the same cross;
 - `multiply` and `add` agree with exact arithmetic on random fractions up
-  to the largest denominator.
+  to the largest denominator; `overCommonDenominator` gives numerators
+  that, each over the denominator, equal the fractions given, and a
+  denominator no other common denominator is below.
+
+At `overCommonDenominator`: 3/4, 3/16, 1/16 → 12, 3, 1 over 16; 9/16,
+3/16, 3/16, 1/16 → the same, over 16; 1/2, 1/2 → 1, 1 over 2; 1 → 1
+over 1; 73/200, 27/200, 27/200, 73/200 → the same, over 200; no
+fractions → over 1.
+
+**The cap, as literals**: the mother heterozygous at A, B, C
+(C/c<sup>s</sup>), D, I, T, Ti, Sp and L, the father homozygous at the
+nine (C/C), O and KIT fixed, gives 2⁹ = 512 classes by genotype and is
+accepted; the father C/c makes C four genotypes, C/C, C/c, C/c<sup>s</sup>,
+c<sup>s</sup>/c, and 2⁸ × 4 = 1,024 classes, refused with that count.
+
+**The sampler's parents**: given the offspring of other parents, a
+mother who differs at one locus only, `sampler` and `sampleCounts` throw
+a defect.
 
 At `wholePercent`: 29/200 → 15, 57/200 → 29, 113/200 → 57, 73/200 →
 37, 27/200 → 14, 1/16 → 6, 1 → 100, 0 → 0.
@@ -714,8 +809,8 @@ At `chiSquare`, the four cases of the approved version, unchanged.
 
 **Timed** in phase 4 of the plan, on the built site in WebKit and in
 Chromium slowed six times, cold and with a sample, from the click to
-the screen painted: a cross at the cap in each view, 1,024 classes by
-genotype and 1,024 combinations by phenotype, and the file of section 5
+the screen painted: a cross at the cap in each view, 512 classes by
+genotype and 512 combinations by phenotype, and the file of section 5
 of the screen spec built from it, against 50 ms.
 
 ## 5. Decided points
@@ -736,7 +831,8 @@ section 9):
    stays in the core with its tests, for the problems for class.
 4. **A table of more than 16 rows is offered as a file** (the screen
    spec). Here it moves the cap: 1,024, for the computation and the
-   file, until measured.
+   file, until measured; phase 4 measured it and the owner set 512 for
+   both views on 3 December 2026 (section 1, "The count").
 
 ## 6. The rules of the phenotype classes, decided on 3 December 2026
 
@@ -781,7 +877,8 @@ numbered after the four decisions of section 5.
    of KIT teach; but their amounts of white overlap widely, so a person
    cannot always score a kitten by its white (section 4.5; section 7,
    problem 12). **Decided by the owner on 3 December 2026: two classes,
-   "with much white" for S/S and "with some white" for S/w⁺ and
+   "with much white" for S/S (worded "with a lot of white" after the
+   review of phase 4) and "with some white" for S/w⁺ and
    S/w<sup>g</sup>, marked `whiteOverlaps`, the note that the amounts
    overlap**: S/w⁺ × S/w⁺ gives 1:2:1 by phenotype, as the gene page
    teaches. Not taken: one class, "with white spotting", 3:1, which

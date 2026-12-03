@@ -422,8 +422,8 @@ Revised on 3 December 2026 for section 9.
   and run in Playwright in Chromium, Firefox and WebKit; the same seed
   by phenotype counts in each class the kittens of its genotypes.
 - **Sent back** if, on the built site, in WebKit on the owner's Mac or
-  in Chromium slowed six times, a cross at the cap, 1,024 classes by
-  genotype or 1,024 combinations by phenotype, takes more than 50 ms
+  in Chromium slowed six times, a cross at the cap, 512 classes by
+  genotype or 512 combinations by phenotype, takes more than 50 ms
   from the click to the screen painted, cold and with a sample of
   10,000, or its file more than 50 ms to make (first the cap goes down;
   then the work is split over frames, as the sample is). The table of
@@ -431,7 +431,10 @@ Revised on 3 December 2026 for section 9.
   Measured in phase 4 of the plan, on 3 December 2026: 1,024
   combinations by phenotype with a sample took 50 to 58 ms in 6 runs of
   10 in Chromium slowed six times, so the cap is 512, at which every
-  case stayed at or under 47 ms (`docs/architecture.md`, section 12).
+  case stayed at or under 47 ms (`docs/architecture.md`, section 12);
+  the owner kept 512 for both views on 3 December 2026, over a second
+  cap of 1,024 for the view by genotype alone. The script that times it
+  is `scripts/crossTimings.spec.ts`.
 
 ## 5. What is hard to undo
 
@@ -591,7 +594,12 @@ class depending on its genotype only through them, and sums their
 probabilities. The linkage, the representative and the sample follow
 unchanged: a kitten is counted in the class its genotype falls in.
 
-### D12. The cap: 1,024, for time and for the file
+### D12. The cap: 512, for time and for the file
+
+Amended on 3 December 2026: the cap is 512, measured in phase 4 and kept
+by the owner for both views; what follows is the argument of 2 December
+2026, which set 1,024 until the measurement, and the measurement at its
+end.
 
 The cap of 256 classes was set for what a class reads (D1). The table
 now shows 16 rows at most, and a larger cross becomes a file, so the cap
@@ -631,6 +639,15 @@ crosses. The offspring by phenotype carries, for each combination, the
 index of its class, so that the sample counts a kitten without a
 reaction norm and the click costs one pass, not two.
 
+Measured in phase 4, on 3 December 2026, on the built site, the owner's
+Mac, ten runs of each, cold: 1,024 combinations by phenotype with a
+sample of 10,000 took 38 to 58 ms in Chromium slowed six times, 6 runs
+of 10 at 50 ms or more, so the cap went down to 512, at which every case
+stayed at or under 47 ms in Chromium slowed six times and 36 ms in
+WebKit. The owner kept 512 for both views on 3 December 2026; the option
+not taken was a second cap of 1,024 for the view by genotype, which
+stayed under 50 ms, at the cost of two limits to explain.
+
 ### D13. The download: a file made in the browser
 
 The file is made when the button is pressed, from the offspring the page
@@ -662,8 +679,8 @@ file to keep.
 - **`docs/architecture.md`, on approval**: section 1, the paragraph on
   the cross, which groups by phenotype class of the reaction norm or by
   genotype at the loci the kittens differ at, S/w⁺ × S/w⁺ giving 1:2:1
-  in both views (module spec, decision 7); section 2, the cap of 1,024 for
-  time and file; section 5, `phenotypeClass.ts`, and `cross.ts` without
+  in both views (module spec, decision 7); section 2, the cap, 1,024
+  until measured and 512 after phase 4, for time and file; section 5, `phenotypeClass.ts`, and `cross.ts` without
   "its χ² test" on the page; section 10, the download as a capability
   the floor has; section 14, the cross's first load measured again,
   since the χ² code of the page and the checkboxes go and the download

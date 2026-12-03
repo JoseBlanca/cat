@@ -226,7 +226,8 @@ December 2026 for its amendment; the module spec,
   sum of its combinations'. Nothing random splits a class.
 - **The count is known before any class is made**: by genotype the
   number of classes, by phenotype the number of combinations. Above
-  `MAX_CLASSES`, 1,024, `offspring` returns the count as an error.
+  `MAX_CLASSES`, 512 in both views (measured in phase 4 and kept by the
+  owner on 3 December 2026), `offspring` returns the count as an error.
   Nothing is ever drawn at random to make a class.
 - **A class carries its marks**: of an assumption of `loci.json`, Sp/sp,
   S/w<sup>g</sup>, I/i, and by phenotype the overlapping white of S; and,
@@ -251,7 +252,11 @@ pass 2^53 is a defect, which the bound on the exact classes keeps away.
 A whole percentage, for the linked proportions shown "≈ 37 %", is made
 by `wholePercent` of `fraction.ts`, in integer arithmetic, since
 floating point rounds 29/200, 14.5 %, down to 14; a percentage to two
-decimals, "18.75 %", is formatted by the screen from the fraction.
+decimals, "18.75 %", is formatted by the screen from the fraction. A
+table writes its fractions over one common denominator, 12/16, 3/16,
+1/16, as the owner decided on 3 December 2026; `overCommonDenominator`
+of `fraction.ts` gives the numerators and the denominator, and the
+`Fraction` itself stays in lowest terms.
 
 ## The seeded generator
 

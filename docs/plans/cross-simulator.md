@@ -324,7 +324,7 @@ The work, as phase 4:
   view)` in place of the focus and the grouping; the classes by
   phenotype from the combinations of the units' classes, with their
   order, representative, sample and marks of a hiding;
-  `independenceAssumed` and the class of each combination for the offspring; `MAX_CLASSES` 1,024. Every
+  `independenceAssumed` and the class of each combination for the offspring; `MAX_CLASSES` 1,024, lowered to 512 by the measures below. Every
   cross of the module spec's section 4 as a literal test; the tests of
   the focus and of the grouping by dominance go, those of `chiSquare`
   stay. `core.md`'s section on the cross rewritten.
@@ -341,7 +341,8 @@ The work, as phase 4:
   six times, cold and with a sample, from the click to the screen
   painted: a cross at the cap in each view, 1,024 classes by genotype
   and 1,024 combinations by phenotype, and its file, against 50 ms; the
-  cap goes down if it passes. The download tried on an iPad, in Safari
+  cap goes down if it passes. It did: 512, kept by the owner for both
+  views on 3 December 2026. The download tried on an iPad, in Safari
   and in the browser inside another app. The first load gzipped
   against 200 KB. `docs/architecture.md`, sections 1, 2, 5, 10, 12 and
   14, and the design's section 4, as the design's section 9 lists.
