@@ -46,14 +46,21 @@ export function madeTables(): Tables | null {
 
 /**
  * Makes the tables one piece per frame, puts them together in the next,
- * and calls `onReady` with them in the frame after that, where the page
- * makes its first inference with them. Returns the function that stops the
- * work, which a later call takes up again. An error of the core, a
- * defect, is thrown from the frame's callback, where the window's error
+ * and calls `onReady` with them in the frame after that. Each piece runs
+ * in a task of its own, started by the frame but after it, so that it
+ * never shares a task with the frame's other work: in Chromium slowed six
+ * times a piece and the drawing of question 1's first cat in one frame
+ * made a task of 87 ms (the plan, work package 5). Returns the function
+ * that stops the work, which a later call takes up again. An error of the
+ * core, a defect, is thrown from the task, where the window's error
  * listener of the shell sees it.
  */
 export function makeTables(onReady: (tables: Tables) => void): () => void {
-  let frame = requestAnimationFrame(step);
+  let frame = requestAnimationFrame(later);
+  let timer = 0;
+  function later(): void {
+    timer = window.setTimeout(step, 0);
+  }
   function step(): void {
     if (tables !== null) {
       onReady(tables);
@@ -62,15 +69,15 @@ export function makeTables(onReady: (tables: Tables) => void): () => void {
     const piece = TABLE_PIECES[made.length];
     if (piece === undefined) {
       tables = tablesFrom(made);
-      // The readiness, which takes 8 to 11 ms in Node, about 49 to 68 ms
-      // six times slower, in a frame of its own.
-      frame = requestAnimationFrame(step);
+      // The readiness, in a frame of its own.
+      frame = requestAnimationFrame(later);
       return;
     }
     made.push(timed("infer:piece", () => makePiece(piece)));
-    frame = requestAnimationFrame(step);
+    frame = requestAnimationFrame(later);
   }
   return () => {
     cancelAnimationFrame(frame);
+    window.clearTimeout(timer);
   };
 }
