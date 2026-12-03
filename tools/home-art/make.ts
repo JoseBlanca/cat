@@ -12,7 +12,9 @@
  *   mackerel tabby male, with a × between them; the female is mirrored,
  *   so the two tails are on the outside;
  * - genes: three helices, the same but for one rung, the base pair, of a
- *   different colour in each.
+ *   different colour in each; the three differing rungs are in one row,
+ *   with a pale band behind it, so that the difference reads 200 pixels
+ *   wide.
  *
  * The plans of the cats come from the builder's own chain (`plans.ts`),
  * loaded through Vite's module runner. The pictures are drawn and encoded
@@ -48,16 +50,13 @@ const SEEDS: CatSeeds = { calico: 100, orangeMale: 7 };
 const SIZE = [400, 240] as const;
 
 /**
- * The quality of the WebP encoder for the pictures of cats. Their
- * transparency is encoded without loss whatever the quality, and takes
- * about 4 KB of each; 0.5 keeps the builder's, the cross's and the genes'
- * pictures under 30 KB together (0.6 did not), and showed no artefact
- * when the pictures were looked at, 400 and 200 pixels wide. The genes
- * picture, only lines and flat colours, is smaller encoded without loss,
- * at 1.
+ * The quality of the WebP encoder. The transparency of a picture is
+ * encoded without loss whatever the quality, and takes about 4 KB of
+ * each; 0.5 keeps the builder's, the cross's and the genes' pictures
+ * under 30 KB together (0.6 did not), and showed no artefact when the
+ * pictures were looked at, 400 and 200 pixels wide.
  */
-const CAT_QUALITY = 0.5;
-const LINES_QUALITY = 1;
+const QUALITY = 0.5;
 
 /** The part of the present cat's 520 × 420 artwork that holds the cat: x, y, width, height. */
 const PRESENT_CROP = [66, 62, 444, 346] as const;
@@ -68,15 +67,22 @@ const FIRST_CROP = [56, 18, 372, 432] as const;
 /** The colours of the rungs, the base pairs; which is which carries no meaning. */
 const RUNG_COLOURS = ["#E07A5F", "#3D85C6", "#F2C14E", "#6BAA75"] as const;
 
-/** The base pairs of every helix, as indices of RUNG_COLOURS, top to bottom. */
+/** The base pairs of the builder's and the finder's helix, as indices of RUNG_COLOURS, top to bottom. */
 const RUNGS = [0, 2, 1, 3, 2, 0, 1, 0, 3, 1, 2, 3] as const;
 
 /**
- * The rung that differs between the helices of the genes picture, and
- * its colour in each: none is the colour of the rung above or below it.
+ * The base pairs of the helices of the genes picture: fewer, so that
+ * each rung is thick enough to read 200 pixels wide. The rung at
+ * CHANGED_RUNG takes another colour in each helix, CHANGED_COLOURS, the
+ * coral, the blue and the green; the rungs above and below it are
+ * yellow, so that none of the three matches its neighbours.
  */
-const CHANGED_RUNG = 6;
-const CHANGED_COLOURS = [1, 2, 3] as const;
+const GENES_RUNGS = [0, 3, 2, 0, 2, 1] as const;
+const CHANGED_RUNG = 3;
+const CHANGED_COLOURS = [0, 1, 3] as const;
+
+/** The colour of the band behind the changed rungs, paler than the panel. */
+const BAND_COLOUR = "#FFFFFF";
 
 /** A number written with two decimals at most, for the markup. */
 function n(value: number): string {
@@ -101,15 +107,33 @@ function paler(colour: string): string {
  * `rungs` gives the colour of each rung, top to bottom, spread over the
  * height away from the crossings of the strands.
  */
-function helix(
-  centre: number,
+interface Helix {
+  /** The x of its axis. */
+  readonly centre: number;
+  readonly top: number;
+  readonly height: number;
+  /** Half its width. */
+  readonly radius: number;
+  /** How many times the strands wind round each other. */
+  readonly turns: number;
+  /** The colour of each rung, top to bottom. */
+  readonly rungs: readonly string[];
+  /** The width of a rung's stroke; a strand's is one more. */
+  readonly stroke: number;
+}
+
+/** The height of the `index`th of `count` rungs of a helix. */
+function rungHeight(
   top: number,
   height: number,
-  radius: number,
-  rungs: readonly string[],
-  line: string,
-): string {
-  const turns = 2;
+  index: number,
+  count: number,
+): number {
+  return top + ((index + 0.5) / count) * height;
+}
+
+function helix(spec: Helix, line: string): string {
+  const { centre, top, height, radius, turns, rungs, stroke } = spec;
   const steps = 96;
   /** The phase at a height, and the x of each strand there. */
   const at = (t: number): [number, number, number] => {
@@ -142,15 +166,15 @@ function helix(
     (inFront === true ? front : back).push(`M${piece.join("L")}`);
   }
   const rungMarkup = rungs.map((colour, index) => {
-    // Six rungs to a turn, none where the strands cross.
-    const t = (index + 0.5) / rungs.length;
-    const [y, x1, x2] = at(t);
-    return `<line x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="${colour}" stroke-width="5" stroke-linecap="round"/>`;
+    // Spread evenly, and placed so that none falls where the strands
+    // cross: six to a turn for the builder's, four for the genes'.
+    const [y, x1, x2] = at((index + 0.5) / rungs.length);
+    return `<line x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="${colour}" stroke-width="${n(stroke)}" stroke-linecap="round"/>`;
   });
   return [
-    `<path d="${back.join("")}" fill="none" stroke="${paler(line)}" stroke-width="5" stroke-linecap="round"/>`,
+    `<path d="${back.join("")}" fill="none" stroke="${paler(line)}" stroke-width="${n(stroke)}" stroke-linecap="round"/>`,
     ...rungMarkup,
-    `<path d="${front.join("")}" fill="none" stroke="${line}" stroke-width="6" stroke-linecap="round"/>`,
+    `<path d="${front.join("")}" fill="none" stroke="${line}" stroke-width="${n(stroke + 1)}" stroke-linecap="round"/>`,
   ].join("");
 }
 
@@ -169,8 +193,11 @@ function cross(x: number, y: number, r: number, line: string): string {
 }
 
 /** The colours of the rungs of a helix, with the changed rung given its own. */
-function rungColours(changed: number | null): string[] {
-  return RUNGS.map((colour, index) => {
+function rungColours(
+  rungs: readonly number[],
+  changed: number | null,
+): string[] {
+  return rungs.map((colour, index) => {
     const chosen =
       RUNG_COLOURS[
         index === CHANGED_RUNG && changed !== null ? changed : colour
@@ -209,12 +236,25 @@ async function main(): Promise<void> {
   const presentTop = (height - presentHeight) / 2;
   const helixHeight = 200;
   const helixTop = (height - helixHeight) / 2;
-  const plain = rungColours(null);
+  const plain = rungColours(RUNGS, null);
+  const builderHelix = (centre: number): string =>
+    helix(
+      {
+        centre,
+        top: helixTop,
+        height: helixHeight,
+        radius: 26,
+        turns: 2,
+        rungs: plain,
+        stroke: 5,
+      },
+      line,
+    );
 
   const builder: PicturePart[] = [
     {
       kind: "markup",
-      markup: helix(40, helixTop, helixHeight, 26, plain, line),
+      markup: builderHelix(40),
     },
     { kind: "markup", markup: arrow(84, 134, middle, line) },
     {
@@ -238,7 +278,7 @@ async function main(): Promise<void> {
     { kind: "markup", markup: arrow(width - 134, width - 84, middle, line) },
     {
       kind: "markup",
-      markup: helix(width - 40, helixTop, helixHeight, 26, plain, line),
+      markup: builderHelix(width - 40),
     },
   ];
   const firstHeight = 210;
@@ -263,23 +303,41 @@ async function main(): Promise<void> {
     },
     { kind: "markup", markup: cross(width / 2, middle + 20, 11, line) },
   ];
-  const genes: PicturePart[] = CHANGED_COLOURS.map((changed, index) => ({
-    kind: "markup",
-    markup: helix(
-      width / 2 + (index - 1) * 110,
-      helixTop,
-      helixHeight,
-      30,
-      rungColours(changed),
-      line,
-    ),
-  }));
+  // The changed rungs share a row, at the same height in the three
+  // helices, with a pale band behind it from the first to the last.
+  const bandY = rungHeight(
+    helixTop,
+    helixHeight,
+    CHANGED_RUNG,
+    GENES_RUNGS.length,
+  );
+  const genes: PicturePart[] = [
+    {
+      kind: "markup",
+      markup: `<rect x="40" y="${n(bandY - 17)}" width="${n(width - 80)}" height="34" rx="17" fill="${BAND_COLOUR}"/>`,
+    },
+    ...CHANGED_COLOURS.map((changed, index): PicturePart => ({
+      kind: "markup",
+      markup: helix(
+        {
+          centre: width / 2 + (index - 1) * 120,
+          top: helixTop,
+          height: helixHeight,
+          radius: 42,
+          turns: 1.5,
+          rungs: rungColours(GENES_RUNGS, changed),
+          stroke: 9,
+        },
+        line,
+      ),
+    })),
+  ];
 
   const pictures: Record<string, Picture> = {
-    builder: { size: SIZE, parts: builder, quality: CAT_QUALITY },
-    infer: { size: SIZE, parts: infer, quality: CAT_QUALITY },
-    cross: { size: SIZE, parts: crossing, quality: CAT_QUALITY },
-    genes: { size: SIZE, parts: genes, quality: LINES_QUALITY },
+    builder: { size: SIZE, parts: builder, quality: QUALITY },
+    infer: { size: SIZE, parts: infer, quality: QUALITY },
+    cross: { size: SIZE, parts: crossing, quality: QUALITY },
+    genes: { size: SIZE, parts: genes, quality: QUALITY },
   };
   const browser = await chromium.launch();
   try {
