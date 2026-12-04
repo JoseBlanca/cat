@@ -279,7 +279,7 @@ with the number of cats; the sources are those of the research's table,
 |---|---|---|---|---|
 | Siamese, seal point | `o/Y a/a B/B* cs/cs D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp wwt/wwt L/L` | C, KIT (146) | partly | R87, R88, R89, R13; 12.2 |
 | Balinese, seal point | `o/Y a/a B/B* cs/cs D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp wwt/wwt l/l` | C (76) | partly | R87, R88; 12.2 |
-| Colorpoint Shorthair, red point | `O/Y a/a* B/B* cs/cs D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp wwt/wwt L/L` | — (2 cats) | standard | R87, R88; 12.2 |
+| Colorpoint Shorthair, orange point | `O/Y a/a* B/B* cs/cs D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp wwt/wwt L/L` | — (2 cats) | standard | R87, R88; 12.2 |
 | Himalayan, seal point | `o/Y a/a* B/B* cs/cs D/D* i/i tb/tb* Tiwt/Tiwt* sp/sp wwt/wwt l/l` | — (16 cats) | standard | R87, R88, R13; 12.2 |
 | Birman, seal point | `o/Y a/a* B/B* cs/cs D/D* i/i tb/tb* Tiwt/Tiwt* sp/sp wg/wg l/l` | C, KIT, L (174) | established | R87, R88, R89, R13, R17; 12.2 |
 | Ragdoll, seal colourpoint | `o/Y a/a* B/B* cs/cs D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp wwt/wwt l/l` | C (1,115) | partly | R87, R88, R89; 12.2 |
@@ -299,7 +299,7 @@ with the number of cats; the sources are those of the research's table,
 | Egyptian Mau, silver spotted | `o/Y A/A* B/B C/C D/D I/i TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L` | B, C, KIT, L (55) | partly | R87, R14, R16, R47, R88, R89; 12.6 |
 | Ocicat, tawny spotted | `o/Y A/A B/B* C/C D/D* i/i* TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L` | A, L (76); KIT (75) | partly | R87, R14, R88, R89; 12.6 |
 | Bengal, brown spotted | `o/Y A/A* B/B C/C* D/D* i/i* TM/TM* Tiwt/Tiwt Sp/sp wwt/wwt L/L` | — | example | R87, R14, R46, R47, R88, R89, R90; 12.6 |
-| Turkish Van, red van | `O/Y a/a* B/B C/C D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp S/S l/l` | C, L (40) | partly | R87, R88, R89; 12.7 |
+| Turkish Van, orange van | `O/Y a/a* B/B C/C D/D* i/i TM/TM* Tiwt/Tiwt* sp/sp S/S l/l` | C, L (40) | partly | R87, R88, R89; 12.7 |
 | Turkish Angora, white | `o/Y* A/A* B/B C/C D/D* i/i* TM/TM* Tiwt/Tiwt* sp/sp* W/wwt l/l` | — | example | R87, R88, R89; 12.7 |
 | Oriental Shorthair, ebony | `o/Y* a/a* B/B* C/C D/D* i/i* TM/TM* Tiwt/Tiwt* sp/sp* wwt/wwt* L/L` | — | example | R87, R88, R89, R14; 12.8 |
 | Persian, black | `o/Y* a/a* B/B* C/C* D/D* i/i* TM/TM* Tiwt/Tiwt* sp/sp* wwt/wwt* l/l` | — | example | R87, R88, R89; 12.8 |
@@ -321,7 +321,7 @@ base's.
 | breed | entry | change | rating |
 |---|---|---|---|
 | Siamese, Balinese, Himalayan, Birman | chocolate point; blue point; lilac point | `b/b`; `d/d`; `b/b d/d` | as the base, but Birman partly (B, D from the standard) |
-| Colorpoint Shorthair | cream point | `d/d` | standard |
+| Colorpoint Shorthair | light orange point | `d/d` | standard |
 | Ragdoll | chocolate, blue and lilac colourpoint | `b/b`; `d/d`; `b/b d/d` | partly |
 | Ragdoll | seal mitted; seal bicolour | KIT `S/wwt*`; `S/S*` (assumed: the breeders' model) | breeders' model |
 | Neva Masquerade | blue tabby point | `d/d` | standard |
@@ -332,7 +332,7 @@ base's.
 | Abyssinian, Somali | sorrel; blue; fawn | `bl/bl`; `d/d`; `bl/bl d/d` | partly |
 | Egyptian Mau | bronze spotted; smoke | `i/i`; `a/a` | partly |
 | Ocicat | chocolate spotted; blue spotted; lavender spotted | `b/b`; `d/d`; `b/b d/d` | partly |
-| Turkish Van | cream van | `d/d` | partly |
+| Turkish Van | light orange van | `d/d` | partly |
 | Oriental Shorthair | havana | `b/b` | example |
 
 The names are those the research quotes from the standards: CFA's
@@ -341,6 +341,12 @@ point Tonkinese, ruddy and sorrel Abyssinians, tawny and lavender
 Ocicats; FIFe's cream (e) for the Van; GCCF's Russian Black; TICA's lilac
 Havana. The Abyssinian's sorrel is genetically cinnamon (research,
 section 3).
+
+The red and cream varieties are named in everyday words, orange and
+light orange, naranja and naranja claro: changed by the owner on 4
+December 2026, everyday colour words for students. The standards call
+them red point, cream point, red van and cream van, and FIFe's codes
+keep their letters.
 
 ## 3. The data file, `src/data/presets.json`
 
@@ -537,7 +543,7 @@ builder.
 Spanish breeders take from English stay in English and are marked
 `<en>` wherever the text is ordinary text, as the editor marks
 "<en>ticked</en>" and "<en>mackerel</en>": seal point, chocolate point,
-blue point, lilac point, red point, cream point, tabby point, mitted,
+blue point, lilac point, tabby point, mitted,
 sable, champagne, mink, natural point, ruddy, sorrel, fawn, smoke, tawny,
 lavender, havana, sunshine, russet, mocha, charcoal and glitter.
 "Colorpoint" and "bicolor" are Spanish, as the editor already treats
@@ -674,7 +680,7 @@ point" does (after the review of 2 December 2026):
 
 | varieties, en / es |
 |---|
-| seal, chocolate, blue, lilac point / `<en>seal point</en>`, `<en>chocolate point</en>`, `<en>blue point</en>`, `<en>lilac point</en>`; red, cream point / `<en>red point</en>`, `<en>cream point</en>`; seal, chocolate, blue, lilac colourpoint / `<en>seal</en>` colorpoint, `<en>chocolate</en>` colorpoint, `<en>blue</en>` colorpoint, `<en>lilac</en>` colorpoint; seal mitted / `<en>seal mitted</en>`; seal bicolour / `<en>seal</en>` bicolor; seal, blue tabby point / `<en>seal tabby point</en>`, `<en>blue tabby point</en>`; sable, champagne, blue, platinum / `<en>sable</en>`, `<en>champagne</en>`, azul, platino; natural mink, solid, point / `<en>natural mink</en>`, sólido natural, `<en>natural point</en>`; sepia agouti / sepia agutí; black / negro; blue / azul; black (GCCF) / negro (GCCF); silver-tipped blue / azul con puntas plateadas; chocolate / chocolate; lilac (TICA) / lila (TICA); blue (British Blue) / azul (`<en>British Blue</en>`); ruddy, sorrel, blue, fawn / `<en>ruddy</en>`, `<en>sorrel</en>`, azul, `<en>fawn</en>`; silver spotted, bronze spotted, smoke / plateado moteado, bronce moteado, `<en>smoke</en>`; tawny, chocolate, blue, lavender spotted / `<en>tawny</en>` moteado, chocolate moteado, azul moteado, `<en>lavender</en>` moteado; brown spotted / marrón moteado; red, cream van / van rojo, van crema; white / blanco; ebony, havana / ébano, `<en>havana</en>`; brown classic tabby / atigrado clásico marrón; brown mackerel tabby with white (Norwegian Forest Cat), brown mackerel tabby (Siberian) / atigrado rayado marrón con blanco, atigrado rayado marrón |
+| seal, chocolate, blue, lilac point / `<en>seal point</en>`, `<en>chocolate point</en>`, `<en>blue point</en>`, `<en>lilac point</en>`; orange, light orange point / colorpoint naranja, colorpoint naranja claro; seal, chocolate, blue, lilac colourpoint / `<en>seal</en>` colorpoint, `<en>chocolate</en>` colorpoint, `<en>blue</en>` colorpoint, `<en>lilac</en>` colorpoint; seal mitted / `<en>seal mitted</en>`; seal bicolour / `<en>seal</en>` bicolor; seal, blue tabby point / `<en>seal tabby point</en>`, `<en>blue tabby point</en>`; sable, champagne, blue, platinum / `<en>sable</en>`, `<en>champagne</en>`, azul, platino; natural mink, solid, point / `<en>natural mink</en>`, sólido natural, `<en>natural point</en>`; sepia agouti / sepia agutí; black / negro; blue / azul; black (GCCF) / negro (GCCF); silver-tipped blue / azul con puntas plateadas; chocolate / chocolate; lilac (TICA) / lila (TICA); blue (British Blue) / azul (`<en>British Blue</en>`); ruddy, sorrel, blue, fawn / `<en>ruddy</en>`, `<en>sorrel</en>`, azul, `<en>fawn</en>`; silver spotted, bronze spotted, smoke / plateado moteado, bronce moteado, `<en>smoke</en>`; tawny, chocolate, blue, lavender spotted / `<en>tawny</en>` moteado, chocolate moteado, azul moteado, `<en>lavender</en>` moteado; brown spotted / marrón moteado; orange, light orange van / van naranja, van naranja claro; white / blanco; ebony, havana / ébano, `<en>havana</en>`; brown classic tabby / atigrado clásico marrón; brown mackerel tabby with white (Norwegian Forest Cat), brown mackerel tabby (Siberian) / atigrado rayado marrón con blanco, atigrado rayado marrón |
 
 ## 6. Accessibility
 
