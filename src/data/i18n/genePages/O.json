@@ -20,12 +20,12 @@
     "sources": ["R78", "research 10.2", "research 10.14"]
   },
   "genePages.O.note.oneVariant": {
-    "es": "Un solo cambio del ADN, un solo alelo: los dos estudios de 2025 encontraron la misma deleción en todos los gatos naranjas que analizaron, y en 188 gatos de uno de ellos coincidió siempre con el color. Apunta a un único origen, hace más de 900 años.",
+    "es": "Un solo cambio del ADN, un solo alelo: los dos estudios de 2025 encontraron la misma deleción en todos los gatos naranja que analizaron, y en 188 gatos de uno de ellos coincidió siempre con el color. Apunta a un único origen, hace más de 900 años.",
     "en": "One change in the DNA, one allele: both 2025 studies found the same deletion in every orange cat they typed, and in 188 cats of one of them it matched the colour every time. It points to a single origin, more than 900 years ago.",
     "sources": ["R1", "R2", "research 1.2", "research 10.2"]
   },
   "genePages.O.dominance.1": {
-    "es": "{O} enciende el gen donde {o} lo deja apagado: es una ganancia de expresión, no una pérdida. La piel de gatos naranjas tenía 13 veces más ARN del gen que la de gatos no naranjas (4 gatos por grupo), y en las células de pigmento jóvenes con {o} no apareció ese ARN.",
+    "es": "{O} enciende el gen donde {o} lo deja apagado: es una ganancia de expresión, no una pérdida. La piel de gatos naranja tenía 13 veces más ARN del gen que la de gatos no naranja (4 gatos por grupo), y en las células de pigmento jóvenes con {o} no apareció ese ARN.",
     "en": "{O} switches the gene on where {o} leaves it off: a gain of expression, not a loss. The skin of orange cats had 13 times as much RNA of the gene as that of non-orange cats (4 cats per group), and young pigment cells with {o} showed none of it.",
     "sources": ["R2", "research 11.2"]
   },
@@ -40,8 +40,8 @@
     "sources": ["R2", "research 11.2"]
   },
   "genePages.O.dominance.4": {
-    "es": "Si una hembra {O}/{O} es tan roja como un macho {O}/Y no se ha publicado; aquí se dibujan iguales.",
-    "en": "Whether an {O}/{O} female is as red as an {O}/Y male has not been published; they are drawn alike here.",
+    "es": "Si una hembra {O}/{O} es tan naranja como un macho {O}/Y no se ha publicado; aquí se dibujan iguales.",
+    "en": "Whether an {O}/{O} female is as orange as an {O}/Y male has not been published; they are drawn alike here.",
     "sources": ["research 11.2", "research 11.5"]
   },
   "genePages.O.xxy": {

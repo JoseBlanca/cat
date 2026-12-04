@@ -557,33 +557,33 @@
     "sources": ["research 9.3"]
   },
   "genePages.look.redTabby": {
-    "es": "atigrado rojo: todo naranja, con rayas de un rojo más intenso",
-    "en": "red tabby: all orange, with stripes of a deeper red",
+    "es": "atigrado naranja: todo naranja, con rayas de un naranja más intenso",
+    "en": "orange tabby: all orange, with stripes of a deeper orange",
     "sources": ["research 9.4", "research 11.3"]
   },
   "genePages.look.torbie": {
-    "es": "carey atigrado (<en>torbie</en>): manchas rojas y manchas negras, todas con rayas",
-    "en": "tortoiseshell tabby (torbie): red patches and black patches, all striped",
+    "es": "carey atigrado (<en>torbie</en>): manchas naranja y manchas negras, todas con rayas",
+    "en": "tortoiseshell tabby (torbie): orange patches and black patches, all striped",
     "sources": ["research 4.2", "research 11.3"]
   },
   "genePages.look.tortie": {
-    "es": "carey: manchas negras lisas y manchas rojas con rayas",
-    "en": "tortoiseshell: solid black patches and striped red patches",
+    "es": "carey: manchas negras lisas y manchas naranja con rayas",
+    "en": "tortoiseshell: solid black patches and striped orange patches",
     "sources": ["research 4.2", "research 11.3"]
   },
   "genePages.look.chocolateTortie": {
-    "es": "carey chocolate: manchas marrón oscuro lisas y manchas rojas con rayas",
-    "en": "chocolate tortoiseshell: solid dark brown patches and striped red patches",
+    "es": "carey chocolate: manchas marrón oscuro lisas y manchas naranja con rayas",
+    "en": "chocolate tortoiseshell: solid dark brown patches and striped orange patches",
     "sources": ["research 9.8", "research 11.3"]
   },
   "genePages.look.creamTabby": {
-    "es": "atigrado crema",
-    "en": "cream tabby",
+    "es": "atigrado naranja claro",
+    "en": "light orange tabby",
     "sources": ["research 9.7", "research 11.3"]
   },
   "genePages.look.blueCream": {
-    "es": "azul y crema: manchas gris azulado lisas y manchas crema con rayas",
-    "en": "blue-cream: solid bluish-grey patches and striped cream patches",
+    "es": "azul y naranja claro: manchas gris azulado lisas y manchas naranja claro con rayas",
+    "en": "blue and light orange: solid bluish-grey patches and striped light orange patches",
     "sources": ["research 9.7", "research 11.3"]
   },
   "genePages.look.calico": {
@@ -627,8 +627,8 @@
     "sources": ["research 9.5"]
   },
   "genePages.look.cameo": {
-    "es": "<en>cameo</en>: casi blanco, con rayas rojo pálido",
-    "en": "cameo: near-white, with pale red stripes",
+    "es": "<en>cameo</en>: casi blanco, con rayas naranja pálido",
+    "en": "cameo: near-white, with pale orange stripes",
     "sources": ["research 9.5", "research 11.3"]
   },
   "genePages.look.sepia": {
@@ -662,8 +662,8 @@
     "sources": ["R87", "research 12.2"]
   },
   "genePages.look.redPoint": {
-    "es": "colorpoint rojo: cuerpo crema pálido, puntas rojas, ojos azules",
-    "en": "red point: pale cream body, red points, blue eyes",
+    "es": "colorpoint naranja: cuerpo naranja muy pálido, puntas naranja, ojos azules",
+    "en": "orange point: very pale orange body, orange points, blue eyes",
     "sources": ["research 3", "research 11.3"]
   },
   "genePages.look.albino": {
@@ -717,8 +717,8 @@
     "sources": ["R14", "research 1.2"]
   },
   "genePages.look.tickedRed": {
-    "es": "rojo <en>ticked</en>: pelos con bandas, sin rayas en el cuerpo",
-    "en": "ticked red: banded hairs, no stripes on the body",
+    "es": "naranja <en>ticked</en>: pelos con bandas, sin rayas en el cuerpo",
+    "en": "ticked orange: banded hairs, no stripes on the body",
     "sources": ["research 2.1", "research 3.2"]
   },
   "genePages.look.short": {
@@ -957,8 +957,8 @@
     "sources": ["R2", "R28", "research 1.2", "research 11.3"]
   },
   "genePages.interaction.orangeAgouti.1": {
-    "es": "El naranja actúa después de la señal de agutí, sobre PKA, así que el genotipo de A no cambia una zona naranja: un gato rojo enseña sus rayas aunque sea {a}/{a}. En una carey, {a}/{a} quita las rayas de las manchas negras y deja las de las rojas.",
-    "en": "Orange acts after the agouti signal, on PKA, so the genotype at A does not change an orange area: a red cat shows its stripes even when it is {a}/{a}. In a tortoiseshell, {a}/{a} takes the stripes off the black patches and leaves them on the red ones.",
+    "es": "El naranja actúa después de la señal de agutí, sobre PKA, así que el genotipo de A no cambia una zona naranja: un gato naranja enseña sus rayas aunque sea {a}/{a}. En una carey, {a}/{a} quita las rayas de las manchas negras y deja las de las naranja.",
+    "en": "Orange acts after the agouti signal, on PKA, so the genotype at A does not change an orange area: an orange cat shows its stripes even when it is {a}/{a}. In a tortoiseshell, {a}/{a} takes the stripes off the black patches and leaves them on the orange ones.",
     "sources": ["R2", "R28", "research 1.2", "research 11.3"]
   },
   "genePages.interaction.orangeHidesBrown.heading": {
@@ -967,8 +967,8 @@
     "sources": ["R2", "R7", "R9", "research 11.3"]
   },
   "genePages.interaction.orangeHidesBrown.1": {
-    "es": "TYRP1 solo actúa en la {term:eumelanin}, y las células naranjas apenas la fabrican: un gato rojo puede llevar chocolate sin que se note. Sus hermanas carey lo mostrarían en sus manchas oscuras. Ningún estudio ha comparado gatos rojos {b}/{b} con {B}/{B}.",
-    "en": "TYRP1 acts on {term:eumelanin} only, and orange cells hardly make it: a red cat can carry chocolate without showing it. Its tortoiseshell sisters would show it in their dark patches. No study has compared red {b}/{b} cats with {B}/{B} ones.",
+    "es": "TYRP1 solo actúa en la {term:eumelanin}, y las células naranja apenas la fabrican: un gato naranja puede llevar chocolate sin que se note. Sus hermanas carey lo mostrarían en sus manchas oscuras. Ningún estudio ha comparado gatos naranja {b}/{b} con {B}/{B}.",
+    "en": "TYRP1 acts on {term:eumelanin} only, and orange cells hardly make it: an orange cat can carry chocolate without showing it. Its tortoiseshell sisters would show it in their dark patches. No study has compared orange {b}/{b} cats with {B}/{B} ones.",
     "sources": ["R2", "R7", "R9", "research 11.3"]
   },
   "genePages.interaction.diluteBothPigments.heading": {
@@ -977,8 +977,8 @@
     "sources": ["R10", "research 11.3"]
   },
   "genePages.interaction.diluteBothPigments.1": {
-    "es": "La dilución afecta a la {term:eumelanin} y a la {term:phaeomelanin}: el pigmento llega al pelo en grumos, sea negro o rojo. El rojo pasa a crema, y una carey a azul y crema.",
-    "en": "Dilute affects both {term:eumelanin} and {term:phaeomelanin}: the pigment reaches the hair in clumps, black or red alike. Red turns cream, and a tortoiseshell blue-cream.",
+    "es": "La dilución afecta a la {term:eumelanin} y a la {term:phaeomelanin}: el pigmento llega al pelo en grumos, sea negro o naranja. El naranja pasa a naranja claro, y una carey a azul y naranja claro.",
+    "en": "Dilute affects both {term:eumelanin} and {term:phaeomelanin}: the pigment reaches the hair in clumps, black or orange alike. Orange turns light orange, and a tortoiseshell blue and light orange.",
     "sources": ["R10", "research 11.3"]
   },
   "genePages.interaction.spottingPatches.heading": {
@@ -987,28 +987,28 @@
     "sources": ["R2", "research 11.3", "research 11.5"]
   },
   "genePages.interaction.spottingPatches.1": {
-    "es": "En una calicó, {S} deja sobrevivir menos líneas de células de pigmento, y las que quedan ocupan más piel, así que las manchas rojas y negras salen más grandes. Es la explicación de los autores; nadie ha medido el tamaño de las manchas.",
-    "en": "In a calico, {S} lets fewer lines of pigment cells survive, and those left cover more skin, so the red and black patches are larger. This is the authors' explanation; nobody has measured the size of the patches.",
+    "es": "En una calicó, {S} deja sobrevivir menos líneas de células de pigmento, y las que quedan ocupan más piel, así que las manchas naranja y negras salen más grandes. Es la explicación de los autores; nadie ha medido el tamaño de las manchas.",
+    "en": "In a calico, {S} lets fewer lines of pigment cells survive, and those left cover more skin, so the orange and black patches are larger. This is the authors' explanation; nobody has measured the size of the patches.",
     "sources": ["R2", "research 11.3", "research 11.5"]
   },
   "genePages.interaction.silverOnOrange.heading": {
-    "es": "El plateado en un gato rojo: <en>cameo</en>",
-    "en": "Silver on a red cat: cameo",
+    "es": "El plateado en un gato naranja: <en>cameo</en>",
+    "en": "Silver on an orange cat: cameo",
     "sources": ["R11", "R12", "research 11.3", "research 9.5"]
   },
   "genePages.interaction.silverOnOrange.1": {
-    "es": "{I} frena más la {term:phaeomelanin} que la {term:eumelanin}, así que en un gato rojo deja un pelo casi blanco con la punta roja pálida, el <en>cameo</en>; en un atigrado negro quita el fondo amarillo y deja las rayas negras.",
-    "en": "{I} holds back {term:phaeomelanin} more than {term:eumelanin}, so on a red cat it leaves a near-white hair with a pale red tip, the cameo; on a black tabby it takes away the yellow ground and leaves the black stripes.",
+    "es": "{I} frena más la {term:phaeomelanin} que la {term:eumelanin}, así que en un gato naranja deja un pelo casi blanco con la punta naranja pálido, el <en>cameo</en>; en un atigrado negro quita el fondo amarillo y deja las rayas negras.",
+    "en": "{I} holds back {term:phaeomelanin} more than {term:eumelanin}, so on an orange cat it leaves a near-white hair with a pale orange tip, the cameo; on a black tabby it takes away the yellow ground and leaves the black stripes.",
     "sources": ["R11", "R12", "research 9.5", "research 11.3"]
   },
   "genePages.interaction.pointOnOrange.heading": {
-    "es": "Los alelos del colorpoint también aclaran el rojo",
-    "en": "The colourpoint alleles pale red too",
+    "es": "Los alelos del colorpoint también aclaran el naranja",
+    "en": "The colourpoint alleles pale orange too",
     "sources": ["research 11.3", "research 3"]
   },
   "genePages.interaction.pointOnOrange.1": {
-    "es": "La {term:tyrosinase} hace falta para los dos pigmentos, así que {cs}/{cs} también deja pálido el cuerpo de un gato rojo, con las puntas rojas.",
-    "en": "The enzyme {term:tyrosinase} is needed for both pigments, so {cs}/{cs} also leaves a red cat's body pale, with red points.",
+    "es": "La {term:tyrosinase} hace falta para los dos pigmentos, así que {cs}/{cs} también deja pálido el cuerpo de un gato naranja, con las puntas naranja.",
+    "en": "The enzyme {term:tyrosinase} is needed for both pigments, so {cs}/{cs} also leaves an orange cat's body pale, with orange points.",
     "sources": ["research 3", "research 11.3"]
   },
   "genePages.interaction.agoutiHidesPattern.heading": {
@@ -1137,13 +1137,13 @@
     "sources": ["R14", "research 11.3"]
   },
   "genePages.interaction.tickedOnOrange.heading": {
-    "es": "<en>Ticked</en> en un gato rojo",
-    "en": "Ticked on a red cat",
+    "es": "<en>Ticked</en> en un gato naranja",
+    "en": "Ticked on an orange cat",
     "sources": ["research 11.3", "research 2.1", "research 3.2"]
   },
   "genePages.interaction.tickedOnOrange.1": {
-    "es": "{TiA}/{TiA} en un gato rojo da un rojo <en>ticked</en>, sin rayas en el cuerpo: el abisinio que FIFe registra con el código ABY d.",
-    "en": "{TiA}/{TiA} on a red cat gives a ticked red, with no stripes on the body: the Abyssinian that FIFe registers with the code ABY d.",
+    "es": "{TiA}/{TiA} en un gato naranja da un naranja <en>ticked</en>, sin rayas en el cuerpo: el abisinio que FIFe registra con el código ABY d.",
+    "en": "{TiA}/{TiA} on an orange cat gives a ticked orange, with no stripes on the body: the Abyssinian that FIFe registers with the code ABY d.",
     "sources": ["research 2.1", "research 3.2", "research 11.3"]
   },
   "genePages.interaction.tickedHidesSpotted.heading": {
