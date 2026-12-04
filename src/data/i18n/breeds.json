@@ -217,12 +217,12 @@
     "en": "lilac point"
   },
   "breeds.variety.redPoint": {
-    "es": "<en>red point</en>",
-    "en": "red point"
+    "es": "colorpoint naranja",
+    "en": "orange point"
   },
   "breeds.variety.creamPoint": {
-    "es": "<en>cream point</en>",
-    "en": "cream point"
+    "es": "colorpoint naranja claro",
+    "en": "light orange point"
   },
   "breeds.variety.sealColourpoint": {
     "es": "<en>seal</en> colorpoint",
@@ -357,12 +357,12 @@
     "en": "brown spotted"
   },
   "breeds.variety.redVan": {
-    "es": "van rojo",
-    "en": "red van"
+    "es": "van naranja",
+    "en": "orange van"
   },
   "breeds.variety.creamVan": {
-    "es": "van crema",
-    "en": "cream van"
+    "es": "van naranja claro",
+    "en": "light orange van"
   },
   "breeds.variety.white": {
     "es": "blanco",
