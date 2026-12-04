@@ -93,6 +93,13 @@ con dos copias: es {term:recessive}."; O, Ti<sup>A</sup> and S say
 theirs in their own words, below. The sources are given per
 locus; every entry of that locus carries them.
 
+The colour words orange and light orange, naranja and naranja claro,
+were changed by the owner on 4 December 2026: everyday colour words
+for students, where the breeders, and the research, say red and cream.
+The `.looks` lines of O and of d give the breeders' word once, for a
+student who meets it elsewhere; its source is research 3.2, the colour
+letters of EMS, which both entries add to those of their locus.
+
 **The panel:**
 
 | key | es | en |
@@ -132,7 +139,7 @@ owner gave on 1 December 2026.
 | key | es | en |
 |---|---|---|
 | `genes.O.molecular` | Su proteína frena la señal que hace que una {term:pigmentCell} fabrique {term:eumelanin}. En esas células está normalmente apagado. | Its protein dampens the signal that makes a {term:pigmentCell} produce {term:eumelanin}. In those cells the gene is normally silent. |
-| `genes.O.allele.O.looks` | Naranja; con o en el otro X, carey. | Orange; with o on the other X, tortoiseshell. |
+| `genes.O.allele.O.looks` | Naranja (los criadores lo llaman «rojo»); con o en el otro X, carey. | Orange (breeders call it red); with o on the other X, tortoiseshell. |
 | `genes.O.allele.O.dominance` | Un gato que lleva O en todos sus cromosomas X es naranja; uno con O en un X y o en el otro es carey, también un macho XXY. | A cat with O on every X chromosome it has is orange; one with O on one X and o on the other is tortoiseshell, an XXY male included. |
 | `genes.O.allele.O.dna` | Una {term:deletion} de unas 5000 {term:base:plural} enciende el gen en las {term:pigmentCell:plural}, que entonces solo fabrican {term:phaeomelanin}. | A {term:deletion} of about 5,000 {term:base:plural} switches the gene on in {term:pigmentCell:plural}, which then make only {term:phaeomelanin}. |
 | `genes.O.allele.o.looks` | Sin naranja. | Not orange. |
@@ -169,7 +176,7 @@ in its `.dominance` line, and not by the two forms above.
 
 | key | es | en |
 |---|---|---|
-| `genes.C.molecular` | La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el rojo. | The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and red. |
+| `genes.C.molecular` | La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el naranja. | The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and orange. |
 | `genes.C.allele.C.looks` | Color completo. | Full colour. |
 | `genes.C.allele.C.dominance` | Es {term:dominant} sobre los otros tres. | It is {term:dominant} over the other three. |
 | `genes.C.allele.cb.looks` | Con dos copias, o con {c}, sepia (burmés): cuerpo algo más pálido que las {term:points}, ojos dorados; con {cs}, {term:mink}. | With two copies, or with {c}, sepia (Burmese): body a little paler than the {term:points}, gold eyes; with {cs}, {term:mink}. |
@@ -195,7 +202,7 @@ the code.
 | `genes.D.molecular` | La melanofilina une los gránulos de pigmento al motor que los lleva a los extremos de la {term:pigmentCell}, desde donde pasan al pelo. | Melanophilin links the pigment granules to the motor that carries them to the tips of the {term:pigmentCell}, from where they pass into the hair. |
 | `genes.D.allele.D.looks` | Color denso. | Dense colour. |
 | `genes.D.allele.D.dominance` | Es {term:dominant} sobre {d}. | It is {term:dominant} over {d}. |
-| `genes.D.allele.d.looks` | Con dos copias: diluido; el negro pasa a azul (un gris), el rojo a crema. | With two copies: dilute; black becomes blue (a grey), red becomes cream. |
+| `genes.D.allele.d.looks` | Con dos copias: diluido; el negro pasa a azul (un gris), el naranja a naranja claro («crema» para los criadores). | With two copies: dilute; black becomes blue (a grey), orange becomes light orange (cream to breeders). |
 | `genes.D.allele.d.dominance` | Solo se nota con dos copias: es {term:recessive}. | It shows only with two copies: it is {term:recessive}. |
 | `genes.D.allele.d.dna` | Falta una {term:base}, la proteína queda rota y el pigmento llega al pelo en grumos. | One {term:base} is missing, the protein is broken, and the pigment reaches the hair in clumps. |
 
