@@ -911,6 +911,8 @@ const FINDER_STATES: readonly FinderState[] = [
     ],
   },
   { name: "white-cannot-tell", path: [["white", "cannotTell"]] },
+  // The question of the orange, its hint with the breeders' words.
+  { name: "orange", path: BLACK_TO_COLOUR.slice(0, 2) },
   { name: "colour-grid", path: BLACK_TO_COLOUR },
   {
     name: "masked-black",
