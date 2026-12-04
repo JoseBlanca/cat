@@ -100,9 +100,16 @@
     "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
   },
   "genes.O.allele.O.looks": {
-    "es": "Naranja; con o en el otro X, carey.",
-    "en": "Orange; with o on the other X, tortoiseshell.",
-    "sources": ["R1", "R2", "R77", "research 10.2", "research 4.2"]
+    "es": "Naranja (los criadores lo llaman «rojo»); con o en el otro X, carey.",
+    "en": "Orange (breeders call it red); with o on the other X, tortoiseshell.",
+    "sources": [
+      "R1",
+      "R2",
+      "R77",
+      "research 10.2",
+      "research 4.2",
+      "research 3.2"
+    ]
   },
   "genes.O.allele.o.looks": {
     "es": "Sin naranja.",
@@ -145,8 +152,8 @@
     "sources": ["R7", "R9", "R77", "research 10.4"]
   },
   "genes.C.molecular": {
-    "es": "La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el rojo.",
-    "en": "The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and red.",
+    "es": "La {term:enzyme} {term:tyrosinase}, que empieza la fabricación de todo pigmento, el negro y el naranja.",
+    "en": "The {term:enzyme} {term:tyrosinase}, which starts the making of every pigment, black and orange.",
     "sources": ["R6", "R7", "R8", "R77", "research 10.5", "research 2.2"]
   },
   "genes.C.allele.C.looks": {
@@ -180,9 +187,9 @@
     "sources": ["R10", "R77", "research 10.6", "research 9.7"]
   },
   "genes.D.allele.d.looks": {
-    "es": "Con dos copias: diluido; el negro pasa a azul (un gris), el rojo a crema.",
-    "en": "With two copies: dilute; black becomes blue (a grey), red becomes cream.",
-    "sources": ["R10", "R77", "research 10.6", "research 9.7"]
+    "es": "Con dos copias: diluido; el negro pasa a azul (un gris), el naranja a naranja claro («crema» para los criadores).",
+    "en": "With two copies: dilute; black becomes blue (a grey), orange becomes light orange (cream to breeders).",
+    "sources": ["R10", "R77", "research 10.6", "research 9.7", "research 3.2"]
   },
   "genes.I.molecular": {
     "es": "No se conoce su gen molecular: solo como variación mendeliana, por cómo se hereda.",
