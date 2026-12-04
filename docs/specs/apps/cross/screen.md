@@ -96,7 +96,7 @@ In this order, top to bottom:
        class at 320, named by its description;
      - the class, the row's header: by phenotype its description in
        words (section 4, "The phenotype classes"), with the sex first
-       when O is in the table, "female: tortoiseshell, black and red";
+       when O is in the table, "female: tortoiseshell, black and orange";
        by genotype its genotypes at the loci in the table, "B/b d/d". A
        class with a mark carries a numbered note mark after a space,
        "black ¹", so that a screen reader says the word and the note
@@ -174,7 +174,7 @@ The seed of the sample is drawn when the page loads.
 | by genotype | one row per genotype at the loci in the table | switch to phenotype |
 | epistasis | by phenotype, kittens that differ at a locus another hides share a row: with W/w⁺ B/b × W/w⁺ B/b, one row white, 12/16, then black and chocolate; by genotype, the same white kittens are several rows drawn alike, B/B W/w⁺ and b/b W/w⁺ both white (research, section 7, problems 6 and 7) | switch view, see the rows join or part |
 | nothing in the table | both parents homozygous everywhere and O fixed: one row, "All kittens", 1/1; every locus in the sentence of the fixed loci | change an allele |
-| one class | by phenotype, one row with 1/1 although loci are in the table: O/O B/b × O/Y B/b gives red kittens whatever B, and B's hiding is marked (core spec, section 4) | switch to genotype |
+| one class | by phenotype, one row with 1/1 although loci are in the table: O/O B/b × O/Y B/b gives orange kittens whatever B, and B's hiding is marked (core spec, section 4) | switch to genotype |
 | X-linked | O in the table: by genotype, the classes carry the Y, O/o, o/Y; by phenotype, each class starts with "female" or "male" | — |
 | marked | a class whose kittens differ at a locus hidden by a rule the research does not show in cats, or that holds Sp/sp, S/w<sup>g</sup> or I/i: its note mark and the note in words | — |
 | Sp in the table | the note that Sp is modelled as one locus inherited independently | — |
@@ -281,7 +281,7 @@ spec's decision 7 has it.
 
 In Spanish a row of daughters, "hembra: …", writes each part that has a
 feminine form in it, since the words describe the kitten, a "gata":
-"hembra: negra atigrada rayada, plateada", "hembra: carey negra y roja",
+"hembra: negra atigrada rayada, plateada", "hembra: carey negra y naranja",
 "hembra: blanca". The words of the colour inside "solo en las manchas
 de color {p}" stay masculine, since they follow "color". English has
 one form. The feminine entries carry `.female` after the key, and only
@@ -300,6 +300,10 @@ the Burmese, since "brown" is also CFA's name of a black tabby and would
 be read as chocolate. The dilute and the other colours keep their names:
 blue point, chocolate point.
 
+The colour words orange and light orange were changed by the owner on
+4 December 2026: everyday colour words for students, where the
+breeders, and the research, say red and cream.
+
 The words of the phenotype classes and the four notes of an
 assumption, `pheno.*`, are in `src/data/i18n/phenotypeClass.json`,
 shared with the genotype finder; the other keys of this section are in
@@ -311,14 +315,14 @@ shared with the genotype finder; the other keys of this section are in
 | an albino | `pheno.albino` | albino | albino |
 | colour, not orange | `pheno.colour.{black,blue,chocolate,lilac,cinnamon,fawn}` | negro, azul, chocolate, lila, canela, <en>fawn</en> | black, blue, chocolate, lilac, cinnamon, fawn |
 | dense black under a restriction | `pheno.colour.{seal,sable,natural}` | <en>seal</en>, <en>sable</en>, natural | seal, sable, natural |
-| colour, orange all over | `pheno.colour.{red,cream}` | rojo, crema | red, cream |
+| colour, orange all over | `pheno.colour.{red,cream}` | naranja, naranja claro | orange, light orange |
 | tortoiseshell | `pheno.tortie` | carey {e} y {p} | tortoiseshell, {e} and {p} |
 | pattern | `pheno.pattern.{mackerel,blotched,spotted,ticked,tickedResidual}` | atigrado rayado; atigrado clásico; atigrado moteado; atigrado <en>ticked</en>; atigrado <en>ticked</en> con barras en las patas y la cola | mackerel tabby; classic tabby; spotted tabby; ticked tabby; ticked tabby with bars on the legs and tail |
 | colour and pattern | `pheno.patterned` | {colour} {pattern} | {colour} {pattern} |
 | tortoiseshell with pattern | `pheno.tortiePatterned` | {tortie}, {pattern} | {tortie}, {pattern} |
 | tortoiseshell a/a | `pheno.tortieOrangeOnly` | {tortie}, {pattern} solo en las manchas de color {p} | {tortie}, {pattern} in the {p} patches only |
 | silver | `pheno.silver` / `.smoke` | plateado / humo | silver / smoke |
-| silver on a coat red or cream all over (the core spec's decision 6) | `pheno.silverOrSmoke` | plateado o humo | silver or smoke |
+| silver on a coat orange or light orange all over (the core spec's decision 6) | `pheno.silverOrSmoke` | plateado o humo | silver or smoke |
 | restriction | `pheno.tyr.{sepia,mink,point}` | sepia; <en>mink</en>; colorpoint | sepia; mink; colourpoint |
 | white spotting | `pheno.white.{spottingLow,spottingHigh,gloves}` | con algo de blanco; con mucho blanco; con guantes | with some white; with a lot of white; with gloves |
 | hair | `pheno.longHair` | de pelo largo | long hair |
@@ -332,19 +336,18 @@ The feminine forms, in a row of daughters:
 | `pheno.white.female` | blanca | white |
 | `pheno.albino.female` | albina | albino |
 | `pheno.colour.black.female` | negra | black |
-| `pheno.colour.red.female` | roja | red |
 | `pheno.pattern.{mackerel,blotched,spotted,ticked,tickedResidual}.female` | atigrada rayada; atigrada clásica; atigrada moteada; atigrada <en>ticked</en>; atigrada <en>ticked</en> con barras en las patas y la cola | as the masculine |
 | `pheno.silver.female` | plateada | silver |
 | `pheno.silverOrSmoke.female` | plateada o humo | silver or smoke |
 
-`{e}` is the colour of the dark pigment, `{p}` red or cream: a dilute
-tortoiseshell is "carey azul y crema" / "tortoiseshell, blue and
-cream". A white or albino class adds only the hair, "white, long hair".
+`{e}` is the colour of the dark pigment, `{p}` orange or light orange:
+a dilute tortoiseshell is "carey azul y naranja claro" / "tortoiseshell,
+blue and light orange". A white or albino class adds only the hair, "white, long hair".
 Examples, each a class of section 4 of the core spec: black; white;
-albino; black mackerel tabby, with some white; red mackerel tabby;
-female: tortoiseshell, black and red, mackerel tabby in the red patches
-only / hembra: carey negra y roja, atigrada rayada solo en las manchas
-de color rojo; black ticked tabby with bars on the legs and tail; seal,
+albino; black mackerel tabby, with some white; orange mackerel tabby;
+female: tortoiseshell, black and orange, mackerel tabby in the orange
+patches only / hembra: carey negra y naranja, atigrada rayada solo en
+las manchas de color naranja; black ticked tabby with bars on the legs and tail; seal,
 colourpoint.
 
 Sources: the colours, research, section 3.2 (the colour letters of
@@ -374,8 +377,8 @@ assumption, when a class carries the hidden mark of the core
 
 | key | es | en |
 |---|---|---|
-| `cross.hidden.B.inferred` | En estas crías O oculta B: B solo cambia el pigmento oscuro, y el pelo de un gato todo rojo fabrica pigmento rojo. Se deduce de lo que se sabe de la enzima; no se encontró ningún estudio que compare gatos rojos b/b con gatos rojos B/B. | In these kittens O hides B: B changes only the dark pigment, and the hair of a cat red all over makes red pigment. This is inferred from what is known of the enzyme; no study was found that compares red b/b cats with red B/B ones. |
-| `cross.hidden.O.inferred` | En estas crías c/c oculta O: sin tirosinasa no se fabrica ni el pigmento oscuro ni el rojo. Se deduce del papel de la enzima; no se encontró ninguna observación en gatos. | In these kittens c/c hides O: without tyrosinase neither the dark nor the red pigment is made. This is inferred from the enzyme's role; no observation in cats was found. |
+| `cross.hidden.B.inferred` | En estas crías O oculta B: B solo cambia el pigmento oscuro, y el pelo de un gato todo naranja fabrica pigmento naranja. Se deduce de lo que se sabe de la enzima; no se encontró ningún estudio que compare gatos naranja b/b con gatos naranja B/B. | In these kittens O hides B: B changes only the dark pigment, and the hair of a cat orange all over makes orange pigment. This is inferred from what is known of the enzyme; no study was found that compares orange b/b cats with orange B/B ones. |
+| `cross.hidden.O.inferred` | En estas crías c/c oculta O: sin tirosinasa no se fabrica ni el pigmento oscuro ni el naranja. Se deduce del papel de la enzima; no se encontró ninguna observación en gatos. | In these kittens c/c hides O: without tyrosinase neither the dark nor the orange pigment is made. This is inferred from the enzyme's role; no observation in cats was found. |
 | `cross.hidden.T.stated` | En estas crías Ti<sup>A</sup>/Ti<sup>A</sup> oculta T: el atigrado rayado o clásico solo se ve en un gato sin <en>ticked</en>. Lo afirman Kaelin y colaboradores a partir de razas y pedigríes, sin contar las crías de un cruce. | In these kittens Ti<sup>A</sup>/Ti<sup>A</sup> hides T: mackerel or classic tabby shows only on a cat that is not ticked. Kaelin and colleagues state it from breeds and pedigrees, without counting the kittens of a cross. |
 | `cross.hidden.T.assumed` | En estas crías Ti<sup>A</sup>/Ti<sup>+</sup> oculta T: solo quedan barras en las patas y la cola, y este sitio las dibuja iguales sea cual sea T. Es una suposición de este sitio para dibujar el gato. | In these kittens Ti<sup>A</sup>/Ti<sup>+</sup> hides T: only bars on the legs and tail are left, and this site draws them alike whatever T is. This is an assumption of this site, made to draw the cat. |
 | `cross.hidden.Sp.assumed` | En estas crías no se ve Sp: este sitio supone que Sp solo convierte en motas las rayas del atigrado rayado, así que no lo dibuja sobre el clásico ni sobre un <en>ticked</en> con barras. Los criadores describen motas que salen del clásico, pero no está comprobado. | In these kittens Sp does not show: this site assumes that Sp only breaks the stripes of a mackerel tabby into spots, so it does not draw it on a classic tabby or on a ticked one with bars. Breeders describe spots that come from a classic tabby, but this has not been checked. |
@@ -683,7 +686,7 @@ both languages and both themes, with axe:
   3/16, chocolate 1/16; by genotype nine rows, the six with W drawn
   white;
 - C/c B/b × C/c B/b, a/a: black 9/16, albino 4/16, chocolate 3/16;
-- red father × black mother, a/a: by phenotype "female: tortoiseshell…"
+- orange father × black mother, a/a: by phenotype "female: tortoiseshell…"
   1/2 and "male: black" 1/2; by genotype O/o 1/2, o/Y 1/2; the
   reciprocal: O/o 1/2, O/Y 1/2;
 - B/B × b/b at B and nothing else differing: "All kittens", 1/1, and B/b
@@ -728,7 +731,7 @@ both languages and both themes, with axe:
 - the status region after choosing "A random sample", after a valid
   size, and after going back to the proportions while a large sample
   was being counted (nothing is said of it later);
-- the female rows in Spanish, "hembra: carey negra y roja", and the
+- the female rows in Spanish, "hembra: carey negra y naranja", and the
   linked and the white flows in both languages; axe once in the dark
   theme.
 
