@@ -382,6 +382,14 @@ Under a cat that chance drew (sources: research 4.5, 4.1, 1.2 O):
 The words for the cats, `genePages.look.<id>`, used by the captions of
 sections 5 and 6 (sources: the sections named in each locus):
 
+The colour words orange and light orange, naranja and naranja claro,
+in these words, the statements of section 6 and the O and D pages, were
+changed by the owner on 4 December 2026: everyday colour words for
+students, where the breeders, and the research, say red and cream. The
+ids, `redTabby` and the others, keep their names. The O page gives the
+breeders' word once, in the allele table, through `genes.O.allele.O.looks`
+(`genes.md`, section 2).
+
 | id | es | en |
 |---|---|---|
 | `tabby` | atigrado con rayas negras | tabby with black stripes |
@@ -389,12 +397,12 @@ sections 5 and 6 (sources: the sections named in each locus):
 | `blotched` | clásico (<en>blotched</en>): remolinos anchos y una diana en el costado | classic (blotched): broad swirls and a bullseye on the flank |
 | `spotted` | moteado: las rayas, rotas en manchas | spotted: the stripes broken into spots |
 | `solidBlack` | negro liso, sin dibujo | solid black, no pattern |
-| `redTabby` | atigrado rojo: todo naranja, con rayas de un rojo más intenso | red tabby: all orange, with stripes of a deeper red |
-| `torbie` | carey atigrado (<en>torbie</en>): manchas rojas y manchas negras, todas con rayas | tortoiseshell tabby (torbie): red patches and black patches, all striped |
-| `tortie` | carey: manchas negras lisas y manchas rojas con rayas | tortoiseshell: solid black patches and striped red patches |
-| `chocolateTortie` | carey chocolate: manchas marrón oscuro lisas y manchas rojas con rayas | chocolate tortoiseshell: solid dark brown patches and striped red patches |
-| `creamTabby` | atigrado crema | cream tabby |
-| `blueCream` | azul y crema: manchas gris azulado lisas y manchas crema con rayas | blue-cream: solid bluish-grey patches and striped cream patches |
+| `redTabby` | atigrado naranja: todo naranja, con rayas de un naranja más intenso | orange tabby: all orange, with stripes of a deeper orange |
+| `torbie` | carey atigrado (<en>torbie</en>): manchas naranja y manchas negras, todas con rayas | tortoiseshell tabby (torbie): orange patches and black patches, all striped |
+| `tortie` | carey: manchas negras lisas y manchas naranja con rayas | tortoiseshell: solid black patches and striped orange patches |
+| `chocolateTortie` | carey chocolate: manchas marrón oscuro lisas y manchas naranja con rayas | chocolate tortoiseshell: solid dark brown patches and striped orange patches |
+| `creamTabby` | atigrado naranja claro | light orange tabby |
+| `blueCream` | azul y naranja claro: manchas gris azulado lisas y manchas naranja claro con rayas | blue and light orange: solid bluish-grey patches and striped light orange patches |
 | `calico` | calicó: carey con blanco, de manchas más grandes | calico: tortoiseshell with white, with larger patches |
 | `chocolateTabby` | atigrado chocolate: rayas marrón oscuro | chocolate tabby: dark brown stripes |
 | `cinnamonTabby` | atigrado canela: rayas marrón claro rojizo | cinnamon tabby: light reddish-brown stripes |
@@ -403,14 +411,14 @@ sections 5 and 6 (sources: the sections named in each locus):
 | `blueTabby` | atigrado azul: rayas gris azulado | blue tabby: bluish-grey stripes |
 | `silverTabby` | atigrado plateado: rayas negras sobre un fondo casi blanco | silver tabby: black stripes on a near-white ground |
 | `smoke` | humo: negro liso, con la base del pelo blanca | smoke: solid black, with white hair bases |
-| `cameo` | <en>cameo</en>: casi blanco, con rayas rojo pálido | cameo: near-white, with pale red stripes |
+| `cameo` | <en>cameo</en>: casi blanco, con rayas naranja pálido | cameo: near-white, with pale orange stripes |
 | `sepia` | sepia: el cuerpo algo más claro que las puntas, ojos dorados | sepia: body slightly paler than the points, gold eyes |
 | `mink` | <en>mink</en>: las puntas claramente más oscuras que el cuerpo, ojos aguamarina | mink: points clearly darker than the body, aqua eyes |
 | `tabbyPoint` | colorpoint atigrado: cuerpo pálido, puntas oscuras con rayas, ojos azules | tabby point: pale body, dark striped points, blue eyes |
 | `sealPoint` | colorpoint: cuerpo pálido, puntas marrón muy oscuro, ojos azules | seal point: pale body, very dark brown points, blue eyes |
 | `chocolatePoint` | colorpoint chocolate: cuerpo marfil, puntas chocolate, ojos azules | chocolate point: ivory body, chocolate points, blue eyes |
 | `sealPointGloves` | colorpoint con las patas blancas | seal point with white paws |
-| `redPoint` | colorpoint rojo: cuerpo crema pálido, puntas rojas, ojos azules | red point: pale cream body, red points, blue eyes |
+| `redPoint` | colorpoint naranja: cuerpo naranja muy pálido, puntas naranja, ojos azules | orange point: very pale orange body, orange points, blue eyes |
 | `albino` | albino: blanco, ojos azul pálido | albino: white, pale blue eyes |
 | `white` | todo blanco | all white |
 | `whiteTwoW` | todo blanco; con dos copias de {W}, los ojos azules son más frecuentes | all white; with two copies of {W}, blue eyes are more frequent (its cat's `lookMarks`: suggested, Decision 14) |
@@ -421,7 +429,7 @@ sections 5 and 6 (sources: the sections named in each locus):
 | `gloves` | solo las patas blancas (guantes) | white paws only (gloves) |
 | `ticked` | <en>ticked</en>: pelos con bandas, sin rayas en el cuerpo | ticked: banded hairs, no stripes on the body |
 | `tickedBars` | <en>ticked</en>, con barras finas en las patas y la cola | ticked, with thin bars on the legs and tail |
-| `tickedRed` | rojo <en>ticked</en>: pelos con bandas, sin rayas en el cuerpo | ticked red: banded hairs, no stripes on the body |
+| `tickedRed` | naranja <en>ticked</en>: pelos con bandas, sin rayas en el cuerpo | ticked orange: banded hairs, no stripes on the body |
 | `short` | pelo corto | short hair |
 | `long` | pelo largo | long hair |
 
@@ -479,11 +487,11 @@ variant's `assembly`.
 |---|---|---|---|---|
 | `genePages.O.note.deletion` | La {term:deletion} mide 5076 {term:base:plural}, según Kaelin y colaboradores; Toh y colaboradores dan unas 5100 (5,1 kilobases). Está en el primer {term:intron} del gen, entre dos puntos donde puede empezar su lectura, y quita un tramo que casi no ha cambiado en la evolución de los mamíferos. | The {term:deletion} is 5,076 {term:base:plural} long according to Kaelin and colleagues; Toh and colleagues give about 5,100 (5.1 kilobases). It lies in the first {term:intron} of the gene, between two points where its reading can start, and removes a stretch that has barely changed in the evolution of mammals. | shown | R1, R2, research 1.1, 1.2, 10.2 |
 | `genePages.O.note.reference` | OMIA da su posición solo sobre el ensamblaje anterior del genoma, felCat9: según OMIA, el gato del {term:referenceGenome} actual es naranja, y ese tramo ya le falta. | OMIA gives its position only on the previous assembly of the genome, felCat9: according to OMIA, the cat of the current {term:referenceGenome} is orange, and already lacks the stretch. | stated, unverified | R78, research 10.2, 10.14 |
-| `genePages.O.note.oneVariant` | Un solo cambio del ADN, un solo alelo: los dos estudios de 2025 encontraron la misma deleción en todos los gatos naranjas que analizaron, y en 188 gatos de uno de ellos coincidió siempre con el color. Apunta a un único origen, hace más de 900 años. | One change in the DNA, one allele: both 2025 studies found the same deletion in every orange cat they typed, and in 188 cats of one of them it matched the colour every time. It points to a single origin, more than 900 years ago. | shown | R1, R2, research 1.2, 10.2 |
-| `genePages.O.dominance.1` | {O} enciende el gen donde {o} lo deja apagado: es una ganancia de expresión, no una pérdida. La piel de gatos naranjas tenía 13 veces más ARN del gen que la de gatos no naranjas (4 gatos por grupo), y en las células de pigmento jóvenes con {o} no apareció ese ARN. | {O} switches the gene on where {o} leaves it off: a gain of expression, not a loss. The skin of orange cats had 13 times as much RNA of the gene as that of non-orange cats (4 cats per group), and young pigment cells with {o} showed none of it. | shown | R2, research 11.2 |
+| `genePages.O.note.oneVariant` | Un solo cambio del ADN, un solo alelo: los dos estudios de 2025 encontraron la misma deleción en todos los gatos naranja que analizaron, y en 188 gatos de uno de ellos coincidió siempre con el color. Apunta a un único origen, hace más de 900 años. | One change in the DNA, one allele: both 2025 studies found the same deletion in every orange cat they typed, and in 188 cats of one of them it matched the colour every time. It points to a single origin, more than 900 years ago. | shown | R1, R2, research 1.2, 10.2 |
+| `genePages.O.dominance.1` | {O} enciende el gen donde {o} lo deja apagado: es una ganancia de expresión, no una pérdida. La piel de gatos naranja tenía 13 veces más ARN del gen que la de gatos no naranja (4 gatos por grupo), y en las células de pigmento jóvenes con {o} no apareció ese ARN. | {O} switches the gene on where {o} leaves it off: a gain of expression, not a loss. The skin of orange cats had 13 times as much RNA of the gene as that of non-orange cats (4 cats per group), and young pigment cells with {o} showed none of it. | shown | R2, research 11.2 |
 | `genePages.O.dominance.2` | Cómo lo enciende la deleción no se sabe: los autores proponen que crea un {term:enhancer} nuevo, o que quita un tramo que frenaba el gen. | How the deletion switches it on is not known: the authors propose that it creates a new {term:enhancer}, or that it removes a stretch that held the gene back. | proposal | R2, research 11.2 |
 | `genePages.O.dominance.3` | En una hembra {O}/{o} ningún alelo domina. Al principio del desarrollo, cada línea de células de pigmento silencia al azar uno de sus dos cromosomas X ({term:xInactivation}), así que expresa {O} o expresa {o}, nunca los dos: la carey es un {term:mosaic} de esas líneas. En un feto de gata calicó se vio el gen encendido en una de sus dos poblaciones de células de pigmento y apagado en la otra. Por eso {term:codominance}, la palabra que dan muchos libros para la carey, no es la adecuada. | In an {O}/{o} female neither allele is dominant. Early in development each line of pigment cells silences one of its two X chromosomes at random ({term:xInactivation}), so it expresses {O} or {o}, never both: a tortoiseshell is a {term:mosaic} of those lines. In one calico fetus the gene was seen switched on in one of its two populations of pigment cells and off in the other. So {term:codominance}, the word many textbooks give for the tortoiseshell, is not the right one. | shown | R2, research 11.2 |
-| `genePages.O.dominance.4` | Si una hembra {O}/{O} es tan roja como un macho {O}/Y no se ha publicado; aquí se dibujan iguales. | Whether an {O}/{O} female is as red as an {O}/Y male has not been published; they are drawn alike here. | unverified | research 11.2, 11.5 |
+| `genePages.O.dominance.4` | Si una hembra {O}/{O} es tan naranja como un macho {O}/Y no se ha publicado; aquí se dibujan iguales. | Whether an {O}/{O} female is as orange as an {O}/Y male has not been published; they are drawn alike here. | unverified | research 11.2, 11.5 |
 
 Drawings: `genePages.drawings.backgroundO` replaces the background
 sentence.
@@ -642,7 +650,7 @@ Gene: `MLPH`, "melanophilin", NCBI Gene 780791; `NM_001079655.1` /
 |---|---|---|---|---|
 | `genePages.D.about.1` | La melanofilina une los gránulos de pigmento a una proteína motora que los lleva hasta las puntas de las prolongaciones de la {term:pigmentCell}, desde donde pasan al pelo que crece. | Melanophilin links the pigment granules to a motor protein that carries them to the tips of the {term:pigmentCell}'s branches, from where they pass into the growing hair. | analogy | R77, R69, research 9.7, 10.6 |
 | `genePages.D.about.2` | Sin ella, el pigmento llega al pelo en grumos menos numerosos y más grandes, como se ve al microscopio en el pelo de los gatos azules. | Without it, pigment reaches the hair in fewer, larger clumps, as the microscope shows in the hair of blue cats. | shown, abstractOnly | R67, research 9.7 |
-| `genePages.D.about.3` | Que así se vea más claro, gris azulado en lugar de negro y crema en lugar de rojo, tiene una explicación óptica habitual: los grumos, con huecos entre ellos, absorben menos luz. Nadie lo ha medido en pelo de gato. | That this looks paler, bluish grey instead of black and cream instead of red, has a usual optical explanation: the clumps, with gaps between them, absorb less light. Nobody has measured it in cat hair. | unverified | research 9.7 |
+| `genePages.D.about.3` | Que así se vea más claro, gris azulado en lugar de negro y naranja claro en lugar de naranja, tiene una explicación óptica habitual: los grumos, con huecos entre ellos, absorben menos luz. Nadie lo ha medido en pelo de gato. | That this looks paler, bluish grey instead of black and light orange instead of orange, has a usual optical explanation: the clumps, with gaps between them, absorb less light. Nobody has measured it in cat hair. | unverified | research 9.7 |
 
 | allele | name | c. | g. | p. | kind | published | OMIA | in reference | marks |
 |---|---|---|---|---|---|---|---|---|---|
@@ -903,74 +911,75 @@ given per statement.
 "El naranja oculta el locus A" / "Orange hides the A locus".
 - Statement (shown; R2, R28, research 1.2, 11.3): "El naranja actúa
   después de la señal de agutí, sobre PKA, así que el genotipo de A no
-  cambia una zona naranja: un gato rojo enseña sus rayas aunque sea
+  cambia una zona naranja: un gato naranja enseña sus rayas aunque sea
   {a}/{a}. En una carey, {a}/{a} quita las rayas de las manchas negras
-  y deja las de las rojas." / "Orange acts after the agouti signal, on
-  PKA, so the genotype at A does not change an orange area: a red cat
-  shows its stripes even when it is {a}/{a}. In a tortoiseshell,
-  {a}/{a} takes the stripes off the black patches and leaves them on
-  the red ones."
+  y deja las de las naranja." / "Orange acts after the agouti signal,
+  on PKA, so the genotype at A does not change an orange area: an
+  orange cat shows its stripes even when it is {a}/{a}. In a
+  tortoiseshell, {a}/{a} takes the stripes off the black patches and
+  leaves them on the orange ones."
 - Rows: O/Y a/a `redTabby` | o/Y a/a `solidBlack`; XX O/o `torbie` |
   XX O/o a/a `tortie` (seeds chosen).
 
 **`orangeHidesBrown`**, loci O, B. Heading: "En lo naranja no se ve el
 locus B" / "Orange areas do not show the B locus".
 - Statement (inferred; R2, R7, R9, research 11.3): "TYRP1 solo actúa
-  en la {term:eumelanin}, y las células naranjas apenas la fabrican: un
-  gato rojo puede llevar chocolate sin que se note. Sus hermanas carey
-  lo mostrarían en sus manchas oscuras. Ningún estudio ha comparado
-  gatos rojos {b}/{b} con {B}/{B}." / "TYRP1 acts on {term:eumelanin}
-  only, and orange cells hardly make it: a red cat can carry chocolate
-  without showing it. Its tortoiseshell sisters would show it in their
-  dark patches. No study has compared red {b}/{b} cats with {B}/{B}
-  ones."
+  en la {term:eumelanin}, y las células naranja apenas la fabrican: un
+  gato naranja puede llevar chocolate sin que se note. Sus hermanas
+  carey lo mostrarían en sus manchas oscuras. Ningún estudio ha
+  comparado gatos naranja {b}/{b} con {B}/{B}." / "TYRP1 acts on
+  {term:eumelanin} only, and orange cells hardly make it: an orange
+  cat can carry chocolate without showing it. Its tortoiseshell
+  sisters would show it in their dark patches. No study has compared
+  orange {b}/{b} cats with {B}/{B} ones."
 - Rows: O/Y `redTabby` | O/Y b/b `redTabby`, alike; XX O/o a/a `tortie`
   | XX O/o a/a b/b `chocolateTortie` (seeds chosen).
 
 **`diluteBothPigments`**, loci D, O. Heading: "El diluido aclara los
 dos pigmentos" / "Dilute pales both pigments".
 - Statement (shown; R10, research 11.3): "La dilución afecta a la
-  {term:eumelanin} y a la {term:phaeomelanin}: el pigmento llega al pelo
-  en grumos, sea negro o rojo. El rojo pasa a crema, y una carey a azul
-  y crema." / "Dilute affects both {term:eumelanin} and
-  {term:phaeomelanin}: the pigment reaches the hair in clumps, black or
-  red alike. Red turns cream, and a tortoiseshell blue-cream."
+  {term:eumelanin} y a la {term:phaeomelanin}: el pigmento llega al
+  pelo en grumos, sea negro o naranja. El naranja pasa a naranja
+  claro, y una carey a azul y naranja claro." / "Dilute affects both
+  {term:eumelanin} and {term:phaeomelanin}: the pigment reaches the
+  hair in clumps, black or orange alike. Orange turns light orange,
+  and a tortoiseshell blue and light orange."
 - Rows: O/Y `redTabby` | O/Y d/d `creamTabby`; XX O/o a/a `tortie` |
   XX O/o a/a d/d `blueCream` (seeds chosen).
 
 **`spottingPatches`**, loci KIT, O. Heading: "Las manchas blancas
 agrandan las de la carey" / "White spotting makes a tortoiseshell's
 patches larger".
-- Statement (proposal; R2, research 11.3, 11.5): "En una
-  calicó, {S} deja sobrevivir menos líneas de células de pigmento, y las
-  que quedan ocupan más piel, así que las manchas rojas y negras salen
+- Statement (proposal; R2, research 11.3, 11.5): "En una calicó, {S}
+  deja sobrevivir menos líneas de células de pigmento, y las que
+  quedan ocupan más piel, así que las manchas naranja y negras salen
   más grandes. Es la explicación de los autores; nadie ha medido el
   tamaño de las manchas." / "In a calico, {S} lets fewer lines of
-  pigment cells survive, and those left cover more skin, so the red and
-  black patches are larger. This is the authors' explanation; nobody has
-  measured the size of the patches."
+  pigment cells survive, and those left cover more skin, so the orange
+  and black patches are larger. This is the authors' explanation;
+  nobody has measured the size of the patches."
 - Rows: XX O/o a/a `tortie` | XX O/o a/a S/w<sup>+</sup> `calico`, white
   bicolour (seeds chosen).
 
-**`silverOnOrange`**, loci I, O. Heading: "El plateado en un gato rojo:
-<en>cameo</en>" / "Silver on a red cat: cameo".
+**`silverOnOrange`**, loci I, O. Heading: "El plateado en un gato
+naranja: <en>cameo</en>" / "Silver on an orange cat: cameo".
 - Statement (shown; R11, R12, research 9.5, 11.3): "{I} frena más la
-  {term:phaeomelanin} que la {term:eumelanin}, así que en un gato rojo
-  deja un pelo casi blanco con la punta roja pálida, el
+  {term:phaeomelanin} que la {term:eumelanin}, así que en un gato
+  naranja deja un pelo casi blanco con la punta naranja pálido, el
   <en>cameo</en>; en un atigrado negro quita el fondo amarillo y deja
   las rayas negras." / "{I} holds back {term:phaeomelanin} more than
-  {term:eumelanin}, so on a red cat it leaves a near-white hair with a
-  pale red tip, the cameo; on a black tabby it takes away the yellow
-  ground and leaves the black stripes."
+  {term:eumelanin}, so on an orange cat it leaves a near-white hair
+  with a pale orange tip, the cameo; on a black tabby it takes away
+  the yellow ground and leaves the black stripes."
 - Rows: O/Y `redTabby` | O/Y I/i `cameo` | I/i `silverTabby`.
 
 **`pointOnOrange`**, loci C, O. Heading: "Los alelos del colorpoint
-también aclaran el rojo" / "The colourpoint alleles pale red too".
+también aclaran el naranja" / "The colourpoint alleles pale orange too".
 - Statement (inferred; research 3, 11.3): "La {term:tyrosinase} hace
-  falta para los dos pigmentos, así que {cs}/{cs} también deja pálido el
-  cuerpo de un gato rojo, con las puntas rojas." / "The enzyme
+  falta para los dos pigmentos, así que {cs}/{cs} también deja pálido
+  el cuerpo de un gato naranja, con las puntas naranja." / "The enzyme
   {term:tyrosinase} is needed for both pigments, so {cs}/{cs} also
-  leaves a red cat's body pale, with red points."
+  leaves an orange cat's body pale, with orange points."
 - Rows: O/Y `redTabby` | O/Y c<sup>s</sup>/c<sup>s</sup> `redPoint`.
 
 **`agoutiHidesPattern`**, loci A, T. Heading: "{a}/{a} oculta el dibujo
@@ -1118,12 +1127,12 @@ liso" / "Ticked on a solid cat".
   Ti<sup>A</sup>/Ti<sup>A</sup> `ticked` | `tabby`.
 
 **`tickedOnOrange`**, loci Ti, O. Heading: "<en>Ticked</en> en un gato
-rojo" / "Ticked on a red cat".
+naranja" / "Ticked on an orange cat".
 - Statement (registry; research 2.1, 3.2, 11.3): "{TiA}/{TiA} en un
-  gato rojo da un rojo <en>ticked</en>, sin rayas en el cuerpo: el
-  abisinio que FIFe registra con el código ABY d." / "{TiA}/{TiA} on a
-  red cat gives a ticked red, with no stripes on the body: the
-  Abyssinian that FIFe registers with the code ABY d."
+  gato naranja da un naranja <en>ticked</en>, sin rayas en el cuerpo:
+  el abisinio que FIFe registra con el código ABY d." / "{TiA}/{TiA}
+  on an orange cat gives a ticked orange, with no stripes on the body:
+  the Abyssinian that FIFe registers with the code ABY d."
 
 The draft compared it with the "red Abyssinian" of the standards, which
 is genetically cinnamon, b<sup>l</sup>/b<sup>l</sup>, not orange
