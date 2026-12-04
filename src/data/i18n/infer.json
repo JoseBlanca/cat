@@ -145,17 +145,17 @@
     "en": "♂"
   },
   "infer.q.orange.heading": {
-    "es": "¿Dónde tiene el pelo rojo o crema?",
-    "en": "Where is its coat red or cream?"
+    "es": "¿Dónde tiene el pelo naranja o naranja claro?",
+    "en": "Where is its coat orange or light orange?"
   },
   "infer.q.orange.short": {
-    "es": "el rojo",
-    "en": "the red"
+    "es": "el naranja",
+    "en": "the orange"
   },
   "infer.q.orange.hint": {
-    "es": "Los genetistas llaman naranja a este color: el rojo de un gato atigrado rojo, o el crema, su versión diluida. En un gato con la cara, las orejas, las patas y la cola más oscuras, el rojo puede verse solo en ellas.",
-    "en": "Geneticists call this colour orange: the red of a red tabby, or cream, its dilute version. On a cat whose face, ears, paws and tail are darker, the red may show on them alone.",
-    "sources": ["research 1.2", "R1", "R2", "research 2.2"]
+    "es": "El naranja de un gato atigrado naranja (los criadores lo llaman «rojo»), o el naranja claro, su versión diluida («crema» para los criadores). En un gato con la cara, las orejas, las patas y la cola más oscuras, el naranja puede verse solo en ellas.",
+    "en": "The orange of an orange tabby (breeders call it red), or light orange, its dilute version (cream to breeders). On a cat whose face, ears, paws and tail are darker, the orange may show on them alone.",
+    "sources": ["research 1.2", "R1", "R2", "research 2.2", "research 3.2"]
   },
   "infer.a.orange.none": {
     "es": "En ninguna parte",
@@ -163,8 +163,8 @@
     "sources": ["research 1.2", "research 4.2"]
   },
   "infer.a.orange.full": {
-    "es": "Por todo el cuerpo: es rojo o crema",
-    "en": "All over: it is red or cream",
+    "es": "Por todo el cuerpo: es naranja o naranja claro",
+    "en": "All over: it is orange or light orange",
     "sources": ["research 1.2", "research 4.2"]
   },
   "infer.a.orange.patches": {
@@ -228,13 +228,13 @@
     "sources": ["research 1.1", "research 1.2", "research 3.2", "research 10.6"]
   },
   "infer.q.colour.hint.full": {
-    "es": "El rojo es el color intenso; el crema, su versión diluida, más clara.",
-    "en": "Red is the dense colour; cream, its dilute version, is paler.",
+    "es": "El naranja es el color intenso; el naranja claro, su versión diluida.",
+    "en": "Orange is the dense colour; light orange, its dilute version.",
     "sources": ["research 11.3", "research 3.2"]
   },
   "infer.q.colour.hint.patches": {
-    "es": "Mira las manchas que no son rojas ni crema: su color decide también el de las otras.",
-    "en": "Look at the patches that are not red or cream: their colour decides the others' too.",
+    "es": "Mira las manchas que no son naranja ni naranja claro: su color decide también el de las otras.",
+    "en": "Look at the patches that are not orange or light orange: their colour decides the others' too.",
     "sources": ["research 11.3"]
   },
   "infer.q.colour.hint.points": {
@@ -273,13 +273,13 @@
     "sources": ["research 1.2", "research 3.2"]
   },
   "infer.a.colour.red": {
-    "es": "Rojo",
-    "en": "Red",
+    "es": "Naranja",
+    "en": "Orange",
     "sources": ["research 3.2", "research 11.3"]
   },
   "infer.a.colour.cream": {
-    "es": "Crema",
-    "en": "Cream",
+    "es": "Naranja claro",
+    "en": "Light orange",
     "sources": ["research 3.2", "research 11.3"]
   },
   "infer.a.colour.patches": {
@@ -301,8 +301,8 @@
     "sources": ["research 11.3", "R13"]
   },
   "infer.q.tabby.hint.patches": {
-    "es": "Mira las manchas que no son rojas ni crema: en las rojas se ve siempre el dibujo.",
-    "en": "Look at the patches that are not red or cream: the red ones always show a pattern.",
+    "es": "Mira las manchas que no son naranja ni naranja claro: en las naranja se ve siempre el dibujo.",
+    "en": "Look at the patches that are not orange or light orange: the orange ones always show a pattern.",
     "sources": ["research 11.3", "R2", "R28"]
   },
   "infer.q.tabby.hint.points": {
@@ -334,8 +334,8 @@
     "en": "the pattern"
   },
   "infer.q.pattern.hint.orangePatches": {
-    "es": "Mira las manchas rojas o crema: en ellas se ve el dibujo.",
-    "en": "Look at the red or cream patches: the pattern shows there.",
+    "es": "Mira las manchas naranja o naranja claro: en ellas se ve el dibujo.",
+    "en": "Look at the orange or light orange patches: the pattern shows there.",
     "sources": ["research 11.3", "R2"]
   },
   "infer.a.pattern.mackerel": {
@@ -517,18 +517,18 @@
     "sources": ["research 11.3", "R8"]
   },
   "infer.cause.solidHidesPattern": {
-    "es": "a/a en A oculta el dibujo donde el pelo no es rojo: las rayas están, pero oscuras sobre un fondo igual de oscuro",
-    "en": "a/a at A hides the pattern where the coat is not red: the stripes are there, but dark on a ground just as dark",
+    "es": "a/a en A oculta el dibujo donde el pelo no es naranja: las rayas están, pero oscuras sobre un fondo igual de oscuro",
+    "en": "a/a at A hides the pattern where the coat is not orange: the stripes are there, but dark on a ground just as dark",
     "sources": ["research 11.3", "R13"]
   },
   "infer.cause.orangeHidesB": {
-    "es": "el naranja oculta B: B solo cambia el pigmento oscuro, y un gato todo rojo fabrica pigmento rojo",
-    "en": "orange hides B: B changes only the dark pigment, and a cat red all over makes red pigment",
+    "es": "el naranja oculta B: B solo cambia el pigmento oscuro, y un gato todo naranja fabrica pigmento naranja",
+    "en": "orange hides B: B changes only the dark pigment, and a cat orange all over makes orange pigment",
     "sources": ["research 11.3"]
   },
   "infer.cause.orangeHidesA": {
-    "es": "el naranja oculta A: actúa después del gen agutí, que decide entre pelo con bandas y pelo liso, así que en un gato todo rojo A no cambia nada",
-    "en": "orange hides A: it acts after the agouti gene, which decides between banded and plain hair, so on a cat red all over A changes nothing",
+    "es": "el naranja oculta A: actúa después del gen agutí, que decide entre pelo con bandas y pelo liso, así que en un gato todo naranja A no cambia nada",
+    "en": "orange hides A: it acts after the agouti gene, which decides between banded and plain hair, so on a cat orange all over A changes nothing",
     "sources": ["research 11.3", "R2", "R28"]
   },
   "infer.cause.tickedHidesT": {
@@ -577,8 +577,8 @@
     "sources": ["research 2.2", "research 11.3", "R16"]
   },
   "infer.reason.silverOrSmoke": {
-    "es": "En un gato rojo o crema con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales.",
-    "en": "On a red or cream cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike.",
+    "es": "En un gato naranja o naranja claro con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales.",
+    "en": "On an orange or light orange cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike.",
     "sources": ["research 3.1"]
   },
   "infer.reason.albinoAndW": {
@@ -822,8 +822,8 @@
     "sources": ["research 2.2"]
   },
   "infer.last.outside.warmth": {
-    "es": "lo cálido que es el rojo de su pelo, que también depende de muchos genes.",
-    "en": "how warm the red of its coat is, which also depends on many genes.",
+    "es": "lo cálido que es el naranja de su pelo, que también depende de muchos genes.",
+    "en": "how warm the orange of its coat is, which also depends on many genes.",
     "sources": ["research 7"]
   },
   "infer.last.again": {
@@ -846,13 +846,13 @@
     "sources": ["research 11.3", "R13"]
   },
   "infer.last.cause.orangeHidesB": {
-    "es": "El naranja oculta {loci}: un gato rojo puede llevar chocolate sin mostrarlo; una hermana carey con el mismo alelo lo mostraría en sus manchas oscuras.",
-    "en": "Orange hides {loci}: a red cat can carry chocolate without showing it; a tortoiseshell sister with the same allele would show it in her dark patches.",
+    "es": "El naranja oculta {loci}: un gato naranja puede llevar chocolate sin mostrarlo; una hermana carey con el mismo alelo lo mostraría en sus manchas oscuras.",
+    "en": "Orange hides {loci}: an orange cat can carry chocolate without showing it; a tortoiseshell sister with the same allele would show it in her dark patches.",
     "sources": ["research 11.3"]
   },
   "infer.last.cause.orangeHidesA": {
-    "es": "El naranja oculta {loci}: actúa después del gen agutí, así que un gato rojo muestra sus rayas sea A/– o a/a.",
-    "en": "Orange hides {loci}: it acts after the agouti gene, so a red cat shows its stripes whether it is A/– or a/a.",
+    "es": "El naranja oculta {loci}: actúa después del gen agutí, así que un gato naranja muestra sus rayas sea A/– o a/a.",
+    "en": "Orange hides {loci}: it acts after the agouti gene, so an orange cat shows its stripes whether it is A/– or a/a.",
     "sources": ["research 11.3", "R2", "R28"]
   },
   "infer.last.cause.tickedHidesT": {

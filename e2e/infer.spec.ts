@@ -339,7 +339,7 @@ for (const language of ["en", "es"] as const) {
       ).toHaveCount(1);
     });
 
-    test("on a tortoiseshell, the colour's hint says to look at the patches that are not red", async ({
+    test("on a tortoiseshell, the colour's hint says to look at the patches that are not orange", async ({
       page,
     }) => {
       await openInfer(page, language);

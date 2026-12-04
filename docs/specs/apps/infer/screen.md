@@ -120,13 +120,13 @@ browser's storage (design, section 11, point 10).
 | a white cat | after "white all over": two explanations, white by W and albino, until the eyes answer "one blue" or "neither blue" leaves the first alone; then the sex and the hair. O, A, B, D, I, T, Ti and Sp "hidden" by W, or by c/c in the albino, each row saying so | answer, change an answer |
 | white or albino | after "white all over" and "both blue": two explanations, `infer.explanations.whiteOrAlbino`, and the rows under "If it is white because of W" and "If it is albino" | answer, change |
 | "I can't tell" to question 1 | three explanations; no question of the colour is asked, only the sex and the hair; in the coloured explanation B, D and the others are "you could not tell", naming question 1 | answer, change |
-| masked | a black cat: T, Ti and Sp "hidden" by a/a; a red cat: B "hidden" by orange, with its mark "inferred" | answer, change |
-| uncertain | a cat with about half white: KIT "they look the same", S/S, S/w⁺ or S/w<sup>g</sup>, with the reason and the mark that the ranges are illustrative; a red cat with white roots: A "they look the same" | answer, change |
+| masked | a black cat: T, Ti and Sp "hidden" by a/a; an orange cat: B "hidden" by orange, with its mark "inferred" | answer, change |
+| uncertain | a cat with about half white: KIT "they look the same", S/S, S/w⁺ or S/w<sup>g</sup>, with the reason and the mark that the ranges are illustrative; an orange cat with white roots: A "they look the same" | answer, change |
 | a tortoiseshell male | after "male" and "in patches": the sex chromosomes XXY, O O/o/Y, and the note on chimeras | answer, change |
 | the last screen | the cat that fits, what the coat told, what it could not, what would tell it, what the site does not model, "Start with another cat" | change an answer, start again |
 | changing an answer | the student presses an answer of "Your answers": that question comes back in place of the next one, with the answers it offers and their pictures from `questionAt` (`inference.md`, section 2), its present answer marked as chosen; the answers after it stay in the list and the rows are unchanged until a new answer is pressed; then `withAnswer` keeps the later answers whose questions are still reached and still offer them | answer, or go back to the next question without changing |
 | a cat with points | the pictures of the colour, of tabby or one colour and of the pattern are drawn as points; C c<sup>s</sup>/– after "colourpoint" | answer, change |
-| silver or smoke | after the roots "yes": I/– with the mark that I/I and I/i are drawn alike; on a red cat, A "they look the same" | answer, change |
+| silver or smoke | after the roots "yes": I/– with the mark that I/I and I/i are drawn alike; on an orange cat, A "they look the same" | answer, change |
 | shaded | after "shaded or chinchilla": the roots question skipped, T, Ti and Sp "you could not tell" with `.couldNotTell.shaded` | answer, change |
 | "I can't tell" to a later question | the units it reads "you could not tell", naming it; the questions that depend on it are not asked | answer, change |
 | narrow | at 320 CSS pixels, two pictures to a row; the colour, six pictures, in three rows; the rows of the units one under another | as above |
@@ -162,6 +162,13 @@ dash, B/– (`.claude/skills/coding/i18n.md`, "The notation"). A term in
 loci are `locus.*.label` of `genetics.json`: "C (colour)" in English,
 "C (color)" in Spanish.
 Spanish uses « » for a quotation, English “ ”.
+
+The colour words orange and light orange, naranja and naranja claro,
+were changed by the owner on 4 December 2026: everyday colour words
+for students, where the breeders, and the research, say red and cream.
+The hint of the orange, `infer.q.orange.hint`, gives the breeders'
+words once, for a student who meets them elsewhere. In Spanish both are
+invariable: "una gata naranja claro", "las manchas naranja".
 
 ### The page
 
@@ -230,15 +237,16 @@ Source: `docs/architecture.md`, section 2; research 4.2.
 The symbols ♀ and ♂ are hidden from screen readers, which read the
 word.
 
-**4. The orange** (`orange`). Sources: research 1.2 O [R1, R2]; 4.2.
+**4. The orange** (`orange`). Sources: research 1.2 O [R1, R2]; 4.2;
+3.2, for the breeders' names red and cream, the colour letters of EMS.
 
 | key | es | en |
 |---|---|---|
-| `infer.q.orange.heading` | ¿Dónde tiene el pelo rojo o crema? | Where is its coat red or cream? |
-| `infer.q.orange.short` | el rojo | the red |
-| `infer.q.orange.hint` | Los genetistas llaman naranja a este color: el rojo de un gato atigrado rojo, o el crema, su versión diluida. En un gato con la cara, las orejas, las patas y la cola más oscuras, el rojo puede verse solo en ellas. | Geneticists call this colour orange: the red of a red tabby, or cream, its dilute version. On a cat whose face, ears, paws and tail are darker, the red may show on them alone. |
+| `infer.q.orange.heading` | ¿Dónde tiene el pelo naranja o naranja claro? | Where is its coat orange or light orange? |
+| `infer.q.orange.short` | el naranja | the orange |
+| `infer.q.orange.hint` | El naranja de un gato atigrado naranja (los criadores lo llaman «rojo»), o el naranja claro, su versión diluida («crema» para los criadores). En un gato con la cara, las orejas, las patas y la cola más oscuras, el naranja puede verse solo en ellas. | The orange of an orange tabby (breeders call it red), or light orange, its dilute version (cream to breeders). On a cat whose face, ears, paws and tail are darker, the orange may show on them alone. |
 | `infer.a.orange.none` | En ninguna parte | Nowhere |
-| `infer.a.orange.full` | Por todo el cuerpo: es rojo o crema | All over: it is red or cream |
+| `infer.a.orange.full` | Por todo el cuerpo: es naranja o naranja claro | All over: it is orange or light orange |
 | `infer.a.orange.patches` | En manchas, junto a manchas de otro color: es carey, o calicó si además tiene blanco | In patches, beside patches of another colour: a tortoiseshell, or a calico if it also has white |
 
 **5. The points** (`points`). Source: research table 2.2, the contrast
@@ -265,8 +273,8 @@ and executive summary, item 17, for the dark brown of black on points.
 | `infer.q.colour.heading` | ¿De qué color es? | What colour is it? |
 | `infer.q.colour.short` | el color | the colour |
 | `infer.q.colour.hint` | Los colores intensos son negro, chocolate y canela; los diluidos, más claros y apagados, son azul, lila y <en>fawn</en>. | The dense colours are black, chocolate and cinnamon; the dilute ones, paler and greyer, are blue, lilac and fawn. |
-| `infer.q.colour.hint.full` | El rojo es el color intenso; el crema, su versión diluida, más clara. | Red is the dense colour; cream, its dilute version, is paler. |
-| `infer.q.colour.hint.patches` | Mira las manchas que no son rojas ni crema: su color decide también el de las otras. | Look at the patches that are not red or cream: their colour decides the others' too. |
+| `infer.q.colour.hint.full` | El naranja es el color intenso; el naranja claro, su versión diluida. | Orange is the dense colour; light orange, its dilute version. |
+| `infer.q.colour.hint.patches` | Mira las manchas que no son naranja ni naranja claro: su color decide también el de las otras. | Look at the patches that are not orange or light orange: their colour decides the others' too. |
 | `infer.q.colour.hint.points` | En un gato con puntas, mira el color de las puntas. El negro se ve en ellas marrón muy oscuro. | On a cat with points, look at the colour of the points. Black looks very dark brown on them. |
 | `infer.a.colour.black` | Negro | Black |
 | `infer.a.colour.blue` | Azul (gris) | Blue (grey) |
@@ -274,13 +282,14 @@ and executive summary, item 17, for the dark brown of black on points.
 | `infer.a.colour.lilac` | Lila (gris rosado) | Lilac (pinkish grey) |
 | `infer.a.colour.cinnamon` | Canela | Cinnamon |
 | `infer.a.colour.fawn` | <en>Fawn</en> (beis rosado) | Fawn (pinkish beige) |
-| `infer.a.colour.red` | Rojo | Red |
-| `infer.a.colour.cream` | Crema | Cream |
+| `infer.a.colour.red` | Naranja | Orange |
+| `infer.a.colour.cream` | Naranja claro | Light orange |
 | `infer.a.colour.patches` | {colour} y {orange} | {colour} and {orange} |
 
 On a coat with orange patches each answer is `infer.a.colour.patches`,
-with `{colour}` the answer's colour and `{orange}` red after a dense
-colour, cream after a dilute one: "Azul y crema" / "Blue and cream". The
+with `{colour}` the answer's colour and `{orange}` orange after a dense
+colour, light orange after a dilute one: "Azul y naranja claro" / "Blue
+and light orange". The
 hint is `.full` on a coat orange all over, `.patches` on a tortoiseshell,
 `.points` on a coat with points, and the plain one otherwise; a
 tortoiseshell with points gets `.patches` and `.points` one after the
@@ -294,7 +303,7 @@ other.
 | `infer.q.tabby.heading` | ¿Es atigrado o de un solo color? | Is it a tabby, or one colour? |
 | `infer.q.tabby.short` | atigrado o liso | tabby or one colour |
 | `infer.q.tabby.hint` | Un atigrado tiene rayas, motas o pelos con bandas de color, como los de un conejo. | A tabby has stripes, spots, or hairs banded in colour like a rabbit's. |
-| `infer.q.tabby.hint.patches` | Mira las manchas que no son rojas ni crema: en las rojas se ve siempre el dibujo. | Look at the patches that are not red or cream: the red ones always show a pattern. |
+| `infer.q.tabby.hint.patches` | Mira las manchas que no son naranja ni naranja claro: en las naranja se ve siempre el dibujo. | Look at the patches that are not orange or light orange: the orange ones always show a pattern. |
 | `infer.q.tabby.hint.points` | Mira las puntas: un gato con puntas atigradas es un <en>lynx point</en>. | Look at the points: a cat with striped points is a lynx point. |
 | `infer.a.tabby.tabby` | Atigrado: rayas, motas o pelos con bandas | Tabby: stripes, spots or banded hairs |
 | `infer.a.tabby.oneColour` | De un solo color, sin dibujo | One colour, with no pattern |
@@ -312,7 +321,7 @@ Sp; 11.3 T, Ti and Sp [R13, R14, R16].
 |---|---|---|
 | `infer.q.pattern.heading` | ¿Qué dibujo tiene? | Which pattern does it have? |
 | `infer.q.pattern.short` | el dibujo | the pattern |
-| `infer.q.pattern.hint.orangePatches` | Mira las manchas rojas o crema: en ellas se ve el dibujo. | Look at the red or cream patches: the pattern shows there. |
+| `infer.q.pattern.hint.orangePatches` | Mira las manchas naranja o naranja claro: en ellas se ve el dibujo. | Look at the orange or light orange patches: the pattern shows there. |
 | `infer.a.pattern.mackerel` | Rayado: rayas finas y paralelas, como un tigre | Mackerel: thin parallel stripes, like a tiger's |
 | `infer.a.pattern.blotched` | Clásico: grandes remolinos en los costados | Classic: large swirls on the sides |
 | `infer.a.pattern.spotted` | Moteado: motas por el cuerpo | Spotted: spots over the body |
@@ -395,9 +404,9 @@ locus that hides and how:
 |---|---|---|---|
 | `infer.cause.kit` | W en <gene>KIT</gene> hace blanco el pelaje digan lo que digan los demás loci (los 33 gatos con W de un estudio eran blancos); se propone que impide que las células de pigmento lleguen a la piel | W at <gene>KIT</gene> makes the coat white whatever the other loci say (all 33 cats with W in one study were white); it is proposed that it keeps the pigment cells from reaching the skin | research 11.3 KIT [R17], shown in cats; the mechanism, 11.2 KIT, proposed, not shown |
 | `infer.cause.albino` | c/c en C no fabrica tirosinasa, la enzima que inicia los dos pigmentos, y el gato es albino | c/c at C makes no tyrosinase, the enzyme that starts both pigments, so the cat is albino | research 11.3 C [R8] |
-| `infer.cause.solidHidesPattern` | a/a en A oculta el dibujo donde el pelo no es rojo: las rayas están, pero oscuras sobre un fondo igual de oscuro | a/a at A hides the pattern where the coat is not red: the stripes are there, but dark on a ground just as dark | research 11.3 A [R13], shown in cats |
-| `infer.cause.orangeHidesB` | el naranja oculta B: B solo cambia el pigmento oscuro, y un gato todo rojo fabrica pigmento rojo | orange hides B: B changes only the dark pigment, and a cat red all over makes red pigment | research 11.3 O, cat, inferred |
-| `infer.cause.orangeHidesA` | el naranja oculta A: actúa después del gen agutí, que decide entre pelo con bandas y pelo liso, así que en un gato todo rojo A no cambia nada | orange hides A: it acts after the agouti gene, which decides between banded and plain hair, so on a cat red all over A changes nothing | research 11.3 O [R2, R28], shown in cats |
+| `infer.cause.solidHidesPattern` | a/a en A oculta el dibujo donde el pelo no es naranja: las rayas están, pero oscuras sobre un fondo igual de oscuro | a/a at A hides the pattern where the coat is not orange: the stripes are there, but dark on a ground just as dark | research 11.3 A [R13], shown in cats |
+| `infer.cause.orangeHidesB` | el naranja oculta B: B solo cambia el pigmento oscuro, y un gato todo naranja fabrica pigmento naranja | orange hides B: B changes only the dark pigment, and a cat orange all over makes orange pigment | research 11.3 O, cat, inferred |
+| `infer.cause.orangeHidesA` | el naranja oculta A: actúa después del gen agutí, que decide entre pelo con bandas y pelo liso, así que en un gato todo naranja A no cambia nada | orange hides A: it acts after the agouti gene, which decides between banded and plain hair, so on a cat orange all over A changes nothing | research 11.3 O [R2, R28], shown in cats |
 | `infer.cause.tickedHidesT` | Ti<sup>A</sup>/Ti<sup>A</sup> oculta T: el rayado o el clásico solo se ven en un gato sin <en>ticked</en> | Ti<sup>A</sup>/Ti<sup>A</sup> hides T: mackerel or classic shows only on a cat that is not ticked | research 11.3 T [R14], stated |
 | `infer.cause.tickedHidesSp` | Ti<sup>A</sup>/Ti<sup>A</sup> oculta Sp | Ti<sup>A</sup>/Ti<sup>A</sup> hides Sp | research 11.3 Ti, classical, UNVERIFIED |
 | `infer.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti<sup>+</sup> deja solo barras en las patas y la cola, y este sitio las dibuja igual con cualquier genotipo de {locus} | Ti<sup>A</sup>/Ti<sup>+</sup> leaves only bars on the legs and tail, and this site draws them the same with any genotype at {locus} | research 2.1 row 5, assumed |
@@ -414,7 +423,7 @@ locus that hides and how:
 | `infer.reason.whiteEyes` | En un gato blanco por W, que los ojos sean azules depende en parte del azar. Solo algunos genotipos de C los fijan: los del siamés los hacen siempre azules, y el del tonquinés, aguamarina. | In a cat white by W, whether the eyes are blue is partly chance. Only some genotypes at C fix them: the Siamese ones always make them blue, and the Tonkinese one aqua. | research 2.1 row 1; 11.3 C [R12]; 11.2 KIT [R17] |
 | `infer.reason.whiteEyes.bothBlue` | Tras «Los dos azules», este sitio mantiene el genotipo del tonquinés, por si unos ojos aguamarina se respondieron como azules. | After “Both blue” this site still keeps the Tonkinese genotype, in case aqua eyes were answered as blue. | design, section 11, point 3 |
 | `infer.reason.merged` | Elegiste una respuesta que vale por dos imágenes, porque un gato real puede parecerse a las dos. | You chose an answer that stands for two pictures, because a real cat can look like either. | design, section 2, "Look-alikes" |
-| `infer.reason.silverOrSmoke` | En un gato rojo o crema con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales. | On a red or cream cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike. | research, executive summary, item 16 |
+| `infer.reason.silverOrSmoke` | En un gato naranja o naranja claro con la base del pelo blanca, un atigrado plateado, A/–, y un humo, a/a, se ven iguales. | On an orange or light orange cat with white roots, a silver tabby, A/–, and a smoke, a/a, look alike. | research, executive summary, item 16 |
 | `infer.reason.albinoAndW` | Un gato albino es blanco lleve o no W en <gene>KIT</gene>, así que su pelaje no dice si lo lleva. | An albino cat is white whether or not it carries W at <gene>KIT</gene>, so its coat cannot say which. | research 2.1 rows 1 and 2; `cross.md`, its Open 1 decided |
 | `infer.reason.sameLook` | Estos genotipos dan gatos que se ven iguales. | These genotypes give cats that look the same. | — |
 
@@ -511,7 +520,7 @@ it. Sources: research 2.1 rows 1 and 2; 11.3 C.
 | `infer.last.outside.chimera` | un macho carey que es una quimera y no XXY; | a tortoiseshell male that is a chimera, not XXY; |
 | `infer.last.outside.whiteShape` | dónde está el blanco, un medallón o un esmoquin: aquí solo cuenta cuánto hay; | where the white lies, a locket or a tuxedo: here only how much there is counts; |
 | `infer.last.outside.eyes` | el color de los ojos de un gato sin puntas, que depende de muchos genes; | the eye colour of a cat without points, which depends on many genes; |
-| `infer.last.outside.warmth` | lo cálido que es el rojo de su pelo, que también depende de muchos genes. | how warm the red of its coat is, which also depends on many genes. |
+| `infer.last.outside.warmth` | lo cálido que es el naranja de su pelo, que también depende de muchos genes. | how warm the orange of its coat is, which also depends on many genes. |
 | `infer.last.again` | Empezar con otro gato | Start with another cat |
 
 The sources: `.cat`, `docs/specs/core/phenotype.md`, section 1 (the
@@ -552,8 +561,8 @@ review of 3 December 2026, findings 6 and 7).
 | `infer.last.cause.kit` | W en <gene>KIT</gene> oculta {loci}: un gato blanco tiene un genotipo de color completo, pero su pelaje no lo muestra. | W at <gene>KIT</gene> hides {loci}: a white cat has a full colour genotype, but its coat does not show it. |
 | `infer.last.cause.albino` | c/c en C oculta {loci}: un albino tiene un genotipo de color como cualquier gato, pero no puede fabricar pigmento para mostrarlo. | c/c at C hides {loci}: an albino has a colour genotype like any other cat, but cannot make pigment to show it. |
 | `infer.last.cause.solidHidesPattern` | a/a oculta {loci}: un gato de un solo color sigue teniendo un genotipo de atigrado; las rayas están, oscuras sobre oscuro. | a/a hides {loci}: a cat of one colour still has a tabby genotype; the stripes are there, dark on dark. |
-| `infer.last.cause.orangeHidesB` | El naranja oculta {loci}: un gato rojo puede llevar chocolate sin mostrarlo; una hermana carey con el mismo alelo lo mostraría en sus manchas oscuras. | Orange hides {loci}: a red cat can carry chocolate without showing it; a tortoiseshell sister with the same allele would show it in her dark patches. |
-| `infer.last.cause.orangeHidesA` | El naranja oculta {loci}: actúa después del gen agutí, así que un gato rojo muestra sus rayas sea A/– o a/a. | Orange hides {loci}: it acts after the agouti gene, so a red cat shows its stripes whether it is A/– or a/a. |
+| `infer.last.cause.orangeHidesB` | El naranja oculta {loci}: un gato naranja puede llevar chocolate sin mostrarlo; una hermana carey con el mismo alelo lo mostraría en sus manchas oscuras. | Orange hides {loci}: an orange cat can carry chocolate without showing it; a tortoiseshell sister with the same allele would show it in her dark patches. |
+| `infer.last.cause.orangeHidesA` | El naranja oculta {loci}: actúa después del gen agutí, así que un gato naranja muestra sus rayas sea A/– o a/a. | Orange hides {loci}: it acts after the agouti gene, so an orange cat shows its stripes whether it is A/– or a/a. |
 | `infer.last.cause.tickedHidesT` | El <en>ticked</en> oculta {loci}: un gato <en>ticked</en> sigue teniendo un genotipo de atigrado, que solo se ve en sus crías sin <en>ticked</en>. | Ticking hides {loci}: a ticked cat still has a tabby genotype, which shows only in its kittens that are not ticked. |
 | `infer.last.cause.tickedHidesSp` | El <en>ticked</en> oculta {loci}. | Ticking hides {loci}. |
 | `infer.last.cause.residualHidesTAndSp` | Ti<sup>A</sup>/Ti<sup>+</sup> oculta {loci}: solo deja barras en las patas y la cola. | Ti<sup>A</sup>/Ti<sup>+</sup> hides {loci}: it leaves only bars on the legs and tail. |
@@ -615,7 +624,6 @@ female, or a class of daughters in the cross, takes the twins:
 | `pheno.white` | blanco | blanca |
 | `pheno.albino` | albino | albina |
 | `pheno.colour.black` | negro | negra |
-| `pheno.colour.red` | rojo | roja |
 | `pheno.pattern.mackerel` | atigrado rayado | atigrada rayada |
 | `pheno.pattern.blotched` | atigrado clásico | atigrada clásica |
 | `pheno.pattern.spotted` | atigrado moteado | atigrada moteada |
@@ -624,11 +632,12 @@ female, or a class of daughters in the cross, takes the twins:
 | `pheno.silver` | plateado | plateada |
 | `pheno.silverOrSmoke` | plateado o humo | plateada o humo |
 
-The other colours, azul, chocolate, lila, canela, <en>fawn</en>, crema,
+The other colours, azul, chocolate, lila, canela, <en>fawn</en>, naranja,
+naranja claro,
 and carey, humo, sepia, <en>mink</en>, colorpoint, are the same in both.
 In `pheno.tortieOrangeOnly`, "solo en las manchas de color {p}", `{p}`
-qualifies "color" and stays masculine: "carey negra y roja, atigrada
-rayada solo en las manchas de color rojo". A cat of unknown sex, when
+qualifies "color" and stays masculine: "carey negra y naranja, atigrada
+rayada solo en las manchas de color naranja". A cat of unknown sex, when
 the student answered "I can't tell" to the sex, is described in the
 masculine, the Spanish generic. The `.female` twins exist in
 `cross.json` on `main` since the cross simulator was merged, on 3
