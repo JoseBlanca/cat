@@ -46,12 +46,12 @@ export function questionHeading(
   });
 }
 
-/** The colours whose orange, on a tortoiseshell, is cream. */
+/** The colours whose orange, on a tortoiseshell, is light orange. */
 const DILUTE = new Set(["blue", "lilac", "fawn"]);
 
 /**
  * The button of an answer of the question shown; a colour also by its
- * words on a tortoiseshell, "Black and red" (screen spec, section 4).
+ * words on a tortoiseshell, "Black and orange" (screen spec, section 4).
  */
 export function answerButton(
   page: Page,

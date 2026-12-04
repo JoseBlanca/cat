@@ -76,7 +76,7 @@ describe("the feminine forms of a female, in Spanish (infer screen spec, section
     const masculine = /\b(negro|rojo|blanco|albino|atigrado|plateado)\b/;
     for (const c of classes) {
       const female = phenotypeWords(c, es, true).text;
-      // "de color rojo" names the colour, and "blanco" in the white spotting
+      // "de color naranja" names the colour, and "blanco" in the white spotting
       // is a noun.
       const adjectives = female
         .replace(/de color \S+/g, "")

@@ -42,8 +42,8 @@ function list(loci: readonly string[], language: Language): string {
 
 /** The calico's description on the last screen, written out (screen spec, section 4). */
 const CALICO_CAT: Readonly<Record<Language, string>> = {
-  es: "Una gata que encaja con tus respuestas: carey negra y roja, atigrada rayada solo en las manchas de color rojo, con algo de blanco. Tu gata puede ser distinta en lo que no se preguntó.",
-  en: "A cat that fits your answers: tortoiseshell, black and red, mackerel tabby in the red patches only, with some white. Yours may differ in what was not asked.",
+  es: "Una gata que encaja con tus respuestas: carey negra y naranja, atigrada rayada solo en las manchas de color naranja, con algo de blanco. Tu gata puede ser distinta en lo que no se preguntó.",
+  en: "A cat that fits your answers: tortoiseshell, black and orange, mackerel tabby in the orange patches only, with some white. Yours may differ in what was not asked.",
 };
 
 /** The lines of what the site does not model. */
@@ -194,7 +194,7 @@ for (const language of ["en", "es"] as const) {
       const colourItem = page.getByRole("button", {
         name: `${answeredQuestion("colour", language)}: `,
       });
-      // The question's name starts with a capital: "The colour: Black and red".
+      // The question's name starts with a capital: "The colour: Black and orange".
       await expect(colourItem).toHaveText(
         new RegExp(`^${answeredQuestion("colour", language)}: `),
       );

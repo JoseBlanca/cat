@@ -196,8 +196,8 @@
     "en": "How a cross works"
   },
   "cross.help.body": {
-    "es": "Cada progenitor da a cada cría un alelo de cada locus, al azar. Los loci de cromosomas distintos se heredan por separado; KIT y L, que están en el mismo cromosoma, no del todo. Ti (<gene>DKK4</gene>) también está en el cromosoma B1, pero tan lejos de L que se hereda como si estuviera en otro. O está en el cromosoma X: un hijo recibe el X de su madre y el Y de su padre, y una hija un X de cada uno. Por eso un padre rojo y una madre negra tienen hijas carey e hijos negros.",
-    "en": "Each parent gives each kitten one allele of each locus, at random. Loci on different chromosomes are inherited independently; KIT and L, on the same chromosome, not quite. Ti (<gene>DKK4</gene>) is on chromosome B1 too, but so far from L that it is inherited as if it were on another. O is on the X chromosome: a son gets his mother's X and his father's Y, a daughter one X from each. So a red father and a black mother have tortoiseshell daughters and black sons.",
+    "es": "Cada progenitor da a cada cría un alelo de cada locus, al azar. Los loci de cromosomas distintos se heredan por separado; KIT y L, que están en el mismo cromosoma, no del todo. Ti (<gene>DKK4</gene>) también está en el cromosoma B1, pero tan lejos de L que se hereda como si estuviera en otro. O está en el cromosoma X: un hijo recibe el X de su madre y el Y de su padre, y una hija un X de cada uno. Por eso un padre naranja y una madre negra tienen hijas carey e hijos negros.",
+    "en": "Each parent gives each kitten one allele of each locus, at random. Loci on different chromosomes are inherited independently; KIT and L, on the same chromosome, not quite. Ti (<gene>DKK4</gene>) is on chromosome B1 too, but so far from L that it is inherited as if it were on another. O is on the X chromosome: a son gets his mother's X and his father's Y, a daughter one X from each. So an orange father and a black mother have tortoiseshell daughters and black sons.",
     "sources": ["research 6", "research 7"]
   },
   "cross.announce.classes": {
@@ -282,13 +282,13 @@
     "sources": ["research 4.5", "research 2.1", "research 7", "research 11.3"]
   },
   "cross.hidden.B.inferred": {
-    "es": "En estas crías O oculta B: B solo cambia el pigmento oscuro, y el pelo de un gato todo rojo fabrica pigmento rojo. Se deduce de lo que se sabe de la enzima; no se encontró ningún estudio que compare gatos rojos b/b con gatos rojos B/B.",
-    "en": "In these kittens O hides B: B changes only the dark pigment, and the hair of a cat red all over makes red pigment. This is inferred from what is known of the enzyme; no study was found that compares red b/b cats with red B/B ones.",
+    "es": "En estas crías O oculta B: B solo cambia el pigmento oscuro, y el pelo de un gato todo naranja fabrica pigmento naranja. Se deduce de lo que se sabe de la enzima; no se encontró ningún estudio que compare gatos naranja b/b con gatos naranja B/B.",
+    "en": "In these kittens O hides B: B changes only the dark pigment, and the hair of a cat orange all over makes orange pigment. This is inferred from what is known of the enzyme; no study was found that compares orange b/b cats with orange B/B ones.",
     "sources": ["research 11.3"]
   },
   "cross.hidden.O.inferred": {
-    "es": "En estas crías c/c oculta O: sin tirosinasa no se fabrica ni el pigmento oscuro ni el rojo. Se deduce del papel de la enzima; no se encontró ninguna observación en gatos.",
-    "en": "In these kittens c/c hides O: without tyrosinase neither the dark nor the red pigment is made. This is inferred from the enzyme's role; no observation in cats was found.",
+    "es": "En estas crías c/c oculta O: sin tirosinasa no se fabrica ni el pigmento oscuro ni el naranja. Se deduce del papel de la enzima; no se encontró ninguna observación en gatos.",
+    "en": "In these kittens c/c hides O: without tyrosinase neither the dark nor the orange pigment is made. This is inferred from the enzyme's role; no observation in cats was found.",
     "sources": ["research 11.3"]
   },
   "cross.hidden.T.stated": {

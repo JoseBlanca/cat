@@ -40,13 +40,13 @@
     "sources": ["research 3.2"]
   },
   "pheno.colour.red": {
-    "es": "rojo",
-    "en": "red",
+    "es": "naranja",
+    "en": "orange",
     "sources": ["research 3.2"]
   },
   "pheno.colour.cream": {
-    "es": "crema",
-    "en": "cream",
+    "es": "naranja claro",
+    "en": "light orange",
     "sources": ["research 3.2"]
   },
   "pheno.tortie": {
@@ -182,11 +182,6 @@
   "pheno.colour.black.female": {
     "es": "negra",
     "en": "black",
-    "sources": ["research 3.2"]
-  },
-  "pheno.colour.red.female": {
-    "es": "roja",
-    "en": "red",
     "sources": ["research 3.2"]
   },
   "pheno.pattern.mackerel.female": {

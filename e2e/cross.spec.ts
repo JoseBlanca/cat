@@ -145,7 +145,7 @@ test("C/c B/b × C/c B/b, a/a: black 9/16, albino 4/16, chocolate 3/16", async (
   ]);
 });
 
-test("a red father and a black mother, a/a: tortoiseshell daughters and black sons, by phenotype and by genotype; the reciprocal", async ({
+test("an orange father and a black mother, a/a: tortoiseshell daughters and black sons, by phenotype and by genotype; the reciprocal", async ({
   page,
   makeAxeBuilder,
 }) => {
@@ -157,7 +157,7 @@ test("a red father and a black mother, a/a: tortoiseshell daughters and black so
   await setParentX(page, "en", "father", ["O"]);
   expect(await rows(page)).toEqual([
     [
-      "female: tortoiseshell, black and red, mackerel tabby in the red patches only",
+      "female: tortoiseshell, black and orange, mackerel tabby in the orange patches only",
       "1/2 (50%)",
     ],
     ["male: black", "1/2 (50%)"],

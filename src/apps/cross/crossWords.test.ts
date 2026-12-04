@@ -120,14 +120,28 @@ describe("the words of a class by phenotype (screen spec, section 4)", () => {
     const f = with_(wildType("XY"), solid);
     const o = cross(m, f, "phenotype");
     expect(names(o)).toEqual([
-      "female: tortoiseshell, black and red, mackerel tabby in the red patches only",
+      "female: tortoiseshell, black and orange, mackerel tabby in the orange patches only",
       "female: black",
-      "male: red mackerel tabby",
+      "male: orange mackerel tabby",
       "male: black",
     ]);
     expect(names(o, es)[0]).toBe(
-      "hembra: carey negra y roja, atigrada rayada solo en las manchas de color rojo",
+      "hembra: carey negra y naranja, atigrada rayada solo en las manchas de color naranja",
     );
+  });
+
+  test("a dilute tortoiseshell and her brothers: light orange, invariable in Spanish", () => {
+    const m = orange(with_(wildType("XX"), { D: ["d", "d"], ...solid }), [
+      "O",
+      "o",
+    ]);
+    const f = with_(wildType("XY"), { D: ["d", "d"], ...solid });
+    const o = cross(m, f, "phenotype");
+    expect(names(o, es)).toContain(
+      "hembra: carey azul y naranja claro, atigrada rayada solo en las manchas de color naranja claro",
+    );
+    expect(names(o, es)).toContain("macho: naranja claro atigrado rayado");
+    expect(names(o)).toContain("male: light orange mackerel tabby");
   });
 
   test("the parts after the colour and the pattern, each after a comma", () => {
@@ -152,15 +166,15 @@ describe("the words of a class by phenotype (screen spec, section 4)", () => {
     );
   });
 
-  test("a red silver or smoke, a white and an albino", () => {
+  test("an orange silver or smoke, a white and an albino", () => {
     const red = cross(
       orange(with_(wildType("XX"), { I: ["I", "i"] }), ["O", "O"]),
       orange(wildType("XY"), ["O"]),
       "phenotype",
     );
     expect(names(red)).toEqual([
-      "red mackerel tabby, silver or smoke",
-      "red mackerel tabby",
+      "orange mackerel tabby, silver or smoke",
+      "orange mackerel tabby",
     ]);
     const white = cross(
       with_(wildType("XX"), { KIT: ["W", "wwt"], C: ["C", "c"] }),
