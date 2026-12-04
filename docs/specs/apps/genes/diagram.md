@@ -141,7 +141,7 @@ decides.
 | step | lane | loci, in this order | its words say | sources and marks |
 |---|---|---|---|---|
 | pigment cells reach the skin | both | KIT | as before, without "1." | research 11.2, KIT; R17; [proposed by the authors] |
-| the kind of pigment is chosen | pigment, first | O | with O the hair makes red pigment, so B, which changes only the dark pigment, is hidden in the red areas; and there the pattern shows even with a/a | research 11.3, O ("biochemically downstream of Asip and Mc1r", shown in cats; O hides B, [inferred]); 11.3, A ("a/a does not hide the pattern in orange areas"); 2.1 |
+| the kind of pigment is chosen | pigment, first | O | with O the hair makes orange pigment, so B, which changes only the dark pigment, is hidden in the orange areas; and there the pattern shows even with a/a | research 11.3, O ("biochemically downstream of Asip and Mc1r", shown in cats; O hides B, [inferred]); 11.3, A ("a/a does not hide the pattern in orange areas"); 2.1 |
 | the enzymes make the pigment | pigment | C, B | as before | research 10.4, 10.5 |
 | the pigment is carried into the hair | pigment | D | as before | research 11.3 |
 | the pattern is laid down | pattern, first | Ti, T, Sp | as before | R14 |
@@ -164,7 +164,7 @@ column, as before.
 | `geneDiagram.lane.pigment.about` | Qué pigmento se fabrica y cómo llega al pelo. | Which pigment is made, and how it reaches the hair. |
 | `geneDiagram.lane.pattern.about` | Dónde irá el pelo oscuro, y si se ve. | Where the dark hair goes, and whether it shows. |
 | `geneDiagram.stage.cells` | Las células de pigmento llegan a la piel {proposal} | Pigment cells reach the skin {proposal} |
-| `geneDiagram.stage.switch` | Se elige el tipo de pigmento. Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas {inferred}, y en ellas el dibujo se ve aunque el gato sea {a}/{a}. | The kind of pigment is chosen. With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas {inferred}, and there the pattern shows even in an {a}/{a} cat. |
+| `geneDiagram.stage.switch` | Se elige el tipo de pigmento. Con {O}, el pelo fabrica pigmento naranja; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas naranja {inferred}, y en ellas el dibujo se ve aunque el gato sea {a}/{a}. | The kind of pigment is chosen. With {O}, the hair makes orange pigment; so B, which changes only the dark pigment, is hidden in the orange areas {inferred}, and there the pattern shows even in an {a}/{a} cat. |
 | `geneDiagram.stage.enzymes` | Las enzimas fabrican el pigmento | Enzymes make the pigment |
 | `geneDiagram.stage.transport` | El pigmento se lleva al pelo | The pigment is carried into the hair |
 | `geneDiagram.stage.pattern` | Se traza el dibujo: qué zonas de la piel harán pelo oscuro | The pattern is laid down: which regions of the skin will make dark hair |
@@ -188,10 +188,10 @@ its label, and one sentence:
 
 | group (`id`) | loci | label, es / en | sentence, es / en | sources, marks |
 |---|---|---|---|---|
-| `switch` | O | O: elige el pigmento rojo u oscuro / O: chooses red or dark pigment | Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas [deducido], y en ellas el dibujo se ve aunque el gato sea {a}/{a}. / With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas [inferred], and there the pattern shows even in an {a}/{a} cat. | research 11.3, O and A; 2.1; R2, R28 |
-| `make` | C | C: fabrica el pigmento; actúa sobre los dos pigmentos / C: makes the pigment; acts on both pigments | Con {cs}/{cs}, un gato rojo tiene las puntas rojas, porque la restricción actúa sobre los dos pigmentos [deducido]. / With {cs}/{cs}, a red cat has red points, since the restriction acts on both pigments [inferred]. | research 10.5; 11.3, C ("cat, inferred") |
-| `dark` | B | B: actúa solo sobre el pigmento oscuro / B: acts only on the dark pigment | Con {b} o {bl}, el negro pasa a chocolate o a canela; el rojo no cambia. Por eso {O} lo oculta en las zonas rojas [deducido]. / With {b} or {bl}, black turns chocolate or cinnamon; red does not change. That is why {O} hides it in the red areas [inferred]. | research 10.4 (TYRP1 on the eumelanin branch, R7, R9); 11.3, O (the hiding, "cat, inferred") |
-| `transport` | D | D: lleva el pigmento al pelo; actúa sobre los dos pigmentos / D: carries the pigment into the hair; acts on both pigments | Con {d}/{d}, el pigmento llega al pelo en grumos: el negro pasa a azul y el rojo a crema. / With {d}/{d}, the pigment reaches the hair in clumps: black turns blue, and red cream. | 11.3, D, and the gene pages' interaction `diluteBothPigments` (R10, shown in cats) |
+| `switch` | O | O: elige el pigmento naranja u oscuro / O: chooses orange or dark pigment | Con {O}, el pelo fabrica pigmento naranja; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas naranja [deducido], y en ellas el dibujo se ve aunque el gato sea {a}/{a}. / With {O}, the hair makes orange pigment; so B, which changes only the dark pigment, is hidden in the orange areas [inferred], and there the pattern shows even in an {a}/{a} cat. | research 11.3, O and A; 2.1; R2, R28 |
+| `make` | C | C: fabrica el pigmento; actúa sobre los dos pigmentos / C: makes the pigment; acts on both pigments | Con {cs}/{cs}, un gato naranja tiene las puntas naranja, porque la restricción actúa sobre los dos pigmentos [deducido]. / With {cs}/{cs}, an orange cat has orange points, since the restriction acts on both pigments [inferred]. | research 10.5; 11.3, C ("cat, inferred") |
+| `dark` | B | B: actúa solo sobre el pigmento oscuro / B: acts only on the dark pigment | Con {b} o {bl}, el negro pasa a chocolate o a canela; el naranja no cambia. Por eso {O} lo oculta en las zonas naranja [deducido]. / With {b} or {bl}, black turns chocolate or cinnamon; orange does not change. That is why {O} hides it in the orange areas [inferred]. | research 10.4 (TYRP1 on the eumelanin branch, R7, R9); 11.3, O (the hiding, "cat, inferred") |
+| `transport` | D | D: lleva el pigmento al pelo; actúa sobre los dos pigmentos / D: carries the pigment into the hair; acts on both pigments | Con {d}/{d}, el pigmento llega al pelo en grumos: el negro pasa a azul y el naranja a naranja claro. / With {d}/{d}, the pigment reaches the hair in clumps: black turns blue, and orange light orange. | 11.3, D, and the gene pages' interaction `diluteBothPigments` (R10, shown in cats) |
 | `pattern` | Ti, T, Sp | Ti, T y Sp: trazan el dibujo / Ti, T and Sp: lay down the pattern | Marcan qué zonas de la piel harán pelo oscuro. / They mark which regions of the skin will make dark hair. | R14, research 11.3 |
 | `banding` | A | A: decide si el dibujo se ve / A: decides whether the pattern shows | Con {A}, los pelos de las zonas claras tienen bandas: son amarillos durante parte de su crecimiento. Con {a}/{a}, todos los pelos son oscuros y el dibujo queda oculto, un «dibujo fantasma». / With {A}, the hairs of the light regions are banded: yellow for part of their growth. With {a}/{a}, every hair is dark and the pattern is hidden, a "ghost pattern". | research 9.1, 9.3, 11.3, A; R13, R48 |
 
@@ -569,7 +569,7 @@ export interface AlleleInView<L extends LocusId> {
 ```
 
 Two parts of the builder read `shows` and do not change their code,
-but their words change in three cases: b in O/Y b/b; A or a in a red
+but their words change in three cases: b in O/Y b/b; A or a in an orange
 cat without I; and the alleles of T and of Sp under
 Ti<sup>A</sup>/Ti<sup>+</sup>. A cat with W and c/c keeps both shown
 (section 10), and the builder's panel says its two reasons, as planned
@@ -634,12 +634,12 @@ it differs.
 | c/c | albino: white, pale blue eyes | hidden in this cat: KIT, O [inferred], A, B, D, I, T, Ti, Sp; C and L show | |
 | W/w<sup>+</sup> c/c | all white, pale blue eyes; the line on its two reasons, W (KIT) and c/c (TYR) | hidden in this cat: O, A, B, D, I, T, Ti, Sp; KIT, C and L show (section 10) | |
 | a/a | solid black | hidden in this cat: Ti, T, Sp | |
-| O/Y | red tabby | hidden in this cat: A, B [inferred] | none greyed |
-| XX O/O, a red female | red tabby | as O/Y | none greyed |
-| O/Y a/a | red tabby, the stripes still showing | hidden in this cat: A, B [inferred] | none greyed |
-| O/Y I/i | cameo | hidden in this cat: B [inferred]; A shows, since it decides cameo against red smoke | none greyed |
+| O/Y | orange tabby | hidden in this cat: A, B [inferred] | none greyed |
+| XX O/O, an orange female | orange tabby | as O/Y | none greyed |
+| O/Y a/a | orange tabby, the stripes still showing | hidden in this cat: A, B [inferred] | none greyed |
+| O/Y I/i | cameo | hidden in this cat: B [inferred]; A shows, since it decides cameo against orange smoke | none greyed |
 | XX O/o | torbie; the line on the two kinds of patch; the line that chance placed the patches | hidden in the orange patches: A, B [inferred]; B shows in the non-orange patches and on the face | none greyed |
-| XX O/o a/a | tortoiseshell: solid black patches, striped red ones | hidden in the orange patches: A, B [inferred]; hidden in the non-orange patches: Ti, T, Sp | A, B, Ti, T, Sp all shown |
+| XX O/o a/a | tortoiseshell: solid black patches, striped orange ones | hidden in the orange patches: A, B [inferred]; hidden in the non-orange patches: Ti, T, Sp | A, B, Ti, T, Sp all shown |
 | XXY O/o/Y | as XX O/o | as XX O/o | as XX O/o |
 | XX O/o W/w<sup>+</sup> | all white; no line on the patches, since none shows | as W/w<sup>+</sup> | |
 | c<sup>s</sup>/c<sup>s</sup>, pointed | tabby point: pale body, dark striped points, blue eyes | none: B shows on the points, the pattern on the points | |
@@ -663,6 +663,12 @@ initial and rate limiting step"; TYRP1 acts later, on DHICA);
 R17 for KIT, R14 for the pattern, R2 for the switch; research 1.2 and
 11.2, O, for the patches; the others state no fact of genetics.
 
+The colour words orange and light orange, naranja and naranja claro,
+were changed by the owner on 4 December 2026: everyday colour words
+for students, where the breeders, and the research, say red and cream.
+In Spanish both are invariable: "las manchas naranja", "las zonas
+naranja".
+
 A word in braces, `{proposal}`, is a placeholder that the page fills;
 each is explained under the table.
 
@@ -678,7 +684,7 @@ each is explained under the table.
 | `geneDiagram.lane.pigment` | Pigmento | Pigment |
 | `geneDiagram.stage.cells` | 1. Las células de pigmento llegan a la piel {proposal} {toMarks} | 1. Pigment cells reach the skin {proposal} {toMarks} |
 | `geneDiagram.stage.pattern` | 2. Se traza el dibujo: qué zonas de la piel harán pelo oscuro | 2. The pattern is laid down: which regions of the skin will make dark hair |
-| `geneDiagram.stage.switch` | 3. Se elige el tipo de pigmento, oscuro o rojo | 3. The kind of pigment is chosen, dark or red |
+| `geneDiagram.stage.switch` | 3. Se elige el tipo de pigmento, oscuro o naranja | 3. The kind of pigment is chosen, dark or orange |
 | `geneDiagram.stage.enzymes` | 4. Las enzimas fabrican el pigmento | 4. Enzymes make the pigment |
 | `geneDiagram.stage.transport` | 5. El pigmento se lleva al pelo | 5. The pigment is carried into the hair |
 | `geneDiagram.outside.heading` | Fuera de este orden | Outside this order |
@@ -686,17 +692,17 @@ each is explained under the table.
 | `geneDiagram.outside.L` | Actúa en el folículo del pelo, no en las células de pigmento. {marks} | It acts in the hair follicle, not in the pigment cells. {marks} |
 | `geneDiagram.noGene` | gen desconocido | gene unknown |
 | `geneDiagram.hidden` | oculto en este gato | hidden in this cat |
-| `geneDiagram.hiddenIn.orange` | oculto en las manchas naranjas | hidden in the orange patches |
-| `geneDiagram.hiddenIn.nonOrange` | oculto en las manchas no naranjas | hidden in the non-orange patches |
-| `geneDiagram.tortie` | Este gato es carey: en cada mancha, uno de sus dos cromosomas X se silenció al principio del desarrollo. Las manchas naranjas, rojas o crema, son aquellas en que sigue activo el X con O; las manchas no naranjas, aquellas en que sigue activo el X con o. Por eso un locus puede verse en unas manchas y no en las otras. | This cat is a tortoiseshell: in each patch, one of its two X chromosomes was silenced early in development. The orange patches, red or cream, are those where the X with O stayed active; the non-orange patches, those where the X with o did. So a locus can show in one kind of patch and not in the other. |
+| `geneDiagram.hiddenIn.orange` | oculto en las manchas naranja | hidden in the orange patches |
+| `geneDiagram.hiddenIn.nonOrange` | oculto en las manchas no naranja | hidden in the non-orange patches |
+| `geneDiagram.tortie` | Este gato es carey: en cada mancha, uno de sus dos cromosomas X se silenció al principio del desarrollo. Las manchas naranja o naranja claro son aquellas en que sigue activo el X con O; las manchas no naranja, aquellas en que sigue activo el X con o. Por eso un locus puede verse en unas manchas y no en las otras. | This cat is a tortoiseshell: in each patch, one of its two X chromosomes was silenced early in development. The orange or light orange patches are those where the X with O stayed active; the non-orange patches, those where the X with o did. So a locus can show in one kind of patch and not in the other. |
 | `geneDiagram.eyesUnderW` | Este gato es blanco por {W}, sea cual sea su locus C. C solo se ve en sus ojos cuando los fija: {cs}/{cs} y {cs}/{c} los dan azules, y {cb}/{cs}, aguamarina. Con los demás genotipos, el azar y genes que no modelamos deciden los ojos; con {cb}/{cb} o {cb}/{c} bajo el blanco no hay datos, y este sitio no los fija. {assumed} | This cat is white because of {W}, whatever its C locus. C shows in its eyes only when it sets them: {cs}/{cs} and {cs}/{c} make them blue, and {cb}/{cs} aqua. With the other genotypes, chance and genes we don't model decide the eyes; for {cb}/{cb} or {cb}/{c} under white there are no data, and this site does not set them. {assumed} |
 | `geneDiagram.twoReasons` | Este gato es blanco por dos razones, y cada una bastaría sola: no le llegan células de pigmento a la piel, por {W} (KIT) {proposal}, y no tiene una enzima que funcione, por {c}/{c} (TYR). TYR, además, le da los ojos azul pálido. | This cat is white for two reasons, each enough alone: no pigment cells reach its skin, because of {W} (KIT) {proposal}, and it has no working enzyme, because of {c}/{c} (TYR). TYR also gives it its pale blue eyes. |
 | `geneDiagram.catFailed` | No se pudo cargar el dibujo del gato. Recarga la página para verlo. | The drawing of the cat could not be loaded. Reload the page to see it. |
 | `geneDiagram.status.same` | El esquema no cambia. | The diagram does not change. |
 | `geneDiagram.status.none` | En este gato se ven todos los loci. | Every locus shows in this cat. |
 | `geneDiagram.status.hidden` | Ocultos en este gato: {loci}. | Hidden in this cat: {loci}. |
-| `geneDiagram.status.hiddenIn.orange` | Ocultos en las manchas naranjas: {loci}. | Hidden in the orange patches: {loci}. |
-| `geneDiagram.status.hiddenIn.nonOrange` | Ocultos en las manchas no naranjas: {loci}. | Hidden in the non-orange patches: {loci}. |
+| `geneDiagram.status.hiddenIn.orange` | Ocultos en las manchas naranja: {loci}. | Hidden in the orange patches: {loci}. |
+| `geneDiagram.status.hiddenIn.nonOrange` | Ocultos en las manchas no naranja: {loci}. | Hidden in the non-orange patches: {loci}. |
 | `geneDiagram.list.heading` | Las once páginas | The eleven pages |
 | `geneDiagram.inferred` | El orden de este esquema se deduce de cómo unos loci ocultan a otros. {mark} Dentro de una etapa no se conoce el orden de los loci, salvo que O actúa después de A, y TYR antes que TYRP1. | The order of this diagram is worked out from how some loci hide others. {mark} Within one stage the order of the loci is not known, except that O acts after A, and TYR before TYRP1. |
 
