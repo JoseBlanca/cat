@@ -355,7 +355,7 @@ describe("the index, first open", () => {
       ],
     );
     expect(groups).toEqual([
-      ["O: chooses red or dark pigment", ["O"]],
+      ["O: chooses orange or dark pigment", ["O"]],
       ["C: makes the pigment; acts on both pigments", ["C"]],
       ["B: acts only on the dark pigment", ["B"]],
       ["D: carries the pigment into the hair; acts on both pigments", ["D"]],
@@ -366,10 +366,10 @@ describe("the index, first open", () => {
       "since the restriction acts on both pigments [inferred]",
     );
     expect(container.textContent).toContain(
-      "That is why O hides it in the red areas [inferred].",
+      "That is why O hides it in the orange areas [inferred].",
     );
     expect(container.textContent).toContain(
-      "With d/d, the pigment reaches the hair in clumps: black turns blue, and red cream.",
+      "With d/d, the pigment reaches the hair in clumps: black turns blue, and orange light orange.",
     );
   });
 
@@ -383,7 +383,7 @@ describe("the index, first open", () => {
       "Pigment cells reach the skin [proposed by the authors]",
     );
     expect(container.querySelector("figure")?.textContent).toContain(
-      "is hidden in the red areas [inferred], and there the pattern shows even in an a/a cat.",
+      "is hidden in the orange areas [inferred], and there the pattern shows even in an a/a cat.",
     );
     expect(container.querySelectorAll("figure a")).toHaveLength(11);
   });

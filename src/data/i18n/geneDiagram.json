@@ -40,13 +40,13 @@
     "sources": ["research 11.3", "R14"]
   },
   "geneDiagram.stage.switch": {
-    "es": "Con {O}, el pelo fabrica pigmento rojo; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas rojas {inferred}, y en ellas el dibujo se ve aunque el gato sea {a}/{a}.",
-    "en": "With {O}, the hair makes red pigment; so B, which changes only the dark pigment, is hidden in the red areas {inferred}, and there the pattern shows even in an {a}/{a} cat.",
+    "es": "Con {O}, el pelo fabrica pigmento naranja; por eso B, que solo cambia el pigmento oscuro, queda oculto en las zonas naranja {inferred}, y en ellas el dibujo se ve aunque el gato sea {a}/{a}.",
+    "en": "With {O}, the hair makes orange pigment; so B, which changes only the dark pigment, is hidden in the orange areas {inferred}, and there the pattern shows even in an {a}/{a} cat.",
     "sources": ["research 11.3", "research 2.1", "R2", "R28"]
   },
   "geneDiagram.stage.transport": {
-    "es": "Con {d}/{d}, el pigmento llega al pelo en grumos: el negro pasa a azul y el rojo a crema.",
-    "en": "With {d}/{d}, the pigment reaches the hair in clumps: black turns blue, and red cream.",
+    "es": "Con {d}/{d}, el pigmento llega al pelo en grumos: el negro pasa a azul y el naranja a naranja claro.",
+    "en": "With {d}/{d}, the pigment reaches the hair in clumps: black turns blue, and orange light orange.",
     "sources": ["research 11.3", "R10"]
   },
   "geneDiagram.outside.heading": {
@@ -80,18 +80,18 @@
     "sources": ["research 2.1", "research 2.3", "research 11.3"]
   },
   "geneDiagram.hiddenIn.orange": {
-    "es": "oculto en las manchas naranjas",
+    "es": "oculto en las manchas naranja",
     "en": "hidden in the orange patches",
     "sources": ["research 1.2", "research 11.3"]
   },
   "geneDiagram.hiddenIn.nonOrange": {
-    "es": "oculto en las manchas no naranjas",
+    "es": "oculto en las manchas no naranja",
     "en": "hidden in the non-orange patches",
     "sources": ["research 1.2", "research 11.3"]
   },
   "geneDiagram.tortie": {
-    "es": "Este gato es carey: en cada mancha, uno de sus dos cromosomas X se silenció al principio del desarrollo. Las manchas naranjas, rojas o crema, son aquellas en que sigue activo el X con O; las manchas no naranjas, aquellas en que sigue activo el X con o. Por eso un locus puede verse en unas manchas y no en las otras.",
-    "en": "This cat is a tortoiseshell: in each patch, one of its two X chromosomes was silenced early in development. The orange patches, red or cream, are those where the X with O stayed active; the non-orange patches, those where the X with o did. So a locus can show in one kind of patch and not in the other.",
+    "es": "Este gato es carey: en cada mancha, uno de sus dos cromosomas X se silenció al principio del desarrollo. Las manchas naranja o naranja claro son aquellas en que sigue activo el X con O; las manchas no naranja, aquellas en que sigue activo el X con o. Por eso un locus puede verse en unas manchas y no en las otras.",
+    "en": "This cat is a tortoiseshell: in each patch, one of its two X chromosomes was silenced early in development. The orange or light orange patches are those where the X with O stayed active; the non-orange patches, those where the X with o did. So a locus can show in one kind of patch and not in the other.",
     "sources": ["research 1.2", "research 11.2"]
   },
   "geneDiagram.eyesUnderW": {
@@ -125,12 +125,12 @@
     "sources": ["research 11.3"]
   },
   "geneDiagram.status.hiddenIn.orange": {
-    "es": "Ocultos en las manchas naranjas: {loci}.",
+    "es": "Ocultos en las manchas naranja: {loci}.",
     "en": "Hidden in the orange patches: {loci}.",
     "sources": ["research 11.3"]
   },
   "geneDiagram.status.hiddenIn.nonOrange": {
-    "es": "Ocultos en las manchas no naranjas: {loci}.",
+    "es": "Ocultos en las manchas no naranja: {loci}.",
     "en": "Hidden in the non-orange patches: {loci}.",
     "sources": ["research 11.3"]
   },
@@ -165,8 +165,8 @@
     "sources": ["research 11.3", "research 9.3", "R14"]
   },
   "geneDiagram.stage.switch.label": {
-    "es": "O: elige el pigmento rojo u oscuro",
-    "en": "O: chooses red or dark pigment",
+    "es": "O: elige el pigmento naranja u oscuro",
+    "en": "O: chooses orange or dark pigment",
     "sources": ["research 11.3", "research 2.1", "R2", "R28"]
   },
   "geneDiagram.stage.make.label": {
@@ -175,8 +175,8 @@
     "sources": ["research 10.5", "research 11.3"]
   },
   "geneDiagram.stage.make": {
-    "es": "Con {cs}/{cs}, un gato rojo tiene las puntas rojas, porque la restricción actúa sobre los dos pigmentos {inferred}.",
-    "en": "With {cs}/{cs}, a red cat has red points, since the restriction acts on both pigments {inferred}.",
+    "es": "Con {cs}/{cs}, un gato naranja tiene las puntas naranja, porque la restricción actúa sobre los dos pigmentos {inferred}.",
+    "en": "With {cs}/{cs}, an orange cat has orange points, since the restriction acts on both pigments {inferred}.",
     "sources": ["research 10.5", "research 11.3"]
   },
   "geneDiagram.stage.dark.label": {
@@ -185,8 +185,8 @@
     "sources": ["research 10.4", "research 11.3", "R7", "R9"]
   },
   "geneDiagram.stage.dark": {
-    "es": "Con {b} o {bl}, el negro pasa a chocolate o a canela; el rojo no cambia. Por eso {O} lo oculta en las zonas rojas {inferred}.",
-    "en": "With {b} or {bl}, black turns chocolate or cinnamon; red does not change. That is why {O} hides it in the red areas {inferred}.",
+    "es": "Con {b} o {bl}, el negro pasa a chocolate o a canela; el naranja no cambia. Por eso {O} lo oculta en las zonas naranja {inferred}.",
+    "en": "With {b} or {bl}, black turns chocolate or cinnamon; orange does not change. That is why {O} hides it in the orange areas {inferred}.",
     "sources": ["research 10.4", "research 11.3", "R7", "R9"]
   },
   "geneDiagram.stage.transport.label": {
