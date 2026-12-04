@@ -325,7 +325,10 @@ A smoke area (silver with a/a) adds ", sobre una capa interna blanca" /
   pálido, arena pálido / brown, light brown, sandy, greyish beige, pale
   greyish beige, pale sandy, by the same six; with silver, blanco
   plateado / silvery white.
-- {p}: naranja, crema / orange, cream.
+- {p}: naranja, naranja claro / orange, light orange. Changed by the
+  owner on 4 December 2026: everyday colour words for students, where
+  the breeders say red and cream. The gene summary of O and of D gives
+  the breeders' word once (`genes.md`, section 2).
 
 The Spanish phrases put the colour after "de color", so that no colour
 word has to agree with the noun of the pattern, and so do the eyes and
@@ -911,7 +914,7 @@ interface between layers or an invariant:
 
 Decided by the owner on 2 December 2026. The seed draws the warmth of
 the coat, a level from 1, cool and greyish, to 5, warm and reddish, of
-the banded ground of a tabby and of orange and cream
+the banded ground of a tabby and of orange and light orange
 (`phenotype.md`, "The warmth of the coat"; `plan-cat.md`, section 2).
 Rufism is polygenic (research, section 7, problem 12), and the builder
 models none of its genes. So a cat whose coat shows phaeomelanin, the
@@ -928,7 +931,7 @@ What changes on the screen:
 
   | key | es | en |
   |---|---|---|
-  | `builder.note.warmth` | Calidez del color {level} de 5, en una escala que va de 1, un tono frío y grisáceo, a 5, uno cálido y rojizo, en el fondo de pelos con bandas, en el naranja y en el crema. Depende de muchos genes que este constructor no modela: la calidez del pelaje, el rufismo, es poligénica. Los cinco niveles son ilustrativos. | Warmth of the colour {level} of 5, on a scale from 1, a cool, greyish tone, to 5, a warm, reddish one, in the ground of banded hairs, in orange and in cream. It depends on many genes this builder does not model: the warmth of the coat, rufism, is polygenic. The five levels are illustrative. |
+  | `builder.note.warmth` | Calidez del color {level} de 5, en una escala que va de 1, un tono frío y grisáceo, a 5, uno cálido y rojizo, en el fondo de pelos con bandas, en el naranja y en el naranja claro. Depende de muchos genes que este constructor no modela: la calidez del pelaje, el rufismo, es poligénica. Los cinco niveles son ilustrativos. | Warmth of the colour {level} of 5, on a scale from 1, a cool, greyish tone, to 5, a warm, reddish one, in the ground of banded hairs, in orange and in light orange. It depends on many genes this builder does not model: the warmth of the coat, rufism, is polygenic. The five levels are illustrative. |
 
 - **The cat's description** gains a field after the coat and, for a
   pointed cat, its points, when the warmth is drawn: "Calidez del color: {level} de 5, de fría a
